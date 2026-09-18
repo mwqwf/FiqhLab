@@ -1,0 +1,174 @@
+package app.fiqhlab
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.fiqhlab.engine.Answer
+import app.fiqhlab.engine.Capabilities
+import app.fiqhlab.engine.Exercise
+import app.fiqhlab.engine.ExerciseGen
+import app.fiqhlab.engine.Feature
+import app.fiqhlab.engine.Grade
+import app.fiqhlab.engine.Grader
+import app.fiqhlab.engine.Kind
+import app.fiqhlab.engine.LearnerModel
+import app.fiqhlab.engine.LearnerState
+import app.fiqhlab.engine.str
+
+fun today(): Long = System.currentTimeMillis() / 86_400_000L
+
+/**
+ * جلسة تدريب (M6.3): تمارين من المحرك العام على مسألة أو على كل المسائل، أو موجّهة لأضعف المهارات
+ * («تمرّن على خطئك»، Pro). أعلام القدرات من المحرك لا من الواجهة (M4.10).
+ */
+fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean, seed: Int): List<Exercise> {
+    val gen = ExerciseGen(data.graph, data.ev, seed)
+    val plan = ui.prefs.plan
+    val weak = if (targeted) LearnerModel.weaknesses(ui.prefs.learner().values, 5).map { it.first.substringAfter('@') } else emptyList()
+    val masail = when {
+        masalaId != null -> listOf(masalaId)
+        weak.isNotEmpty() -> weak.filter { it.startsWith("masala:") }.distinct()
+        else -> data.graph.of("Masala").map { it.str("id") }.shuffled(kotlin.random.Random(seed))
+    }
+    val out = mutableListOf<Exercise>()
+    for (m in masail) {
+        val scope = ui.madhhab?.takeIf { s -> data.graph.table(m, s) != null } ?: data.graph.tables(m).firstOrNull()?.scope ?: continue
+        val qawl = data.graph.qawlsOf(m).firstOrNull()?.str("id")
+        val candidates = listOfNotNull(
+            gen.hukmOnMatn(m, scope), gen.facts(m, scope), gen.attribution(m),
+            qawl?.let { gen.illa(it) }, gen.whatIf(m, scope),
+        ).filter { Capabilities.exerciseAllowed(plan, it.kind, 0) }
+        out += candidates.take(if (masalaId != null) 5 else 1)
+        if (out.size >= 5) break
+    }
+    return out.take(5)
+}
+
+@Composable
+fun LabHome(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
+    val done = ui.prefs.doneToday(today())
+    val plan = ui.prefs.plan
+    Column(Modifier.padding(16.dp)) {
+        Text(stringResource(R.string.tab_lab), style = MaterialTheme.typography.titleLarge)
+        if (!Capabilities.allows(plan, Feature.UNLIMITED_EXERCISES)) {
+            Text(stringResource(R.string.daily_quota, done, Capabilities.FREE_DAILY_EXERCISES))
+        }
+        Spacer(Modifier.height(12.dp))
+        Button({ go(Screen.Lab(null)) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_session)) }
+        val targetedOk = Capabilities.allows(plan, Feature.TARGETED_PRACTICE)
+        OutlinedButton({ go(Screen.Lab(null, targeted = true)) }, Modifier.fillMaxWidth(), enabled = targetedOk) {
+            Text(if (targetedOk) stringResource(R.string.practice_mistakes) else stringResource(R.string.practice_mistakes) + " — " + stringResource(R.string.pro_only))
+        }
+    }
+}
+
+@Composable
+fun LabScreen(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean, go: (Screen) -> Unit, back: () -> Unit) {
+    val session = remember { buildSession(data, ui, masalaId, targeted, (System.nanoTime() % 100_000).toInt()) }
+    var index by remember { mutableStateOf(0) }
+    var grade by remember { mutableStateOf<Grade?>(null) }
+    val picked = remember { mutableStateListOf<String>() }
+    val grader = remember { Grader(data.graph, data.ev) }
+    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+        TextButton(back) { Text(stringResource(R.string.back)) }
+        val ex = session.getOrNull(index)
+        val allowed = Capabilities.exerciseAllowed(ui.prefs.plan, ex?.kind ?: Kind.HUKM_ON_MATN, ui.prefs.doneToday(today()))
+        when {
+            ex == null -> {
+                Text(stringResource(if (session.isEmpty()) R.string.no_exercises else R.string.session_done))
+                return@Column
+            }
+            !allowed && grade == null -> {
+                Text(stringResource(R.string.quota_reached))
+                return@Column
+            }
+        }
+        ex!!
+        Text("${index + 1}/${session.size} · ${codeText("kind", ex.kind.code)}", style = MaterialTheme.typography.labelMedium)
+        Text(prompt(data, ui, ex), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 8.dp))
+        if (ex.facts.isNotEmpty()) {
+            ex.facts.forEach { (v, value) -> Text("• ${data.texts.label(v, ui.lang)}: ${valueText(value)}") }
+        }
+        Spacer(Modifier.height(8.dp))
+        Chips(ex.options.map { it.ref }, { it in picked }, { optionLabel(data, ui, it) }) { ref ->
+            if (grade != null) return@Chips
+            if (ex.multi) { if (ref in picked) picked.remove(ref) else picked.add(ref) } else { picked.clear(); picked.add(ref) }
+        }
+        Spacer(Modifier.height(12.dp))
+        val g = grade
+        if (g == null) {
+            Button({
+                val result = grader.grade(ex, Answer.Choice(picked.toSet()))
+                grade = result
+                val states = ui.prefs.learner()
+                states[ex.skill] = LearnerModel.update(states[ex.skill] ?: LearnerState(ex.skill), result, today())
+                ui.prefs.saveLearner(states)
+                ui.prefs.countExercise(today())
+            }, Modifier.fillMaxWidth(), enabled = picked.isNotEmpty()) { Text(stringResource(R.string.check)) }
+        } else {
+            Text(stringResource(if (g.correct) R.string.correct else R.string.incorrect), style = MaterialTheme.typography.titleMedium)
+            if (!g.correct) {
+                val right = (ex.correct as Answer.Choice).refs.map { optionLabel(data, ui, it) }.joinToString(" · ")
+                Text(stringResource(R.string.right_answer, right))
+                g.errors.forEach { Text("• " + codeText("err", it.removePrefix("err:"))) }
+            }
+            ex.masalaId?.let { m -> TextButton({ go(Screen.Masala(m)) }) { Text(stringResource(R.string.open_masala)) } } // M6.5
+            Button({ index++; grade = null; picked.clear() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.next)) }
+        }
+    }
+}
+
+@Composable
+private fun valueText(v: Any?): String = when (v) {
+    true -> stringResource(R.string.yes)
+    false -> stringResource(R.string.no)
+    null -> "—"
+    else -> v.toString()
+}
+
+@Composable
+fun prompt(data: Loaded, ui: UiState, ex: Exercise): String {
+    val t = data.texts
+    val scope = ex.scope?.let { t.madhhab(it, ui.lang) } ?: ""
+    return when (ex.kind) {
+        Kind.FACTS -> stringResource(R.string.q_facts, scope)
+        Kind.SHART_MANI_SABAB -> stringResource(R.string.q_role, t.label(ex.focus["variable"] as String, ui.lang))
+        Kind.HUKM_ON_MATN -> stringResource(R.string.q_hukm, scope)
+        Kind.ILLA -> stringResource(R.string.q_illa, scope)
+        Kind.WHAT_IF -> stringResource(R.string.q_what_if, t.label(ex.focus["variable"] as String, ui.lang), valueText(ex.focus["to"]), scope)
+        Kind.ISTIDLAL_ORDER -> stringResource(R.string.q_order)
+        Kind.SABAB_TYPE -> stringResource(R.string.q_sabab)
+        Kind.ATTRIBUTION -> stringResource(R.string.q_attribution, t.hukm(ex.focus["hukm"] as String, ui.lang))
+        Kind.QAIDA_APPLY -> stringResource(R.string.q_qaida, t.label(ex.focus["qaida"] as String, ui.lang))
+        Kind.USUL_TAGGING -> stringResource(R.string.q_usul)
+        Kind.STEPWISE -> stringResource(R.string.q_steps)
+    } + (ex.masalaId?.let { "\n(" + t.label(it, ui.lang) + ")" } ?: "")
+}
+
+@Composable
+fun optionLabel(data: Loaded, ui: UiState, ref: String): String = when {
+    ref.all { it.isUpperCase() || it == '_' } -> data.texts.hukm(ref, ui.lang)
+    ref in MADHHABS -> data.texts.madhhab(ref, ui.lang)
+    ref in listOf("shart", "mani", "sabab") -> codeText("role", ref)
+    ref in ExerciseGen.SABAB_TYPES -> codeText("sabab", ref)
+    ref in ExerciseGen.USUL_TAGS -> codeText("usul", ref)
+    else -> data.texts.label(ref, ui.lang)
+}

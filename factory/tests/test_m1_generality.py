@@ -70,6 +70,13 @@ class GeneralityTest(unittest.TestCase):
         self.assertEqual(normalize("إِنَّ الصَّلاةَ"), normalize("ان الصلاه"))
         self.assertEqual("salah", normalize("Ṣalāh"))
 
+    def test_normalizer_shared_vectors(self):
+        """المتجهات نفسها يقرؤها اختبار المحرك (Normalizer.kt) فيبقى المطبِّعان متطابقين."""
+        cases = (FIX.parent / "normalizer_cases.tsv").read_text(encoding="utf-8").splitlines()
+        for line in cases:
+            src, want = line.split("\t")
+            self.assertEqual(want, normalize(src), src)
+
 
 class IdLockTest(unittest.TestCase):
     def test_lock_is_append_only(self):

@@ -3,10 +3,19 @@
 {"entity": "Term", "id": "term:madhhab.shafii", "ar": "الشافعية", "translit": ["shafii"], "gloss": {"en": "Shafiis"}}
 {"entity": "Term", "id": "term:madhhab.hanbali", "ar": "الحنابلة", "translit": ["hanbali"], "gloss": {"en": "Hanbalis"}}
 {"entity": "Term", "id": "term:madhhab.zahiri", "ar": "الظاهرية", "translit": ["zahiri"], "gloss": {"en": "Zahiris"}}
+{"entity": "Term", "id": "term:hukm.wajib", "ar": "واجب", "translit": ["wajib"], "gloss": {"en": "obligatory"}}
+{"entity": "Term", "id": "term:hukm.mandub", "ar": "مندوب", "translit": ["mandub"], "gloss": {"en": "recommended"}}
+{"entity": "Term", "id": "term:hukm.mubah", "ar": "مباح", "translit": ["mubah"], "gloss": {"en": "neutral"}}
+{"entity": "Term", "id": "term:hukm.makruh", "ar": "مكروه", "translit": ["makruh"], "gloss": {"en": "disliked"}}
 {"entity": "Term", "id": "term:hukm.haram", "ar": "حرام", "translit": ["haram"], "gloss": {"en": "prohibited"}}
+{"entity": "Term", "id": "term:hukm.sahih", "ar": "صحيح", "translit": ["sahih"], "gloss": {"en": "valid"}}
+{"entity": "Term", "id": "term:hukm.batil", "ar": "باطل", "translit": ["batil"], "gloss": {"en": "void"}}
+{"entity": "Term", "id": "term:hukm.fasid", "ar": "فاسد", "translit": ["fasid"], "gloss": {"en": "defective"}}
 {"entity": "Term", "id": "term:hukm.jaiz", "ar": "جائز", "translit": ["jaiz"], "gloss": {"en": "permissible"}}
+{"entity": "Term", "id": "term:hukm.la_yajuz", "ar": "لا يجوز", "translit": ["la yajuz"], "gloss": {"en": "not permitted"}}
 {"entity": "Term", "id": "term:hukm.thabit", "ar": "ثابت", "translit": ["thabit"], "gloss": {"en": "affirmed"}}
 {"entity": "Term", "id": "term:hukm.muntafi", "ar": "منتفٍ", "translit": ["muntafi"], "gloss": {"en": "not affirmed"}}
+{"entity": "Term", "id": "term:hukm.unknown", "ar": "لم يُنصّ عليه في المصادر المدخلة", "translit": [], "gloss": {"en": "not stated in the entered sources"}}
 {"entity": "Term", "id": "term:prayer", "ar": "الصلاة", "translit": ["salat", "ṣalāt"], "gloss": {"en": "prayer"}}
 {"entity": "Template", "id": "tpl:qawl.ar", "lang": "ar", "pattern": "{madhhab}: {hukm} — {question}"}
 {"entity": "Template", "id": "tpl:qawl.en", "lang": "en", "pattern": "{madhhab}: {hukm} — {question}"}

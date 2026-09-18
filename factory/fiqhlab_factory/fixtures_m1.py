@@ -29,9 +29,14 @@ def build() -> list[dict]:
                              ("shafii", "الشافعية", "shafii", "Shafiis"), ("hanbali", "الحنابلة", "hanbali", "Hanbalis"),
                              ("zahiri", "الظاهرية", "zahiri", "Zahiris")]:
         add({"entity": "Term", "id": f"term:madhhab.{code}", "ar": ar, "translit": [tr], "gloss": {"en": en}})
-    for code, ar, tr, en in [("haram", "حرام", "haram", "prohibited"), ("jaiz", "جائز", "jaiz", "permissible"),
-                             ("thabit", "ثابت", "thabit", "affirmed"), ("muntafi", "منتفٍ", "muntafi", "not affirmed")]:
-        add({"entity": "Term", "id": f"term:hukm.{code}", "ar": ar, "translit": [tr], "gloss": {"en": en}})
+    for code, ar, tr, en in [("wajib", "واجب", "wajib", "obligatory"), ("mandub", "مندوب", "mandub", "recommended"),
+                             ("mubah", "مباح", "mubah", "neutral"), ("makruh", "مكروه", "makruh", "disliked"),
+                             ("haram", "حرام", "haram", "prohibited"), ("sahih", "صحيح", "sahih", "valid"),
+                             ("batil", "باطل", "batil", "void"), ("fasid", "فاسد", "fasid", "defective"),
+                             ("jaiz", "جائز", "jaiz", "permissible"), ("la_yajuz", "لا يجوز", "la yajuz", "not permitted"),
+                             ("thabit", "ثابت", "thabit", "affirmed"), ("muntafi", "منتفٍ", "muntafi", "not affirmed"),
+                             ("unknown", "لم يُنصّ عليه في المصادر المدخلة", "", "not stated in the entered sources")]:
+        add({"entity": "Term", "id": f"term:hukm.{code}", "ar": ar, "translit": [tr] if tr else [], "gloss": {"en": en}})
     add({"entity": "Term", "id": "term:prayer", "ar": "الصلاة", "translit": ["salat", "ṣalāt"],
          "gloss": {"en": "prayer"}})
     # القوالب L3: جملة واحدة لكل لغة تولّد عرض كل قول

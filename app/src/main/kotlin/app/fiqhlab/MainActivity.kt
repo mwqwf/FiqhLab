@@ -1,14 +1,117 @@
 package app.fiqhlab
 
-import android.app.Activity
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
-import android.widget.TextView
-import app.fiqhlab.engine.EngineInfo
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import java.util.Locale
 
-/** شاشة مؤقتة في M0 تثبت أن التطبيق يرى المحرك. تُستبدل في M6. */
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(TextView(this).apply { text = EngineInfo.NAME })
+        val prefs = Prefs(this)
+        val loaded = runCatching { Packs.loadBundled(this) }
+        setContent {
+            val dark = isSystemInDarkTheme()
+            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                Surface(Modifier.fillMaxSize()) {
+                    loaded.fold(
+                        onSuccess = { FiqhApp(it, prefs) },
+                        onFailure = { Text(it.message ?: "pack error", Modifier.padding(24.dp)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** حالة الواجهة العامة: اللغة والعدسة والمذهب (تُحفظ فوراً). */
+class UiState(val prefs: Prefs) {
+    var lang by mutableStateOf(prefs.lang)
+    var lens by mutableStateOf(prefs.lens)
+    var madhhab by mutableStateOf(prefs.madhhab)
+    var onboarded by mutableStateOf(prefs.onboarded)
+}
+
+/** سياق مترجم للغة التطبيق (L5)، مستقل عن لغة الجهاز. */
+fun Context.localized(lang: String): Context {
+    val conf = Configuration(resources.configuration)
+    conf.setLocale(Locale.forLanguageTag(lang))
+    return createConfigurationContext(conf)
+}
+
+sealed interface Screen {
+    data object Tabs : Screen
+    data class Masala(val id: String) : Screen
+    data class Lab(val masalaId: String?, val targeted: Boolean = false) : Screen
+}
+
+@Composable
+fun FiqhApp(data: Loaded, prefs: Prefs) {
+    val ui = remember { UiState(prefs) }
+    val base = LocalContext.current
+    val ctx = remember(ui.lang) { base.localized(ui.lang) }
+    val dir = if (ui.lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr // اتجاه الواجهة يتبع اللغة (M6.9)
+    CompositionLocalProvider(LocalContext provides ctx, LocalLayoutDirection provides dir) {
+        if (!ui.onboarded) {
+            Onboarding(data, ui)
+            return@CompositionLocalProvider
+        }
+        var stack by remember { mutableStateOf(listOf<Screen>(Screen.Tabs)) }
+        var tab by remember { mutableStateOf(0) }
+        val go: (Screen) -> Unit = { stack = stack + it }
+        val back: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) }
+        BackHandler(stack.size > 1) { back() }
+        Column {
+            if (data.manifest.dev) DevBanner()
+            when (val s = stack.last()) {
+                is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
+                is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
+                Screen.Tabs -> Scaffold(bottomBar = {
+                    NavigationBar {
+                        listOf(R.string.tab_reference, R.string.tab_lab, R.string.tab_level, R.string.tab_settings)
+                            .forEachIndexed { i, label ->
+                                NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = {},
+                                    label = { Text(stringResource(label)) })
+                            }
+                    }
+                }) { pad ->
+                    Column(Modifier.padding(pad)) {
+                        when (tab) {
+                            0 -> ReferenceTab(data, ui, go)
+                            1 -> LabHome(data, ui, go)
+                            2 -> LevelMap(data, ui, go)
+                            else -> SettingsTab(data, ui)
+                        }
+                    }
+                }
+            }
+        }
     }
 }

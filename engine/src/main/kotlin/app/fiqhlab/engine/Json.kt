@@ -13,6 +13,48 @@ object Json {
         return v
     }
 
+    /** كتابة JSON (للنسخ الاحتياطي المحلي لحالة المتعلم، M6.7). */
+    fun write(v: Any?): String = StringBuilder().also { write(v, it) }.toString()
+
+    private fun write(v: Any?, b: StringBuilder) {
+        when (v) {
+            null -> b.append("null")
+            is Boolean, is Int, is Long -> b.append(v)
+            is Number -> b.append(v.toDouble())
+            is String -> {
+                b.append('"')
+                for (c in v) {
+                    when {
+                        c == '"' -> b.append('\\').append('"')
+                        c == '\\' -> b.append('\\').append('\\')
+                        c.code < 0x20 -> b.append('\\').append('u').append(c.code.toString(16).padStart(4, '0'))
+                        else -> b.append(c)
+                    }
+                }
+                b.append('"')
+            }
+            is Map<*, *> -> {
+                b.append('{')
+                v.entries.forEachIndexed { i, (k, x) ->
+                    if (i > 0) b.append(',')
+                    write(k.toString(), b)
+                    b.append(':')
+                    write(x, b)
+                }
+                b.append('}')
+            }
+            is Iterable<*> -> {
+                b.append('[')
+                v.forEachIndexed { i, x ->
+                    if (i > 0) b.append(',')
+                    write(x, b)
+                }
+                b.append(']')
+            }
+            else -> write(v.toString(), b)
+        }
+    }
+
     private class Parser(val s: String) {
         var i = 0
 

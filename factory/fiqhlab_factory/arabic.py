@@ -22,4 +22,5 @@ def normalize(text: str) -> str:
     text = _DIACRITICS.sub("", text).translate(_MAP)
     # الحروف اللاتينية: صغيرة وبلا علامات (ṣalāh ← salah)
     text = "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
+    text = re.sub("[ʿʾ']", "", text).replace("ı", "i")  # ʿ ʾ ' والـı التركية
     return re.sub(r"\s+", " ", text).strip()

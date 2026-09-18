@@ -1,0 +1,78 @@
+"""بناء الحزمة (.flpack، ARCHITECTURE): manifest.json + graph.jsonl (+ graph.sqlite لأدوات المكتب).
+
+- التطبيق يقرأ graph.jsonl بالمحرك ويتحقق من بصمته في البيان قبل التحميل (M6.1).
+- حزمة `dev` تُبنى من المثبّتات (R0) للتطوير وحده؛ وحارس الإصدار يرفض شحن أي حزمة dev (M7).
+- الحزمة الحقيقية تُبنى من claims/ وتمرّ على حراس الثقة، ولا تحمل قولاً دون R1 ولا مقتطفاً غير مسموح.
+تشغيل: python -m fiqhlab_factory.pack dev
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+from .claims import ROOT, Corpus, load
+from .compile import compile_corpus
+from .trust import guard, shippable_excerpt
+
+ENGINE_MIN = 1
+PACKS = ROOT / "packs"
+
+
+def _lines(c: Corpus) -> str:
+    out = []
+    for k, t in sorted(c.types.items()):
+        e = c.entities[k]
+        if t == "Locus" and not shippable_excerpt(c, e):
+            e = {x: y for x, y in e.items() if x != "excerpt"}  # INV-09
+        out.append(json.dumps({"entity": t, **e}, ensure_ascii=False, sort_keys=True))
+    return "\n".join(out) + "\n"
+
+
+def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -> dict:
+    if c.errors:
+        raise ValueError("\n".join(c.errors))
+    if not dev:
+        errs = guard(c) + [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
+        if errs:
+            raise ValueError("\n".join(errs))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    body = _lines(c)
+    (out_dir / "graph.jsonl").write_text(body, encoding="utf-8", newline="\n")
+    stats = compile_corpus(c, out_dir / "graph.sqlite")
+    manifest = {
+        "id": pack_id, "version": version, "engine_min": ENGINE_MIN, "dev": dev,
+        "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+        "counts": stats["counts"], "trust_histogram": stats["trust_histogram"],
+        "sources": sorted(e["id"] for e in c.of("Source")),
+        "license_ok": True,  # مقتطفات المصادر غير المسموحة حُذفت أعلاه (INV-09)
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+                                           encoding="utf-8", newline="\n")
+    return manifest
+
+
+def dev_corpus() -> Corpus:
+    """حزمة التطوير: مثبّتات M1 والحزمة الشاهدة معاً."""
+    merged = Corpus()
+    for d in ("m1_generality", "witness_sahw"):
+        c = load(ROOT / "qa" / "fixtures" / d)
+        for k, t in c.types.items():
+            if k not in merged.entities:  # المصطلحات المشتركة تُؤخذ مرة
+                merged.entities[k], merged.types[k] = c.entities[k], t
+        merged.errors += c.errors
+    return merged
+
+
+def main(argv: list[str]) -> int:
+    if argv[:1] == ["dev"]:
+        m = build("dev", dev_corpus(), PACKS / "dev", dev=True)
+    else:
+        m = build(argv[0], load(ROOT / "claims" / argv[0]), PACKS / argv[0], dev=False)
+    print(f"✓ حزمة {m['id']}: {sum(m['counts'].values())} كياناً · sha256 {m['sha256'][:12]}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

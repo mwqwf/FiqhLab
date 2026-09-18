@@ -1,0 +1,28 @@
+{
+ "counts": {
+  "Bab": 4,
+  "Claim": 1,
+  "Dalil": 1,
+  "DecisionTable": 67,
+  "Edge": 2,
+  "Istidlal": 1,
+  "Masala": 16,
+  "Qaida": 1,
+  "Qawl": 67,
+  "Sabab": 1,
+  "Template": 2,
+  "Term": 19,
+  "Text": 112,
+  "Variable": 24
+ },
+ "dev": true,
+ "engine_min": 1,
+ "id": "dev",
+ "license_ok": true,
+ "sha256": "5846885a7501492cb8d09925fd00bbc7f80e0e8112ebdbecc8a8c208fe698a55",
+ "sources": [],
+ "trust_histogram": {
+  "R0": 68
+ },
+ "version": 1
+}

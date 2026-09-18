@@ -1,0 +1,98 @@
+package app.fiqhlab
+
+import android.content.Context
+import app.fiqhlab.engine.Evaluators
+import app.fiqhlab.engine.Graph
+import app.fiqhlab.engine.Json
+import app.fiqhlab.engine.LearnerState
+import app.fiqhlab.engine.Card
+import app.fiqhlab.engine.PackLoader
+import app.fiqhlab.engine.PackManifest
+import app.fiqhlab.engine.Plan
+import app.fiqhlab.engine.SearchIndex
+import app.fiqhlab.engine.Texts
+import app.fiqhlab.engine.str
+
+/** الحزمة المحمّلة ومرافقها. تُحمَّل مرة واحدة وتعمل بلا إنترنت (INV-07). */
+class Loaded(val manifest: PackManifest, val graph: Graph) {
+    val texts = Texts(graph)
+    val search = SearchIndex(graph)
+    val ev = Evaluators()
+    val babs = graph.of("Bab")
+    fun masailOf(bab: String) = graph.of("Masala").filter { it.str("bab_id") == bab }
+}
+
+/** تحميل الحزم المضمّنة من الأصول (M6.1). حتى M5 لا حزمة إلا dev، وحارس الإصدار (M7) يرفض شحنها. */
+object Packs {
+    fun loadBundled(ctx: Context): Loaded {
+        val id = "dev"
+        val manifest = ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() }
+        val graph = ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }
+        val (m, g) = PackLoader.load(manifest, graph)
+        return Loaded(m, g)
+    }
+}
+
+/** التفضيلات وحالة المتعلم محلياً (LearnerState محلي، ARCHITECTURE). */
+class Prefs(ctx: Context) {
+    private val p = ctx.getSharedPreferences("fiqhlab", Context.MODE_PRIVATE)
+
+    var onboarded: Boolean
+        get() = p.getBoolean("onboarded", false)
+        set(v) = p.edit().putBoolean("onboarded", v).apply()
+    var lang: String
+        get() = p.getString("lang", "ar")!!
+        set(v) = p.edit().putString("lang", v).apply()
+    var lens: String
+        get() = p.getString("lens", "student")!!
+        set(v) = p.edit().putString("lens", v).apply()
+    var madhhab: String?
+        get() = p.getString("madhhab", null)
+        set(v) = p.edit().putString("madhhab", v).apply()
+    val plan: Plan get() = Plan.FREE // Play Billing في M7
+
+    fun doneToday(today: Long): Int = if (p.getLong("day", -1) == today) p.getInt("done", 0) else 0
+    fun countExercise(today: Long) {
+        p.edit().putLong("day", today).putInt("done", doneToday(today) + 1).apply()
+    }
+
+    fun learner(): MutableMap<String, LearnerState> = decode(p.getString("learner", "{}")!!)
+    fun saveLearner(m: Map<String, LearnerState>) = p.edit().putString("learner", encode(m)).apply()
+
+    fun reports(): List<String> = (Json.parse(p.getString("reports", "[]")!!) as List<*>).map { it.toString() }
+    fun addReport(r: String) = p.edit().putString("reports", Json.write(reports() + r)).apply()
+
+    /** النسخ الاحتياطي المحلي (M6.7): نصّ JSON واحد يُصدَّر ويُستورد. */
+    fun backup(): String = Json.write(mapOf("v" to 1, "learner" to Json.parse(p.getString("learner", "{}")!!),
+        "lang" to lang, "lens" to lens, "madhhab" to madhhab))
+
+    @Suppress("UNCHECKED_CAST")
+    fun restore(json: String): Boolean = runCatching {
+        val m = Json.parse(json) as Map<String, Any?>
+        require(m["v"] == 1L)
+        saveLearner(decode(Json.write(m["learner"])))
+        lang = m["lang"] as String
+        lens = m["lens"] as String
+        madhhab = m["madhhab"] as String?
+    }.isSuccess
+
+    companion object {
+        fun encode(m: Map<String, LearnerState>): String = Json.write(m.mapValues { (_, s) ->
+            mapOf("m" to s.mastery, "a" to s.attempts, "e" to s.errors,
+                "c" to listOf(s.card.stability, s.card.difficulty, s.card.due, s.card.lastReview, s.card.reps, s.card.lapses))
+        })
+
+        @Suppress("UNCHECKED_CAST")
+        fun decode(json: String): MutableMap<String, LearnerState> =
+            (Json.parse(json) as Map<String, Map<String, Any?>>).mapValuesTo(LinkedHashMap()) { (k, v) ->
+                val c = v["c"] as List<Any?>
+                LearnerState(
+                    k, (v["m"] as Number).toDouble(),
+                    Card((c[0] as Number).toDouble(), (c[1] as Number).toDouble(), (c[2] as Number).toLong(),
+                        (c[3] as Number?)?.toLong(), (c[4] as Number).toInt(), (c[5] as Number).toInt()),
+                    (v["e"] as Map<String, Number>).mapValues { it.value.toInt() },
+                    (v["a"] as Number).toInt(),
+                )
+            }
+    }
+}
