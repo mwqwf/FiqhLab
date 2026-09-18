@@ -47,6 +47,8 @@
     "SHART",
     "MANI",
     "SABAB",
+    "THABIT",
+    "MUNTAFI",
     "UNKNOWN"
    ],
    "description": "رموز L0 عامة؛ نواتج الحزم الحسابية تأتي من إضافتها لا من هنا (INV-05)"
@@ -168,14 +170,7 @@
      "minimum": 1
     },
     "madhhab": {
-     "enum": [
-      "hanafi",
-      "maliki",
-      "shafii",
-      "hanbali",
-      "zahiri",
-      "other"
-     ]
+     "$ref": "#/$defs/Madhhab"
     },
     "role": {
      "type": "array",
@@ -396,24 +391,7 @@
    ],
    "properties": {
     "hukm": {
-     "enum": [
-      "WAJIB",
-      "MANDUB",
-      "MUBAH",
-      "MAKRUH",
-      "HARAM",
-      "SAHIH",
-      "BATIL",
-      "FASID",
-      "JAIZ",
-      "LA_YAJUZ",
-      "SHART",
-      "MANI",
-      "SABAB",
-      "YARITH",
-      "MAHJUB",
-      "UNKNOWN"
-     ]
+     "$ref": "#/$defs/Hukm"
     },
     "conditions": {
      "$ref": "#/$defs/Expr"
@@ -442,14 +420,7 @@
      "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
     },
     "madhhab": {
-     "enum": [
-      "hanafi",
-      "maliki",
-      "shafii",
-      "hanbali",
-      "zahiri",
-      "other"
-     ]
+     "$ref": "#/$defs/Madhhab"
     },
     "holder": {
      "type": "string",
@@ -473,14 +444,7 @@
      "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
     },
     "trust": {
-     "enum": [
-      "R0",
-      "R1",
-      "R2",
-      "R3",
-      "R3+",
-      "R4"
-     ]
+     "$ref": "#/$defs/Trust"
     },
     "claims": {
      "type": "array",
@@ -490,12 +454,7 @@
      }
     },
     "min_lens": {
-     "enum": [
-      "simple",
-      "student",
-      "advanced",
-      "expert"
-     ]
+     "$ref": "#/$defs/Lens"
     }
    },
    "additionalProperties": false
@@ -587,14 +546,7 @@
      "additionalProperties": false
     },
     "trust": {
-     "enum": [
-      "R0",
-      "R1",
-      "R2",
-      "R3",
-      "R3+",
-      "R4"
-     ]
+     "$ref": "#/$defs/Trust"
     },
     "status": {
      "enum": [
@@ -611,12 +563,7 @@
      }
     },
     "min_lens": {
-     "enum": [
-      "simple",
-      "student",
-      "advanced",
-      "expert"
-     ]
+     "$ref": "#/$defs/Lens"
     }
    },
    "additionalProperties": false
@@ -688,12 +635,7 @@
      }
     },
     "min_lens": {
-     "enum": [
-      "simple",
-      "student",
-      "advanced",
-      "expert"
-     ]
+     "$ref": "#/$defs/Lens"
     }
    },
    "additionalProperties": false
@@ -737,12 +679,7 @@
      }
     },
     "min_lens": {
-     "enum": [
-      "simple",
-      "student",
-      "advanced",
-      "expert"
-     ]
+     "$ref": "#/$defs/Lens"
     }
    },
    "additionalProperties": false
@@ -822,12 +759,7 @@
      }
     },
     "min_lens": {
-     "enum": [
-      "simple",
-      "student",
-      "advanced",
-      "expert"
-     ]
+     "$ref": "#/$defs/Lens"
     }
    },
    "additionalProperties": false
@@ -862,24 +794,7 @@
         "$ref": "#/$defs/Expr"
        },
        "then": {
-        "enum": [
-         "WAJIB",
-         "MANDUB",
-         "MUBAH",
-         "MAKRUH",
-         "HARAM",
-         "SAHIH",
-         "BATIL",
-         "FASID",
-         "JAIZ",
-         "LA_YAJUZ",
-         "SHART",
-         "MANI",
-         "SABAB",
-         "YARITH",
-         "MAHJUB",
-         "UNKNOWN"
-        ]
+        "$ref": "#/$defs/Hukm"
        },
        "qawl_id": {
         "type": "string",
@@ -912,12 +827,7 @@
      "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
     },
     "level": {
-     "enum": [
-      "simple",
-      "student",
-      "advanced",
-      "expert"
-     ]
+     "$ref": "#/$defs/Lens"
     },
     "prerequisites": {
      "type": "array",
@@ -1000,12 +910,7 @@
      ]
     },
     "level": {
-     "enum": [
-      "simple",
-      "student",
-      "advanced",
-      "expert"
-     ]
+     "$ref": "#/$defs/Lens"
     },
     "generator": {
      "type": "string",
@@ -1088,6 +993,7 @@
    "type": "object",
    "required": [
     "id",
+    "key",
     "owner_ref",
     "kind",
     "lang",
@@ -1123,12 +1029,7 @@
      "pattern": "^[a-z]{2,3}$"
     },
     "level": {
-     "enum": [
-      "simple",
-      "student",
-      "advanced",
-      "expert"
-     ]
+     "$ref": "#/$defs/Lens"
     },
     "body": {
      "type": "string",
@@ -1144,9 +1045,14 @@
     "source_lang": {
      "type": "string",
      "pattern": "^[a-z]{2,3}$"
+    },
+    "key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
     }
    },
-   "additionalProperties": false
+   "additionalProperties": false,
+   "description": "نص واحد = مفتاح × لغة × مستوى (INV-11). المفتاح key هو ما تحيل إليه حقول *_key، وid فريد لكل نسخة"
   }
  }
 }

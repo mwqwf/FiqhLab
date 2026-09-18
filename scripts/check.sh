@@ -8,8 +8,8 @@ if [ -z "${JAVA_HOME:-}" ] && [ -d "/c/Program Files/Android/Android Studio/jbr"
   export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 fi
 
-echo "== 1/3 حراس الوثائق"
-(cd factory && python -m fiqhlab_factory.guards)
+echo "== 1/3 حراس الوثائق والدعاوى"
+(cd factory && python -m fiqhlab_factory.guards && python -m fiqhlab_factory.claims)
 
 echo "== 2/3 اختبارات المصنع"
 (cd factory && python -m unittest discover -s tests -q)

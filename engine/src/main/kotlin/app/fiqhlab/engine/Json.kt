@@ -1,0 +1,118 @@
+package app.fiqhlab.engine
+
+/**
+ * قارئ JSON صغير بلا اعتمادات (الحزم تخزّن الشروط والجداول نصوصَ JSON).
+ * الأنواع: Map<String, Any?> · List<Any?> · String · Double/Long · Boolean · null.
+ */
+object Json {
+    fun parse(text: String): Any? {
+        val p = Parser(text)
+        val v = p.value()
+        p.ws()
+        require(p.i == text.length) { "JSON: نص زائد عند ${p.i}" }
+        return v
+    }
+
+    private class Parser(val s: String) {
+        var i = 0
+
+        fun ws() {
+            while (i < s.length && s[i].isWhitespace()) i++
+        }
+
+        fun value(): Any? {
+            ws()
+            require(i < s.length) { "JSON: نهاية مبكرة" }
+            return when (val c = s[i]) {
+                '{' -> obj()
+                '[' -> arr()
+                '"' -> str()
+                't' -> lit("true", true)
+                'f' -> lit("false", false)
+                'n' -> lit("null", null)
+                else -> if (c == '-' || c.isDigit()) num() else throw IllegalArgumentException("JSON: رمز غير متوقع '$c' عند $i")
+            }
+        }
+
+        fun lit(w: String, v: Any?): Any? {
+            require(s.startsWith(w, i)) { "JSON: متوقع $w عند $i" }
+            i += w.length
+            return v
+        }
+
+        fun num(): Any {
+            val st = i
+            while (i < s.length && (s[i].isDigit() || s[i] in "+-.eE")) i++
+            val t = s.substring(st, i)
+            return if (t.any { it in ".eE" }) t.toDouble() else t.toLong()
+        }
+
+        fun str(): String {
+            val b = StringBuilder()
+            i++
+            while (true) {
+                require(i < s.length) { "JSON: نص غير مغلق" }
+                val c = s[i++]
+                if (c == '"') return b.toString()
+                if (c != '\\') {
+                    b.append(c)
+                    continue
+                }
+                when (val e = s[i++]) {
+                    'n' -> b.append('\n')
+                    't' -> b.append('\t')
+                    'r' -> b.append('\r')
+                    'b' -> b.append(8.toChar())
+                    'f' -> b.append(12.toChar())
+                    'u' -> {
+                        b.append(s.substring(i, i + 4).toInt(16).toChar())
+                        i += 4
+                    }
+                    else -> b.append(e)
+                }
+            }
+        }
+
+        fun arr(): List<Any?> {
+            val out = ArrayList<Any?>()
+            i++
+            ws()
+            if (s[i] == ']') {
+                i++
+                return out
+            }
+            while (true) {
+                out.add(value())
+                ws()
+                when (s[i++]) {
+                    ']' -> return out
+                    ',' -> {}
+                    else -> throw IllegalArgumentException("JSON: متوقع , أو ] عند ${i - 1}")
+                }
+            }
+        }
+
+        fun obj(): Map<String, Any?> {
+            val out = LinkedHashMap<String, Any?>()
+            i++
+            ws()
+            if (s[i] == '}') {
+                i++
+                return out
+            }
+            while (true) {
+                ws()
+                val k = str()
+                ws()
+                require(s[i++] == ':') { "JSON: متوقع : عند ${i - 1}" }
+                out[k] = value()
+                ws()
+                when (s[i++]) {
+                    '}' -> return out
+                    ',' -> {}
+                    else -> throw IllegalArgumentException("JSON: متوقع , أو } عند ${i - 1}")
+                }
+            }
+        }
+    }
+}

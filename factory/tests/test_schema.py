@@ -28,7 +28,7 @@ VALID = {
     "Term": {"id": "term:salah", "ar": "الصلاة", "translit": ["salah", "salat", "ṣalāh"],
              "gloss": {"en": "prayer"}, "def": {"en": {"simple": "The ritual prayer."}}},
     "Template": {"id": "tpl:ruling.en", "lang": "en", "pattern": "{madhhab} holds that {act} is {hukm}"},
-    "Text": {"id": "text:akdariyya.title", "owner_ref": "masala:akdariyya", "kind": "title", "lang": "ar",
+    "Text": {"id": "text:akdariyya.title.ar", "key": "text:akdariyya.title", "owner_ref": "masala:akdariyya", "kind": "title", "lang": "ar",
              "level": "simple", "body": "المسألة الأكدرية", "provenance": "human", "source_lang": "ar"},
     "ExerciseTemplate": {"id": "ex:what-if", "kind": "what_if", "level": "advanced",
                          "generator": "generic.what_if", "grader": "generic.table"},

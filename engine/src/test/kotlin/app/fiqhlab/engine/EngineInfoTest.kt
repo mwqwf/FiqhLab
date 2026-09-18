@@ -5,7 +5,7 @@ import org.junit.Test
 
 class EngineInfoTest {
     @Test
-    fun schemaStartsAtZeroUntilM1() {
-        assertEquals(0, EngineInfo.SCHEMA_VERSION)
+    fun schemaIsV1() {
+        assertEquals(1, EngineInfo.SCHEMA_VERSION)
     }
 }
