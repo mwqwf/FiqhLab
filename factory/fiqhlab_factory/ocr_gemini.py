@@ -1,0 +1,104 @@
+"""OCR صفحات طبعات الملك العام بـGemini (المستوى المجاني، P-002) — مكتبة قياسية فقط.
+
+لكل صفحة: صورة من archive.org ← نص حرفي بلا تصحيح ولا إضافة، ويُعلَّم الهامش (حواشي المحقق/المصحح)
+منفصلاً عن المتن (D-014). الناتج JSONL: {leaf, page_label, body, margin, model}.
+تشغيل: python -m fiqhlab_factory.ocr_gemini <archive_id> <from_leaf> <to_leaf> <out.jsonl> [keys_file]
+المفاتيح تُدوَّر، ويُتخطّى المنجز (استئناف)، ويُكتب كل سطر فور إنجازه.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+MODELS = ["gemini-flash-lite-latest", "gemini-3.6-flash", "gemini-flash-latest"]
+PROMPT = (
+    "هذه صورة صفحة من كتاب فقه مطبوع قديم. انسخ نصّها العربي حرفياً كما هو مطبوع تماماً: "
+    "لا تصحّح، ولا تكمل، ولا تشكّل ما لم يُشكَّل، ولا تضف شيئاً. احفظ ترتيب الأسطر. "
+    "أعد JSON فقط بالمفاتيح: page_label (رقم الصفحة المطبوع إن ظهر وإلا \"\"), "
+    "body (المتن الرئيس، سطر لكل سطر), margin (نص الهامش أو الحاشية أو الطرة إن وُجد وإلا \"\")."
+)
+
+
+def page_image(archive_id: str, leaf: int) -> bytes:
+    url = f"https://archive.org/download/{archive_id}/page/n{leaf}_w1000.jpg"
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                return r.read()
+        except Exception:  # noqa: BLE001 — الشبكة؛ نعيد
+            time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"تعذّر تنزيل الورقة {leaf}")
+
+
+def ocr(img: bytes, key: str, model: str) -> dict:
+    body = {
+        "contents": [{"parts": [{"text": PROMPT},
+                                {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(img).decode()}}]}],
+        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
+    }
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
+        data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        out = json.loads(r.read())
+    text = out["candidates"][0]["content"]["parts"][0]["text"]
+    return shape(json.loads(text))
+
+
+def shape(r) -> dict:
+    """النموذج يعيد أحياناً قائمةً أو أسطراً في قائمة؛ نوحّد الشكل إلى {page_label, body, margin} نصوصاً."""
+    if isinstance(r, list):
+        r = r[0] if r and isinstance(r[0], dict) else {"body": r}
+    def txt(v):
+        return "\n".join(map(str, v)) if isinstance(v, list) else str(v or "")
+    return {"page_label": txt(r.get("page_label")), "body": txt(r.get("body")), "margin": txt(r.get("margin"))}
+
+
+def main(argv: list[str]) -> int:
+    archive_id, a, b, out = argv[0], int(argv[1]), int(argv[2]), Path(argv[3])
+    keys_src = argv[4] if len(argv) > 4 else None
+    keys = (Path(keys_src).read_text().split() if keys_src else os.environ["GEMINI_KEYS"].split())
+    done = set()
+    if out.exists():
+        done = {json.loads(ln)["leaf"] for ln in out.read_text(encoding="utf-8").splitlines() if ln.strip()}
+    k = a  # كل عامل يبدأ بمفتاح مختلف
+    dead: set[tuple[int, str]] = set()
+    with out.open("a", encoding="utf-8") as f:
+        for leaf in range(a, b + 1):
+            if leaf in done:
+                continue
+            img = page_image(archive_id, leaf)
+            result = None
+            for _ in range(len(keys) * len(MODELS)):
+                model = next((m for m in MODELS if (k % len(keys), m) not in dead), None)
+                if model is None:
+                    k += 1
+                    continue
+                try:
+                    result = ocr(img, keys[k % len(keys)], model)
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code in (429, 403, 400, 404):  # 503 زحام عابر فلا يُميت المفتاح
+                        dead.add((k % len(keys), model))
+                    k += 1
+                except Exception:  # noqa: BLE001 — ردّ معطوب أو مهلة
+                    k += 1
+            if result is None:
+                print(f"✗ نفدت المفاتيح عند الورقة {leaf}", flush=True)
+                return 2
+            f.write(json.dumps({"leaf": leaf, "page_label": result["page_label"],
+                                "body": result["body"], "margin": result["margin"],
+                                "model": model}, ensure_ascii=False) + "\n")
+            f.flush()
+            print(f"✓ {leaf}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
