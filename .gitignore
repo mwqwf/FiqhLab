@@ -1,0 +1,13 @@
+.gradle/
+build/
+*/build/
+local.properties
+.idea/
+*.iml
+__pycache__/
+.pytest_cache/
+# النصوص الكاملة للمصادر داخلية لا تُودع ولا تُشحن (D-006 · INV-09)
+factory/corpus/
+secure/
+hs_err_pid*.log
+replay_pid*.log
