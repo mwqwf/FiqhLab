@@ -12,6 +12,7 @@ import re
 import sys
 from pathlib import Path
 
+from .ocr_gemini import shape
 from .trust import STORE
 
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
@@ -71,6 +72,7 @@ def main(argv: list[str]) -> int:
     name, patterns = argv[0], argv[1:]
     pages = [json.loads(ln) for pat in patterns for f in glob.glob(pat)
              for ln in Path(f).read_text(encoding="utf-8").splitlines() if ln.strip()]
+    pages = [{**p, **shape(p)} for p in pages]  # سطور قديمة قبل توحيد الشكل
     segs = segments(pages)
     out = STORE / f"{name}.jsonl"
     out.write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in segs), encoding="utf-8")

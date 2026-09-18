@@ -1,0 +1,228 @@
+"""خط المصنع M3: باب من كتاب ← دعاوى مهيكلة متحقَّق منها.
+
+M3.1 تقسيم الباب إلى قطع صفحات · M3.2 مسودات بنموذج (المتغيّرات والأقوال والشروط وسبب الخلاف)
+مع إلزام بمقتطف · «لصق» المقتطف بنص المخزن حرفياً أو رفضه · M3.3 تحقق دلالي بنموذج من عائلة أخرى ·
+M3.5 جداول قرار لكل مذهب · M3.6 طابور مراجعة للمختلف عليه · M3.8 التكلفة في llm_usage.jsonl.
+
+الناتج: claims/<pack>/<source>.<part>.jsonl (مصدر الحقيقة، D-006) و qa/review_queue.jsonl.
+تشغيل: python -m fiqhlab_factory.extract <pack> <source-id> "<كتاب>" [pages_per_chunk]
+"""
+from __future__ import annotations
+
+import difflib
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+from .arabic import normalize
+from .claims import ROOT, expr_vars
+from .llm import EXTRACTOR, VERIFIER, Client
+from .trust import excerpt_hash, load_store
+
+MADHHABS = ["hanafi", "maliki", "shafii", "hanbali", "zahiri", "other"]
+HUKMS = ["WAJIB", "MANDUB", "MUBAH", "MAKRUH", "HARAM", "SAHIH", "BATIL", "FASID", "JAIZ", "LA_YAJUZ",
+         "SHART", "MANI", "SABAB", "THABIT", "MUNTAFI"]
+SABABS = ["thubut_khabar", "umum_khusus", "itlaq_taqyid", "taarud_qiyas_khabar", "ishtirak_lafzi", "mafhum",
+          "haqiqa_majaz", "naskh", "taarud_adilla", "other"]
+
+EXTRACT_PROMPT = """أنت مساعد في مصنع بيانات فقهية. أمامك نص من كتاب «{title}» مقسوماً بصفحاته.
+استخرج **كل مسألة خلافية أو إجماعية** يذكرها النص، ولا تضف شيئاً ليس في النص (لا من علمك).
+لكل مسألة أعد:
+- key: معرّف لاتيني قصير (a-z وأرقام و_)، title_ar وtitle_en: عنوان قصير، question_ar وquestion_en: سؤال المسألة.
+- variables: الوقائع المؤثرة في الحكم كمتغيّرات: key لاتيني، type من bool|enum|int، values (لـenum)، ar، en، role اختياري من shart|mani|sabab.
+- aqwal: لكل قول ينسبه النص: madhhab من {madhhabs} — **الحكاية قبل الدعوى:** لا تضع مذهباً إلا إذا سمّى النص إمامه نفسه (أبو حنيفة، مالك، الشافعي، أحمد، داود/أهل الظاهر) أو قال «أصحاب فلان/مذهب فلان»؛ وأما التلاميذ والأصحاب والصحابة والأفراد (أبو يوسف، ابن القاسم، ابن أبي ليلى…) و«الجمهور» فـother مع الاسم في holder كما في النص،
+  holder (اسم القائل كما في النص أو ""), hukm من {hukms}،
+  conditions: شرط على المتغيّرات بصيغة JSON: {{"all":[...]}} أو {{"any":[...]}} أو {{"not":...}} أو {{"var":"<key>","op":"eq|ne|in|lt|le|gt|ge","value":...}} أو {{"const":true}}،
+  excerpt: **مقتطف حرفي منسوخ من النص كما هو** (من 6 إلى 40 كلمة) يدل على نسبة هذا القول، page: رقم صفحته.
+- sabab: سبب الخلاف إن صرّح به النص: type من {sababs}، excerpt حرفي، page. أو null.
+أعد JSON فقط: {{"masail":[...]}}. إن لم تجد مسألة فأعد {{"masail":[]}}.
+
+النص:
+{text}
+"""
+
+VERIFY_PROMPT = """أنت مدقّق مستقل. هل يدل المقتطف التالي من كتاب «{title}» على الدعوى المذكورة، دلالةً صريحة؟
+المقتطف: «{excerpt}»
+الدعوى: ينسب الكتاب إلى «{who}» في مسألة «{question}» أن الحكم: {hukm}{cond}.
+أعد JSON فقط: {{"agree": true أو false, "why": "سبب قصير"}}"""
+
+
+def snap(excerpt: str, pages: dict[int, str], page_hint: int | None) -> tuple[int, str] | None:
+    """يلصق المقتطف بنص المخزن: مطابقة حرفية بعد التطبيع، وإلا أقرب نافذة بتشابه ≥ 0.95 تُؤخذ هي المقتطف.
+    المقتطف الناتج جزء من نص المخزن نفسه، فيمرّ على متحقِّق INV-01 بلا تسامح."""
+    needle = normalize(excerpt)
+    if len(needle) < 8:
+        return None
+    order = sorted(pages, key=lambda p: (p != page_hint, abs((p or 0) - (page_hint or 0))))
+    for p in order:
+        if needle in normalize(pages[p]):
+            return p, needle
+    best = (0.0, None, None)
+    words = needle.split()
+    for p in order:
+        hay = normalize(pages[p]).split()
+        n = len(words)
+        for i in range(0, max(1, len(hay) - n + 1)):
+            for m in (n - 1, n, n + 1):
+                win = " ".join(hay[i:i + m])
+                r = difflib.SequenceMatcher(None, needle, win).ratio()
+                if r > best[0]:
+                    best = (r, p, win)
+    return (best[1], best[2]) if best[0] >= 0.95 else None
+
+
+def slug(s: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+    return s or "x"
+
+
+def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
+    segs = [s for s in load_store(source_id) if s["path"][0] == kitab and s["origin"] == "author"]
+    if not segs:
+        raise SystemExit(f"لا نص في المخزن لـ{source_id} > {kitab}")
+    src = next(json.loads(ln) for ln in (ROOT / "claims" / "common" / "sources.jsonl").read_text(encoding="utf-8").splitlines()
+               if ln.strip() and json.loads(ln)["id"] == source_id)
+    title = src["title"]
+    pages: dict[int, list[dict]] = {}
+    for s in segs:
+        pages.setdefault(s["page"], []).append(s)
+    page_nums = sorted(pages)
+    ext, ver = Client(EXTRACTOR), Client(VERIFIER)
+    bab = f"bab:{pack}"
+    out_dir = ROOT / "claims" / pack
+    out_dir.mkdir(parents=True, exist_ok=True)
+    review = ROOT / "qa" / "review_queue.jsonl"
+    stats = {"masail": 0, "aqwal": 0, "snapped": 0, "rejected_excerpt": 0, "agreed": 0, "disputed": 0}
+    for ci in range(0, len(page_nums), per_chunk):
+        chunk = page_nums[ci:ci + per_chunk]
+        part = f"{slug(source_id.split(':')[1])}.p{chunk[0]}"
+        out_file = out_dir / f"{part}.jsonl"
+        if out_file.exists():  # استئناف
+            continue
+        text = "\n\n".join(f"[صفحة {p}]\n" + "\n".join(s["text"] for s in pages[p]) for p in chunk)
+        page_text = {p: "\n".join(s["text"] for s in pages[p]) for p in chunk}
+        draft, model = ext.ask(EXTRACT_PROMPT.format(title=title, madhhabs="|".join(MADHHABS), hukms="|".join(HUKMS),
+                                                     sababs="|".join(SABABS), text=text), tag=f"extract:{part}")
+        rows: list[dict] = []
+        for m in (draft or {}).get("masail", []):
+            mid = f"masala:{pack}.b{chunk[0]}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
+            var_ids = []
+            for v in m.get("variables", []):
+                vid = f"var:{pack}.{slug(v.get('key', ''))}"
+                var_ids.append(vid)
+                rows.append({"entity": "Variable", "id": vid, "name_key": f"text:{vid[4:]}.name",
+                             "type": v.get("type") if v.get("type") in ("bool", "enum", "int") else "bool",
+                             **({"values": [str(x) for x in v["values"]]} if v.get("values") else {}),
+                             **({"role": v["role"]} if v.get("role") in ("shart", "mani", "sabab") else {})})
+                rows += texts(vid, f"{vid[4:]}.name", "name", v.get("ar", ""), v.get("en", ""))
+            rows.append({"entity": "Masala", "id": mid, "bab_id": bab, "title_key": f"text:{mid[7:]}.title",
+                         "question_key": f"text:{mid[7:]}.q", "status": "active", "variables": sorted(set(var_ids))})
+            m.setdefault("title_ar", m.get("question_ar") or mid)
+            m.setdefault("question_ar", m["title_ar"])
+            rows += texts(mid, f"{mid[7:]}.title", "title", m.get("title_ar", ""), m.get("title_en", ""))
+            rows += texts(mid, f"{mid[7:]}.q", "question", m.get("question_ar", ""), m.get("question_en", ""))
+            stats["masail"] += 1
+            seen: dict[str, int] = {}
+            for q in m.get("aqwal", []):
+                madhhab = q.get("madhhab") if q.get("madhhab") in MADHHABS else "other"
+                hukm = q.get("hukm") if q.get("hukm") in HUKMS else None
+                if not hukm:
+                    continue
+                n = seen[madhhab] = seen.get(madhhab, 0) + 1
+                qid = f"qawl:{mid[7:]}.{madhhab}" + (f".{n}" if n > 1 else "")
+                stats["aqwal"] += 1
+                snapped = snap(q.get("excerpt", ""), page_text, q.get("page"))
+                if not snapped:
+                    stats["rejected_excerpt"] += 1
+                    append(review, {"why": "مقتطف غير موجود في النص (INV-01)", "qawl": qid, "draft": q, "model": model})
+                    continue
+                page, excerpt = snapped
+                stats["snapped"] += 1
+                seg = pages[page][0]
+                lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{excerpt}".encode()).hexdigest()[:16]
+                who = q.get("holder") or madhhab
+                cond = bind(q.get("conditions") or {"const": True}, pack)
+                if cond is None or not expr_vars(cond) <= set(var_ids):
+                    append(review, {"why": "شرط يقرأ متغيّراً ليس من المسألة", "qawl": qid, "draft": q})
+                    stats["rejected_excerpt"] += 1
+                    continue
+                verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=excerpt, who=who,
+                                                               question=m.get("question_ar", ""), hukm=hukm,
+                                                               cond=f" بشرط {json.dumps(cond, ensure_ascii=False)}"),
+                                          tag=f"verify:{qid}")
+                agree = bool((verdict or {}).get("agree"))
+                stats["agreed" if agree else "disputed"] += 1
+                cid = "claim:" + lid[4:]
+                rows.append({"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
+                             "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)})
+                rows.append({"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
+                             "statement": f"{who}: {hukm}", "locus_ids": [lid],
+                             "extractor": {"model": model, "version": "m3.v1", "run": part},
+                             "verifier": {"models": [vmodel], "agree": agree},
+                             "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"})
+                rows.append({"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab,
+                             **({"holder": q["holder"]} if q.get("holder") else {}), "rank_in_madhhab": "unknown",
+                             "ruling": {"hukm": hukm, "conditions": cond}, "trust": "R1" if agree else "R0",
+                             "claims": [cid]})
+                if agree:
+                    rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": madhhab + (f".{n}" if n > 1 else ""),
+                                 "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
+                else:
+                    append(review, {"why": "النموذج الثاني لم يوافق", "qawl": qid, "excerpt": excerpt,
+                                    "verifier": verdict, "model": vmodel})
+        out_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in dedupe(rows)), encoding="utf-8")
+        print(f"✓ {part}: {stats}", flush=True)
+    return stats
+
+
+def bind(e, pack: str):
+    """يربط مفاتيح المتغيّرات في شرط النموذج بمعرّفاتها في الرسم؛ الصيغة المعطوبة ترجع None."""
+    if not isinstance(e, dict):
+        return None
+    if "var" in e:
+        if e.get("op") not in ("eq", "ne", "in", "lt", "le", "gt", "ge", "has") or "value" not in e:
+            return None
+        return {"var": f"var:{pack}.{slug(str(e['var']).split('.')[-1].split(':')[-1])}", "op": e["op"], "value": e["value"]}
+    for k in ("all", "any"):
+        if k in e:
+            items = [bind(x, pack) for x in e[k] or []]
+            return None if any(i is None for i in items) else {k: items}
+    if "not" in e:
+        inner = bind(e["not"], pack)
+        return None if inner is None else {"not": inner}
+    if "const" in e:
+        return {"const": bool(e["const"])}
+    return None
+
+
+def texts(owner: str, key: str, kind: str, ar: str, en: str) -> list[dict]:
+    out = []
+    for lang, body in (("ar", ar), ("en", en)):
+        if body:
+            out.append({"entity": "Text", "id": f"text:{key}.{lang}", "key": f"text:{key}", "owner_ref": owner,
+                        "kind": kind, "lang": lang, "level": "student", "body": body,
+                        "provenance": "machine" if lang == "en" else "machine+verified", "source_lang": "ar"})
+    return out
+
+
+def dedupe(rows: list[dict]) -> list[dict]:
+    seen, out = set(), []
+    for r in rows:
+        k = (r["entity"], r.get("id") or json.dumps(r, sort_keys=True, ensure_ascii=False))
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    return out
+
+
+def append(path: Path, row: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    print(run(a[0], a[1], a[2], int(a[3]) if len(a) > 3 else 4))

@@ -51,7 +51,8 @@ def load(directory: Path) -> Corpus:
                 continue
             k = key_of(type_, raw)
             if k in c.entities:
-                c.errors.append(f"{where}: المعرّف {k} مكرر")
+                if c.entities[k] != raw:  # التكرار المطابق حرفياً (متغيّر مشترك بين قطعتين) مقبول
+                    c.errors.append(f"{where}: المعرّف {k} مكرر بمضمون مختلف")
                 continue
             c.entities[k], c.types[k] = raw, type_
     c.errors += check_references(c)
