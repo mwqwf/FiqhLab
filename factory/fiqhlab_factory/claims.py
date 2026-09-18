@@ -129,7 +129,8 @@ def main(argv: list[str]) -> int:
     c = load(d)
     if "--lock" in argv and not c.errors:
         write_lock(c, d / "ids.lock")
-    errors = c.errors + check_id_lock(c, d / "ids.lock")
+    from .trust import guard as trust_guard  # استيراد متأخر: trust يعتمد على claims
+    errors = c.errors + check_id_lock(c, d / "ids.lock") + (trust_guard(c) if not c.errors else [])
     for e in errors:
         print(f"✗ {e}")
     if not errors:

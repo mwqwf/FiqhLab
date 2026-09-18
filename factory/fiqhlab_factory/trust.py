@@ -1,0 +1,107 @@
+"""محرك المصادر والثقة (M2.4–M2.6، docs/TRUST_MODEL.md).
+
+- المخزن الداخلي (غير مشحون، D-006): `factory/store/<source-id-name>.jsonl`، كل سطر مقطع
+  {path[], vol?, page?, origin: author|modern_addition, text}.
+- متحقِّق المقتطف: المقتطف (بعد التطبيع) موجود حرفياً في مقطع يطابق موضعه، ومن متن المؤلف (D-014).
+- حاسب الرتبة R0…R3+ للقول من دعاواه، والحراس: الرتبة المعلنة لا تتجاوز المحسوبة،
+  و«المعتمد/المشهور» لا تُقال إلا لقول R3+، ولا يُشحن نص مصدر غير مسموح (INV-09).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+from .arabic import normalize
+from .claims import Corpus
+
+STORE = Path(__file__).resolve().parents[1] / "store"
+RANKS = ["R0", "R1", "R2", "R3", "R3+", "R4"]
+TARJIH_WORDS = [normalize(w) for w in ("المعتمد", "المشهور", "الراجح", "المذهب عندهم", "وعليه الفتوى")]
+
+
+def excerpt_hash(excerpt: str) -> str:
+    return "sha256:" + hashlib.sha256(normalize(excerpt).encode("utf-8")).hexdigest()
+
+
+def load_store(source_id: str, store: Path = STORE) -> list[dict]:
+    f = store / f"{source_id.split(':', 1)[1]}.jsonl"
+    if not f.exists():
+        return []
+    return [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def verify_locus(locus: dict, segments: list[dict]) -> str | None:
+    """None إن صحّ، وإلا سبب الرفض."""
+    if excerpt_hash(locus["excerpt"]) != locus["excerpt_hash"]:
+        return "بصمة المقتطف لا تطابق نصه"
+    needle = normalize(locus["excerpt"])
+    if len(needle) < 8:
+        return "مقتطف أقصر من أن يُتحقَّق منه"
+    placed = [s for s in segments
+              if s["path"][:len(locus["path"])] == locus["path"]
+              and locus.get("vol") in (None, s.get("vol")) and locus.get("page") in (None, s.get("page"))]
+    if not placed:
+        return "لا مقطع في المخزن بهذا الموضع"
+    hits = [s for s in placed if needle in normalize(s["text"])]
+    if not hits:
+        return "المقتطف غير موجود في موضعه"
+    if all(s.get("origin", "author") != "author" for s in hits):
+        return "المقتطف من إضافة حديثة لا من متن المؤلف (D-014)"
+    return None
+
+
+def verified_loci(c: Corpus, store: Path = STORE) -> dict[str, str | None]:
+    cache: dict[str, list[dict]] = {}
+    out = {}
+    for loc in c.of("Locus"):
+        segs = cache.setdefault(loc["source_id"], load_store(loc["source_id"], store))
+        out[loc["id"]] = verify_locus(loc, segs)
+    return out
+
+
+def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
+    """الرتبة المستحقة للقول من دعاواه النشطة (TRUST_MODEL)."""
+    all_claims = [c.entities[i] for i in qawl["claims"] if i in c.entities]
+    if any(k["status"] == "disputed" for k in all_claims):
+        return "R0"
+    good = [k for k in all_claims if k["status"] == "active" and k.get("verifier", {}).get("agree")
+            and k["locus_ids"] and all(ok.get(li) is None and li in ok for li in k["locus_ids"])]
+    if not good:
+        return "R0"
+    sources = {c.entities[li]["source_id"] for k in good for li in k["locus_ids"]}
+    authors = {c.entities[s]["author"] for s in sources}
+    in_madhhab = [s for s in sources if "madhhab_text" in c.entities[s]["role"]
+                  and c.entities[s].get("madhhab") == qawl["madhhab"]]
+    tarjih = [k for k in good if k["kind"] == "tarjih" and any(
+        "tarjih" in c.entities[c.entities[li]["source_id"]]["role"] for li in k["locus_ids"])]
+    if in_madhhab and tarjih:
+        return "R3+"
+    if in_madhhab:
+        return "R3"
+    return "R2" if len(authors) >= 2 else "R1"
+
+
+def guard(c: Corpus, store: Path = STORE) -> list[str]:
+    errors: list[str] = []
+    ok = verified_loci(c, store)
+    errors += [f"{lid}: {why}" for lid, why in ok.items() if why]
+    ranks = {}
+    for q in c.of("Qawl"):
+        r = compute_rank(c, q, ok)
+        ranks[q["id"]] = r
+        if RANKS.index(q["trust"]) > RANKS.index(r) and q["trust"] != "R4":
+            errors.append(f"{q['id']}: الرتبة المعلنة {q['trust']} أعلى من المستحقة {r}")
+    # حارس الرتبة: ألفاظ الترجيح في نصوص العرض لا تكون إلا لقول R3+
+    for t in c.of("Text"):
+        if any(w in normalize(t["body"]) for w in TARJIH_WORDS):
+            owner = t["owner_ref"]
+            if not (owner.startswith("qawl:") and ranks.get(owner) == "R3+"):
+                errors.append(f"{t['id']}: لفظ ترجيح في نص لا يملكه قول R3+ (INV-03)")
+    return errors
+
+
+def shippable_excerpt(c: Corpus, locus: dict) -> bool:
+    """INV-09: لا يُشحن مقتطف مصدر رخصته لا تسمح."""
+    src = c.entities.get(locus["source_id"])
+    return bool(src and src["shippable_text"])

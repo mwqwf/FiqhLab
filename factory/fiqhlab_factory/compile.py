@@ -35,6 +35,8 @@ def compile_corpus(c: Corpus, out: Path, schema_version: int = 1) -> dict:
     counts: dict[str, int] = {}
     for k, t in sorted(c.types.items()):
         e = c.entities[k]
+        if t == "Locus" and not c.entities.get(e["source_id"], {}).get("shippable_text"):
+            e = {x: y for x, y in e.items() if x != "excerpt"}  # INV-09: الموضع والبصمة يُشحنان، والنص لا
         counts[t] = counts.get(t, 0) + 1
         db.execute("INSERT INTO entity VALUES(?,?,?)", (k, t, json.dumps(e, ensure_ascii=False, sort_keys=True)))
         if t == "Text":
