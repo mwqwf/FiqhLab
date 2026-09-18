@@ -16,8 +16,24 @@ from .ocr_gemini import shape
 from .trust import STORE
 
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
-KITAB_RE = re.compile(r"^\s*\*?\s*\(?\s*(كتاب\s+[^()*]{2,40}?)\s*\)?\s*\*?\s*$")
-HEAD_RE = re.compile(r"^\s*\*\s*\(\s*(.{3,80}?)\s*\)\s*\*\s*$")  # «*( القول في … )*»
+FRAME = "()*﴿﴾«»[]{}-ـ.:،؛ "
+ORNAMENT_RE = re.compile(r"^(?:ه\s+)?(.*?)(?:\s+ه)?$")  # الزخرفة حول العناوين تُقرأ «ه»
+
+
+def heading(line: str) -> tuple[str, str] | None:
+    """(kind, title) إن كان السطر عنواناً: kitab لـ«كتاب …»، وbab لما أحاطته أقواس أو نجوم أو زخرفة."""
+    raw = line.strip()
+    inner = re.sub(r"[\s0-9٠-٩۰-۹]+$", "", ORNAMENT_RE.match(raw).group(1).strip(FRAME)).strip(FRAME)
+    if not inner or inner.startswith("بسم الله") or re.search(r"[0-9٠-٩۰-۹]", inner):
+        return None  # البسملة وتذييل الصفحة ليسا عناوين
+    framed = any(ch in raw for ch in "()*﴿﴾") and len(inner) <= 70
+    if inner.startswith("كتاب") and len(inner.split()) <= 7 and (framed or len(raw.split()) <= 5):
+        return "kitab", re.sub(r"\s*[:.].*$", "", inner).strip()
+    if framed and len(inner.split()) <= 10 and raw.lstrip(FRAME + "ه")[:1] and inner and not inner.endswith(("?", "؟")):
+        stripped = raw.strip(FRAME + "ه ")
+        if stripped == inner or len(stripped) - len(inner) <= 2:
+            return "bab", inner
+    return None
 
 
 def page_number(label: str) -> int | None:
@@ -49,16 +65,12 @@ def segments(pages: list[dict]) -> list[dict]:
                 buf.clear()
 
         for line in (p.get("body") or "").splitlines():
-            if m := HEAD_RE.match(line):
+            if h := heading(line):
                 flush()
-                title = m.group(1).strip()
-                if title.startswith("كتاب"):
-                    kitab, bab = title, ""
+                if h[0] == "kitab":
+                    kitab, bab = h[1], ""
                 else:
-                    bab = title
-            elif (m := KITAB_RE.match(line)) and len(line.split()) <= 6:
-                flush()
-                kitab, bab = m.group(1).strip(), ""
+                    bab = h[1]
             elif line.strip():
                 buf.append(line.strip())
         flush()
