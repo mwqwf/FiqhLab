@@ -379,6 +379,14 @@
     "meaning_key": {
      "type": "string",
      "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "role": {
+     "enum": [
+      "shart",
+      "mani",
+      "sabab"
+     ],
+     "description": "دور الواقعة في الحكم (قالب 2)"
     }
    },
    "additionalProperties": false

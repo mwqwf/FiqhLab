@@ -93,5 +93,16 @@ class IdLockTest(unittest.TestCase):
             self.assertTrue(any("var:nope" in e for e in errs))
 
 
+class WitnessPackTest(unittest.TestCase):
+    def test_witness_current_and_valid(self):
+        from fiqhlab_factory import fixtures_witness as w
+        want = "".join(json.dumps(e, ensure_ascii=False) + "
+" for e in w.build())
+        self.assertEqual(want, w.OUT.read_text(encoding="utf-8"), "أعد توليد الحزمة الشاهدة")
+        c = load(w.OUT.parent)
+        self.assertEqual([], c.errors)
+        self.assertEqual(10, len(c.of("Masala")))
+
+
 if __name__ == "__main__":
     unittest.main()
