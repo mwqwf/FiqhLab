@@ -96,8 +96,7 @@ class IdLockTest(unittest.TestCase):
 class WitnessPackTest(unittest.TestCase):
     def test_witness_current_and_valid(self):
         from fiqhlab_factory import fixtures_witness as w
-        want = "".join(json.dumps(e, ensure_ascii=False) + "
-" for e in w.build())
+        want = "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in w.build())
         self.assertEqual(want, w.OUT.read_text(encoding="utf-8"), "أعد توليد الحزمة الشاهدة")
         c = load(w.OUT.parent)
         self.assertEqual([], c.errors)
