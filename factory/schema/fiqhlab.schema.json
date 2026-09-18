@@ -1,0 +1,1152 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "fiqhlab.schema.json",
+ "title": "FiqhLab v1",
+ "description": "مخطط v1 للكيانات (docs/ARCHITECTURE.md). لا حقل خاص بباب. المعرّفات بادئة:اسم (M1.2 يثبّتها).",
+ "$defs": {
+  "Lens": {
+   "enum": [
+    "simple",
+    "student",
+    "advanced",
+    "expert"
+   ]
+  },
+  "Trust": {
+   "enum": [
+    "R0",
+    "R1",
+    "R2",
+    "R3",
+    "R3+",
+    "R4"
+   ]
+  },
+  "Madhhab": {
+   "enum": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali",
+    "zahiri",
+    "other"
+   ]
+  },
+  "Hukm": {
+   "enum": [
+    "WAJIB",
+    "MANDUB",
+    "MUBAH",
+    "MAKRUH",
+    "HARAM",
+    "SAHIH",
+    "BATIL",
+    "FASID",
+    "JAIZ",
+    "LA_YAJUZ",
+    "SHART",
+    "MANI",
+    "SABAB",
+    "UNKNOWN"
+   ],
+   "description": "رموز L0 عامة؛ نواتج الحزم الحسابية تأتي من إضافتها لا من هنا (INV-05)"
+  },
+  "Expr": {
+   "description": "شرط على المتغيّرات (يُفصَّل في M1.3)",
+   "oneOf": [
+    {
+     "type": "object",
+     "required": [
+      "all"
+     ],
+     "properties": {
+      "all": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/Expr"
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": [
+      "any"
+     ],
+     "properties": {
+      "any": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/Expr"
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": [
+      "not"
+     ],
+     "properties": {
+      "not": {
+       "$ref": "#/$defs/Expr"
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": [
+      "const"
+     ],
+     "properties": {
+      "const": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": [
+      "var",
+      "op",
+      "value"
+     ],
+     "properties": {
+      "var": {
+       "type": "string",
+       "pattern": "^var:[a-z0-9]+([._-][a-z0-9]+)*$"
+      },
+      "op": {
+       "enum": [
+        "eq",
+        "ne",
+        "in",
+        "lt",
+        "le",
+        "gt",
+        "ge",
+        "has"
+       ]
+      },
+      "value": {}
+     },
+     "additionalProperties": false
+    }
+   ]
+  },
+  "Source": {
+   "type": "object",
+   "required": [
+    "id",
+    "title",
+    "author",
+    "role",
+    "edition",
+    "text_origin",
+    "license",
+    "shippable_text"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^src:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1
+    },
+    "author": {
+     "type": "string",
+     "minLength": 1
+    },
+    "death_ah": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "madhhab": {
+     "enum": [
+      "hanafi",
+      "maliki",
+      "shafii",
+      "hanbali",
+      "zahiri",
+      "other"
+     ]
+    },
+    "role": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "comparative",
+       "madhhab_text",
+       "tarjih",
+       "qawaid",
+       "usul",
+       "takhrij",
+       "dalil"
+      ]
+     }
+    },
+    "edition": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text_origin": {
+     "enum": [
+      "author",
+      "modern_addition"
+     ]
+    },
+    "license": {
+     "type": "string",
+     "minLength": 1
+    },
+    "shippable_text": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  },
+  "Locus": {
+   "type": "object",
+   "required": [
+    "id",
+    "source_id",
+    "path",
+    "excerpt",
+    "excerpt_hash"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^loc:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "source_id": {
+     "type": "string",
+     "pattern": "^src:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "path": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "vol": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "page": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "anchor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "excerpt": {
+     "type": "string",
+     "minLength": 1
+    },
+    "excerpt_hash": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "verified_at": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false
+  },
+  "Bab": {
+   "type": "object",
+   "required": [
+    "id",
+    "name_key"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^bab:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "parent_id": {
+     "type": "string",
+     "pattern": "^bab:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "name_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    }
+   },
+   "additionalProperties": false
+  },
+  "Masala": {
+   "type": "object",
+   "required": [
+    "id",
+    "bab_id",
+    "title_key",
+    "status",
+    "variables"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "bab_id": {
+     "type": "string",
+     "pattern": "^bab:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "title_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "question_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "status": {
+     "enum": [
+      "draft",
+      "active",
+      "retired"
+     ]
+    },
+    "variables": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^var:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "parents": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "tags": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "Variable": {
+   "type": "object",
+   "required": [
+    "id",
+    "name_key",
+    "type"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^var:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "name_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "type": {
+     "enum": [
+      "bool",
+      "enum",
+      "int",
+      "ratio",
+      "set"
+     ]
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "meaning_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    }
+   },
+   "additionalProperties": false
+  },
+  "Ruling": {
+   "type": "object",
+   "required": [
+    "hukm",
+    "conditions"
+   ],
+   "properties": {
+    "hukm": {
+     "enum": [
+      "WAJIB",
+      "MANDUB",
+      "MUBAH",
+      "MAKRUH",
+      "HARAM",
+      "SAHIH",
+      "BATIL",
+      "FASID",
+      "JAIZ",
+      "LA_YAJUZ",
+      "SHART",
+      "MANI",
+      "SABAB",
+      "YARITH",
+      "MAHJUB",
+      "UNKNOWN"
+     ]
+    },
+    "conditions": {
+     "$ref": "#/$defs/Expr"
+    }
+   },
+   "additionalProperties": false
+  },
+  "Qawl": {
+   "type": "object",
+   "required": [
+    "id",
+    "masala_id",
+    "madhhab",
+    "rank_in_madhhab",
+    "ruling",
+    "trust",
+    "claims"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^qawl:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "masala_id": {
+     "type": "string",
+     "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "madhhab": {
+     "enum": [
+      "hanafi",
+      "maliki",
+      "shafii",
+      "hanbali",
+      "zahiri",
+      "other"
+     ]
+    },
+    "holder": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rank_in_madhhab": {
+     "enum": [
+      "unknown",
+      "riwaya",
+      "wajh",
+      "qawl",
+      "mashhur",
+      "mutamad"
+     ]
+    },
+    "ruling": {
+     "$ref": "#/$defs/Ruling"
+    },
+    "rationale_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "trust": {
+     "enum": [
+      "R0",
+      "R1",
+      "R2",
+      "R3",
+      "R3+",
+      "R4"
+     ]
+    },
+    "claims": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^claim:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "min_lens": {
+     "enum": [
+      "simple",
+      "student",
+      "advanced",
+      "expert"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "Claim": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "subject_ref",
+    "statement",
+    "locus_ids",
+    "trust",
+    "status"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^claim:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "kind": {
+     "enum": [
+      "attribution",
+      "ruling",
+      "tarjih",
+      "dalil",
+      "sabab",
+      "qaida_link",
+      "asl_link",
+      "exception"
+     ]
+    },
+    "subject_ref": {
+     "type": "string",
+     "pattern": "^[a-z_]+:"
+    },
+    "statement": {
+     "type": "string",
+     "minLength": 1
+    },
+    "locus_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^loc:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "extractor": {
+     "type": "object",
+     "required": [
+      "model",
+      "version",
+      "run"
+     ],
+     "properties": {
+      "model": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      },
+      "run": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "additionalProperties": false
+    },
+    "verifier": {
+     "type": "object",
+     "required": [
+      "models",
+      "agree"
+     ],
+     "properties": {
+      "models": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "agree": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false
+    },
+    "trust": {
+     "enum": [
+      "R0",
+      "R1",
+      "R2",
+      "R3",
+      "R3+",
+      "R4"
+     ]
+    },
+    "status": {
+     "enum": [
+      "active",
+      "disputed",
+      "retired"
+     ]
+    },
+    "history": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "min_lens": {
+     "enum": [
+      "simple",
+      "student",
+      "advanced",
+      "expert"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "Dalil": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "ref"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^dalil:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "kind": {
+     "enum": [
+      "quran",
+      "hadith",
+      "ijma",
+      "qiyas",
+      "athar",
+      "other"
+     ]
+    },
+    "ref": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text_locus": {
+     "type": "string",
+     "pattern": "^loc:[a-z0-9]+([._-][a-z0-9]+)*$"
+    }
+   },
+   "additionalProperties": false
+  },
+  "Istidlal": {
+   "type": "object",
+   "required": [
+    "id",
+    "qawl_id",
+    "dalil_id",
+    "wajh_key",
+    "claims"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^istidlal:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "qawl_id": {
+     "type": "string",
+     "pattern": "^qawl:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "dalil_id": {
+     "type": "string",
+     "pattern": "^dalil:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "wajh_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "claims": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^claim:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "min_lens": {
+     "enum": [
+      "simple",
+      "student",
+      "advanced",
+      "expert"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "Sabab": {
+   "type": "object",
+   "required": [
+    "id",
+    "masala_id",
+    "type",
+    "claims"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^sabab:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "masala_id": {
+     "type": "string",
+     "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "type": {
+     "enum": [
+      "thubut_khabar",
+      "umum_khusus",
+      "itlaq_taqyid",
+      "taarud_qiyas_khabar",
+      "ishtirak_lafzi",
+      "mafhum",
+      "haqiqa_majaz",
+      "naskh",
+      "taarud_adilla",
+      "other"
+     ]
+    },
+    "claims": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^claim:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "min_lens": {
+     "enum": [
+      "simple",
+      "student",
+      "advanced",
+      "expert"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "Qaida": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "text_key",
+    "claims"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^qaida:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "kind": {
+     "enum": [
+      "fiqhiyya",
+      "usuliyya",
+      "dabit"
+     ]
+    },
+    "text_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "exceptions": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "claims": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^claim:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "Edge": {
+   "type": "object",
+   "required": [
+    "from",
+    "to",
+    "type",
+    "claims"
+   ],
+   "properties": {
+    "from": {
+     "type": "string",
+     "pattern": "^[a-z_]+:"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^[a-z_]+:"
+    },
+    "type": {
+     "enum": [
+      "takhrij_on",
+      "applies_qaida",
+      "exception_of",
+      "branch_of",
+      "contrasts"
+     ]
+    },
+    "claims": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^claim:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "min_lens": {
+     "enum": [
+      "simple",
+      "student",
+      "advanced",
+      "expert"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "DecisionTable": {
+   "type": "object",
+   "required": [
+    "masala_id",
+    "source_scope",
+    "rows"
+   ],
+   "properties": {
+    "masala_id": {
+     "type": "string",
+     "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "source_scope": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rows": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "when",
+       "then",
+       "qawl_id"
+      ],
+      "properties": {
+       "when": {
+        "$ref": "#/$defs/Expr"
+       },
+       "then": {
+        "enum": [
+         "WAJIB",
+         "MANDUB",
+         "MUBAH",
+         "MAKRUH",
+         "HARAM",
+         "SAHIH",
+         "BATIL",
+         "FASID",
+         "JAIZ",
+         "LA_YAJUZ",
+         "SHART",
+         "MANI",
+         "SABAB",
+         "YARITH",
+         "MAHJUB",
+         "UNKNOWN"
+        ]
+       },
+       "qawl_id": {
+        "type": "string",
+        "pattern": "^qawl:[a-z0-9]+([._-][a-z0-9]+)*$"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "const": "UNKNOWN"
+    }
+   },
+   "additionalProperties": false
+  },
+  "Skill": {
+   "type": "object",
+   "required": [
+    "id",
+    "name_key",
+    "level"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^skill:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "name_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "level": {
+     "enum": [
+      "simple",
+      "student",
+      "advanced",
+      "expert"
+     ]
+    },
+    "prerequisites": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^skill:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "masail": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "ErrorType": {
+   "type": "object",
+   "required": [
+    "id",
+    "scope",
+    "name_key",
+    "detector"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^err:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "scope": {
+     "enum": [
+      "generic",
+      "pack"
+     ]
+    },
+    "name_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "detector": {
+     "type": "string",
+     "minLength": 1
+    },
+    "remedy_skill": {
+     "type": "string",
+     "pattern": "^skill:[a-z0-9]+([._-][a-z0-9]+)*$"
+    }
+   },
+   "additionalProperties": false
+  },
+  "ExerciseTemplate": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "level",
+    "generator",
+    "grader"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^ex:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "kind": {
+     "enum": [
+      "facts",
+      "shart_mani_sabab",
+      "hukm_on_matn",
+      "illa",
+      "what_if",
+      "istidlal_order",
+      "sabab_type",
+      "attribution",
+      "qaida_apply",
+      "usul_tagging",
+      "stepwise"
+     ]
+    },
+    "level": {
+     "enum": [
+      "simple",
+      "student",
+      "advanced",
+      "expert"
+     ]
+    },
+    "generator": {
+     "type": "string",
+     "minLength": 1
+    },
+    "grader": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false
+  },
+  "Term": {
+   "type": "object",
+   "required": [
+    "id",
+    "ar",
+    "translit"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^term:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "ar": {
+     "type": "string",
+     "minLength": 1
+    },
+    "translit": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "gloss": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "def": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "Template": {
+   "type": "object",
+   "required": [
+    "id",
+    "lang",
+    "pattern"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^tpl:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "lang": {
+     "type": "string",
+     "pattern": "^[a-z]{2,3}$"
+    },
+    "pattern": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false
+  },
+  "Text": {
+   "type": "object",
+   "required": [
+    "id",
+    "owner_ref",
+    "kind",
+    "lang",
+    "level",
+    "body",
+    "provenance",
+    "source_lang"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "owner_ref": {
+     "type": "string",
+     "pattern": "^[a-z_]+:"
+    },
+    "kind": {
+     "enum": [
+      "title",
+      "question",
+      "name",
+      "meaning",
+      "rationale",
+      "wajh",
+      "qaida",
+      "explain_simple",
+      "explain_expert"
+     ]
+    },
+    "lang": {
+     "type": "string",
+     "pattern": "^[a-z]{2,3}$"
+    },
+    "level": {
+     "enum": [
+      "simple",
+      "student",
+      "advanced",
+      "expert"
+     ]
+    },
+    "body": {
+     "type": "string",
+     "minLength": 1
+    },
+    "provenance": {
+     "enum": [
+      "human",
+      "machine",
+      "machine+verified"
+     ]
+    },
+    "source_lang": {
+     "type": "string",
+     "pattern": "^[a-z]{2,3}$"
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+}

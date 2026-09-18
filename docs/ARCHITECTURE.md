@@ -28,7 +28,7 @@ Source      {id, title, author, death_ah, madhhab?, role[comparative|madhhab_tex
 Locus       {id, source_id, path[كتاب>باب>فصل], vol, page, anchor, excerpt, excerpt_hash, verified_at}
 Bab         {id, parent_id, name}                          -- شجرة الأبواب
 Masala      {id, bab_id, title, question, status, variables[VarRef], parents[], children[], tags}
-Variable    {id, name, type[bool|enum|int|ratio|heirset], values[], meaning}
+Variable    {id, name, type[bool|enum|int|ratio|set], values[], meaning}
 Qawl        {id, masala_id, madhhab, holder?(عالم), rank_in_madhhab[unknown|riwaya|wajh|qawl|mashhur|mu'tamad],
              ruling{hukm, conditions: Expr over variables}, rationale?, trust[R0..R4], claims[ClaimRef]}
 Claim       {id, kind[attribution|ruling|tarjih|dalil|sabab|qa'ida_link|asl_link|exception],
