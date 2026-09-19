@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from .claims import ROOT, Corpus, load
+from .claims import ROOT, Corpus, check_references, load
 from .compile import compile_corpus
 from .trust import guard, shippable_excerpt
 
@@ -74,6 +74,25 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     return manifest
 
 
+def pack_corpus(pack_id: str) -> Corpus:
+    """
+    حزمة بابٍ حقيقيّ = ملفات البابِ **ومعها** `claims/common` (المصادر والأبواب والمصطلحات).
+    (‏كان البناء يحمّل مجلّد الباب وحده فتنقطع إحالاته إلى `bab:` و`src:` فيُعلَن العطب إحالةً معلّقة.)
+    """
+    merged = Corpus()
+    for d in (ROOT / "claims" / "common", ROOT / "claims" / pack_id):
+        if not d.exists():
+            continue
+        c = load(d)
+        for k, t in c.types.items():
+            merged.entities.setdefault(k, c.entities[k])
+            merged.types.setdefault(k, t)
+        # ولا تُنقل أخطاء كل مجلّد على حدة: الإحالة إلى `bab:` تُحلّ بعد الضمّ لا قبله
+        merged.errors += [e for e in c.errors if "إحالة معلّقة" not in e and "مفتاح نص بلا" not in e]
+    merged.errors += check_references(merged)
+    return merged
+
+
 def dev_corpus() -> Corpus:
     """حزمة التطوير: مثبّتات M1 والحزمة الشاهدة معاً."""
     merged = Corpus()
@@ -90,7 +109,7 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["dev"]:
         m = build("dev", dev_corpus(), PACKS / "dev", dev=True)
     else:
-        m = build(argv[0], load(ROOT / "claims" / argv[0]), PACKS / argv[0], dev=False)
+        m = build(argv[0], pack_corpus(argv[0]), PACKS / argv[0], dev=False)
     print(f"✓ حزمة {m['id']}: {sum(m['counts'].values())} كياناً · sha256 {m['sha256'][:12]}")
     return 0
 
