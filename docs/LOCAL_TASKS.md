@@ -28,6 +28,8 @@ python -m fiqhlab_factory.review list faraid          # ثم resolve لكل مخ
 python -m fiqhlab_factory.audit sample faraid --n 30 --seed 1
 #   ← تُملأ verdict يدوياً بمقابلة كل مقتطف بصورة صفحته، ثم:
 python -m fiqhlab_factory.audit report qa/audits/faraid.s1.jsonl
+python -m fiqhlab_factory.match faraid <src:كتاب-المذهب>   # مرشَّحات R3 (M3.4، بعد L-03)
+python -m fiqhlab_factory.match confirm <معرّف> --excerpt "..." --by <اسمك>
 python -m fiqhlab_factory.audit cost extract          # تكلفة الباب (M3.8)
 ```
 **شرط التمام:** تقرير التدقيق `pass` بدقة ≥ 98٪ وعيّنة ≥ 30، بلا مقتطف زائف. والحدّية تُحسم ببذرة
@@ -52,6 +54,8 @@ python -m fiqhlab_factory.audit cost extract          # تكلفة الباب (M
 **على الجهاز:** إتمام قائمة الفحص الستّية في `docs/SOURCES_REGISTRY.md` لـSRC-002 (المغني) وSRC-003
 (المحلّى) وSRC-004 وSRC-005، وتدقيق DS-004 (`open-hadith-data`) وDS-005 (ويكي مصدر): أصل النص،
 وطبعته، ودقته بعيّنة، ومطابقة ترقيمه، ثم الحكم (داخلي/مشحون/مرفوض) بتاريخه.
+**ولماذا صار أعجل:** أداة المطابقة (M3.4، D-025) جاهزة ومختبَرة، وهي الطريق الوحيد إلى الرتبة R3
+(«في المذهب»)، ولا تعمل حتى يدخل المخزنَ **كتاب مذهب واحد على الأقل** (SRC-004 لم تُحدَّد طبعته بعد).
 **تنبيه:** الحكم برخصة مصدر قرار يُسجَّل في `DECISIONS.md`، ولا يُستنتج من كون الرخصة «مفتوحة» (D-013).
 
 ## L-04 · التدقيق البشري لعيّنة الباب (M3.7)
