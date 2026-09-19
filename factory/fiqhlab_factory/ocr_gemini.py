@@ -13,6 +13,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -24,9 +25,41 @@ PROMPT = (
     "body (المتن الرئيس، سطر لكل سطر), margin (نص الهامش أو الحاشية أو الطرة إن وُجد وإلا \"\")."
 )
 
+# طبعات تجمع كتابين في الصفحة (المغني أعلى، والشرح الكبير أسفل الخط الفاصل): OCR_LAYOUT=top-bottom
+PROMPT_TOP_BOTTOM = (
+    "هذه صورة صفحة من طبعة قديمة تجمع كتابين: كتاب في أعلى الصفحة، وكتاب آخر في أسفلها بعد خط أفقي فاصل. "
+    "انسخ النص العربي حرفياً كما هو مطبوع: لا تصحّح ولا تكمل ولا تضف. احفظ ترتيب الأسطر. "
+    "أعد JSON فقط بالمفاتيح: page_label (رقم الصفحة المطبوع أو \"\"), "
+    "body (نص الكتاب الأعلى وحده، فوق الخط الفاصل، مع سطر الترويسة), "
+    "margin (نص الكتاب الأسفل وحده، تحت الخط الفاصل، أو \"\" إن لم يوجد). لا تخلط بين القسمين أبداً."
+)
+
+
+def prompt() -> str:
+    return PROMPT_TOP_BOTTOM if os.environ.get("OCR_LAYOUT") == "top-bottom" else PROMPT
+
+
+_META: dict[str, dict] = {}
+
+
+def _meta(ident: str) -> dict:
+    if ident not in _META:
+        with urllib.request.urlopen(f"https://archive.org/metadata/{ident}", timeout=120) as r:
+            _META[ident] = json.loads(r.read())
+    return _META[ident]
+
 
 def page_image(archive_id: str, leaf: int) -> bytes:
-    url = f"https://archive.org/download/{archive_id}/page/n{leaf}_w1000.jpg"
+    """archive_id قد يكون «المعرّف/اسم-الملف.pdf» لعنصر متعدد الأجزاء (مثل المغني)."""
+    ident, _, file = archive_id.partition("/")
+    if file:  # صفحة من ملف بعينه: خادم صور القارئ بمسار ملف الجزء (؟file= يُتجاهل في الأرشيف)
+        meta = _meta(ident)
+        base = file[:-4] if file.endswith(".pdf") else file
+        z = urllib.parse.quote(f"{meta['dir']}/{base}_jp2.zip")
+        f = urllib.parse.quote(f"{base}_jp2/{base}_{leaf:04d}.jp2")
+        url = f"https://{meta['server']}/BookReader/BookReaderImages.php?zip={z}&file={f}&id={ident}&scale=2&rotate=0"
+    else:
+        url = f"https://archive.org/download/{ident}/page/n{leaf}_w1000.jpg"
     for attempt in range(4):
         try:
             with urllib.request.urlopen(url, timeout=120) as r:
@@ -38,7 +71,7 @@ def page_image(archive_id: str, leaf: int) -> bytes:
 
 def ocr(img: bytes, key: str, model: str) -> dict:
     body = {
-        "contents": [{"parts": [{"text": PROMPT},
+        "contents": [{"parts": [{"text": prompt()},
                                 {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(img).decode()}}]}],
         "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
     }

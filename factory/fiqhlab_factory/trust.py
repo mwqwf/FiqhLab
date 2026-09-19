@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from .arabic import normalize
@@ -92,6 +93,10 @@ def guard(c: Corpus, store: Path = STORE) -> list[str]:
         ranks[q["id"]] = r
         if RANKS.index(q["trust"]) > RANKS.index(r) and q["trust"] != "R4":
             errors.append(f"{q['id']}: الرتبة المعلنة {q['trust']} أعلى من المستحقة {r}")
+    # حارس سلامة النص: لا حروف لاتينية داخل نص عربي (فساد توليد كشفه تدقيق 2026-09-19)
+    for t in c.of("Text"):
+        if t["lang"] == "ar" and re.search(r"[A-Za-z]", t["body"]):
+            errors.append(f"{t['id']}: حروف لاتينية داخل نص عربي")
     # حارس الرتبة: ألفاظ الترجيح في نصوص العرض لا تكون إلا لقول R3+
     for t in c.of("Text"):
         if any(w in normalize(t["body"]) for w in TARJIH_WORDS):

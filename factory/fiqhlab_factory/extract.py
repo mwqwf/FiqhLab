@@ -12,6 +12,7 @@ from __future__ import annotations
 import difflib
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -95,7 +96,11 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     review = ROOT / "qa" / "review_queue.jsonl"
     stats = {"masail": 0, "aqwal": 0, "snapped": 0, "rejected_excerpt": 0, "agreed": 0, "disputed": 0}
-    for ci in range(0, len(page_nums), per_chunk):
+    # EXTRACT_SHARD="i/n": هذه العملية تأخذ القطع التي ترتيبها ≡ i (mod n) — للتوازي بلا تداخل
+    shard, shards = (int(x) for x in os.environ.get("EXTRACT_SHARD", "0/1").split("/"))
+    for k, ci in enumerate(range(0, len(page_nums), per_chunk)):
+        if k % shards != shard:
+            continue
         chunk = page_nums[ci:ci + per_chunk]
         part = f"{slug(source_id.split(':')[1])}.p{chunk[0]}"
         out_file = out_dir / f"{part}.jsonl"
@@ -106,11 +111,12 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
         draft, model = ext.ask(EXTRACT_PROMPT.format(title=title, madhhabs="|".join(MADHHABS), hukms="|".join(HUKMS),
                                                      sababs="|".join(SABABS), text=text), tag=f"extract:{part}")
         rows: list[dict] = []
-        for m in (draft or {}).get("masail", []):
+        masail = draft.get("masail", []) if isinstance(draft, dict) else draft if isinstance(draft, list) else []
+        for m in (x for x in masail if isinstance(x, dict)):
             mid = f"masala:{pack}.b{chunk[0]}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
             var_ids = []
-            for v in m.get("variables", []):
-                vid = f"var:{pack}.{slug(v.get('key', ''))}"
+            for v in (x for x in m.get("variables") or [] if isinstance(x, dict)):
+                vid = f"var:{pack}.b{chunk[0]}.{slug(v.get('key', ''))}"  # نطاق القطعة: لا تصادم بين تعريفين
                 var_ids.append(vid)
                 rows.append({"entity": "Variable", "id": vid, "name_key": f"text:{vid[4:]}.name",
                              "type": v.get("type") if v.get("type") in ("bool", "enum", "int") else "bool",
@@ -125,7 +131,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
             rows += texts(mid, f"{mid[7:]}.q", "question", m.get("question_ar", ""), m.get("question_en", ""))
             stats["masail"] += 1
             seen: dict[str, int] = {}
-            for q in m.get("aqwal", []):
+            for q in (x for x in m.get("aqwal") or [] if isinstance(x, dict)):
                 madhhab = q.get("madhhab") if q.get("madhhab") in MADHHABS else "other"
                 hukm = q.get("hukm") if q.get("hukm") in HUKMS else None
                 if not hukm:
@@ -139,11 +145,15 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                     append(review, {"why": "مقتطف غير موجود في النص (INV-01)", "qawl": qid, "draft": q, "model": model})
                     continue
                 page, excerpt = snapped
+                seg = next((sg for sg in pages[page] if excerpt in normalize(sg["text"])), None)
+                if seg is None:  # المقتطف يعبر حدّ مقطعين (عنوان بينهما): لا موضع واحد له
+                    stats["rejected_excerpt"] += 1
+                    append(review, {"why": "مقتطف يعبر عنواناً", "qawl": qid, "excerpt": excerpt})
+                    continue
                 stats["snapped"] += 1
-                seg = pages[page][0]
                 lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{excerpt}".encode()).hexdigest()[:16]
                 who = q.get("holder") or madhhab
-                cond = bind(q.get("conditions") or {"const": True}, pack)
+                cond = bind(q.get("conditions") or {"const": True}, f"{pack}.b{chunk[0]}")
                 if cond is None or not expr_vars(cond) <= set(var_ids):
                     append(review, {"why": "شرط يقرأ متغيّراً ليس من المسألة", "qawl": qid, "draft": q})
                     stats["rejected_excerpt"] += 1
@@ -154,7 +164,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                                           tag=f"verify:{qid}")
                 agree = bool((verdict or {}).get("agree"))
                 stats["agreed" if agree else "disputed"] += 1
-                cid = "claim:" + lid[4:]
+                cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]  # دعوى لكل قول ولو اشتركا في المقتطف
                 rows.append({"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
                              "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)})
                 rows.append({"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,

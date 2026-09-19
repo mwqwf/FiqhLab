@@ -41,7 +41,7 @@ def page_number(label: str) -> int | None:
     return int(m.group()) if m else None
 
 
-def segments(pages: list[dict]) -> list[dict]:
+def segments(pages: list[dict], margin_origin: str = "modern_addition") -> list[dict]:
     """يحوّل الصفحات المرتبة إلى مقاطع؛ العناوين تغيّر المسار، والمقطع = ما بين عنوانين في الصفحة."""
     kitab, bab = "مقدمة", ""
     out: list[dict] = []
@@ -76,16 +76,19 @@ def segments(pages: list[dict]) -> list[dict]:
         flush()
         if (p.get("margin") or "").strip():
             out.append({"path": [kitab] + ([bab] if bab else []), "page": page, "leaf": p["leaf"],
-                        "origin": "modern_addition", "text": p["margin"].strip()})
+                        "origin": margin_origin, "text": p["margin"].strip()})
     return out
 
 
 def main(argv: list[str]) -> int:
+    # --margin=other_work: الهامش كتاب آخر (مثل الشرح الكبير تحت المغني)، لا إضافة محقق؛ ولا يُنسب إلى المصدر في الحالين
+    margin_origin = next((a.split("=", 1)[1] for a in argv if a.startswith("--margin=")), "modern_addition")
+    argv = [a for a in argv if not a.startswith("--margin=")]
     name, patterns = argv[0], argv[1:]
     pages = [json.loads(ln) for pat in patterns for f in glob.glob(pat)
              for ln in Path(f).read_text(encoding="utf-8").splitlines() if ln.strip()]
     pages = [{**p, **shape(p)} for p in pages]  # سطور قديمة قبل توحيد الشكل
-    segs = segments(pages)
+    segs = segments(pages, margin_origin)
     out = STORE / f"{name}.jsonl"
     out.write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in segs), encoding="utf-8")
     kutub = sorted({s["path"][0] for s in segs})
