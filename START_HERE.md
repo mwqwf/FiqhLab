@@ -10,7 +10,8 @@
 2. `docs/INVARIANTS.md` — ما لا يُغيَّر إلا بدراسة وقرار مسجَّل.
 3. `docs/ROADMAP.md` — المراحل وشروط البدء والإكمال (المرجع الأعلى للتنفيذ).
 4. `docs/DECISIONS.md` — القرارات وأسبابها (D-xxx).
-5. عند الحاجة: `docs/MONETIZATION.md` · `docs/VISION.md` · `docs/ARCHITECTURE.md` · `docs/TRUST_MODEL.md` · `docs/SOURCES_REGISTRY.md` · `docs/RISKS.md` · `docs/PROPOSALS.md` · `docs/FAILED_EXPERIMENTS.md` · `docs/STUDY_2026-09-18.md`.
+5. **`docs/LOCAL_TASKS.md`** — ما لا يُنجز إلا على جهاز المالك (لا يُنتظر، بل يُسجَّل ويُمضى).
+6. عند الحاجة: `docs/MONETIZATION.md` · `docs/VISION.md` · `docs/ARCHITECTURE.md` · `docs/TRUST_MODEL.md` · `docs/SOURCES_REGISTRY.md` · `docs/RISKS.md` · `docs/PROPOSALS.md` · `docs/FAILED_EXPERIMENTS.md` · `docs/STUDY_2026-09-18.md`.
 
 ## قواعد العمل في كل جلسة
 1. **قبل العمل:** اقرأ STATE، وتأكد أن شروط بدء المرحلة الحالية متحققة.

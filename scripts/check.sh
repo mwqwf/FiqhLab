@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
 # الفحص الواحد لكل FiqhLab (M0.5): الحراس، واختبارات المصنع، واختبارات المحرك، وبناء التطبيق.
-# محلي أولاً وبلا شبكة (--offline). لا CI سحابي قبل قرار (مهارة github-actions-cost-control).
+# على جهاز المالك: كل شيء محلياً وبلا شبكة (--offline).
+# في بيئة بلا SDK أندرويد (جلسة سحابية): يُستثنى :app تلقائياً ويبقى المحرك مبنيّاً ومُختبَراً
+# (‏`--no-android` يفرض ذلك، و`FIQHLAB_ANDROID=off` كذلك). لا CI سحابي بعدُ.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONIOENCODING=utf-8
 if [ -z "${JAVA_HOME:-}" ] && [ -d "/c/Program Files/Android/Android Studio/jbr" ]; then
   export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
+fi
+
+android="${FIQHLAB_ANDROID:-auto}"
+[ "${1:-}" = "--no-android" ] && android=off
+if [ "$android" = auto ]; then
+  if [ -f local.properties ] || [ -n "${ANDROID_HOME:-}" ] || [ -n "${ANDROID_SDK_ROOT:-}" ]; then
+    android=on
+  else
+    android=off
+  fi
 fi
 
 echo "== 1/3 حراس الوثائق والدعاوى"
@@ -14,7 +26,12 @@ echo "== 1/3 حراس الوثائق والدعاوى"
 echo "== 2/3 اختبارات المصنع"
 (cd factory && python -m unittest discover -s tests -q)
 
-echo "== 3/3 المحرك والتطبيق"
-./gradlew --offline -q :engine:test :app:assembleDebug
-
-echo "✓ check أخضر"
+if [ "$android" = on ]; then
+  echo "== 3/3 المحرك والتطبيق"
+  ./gradlew --offline -q :engine:test :app:assembleDebug
+  echo "✓ check أخضر"
+else
+  echo "== 3/3 المحرك وحده (لا SDK أندرويد هنا)"
+  ./gradlew -Pfiqhlab.android=off -q :engine:test
+  echo "✓ check أخضر — ⚠️ بلا التطبيق: :app:assembleDebug لم يُبنَ (انظر docs/LOCAL_TASKS.md)"
+fi
