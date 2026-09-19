@@ -1,0 +1,185 @@
+"""التدقيق العشوائي وسجلّه (M3.7) وتقرير تكلفة الاستخراج لكل باب (M3.8).
+
+المنطق: الاستخراج بالنموذج مسودة لا حقيقة (INV-02)، فلا يُقبل باب حتى تُدقَّق منه **عيّنة عشوائية
+حتمية** بيد الإنسان، وتبلغ دقّة الدلالة فيها العتبة. والعتبة ثابتة في ROADMAP (98٪) ولا تُخفَّض:
+العيّنة الحدّية تُحسم بتكبير العيّنة لا بتصغير العتبة.
+
+الاستعمال:
+  python -m fiqhlab_factory.audit sample <pack> [--n 30] [--seed 1] [--include-disputed]
+      ⇦ يكتب ورقة تدقيق في qa/audits/<pack>.s<seed>.jsonl، حكم كل بند `verdict: null`.
+  python -m fiqhlab_factory.audit report <ورقة>
+      ⇦ يحسب الدقّة ويقارنها بالعتبة، ويُلحِق النتيجة بـqa/audits/log.jsonl.
+  python -m fiqhlab_factory.audit cost [<وسم>]
+      ⇦ حصيلة الرموز والتكلفة من store/llm_usage.jsonl مجموعةً بالوسم.
+
+أحكام التدقيق: correct (دلّ المقتطف على الدعوى) · wrong · unclear. وما ليس `correct` لا يُحتسب
+صواباً — فالشك على الدعوى لا لها.
+"""
+from __future__ import annotations
+
+import json
+import random
+import sys
+import time
+from pathlib import Path
+
+from .claims import ROOT, load
+
+THRESHOLD = 0.98   # ⛔ عتبة دقة الدلالة (ROADMAP M3): لا تُخفَّض أبداً
+MIN_SAMPLE = 30    # ⛔ أصغر عيّنة يُحتجّ بها
+VERDICTS = ("correct", "wrong", "unclear")
+AUDITS = ROOT / "qa" / "audits"
+
+
+def _text(corpus, key: str) -> str:
+    """نص عربي من مفتاح `text:...` إن وُجد."""
+    for lang in ("ar", "en"):
+        e = corpus.entities.get(f"{key}.{lang}")
+        if e:
+            return e.get("body", "")
+    return ""
+
+
+def items(pack: str, include_disputed: bool = False, base: Path | None = None) -> list[dict]:
+    """كل دعوى في الباب مع ما يحتاجه المدقّق: المقتطف وموضعه والدعوى المبنيّة عليه."""
+    d = base or ROOT / "claims"
+    if not (d / pack).exists():
+        raise SystemExit(f"لا دعاوى في claims/{pack}")
+    c = load(d)  # المدوّنة كلها: الإحالات إلى claims/common تُحلّ، ثم يُقصر التدقيق على الباب
+    if c.errors:
+        raise SystemExit("✗ مدوّنة معطوبة، لا تُدقَّق قبل إصلاحها:\n" + "\n".join(c.errors[:10]))
+    out = []
+    for claim in sorted(c.of("Claim"), key=lambda e: e["id"]):
+        if not include_disputed and claim.get("status") != "active":
+            continue
+        qawl = c.entities.get(claim.get("subject_ref", ""), {})
+        masala = c.entities.get(qawl.get("masala_id", ""), {})
+        if masala.get("bab_id") != f"bab:{pack}":  # الباب هو حدّ العيّنة
+            continue
+        loci = [c.entities[i] for i in claim.get("locus_ids", []) if i in c.entities]
+        loc = loci[0] if loci else {}
+        out.append({
+            "claim": claim["id"], "qawl": claim.get("subject_ref", ""),
+            "masala": qawl.get("masala_id", ""),
+            "question": _text(c, masala.get("question_key", "")),
+            "statement": claim.get("statement", ""),
+            "madhhab": qawl.get("madhhab", ""), "holder": qawl.get("holder", ""),
+            "conditions": (qawl.get("ruling") or {}).get("conditions"),
+            "source": loc.get("source_id", ""), "page": loc.get("page"),
+            "excerpt": loc.get("excerpt", ""),
+            "verifier_agree": (claim.get("verifier") or {}).get("agree"),
+            "trust": claim.get("trust", ""),
+            "verdict": None, "note": "",
+        })
+    return out
+
+
+def sample(pack: str, n: int = MIN_SAMPLE, seed: int = 1, include_disputed: bool = False,
+           base: Path | None = None, out_dir: Path | None = None) -> Path:
+    pool = items(pack, include_disputed, base)
+    if not pool:
+        raise SystemExit(f"لا دعاوى صالحة في claims/{pack}")
+    take = min(n, len(pool))
+    picked = random.Random(seed).sample(pool, take)          # حتميّ: البذرة نفسها ⇒ العيّنة نفسها
+    picked.sort(key=lambda r: r["claim"])
+    out = out_dir or AUDITS
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{pack}.s{seed}.jsonl"
+    head = {"_audit": pack, "seed": seed, "n": take, "population": len(pool),
+            "threshold": THRESHOLD, "created": time.strftime("%Y-%m-%d"),
+            "howto": "املأ verdict بأحد: correct | wrong | unclear، وnote عند الخطأ، ثم شغّل report"}
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [head] + picked), encoding="utf-8")
+    print(f"✓ ورقة تدقيق: {path} — {take} من {len(pool)} دعوى (بذرة {seed})")
+    return path
+
+
+def read_sheet(path: Path) -> tuple[dict, list[dict]]:
+    rows = [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    if not rows or "_audit" not in rows[0]:
+        raise SystemExit(f"{path}: ليست ورقة تدقيق (لا ترويسة _audit)")
+    return rows[0], rows[1:]
+
+
+def report(path: Path, log: bool = True, out_dir: Path | None = None) -> dict:
+    head, rows = read_sheet(path)
+    bad = [r["claim"] for r in rows if r.get("verdict") not in VERDICTS]
+    counts = {v: sum(1 for r in rows if r.get("verdict") == v) for v in VERDICTS}
+    judged = sum(counts.values())
+    accuracy = counts["correct"] / judged if judged else 0.0
+    res = {"audit": head["_audit"], "seed": head.get("seed"), "sheet": path.name, "n": len(rows),
+           "judged": judged, **counts, "accuracy": round(accuracy, 4), "threshold": THRESHOLD,
+           "date": time.strftime("%Y-%m-%d")}
+    reasons = []
+    if bad:
+        reasons.append(f"{len(bad)} بنداً بلا حكم: {', '.join(bad[:5])}{' …' if len(bad) > 5 else ''}")
+    if len(rows) < MIN_SAMPLE:
+        reasons.append(f"العيّنة {len(rows)} دون الحدّ الأدنى {MIN_SAMPLE}")
+    if judged and accuracy < THRESHOLD:
+        reasons.append(f"الدقّة {accuracy:.2%} دون العتبة {THRESHOLD:.0%}")
+    res["pass"] = not reasons
+    res["reasons"] = reasons
+    wrong = [r for r in rows if r.get("verdict") in ("wrong", "unclear")]
+    res["failed_claims"] = [{"claim": r["claim"], "verdict": r["verdict"], "note": r.get("note", "")} for r in wrong]
+    print(f"عيّنة {head['_audit']} (بذرة {head.get('seed')}): {judged}/{len(rows)} محكوماً — "
+          f"صواب {counts['correct']} · خطأ {counts['wrong']} · مشتبه {counts['unclear']}")
+    if judged:
+        print(f"دقّة الدلالة: {accuracy:.2%} (العتبة {THRESHOLD:.0%})")
+    for r in wrong:
+        print(f"  ✗ {r['claim']}: {r['verdict']}{' — ' + r['note'] if r.get('note') else ''}")
+    print("✓ العيّنة تجاوزت العتبة" if res["pass"] else "✗ لا يُقبل الباب: " + " · ".join(reasons))
+    if log:
+        out = out_dir or AUDITS
+        out.mkdir(parents=True, exist_ok=True)
+        with (out / "log.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps(res, ensure_ascii=False) + "\n")
+    return res
+
+
+def cost(prefix: str = "", usage: Path | None = None) -> dict:
+    """M3.8: الرموز والتكلفة لكل وسم من سجل الاستعمال (الطبقة المجانية ⇒ 0، والرموز تُقاس)."""
+    usage = usage or ROOT / "factory" / "store" / "llm_usage.jsonl"
+    if not usage.exists():
+        print("لا سجل استعمال بعد (store/llm_usage.jsonl)")
+        return {}
+    groups: dict[str, dict] = {}
+    for ln in usage.read_text(encoding="utf-8").splitlines():
+        if not ln.strip():
+            continue
+        r = json.loads(ln)
+        tag = str(r.get("tag", ""))
+        if prefix and not tag.startswith(prefix):
+            continue
+        kind = tag.split(":")[0] or "—"
+        g = groups.setdefault(kind, {"calls": 0, "in": 0, "out": 0, "usd": 0.0})
+        g["calls"] += 1
+        g["in"] += int(r.get("in") or 0)
+        g["out"] += int(r.get("out") or 0)
+        g["usd"] += float(r.get("cost_usd") or 0.0)
+    for kind, g in sorted(groups.items()):
+        print(f"{kind}: {g['calls']} نداءً · دخل {g['in']} رمزاً · خرج {g['out']} · تكلفة ${g['usd']:.4f}")
+    return groups
+
+
+def main(argv: list[str]) -> int:
+    if not argv:
+        print(__doc__)
+        return 2
+    cmd, args = argv[0], argv[1:]
+    if cmd == "sample":
+        pack = args[0]
+        opts = {a: b for a, b in zip(args, args[1:]) if a.startswith("--")}
+        sample(pack, int(opts.get("--n", MIN_SAMPLE)), int(opts.get("--seed", 1)), "--include-disputed" in args)
+    elif cmd == "report":
+        p = Path(args[0])
+        res = report(p if p.exists() else AUDITS / args[0])
+        return 0 if res["pass"] else 1
+    elif cmd == "cost":
+        cost(args[0] if args else "")
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
