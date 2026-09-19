@@ -19,6 +19,10 @@ object FaraidPlugin : Evaluator, StepSolver {
 
     const val PREFIX = "faraid:"
     const val SUBJECT = "faraid:subject"
+    /** `faraid:madhhab` ← اسم رمز المذهب (`HANAFI`…)؛ وغيابه = مواضع الخلاف تُعلن ولا تُحسم. */
+    const val MADHHAB = "faraid:madhhab"
+
+    fun madhhabOf(facts: Facts): Madhhab? = (facts[MADHHAB] as? String)?.let { m -> Madhhab.entries.firstOrNull { it.name == m } }
 
     fun estateOf(facts: Facts): Estate = Heir.entries.mapNotNull { h ->
         val v = facts["$PREFIX${h.name}"]
@@ -39,20 +43,21 @@ object FaraidPlugin : Evaluator, StepSolver {
             ?: return Verdict(Verdict.UNKNOWN, missing = setOf(SUBJECT))
         val estate = estateOf(facts)
         if (estate.isEmpty()) return Verdict(Verdict.UNKNOWN, missing = setOf("$PREFIX$subject"))
-        val s = runCatching { Faraid.solve(estate) }.getOrNull()
+        val s = runCatching { Faraid.solve(estate, madhhabOf(facts)) }.getOrNull()
             ?: return Verdict(Verdict.UNKNOWN)                  // تركة محالة: لا حكم لها
         if (!s.solved) return Verdict(Verdict.UNKNOWN)          // خلافٌ معلن لا حكمٌ مخترع
         return Verdict(if ((s.sharesPerHead[heir] ?: 0) > 0) "THABIT" else "MUNTAFI")
     }
 
-    override fun steps(graph: Graph, masalaId: String, facts: Facts): List<Step> = steps(estateOf(facts))
+    override fun steps(graph: Graph, masalaId: String, facts: Facts): List<Step> = steps(estateOf(facts), madhhabOf(facts))
 
     /** خطوات الحلّ برموزها: الحجب، فالفروض، فالتعصيب، فالأصل والعول، فالتصحيح، فالسهام. */
-    fun steps(estate: Estate): List<Step> {
-        val s = runCatching { Faraid.solve(estate) }.getOrNull()
+    fun steps(estate: Estate, madhhab: Madhhab? = null): List<Step> {
+        val s = runCatching { Faraid.solve(estate, madhhab) }.getOrNull()
             ?: return listOf(Step("faraid:invalid", true))
         if (!s.solved) return listOf(Step("faraid:unsupported", s.unsupported!!.name))
         val out = mutableListOf<Step>()
+        s.khilaf.forEach { out += Step("faraid:khilaf", "$it@${s.madhhab}") }
         s.blocked.forEach { out += Step("faraid:hajb", "${it.heir.name}<${it.by.name}") }
         s.exhausted.forEach { out += Step("faraid:istighraq", it.name) }
         s.parts.forEach { p -> out += Step("faraid:${p.code}", "${p.members.keys.joinToString("+") { it.name }}=${p.share}") }

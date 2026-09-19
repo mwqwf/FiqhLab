@@ -56,7 +56,26 @@ enum class Unsupported {
     MUSHARRAKA,            // المشرّكة: تشريك عمر أو إسقاط الجمهور — خلاف يحتاج M5.2
     DHAWU_AL_ARHAM,        // لا وارث من المدعومين: ذوو الأرحام (تنزيل/قرابة)
     RADD_ALA_ZAWJ,         // لا عاصب ولا صاحب فرض غير الزوج: ردّ على الزوجين أو بيت المال — خلاف
+    JADDA_MAA_IBNIHA,      // أم الأب مع الأب: يحجبها الجمهور، وترث معه عند الحنابلة — خلاف يحتاج M5.2
     NO_HEIRS,              // لا ورثة أصلاً
+}
+
+/**
+ * المذهب الذي يُحسم به موضع الخلاف (M5.2). `null` في `Faraid.solve` = لا مذهب: كل موضع خلافٍ
+ * يُعلن `Unsupported` ولا يُرجَّح فيه. والظاهرية ليست هنا بعدُ: لا يُحكى عن المحلّى ما لم يُتحقَّق.
+ */
+enum class Madhhab { HANAFI, MALIKI, SHAFII, HANBALI }
+
+/** رموز مواضع الخلاف التي حسمها المذهب في مسألةٍ بعينها — كلٌّ منها يُحال في الشرح إلى دعواه (M5.3/M5.6). */
+object Khilaf {
+    const val JADD_HAJB_IKHWA = "khilaf:jadd_yahjub_al_ikhwa"        // الجد كالأب يحجب الإخوة (أبو بكر، الحنفية)
+    const val JADD_MUQASAMA = "khilaf:jadd_muqasama"                 // مذهب زيد: الأحظّ من المقاسمة وثلث (الباقي) والسدس
+    const val MUADDA = "khilaf:muadda"                               // المعادّة: الأشقاء يعدّون الإخوة لأب على الجد
+    const val AKDARIYYA = "khilaf:akdariyya"                         // الأكدرية: يُفرض للأخت ثم يُقاسم
+    const val TASHRIK = "khilaf:tashrik"                             // المشرّكة: يشترك الأشقاء مع ولد الأم في الثلث
+    const val NO_TASHRIK = "khilaf:la_tashrik"                       // المشرّكة: يسقط الأشقاء
+    const val JADDA_TARITH_MAA_IBNIHA = "khilaf:jadda_tarith_maa_ibniha"
+    const val JADDA_MAHJUBA_BI_IBNIHA = "khilaf:jadda_mahjuba_bi_ibniha"
 }
 
 /**
@@ -77,6 +96,9 @@ data class Solution(
     val exhausted: List<Heir> = emptyList(),
     val radd: Boolean = false,
     val unsupported: Unsupported? = null,
+    val madhhab: Madhhab? = null,
+    /** مواضع الخلاف التي حُسمت بالمذهب في هذه المسألة (رموز `Khilaf`). فارغةٌ إن لم يكن فيها خلاف. */
+    val khilaf: List<String> = emptyList(),
 ) {
     val solved get() = unsupported == null
     /** مجموع السهام بعد التصحيح = المصحّ (حارس داخلي). */

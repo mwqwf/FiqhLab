@@ -57,7 +57,11 @@ object Faraid {
         require((c[WIFE] ?: 0) <= 4) { "أكثر من أربع زوجات" }
     }
 
-    fun solve(estate: Estate): Solution {
+    /**
+     * `madhhab == null`: كل موضع خلافٍ يُعلن `Unsupported`. وبمذهبٍ مسمّى يُحسم بقوله، ويُسجَّل
+     * رمز الموضع في `Solution.khilaf` ليُحال في الشرح إلى دعواه (M5.2).
+     */
+    fun solve(estate: Estate, madhhab: Madhhab? = null): Solution {
         validate(estate)
         val c = estate.filterValues { it > 0 }
         if (c.isEmpty()) return Solution(unsupported = Unsupported.NO_HEIRS)
@@ -68,14 +72,32 @@ object Faraid {
         val desc = maleDesc || femaleDesc                       // فرع وارث
         val siblingsAll = n(FULL_BROTHER) + n(FULL_SISTER) + n(PAT_BROTHER) + n(PAT_SISTER) + n(MAT_SIBLING)
 
-        // ⛔ مواضع الخلاف: تُعلن قبل أي حساب
+        // ⛔ مواضع الخلاف: تُعلن قبل أي حساب ما لم يُسمَّ مذهب
+        val khilaf = mutableListOf<String>()
         val anyBrotherhood = n(FULL_BROTHER) + n(FULL_SISTER) + n(PAT_BROTHER) + n(PAT_SISTER) > 0
-        if (n(GRANDFATHER) > 0 && n(FATHER) == 0 && anyBrotherhood) {
-            return Solution(unsupported = Unsupported.JADD_MA_AL_IKHWA)
+        // والابن وابنه يحجبان الإخوة بالإجماع، فلا خلاف في الجد معهم حينئذ
+        val jaddIkhwa = n(GRANDFATHER) > 0 && n(FATHER) == 0 && anyBrotherhood && !maleDesc
+        if (jaddIkhwa) when (madhhab) {
+            null -> return Solution(unsupported = Unsupported.JADD_MA_AL_IKHWA)
+            Madhhab.HANAFI -> khilaf += Khilaf.JADD_HAJB_IKHWA
+            else -> khilaf += Khilaf.JADD_MUQASAMA
         }
+        val zaydi = jaddIkhwa && madhhab != Madhhab.HANAFI
         val mushtarika = n(HUSBAND) > 0 && (n(MOTHER) > 0 || n(GRANDMOTHER_MAT) + n(GRANDMOTHER_PAT) > 0) &&
-            n(MAT_SIBLING) >= 2 && n(FULL_BROTHER) > 0 && n(FATHER) == 0 && !desc
-        if (mushtarika) return Solution(unsupported = Unsupported.MUSHARRAKA)
+            n(MAT_SIBLING) >= 2 && n(FULL_BROTHER) > 0 && n(FATHER) == 0 && n(GRANDFATHER) == 0 && !desc
+        if (mushtarika) when (madhhab) {
+            null -> return Solution(unsupported = Unsupported.MUSHARRAKA)
+            Madhhab.MALIKI, Madhhab.SHAFII -> khilaf += Khilaf.TASHRIK
+            else -> khilaf += Khilaf.NO_TASHRIK
+        }
+        val tashrik = mushtarika && Khilaf.TASHRIK in khilaf
+        // أم الأب مع ابنها (الأب)، ولا أمّ تحجبها
+        val jaddaMaaIbniha = n(GRANDMOTHER_PAT) > 0 && n(FATHER) > 0 && n(MOTHER) == 0
+        if (jaddaMaaIbniha) when (madhhab) {
+            null -> return Solution(unsupported = Unsupported.JADDA_MAA_IBNIHA)
+            Madhhab.HANBALI -> khilaf += Khilaf.JADDA_TARITH_MAA_IBNIHA
+            else -> khilaf += Khilaf.JADDA_MAHJUBA_BI_IBNIHA
+        }
 
         val blocked = mutableListOf<Hajb>()
         fun block(h: Heir, by: Heir) {
@@ -87,19 +109,23 @@ object Faraid {
         if (n(SON) > 0) listOf(SON_SON, SON_DAUGHTER).forEach { block(it, SON) }
         if (desc) block(MAT_SIBLING, if (n(SON) > 0) SON else if (n(DAUGHTER) > 0) DAUGHTER else SON_SON)
         if (maleDesc) (siblings + lowerAsaba).forEach { block(it, if (n(SON) > 0) SON else SON_SON) }
-        if (n(FATHER) > 0) (siblings + lowerAsaba + GRANDFATHER + GRANDMOTHER_PAT).forEach { block(it, FATHER) }
+        val fatherBlocks = if (Khilaf.JADDA_TARITH_MAA_IBNIHA in khilaf) emptyList() else listOf(GRANDMOTHER_PAT)
+        if (n(FATHER) > 0) (siblings + lowerAsaba + GRANDFATHER + fatherBlocks).forEach { block(it, FATHER) }
         if (n(MOTHER) > 0) listOf(GRANDMOTHER_MAT, GRANDMOTHER_PAT).forEach { block(it, MOTHER) }
-        if (n(GRANDFATHER) > 0 && n(FATHER) == 0) (lowerAsaba + MAT_SIBLING).forEach { block(it, GRANDFATHER) }
-        if (n(FULL_BROTHER) > 0) (listOf(PAT_BROTHER, PAT_SISTER) + lowerAsaba).forEach { block(it, FULL_BROTHER) }
+        // والجد عند الحنفية كالأب: يحجب الإخوة كلّهم
+        val jaddBlocks = if (Khilaf.JADD_HAJB_IKHWA in khilaf) siblings else emptyList()
+        if (n(GRANDFATHER) > 0 && n(FATHER) == 0) (lowerAsaba + MAT_SIBLING + jaddBlocks).forEach { block(it, GRANDFATHER) }
+        // مع الجد على مذهب زيد: الإخوة لأب يُعَدّون على الجد ثم يُنظر في أخذهم (المعادّة) — فلا حجب هنا
+        if (n(FULL_BROTHER) > 0) (listOf(PAT_BROTHER, PAT_SISTER).filter { !zaydi } + lowerAsaba).forEach { block(it, FULL_BROTHER) }
         if (n(DAUGHTER) >= 2 && n(SON_SON) == 0) block(SON_DAUGHTER, DAUGHTER)
         // الأخت الشقيقة العصبة مع الغير كالأخ الشقيق: تحجب مَن دونها
-        val fullSisterAsaba = n(FULL_SISTER) > 0 && n(FULL_BROTHER) == 0 && n(FATHER) == 0 && !maleDesc && femaleDesc
+        val fullSisterAsaba = !zaydi && n(FULL_SISTER) > 0 && n(FULL_BROTHER) == 0 && n(FATHER) == 0 && !maleDesc && femaleDesc
         if (fullSisterAsaba) (listOf(PAT_BROTHER, PAT_SISTER) + lowerAsaba).forEach { block(it, FULL_SISTER) }
-        if (n(FULL_SISTER) >= 2 && n(PAT_BROTHER) == 0 && n(FULL_BROTHER) == 0 && !fullSisterAsaba) {
+        if (!zaydi && n(FULL_SISTER) >= 2 && n(PAT_BROTHER) == 0 && n(FULL_BROTHER) == 0 && !fullSisterAsaba) {
             block(PAT_SISTER, FULL_SISTER)
         }
         // والأخت لأب كذلك: إن صارت عصبةً مع الغير حجبت مَن دونها (ابنَ الأخ والعمّ وابنه)
-        val patSisterAsaba = n(PAT_SISTER) > 0 && n(PAT_BROTHER) == 0 && n(FULL_SISTER) == 0 &&
+        val patSisterAsaba = !zaydi && n(PAT_SISTER) > 0 && n(PAT_BROTHER) == 0 && n(FULL_SISTER) == 0 &&
             n(FULL_BROTHER) == 0 && n(FATHER) == 0 && !maleDesc && femaleDesc
         if (patSisterAsaba) lowerAsaba.forEach { block(it, PAT_SISTER) }
         if (n(PAT_BROTHER) > 0 && blocked.none { it.heir == PAT_BROTHER }) lowerAsaba.forEach { block(it, PAT_BROTHER) }
@@ -112,10 +138,11 @@ object Faraid {
 
         // ── الفروض ───────────────────────────────────────────────────────────────
         val parts = mutableListOf<Part>()
-        fun add(code: String, share: Fraction, vararg who: Heir) {
+        fun add(code: String, share: Fraction, vararg who: Heir, equal: Boolean = false) {
             val members = who.associateWith { n(it) }.filterValues { it > 0 }
             if (members.isEmpty() || share.isZero) return
-            val maleWeight = if (members.keys.any { !it.male }) 2L else 1L
+            // equal: ذكرهم كأنثاهم (ولد الأم، ومَن شُرِّك معهم)
+            val maleWeight = if (!equal && members.keys.any { !it.male }) 2L else 1L
             val heads = members.entries.sumOf { (h, k) -> (if (h.male) maleWeight else 1L) * k }
             parts += Part(code, members, heads, share, maleWeight)
         }
@@ -158,15 +185,15 @@ object Faraid {
 
         // الأب (أو الجد مقامه): مع الفرع الوارث سدسٌ، وإن كان الفرع أنثى فله السدس والباقي،
         // وبلا فرعٍ عصبةٌ محض.
-        if (patriarch != null && desc) add("fard:ab", Fraction(1, 6), patriarch)
+        if (patriarch != null && desc && !zaydi) add("fard:ab", Fraction(1, 6), patriarch)
 
-        // الأخوات: شقيقات ثم لأب، ومع الفرع الأنثى عصبةٌ مع الغير لا فرض
-        val fullSistersFard = ok(FULL_SISTER) && !ok(FULL_BROTHER) && !fullSisterAsaba
+        // الأخوات: شقيقات ثم لأب، ومع الفرع الأنثى عصبةٌ مع الغير لا فرض — ومع الجد على مذهب زيد يُقاسِمن
+        val fullSistersFard = !zaydi && ok(FULL_SISTER) && !ok(FULL_BROTHER) && !fullSisterAsaba
         if (fullSistersFard) {
             add("fard:ukht_shaqiqa", if (n(FULL_SISTER) == 1) Fraction(1, 2) else Fraction(2, 3), FULL_SISTER)
         }
         val patSisterAsabaMaaGhayr = patSisterAsaba && ok(PAT_SISTER)
-        if (ok(PAT_SISTER) && !ok(PAT_BROTHER) && !patSisterAsabaMaaGhayr) {
+        if (!zaydi && ok(PAT_SISTER) && !ok(PAT_BROTHER) && !patSisterAsabaMaaGhayr) {
             val share = when {
                 n(FULL_SISTER) == 0 -> if (n(PAT_SISTER) == 1) Fraction(1, 2) else Fraction(2, 3)
                 fullSistersFard && n(FULL_SISTER) == 1 -> Fraction(1, 6)   // تكملة الثلثين
@@ -176,9 +203,17 @@ object Faraid {
         }
 
         // ولد الأم: ذكره كأنثاه
-        if (ok(MAT_SIBLING)) {
-            add("fard:walad_umm", if (n(MAT_SIBLING) == 1) Fraction(1, 6) else Fraction(1, 3), MAT_SIBLING)
+        if (tashrik) {
+            // المشرّكة (مالك والشافعي): الأشقاء يُشرَّكون مع ولد الأم في الثلث، ذكرهم كأنثاهم
+            add("fard:walad_umm+tashrik", Fraction(1, 3), MAT_SIBLING, FULL_BROTHER, FULL_SISTER, equal = true)
+        } else if (ok(MAT_SIBLING)) {
+            add("fard:walad_umm", if (n(MAT_SIBLING) == 1) Fraction(1, 6) else Fraction(1, 3), MAT_SIBLING, equal = true)
         }
+
+        // ── الجد مع الإخوة على مذهب زيد (مالك والشافعي وأحمد) ──────────────────────────
+        val exhausted = mutableListOf<Heir>()
+        if (zaydi) jaddMaaIkhwa(n, ok = { ok(it) }, parts = parts, add = { code, share, who -> add(code, share, *who) },
+            khilaf = khilaf, blocked = blocked, exhausted = exhausted, desc = desc)
 
         val fards = parts.fold(Fraction.ZERO) { a, p -> a + p.share }
         // أصل المسألة يُؤخذ من مقامات **الفروض** قبل ضمّ الباقي تعصيباً: مسألةٌ فيها سدسٌ
@@ -188,6 +223,7 @@ object Faraid {
         // ── التعصيب ──────────────────────────────────────────────────────────────
         val head = ASABA_CHAIN.firstOrNull { ok(it) }
         val asabaMembers: List<Heir> = when {
+            zaydi || tashrik -> emptyList()                  // حُسما أعلاه
             head != null -> listOfNotNull(head, BY_OTHER[head]?.takeIf { ok(it) })
             fullSisterAsaba -> listOf(FULL_SISTER)
             patSisterAsabaMaaGhayr -> listOf(PAT_SISTER)
@@ -195,8 +231,10 @@ object Faraid {
         }
         val residue = Fraction.ONE - fards
         var radd = false
-        val exhausted = if (asabaMembers.isNotEmpty() && !residue.isPositive) asabaMembers else emptyList()
-        if (asabaMembers.isNotEmpty() && residue.isPositive) {
+        if (asabaMembers.isNotEmpty() && !residue.isPositive) exhausted += asabaMembers
+        if (zaydi || tashrik) {
+            // لا ردّ ولا تعصيب بعدهما: الباقي قُسم كلّه أو عالت
+        } else if (asabaMembers.isNotEmpty() && residue.isPositive) {
             val code = when {
                 head == FATHER || head == GRANDFATHER -> "taseeb:ab_wa_fard"
                 asabaMembers.size > 1 -> "taseeb:bil_ghayr"
@@ -243,6 +281,64 @@ object Faraid {
             val unit = raw[i] * factor / p.heads
             for (h in p.members.keys) perHead[h] = unit * if (h.male) p.maleWeight else 1
         }
-        return Solution(parts, base, awl, corrected, perHead, blocked, exhausted, radd)
+        return Solution(parts, base, awl, corrected, perHead, blocked, exhausted, radd,
+            madhhab = madhhab, khilaf = khilaf)
+    }
+
+    /**
+     * الجد مع الإخوة على مذهب زيد: للجد الأحظّ من المقاسمة (يُعَدّ كأخ) وثلث المال — فإن كان معهم
+     * صاحب فرض فالأحظّ من المقاسمة وثلث الباقي وسدس المال. والأشقاء يعدّون الإخوة لأب على الجد
+     * (المعادّة) ثم يستردّون: الشقيق يأخذ الباقي كلّه، والشقيقة إلى تمام فرضها وما فضل للإخوة لأب.
+     * والأكدرية وحدها يُفرض فيها للأخت ثم يُقسم نصيبها ونصيب الجد للذكر مثل حظّ الأنثيين.
+     */
+    private fun jaddMaaIkhwa(
+        n: (Heir) -> Int, ok: (Heir) -> Boolean, parts: MutableList<Part>,
+        add: (String, Fraction, Array<Heir>) -> Unit, khilaf: MutableList<String>,
+        blocked: MutableList<Hajb>, exhausted: MutableList<Heir>, desc: Boolean,
+    ) {
+        val fb = n(FULL_BROTHER); val fs = n(FULL_SISTER); val pb = n(PAT_BROTHER); val ps = n(PAT_SISTER)
+        val others = parts.fold(Fraction.ZERO) { a, p -> a + p.share }
+        val akdariyya = ok(HUSBAND) && ok(MOTHER) && !desc && fb + pb == 0 && fs + ps == 1 &&
+            parts.size == 2 && parts.all { p -> p.members.keys.all { it == HUSBAND || it == MOTHER } }
+        if (akdariyya) {
+            khilaf += Khilaf.AKDARIYYA
+            val sister = if (fs == 1) FULL_SISTER else PAT_SISTER
+            add("akdariyya", Fraction(1, 6) + Fraction(1, 2), arrayOf(GRANDFATHER, sister))
+            return
+        }
+        val rest = Fraction.ONE - others
+        val heads = 2L + 2L * (fb + pb) + fs + ps
+        val muqasama = if (rest.isPositive) rest * Fraction(2, heads) else Fraction.ZERO
+        val options = if (others.isZero) {
+            listOf("jadd:muqasama" to muqasama, "jadd:thuluth_al_mal" to Fraction(1, 3))
+        } else {
+            listOf("jadd:muqasama" to muqasama, "jadd:thuluth_al_baqi" to rest * Fraction(1, 3),
+                "jadd:sudus" to Fraction(1, 6))
+        }
+        // عند التساوي تُقدَّم المقاسمة (أوّل القائمة): والنتيجة واحدة
+        val (code, jadd) = options.fold(options.first()) { best, o -> if (o.second > best.second) o else best }
+        add(code, jadd, arrayOf(GRANDFATHER))
+        val s = rest - jadd
+        val sibs = listOf(FULL_BROTHER, FULL_SISTER, PAT_BROTHER, PAT_SISTER).filter { n(it) > 0 }
+        if (!s.isPositive) {
+            exhausted += sibs
+            return
+        }
+        val pat = listOf(PAT_BROTHER, PAT_SISTER).filter { n(it) > 0 }
+        if (pat.isNotEmpty() && fb + fs > 0) khilaf += Khilaf.MUADDA
+        when {
+            fb > 0 -> {
+                add("taseeb:ikhwa_maa_al_jadd", s, arrayOf(FULL_BROTHER, FULL_SISTER))
+                pat.forEach { blocked += Hajb(it, FULL_BROTHER) }
+            }
+            fs > 0 -> {
+                val entitled = if (fs == 1) Fraction(1, 2) else Fraction(2, 3)
+                val take = if (pat.isEmpty() || s < entitled) s else entitled
+                add("taseeb:akhawat_maa_al_jadd", take, arrayOf(FULL_SISTER))
+                val left = s - take
+                if (left.isPositive) add("taseeb:ikhwa_li_ab_baqi", left, pat.toTypedArray()) else exhausted += pat
+            }
+            else -> add("taseeb:ikhwa_li_ab_maa_al_jadd", s, arrayOf(PAT_BROTHER, PAT_SISTER))
+        }
     }
 }

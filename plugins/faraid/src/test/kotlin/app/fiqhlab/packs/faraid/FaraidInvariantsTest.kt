@@ -46,6 +46,26 @@ class FaraidInvariantsTest {
         assertTrue("عيّنة الحلّ صغيرة: $solved", solved > 500)
     }
 
+    @Test fun `بكل مذهب لا سهم يضيع ولا محجوب يأخذ ولا خلاف بلا رمز`() {
+        for (m in Madhhab.entries) for (e in estates(seed = 23, n = 1000)) {
+            val bare = Faraid.solve(e)
+            val s = Faraid.solve(e, m)
+            if (!s.solved) continue
+            assertEquals("$m: مجموع السهام ≠ المصحّ في $e", s.corrected, s.total())
+            assertEquals(0, s.corrected % (if (s.awl > 0) s.awl else s.base))
+            for (h in s.blocked) assertEquals("$m: محجوب أخذ: ${h.heir} في $e", 0L, s.sharesPerHead[h.heir] ?: 0)
+            for (h in e.keys) assertTrue("$m: $h لا وارث ولا ساقط في $e",
+                (s.sharesPerHead[h] ?: 0) > 0 || s.blocked.any { it.heir == h } || h in s.exhausted)
+            // المذهب لا يغيّر مسألةً متّفقاً عليها، ولا يحسم خلافاً إلا مسمّى برمزه
+            if (bare.solved) {
+                assertEquals("$m غيّر مسألة إجماع: $e", bare.sharesPerHead, s.sharesPerHead)
+                assertTrue(s.khilaf.isEmpty())
+            } else if (bare.unsupported != Unsupported.RADD_ALA_ZAWJ && bare.unsupported != Unsupported.DHAWU_AL_ARHAM) {
+                assertTrue("$m حسم خلافاً بلا رمز: $e", s.khilaf.isNotEmpty())
+            }
+        }
+    }
+
     @Test fun `المحجوب لا يأخذ شيئا والوارث يأخذ`() {
         for (e in estates(seed = 11, n = 400)) {
             val s = Faraid.solve(e)
