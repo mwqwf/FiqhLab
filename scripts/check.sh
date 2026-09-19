@@ -6,6 +6,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONIOENCODING=utf-8
+# أسماء الاختبارات عربية، وتقرير Gradle يفشل بترميز غير UTF-8
+export LANG="${LANG:-C.UTF-8}" LC_ALL="${LC_ALL:-C.UTF-8}"
 if [ -z "${JAVA_HOME:-}" ] && [ -d "/c/Program Files/Android/Android Studio/jbr" ]; then
   export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 fi
@@ -29,10 +31,10 @@ echo "== 2/3 اختبارات المصنع"
 
 if [ "$android" = on ]; then
   echo "== 3/3 المحرك والتطبيق"
-  ./gradlew --offline -q :engine:test :app:assembleDebug
+  ./gradlew --offline -q :engine:test :plugins:faraid:test :app:assembleDebug
   echo "✓ check أخضر"
 else
-  echo "== 3/3 المحرك وحده (لا SDK أندرويد هنا)"
-  ./gradlew -Pfiqhlab.android=off -q :engine:test
+  echo "== 3/3 المحرك وحزمة المواريث (لا SDK أندرويد هنا)"
+  ./gradlew -Pfiqhlab.android=off -q :engine:test :plugins:faraid:test
   echo "✓ check أخضر — ⚠️ بلا التطبيق: :app:assembleDebug لم يُبنَ (انظر docs/LOCAL_TASKS.md)"
 fi
