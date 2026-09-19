@@ -24,7 +24,7 @@ fi
 
 echo "== 1/3 حراس الوثائق والدعاوى"
 (cd factory && python -m fiqhlab_factory.guards && python -m fiqhlab_factory.claims \
-   && python -m fiqhlab_factory.i18n)
+   && python -m fiqhlab_factory.i18n && python -m fiqhlab_factory.strings_guard)
 
 echo "== 2/3 اختبارات المصنع"
 (cd factory && python -m unittest discover -s tests -q)

@@ -55,6 +55,9 @@ fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean
         val candidates = listOfNotNull(
             gen.hukmOnMatn(m, scope), gen.facts(m, scope), gen.attribution(m),
             qawl?.let { gen.illa(it) }, gen.whatIf(m, scope),
+            // ترتيب سلسلة الاستدلال إن كان للمسألة استدلال في الرسم (M6: قالب 6)
+            data.graph.of("Istidlal").firstOrNull { i -> i.str("qawl_id") in data.graph.qawlsOf(m).map { it.str("id") } }
+                ?.let { gen.istidlalOrder(it.str("id")) },
         ).filter { Capabilities.exerciseAllowed(plan, it.kind, 0) }
         out += candidates.take(if (masalaId != null) 5 else 1)
         if (out.size >= 5) break
@@ -110,15 +113,25 @@ fun LabScreen(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean, g
             ex.facts.forEach { (v, value) -> Text("• ${data.texts.label(v, ui.lang)}: ${valueText(value)}") }
         }
         Spacer(Modifier.height(8.dp))
-        Chips(ex.options.map { it.ref }, { it in picked }, { optionLabel(data, ui, it) }) { ref ->
+        // الترتيب: النقرة تُلحق العنصر بموضعه التالي، وتظهر رتبته؛ وغيره اختيار
+        val ordering = ex.correct is Answer.Order
+        Chips(ex.options.map { it.ref }, { it in picked }, { ref ->
+            val label = optionLabel(data, ui, ref)
+            if (ordering && ref in picked) "${picked.indexOf(ref) + 1}. $label" else label
+        }) { ref ->
             if (grade != null) return@Chips
-            if (ex.multi) { if (ref in picked) picked.remove(ref) else picked.add(ref) } else { picked.clear(); picked.add(ref) }
+            when {
+                ordering -> if (ref in picked) picked.remove(ref) else picked.add(ref)
+                ex.multi -> if (ref in picked) picked.remove(ref) else picked.add(ref)
+                else -> { picked.clear(); picked.add(ref) }
+            }
         }
         Spacer(Modifier.height(12.dp))
         val g = grade
         if (g == null) {
             Button({
-                val result = grader.grade(ex, Answer.Choice(picked.toSet()))
+                val given = if (ordering) Answer.Order(picked.toList()) else Answer.Choice(picked.toSet())
+                val result = grader.grade(ex, given)
                 grade = result
                 val states = ui.prefs.learner()
                 states[ex.skill] = LearnerModel.update(states[ex.skill] ?: LearnerState(ex.skill), result, today())
@@ -128,7 +141,11 @@ fun LabScreen(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean, g
         } else {
             Text(stringResource(if (g.correct) R.string.correct else R.string.incorrect), style = MaterialTheme.typography.titleMedium)
             if (!g.correct) {
-                val right = (ex.correct as Answer.Choice).refs.map { optionLabel(data, ui, it) }.joinToString(" · ")
+                val right = when (val c = ex.correct) {
+                    is Answer.Choice -> c.refs.map { optionLabel(data, ui, it) }.joinToString(" · ")
+                    is Answer.Order -> c.refs.mapIndexed { i, r -> "${i + 1}. " + optionLabel(data, ui, r) }.joinToString(" · ")
+                    is Answer.Steps -> c.steps.joinToString(" · ") { it.code }
+                }
                 Text(stringResource(R.string.right_answer, right))
                 g.errors.forEach { Text("• " + codeText("err", it.removePrefix("err:"))) }
             }

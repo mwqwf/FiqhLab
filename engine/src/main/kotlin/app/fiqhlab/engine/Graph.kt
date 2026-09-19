@@ -20,15 +20,22 @@ class Graph(private val byId: Map<String, Entity>, private val typeOf: Map<Strin
 
     fun require(id: String): Entity = byId[id] ?: throw NoSuchElementException("غير موجود في الرسم: $id")
 
-    fun of(type: String): List<Entity> = typeOf.filterValues { it == type }.keys.map { byId.getValue(it) }
+    // فهارس تُبنى مرّة عند التحميل: `of` كانت تمسح كل الكيانات في كل نداء، وهي تُنادى في حلقات (M6.8)
+    private val byType: Map<String, List<Entity>> =
+        typeOf.entries.groupBy({ it.value }, { byId.getValue(it.key) })
+    private val tablesOf: Map<String, List<DecisionTable>> =
+        (byType["DecisionTable"] ?: emptyList()).map(DecisionTable::from).groupBy { it.masalaId }
+    private val qawlsByMasala: Map<String, List<Entity>> =
+        (byType["Qawl"] ?: emptyList()).groupBy { it.str("masala_id") }
 
-    fun tables(masalaId: String): List<DecisionTable> =
-        of("DecisionTable").filter { it.str("masala_id") == masalaId }.map(DecisionTable::from)
+    fun of(type: String): List<Entity> = byType[type] ?: emptyList()
+
+    fun tables(masalaId: String): List<DecisionTable> = tablesOf[masalaId] ?: emptyList()
 
     fun table(masalaId: String, scope: String): DecisionTable? =
         tables(masalaId).firstOrNull { it.scope == scope }
 
-    fun qawlsOf(masalaId: String): List<Entity> = of("Qawl").filter { it.str("masala_id") == masalaId }
+    fun qawlsOf(masalaId: String): List<Entity> = qawlsByMasala[masalaId] ?: emptyList()
 
     companion object {
         fun keyOf(type: String, e: Entity): String = when (type) {
