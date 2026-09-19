@@ -254,4 +254,6 @@
     <string name="faraid_drill_q">The deceased left these heirs: what share of the estate does each group take?</string>
     <string name="faraid_answer_hint">Write each group\'s total share as a fraction like 1/6, and 0 if excluded</string>
     <string name="faraid_new_problem">Another problem</string>
+    <string name="faraid_clear">Clear heirs</string>
+    <string name="faraid_pick_heirs">Choose the heirs and their number</string>
 </resources>

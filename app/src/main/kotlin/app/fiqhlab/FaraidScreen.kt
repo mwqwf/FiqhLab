@@ -116,17 +116,22 @@ private fun Steps(steps: List<Explained>) {
 private fun FaraidCalcPane(ui: UiState) {
     val counts = remember { mutableStateMapOf<Heir, Int>() }
     var error by remember { mutableStateOf<String?>(null) }
-    Heir.entries.forEach { h -> HeirCounter(h, counts[h] ?: 0) { counts[h] = it } }
     val estate: Estate = counts.filterValues { it > 0 }
     // التركة المحالة تُرفض بسببها ولا تُحسب
     val steps = remember(estate.toMap(), ui.madhhab) {
         runCatching { Faraid.validate(estate); FaraidExplain.explain(estate, madhhabOf(ui)) }
             .onFailure { error = it.message }.onSuccess { error = null }.getOrDefault(emptyList())
     }
+    // النتيجة أولاً ثم الورثة: لا يُبحث عنها تحت اثنين وعشرين صفّاً (INV-10)
     if (estate.isNotEmpty()) {
+        estate.forEach { (h, n) -> Text("• ${keyText(heirKey(h))} × $n") }
         if (error != null) Text(stringResource(R.string.faraid_invalid_estate, error!!), color = MaterialTheme.colorScheme.error)
         else Steps(steps)
+        TextButton({ counts.clear() }) { Text(stringResource(R.string.faraid_clear)) }
     }
+    Text(stringResource(R.string.faraid_pick_heirs), style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = 12.dp))
+    Heir.entries.forEach { h -> HeirCounter(h, counts[h] ?: 0) { counts[h] = it } }
 }
 
 @Composable

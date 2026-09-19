@@ -193,6 +193,8 @@ S += FARAID + [
     ("faraid_drill_q", "مات عن هؤلاء الورثة: ما نصيب كل صنف من التركة؟", "The deceased left these heirs: what share of the estate does each group take?"),
     ("faraid_answer_hint", "اكتب نصيب الصنف كلّه كسراً مثل 1/6، و0 للمحجوب", "Write each group's total share as a fraction like 1/6, and 0 if excluded"),
     ("faraid_new_problem", "مسألة أخرى", "Another problem"),
+    ("faraid_clear", "امسح الورثة", "Clear heirs"),
+    ("faraid_pick_heirs", "اختر الورثة وعددهم", "Choose the heirs and their number"),
 ]
 
 
