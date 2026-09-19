@@ -183,7 +183,17 @@ FARAID = [(f"faraid_step_{k}", ar, en) for k, ar, en in FARAID_PARTS] + [
     ("err_faraid_sum_not_one", "الأنصبة لا تستوعب التركة", "The shares do not add up to the estate"),
     ("err_faraid_wrong_share", "نصيبٌ غير صحيح", "An incorrect share"),
 ]
-S += FARAID
+S += FARAID + [
+    ("faraid_title", "مختبر المواريث", "Inheritance lab"),
+    ("faraid_dev_only", "تجريبي: الحساب لم يُربط بعدُ بمواضعه في كتب الفرائض، فلا يُعتمد عليه", "Experimental: calculations are not yet linked to their sources, do not rely on them"),
+    ("faraid_calc", "احسب", "Calculate"), ("faraid_drill", "تمرّن", "Practice"),
+    ("faraid_madhhab_line", "المذهب في مواضع الخلاف: %1$s", "School for disputed points: %1$s"),
+    ("faraid_steps", "خطوات الحلّ", "Solution steps"),
+    ("faraid_invalid_estate", "تركة لا تكون: %1$s", "Impossible set of heirs: %1$s"),
+    ("faraid_drill_q", "مات عن هؤلاء الورثة: ما نصيب كل صنف من التركة؟", "The deceased left these heirs: what share of the estate does each group take?"),
+    ("faraid_answer_hint", "اكتب نصيب الصنف كلّه كسراً مثل 1/6، و0 للمحجوب", "Write each group's total share as a fraction like 1/6, and 0 if excluded"),
+    ("faraid_new_problem", "مسألة أخرى", "Another problem"),
+]
 
 
 def write(folder: str, col: int) -> None:

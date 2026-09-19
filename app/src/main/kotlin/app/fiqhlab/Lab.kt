@@ -77,6 +77,8 @@ fun LabHome(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
         OutlinedButton({ go(Screen.Lab(null, targeted = true)) }, Modifier.fillMaxWidth(), enabled = targetedOk) {
             Text(if (targetedOk) stringResource(R.string.practice_mistakes) else stringResource(R.string.practice_mistakes) + " — " + stringResource(R.string.pro_only))
         }
+        // مختبر المواريث: حزمة التطوير وحدها حتى M5.3 (D-027)
+        if (data.manifest.dev) OutlinedButton({ go(Screen.Faraid) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.faraid_title)) }
     }
 }
 

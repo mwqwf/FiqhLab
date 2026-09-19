@@ -244,4 +244,14 @@
     <string name="err_faraid_mixed_madhhab">Your answer is right for another school, not the one asked</string>
     <string name="err_faraid_sum_not_one">The shares do not add up to the estate</string>
     <string name="err_faraid_wrong_share">An incorrect share</string>
+    <string name="faraid_title">Inheritance lab</string>
+    <string name="faraid_dev_only">Experimental: calculations are not yet linked to their sources, do not rely on them</string>
+    <string name="faraid_calc">Calculate</string>
+    <string name="faraid_drill">Practice</string>
+    <string name="faraid_madhhab_line">School for disputed points: %1$s</string>
+    <string name="faraid_steps">Solution steps</string>
+    <string name="faraid_invalid_estate">Impossible set of heirs: %1$s</string>
+    <string name="faraid_drill_q">The deceased left these heirs: what share of the estate does each group take?</string>
+    <string name="faraid_answer_hint">Write each group\'s total share as a fraction like 1/6, and 0 if excluded</string>
+    <string name="faraid_new_problem">Another problem</string>
 </resources>

@@ -244,4 +244,14 @@
     <string name="err_faraid_mixed_madhhab">جوابك صحيح على مذهبٍ آخر لا على المذهب المسؤول عنه</string>
     <string name="err_faraid_sum_not_one">الأنصبة لا تستوعب التركة</string>
     <string name="err_faraid_wrong_share">نصيبٌ غير صحيح</string>
+    <string name="faraid_title">مختبر المواريث</string>
+    <string name="faraid_dev_only">تجريبي: الحساب لم يُربط بعدُ بمواضعه في كتب الفرائض، فلا يُعتمد عليه</string>
+    <string name="faraid_calc">احسب</string>
+    <string name="faraid_drill">تمرّن</string>
+    <string name="faraid_madhhab_line">المذهب في مواضع الخلاف: %1$s</string>
+    <string name="faraid_steps">خطوات الحلّ</string>
+    <string name="faraid_invalid_estate">تركة لا تكون: %1$s</string>
+    <string name="faraid_drill_q">مات عن هؤلاء الورثة: ما نصيب كل صنف من التركة؟</string>
+    <string name="faraid_answer_hint">اكتب نصيب الصنف كلّه كسراً مثل 1/6، و0 للمحجوب</string>
+    <string name="faraid_new_problem">مسألة أخرى</string>
 </resources>

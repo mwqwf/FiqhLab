@@ -70,6 +70,7 @@ sealed interface Screen {
     data object Tabs : Screen
     data class Masala(val id: String) : Screen
     data class Lab(val masalaId: String?, val targeted: Boolean = false) : Screen
+    data object Faraid : Screen
 }
 
 @Composable
@@ -93,6 +94,7 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
             when (val s = stack.last()) {
                 is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
                 is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
+                Screen.Faraid -> FaraidScreen(ui, back)
                 Screen.Tabs -> Scaffold(bottomBar = {
                     NavigationBar {
                         listOf(R.string.tab_reference, R.string.tab_lab, R.string.tab_level, R.string.tab_settings)
