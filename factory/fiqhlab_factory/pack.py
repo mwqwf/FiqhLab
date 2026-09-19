@@ -30,6 +30,25 @@ def _lines(c: Corpus) -> str:
     return "\n".join(out) + "\n"
 
 
+CHUNK_LINES = 500   # قطعةٌ لكل خمسمئة سطر: صغيرةٌ تكفي لتحديثٍ رخيص، وكبيرةٌ تكفي فلا تكثر النداءات
+
+
+def write_chunks(out_dir: Path, body: str) -> list[dict]:
+    """يقسّم الرسم إلى قطعٍ ببصماتها. القطع تُركَّب بترتيبها فتعطي graph.jsonl نفسه بايتاً ببايت."""
+    chunk_dir = out_dir / "chunks"
+    chunk_dir.mkdir(parents=True, exist_ok=True)
+    for old in chunk_dir.glob("g.*"):
+        old.unlink()
+    lines = body.splitlines(keepends=True)
+    out = []
+    for i in range(0, len(lines), CHUNK_LINES):
+        data = "".join(lines[i:i + CHUNK_LINES]).encode("utf-8")
+        name = f"g.{i // CHUNK_LINES:03d}"
+        (chunk_dir / name).write_bytes(data)
+        out.append({"path": f"chunks/{name}", "sha256": hashlib.sha256(data).hexdigest()})
+    return out
+
+
 def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -> dict:
     if c.errors:
         raise ValueError("\n".join(c.errors))
@@ -40,6 +59,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     out_dir.mkdir(parents=True, exist_ok=True)
     body = _lines(c)
     (out_dir / "graph.jsonl").write_text(body, encoding="utf-8", newline="\n")
+    chunks = write_chunks(out_dir, body)
     stats = compile_corpus(c, out_dir / "graph.sqlite")
     manifest = {
         "id": pack_id, "version": version, "engine_min": ENGINE_MIN, "dev": dev,
@@ -47,6 +67,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         "counts": stats["counts"], "trust_histogram": stats["trust_histogram"],
         "sources": sorted(e["id"] for e in c.of("Source")),
         "license_ok": True,  # مقتطفات المصادر غير المسموحة حُذفت أعلاه (INV-09)
+        "chunks": chunks,    # التحديث التفاضلي: لا يُنزَّل إلا ما تغيّرت بصمته (M6.1)
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                            encoding="utf-8", newline="\n")

@@ -1,4 +1,10 @@
 {
+ "chunks": [
+  {
+   "path": "chunks/g.000",
+   "sha256": "5846885a7501492cb8d09925fd00bbc7f80e0e8112ebdbecc8a8c208fe698a55"
+  }
+ ],
  "counts": {
   "Bab": 4,
   "Claim": 1,

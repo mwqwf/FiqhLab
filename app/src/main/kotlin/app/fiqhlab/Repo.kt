@@ -24,12 +24,23 @@ class Loaded(val manifest: PackManifest, val graph: Graph) {
 
 /** تحميل الحزم المضمّنة من الأصول (M6.1). حتى M5 لا حزمة إلا dev، وحارس الإصدار (M7) يرفض شحنها. */
 object Packs {
+    /**
+     * المضمّنة أولاً، فإن كان في مجلد الملفات حزمةٌ **أحدث ومتحقَّقة** فهي المقدَّمة (M6.1).
+     * وفسادُ المحدَّثة لا يُعطّل التطبيق: يرجع إلى المضمّنة ويبقى يعمل بلا إنترنت (INV-07).
+     */
     fun loadBundled(ctx: Context): Loaded {
         val id = "dev"
         val manifest = ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() }
         val graph = ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }
         val (m, g) = PackLoader.load(manifest, graph)
-        return Loaded(m, g)
+        val downloaded = runCatching {
+            val store = Updater.FileStore(ctx, id)
+            val dm = store.read("manifest.json")?.decodeToString() ?: return@runCatching null
+            val dg = store.read("graph.jsonl") ?: return@runCatching null
+            PackLoader.load(dm, dg).takeIf { it.first.version > m.version }
+        }.getOrNull()
+        val (mm, gg) = downloaded ?: (m to g)
+        return Loaded(mm, gg)
     }
 }
 

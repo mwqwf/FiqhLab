@@ -255,5 +255,11 @@
     <string name="faraid_answer_hint">اكتب نصيب الصنف كلّه كسراً مثل 1/6، و0 للمحجوب</string>
     <string name="faraid_new_problem">مسألة أخرى</string>
     <string name="faraid_clear">امسح الورثة</string>
+    <string name="updates">تحديث الحزم</string>
+    <string name="check_updates">تحقّق من وجود تحديث</string>
+    <string name="update_updated">حُدِّثت الحزمة — أعد فتح التطبيق</string>
+    <string name="update_up_to_date">الحزمة أحدث نسخة</string>
+    <string name="update_offline">تعذّر الاتصال، والتطبيق يعمل بلا إنترنت</string>
+    <string name="update_rejected">رُفض التحديث</string>
     <string name="faraid_pick_heirs">اختر الورثة وعددهم</string>
 </resources>

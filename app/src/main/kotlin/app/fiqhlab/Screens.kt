@@ -37,6 +37,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.ExerciseGen
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import app.fiqhlab.engine.Feature
 import app.fiqhlab.engine.Texts
 import app.fiqhlab.engine.str
@@ -293,6 +297,21 @@ fun SettingsTab(data: Loaded, ui: UiState) {
         LensPicker(ui)
         Section(stringResource(R.string.pick_madhhab))
         MadhhabPicker(data, ui)
+        Section(stringResource(R.string.updates))
+        var updating by remember { mutableStateOf(false) }
+        var updateMsg by remember { mutableStateOf<String?>(null) }
+        val scope = rememberCoroutineScope()
+        Button({
+            updating = true
+            scope.launch {
+                // الشبكة على خيطٍ خلفيّ، والحزمة الجديدة تظهر بعد إعادة التشغيل (M6.1)
+                val r = withContext(Dispatchers.IO) { Updater.update(ctx) }
+                val id = ctx.resources.getIdentifier("update_${r.outcome.name.lowercase()}", "string", ctx.packageName)
+                updateMsg = (if (id != 0) ctx.getString(id) else r.outcome.name) + (r.reason?.let { " — $it" } ?: "")
+                updating = false
+            }
+        }, enabled = !updating) { Text(stringResource(R.string.check_updates)) }
+        updateMsg?.let { Text(it) }
         Section(stringResource(R.string.backup))
         Button({
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, ui.prefs.backup())

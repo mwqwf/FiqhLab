@@ -255,5 +255,11 @@
     <string name="faraid_answer_hint">Write each group\'s total share as a fraction like 1/6, and 0 if excluded</string>
     <string name="faraid_new_problem">Another problem</string>
     <string name="faraid_clear">Clear heirs</string>
+    <string name="updates">Pack updates</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="update_updated">Pack updated — reopen the app</string>
+    <string name="update_up_to_date">The pack is up to date</string>
+    <string name="update_offline">No connection; the app works offline</string>
+    <string name="update_rejected">Update rejected</string>
     <string name="faraid_pick_heirs">Choose the heirs and their number</string>
 </resources>

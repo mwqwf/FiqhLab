@@ -194,6 +194,12 @@ S += FARAID + [
     ("faraid_answer_hint", "اكتب نصيب الصنف كلّه كسراً مثل 1/6، و0 للمحجوب", "Write each group's total share as a fraction like 1/6, and 0 if excluded"),
     ("faraid_new_problem", "مسألة أخرى", "Another problem"),
     ("faraid_clear", "امسح الورثة", "Clear heirs"),
+    ("updates", "تحديث الحزم", "Pack updates"),
+    ("check_updates", "تحقّق من وجود تحديث", "Check for updates"),
+    ("update_updated", "حُدِّثت الحزمة — أعد فتح التطبيق", "Pack updated — reopen the app"),
+    ("update_up_to_date", "الحزمة أحدث نسخة", "The pack is up to date"),
+    ("update_offline", "تعذّر الاتصال، والتطبيق يعمل بلا إنترنت", "No connection; the app works offline"),
+    ("update_rejected", "رُفض التحديث", "Update rejected"),
     ("faraid_pick_heirs", "اختر الورثة وعددهم", "Choose the heirs and their number"),
 ]
 
