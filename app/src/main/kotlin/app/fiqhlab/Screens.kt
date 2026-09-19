@@ -286,7 +286,7 @@ fun LevelMap(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
 
 // ── الإعدادات: اللغة والعدسة والمذهب والنسخ الاحتياطي (M6.7) ──
 @Composable
-fun SettingsTab(data: Loaded, ui: UiState) {
+fun SettingsTab(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
     val ctx = LocalContext.current
     var restore by remember { mutableStateOf("") }
     var restored by remember { mutableStateOf<Boolean?>(null) }
@@ -297,6 +297,8 @@ fun SettingsTab(data: Loaded, ui: UiState) {
         LensPicker(ui)
         Section(stringResource(R.string.pick_madhhab))
         MadhhabPicker(data, ui)
+        Section(stringResource(R.string.pro_title))
+        Button({ go(Screen.Pro) }) { Text(stringResource(R.string.pro_title)) }
         Section(stringResource(R.string.updates))
         var updating by remember { mutableStateOf(false) }
         var updateMsg by remember { mutableStateOf<String?>(null) }

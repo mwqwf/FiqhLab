@@ -40,4 +40,25 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("com.android.billingclient:billing-ktx:8.0.0")   // M7.2 (مخزّنة محلياً من «مصحفك»)
+}
+
+/**
+ * حارس الإصدار (M7): لا يُشحن بناءٌ فيه حزمة تطوير (`dev: true`) ولا حزمةٌ بلا بصمة.
+ * يعمل على `release` وحده، فبناء `debug` يبقى بحزمة dev كما هو (D-019).
+ */
+val releasePackGuard = tasks.register("releasePackGuard") {
+    val packsDir = rootDir.resolve("packs")
+    doLast {
+        val manifests = packsDir.walkTopDown().filter { it.name == "manifest.json" }.toList()
+        require(manifests.isNotEmpty()) { "لا حزمة في packs/ — لا يُبنى إصدار بلا محتوى" }
+        val dev = manifests.filter { """"dev"\s*:\s*true""".toRegex().containsMatchIn(it.readText()) }
+        require(dev.isEmpty()) {
+            "⛔ حزمة تطوير في بناء الإصدار: ${dev.joinToString { it.parentFile.name }} — تُبنى الحزمة الحقيقية أولاً (M7)"
+        }
+    }
+}
+
+tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
+    dependsOn(releasePackGuard)
 }

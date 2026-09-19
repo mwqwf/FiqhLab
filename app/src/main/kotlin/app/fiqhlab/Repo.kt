@@ -60,7 +60,15 @@ class Prefs(ctx: Context) {
     var madhhab: String?
         get() = p.getString("madhhab", null)
         set(v) = p.edit().putString("madhhab", v).apply()
-    val plan: Plan get() = Plan.FREE // Play Billing في M7
+    /** الخطة محفوظة محلياً ويصحّحها Play عند كل استعلام (M7.1/M7.2). */
+    var plan: Plan
+        get() = if (p.getBoolean("pro", false)) Plan.PRO else Plan.FREE
+        set(v) = p.edit().putBoolean("pro", v == Plan.PRO).apply()
+
+    /** مدى الحياة للمؤسسين: شراءٌ مرّةً واحدة لا يُسحب بغياب اشتراك. */
+    var lifetime: Boolean
+        get() = p.getBoolean("lifetime", false)
+        set(v) = p.edit().putBoolean("lifetime", v).apply()
 
     fun doneToday(today: Long): Int = if (p.getLong("day", -1) == today) p.getInt("done", 0) else 0
     fun countExercise(today: Long) {
