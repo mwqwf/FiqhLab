@@ -124,7 +124,7 @@ private fun FaraidCalcPane(ui: UiState) {
     }
     // النتيجة أولاً ثم الورثة: لا يُبحث عنها تحت اثنين وعشرين صفّاً (INV-10)
     if (estate.isNotEmpty()) {
-        estate.forEach { (h, n) -> Text("• ${keyText(heirKey(h))} × $n") }
+        estate.forEach { (h, n) -> Text("• ${bidi(keyText(heirKey(h)))} × $n") }
         if (error != null) Text(stringResource(R.string.faraid_invalid_estate, error!!), color = MaterialTheme.colorScheme.error)
         else Steps(steps)
         TextButton({ counts.clear() }) { Text(stringResource(R.string.faraid_clear)) }
@@ -155,7 +155,7 @@ private fun FaraidDrillPane(ui: UiState) {
         return
     }
     Text(stringResource(R.string.faraid_drill_q), style = MaterialTheme.typography.titleMedium)
-    estate.forEach { (h, n) -> Text("• ${keyText(heirKey(h))} × $n") }
+    estate.forEach { (h, n) -> Text("• ${bidi(keyText(heirKey(h)))} × $n") }
     Text(stringResource(R.string.faraid_answer_hint), style = MaterialTheme.typography.labelMedium)
     estate.keys.forEach { h ->
         OutlinedTextField(given[h] ?: "", { given[h] = it }, Modifier.fillMaxWidth().padding(vertical = 2.dp),

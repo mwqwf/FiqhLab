@@ -49,6 +49,12 @@ import app.fiqhlab.engine.strs
 
 val MADHHABS = listOf("hanafi", "maliki", "shafii", "hanbali", "zahiri")
 
+/**
+ * عزل اتجاه نصٍّ مضمَّن في جملةٍ بالاتجاه الآخر (M6.9): مقتطفٌ عربيّ داخل واجهةٍ إنجليزية —
+ * أو حرفنةٌ لاتينية داخل جملةٍ عربية — يُحاط بـFSI/PDI فلا تنقلب علامات الترقيم ولا الأرقام.
+ */
+fun bidi(s: String): String = "\u2068" + s + "\u2069"
+
 /** نص واجهة بمعرّف ديناميكي (رموز L0 ← موارد L5)، ويرجع إلى الرمز إن غاب. */
 @Composable
 fun codeText(prefix: String, code: String): String {
@@ -147,7 +153,7 @@ private fun ResultRow(data: Loaded, ui: UiState, ref: String, go: (Screen) -> Un
         Text(data.texts.label(ref, ui.lang))
         if (ref.startsWith("term:")) {
             val t = data.graph[ref]
-            if (t != null) Text("${t.str("ar")} · ${t.strs("translit").joinToString()}", style = MaterialTheme.typography.bodySmall)
+            if (t != null) Text("${bidi(t.str("ar"))} · ${bidi(t.strs("translit").joinToString())}", style = MaterialTheme.typography.bodySmall)
         }
     }
     HorizontalDivider()
@@ -228,8 +234,8 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             claims.forEach { c ->
                 Text(c.str("statement"))
                 c.strs("locus_ids").mapNotNull { data.graph[it] }.forEach { l ->
-                    Text("${l.strs("path").joinToString(" > ")} · ${l["vol"] ?: ""}/${l["page"] ?: ""}", style = MaterialTheme.typography.bodySmall)
-                    l.strOrNull("excerpt")?.let { Text("«$it»") } // المقتطف العربي الأصلي في كل لغة (INV-11)
+                    Text("${bidi(l.strs("path").joinToString(" > "))} · ${l["vol"] ?: ""}/${l["page"] ?: ""}", style = MaterialTheme.typography.bodySmall)
+                    l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»") } // المقتطف العربي الأصلي في كل لغة (INV-11)
                 }
             }
         }
