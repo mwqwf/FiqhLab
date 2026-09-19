@@ -12,6 +12,7 @@
 الاستعمال:
   python -m fiqhlab_factory.review list [<pack>]
   python -m fiqhlab_factory.review show <qawl-id>
+  python -m fiqhlab_factory.review digest [<pack>]        # ملخّصٌ واحد للحسم السريع
   python -m fiqhlab_factory.review resolve <qawl-id> accept|reject --by <اسم> [--note "..."]
 """
 from __future__ import annotations
@@ -62,6 +63,67 @@ def show(qawl: str, path: Path | None = None) -> dict | None:
 
 def _claim_files(base: Path):
     return sorted(p for p in base.rglob("*.jsonl"))
+
+
+def digest(pack: str = "", out: Path | None = None, base: Path | None = None, path: Path | None = None) -> Path:
+    """
+    ملخّصٌ واحد يحسم به الإنسان الطابور بأقلّ وقت (M3.6): لكل دعوى مختلفٍ فيها **سؤالُ مسألتها**،
+    والقولُ ومَن يُنسب إليه وحكمُه، والمقتطفُ بنصّه، وعلّةُ اعتراض النموذج الثاني، وأمرا الحسم
+    جاهزين للنسخ. وما لا يحسمه الإنسان (مقتطفٌ مختلق أو شرطٌ غريب) يُعدّ ولا يُفصَّل: علاجُه
+    إعادةُ الاستخراج لا المراجعة.
+    """
+    base = base or ROOT / "claims"
+    rows = queue(pack, path)
+    ent: dict[str, dict] = {}
+    for f in _claim_files(base):
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            e = json.loads(ln)
+            key = e.get("id") or ""
+            if key:
+                ent[key] = e
+    texts: dict[str, str] = {}
+    for e in ent.values():
+        if e.get("entity") == "Text" and e.get("lang") == "ar":
+            texts.setdefault(e.get("key", ""), e.get("body", ""))
+
+    disputed = [r for r in rows if r.get("why") == DISPUTE]
+    other: dict[str, int] = {}
+    for r in rows:
+        if r.get("why") != DISPUTE:
+            other[r.get("why", "—")] = other.get(r.get("why", "—"), 0) + 1
+
+    lines = [f"# طابور المراجعة — ملخّص الحسم ({time.strftime('%Y-%m-%d')})", "",
+             f"يحسمه الإنسان: **{len(disputed)}**. ولكلّ بندٍ أمرٌ جاهز: انسخه وبدّل الاسم.", ""]
+    for i, r in enumerate(disputed, 1):
+        qid = r.get("qawl", "")
+        q = ent.get(qid, {})
+        masala = ent.get(q.get("masala_id", ""), {})
+        question = texts.get(f"text:{q.get('masala_id', '')[7:]}.q", "") or masala.get("name_key", "")
+        hukm = (q.get("ruling") or {}).get("hukm", "—")
+        who = q.get("holder") or q.get("madhhab") or "—"
+        lines += [
+            f"## {i}. `{qid}`",
+            f"- **المسألة:** {question or '—'}",
+            f"- **القول:** {who} ⇐ {hukm}",
+            f"- **المقتطف:** «{r.get('excerpt') or (r.get('draft') or {}).get('excerpt', '—')}»",
+            f"- **اعتراض المدقّق:** {(r.get('verifier') or {}).get('why', '—')}",
+            "",
+            "```bash",
+            f"python -m fiqhlab_factory.review resolve {qid} accept --by <اسمك>   # المقتطف يدلّ على النسبة",
+            f"python -m fiqhlab_factory.review resolve {qid} reject --by <اسمك>   # لا يدلّ",
+            "```",
+            "",
+        ]
+    if other:
+        lines += ["## ما لا يحسمه الإنسان (إعادة استخراج لا مراجعة)", ""]
+        lines += [f"- {n} · {why}" for why, n in sorted(other.items(), key=lambda kv: -kv[1])] + [""]
+    p = out or ROOT / "qa" / "review_digest.md"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    print(f"✓ ملخّص الطابور: {p} ({len(disputed)} للحسم، و{sum(other.values())} لإعادة الاستخراج)")
+    return p
 
 
 def resolve(qawl: str, verdict: str, by: str, note: str = "",
@@ -146,6 +208,8 @@ def main(argv: list[str]) -> int:
     opts = {a: b for a, b in zip(args, args[1:]) if a.startswith("--")}
     if cmd == "list":
         listing(args[0] if args and not args[0].startswith("--") else "")
+    elif cmd == "digest":
+        digest(args[0] if args and not args[0].startswith("--") else "")
     elif cmd == "show":
         return 0 if show(args[0]) else 1
     elif cmd == "resolve":
