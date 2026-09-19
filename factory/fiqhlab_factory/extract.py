@@ -36,6 +36,7 @@ EXTRACT_PROMPT = """أنت مساعد في مصنع بيانات فقهية. أ�
 - aqwal: لكل قول ينسبه النص: madhhab من {madhhabs} — **الحكاية قبل الدعوى:** لا تضع مذهباً إلا إذا سمّى النص إمامه نفسه (أبو حنيفة، مالك، الشافعي، أحمد، داود/أهل الظاهر) أو قال «أصحاب فلان/مذهب فلان»؛ وأما التلاميذ والأصحاب والصحابة والأفراد (أبو يوسف، ابن القاسم، ابن أبي ليلى…) و«الجمهور» فـother مع الاسم في holder كما في النص،
   holder (اسم القائل كما في النص أو ""), hukm من {hukms}،
   conditions: شرط على المتغيّرات بصيغة JSON: {{"all":[...]}} أو {{"any":[...]}} أو {{"not":...}} أو {{"var":"<key>","op":"eq|ne|in|lt|le|gt|ge","value":...}} أو {{"const":true}}،
+  ⛔ **ولا يذكر الشرط متغيّراً إلا إذا كان في `variables` هذه المسألة نفسها** — فإن احتجت متغيّراً فأضفه إلى `variables` أولاً، ولا تُحِل إلى متغيّر مسألةٍ أخرى ولا إلى مفتاحٍ لم تُعرّفه؛ وإن لم يكن للقول شرطٌ فاكتب {{"const":true}}،
   excerpt: **مقتطف حرفي منسوخ من النص كما هو** (من 6 إلى 40 كلمة) يدل على نسبة هذا القول، page: رقم صفحته.
 - sabab: سبب الخلاف إن صرّح به النص: type من {sababs}، excerpt حرفي، page. أو null.
 أعد JSON فقط: {{"masail":[...]}}. إن لم تجد مسألة فأعد {{"masail":[]}}.
@@ -155,7 +156,10 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                 who = q.get("holder") or madhhab
                 cond = bind(q.get("conditions") or {"const": True}, f"{pack}.b{chunk[0]}")
                 if cond is None or not expr_vars(cond) <= set(var_ids):
-                    append(review, {"why": "شرط يقرأ متغيّراً ليس من المسألة", "qawl": qid, "draft": q})
+                    # يُسمّى المتغيّر الغريب بنصّه: «شرطٌ غريب» بلا اسمٍ لا يُعالَج
+                    stray = sorted(expr_vars(cond) - set(var_ids)) if cond is not None else []
+                    append(review, {"why": "شرط يقرأ متغيّراً ليس من المسألة", "qawl": qid,
+                                    "stray_vars": stray, "masala_vars": sorted(var_ids), "draft": q})
                     stats["rejected_excerpt"] += 1
                     continue
                 verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=excerpt, who=who,
