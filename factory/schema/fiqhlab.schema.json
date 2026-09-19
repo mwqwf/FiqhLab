@@ -970,6 +970,10 @@
        "minLength": 1
       }
      }
+    },
+    "locked": {
+     "type": "boolean",
+     "description": "هل يُلزم هذا المصطلحُ الترجماتِ بقفله (D-026)؟ الافتراض نعم؛ وfalse لمصطلحٍ أُدخل معجمه قبل مراجعة ترجمات نصوصه."
     }
    },
    "additionalProperties": false

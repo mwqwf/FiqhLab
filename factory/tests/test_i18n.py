@@ -55,6 +55,17 @@ class I18nTest(unittest.TestCase):
                       text("en", "The proportional reduction problem"))
         self.assertEqual([], i18n.check_glossary(good))
 
+    def test_unlocked_term_does_not_bind_yet(self):
+        """`locked: false` = معجمٌ أُدخل قبل مراجعة الترجمات، فلا يُلزم — والمقفل يبقى مُلزِماً."""
+        unlocked = ("Term", {"id": "term:awl", "ar": "العول", "translit": ["awl"],
+                             "gloss": {"en": "awl"}, "locked": False})
+        c = corpus(unlocked, qawl(), text("ar", "مسألة العول"), text("en", "The increase problem"))
+        self.assertEqual([], i18n.check_glossary(c))
+        locked = ("Term", {"id": "term:awl", "ar": "العول", "translit": ["awl"],
+                           "gloss": {"en": "awl"}, "locked": True})
+        c = corpus(locked, qawl(), text("ar", "مسألة العول"), text("en", "The increase problem"))
+        self.assertTrue(any("العول" in e for e in i18n.check_glossary(c)))
+
     def test_word_boundaries_and_contrast(self):
         c = corpus(qawl("SAHIH"), text("ar", "صحيح"), text("en", "The sale is void here"))
         self.assertTrue(any("void" in e for e in i18n.check_hukm_words(c)))   # لفظ باطل بلا لفظ الرمز

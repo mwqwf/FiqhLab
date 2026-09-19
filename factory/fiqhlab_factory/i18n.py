@@ -83,6 +83,10 @@ def check_glossary(c: Corpus) -> list[str]:
             continue
         body = normalize(origin["body"])
         for term in terms:
+            # القفل فعلٌ مقصود: مصطلحٌ أُدخل معجمه قبل مراجعة ترجمات نصوصه يُعلَن `locked: false`
+            # ولا يُلزم بعدُ — ولا يُقفل إلا بعد أن تُراجَع ترجماته (D-026/D-034).
+            if term.get("locked") is False:
+                continue
             if not _has(body, normalize(term["ar"])):
                 continue
             allowed = [normalize(g) for g in list(term.get("gloss", {}).values()) + term.get("translit", [])]
