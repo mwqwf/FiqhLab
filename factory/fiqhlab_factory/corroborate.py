@@ -16,7 +16,10 @@ from pathlib import Path
 from .claims import ROOT, load
 from .extract import append
 from .llm import EXTRACTOR, Client
+from .match import _idf, score, words
 from .trust import compute_rank, verified_loci
+
+SHORTLIST = 10   # أقرب عشر مسائل بالترشيح الحتميّ تُعرض على النموذج
 
 MATCH_PROMPT = """أمامك قائمة مسائل مرقّمة من كتاب «{a}»، ثم مسألة من كتاب «{b}».
 هل مسألة «{b}» هي **بعينها** إحدى مسائل القائمة (السؤال الفقهي نفسه، لا مجرد موضوع قريب)؟
@@ -42,7 +45,10 @@ def run(pack: str, primary: str, secondary: str) -> dict:
     A, B = _rows(pack_dir, primary), _rows(pack_dir, secondary)
     a_rows = [r for rows in A.values() for r in rows]
     a_masail = [r for r in a_rows if r["entity"] == "Masala"]
-    listing = "\n".join(f"{i}. {_text(a_rows, m['question_key'])}" for i, m in enumerate(a_masail))
+    a_questions = [_text(a_rows, m["question_key"]) for m in a_masail]
+    # ترشيحٌ حتميّ قبل النموذج: أقربُ عشرٍ بتشابه IDF بدل عرض كل مسائل المصدر الأول في كل نداء
+    # (الأصل كان يُرسل المئة والمئتين في كلّ سؤال: حصةٌ تُنفَق ودقّةٌ تضيع في الزحام).
+    idf = _idf([{"text": q} for q in a_questions])
     client = Client(EXTRACTOR)
     stats = {"matched": 0, "unmatched": 0, "claims_joined": 0, "qawl_added": 0}
     a_file_of = {r["id"]: f for f, rows in A.items() for r in rows if r["entity"] == "Masala"}
@@ -50,9 +56,16 @@ def run(pack: str, primary: str, secondary: str) -> dict:
         by_id = {r.get("id"): r for r in brows}
         for m in [r for r in brows if r["entity"] == "Masala"]:
             q = _text(brows, m["question_key"])
+            qw = words(q)
+            short = sorted(range(len(a_masail)), key=lambda i: -score(qw, words(a_questions[i]), idf))[:SHORTLIST]
+            if not short:
+                stats["unmatched"] += 1
+                continue
+            listing = "\n".join(f"{i}. {a_questions[i]}" for i in short)
             ans, _ = client.ask(MATCH_PROMPT.format(a=primary, b=secondary, listing=listing, q=q), tag=f"match:{m['id']}")
             idx = ans.get("match") if isinstance(ans, dict) else None
-            if not isinstance(idx, int) or not 0 <= idx < len(a_masail):
+            # الرقم المعاد هو رقمُ المسألة في الفهرس الأصلي (فالقائمة مرقّمة به لا بترتيب الترشيح)
+            if not isinstance(idx, int) or idx not in short:
                 stats["unmatched"] += 1
                 continue
             stats["matched"] += 1
