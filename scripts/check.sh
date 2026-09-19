@@ -21,7 +21,8 @@ if [ "$android" = auto ]; then
 fi
 
 echo "== 1/3 حراس الوثائق والدعاوى"
-(cd factory && python -m fiqhlab_factory.guards && python -m fiqhlab_factory.claims)
+(cd factory && python -m fiqhlab_factory.guards && python -m fiqhlab_factory.claims \
+   && python -m fiqhlab_factory.i18n)
 
 echo "== 2/3 اختبارات المصنع"
 (cd factory && python -m unittest discover -s tests -q)
