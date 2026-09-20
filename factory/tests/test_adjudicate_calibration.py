@@ -88,6 +88,24 @@ class CalibrationTest(unittest.TestCase):
              mock.patch.object(adj, "calibrate", mock.Mock(side_effect=Exhausted("نفدت الحصة"))):
             self.assertEqual({}, adj.adjudicate("faraid"))
 
+    def test_decisions_are_checkpointed_in_small_batches(self):
+        """انقطاعُ شوطٍ طويل لا يعيد كل نداءات النموذج التي سبق دفعها."""
+        rows = ROWS[:12]
+        batches = []
+
+        class Fake:
+            def __init__(self, *a, **k): pass
+            def ask(self, *a, **k): return {"verdict": "accept", "why": "يدل"}, "fake"
+
+        with mock.patch.object(adj, "Client", Fake), \
+             mock.patch.object(adj, "_rows", lambda q: rows), \
+             mock.patch.object(adj, "_load", lambda p: {}), \
+             mock.patch.object(adj, "_case", lambda ctxt, r: dict(CASE, qawl=r["qawl"])), \
+             mock.patch.object(adj, "_apply", lambda pack, decisions: batches.append(list(decisions))):
+            got = adj.adjudicate("faraid", skip_calibration=True)
+        self.assertEqual(12, got["accept"])
+        self.assertEqual([5, 5, 2], [len(b) for b in batches])
+
 
 if __name__ == "__main__":
     unittest.main()

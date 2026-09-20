@@ -220,6 +220,9 @@ def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None
     return rate
 
 
+CHECKPOINT_EVERY = 5
+
+
 def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibration: bool = False) -> dict:
     rows = _rows(QUEUE)
     targets = [r for r in rows if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")]
@@ -239,6 +242,7 @@ def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibratio
     arb = Client(ARBITER)
     stats = {"accept": 0, "reject": 0, "abstain": 0, "skipped": 0}
     decisions: list[tuple[str, str, str, str]] = []
+    pending: list[tuple[str, str, str, str]] = []
     for r in targets:
         case = _case(ctxt, r)
         if case is None:
@@ -257,11 +261,19 @@ def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibratio
         if v not in ("accept", "reject", "abstain"):
             v = "abstain"
         stats[v] += 1
-        decisions.append((case["qawl"], v, (got or {}).get("why", ""), model))
+        decision = (case["qawl"], v, (got or {}).get("why", ""), model)
+        decisions.append(decision)
+        pending.append(decision)
+        # ⛔ الشوطُ المدفوع أو ذو الحصّة قد يُقطع بمهلته. إبقاءُ الأحكام في الذاكرة حتى النهاية
+        # يضيّع كلّ ما دُفع له. نثبت دفعاتٍ صغيرة؛ والمتوقّف لا يخرج من الطابور أصلاً.
+        if not dry_run and len(pending) >= CHECKPOINT_EVERY:
+            _apply(pack, pending)
+            pending.clear()
+            print(f"  ↳ نقطةُ حفظ: {len(decisions)} حكماً", flush=True)
     if dry_run:
         print(f"✓ (تجربة) {stats}")
         return stats
-    _apply(pack, decisions)
+    _apply(pack, pending)
     print(f"✓ التحكيم الآليّ: {stats}")
     return stats
 
