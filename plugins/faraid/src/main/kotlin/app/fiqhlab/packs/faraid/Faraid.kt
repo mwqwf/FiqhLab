@@ -253,8 +253,12 @@ object Faraid {
             // لا عاصب: أيُردّ الفاضل على أهل الفروض (الحنفية والحنابلة) أم هو لبيت المال (مشهور
             // مالك والشافعي)؟ خلافٌ لا يُحسم صامتاً — وبلا مذهبٍ يُعلن ولا يُقرَّب.
             val raddIdx = parts.indices.filter { i -> parts[i].members.keys.none { it.isSpouse } }
-            if (raddIdx.isEmpty()) return Solution(unsupported = Unsupported.RADD_ALA_ZAWJ)
-            when (madhhab) {
+            // ولا وارث إلا أحد الزوجين: عند مالك والشافعي لا إشكال — الفاضل لبيت المال؛
+            // وأما الردّ على الزوجين فخلافٌ يُعلن ولا يُقرَّب.
+            if (raddIdx.isEmpty()) {
+                if (madhhab == Madhhab.MALIKI || madhhab == Madhhab.SHAFII) khilaf += Khilaf.BAYT_AL_MAL
+                else return Solution(unsupported = Unsupported.RADD_ALA_ZAWJ)
+            } else when (madhhab) {
                 null -> return Solution(unsupported = Unsupported.RADD)
                 Madhhab.HANAFI, Madhhab.HANBALI -> {
                     khilaf += Khilaf.RADD

@@ -129,6 +129,45 @@ class MadhhabTest {
         }
     }
 
+    // ── الردّ وبيت المال ──────────────────────────────────────────────────────
+    @Test fun `لا ردّ عند مالك والشافعي بل الفاضل لبيت المال`() {
+        for (m in listOf(MALIKI, SHAFII)) {
+            val s = solve(m, MOTHER to 1, DAUGHTER to 1)
+            assertShares(s, 6, MOTHER to 1, DAUGHTER to 3)     // 2 من 6 لبيت المال
+            assertEquals(2, s.baytAlMal)
+            assertTrue(Khilaf.BAYT_AL_MAL in s.khilaf)
+            assertTrue(!s.radd)
+        }
+    }
+
+    @Test fun `الردّ عند الحنفية والحنابلة`() {
+        for (m in listOf(HANAFI, HANBALI)) {
+            val s = solve(m, MOTHER to 1, DAUGHTER to 1)
+            assertShares(s, 4, MOTHER to 1, DAUGHTER to 3)
+            assertEquals(0, s.baytAlMal)
+            assertTrue(Khilaf.RADD in s.khilaf)
+        }
+    }
+
+    @Test fun `زوج وحده — بيت المال عند مالك والشافعي وخلافٌ معلن عند غيرهما`() {
+        val s = solve(SHAFII, HUSBAND to 1)
+        assertShares(s, 2, HUSBAND to 1)
+        assertEquals(1, s.baytAlMal)
+        assertEquals(Unsupported.RADD_ALA_ZAWJ, solve(HANBALI, HUSBAND to 1).unsupported)
+        assertEquals(Unsupported.RADD_ALA_ZAWJ, solve(null, HUSBAND to 1).unsupported)
+    }
+
+    @Test fun `الأب لا يسقط بالاستغراق وهو آخذ سدسه`() {
+        val s = solve(null, FATHER to 1, MOTHER to 1, DAUGHTER to 2)
+        assertShares(s, 6, FATHER to 1, MOTHER to 1, DAUGHTER to 2)
+        assertTrue("الأب عُدّ ساقطاً وهو وارث", FATHER !in s.exhausted)
+    }
+
+    @Test fun `الحاجب يُسمّى بمن هو في التركة`() {
+        val s = solve(null, Heir.SON_DAUGHTER to 1, Heir.MAT_SIBLING to 1, FULL_BROTHER to 1)
+        assertEquals(Heir.SON_DAUGHTER, s.blocked.first { it.heir == Heir.MAT_SIBLING }.by)
+    }
+
     @Test fun `بلا مذهب يعلن الخلاف ولا يرجح`() {
         assertEquals(Unsupported.JADDA_MAA_IBNIHA, solve(null, FATHER to 1, GRANDMOTHER_PAT to 1).unsupported)
         assertEquals(Unsupported.JADD_MA_AL_IKHWA, solve(null, GRANDFATHER to 1, PAT_SISTER to 1).unsupported)
