@@ -35,6 +35,8 @@ if ! printf '%s' "$scopes" | grep -qw user; then
 
      gh auth refresh -h github.com -s user
 
+   (في Windows PowerShell لا تُوصَل الأوامر بـ&& فهي خطأُ تحليل؛ نفّذ كلَّ أمرٍ وحده.)
+
    ولن يُفتح شيءٌ قبل ذلك. (وإن لم ترغب: افتح github.com/settings/billing وانظر بنفسك،
    فإن بقي ≥ 900 دقيقة فشغّل الأمر المطبوع في آخر هذا الملف.)
 MSG
