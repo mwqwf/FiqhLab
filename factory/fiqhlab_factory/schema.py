@@ -49,6 +49,9 @@ def _check(value, node: dict, path: str, root: dict) -> list[str]:
             errors.append(f"{path}: {value!r} لا يطابق {node['pattern']}")
     if isinstance(value, (int, float)) and "minimum" in node and value < node["minimum"]:
         errors.append(f"{path}: أصغر من {node['minimum']}")
+    # minItems: قيدٌ مكتوبٌ لا يُطبَّق ليس قيداً — ومنه «موضعٌ بلا مسار» (INV-01)
+    if isinstance(value, list) and len(value) < node.get("minItems", 0):
+        errors.append(f"{path}: قائمة دون {node['minItems']} عنصراً")
     if isinstance(value, list) and "items" in node:
         for i, item in enumerate(value):
             errors += _check(item, node["items"], f"{path}[{i}]", root)

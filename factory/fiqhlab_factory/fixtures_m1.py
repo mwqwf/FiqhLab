@@ -53,7 +53,9 @@ def build() -> list[dict]:
              **({"values": values} if values else {})})
         out.extend(texts(f"var:{name}", f"var.{name}", "name", ar, en))
 
-    def masala(mid, bab, variables, title, question, rows):
+    def masala(mid, bab, variables, title, question, rows, otherwise=None):
+        """`otherwise`: (متغيّر، قيمة، حكم) صفٌّ يغطّي نقيض الشرط — بلا نقيضٍ مغطّى لا يصلح
+        قالبُ «ماذا لو؟» (D-036)، ويبقى الجدولُ صامتاً عن نصف عالمه."""
         add({"entity": "Masala", "id": f"masala:{mid}", "bab_id": f"bab:{bab}", "title_key": f"text:{mid}.title",
              "question_key": f"text:{mid}.q", "status": "draft", "variables": [f"var:{x}" for x in variables]})
         out.extend(texts(f"masala:{mid}", f"{mid}.title", "title", *title))
@@ -64,8 +66,12 @@ def build() -> list[dict]:
                  "rank_in_madhhab": "unknown", "ruling": {"hukm": hukm, "conditions": cond},
                  "trust": "R0", "claims": []})
             # جدول قرار لكل مذهب (M1 بلا متون مسمّاة بعد؛ D-003 يطلبها في المختبر)
+            table_rows = [{"when": cond, "then": hukm, "qawl_id": qid}]
+            if otherwise:
+                v, value, then = otherwise
+                table_rows.append({"when": {"var": f"var:{v}", "op": "eq", "value": value}, "then": then, "qawl_id": qid})
             add({"entity": "DecisionTable", "masala_id": f"masala:{mid}", "source_scope": madhhab,
-                 "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
+                 "rows": table_rows, "default": "UNKNOWN"})
 
     # ── المواريث (حسابية) ──
     var("husband", "bool", "زوج", "husband")
@@ -122,7 +128,9 @@ def build() -> list[dict]:
             ("maliki", "HARAM", {"all": beyond + [v("staple", "eq", True)]}),
             ("shafii", "HARAM", {"all": beyond + [v("food", "eq", True)]}),
             ("hanbali", "HARAM", {"all": beyond + [v("measured", "eq", True)]}),
-            ("zahiri", "JAIZ", {"all": beyond})])
+            ("zahiri", "JAIZ", {"all": beyond})],
+           # اختلاف الجنس يُجيز التفاضل بالاتفاق: نقيضٌ مغطّى يجعل «ماذا لو؟» ممكنة (D-036)
+           otherwise=("same_genus", False, "JAIZ"))
     return out
 
 

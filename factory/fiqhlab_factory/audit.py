@@ -50,7 +50,9 @@ def items(pack: str, include_disputed: bool = False, base: Path | None = None) -
         raise SystemExit("✗ مدوّنة معطوبة، لا تُدقَّق قبل إصلاحها:\n" + "\n".join(c.errors[:10]))
     out = []
     for claim in sorted(c.of("Claim"), key=lambda e: e["id"]):
-        if not include_disputed and claim.get("status") != "active":
+        # ‏`--include-disputed` يضمّ المختلف فيه لا **المتقاعد**: دعوى رُفضت لا تدخل مقام الدقّة
+        allowed = ("active", "disputed") if include_disputed else ("active",)
+        if claim.get("status") not in allowed:
             continue
         qawl = c.entities.get(claim.get("subject_ref", ""), {})
         masala = c.entities.get(qawl.get("masala_id", ""), {})
@@ -106,7 +108,9 @@ def report(path: Path, log: bool = True, out_dir: Path | None = None) -> dict:
     counts = {v: sum(1 for r in rows if r.get("verdict") == v) for v in VERDICTS}
     judged = sum(counts.values())
     accuracy = counts["correct"] / judged if judged else 0.0
-    res = {"audit": head["_audit"], "seed": head.get("seed"), "sheet": path.name, "n": len(rows),
+    # `pack` و`population` يقرؤهما حارسُ الشحن (`pack.audit_gate`): تقريرٌ لا يُقرأ ليس بوّابة
+    res = {"audit": head["_audit"], "pack": head["_audit"], "population": head.get("population"),
+           "seed": head.get("seed"), "sheet": path.name, "n": len(rows),
            "judged": judged, **counts, "accuracy": round(accuracy, 4), "threshold": THRESHOLD,
            "date": time.strftime("%Y-%m-%d")}
     reasons = []

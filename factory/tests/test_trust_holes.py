@@ -1,0 +1,82 @@
+"""ثلاث ثغرات كشفتها مراجعةٌ نقدية مستقلّة (D-037): رتبةٌ تُعلَن بلا استحقاق، وموضعٌ بلا مكان، وبوّابةُ تدقيقٍ لا تمنع."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from fiqhlab_factory.claims import Corpus
+from fiqhlab_factory.pack import audit_gate
+from fiqhlab_factory.schema import validate
+from fiqhlab_factory.trust import compute_rank, excerpt_hash, guard, verified_loci, verify_locus
+
+SEG = [{"path": ["كتاب الصلاة", "باب السهو"], "page": 12, "vol": 1, "origin": "author",
+        "text": "ويسجد للسهو قبل السلام عند الشافعي وبعده عند أبي حنيفة"}]
+
+
+def locus(excerpt, path=("كتاب الصلاة",), page=12, lid="loc:l1"):
+    e = {"entity": "Locus", "id": lid, "source_id": "src:s", "path": list(path),
+         "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)}
+    if page is not None:
+        e["page"] = page
+    return e
+
+
+def corpus(qawl_trust="R0", claims=()):
+    c = Corpus()
+    c.entities["qawl:q"] = {"id": "qawl:q", "masala_id": "masala:m", "madhhab": "maliki",
+                            "ruling": {"hukm": "WAJIB"}, "trust": qawl_trust, "claims": [x["id"] for x in claims]}
+    c.types["qawl:q"] = "Qawl"
+    for x in claims:
+        c.entities[x["id"]], c.types[x["id"]] = x, "Claim"
+    return c
+
+
+class TrustHolesTest(unittest.TestCase):
+    def test_r4_no_longer_escapes_the_rank_guard(self):
+        c = corpus(qawl_trust="R4")                       # لا دعوى ولا موضع
+        self.assertEqual("R0", compute_rank(c, c.entities["qawl:q"], {}))
+        errors = guard(c, Path(tempfile.gettempdir()))
+        self.assertTrue(any("qawl:q" in e for e in errors), f"R4 مرّت بلا اعتراض: {errors}")
+
+    def test_locus_without_path_is_rejected(self):
+        bad = locus("ويسجد للسهو قبل السلام", path=())
+        self.assertIsNotNone(verify_locus(bad, SEG), "موضع بلا مسار قُبل (INV-01)")
+        self.assertTrue(validate("Locus", {k: v for k, v in bad.items() if k != "entity"}),
+                        "المخطط يقبل مساراً فارغاً")
+
+    def test_locus_without_page_is_rejected_when_store_has_pages(self):
+        self.assertIsNotNone(verify_locus(locus("ويسجد للسهو قبل السلام", page=None), SEG))
+
+    def test_valid_locus_still_passes(self):
+        self.assertIsNone(verify_locus(locus("ويسجد للسهو قبل السلام"), SEG))
+
+    # ── بوّابة التدقيق ──
+    def _gate(self, rows, population=5):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "log.jsonl"
+            log.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+            c = Corpus()
+            for i in range(population):
+                c.entities[f"claim:c{i}"] = {"id": f"claim:c{i}", "status": "active"}
+                c.types[f"claim:c{i}"] = "Claim"
+            return audit_gate("faraid", c, log=log)
+
+    def test_pack_without_any_audit_is_blocked(self):
+        self.assertTrue(self._gate([]))
+
+    def test_failed_audit_blocks_even_if_an_earlier_one_passed(self):
+        rows = [{"pack": "faraid", "pass": True, "population": 5},
+                {"pack": "faraid", "pass": False, "population": 5, "reasons": ["الدقّة 90%"]}]
+        self.assertTrue(self._gate(rows), "سحبٌ فاشلٌ بعد ناجحٍ لم يمنع")
+
+    def test_stale_audit_on_a_grown_corpus_is_rejected(self):
+        rows = [{"pack": "faraid", "pass": True, "population": 3}]
+        self.assertTrue(self._gate(rows, population=9), "عيّنة قديمة على مدوّنة كبرت قُبلت")
+
+    def test_current_passing_audit_opens_the_gate(self):
+        rows = [{"pack": "faraid", "pass": True, "population": 5}]
+        self.assertEqual([], self._gate(rows, population=5))
+
+
+if __name__ == "__main__":
+    unittest.main()

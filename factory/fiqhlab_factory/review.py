@@ -174,7 +174,9 @@ def resolve(qawl: str, verdict: str, by: str, note: str = "",
     with (log or LOG).open("a", encoding="utf-8") as fh:
         fh.write(json.dumps({"date": stamp, "qawl": qawl, "verdict": verdict, "by": by, "note": note,
                              "why": item.get("why"), "claims": touched}, ensure_ascii=False) + "\n")
-    rest = [r for r in rows if r is not item]
+    # كل بنود هذا القول تخرج من الطابور: الاستخراج إلحاقيّ فقد يتكرّر البند، فيبقى توأمُه
+    # فيفشل حسمُه بعدها بـ«لا دعوى مختلفاً عليها»
+    rest = [r for r in rows if r.get("qawl") != qawl]
     qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rest), encoding="utf-8")
     print(f"✓ {qawl}: {verdict} بيد {by} ({touched} دعوى) — بقي في الطابور {len(rest)}")
     return {"qawl": qawl, "verdict": verdict, "claims": touched, "queue": len(rest)}

@@ -46,7 +46,7 @@ def build() -> list[dict]:
         rats[key] = f"text:{key}"
         out.extend(texts("bab:ibadat.prayer.sahw", key, "rationale", ar, en))
 
-    def masala(mid, variables, title, rows, rationale):
+    def masala(mid, variables, title, rows, rationale, otherwise=None):
         full = f"sahw.{mid}"
         add({"entity": "Masala", "id": f"masala:{full}", "bab_id": "bab:ibadat.prayer.sahw",
              "title_key": f"text:{full}.title", "status": "draft", "variables": [f"var:{x}" for x in variables]})
@@ -56,14 +56,20 @@ def build() -> list[dict]:
             add({"entity": "Qawl", "id": qid, "masala_id": f"masala:{full}", "madhhab": madhhab,
                  "rank_in_madhhab": "unknown", "ruling": {"hukm": hukm, "conditions": cond},
                  "rationale_key": rats[rationale], "trust": "R0", "claims": []})
+            table_rows = [{"when": cond, "then": hukm, "qawl_id": qid}]
+            if otherwise:
+                # نقيضٌ مغطّى: بلا وجود السبب لا يثبت السجود — وبلا هذا الصفّ يبقى الجدول صامتاً
+                # عن نصف عالمه فلا تصلح «ماذا لو؟» (D-036)
+                x, value, then = otherwise
+                table_rows.append({"when": {"var": f"var:{x}", "op": "eq", "value": value}, "then": then, "qawl_id": qid})
             add({"entity": "DecisionTable", "masala_id": f"masala:{full}", "source_scope": madhhab,
-                 "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
+                 "rows": table_rows, "default": "UNKNOWN"})
 
     base = [v("in_prayer", "eq", True), v("forgot", "eq", True)]
     left = {"all": base + [v("left_wajib", "eq", True)]}
     masala("left_wajib", ["in_prayer", "forgot", "left_wajib"], ("السجود لترك واجب سهواً", "Prostrating for an omitted obligation"),
            [("hanafi", "WAJIB", left), ("maliki", "MANDUB", left), ("shafii", "MANDUB", left), ("hanbali", "WAJIB", left)],
-           "ratio.jabr")
+           "ratio.jabr", otherwise=("left_wajib", False, "MUNTAFI"))
     add_ = {"all": base + [v("added_act", "eq", True)]}
     masala("added_act", ["in_prayer", "forgot", "added_act"], ("السجود لزيادة فعل سهواً", "Prostrating for an added act"),
            [("hanafi", "WAJIB", add_), ("maliki", "MANDUB", add_), ("shafii", "MANDUB", add_), ("hanbali", "WAJIB", add_)],

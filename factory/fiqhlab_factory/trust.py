@@ -39,9 +39,15 @@ def verify_locus(locus: dict, segments: list[dict]) -> str | None:
     needle = normalize(locus["excerpt"])
     if len(needle) < 8:
         return "مقتطف أقصر من أن يُتحقَّق منه"
+    # ⛔ موضعٌ بلا كتابٍ أو بلا صفحةٍ ليس موضعاً (INV-01): `path: []` كانت تطابق الكتاب كلّه،
+    # وغيابُ `page` يطابق كل صفحة — فيمرّ «متحقَّقاً» مقتطفٌ لا يُعرف أين هو.
+    if not locus.get("path"):
+        return "موضع بلا مسار: أين هو من الكتاب؟ (INV-01)"
     placed = [s for s in segments
               if s["path"][:len(locus["path"])] == locus["path"]
               and locus.get("vol") in (None, s.get("vol")) and locus.get("page") in (None, s.get("page"))]
+    if locus.get("page") is None and any(s.get("page") is not None for s in placed):
+        return "موضع بلا صفحة والمخزن يعرف صفحاته (INV-01)"
     if not placed:
         return "لا مقطع في المخزن بهذا الموضع"
     hits = [s for s in placed if needle in normalize(s["text"])]
@@ -91,7 +97,9 @@ def guard(c: Corpus, store: Path = STORE) -> list[str]:
     for q in c.of("Qawl"):
         r = compute_rank(c, q, ok)
         ranks[q["id"]] = r
-        if RANKS.index(q["trust"]) > RANKS.index(r) and q["trust"] != "R4":
+        # ⛔ ولا استثناء لـR4: كان إعلانُها يُعفي القولَ من المقارنة كلّها، فيُشحن قولٌ بلا موضعٍ
+        # متحقَّق بأعلى رتبةٍ في النظام. و«مراجعة جهة علمية» لم يأتِ مُصدِرُها بعد (TRUST_MODEL).
+        if RANKS.index(q["trust"]) > RANKS.index(r):
             errors.append(f"{q['id']}: الرتبة المعلنة {q['trust']} أعلى من المستحقة {r}")
     # حارس سلامة النص: لا حروف لاتينية داخل نص عربي (فساد توليد كشفه تدقيق 2026-09-19)
     for t in c.of("Text"):

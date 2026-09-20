@@ -85,11 +85,15 @@ def run(pack: str, primary: str, secondary: str) -> dict:
                              and (bq["madhhab"] != "other" or aq.get("holder") == bq.get("holder"))), None)
                 claims = [by_id[c] for c in bq["claims"] if c in by_id]
                 loci = [by_id[li] for c in claims for li in c["locus_ids"] if li in by_id]
+                # نصوص القول المنقول تنتقل معه بمالكها الجديد، وإلا بقيت في B تحيل إلى قولٍ زال
+                qawl_texts = [r for r in brows if r["entity"] == "Text" and r.get("owner_ref") == bq["id"]]
                 if same:  # القول نفسه من مصدر ثانٍ: تُلحق دعواه به (التعاضد)
                     for c in claims:
                         c["subject_ref"] = same["id"]
                     same["claims"] = sorted(set(same["claims"]) | set(bq["claims"]))
                     stats["claims_joined"] += len(claims)
+                    for t in qawl_texts:
+                        t["owner_ref"] = same["id"]
                 else:  # قول لم يذكره المصدر الأول في هذه المسألة: قول جديد فيها
                     n = sum(1 for aq in a_qawls if aq["madhhab"] == bq["madhhab"]) + 1
                     scope = bq["madhhab"] + (f".{n}" if n > 1 else "")
@@ -100,24 +104,34 @@ def run(pack: str, primary: str, secondary: str) -> dict:
                     arows.append(nq)
                     a_qawls.append(nq)
                     stats["qawl_added"] += 1
+                    for t in qawl_texts:
+                        t["owner_ref"] = new_id
+                    # الصفوف المطابقة كلّها تُنقل لا الأوّل وحده (جدولٌ ذو صفّين كان تسقط بقيّته)
                     for r in brows:
-                        if r["entity"] == "DecisionTable" and r["masala_id"] == m["id"] and r["rows"][0]["qawl_id"] == bq["id"]:
-                            arows.append(dict(r, masala_id=target["id"], source_scope=scope,
-                                              rows=[dict(r["rows"][0], qawl_id=new_id)]))
-                arows += [r for r in claims + loci if r not in arows]
-                moved |= {bq["id"]} | {r["id"] for r in claims + loci}
+                        if r["entity"] == "DecisionTable" and r["masala_id"] == m["id"]:
+                            rows_of_bq = [row for row in r["rows"] if row["qawl_id"] == bq["id"]]
+                            if rows_of_bq:
+                                arows.append(dict(r, masala_id=target["id"], source_scope=scope,
+                                                  rows=[dict(row, qawl_id=new_id) for row in rows_of_bq]))
+                arows += [r for r in claims + loci + qawl_texts if r not in arows]
+                moved |= {bq["id"]} | {r["id"] for r in claims + loci + qawl_texts}
             # المسألة المدموجة ونصوصها وجداولها وكل ما نُقل منها يُحذف من ملف المصدر الثاني (لم تُقفل معرّفاتها بعد)
             moved |= {m["id"]} | {r["id"] for r in brows if r["entity"] == "Text" and r["owner_ref"] == m["id"]}
             brows[:] = [r for r in brows if r.get("id") not in moved
                         and not (r["entity"] == "DecisionTable" and r["masala_id"] == m["id"])]
         B[bf] = brows
-    # إعادة الكتابة ثم حساب الرتب من المواضع
+    # الكتابة ثم التحقق — **وإن فسدت المدوّنة رُدّت الملفات كما كانت**: رتبةٌ تُحسب من مدوّنةٍ
+    # ناقصة ليست رتبةً محسوبة، والتسجيلُ في الطابور لا يُصلح ملفاً كُتب.
+    before = {f: f.read_text(encoding="utf-8") for f in list(A) + list(B)}
     for f, rows in list(A.items()) + list(B.items()):
         f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     c = load(ROOT / "claims")
     if c.errors:
+        for f, text in before.items():
+            f.write_text(text, encoding="utf-8")
         for e in c.errors[:20]:
-            append(ROOT / "qa" / "review_queue.jsonl", {"why": "خطأ بعد المطابقة", "error": e})
+            append(ROOT / "qa" / "review_queue.jsonl", {"why": "خطأ بعد المطابقة (رُدّت الملفات)", "error": e})
+        raise SystemExit("✗ المدوّنة فسدت بالمطابقة فرُدّت كما كانت:\n" + "\n".join(c.errors[:5]))
     ok = verified_loci(c)
     for f in list(A) + list(B):
         rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]

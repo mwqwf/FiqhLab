@@ -54,6 +54,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         raise ValueError("\n".join(c.errors))
     if not dev:
         errs = guard(c) + [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
+        errs += audit_gate(pack_id, c)
         if errs:
             raise ValueError("\n".join(errs))
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -72,6 +73,30 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                            encoding="utf-8", newline="\n")
     return manifest
+
+
+def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
+    """
+    بوّابة التدقيق العشوائي (M3.7/D-022): لا تُبنى حزمةُ بابٍ لم يجتز **آخرُ** تدقيقٍ له.
+    (‏كانت العتبة تُحسب وتُكتب في `qa/audits/log.jsonl` ولا يقرؤها أحد، فيُشحن بابٌ لم يُدقَّق.)
+    وشرطُ «آخر» يمنع انتقاء البذرة: سحبٌ جديدٌ فاشلٌ يمنع الشحن ولو سبقه ناجح.
+    والعيّنة القديمة على مدوّنةٍ كبرت لا تُحتجّ بها: يُشترط أن يكون مجتمعها = عدد دعاوى الباب اليوم.
+    """
+    path = log or ROOT / "qa" / "audits" / "log.jsonl"
+    rows = []
+    if path.exists():
+        rows = [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    mine = [r for r in rows if pack_id in (r.get("pack"), r.get("audit"))]
+    if not mine:
+        return [f"{pack_id}: لا تدقيق عشوائي مسجَّل — شغّل audit sample ثم audit report (D-022)"]
+    last = mine[-1]
+    out = []
+    if not last.get("pass"):
+        out.append(f"{pack_id}: آخر تدقيق لم يجتز ({' · '.join(last.get('reasons', []))})")
+    population = len([q for q in c.of("Claim") if q.get("status") == "active"])
+    if last.get("population") and population > last["population"]:
+        out.append(f"{pack_id}: التدقيق على {last['population']} دعوى والباب اليوم {population} — أعد السحب")
+    return out
 
 
 def pack_corpus(pack_id: str) -> Corpus:

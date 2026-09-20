@@ -204,7 +204,9 @@ def confirm(mid: str, excerpt: str, by: str, base: Path | None = None, store: Pa
         raise SystemExit("✗ المدوّنة فسدت بالتثبيت:\n" + "\n".join(c.errors[:5]))
     ok = verified_loci(c, store or STORE)
     rank = compute_rank(c, c.entities[item["qawl"]], ok)
-    out = [dict(e, trust=rank) if e.get("id") in (item["qawl"], cid) else e for e in out]
+    # الرتبة المحسوبة للقول وحده؛ والدعوى الجديدة لها موضعٌ واحد ثبّته إنسان ⇒ R1
+    # (‏كانت رتبة القول تُكتب على الدعوى فيُعلن بيان الحزمة دعاوى R3 لا تستحقّها)
+    out = [dict(e, trust=rank) if e.get("id") == item["qawl"] else e for e in out]
     target.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in out), encoding="utf-8")
     rest = [r for r in rows if r["id"] != mid and r["qawl"] != item["qawl"]]  # بقية مرشَّحات القول تسقط
     qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rest), encoding="utf-8")
