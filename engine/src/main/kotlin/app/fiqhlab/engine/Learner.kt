@@ -30,7 +30,10 @@ object Fsrs {
     private const val DECAY = -0.5
     private const val FACTOR = 19.0 / 81.0
 
-    /** 1 إعادة · 2 صعب · 3 جيد · 4 سهل */
+    /**
+     * 1 إعادة · 2 صعب · 3 جيد · 4 سهل.
+     * ⛔ و«سهل» لا يُنتَج: ليس في التصحيح المهيكل شاهدٌ عليه (لا زمنَ ولا ثقةَ معلنة)، فلا يُخترع.
+     */
     fun rating(g: Grade): Int = when {
         g.correct -> 3
         g.score >= 0.5 -> 2
@@ -39,7 +42,8 @@ object Fsrs {
 
     fun retrievability(elapsedDays: Double, s: Double) = (1 + FACTOR * elapsedDays / s).pow(DECAY)
 
-    private fun d0(r: Int) = (w[4] - (r - 3) * w[5]).coerceIn(1.0, 10.0)
+    /** صعوبة البداية في FSRS-4.5 أُسّية لا خطّية (وكانت صيغة 4.0 مع أوزان 4.5 فتنتفخ الصعوبة). */
+    private fun d0(r: Int) = (w[4] - exp(w[5] * (r - 1)) + 1).coerceIn(1.0, 10.0)
 
     fun review(c: Card, r: Int, today: Long): Card {
         val (s, d) = if (c.reps == 0) {
@@ -47,7 +51,9 @@ object Fsrs {
         } else {
             val elapsed = (today - (c.lastReview ?: today)).coerceAtLeast(0).toDouble()
             val ret = retrievability(elapsed, c.stability)
-            val nd = (w[7] * d0(3) + (1 - w[7]) * (c.difficulty - w[6] * (r - 3))).coerceIn(1.0, 10.0)
+            // تخميدةٌ خطّية ثم ارتدادٌ إلى الوسط مستهدِفاً D0(4)، كما في 4.5
+            val damped = c.difficulty - w[6] * (r - 3) * (10 - c.difficulty) / 9
+            val nd = (w[7] * d0(4) + (1 - w[7]) * damped).coerceIn(1.0, 10.0)
             val ns = if (r == 1) {
                 w[11] * nd.pow(-w[12]) * ((c.stability + 1).pow(w[13]) - 1) * exp(w[14] * (1 - ret))
             } else {

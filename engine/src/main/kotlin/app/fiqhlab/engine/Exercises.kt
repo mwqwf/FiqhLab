@@ -122,8 +122,17 @@ class ExerciseGen(private val g: Graph, private val ev: Evaluators, seed: Int) {
 
     // 5. ماذا لو؟ — تغيير يقلب الحكم، يحسبه المحرك
     fun whatIf(masalaId: String, scope: String): Exercise? {
-        val f = scenario(masalaId, scope) ?: return null
-        val c = WhatIf.changes(g, ev, masalaId, scope, f).filter { it.flips }.shuffledOrNull() ?: return null
+        // الانقلابُ إلى **مجهول** ليس سؤالاً (INV-06)، فتُجرَّب الوقائع حتى تُوجد واقعةٌ نقيضُها مغطّى
+        var found: Pair<Facts, Change>? = null
+        for (cand in scenarios(masalaId)) {
+            if (!ev.evaluate(g, masalaId, scope, cand).known) continue
+            val flip = WhatIf.changes(g, ev, masalaId, scope, cand).filter { it.flips && it.after.known }.shuffledOrNull()
+            if (flip != null) {
+                found = cand to flip
+                break
+            }
+        }
+        val (f, c) = found ?: return null
         return ex(Kind.WHAT_IF, masalaId, scope, f, mapOf("variable" to c.variable, "to" to c.to),
             hukmOptions(masalaId, c.after.hukm) + c.before.hukm, Answer.Choice(setOf(c.after.hukm)))
     }

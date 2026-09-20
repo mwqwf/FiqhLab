@@ -69,7 +69,15 @@ object PackUpdater {
         val remote = runCatching { PackIndex.parse(remoteBytes.decodeToString()) }.getOrNull()
             ?: return UpdateResult(UpdateResult.Outcome.REJECTED, reason = "بيانٌ غير مقروء")
         val local = store.read(MANIFEST)?.let { runCatching { PackIndex.parse(it.decodeToString()) }.getOrNull() }
-        if (local != null && local.manifest.version >= remote.manifest.version) {
+        // حزمةٌ أخرى تحت العنوان نفسه لا تُستبدل صامتةً: بصماتُها تتطابق لأنها بصماتُ الدخيلة
+        if (local != null && local.manifest.id != remote.manifest.id) {
+            return UpdateResult(UpdateResult.Outcome.REJECTED,
+                reason = "هويّة مختلفة: المثبّتة ${local.manifest.id} والمعروضة ${remote.manifest.id}")
+        }
+        // «أحدث» لا تعني «سليمة»: رسمٌ مثبَّتٌ فاسدٌ يبقى أبداً لولا إعادة التركيب من القطع المحليّة
+        val installedOk = local != null &&
+            store.read(GRAPH)?.let { Sha256.hex(it) == local.manifest.sha256 } == true
+        if (local != null && installedOk && local.manifest.version >= remote.manifest.version) {
             return UpdateResult(UpdateResult.Outcome.UP_TO_DATE, version = local.manifest.version)
         }
         if (remote.manifest.engineMin > EngineInfo.SCHEMA_VERSION) {

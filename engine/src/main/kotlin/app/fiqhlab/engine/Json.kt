@@ -20,7 +20,12 @@ object Json {
         when (v) {
             null -> b.append("null")
             is Boolean, is Int, is Long -> b.append(v)
-            is Number -> b.append(v.toDouble())
+            // ‏NaN وInfinity ليسا JSON صالحاً: يُرفضان صراحةً ولا يُكتب نصٌّ لا يُقرأ (نسخةٌ احتياطية تكسر صامتةً)
+            is Number -> {
+                val d = v.toDouble()
+                require(!d.isNaN() && !d.isInfinite()) { "عدد لا يُكتب في JSON: $v" }
+                b.append(d)
+            }
             is String -> {
                 b.append('"')
                 for (c in v) {
@@ -107,7 +112,11 @@ object Json {
                     'b' -> b.append(8.toChar())
                     'f' -> b.append(12.toChar())
                     'u' -> {
-                        b.append(s.substring(i, i + 4).toInt(16).toChar())
+                        // أربعُ خاناتٍ ستّ عشرية لا أقلّ ولا بإشارة: `\u-12f` و`\u12` خطأُ JSON مفهوم
+                        require(i + 4 <= s.length) { "JSON: هروب يونيكود مبتور عند $i" }
+                        val hex = s.substring(i, i + 4)
+                        require(hex.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }) { "JSON: هروب يونيكود غير صالح: \\u$hex" }
+                        b.append(hex.toInt(16).toChar())
                         i += 4
                     }
                     else -> b.append(e)
@@ -119,6 +128,7 @@ object Json {
             val out = ArrayList<Any?>()
             i++
             ws()
+            require(i < s.length) { "JSON: مصفوفة غير مغلقة" }
             if (s[i] == ']') {
                 i++
                 return out
@@ -138,6 +148,7 @@ object Json {
             val out = LinkedHashMap<String, Any?>()
             i++
             ws()
+            require(i < s.length) { "JSON: كائن غير مغلق" }
             if (s[i] == '}') {
                 i++
                 return out

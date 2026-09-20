@@ -50,8 +50,9 @@ class EngineGeneralityTest {
             val scope = m1.tables(m).first().scope
             roundTrip(m1, gen.hukmOnMatn(m, scope))
             roundTrip(m1, gen.facts(m, scope))
-            roundTrip(m1, gen.whatIf(m, scope))
         }
+        // «ماذا لو؟» لا تُولَّد إلا حيث يغطّي الجدولُ نقيضَ الواقعة (وإلا كان جوابها مجهولاً، D-036)
+        roundTrip(m1, gen.whatIf("masala:usury.beyond", m1.tables("masala:usury.beyond").first().scope))
         roundTrip(m1, gen.attribution("masala:akdariyya"))
     }
 

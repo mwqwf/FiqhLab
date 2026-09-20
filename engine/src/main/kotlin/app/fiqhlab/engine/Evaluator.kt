@@ -56,10 +56,16 @@ object TableEvaluator : Evaluator {
 
     fun evaluate(table: DecisionTable, facts: Facts): Verdict {
         val missing = LinkedHashSet<String>()
+        // ⚠️ راية الجهالة مستقلّة عن مجموعة الناقص: واقعةٌ **حاضرةٌ قيمتها `null`** تجعل الصفّ
+        // مجهولاً ولا تُضاف إلى `missing`، فكان صفٌّ صادقٌ بعده يتجاوز أولويةَ المجهول (خرق INV-06).
+        var sawUnknown = false
         for (row in table.rows) {
             when (row.`when`.eval(facts)) {
-                Tri.TRUE -> return if (missing.isEmpty()) Verdict(row.then, row.qawlId) else Verdict(Verdict.UNKNOWN, missing = missing)
-                Tri.UNKNOWN -> row.`when`.vars().filterTo(missing) { it !in facts }
+                Tri.TRUE -> return if (!sawUnknown) Verdict(row.then, row.qawlId) else Verdict(Verdict.UNKNOWN, missing = missing)
+                Tri.UNKNOWN -> {
+                    sawUnknown = true
+                    row.`when`.vars().filterTo(missing) { facts[it] == null }   // الفارغُ سببُ الجهالة كالغائب
+                }
                 Tri.FALSE -> {}
             }
         }

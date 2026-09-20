@@ -106,10 +106,26 @@ private fun HeirCounter(h: Heir, count: Int, onChange: (Int) -> Unit) {
     }
 }
 
+/**
+ * العدسة تُنقص التفصيل ولا تُخفي خلافاً (INV-12): الميسَّر يرى الأنصبة وموضع الخلاف، والطالب يرى
+ * الحجب والفروض والأصل، والمتقدّم والمتخصص يريان كل خطوة، والمتخصص معها رمز قاعدتها.
+ */
+private fun stepsFor(lens: String, steps: List<Explained>): List<Explained> = when (lens) {
+    "simple" -> steps.filter { it.textKey == "faraid_step_sahm" || it.khilaf != null || it.textKey.startsWith("faraid_step_unsupported") }
+    "student" -> steps.filter { !it.textKey.startsWith("faraid_step_taseeb_ikhwa") && it.textKey != "faraid_step_tashih" }
+    else -> steps
+}
+
 @Composable
-private fun Steps(steps: List<Explained>) {
+private fun Steps(steps: List<Explained>, lens: String) {
     Text(stringResource(R.string.faraid_steps), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
-    steps.forEachIndexed { i, x -> Text("${i + 1}. " + keyText(x.textKey, x.args), Modifier.padding(vertical = 2.dp)) }
+    stepsFor(lens, steps).forEachIndexed { i, x ->
+        Text("${i + 1}. " + keyText(x.textKey, x.args), Modifier.padding(vertical = 2.dp))
+        // المتخصص يرى القاعدة برمزها؛ وإحالتها إلى موضعها تنتظر M5.3 (D-027)
+        if (lens == "expert" && x.rule != null) {
+            Text("   ${x.rule}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+        }
+    }
 }
 
 @Composable
@@ -126,7 +142,7 @@ private fun FaraidCalcPane(ui: UiState) {
     if (estate.isNotEmpty()) {
         estate.forEach { (h, n) -> Text("• ${bidi(keyText(heirKey(h)))} × $n") }
         if (error != null) Text(stringResource(R.string.faraid_invalid_estate, error!!), color = MaterialTheme.colorScheme.error)
-        else Steps(steps)
+        else Steps(steps, ui.lens)
         TextButton({ counts.clear() }) { Text(stringResource(R.string.faraid_clear)) }
     }
     Text(stringResource(R.string.faraid_pick_heirs), style = MaterialTheme.typography.titleMedium,
@@ -178,7 +194,7 @@ private fun FaraidDrillPane(ui: UiState) {
     } else {
         Text(stringResource(if (r.isEmpty()) R.string.correct else R.string.incorrect), style = MaterialTheme.typography.titleMedium)
         r.forEach { Text("• " + keyText(it.replace(':', '_'))) }
-        if (r.isNotEmpty()) Steps(FaraidExplain.explain(estate, madhhab))
+        if (r.isNotEmpty()) Steps(FaraidExplain.explain(estate, madhhab), ui.lens)
         Button({ seed++ }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.faraid_new_problem)) }
     }
 }
