@@ -102,6 +102,58 @@ def read_sheet(path: Path) -> tuple[dict, list[dict]]:
     return rows[0], rows[1:]
 
 
+VERDICTS = ("correct", "wrong", "unclear")
+
+
+def verdict(sheet: Path, claim: str, value: str, by: str, note: str = "") -> dict:
+    """
+    يسجّل حكم المدقّق على بندٍ في الورقة **بأمرٍ لا بتحرير JSON** (فتحريرُ الورقة يدوياً يكسرها).
+    ولا حكم بلا اسم: التدقيق شهادةٌ لا رأيٌ مجهول (D-022/D-023).
+    """
+    if value not in VERDICTS:
+        raise SystemExit(f"الحكم من {VERDICTS}")
+    if not by.strip():
+        raise SystemExit("لا حكم بلا اسم مدقّق (--by)")
+    head, rows = read_sheet(sheet)
+    hit = next((r for r in rows if r["claim"] == claim or r["claim"].endswith(claim)), None)
+    if hit is None:
+        raise SystemExit(f"ليس في الورقة: {claim}")
+    hit["verdict"] = value
+    hit["by"] = by
+    if note:
+        hit["note"] = note
+    sheet.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [head] + rows), encoding="utf-8")
+    left = sum(1 for r in rows if r.get("verdict") not in VERDICTS)
+    print(f"✓ {hit['claim']}: {value} بيد {by} — بقي بلا حكم {left}")
+    return {"claim": hit["claim"], "verdict": value, "left": left}
+
+
+def digest(sheet: Path, out: Path | None = None) -> Path:
+    """ورقة التدقيق في ملفٍّ واحد يقرؤه الإنسان: المقتطف وصفحته والدعوى، ثم أمرُ الحكم جاهزاً."""
+    head, rows = read_sheet(sheet)
+    lines = [f"# تدقيق عشوائي — {head['_audit']} (بذرة {head.get('seed')})", "",
+             f"العيّنة {len(rows)} من {head.get('population')} · العتبة {head.get('threshold')}", "",
+             "لكل بند: قابِل المقتطف بصورة صفحته في المخزن، ثم انسخ أحد الأمرين.", ""]
+    for i, r in enumerate(rows, 1):
+        state = r.get("verdict") or "—"
+        lines += [
+            f"## {i}. `{r['claim']}` · الحكم الحالي: {state}",
+            f"- **المسألة:** {r.get('question', '—')}",
+            f"- **الدعوى:** {r.get('statement', '—')}",
+            f"- **المقتطف:** «{r.get('excerpt', '—')}» — {r.get('source', '')} ص{r.get('page', '؟')}",
+            "",
+            "```bash",
+            f"python -m fiqhlab_factory.audit verdict {sheet.name} {r['claim']} correct --by <اسمك>",
+            f"python -m fiqhlab_factory.audit verdict {sheet.name} {r['claim']} wrong --by <اسمك> --note \"ما الخطأ\"",
+            "```",
+            "",
+        ]
+    p = out or sheet.with_suffix(".md")
+    p.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    print(f"✓ ملخّص التدقيق: {p}")
+    return p
+
+
 def report(path: Path, log: bool = True, out_dir: Path | None = None) -> dict:
     head, rows = read_sheet(path)
     bad = [r["claim"] for r in rows if r.get("verdict") not in VERDICTS]
@@ -173,6 +225,13 @@ def main(argv: list[str]) -> int:
         pack = args[0]
         opts = {a: b for a, b in zip(args, args[1:]) if a.startswith("--")}
         sample(pack, int(opts.get("--n", MIN_SAMPLE)), int(opts.get("--seed", 1)), "--include-disputed" in args)
+    elif cmd == "verdict":
+        opts = {a: b for a, b in zip(args, args[1:]) if a.startswith("--")}
+        p = Path(args[0])
+        verdict(p if p.exists() else AUDITS / args[0], args[1], args[2], opts.get("--by", ""), opts.get("--note", ""))
+    elif cmd == "digest":
+        p = Path(args[0])
+        digest(p if p.exists() else AUDITS / args[0])
     elif cmd == "report":
         p = Path(args[0])
         res = report(p if p.exists() else AUDITS / args[0])
