@@ -1,0 +1,117 @@
+# قائمة متجر Play — M7.4
+
+> **حالة هذا الملف: نصٌّ جاهزٌ غير منشور.** الرفعُ والتسعيرُ قرارُ المالك (M7.5/M7.6).
+> ⛔ ولا يُكتب في القائمة ما لا نملك شاهده: لا «مراجَعٌ من علماء»، ولا عددُ مسائلَ يتغيّر مع كل حزمة،
+> ولا وعدٌ بحزمٍ لم تُبنَ. وكلُّ رقمٍ هنا يُراجَع قبل الرفع (INV-02 · R-03).
+> ⛔ **ولا كلمة «فتوى» ولا «حكم الله» في أيّ حقل** — التطبيق يحكي الأقوال بمواضعها ولا يُفتي (INV-04).
+
+## الهويّة
+| الحقل | القيمة |
+|---|---|
+| معرّف الحزمة | `app.fiqhlab` |
+| الفئة | تعليم (Education) — **لا «نمط حياة» ولا «دين»**: جوهرُه مرجعٌ ومختبرُ تدريب، والفئةُ الدينية تجلب توقّعاً بالإفتاء |
+| الفئة الثانوية | كتب ومراجع |
+| تصنيف المحتوى | الجميع (Everyone) |
+| الإعلانات | **لا إعلانات** (MONETIZATION، وبلا إعلانات عند P1) |
+| المشتريات داخل التطبيق | نعم (اشتراك Pro + خطة المؤسسين) |
+
+## عربي
+**اسم التطبيق** (30 حرفاً كحدٍّ أقصى):
+```
+FiqhLab — كل قول بموضعه
+```
+
+**الوصف القصير** (80 حرفاً):
+```
+مرجع فقهي مقارن ومختبر تدريب: كل قول بصاحبه ومقتطفه وصفحته، ويعمل بلا إنترنت.
+```
+
+**الوصف الكامل** (4000 حرفاً):
+```
+FiqhLab ليس كتاباً منقولاً إلى شاشة، بل مرجعٌ فقهيٌّ مقارن ومختبرُ تدريبٍ معاً.
+
+• لا حكم بلا موضع
+كلُّ قولٍ تراه معه اسمُ قائله كما سمّاه الكتاب، ومقتطفٌ حرفيٌّ من طبعةٍ مسمّاة، ورقمُ صفحته. ومعه رتبةٌ تقول لك بأيّ قوّةٍ ثبت: أمحكيٌّ عن مصدرٍ واحد، أم متعاضدٌ من مصدرين، أم منصوصٌ في كتاب المذهب نفسه.
+
+• الخلاف يُعرض ولا يُخفى
+لا يرجّح عليك التطبيق. ولك أن تختار مذهباً فيُقدَّم قولُه، وتبقى بقيّةُ الأقوال ظاهرةً لا محذوفة. وحيث اختلف الفقهاء يقول لك: هنا خلاف، وهذا سببه.
+
+• مختبرٌ لا اختبار
+تتمرّن على ما قرأته، فيُصحَّح لك الجواب ويُشخَّص خطؤك بسببه: «ورّثتَ محجوباً»، «لم تُعِل المسألة»، «جوابك صحيح لكن على مذهبٍ آخر». وخريطةُ مستوى تُظهر ما رسخ وما يحتاج مراجعة، وتمارينُ تُعاد عليك في وقتها لا كلَّ يوم.
+
+• أوّل حزمة: المواريث
+حلّالٌ يحسب بكسورٍ صحيحة لا بتقريب — فالمال لا يُقرَّب. يعرف الحجب والفروض والعصبات والعول والردّ والتصحيح والانكسار والمناسخات، والجدَّ مع الإخوة، والمشرَّكة والأكدرية والعمريّتين. ويبدّل المذهب في كل موضع خلاف فترى كيف يختلف الجواب. وإذا كانت المسألة خارج ما يحسمه، قال لك ذلك صراحةً ولم يخترع لها جواباً.
+
+• يعمل بلا إنترنت، وبلا حساب
+لا تسجيل دخول، ولا يُرسل عنك شيء. تقدّمك وبحثك على جهازك وحده، والنسخُ الاحتياطي بيدك. ولا يُطلب الإنترنت إلا لتحديث حزم المحتوى، وهو تحديثٌ جزئيٌّ لا يُنزّل إلا ما تغيّر.
+
+• بالعربية والإنجليزية
+الواجهةُ والمصطلحاتُ والشروحُ باللغتين، والنصُّ العربيّ الأصليّ يبقى عربياً كما هو، على بُعد لمسةٍ واحدة.
+
+— ما لا يفعله —
+لا يُفتي في واقعةٍ بعينها، ولا يقول لك «هذا حكم الله»، ولا يدّعي أنه بديلٌ عن عالِم. غرضُه أن تفهم الأقوال بأدلّتها ومواضعها، وأن تعرف أين اتّفق الفقهاء وأين اختلفوا ولماذا.
+
+— المجاني والمدفوع —
+المرجعُ والبحثُ مجاناً بلا حدّ، ومعهما تمارينُ يومية. واشتراكُ Pro يفتح التمارين بلا حدّ، وخريطةَ المستوى الكاملة، والعدساتِ المتقدّمة. بلا إعلانات في الحالين.
+```
+
+## English
+**App name** (≤30):
+```
+FiqhLab — Sourced Fiqh
+```
+
+**Short description** (≤80):
+```
+Comparative fiqh reference and training lab. Every view sourced. Works offline.
+```
+
+**Full description** (≤4000):
+```
+FiqhLab is not a book moved onto a screen. It is a comparative fiqh reference and a training lab in one.
+
+• No ruling without a source
+Every view carries the name of whoever held it, as the book names him, plus a verbatim excerpt from a named printed edition and its page number. Each one has a trust rank telling you how firmly it stands: reported by a single source, corroborated by two, or stated in the school's own book.
+
+• Disagreement is shown, never hidden
+The app does not pick for you. Choose a school and its view comes first — the others stay visible, never removed. Where the jurists differed, it tells you so, and why.
+
+• A lab, not a quiz
+Practise what you read. Answers are corrected and diagnosed by cause: "you gave a share to an excluded heir", "you missed the proportional reduction", "your answer is right — in another school". A mastery map shows what has settled and what needs review, and exercises return when they are due.
+
+• First pack: inheritance
+A solver that works in exact fractions, never approximations — estates are not rounded. It handles exclusion, fixed shares, residuaries, 'awl and radd, correction of shares, successive estates, the grandfather with siblings, and the classic named cases. Switch schools at any point of disagreement and watch the answer change. Where a case falls outside what it can settle, it says so instead of inventing an answer.
+
+• Offline, no account
+No sign-in, nothing sent about you. Your progress and searches stay on your device; backup is yours to keep. The internet is needed only to update content packs, and that update downloads only what changed.
+
+• Arabic and English
+Interface, terminology and explanations in both. The original Arabic text stays Arabic, one tap away.
+
+— What it does not do —
+It issues no fatwa on your particular case, never claims to state "God's ruling", and is no substitute for a scholar. Its purpose is that you understand the views with their evidence and sources, and know where the jurists agreed, where they differed, and why.
+
+— Free and paid —
+Reference and search are free and unlimited, with daily exercises. Pro unlocks unlimited practice, the full mastery map and the advanced lenses. No ads in either.
+```
+
+## أمان البيانات (Data safety) — الإجابات
+| السؤال | الجواب | لماذا |
+|---|---|---|
+| هل يجمع التطبيق بيانات أو يشاركها؟ | **لا** | لا حساب ولا تحليلات ولا تتبّع؛ ولا يخرج من الجهاز شيء |
+| هل البيانات مشفّرة أثناء النقل؟ | لا ينطبق (لا تُنقل بيانات مستخدم) | التنزيلُ الوحيد **من** الخادم: ملفّاتُ حزم عامّة |
+| هل يمكن للمستخدم طلب الحذف؟ | نعم — بإلغاء تثبيت التطبيق | كلُّ شيءٍ محليّ |
+| أذونات النظام | **الإنترنت وحده**، ولتحديث الحزم فقط | ⛔ ولا يُطلب إذنٌ يُستنتج منه عتادٌ مطلوب (درسُ رفض Play في منبر) |
+
+## الأصول المطلوبة (لم تُصنع بعد)
+| الأصل | المقاس | المحتوى المقترح |
+|---|---|---|
+| الأيقونة | 512×512 PNG | رمزٌ مجرّد: ميزانٌ أو عدسةٌ فوق سطر، بلا نصٍّ عربيّ صغيرٍ لا يُقرأ |
+| صورة الغلاف | 1024×500 | الاسم + «كل قول بموضعه» على خلفيةٍ هادئة |
+| لقطات الهاتف | 6 لقطات، **نسبة ≤ 2:1** | (١) صفحة مسألة بأقوالها ورتبها · (٢) مقتطفٌ بصفحته · (٣) مبدّل المذهب · (٤) حلّال المواريث بجوابه · (٥) تشخيص خطأ · (٦) خريطة المستوى |
+> ⛔ **Play يرفض اللقطة التي تتجاوز 2:1** — تُقصّ إلى 1080×2098 (درسٌ مدفوعُ الثمن من لوحة منبر).
+
+## ⏳ ما ينتظر قراراً أو فعلاً من المالك
+1. **رابط سياسة الخصوصية** — حقلٌ إلزاميّ في Play. النصُّ موجودٌ داخل التطبيق (`privacy_body`)، ويحتاج صفحةً عامّة. أرشّح نشرها على صفحات المستودع العامّ نفسه الذي يستضيف الحزم (D-046) فلا خدمةَ جديدة ولا كلفة.
+2. **الأسعار ومعرّفات منتجات Play** (M7.2) — الاشتراك الشهريّ والسنويّ وخطة المؤسسين.
+3. **حساب المطوّر ورفع الحزمة** (M7.5 الاختبار المغلق، ثم M7.6 الإنتاج).
