@@ -97,11 +97,24 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict]) -> bool:
         row["statement"] = cur.replace(have, rnd.choice([h for h in HUKMS if h != have]))
         return True
     if kind == "condition":
+        # ⛔⛔ الشرطُ في المدوّنة الحقيقية **تعبيرٌ (`Expr`) لا قائمة**: إمّا ورقةٌ واحدة
+        # `{"var":…,"op":…,"value":…}` وإمّا عقدةٌ `{"all"|"any"|"not": [...]}`. وكانت هذه الدالّةُ
+        # تقصّه قصَّ قائمةٍ (`conds[:-1]`) فانفجرت على أوّل شوطٍ حقيقيّ بـ
+        # «TypeError: unhashable type: 'slice'» — وهي عيّنةُ 465 شرطاً كلُّها `dict`.
+        # ⭐ **والدرس: مثبّتٌ لا يُشبه البيانات الحقيقية حارسٌ على الورق** — اثنا عشر اختباراً
+        # كانت خضراء والأداةُ لا تعمل أصلاً. ولذلك صار في الاختبارات الآن شرطٌ بصيغته الحقيقية.
         conds = row.get("conditions")
-        if not conds:
+        if not isinstance(conds, dict):
             return False
-        row["conditions"] = conds[:-1] if len(conds) > 1 else None
-        return True
+        for op in ("all", "any"):
+            kids = conds.get(op)
+            if isinstance(kids, list) and len(kids) > 1:
+                row["conditions"] = {op: kids[:-1]}    # قيدٌ محذوفٌ من عقدةٍ مركّبة
+                return True
+        if {"var", "op", "value"} <= set(conds):
+            row["conditions"] = None                   # حذفُ القيد الوحيد حذفاً تامّاً
+            return True
+        return False
     if kind == "excerpt":
         others = [r for r in pool if r.get("excerpt") and r.get("excerpt") != row.get("excerpt")
                   and r.get("page") != row.get("page")]
@@ -199,7 +212,15 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None,
         fetch = page_image
     leaves = leaves if leaves is not None else _leaves()
     titles = titles if titles is not None else _titles()
-    client = client or Client(AUDITOR)
+    if client is None:
+        try:
+            client = Client(AUDITOR)
+        except Exhausted as e:
+            # ⛔ بلا مفاتيحَ لا يُحكم — والورقةُ مسحوبةٌ محفوظةٌ تُستأنف متى توفّرت.
+            # ولا يُرفع الاستثناءُ فيُسقط خطَّ الإنتاج: خطوةٌ لا تعمل لا تُوقف خطواتٍ تعمل.
+            print(f"✗ لا تدقيقَ اليوم: {e}", flush=True)
+            return {"correct": 0, "wrong": 0, "unclear": 0, "no_image": 0,
+                    "left": sum(1 for r in rows if r.get("verdict") not in VERDICTS)}
     stats = {"correct": 0, "wrong": 0, "unclear": 0, "no_image": 0, "left": 0}
     done = 0
     for row in rows:
@@ -318,7 +339,12 @@ def cycle(pack: str, limit: int = 0, out_dir: Path | None = None) -> dict:
     else:
         print(f"→ استئنافُ الورقة القائمة {sheet.name} (المجتمعُ لم يتغيّر: {population})")
     run(sheet, limit=limit)
-    return report(sheet, out_dir=out)
+    # ⛔ شوطٌ لم يُحكم فيه بندٌ واحد **ليس تدقيقاً فاشلاً بل تدقيقاً لم يقع**، فلا يُكتب في
+    # السجلّ: و«آخرُ تدقيقٍ هو الحَكَم» (‏`pack.audit_gate`) فلا يُلوَّث بصفوفٍ تقيس غيابَ مفتاحٍ
+    # لا حالَ المدوّنة. والبوّابةُ تبقى مغلقةً على كل حال ما دام لا تدقيقَ مجتاز.
+    _, rows = read_sheet(sheet)
+    judged = any(r.get("verdict") in VERDICTS for r in rows)
+    return report(sheet, log=judged, out_dir=out)
 
 
 def main(argv: list[str]) -> int:

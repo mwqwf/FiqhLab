@@ -17,7 +17,12 @@ def pool(n: int = 120) -> list[dict]:
     return [{"claim": f"claim:f.{i:03d}", "qawl": f"qawl:f.{i:03d}", "masala": f"masala:f.{i:03d}",
              "question": f"سؤال {i}", "statement": f"نسبة {i}: MUNTAFI",
              "madhhab": "hanbali", "holder": "أحمد بن حنبل",
-             "conditions": ["قيد أول", "قيد ثانٍ"] if i % 3 == 0 else None,
+             # ⛔ الشرطُ بصيغته **الحقيقية** في المدوّنة (Expr): ورقةٌ مفردة أو عقدةٌ مركّبة.
+             # ومثبّتٌ لا يُشبه البيانات الحقيقية حارسٌ على الورق — وقد أسقط أوّلَ شوطٍ حقيقيّ.
+             "conditions": ({"all": [{"var": f"var:f.b{i}.x", "op": "eq", "value": "a"},
+                                     {"var": f"var:f.b{i}.y", "op": "eq", "value": "b"}]} if i % 3 == 0
+                            else {"var": f"var:f.b{i}.z", "op": "eq", "value": "c"} if i % 3 == 1
+                            else None),
              "source": "src:al-mughni", "page": 100 + i, "excerpt": f"نصُّ المقتطف رقم {i}",
              "verdict": None, "note": ""} for i in range(n)]
 
@@ -45,10 +50,25 @@ class SampleTest(unittest.TestCase):
         import random
         p = pool()
         for kind in av.FORGE_KINDS:
-            row = next(dict(r) for r in p if r.get("conditions"))
+            row = next(dict(r) for r in p if isinstance(r.get("conditions"), dict) and "all" in r["conditions"])
             before = dict(row)
             self.assertTrue(av.forge(row, kind, random.Random(1), p), kind)
             self.assertNotEqual(before, row, f"تزويرُ {kind} لم يغيّر شيئاً — مزوّرةٌ لا تكشف شيئاً")
+
+    def test_dropping_a_constraint_understands_the_real_expr_shape(self):
+        """⛔ الانفجارُ الذي وقع فعلاً: `conds[:-1]` على `dict` ⇒ unhashable type: 'slice'."""
+        import random
+        rnd = random.Random(1)
+        node = {"conditions": {"all": [{"var": "v:a", "op": "eq", "value": "1"},
+                                       {"var": "v:b", "op": "eq", "value": "2"}]}}
+        self.assertTrue(av.forge(node, "condition", rnd, []))
+        self.assertEqual(1, len(node["conditions"]["all"]), "يُحذف قيدٌ واحدٌ من العقدة المركّبة")
+
+        leaf = {"conditions": {"var": "v:a", "op": "eq", "value": "1"}}
+        self.assertTrue(av.forge(leaf, "condition", rnd, []))
+        self.assertIsNone(leaf["conditions"], "القيدُ الوحيد يُحذف تماماً")
+
+        self.assertFalse(av.forge({"conditions": None}, "condition", rnd, []), "بلا قيدٍ لا تزوير")
 
 
 class RunTest(unittest.TestCase):
