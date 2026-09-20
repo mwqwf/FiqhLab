@@ -121,6 +121,41 @@ def _case(ctxt: dict, row: dict) -> dict | None:
     }
 
 
+def _any_case(ctxt: dict, qid: str) -> dict | None:
+    """حالةٌ للمعايرة من **أيّ قولٍ** له دعوى وموضعٌ ونصُّ صفحة — ولو لم يكن مختلَفاً فيه.
+
+    ⛔⛔ **وهذا هو إصلاحُ الإصلاح:** جُعل تكميلُ عيّنة المعايرة من سائر الأقوال (D-075)، لكنّ
+    `_case` **يشترط دعوى `disputed`** فيردّ `None` لكلّ قولٍ مضاف — فبقي القفلُ الدائمُ كما هو
+    وظُنّ أنه رُفع، لأن الاختبارَ موّه `_case` فوافق. ⭐ **والدرس مكرَّرٌ بثمنٍ مكرَّر: اختبارٌ
+    يُموّه الدالّةَ التي فيها العلّةُ يشهد لنفسه** — فيُختبر الآن ببانٍ حقيقيّ.
+    """
+    qawl = ctxt["entities"].get(qid)
+    if not qawl:
+        return None
+    # أيُّ دعوى لهذا القول، لا المختلَفُ فيها وحدَها
+    claims = [e for e in ctxt["entities"].values()
+              if e.get("subject_ref") == qid and e.get("locus_ids")]
+    if not claims:
+        return None
+    locus = next((ctxt["entities"].get(li) for li in claims[0]["locus_ids"] if li in ctxt["entities"]), None)
+    if locus is None:
+        return None
+    context = ctxt["pages"].get(locus.get("source_id"), {}).get(locus.get("page"), "")
+    if not context:
+        return None
+    masala = ctxt["entities"].get(qawl.get("masala_id", ""))
+    return {
+        "qawl": qid,
+        "title": ctxt["sources"].get(locus["source_id"], {}).get("title", ""),
+        "question": ctxt["texts"].get((masala or {}).get("question_key", ""), ""),
+        "who": qawl.get("holder") or qawl.get("madhhab", ""),
+        "hukm": (qawl.get("ruling") or {}).get("hukm", ""),
+        "excerpt": locus.get("excerpt", ""),
+        "objection": "المقتطف لا يذكر هذا القائل",
+        "context": context[:9000],
+    }
+
+
 FAKE_HOLDERS = ["الليث بن سعد", "الأوزاعي", "سفيان الثوري", "إسحاق بن راهويه", "ابن جرير الطبري"]
 
 
@@ -148,14 +183,15 @@ def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None
     # مختلَفاً فيه أصلاً: أيُّ قولٍ له صفحةٌ ونصٌّ يصلح مسطرةً. فيُكمَّل النقصُ من سائر الأقوال.
     if len(rows) < n:
         seen = {r.get("qawl") for r in rows}
-        extra = [{"qawl": q, "verifier": {}} for q in sorted(ctxt.get("entities", {}))
+        extra = [{"qawl": q, "verifier": {}, "_any": True} for q in sorted(ctxt.get("entities", {}))
                  if q.startswith(f"qawl:{pack}.") and q not in seen]
         rows = rows + extra
     arb, rnd, rejected, asked = Client(ARBITER), random.Random(7), 0, 0
     for r in rows:
         if asked >= n:
             break
-        case = _case(ctxt, r)
+        # البندُ المضافُ للتكميل ليس مختلَفاً فيه، فيُبنى ببانٍ لا يشترط الخلاف
+        case = _any_case(ctxt, r.get("qawl", "")) if r.get("_any") else _case(ctxt, r)
         if case is None:
             continue
         who = rnd.choice(FAKE_HOLDERS)

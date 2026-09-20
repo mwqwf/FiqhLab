@@ -43,19 +43,38 @@ class CalibrationTest(unittest.TestCase):
         self.assertIn("بلا تغيير عتبة", str(e.exception))
 
     def test_a_short_queue_is_padded_from_other_opinions_not_deadlocked(self):
-        """⛔⛔ العطبُ المصحَّح: طابورٌ فيه أقلُّ من ثمانيةٍ كان يُسقط المعايرةَ **أبداً**،
-        فلا يُحكَّم فيه فلا ينقص — وبوّابةُ الشحن تُقفل قفلاً دائماً (التدقيقُ ينتظر خلوَّه).
-        والتزويرُ لا يشترط بنداً مختلَفاً فيه: أيُّ قولٍ يصلح مسطرة."""
-        ctxt = {"entities": {f"qawl:faraid.x{i}.hanbali": {} for i in range(30)}}
-        it = iter(["reject"] * 20)
+        """⛔⛔ طابورٌ فيه أقلُّ من ثمانيةٍ كان يُسقط المعايرةَ **أبداً**، فلا يُحكَّم فيه فلا
+        ينقص — وبوّابةُ الشحن تُقفل قفلاً دائماً (التدقيقُ ينتظر خلوَّه).
+
+        ⛔ **ولا يُموَّه `_case` هنا ولا `_any_case`:** العلّةُ كانت فيهما بعينهما (‏`_case`
+        يشترط دعوى `disputed` فيردّ `None` لكلّ بندٍ مضاف)، **واختبارٌ يُموّه الدالّةَ التي فيها
+        العلّةُ يشهد لنفسه** — وقد وقع ذلك فعلاً فظُنّ القفلُ مرفوعاً وهو باقٍ. فيُبنى هنا سياقٌ
+        حقيقيُّ الشكل (‏قولٌ ودعوى وموضعٌ ونصُّ صفحة) ويُترك البانيان كما هما.
+        """
+        ctxt = {
+            "entities": {},
+            "disputed": {},
+            "sources": {"src:x": {"title": "المغني"}},
+            "texts": {"text:q": "سؤال"},
+            "pages": {"src:x": {12: "نصُّ الصفحة كاملاً"}},
+        }
+        for i in range(30):
+            q = f"qawl:faraid.x{i}.hanbali"
+            ctxt["entities"][q] = {"id": q, "holder": "أحمد", "masala_id": "masala:m",
+                                   "ruling": {"hukm": "WAJIB"}}
+            ctxt["entities"][f"claim:{i}"] = {"id": f"claim:{i}", "subject_ref": q,
+                                              "locus_ids": [f"locus:{i}"]}
+            ctxt["entities"][f"locus:{i}"] = {"id": f"locus:{i}", "source_id": "src:x",
+                                              "page": 12, "excerpt": "مقتطف"}
+        ctxt["entities"]["masala:m"] = {"id": "masala:m", "question_key": "text:q"}
+        it = iter(["reject"] * 40)
 
         class Fake:
             def __init__(self, *a, **k): pass
             def ask(self, *a, **k): return {"verdict": next(it)}, "fake"
 
         with mock.patch.object(adj, "Client", Fake), \
-             mock.patch.object(adj, "_rows", lambda q: ROWS[:3]), \
-             mock.patch.object(adj, "_case", lambda c, r: dict(CASE)):
+             mock.patch.object(adj, "_rows", lambda q: ROWS[:3]):
             self.assertEqual(1.0, adj.calibrate("faraid", n=20, ctxt=ctxt))
 
     def test_with_nothing_to_calibrate_on_it_still_refuses(self):

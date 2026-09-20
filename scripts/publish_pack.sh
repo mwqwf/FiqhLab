@@ -51,7 +51,6 @@ if [ "$dry" = "--dry-run" ]; then ls -1 "$stage"; exit 0; fi
 # `/actions/` المحجوب بالوسيط). والاصطلاحُ واحدٌ في الطريقين فلا يختلف اسمُ أصلٍ باختلاف الأداة.
 API="https://api.github.com/repos/$REPO"
 TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
-api() { curl -sS -m 120 -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
 
 if command -v gh >/dev/null 2>&1; then
   gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 ||
@@ -60,18 +59,31 @@ if command -v gh >/dev/null 2>&1; then
   gh release upload "$TAG" --repo "$REPO" --clobber "$stage"/*
 else
   [ -n "$TOKEN" ] || { echo "✗ لا gh ولا GITHUB_TOKEN — لا سبيلَ إلى النشر"; exit 1; }
-  rel=$(api "$API/releases/tags/$TAG" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d.get("id") or "")' 2>/dev/null || echo "")
+  # ⛔ `--fail-with-body`: بدونه يخرج `curl` بصفرٍ على 401/422 فيصير `|| exit 1` حبراً على ورق
+  #    (قِيس: رُدّ `already_exists` فطُبع «✓ نُشرت» ولم يُرفع شيء).
+  api() { curl -sS --fail-with-body -m 300 -H "Authorization: Bearer $TOKEN" \
+               -H "Accept: application/vnd.github+json" "$@"; }
+  rel=$(api "$API/releases/tags/$TAG" 2>/dev/null | python3 -c 'import sys,json;print(json.load(sys.stdin).get("id",""))' 2>/dev/null || true)
   if [ -z "$rel" ]; then
     rel=$(api -X POST -H 'Content-Type: application/json' "$API/releases" \
-          -d "{\"tag_name\":\"$TAG\",\"name\":\"حزم FiqhLab\",\"body\":\"أحدثُ الحزم المتحقَّقة. يُحرَّك هذا الوسم مع كل نشرة.\"}" \
-          | python3 -c 'import sys,json;print(json.load(sys.stdin).get("id",""))')
+          --data @- <<JSON | python3 -c 'import sys,json;print(json.load(sys.stdin).get("id",""))'
+{"tag_name": "$TAG", "name": "حزم FiqhLab", "body": "أحدثُ الحزم المتحقَّقة. يُحرَّك هذا الوسم مع كل نشرة."}
+JSON
+)
     [ -n "$rel" ] || { echo "✗ تعذّر إنشاءُ الإصدار $TAG"; exit 1; }
   fi
-  # ⛔ الرفعُ لا يستبدل أصلاً قائماً، فيُحذف القديمُ أوّلاً (وإلا صار `-1` في اسمه فانكسر الاصطلاح)
-  old_assets=$(api "$API/releases/$rel/assets" | python3 -c 'import sys,json;print(" ".join(f"{a[\"id\"]}:{a[\"name\"]}" for a in json.load(sys.stdin)))')
+  # ⛔ والجردُ بمئةٍ في الصفحة وبتصفّح: ما بعد الثلاثين كان لا يُحذف، فيصطدم الرفعُ بـ422
+  #    وتبقى قطعةُ أمسٍ ببصمةٍ تخالف البيانَ الجديد — وهو عينُ ما يُفسد التحديثَ التفاضليّ.
+  page=1; assets=""
+  while :; do
+    got=$(api "$API/releases/$rel/assets?per_page=100&page=$page" \
+          | python3 -c 'import sys,json;print(" ".join(str(a["id"])+":"+a["name"] for a in json.load(sys.stdin)))')
+    [ -z "$got" ] && break
+    assets="$assets $got"; page=$((page + 1))
+  done
   for f in "$stage"/*; do
     name=$(basename "$f")
-    for a in $old_assets; do
+    for a in $assets; do
       [ "${a#*:}" = "$name" ] && api -X DELETE "$API/releases/assets/${a%%:*}" >/dev/null
     done
     api -X POST -H 'Content-Type: application/octet-stream' --data-binary @"$f" \

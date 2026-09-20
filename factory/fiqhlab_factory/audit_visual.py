@@ -341,7 +341,10 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
         # الورقةُ عُيّنت في `sample` بالمقتطف **الصحيح** قبل أي تزوير؛ وتُعاد هنا للأوراق القديمة
         archive = row.get("_archive") or leaves.get(row.get("source", ""), ("", {}))[0]
         leaf = row.get("_leaf")
-        if leaf is None and not row.get("_forge"):
+        # ⛔ و`excerpt` وحدَه هو الذي يهدم دليلَ التعيين؛ وتزويرُ القائلِ أو الحكمِ أو القيد
+        #    لا يمسّ المقتطف، فورقتُه تُعيَّن به. وكان الشرطُ يشمل المزوّرات كلَّها، فتبقى
+        #    كلُّ مزوّرةٍ في ورقةٍ قديمةٍ بلا حكمٍ أبداً ⇒ ورقةٌ لا تجتاز بحال.
+        if leaf is None and row.get("_forge") != "excerpt":
             by_page = leaves.get(row.get("source", ""), ("", {}))[1]
             leaf = leaf_for(by_page.get(row.get("page")) or [], row.get("excerpt", ""))
         if not archive or leaf is None:

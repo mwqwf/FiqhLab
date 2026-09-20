@@ -116,6 +116,8 @@ else
 fi
 # ⛔ وكلُّ شوطٍ يُنهي خلاصتَه بجوابِ السؤال الوحيد: **ما الذي يمنع أوّلَ حزمة؟** — مقيساً
 #    من البناء نفسِه لا من مستندٍ يتقادم، فيعرفه من يقرأ بلا أن يشغّل شيئاً.
+# ⛔ ويُشغَّل **مرّةً واحدة**: كان يُنادى ثلاثاً في الشوط (تقريراً، وشرطَ بوّابة، وفحصاً)
+#    وكلُّ نداءٍ يُحمّل المدوّنةَ كاملة. والحصيلةُ تُقرأ من رمز الخروج لا من نداءٍ آخر.
 run python -m fiqhlab_factory.ready faraid
 
 # ⭐⭐ **والحلقةُ تُغلق هنا: إن زال المانعُ بُنيت الحزمةُ في الشوط نفسِه.**
@@ -124,8 +126,7 @@ run python -m fiqhlab_factory.ready faraid
 # و`pack` يُشغّلها كلَّها من جديدٍ عند البناء فيردّ ما لا يستحقّ — فهذا تعجيلٌ لا تخفيف.
 # ⛔ وما يلي البناءَ (النشرُ في مستودعٍ عامّ) **لا يُفعل آلياً**: فعلٌ ظاهرٌ للناس يُقرَّر لا يُستأنس.
 if want pack || want all; then
-  if ( cd "$root/factory" && python -m fiqhlab_factory.ready faraid >/dev/null 2>&1 &&
-       python - <<'PYCHK'
+  if ( cd "$root/factory" && python - <<'PYCHK'
 import sys
 sys.path.insert(0, ".")
 from fiqhlab_factory.ready import blockers
