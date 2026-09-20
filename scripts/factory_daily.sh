@@ -68,7 +68,8 @@ fi
 # (1هـ) التدقيقُ البصريّ الآليّ — بوّابةُ الشحن (MC.7 · D-060). يستأنف ورقتَه ما دام
 #       مجتمعُ الباب لم يكبر، فتكتمل عيّنةٌ واحدةٌ عبر الأيام بدل أن تُبدَّأ كلَّ يوم.
 #       ⛔ ولا يوقف الخطَّ عدمُ اجتيازها: البوّابةُ تمنع الشحنَ وحدَها.
-if want audit; then run python -m fiqhlab_factory.audit_visual cycle faraid --limit 40; fi
+# ⛔ ويتخطّى نفسَه ما دام الطابورُ لم يُحسم: التحكيمُ يكبّر المجتمعَ فيُبطل الورقة (D-068)
+if want audit; then run python -m fiqhlab_factory.audit_visual cycle faraid --limit 60; fi
 
 # (2) تعاضدُ المصدرين قبل القفل
 if want corroborate; then run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni; fi

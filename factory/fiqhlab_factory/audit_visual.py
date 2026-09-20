@@ -434,7 +434,17 @@ def report(sheet: Path, log: bool = True, out_dir: Path | None = None) -> dict:
     return res
 
 
-def cycle(pack: str, limit: int = 0, out_dir: Path | None = None) -> dict:
+def _queue_pending(pack: str) -> int:
+    """عددُ بنود الطابور التي يحسمها التحكيمُ الآليّ لهذا الباب (فتصير دعاوى نشطة)."""
+    try:
+        from .review import DISPUTE, QUEUE, _rows
+        return sum(1 for r in _rows(QUEUE)
+                   if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}."))
+    except Exception:
+        return 0
+
+
+def cycle(pack: str, limit: int = 0, out_dir: Path | None = None, force: bool = False) -> dict:
     """دورةُ التدقيق كاملةً لخطّ الإنتاج اليوميّ: ورقةٌ ← تشغيلٌ ← حكم.
 
     **ولماذا لا تُسحب ورقةٌ جديدةٌ كلَّ يوم؟** لأن `pack.audit_gate` يشترط أن يكون مجتمعُ
@@ -444,6 +454,16 @@ def cycle(pack: str, limit: int = 0, out_dir: Path | None = None) -> dict:
     الترقيمُ متتابعٌ آليّاً، وآخرُ تدقيقٍ هو الحَكَم ولو سبقه ناجح.
     """
     out = out_dir or AUDITS
+    if not force and (waiting := _queue_pending(pack)):
+        # ⛔⛔ **ترتيبٌ يوفّر حصّةً ومالاً:** التدقيقُ يُسحب من **الدعاوى النشطة**، والتحكيمُ
+        # (‏D-048) يُحيل مئتين وثلاثةَ عشرَ بنداً مختلفاً فيها إلى نشطة — **فيكبر المجتمع**،
+        # و`pack.audit_gate` يشترط أن يكون مجتمعُ التدقيق = عددَ دعاوى الباب اليوم، فتسقط
+        # الورقةُ كلُّها ويُعاد سحبُها. ⇒ **كلُّ بندٍ يُدقَّق قبل حسم الطابور حصّةٌ تُنفق مرّتين.**
+        # فالتدقيقُ ينتظر التحكيمَ، ولا يُتجاوز هذا إلا بـ`--force` بعلمٍ لا سهواً.
+        print(f"→ لا يُبدأ التدقيقُ بعد: في الطابور {waiting} بنداً يحسمها التحكيم (D-048)، "
+              "وحسمُها يكبّر المجتمعَ فيُبطل الورقة. شغّل `adjudicate` أوّلاً "
+              "(أو `--force` إن كنتَ تريد قياساً لا شحناً).", flush=True)
+        return {"pack": pack, "skipped": "الطابورُ لم يُحسم", "waiting": waiting, "pass": False}
     population = len(audit.items(pack))
     sheets = sorted(out.glob(f"{pack}.v*.jsonl"))
     sheet, seed = None, 0
@@ -487,7 +507,7 @@ def main(argv: list[str]) -> int:
     elif cmd == "cycle":
         # ⛔ لا يُرجع رمزَ فشلٍ حين لا تجتاز الورقة: عدمُ الاجتياز حكمٌ صحيح، والبوّابةُ
         # تمنع الشحنَ وحدَها. ولو أفشل الخطَّ اليوميّ لأوقف خطواتٍ لا علاقةَ لها بالتدقيق.
-        cycle(args[0], int(opts.get("--limit", 0)))
+        cycle(args[0], int(opts.get("--limit", 0)), force="--force" in args)
     elif cmd in ("run", "report"):
         p = Path(args[0])
         p = p if p.exists() else AUDITS / args[0]

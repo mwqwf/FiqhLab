@@ -221,18 +221,34 @@ class ReportTest(unittest.TestCase):
 class CycleTest(unittest.TestCase):
     """دورةُ الخطّ اليوميّ: **تُستأنف** الورقةُ ما دام المجتمعُ لم يكبر، ولا تُسحب بذرةٌ بالهوى."""
 
-    def run_cycle(self, tmp, population, verdicts="wrong"):
+    def run_cycle(self, tmp, population, force=False):
         p = pool(population)
         with mock.patch.object(av.audit, "items", lambda pack, **kw: p), \
+             mock.patch.object(av, "_queue_pending", lambda pack: 0 if not force else 213), \
              mock.patch.object(av, "run", lambda sheet, limit=0: None), \
              mock.patch.object(av, "report", lambda sheet, **kw: {"sheet": sheet.name, "pass": False}):
-            return av.cycle("faraid", out_dir=Path(tmp))
+            return av.cycle("faraid", out_dir=Path(tmp), force=force)
 
     def test_the_same_population_resumes_the_same_sheet(self):
         with tempfile.TemporaryDirectory() as tmp:
             a = self.run_cycle(tmp, 120)
             b = self.run_cycle(tmp, 120)
             self.assertEqual(a["sheet"], b["sheet"], "⛔ ورقةٌ جديدةٌ كلَّ يوم لا تكتمل واحدةٌ منها أبداً")
+            self.assertEqual(1, len(list(Path(tmp).glob("faraid.v*.jsonl"))))
+
+    def test_the_audit_waits_for_the_queue_so_quota_is_not_spent_twice(self):
+        """⛔ التدقيقُ قبل حسم الطابور حصّةٌ تُنفق مرّتين: التحكيمُ يكبّر المجتمعَ فيُبطل الورقة."""
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(av, "_queue_pending", lambda pack: 213):
+                res = av.cycle("faraid", out_dir=Path(tmp))
+            self.assertEqual(213, res["waiting"])
+            self.assertFalse(res["pass"])
+            self.assertEqual([], list(Path(tmp).glob("*.jsonl")), "لا تُسحب ورقةٌ ستُبطَل")
+
+    def test_force_overrides_the_wait_knowingly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(av, "_queue_pending", lambda pack: 213):
+                self.run_cycle(tmp, 120, force=True)
             self.assertEqual(1, len(list(Path(tmp).glob("faraid.v*.jsonl"))))
 
     def test_a_changed_tool_wipes_old_verdicts_instead_of_mixing_them(self):
