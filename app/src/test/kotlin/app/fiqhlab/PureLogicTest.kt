@@ -56,6 +56,19 @@ class PureLogicTest {
         assertEquals(steps.size, lensSteps("advanced", steps).size)
     }
 
+    /**
+     * INV-04 «لا إفتاء في الوقائع الشخصية» كان ثابتاً بلا حارس: يُحرَس بأن تبقى جملةُ «حكايةُ أقوالٍ
+     * لا فتوى» معروضةً في مواضع القرار (البدء، وصفحة المسألة، وخريطة المستوى، وشاشة الاشتراك).
+     */
+    @Test fun `جملة لسنا جهة إفتاء لا تُحذف من مواضعها`() {
+        val root = generateSequence(java.io.File("").absoluteFile) { it.parentFile }
+            .first { java.io.File(it, "settings.gradle.kts").exists() }
+        val src = java.io.File(root, "app/src/main/kotlin/app/fiqhlab")
+        val uses = src.listFiles()!!.filter { it.name.endsWith(".kt") }
+            .sumOf { f -> Regex("R\\.string\\.not_fatwa").findAll(f.readText()).count() }
+        assertTrue("جملة «ليست فتوى» ظهرت $uses مرّة فقط (INV-04)", uses >= 4)
+    }
+
     @Test fun `الطالب لا يرى التصحيح ويرى الأصل`() {
         val out = lensSteps("student", steps)
         assertTrue(out.none { it.textKey == "faraid_step_tashih" })

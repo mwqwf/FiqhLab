@@ -89,6 +89,40 @@ def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     return "R2" if len(authors) >= 2 else "R1"
 
 
+def consistency(c: Corpus) -> list[str]:
+    """
+    حارس الاتساق (TRUST_MODEL): حكمان متناقضان **لمذهبٍ واحد من المصدر نفسه** لا يمرّان صامتَين —
+    إمّا أن يُوسَما روايتين/وجهين (`rank_in_madhhab`) أو أن يُصحَّح أحدهما.
+    """
+    errors = []
+    by_masala: dict[str, list[dict]] = {}
+    for q in c.of("Qawl"):
+        by_masala.setdefault(q.get("masala_id", ""), []).append(q)
+    for masala, qawls in sorted(by_masala.items()):
+        groups: dict[tuple, list[dict]] = {}
+        for q in qawls:
+            if q.get("status") == "retired":
+                continue
+            sources = tuple(sorted({
+                c.entities[loc]["source_id"]
+                for cid in q.get("claims", []) if cid in c.entities
+                for loc in c.entities[cid].get("locus_ids", []) if loc in c.entities
+            }))
+            # ⚠️ التناقض يكون عند **اتحاد الشرط**: «لا يرث القاتل عمداً» و«يرث الخاطئ» قولان
+            # في حالتين لا قولان متعارضان — والخلط بينهما يُنذر بالباطل.
+            cond = json.dumps(q.get("ruling", {}).get("conditions"), ensure_ascii=False, sort_keys=True)
+            groups.setdefault((q.get("madhhab"), q.get("holder", ""), sources, cond), []).append(q)
+        for (madhhab, holder, sources, _cond), same in groups.items():
+            # ولا يُنذَر بقولٍ لم يُحسم بعد (R0/مختلفٌ فيه): المسوّدة ليست دعوى
+            same = [q for q in same if q.get("trust") != "R0"]
+            hukms = {q["ruling"]["hukm"] for q in same}
+            if len(hukms) > 1 and all(q.get("rank_in_madhhab", "unknown") == "unknown" for q in same):
+                who = holder or madhhab
+                errors.append(f"{masala}: حكمان متناقضان لـ«{who}» من المصدر نفسه بلا وسم رواية/وجه: "
+                              f"{' ≠ '.join(sorted(hukms))} ({', '.join(q['id'] for q in same)})")
+    return errors
+
+
 def guard(c: Corpus, store: Path = STORE) -> list[str]:
     errors: list[str] = []
     ok = verified_loci(c, store)
@@ -111,10 +145,33 @@ def guard(c: Corpus, store: Path = STORE) -> list[str]:
             owner = t["owner_ref"]
             if not (owner.startswith("qawl:") and ranks.get(owner) == "R3+"):
                 errors.append(f"{t['id']}: لفظ ترجيح في نص لا يملكه قول R3+ (INV-03)")
+    errors += consistency(c)
     return errors
+
+
+def main() -> int:
+    """
+    `python -m fiqhlab_factory.trust` — حرّاس الثقة على المدوّنة كلها (INV-01/INV-03/INV-09).
+    (‏كانت لا تجري إلا داخل بناء حزمةٍ حقيقية، وهو مسارٌ محجوبٌ اليوم بأقوال R0، فبقيت مواضعُ
+    الباب بلا فحصٍ يوميّ — والحارس الذي لا يجري ليس حارساً.)
+    """
+    from .claims import ROOT, load
+    c = load(ROOT / "claims")
+    errors = c.errors + guard(c)
+    for e in errors[:40]:
+        print(f"✗ {e}")
+    if not errors:
+        print(f"✓ حراس الثقة: {len(c.of('Locus'))} موضعاً متحقَّقاً، والرتب لا تتجاوز المستحقّ، والأحكام متّسقة")
+    return 1 if errors else 0
 
 
 def shippable_excerpt(c: Corpus, locus: dict) -> bool:
     """INV-09: لا يُشحن مقتطف مصدر رخصته لا تسمح."""
     src = c.entities.get(locus["source_id"])
     return bool(src and src["shippable_text"])
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.exit(main())
