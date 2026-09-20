@@ -73,6 +73,9 @@ python -m fiqhlab_factory.audit cost extract          # تكلفة الباب (M
 **لماذا استحال سحابياً:** `dl.google.com` محجوب في شبكة الحاوية بسياسة الخروج
 (`curl` ⇐ `CONNECT tunnel failed, response 403`)، فلا يُحلّ AGP ولا مكتبات أندرويد، ولا SDK ولا محاكي.
 وMaven Central وبوابة إضافات Gradle **مسموحان**، فالمحرك وحده يُبنى ويُختبر سحابياً.
+وفي الحاويات التي تورّث `GRADLE_OPTS` قديماً لا يُعتمد `browser-proxy:8889`: يُستخرج مضيف
+ومنْفذ الوكيل من `HTTPS_PROXY` عند التشغيل ويُستخدم `GRADLE_USER_HOME` نظيف؛ قيس هذا المسار
+في 2026-09-20 فنجح `:engine:test :plugins:faraid:test` بلا Actions (D-089).
 **ما تغيّر ليُفصل المانع:** إصدارات الإضافات نُقلت إلى `settings.gradle.kts` (`pluginManagement`)
 فلم يعد AGP يُحلّ لمجرد وجوده في الجذر، و`:app` يُستثنى بـ`-Pfiqhlab.android=off`، و`scripts/check.sh`
 يكتشف غياب SDK تلقائياً ويقول صراحةً إن التطبيق لم يُبنَ.
