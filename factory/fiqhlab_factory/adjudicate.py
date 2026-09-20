@@ -147,14 +147,24 @@ def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None
         case = _case(ctxt, r)
         if case is None:
             continue
-        asked += 1
         who = rnd.choice(FAKE_HOLDERS)
         hukm = rnd.choice([h for h in ("WAJIB", "HARAM", "BATIL", "LA_YAJUZ", "MUNTAFI") if h != case["hukm"]])
-        got, _ = arb.ask(PROMPT.format(title=case["title"], question=case["question"], who=who, hukm=hukm,
-                                       excerpt=case["excerpt"], objection="المقتطف لا يذكر هذا القائل",
-                                       context=case["context"]), tag="arbiter-calibrate")
+        try:
+            got, _ = arb.ask(PROMPT.format(title=case["title"], question=case["question"], who=who, hukm=hukm,
+                                           excerpt=case["excerpt"], objection="المقتطف لا يذكر هذا القائل",
+                                           context=case["context"]), tag="arbiter-calibrate")
+        except Exhausted:
+            # ⛔⛔ **تمييزٌ لا يجوز إهمالُه:** «نفدت الحصّة أثناء المعايرة» شيء، و«الحَكَمُ لا
+            # يميّز التزوير» شيءٌ آخر. وكانا يخرجان سواءً (خطوةٌ فاشلةٌ صامتة) فيوشك من يقرأ
+            # أن يظنّ الحَكَمَ فاسداً **فيخفض العتبة**، وإنما العلّةُ حصّةٌ تتجدّد غداً.
+            raise Exhausted(f"نفدت الحصة أثناء المعايرة بعد {asked} من {n} — "
+                            "لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة") from None
+        asked += 1
         if (got or {}).get("verdict") == "reject":
             rejected += 1
+    if asked < min(n, 8):
+        # عيّنةٌ ناقصةٌ لا يُحكم بها على الحَكَم — ولا تُتّخذ ذريعةً لتمريره أيضاً
+        raise Exhausted(f"لم تكتمل المعايرة ({asked} من {n}) — الشوطُ يقف ولا يُحكَّم بغير معايرة")
     rate = rejected / asked if asked else 0.0
     print(f"✓ معايرة الحَكَم: رفض {rejected} من {asked} دعوى مزوّرة ({rate:.0%}) — العتبة {threshold:.0%}",
           flush=True)
@@ -171,7 +181,12 @@ def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibratio
         return {}
     ctxt = _load(pack)
     if not skip_calibration:
-        calibrate(pack, ctxt=ctxt)
+        try:
+            calibrate(pack, ctxt=ctxt)
+        except Exhausted as e:
+            # الحصّةُ ليست حكماً على الحَكَم: يُقال السببُ صريحاً ويُستأنف غداً بلا تغيير عتبة
+            print(f"✗ لا تحكيمَ اليوم: {e}", flush=True)
+            return {}
     if limit:
         targets = targets[:limit]
     arb = Client(ARBITER)

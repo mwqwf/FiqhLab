@@ -1,0 +1,58 @@
+"""معايرةُ الحَكَم (D-048 · D-070/D-071): الحصّةُ ليست حكماً على الحَكَم، والناقصةُ لا تُمرّر."""
+import unittest
+from unittest import mock
+
+from fiqhlab_factory import adjudicate as adj
+from fiqhlab_factory.llm import Exhausted
+
+CASE = {"qawl": "qawl:faraid.m1.hanbali", "title": "المغني", "question": "سؤال",
+        "who": "أحمد", "hukm": "WAJIB", "excerpt": "مقتطف", "objection": "اعتراض", "context": "سياق"}
+ROWS = [{"why": adj.DISPUTE, "qawl": f"qawl:faraid.m{i}.hanbali"} for i in range(40)]
+
+
+class CalibrationTest(unittest.TestCase):
+    def calibrate(self, answers, rows=None):
+        """`answers`: قائمةُ أحكامٍ أو استثناءات يردّها الحَكَمُ بالتتابع."""
+        it = iter(answers)
+
+        class Fake:
+            def __init__(self, *a, **k): pass
+            def ask(self, *a, **k):
+                got = next(it)
+                if isinstance(got, Exception):
+                    raise got
+                return {"verdict": got}, "fake"
+
+        with mock.patch.object(adj, "Client", Fake), \
+             mock.patch.object(adj, "_rows", lambda q: rows if rows is not None else ROWS), \
+             mock.patch.object(adj, "_case", lambda ctxt, r: dict(CASE)):
+            return adj.calibrate("faraid", n=20, ctxt={})
+
+    def test_an_arbiter_that_catches_the_forgeries_passes(self):
+        self.assertEqual(1.0, self.calibrate(["reject"] * 20))
+
+    def test_an_arbiter_that_believes_forgeries_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.calibrate(["accept"] * 20)
+
+    def test_exhausted_quota_is_not_a_verdict_on_the_arbiter(self):
+        """⛔ لو خُلط الاثنان لظنّ القارئُ الحَكَمَ فاسداً فخفض العتبة، والعلّةُ حصّةٌ تتجدّد غداً."""
+        with self.assertRaises(Exhausted) as e:
+            self.calibrate(["reject"] * 5 + [Exhausted("نفدت")])
+        self.assertIn("المعايرة", str(e.exception))
+        self.assertIn("بلا تغيير عتبة", str(e.exception))
+
+    def test_a_short_sample_never_passes_the_arbiter_through(self):
+        """ثلاثةُ بنودٍ لا تُعايِر حَكَماً — ولا تُتّخذ قلّتُها ذريعةً لتمريره."""
+        with self.assertRaises(Exhausted):
+            self.calibrate(["reject"] * 3, rows=ROWS[:3])
+
+    def test_adjudicate_says_why_and_stops_instead_of_crashing(self):
+        with mock.patch.object(adj, "_rows", lambda q: ROWS), \
+             mock.patch.object(adj, "_load", lambda p: {}), \
+             mock.patch.object(adj, "calibrate", mock.Mock(side_effect=Exhausted("نفدت الحصة"))):
+            self.assertEqual({}, adj.adjudicate("faraid"))
+
+
+if __name__ == "__main__":
+    unittest.main()
