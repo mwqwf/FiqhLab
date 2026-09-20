@@ -80,7 +80,7 @@ class EngineFixesTest {
     }
 
     @Test fun `مدخلٌ مبتور أو هروبٌ فاسد يُعطي خطأ JSON مفهوماً`() {
-        for (bad in listOf("[", "{", """["\u12"]""", """["\u-12f"]""")) {
+        for (bad in listOf("[", "{", """["\u12"]""", """["\u-12f"]""", "[1-2]", "[1.2.3]")) {
             var ok = false
             try { Json.parse(bad) } catch (e: IllegalArgumentException) { ok = true }
             assertTrue("لم يُرفض: $bad", ok)

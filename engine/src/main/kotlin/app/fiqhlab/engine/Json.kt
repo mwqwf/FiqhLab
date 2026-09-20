@@ -91,7 +91,9 @@ object Json {
             val st = i
             while (i < s.length && (s[i].isDigit() || s[i] in "+-.eE")) i++
             val t = s.substring(st, i)
-            return if (t.any { it in ".eE" }) t.toDouble() else t.toLong()
+            // عددٌ مشوَّه («1-2») يُعطي خطأ JSON مفهوماً بموضعه، لا استثناءَ تحويلٍ غامضاً
+            return runCatching { if (t.any { it in ".eE" }) t.toDouble() else t.toLong() }
+                .getOrElse { throw IllegalArgumentException("JSON: عدد غير صالح «$t» عند $st") }
         }
 
         fun str(): String {
