@@ -64,6 +64,7 @@
     <string name="faraid_heir_haml">An unborn child</string>
     <string name="faraid_heir_mafqud">A missing heir</string>
     <string name="faraid_heir_khuntha">An heir of indeterminate sex</string>
+    <string name="faraid_heir_dhu_rahm">A relative through a female line (dhu rahm)</string>
     <string name="faraid_step_unsupported_haml">An unborn child is among the heirs: a share is withheld for it, and jurists differ on how much and how — so this case is not divided here.</string>
     <string name="faraid_step_unsupported_mafqud">A missing heir is among them, not known to be alive or dead: the cautious course is taken and a term awaited — so this case is not divided here.</string>
     <string name="faraid_step_unsupported_khuntha">An heir of indeterminate sex is among them: jurists hold differing views on the share — so this case is not divided here.</string>
@@ -210,7 +211,7 @@
     <string name="faraid_step_unsupported_jadd_ma_al_ikhwa">Grandfather with siblings is disputed: choose a school to compute it</string>
     <string name="faraid_step_unsupported_musharraka">The Mushtaraka is disputed: choose a school to compute it</string>
     <string name="faraid_step_unsupported_jadda_maa_ibniha">Paternal grandmother with the father is disputed: choose a school</string>
-    <string name="faraid_step_unsupported_dhawu_al_arham">No sharer or agnate: distant kindred are not supported yet, so nothing is approximated</string>
+    <string name="faraid_step_unsupported_dhawu_al_arham">A relative through a female line (uncle on the mother\'s side, paternal aunt, daughter\'s daughter) is among the heirs, with no sharer or agnate: two schools differ on whether and how they inherit — so this case is not divided here, and it is not said that there is no heir.</string>
     <string name="faraid_step_unsupported_radd_ala_zawj">Only a spouse inherits: whether the surplus returns to them is disputed and not supported yet</string>
     <string name="faraid_step_unsupported_no_heirs">No heirs</string>
     <string name="faraid_step_unsupported_radd">A surplus remains with no agnate: does it return to the sharers or go to the treasury? Choose a school</string>

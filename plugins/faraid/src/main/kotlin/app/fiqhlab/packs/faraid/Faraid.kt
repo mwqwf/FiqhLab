@@ -1,6 +1,7 @@
 package app.fiqhlab.packs.faraid
 
 import app.fiqhlab.packs.faraid.Heir.DAUGHTER
+import app.fiqhlab.packs.faraid.Heir.DHU_RAHM
 import app.fiqhlab.packs.faraid.Heir.FATHER
 import app.fiqhlab.packs.faraid.Heir.FULL_BROTHER
 import app.fiqhlab.packs.faraid.Heir.FULL_COUSIN
@@ -77,6 +78,7 @@ object Faraid {
             (c[HAML] ?: 0) > 0 -> return Solution(unsupported = Unsupported.HAML)
             (c[MAFQUD] ?: 0) > 0 -> return Solution(unsupported = Unsupported.MAFQUD)
             (c[KHUNTHA] ?: 0) > 0 -> return Solution(unsupported = Unsupported.KHUNTHA)
+            (c[DHU_RAHM] ?: 0) > 0 -> return Solution(unsupported = Unsupported.DHAWU_AL_ARHAM)
         }
         val n = { h: Heir -> c[h] ?: 0 }
 

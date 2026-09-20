@@ -162,7 +162,14 @@ object FaraidDiagnosis {
  * ولا يولَّد إلا ما يحلّه الحلّال — فما لا يُدعم لا يصير تمريناً.
  */
 object FaraidDrill {
-    private val WEIGHTED = Heir.entries + listOf(Heir.SON, Heir.DAUGHTER, Heir.MOTHER, Heir.FATHER, Heir.WIFE,
+    /**
+     * ⛔ **الورثةُ المانعون خارجَ مولّد التمارين:** الحملُ والمفقودُ والخنثى وذو الرحم تُعلَن
+     * ولا تُقسَم (D-083)، فتركةٌ فيها أحدُهم لا يحلّها الحلّالُ فلا تصلح تمريناً. وإدخالُهم في
+     * البِركة **أضعف المولّدَ صامتاً** حتى عجز عن توليد مسألةِ المشرّكة (كشفه اختبارٌ قائم).
+     */
+    private val BLOCKING = setOf(Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA, Heir.DHU_RAHM)
+    private val WEIGHTED = Heir.entries.filter { it !in BLOCKING } +
+        listOf(Heir.SON, Heir.DAUGHTER, Heir.MOTHER, Heir.FATHER, Heir.WIFE,
         Heir.HUSBAND, Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.GRANDFATHER, Heir.MAT_SIBLING)
     private val SINGLE = setOf(Heir.HUSBAND, Heir.FATHER, Heir.MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT)
 

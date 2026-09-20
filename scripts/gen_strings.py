@@ -56,6 +56,7 @@ S = [
     ("faraid_heir_haml", "حملٌ في البطن", "An unborn child"),
     ("faraid_heir_mafqud", "مفقود", "A missing heir"),
     ("faraid_heir_khuntha", "خنثى مشكل", "An heir of indeterminate sex"),
+    ("faraid_heir_dhu_rahm", "وارثٌ من ذوي الأرحام", "A relative through a female line (dhu rahm)"),
     ("faraid_step_unsupported_haml",
      "في الورثة حملٌ لم يُولد: يُوقف له نصيبُه، وفي قدره وكيفيّته خلافٌ بين الفقهاء — فلا تُقسم المسألةُ هنا.",
      "An unborn child is among the heirs: a share is withheld for it, and jurists differ on how much and how — so this case is not divided here."),
@@ -171,7 +172,12 @@ FARAID = [(f"faraid_step_{k}", ar, en) for k, ar, en in FARAID_PARTS] + [
     ("faraid_step_unsupported_jadd_ma_al_ikhwa", "الجد مع الإخوة موضع خلاف: اختر مذهباً ليُحسب", "Grandfather with siblings is disputed: choose a school to compute it"),
     ("faraid_step_unsupported_musharraka", "المشرّكة موضع خلاف: اختر مذهباً ليُحسب", "The Mushtaraka is disputed: choose a school to compute it"),
     ("faraid_step_unsupported_jadda_maa_ibniha", "أم الأب مع الأب موضع خلاف: اختر مذهباً ليُحسب", "Paternal grandmother with the father is disputed: choose a school"),
-    ("faraid_step_unsupported_dhawu_al_arham", "لا وارث من أصحاب الفروض ولا العصبة: ذوو الأرحام غير مدعومين بعد، فلا يُقرَّب الحساب", "No sharer or agnate: distant kindred are not supported yet, so nothing is approximated"),
+    ("faraid_step_unsupported_dhawu_al_arham",
+     "في الورثة ذو رحمٍ (كالخال والعمّة وبنت البنت) ولا صاحبَ فرضٍ ولا عصبة: وفي توريثهم وكيفيّته "
+     "مذهبان (التنزيل والقرابة) — فلا تُقسم المسألةُ هنا، ولا يُقال «لا وارث».",
+     "A relative through a female line (uncle on the mother's side, paternal aunt, daughter's daughter) "
+     "is among the heirs, with no sharer or agnate: two schools differ on whether and how they inherit "
+     "— so this case is not divided here, and it is not said that there is no heir."),
     ("faraid_step_unsupported_radd_ala_zawj", "لا وارث غير أحد الزوجين: الردّ عليه أو إلى غيره موضع خلاف غير مدعوم بعد", "Only a spouse inherits: whether the surplus returns to them is disputed and not supported yet"),
     ("faraid_step_unsupported_no_heirs", "لا ورثة", "No heirs"),
     ("faraid_step_unsupported_radd", "بقي فضلٌ بلا عاصب: أيُردّ على أهل الفروض أم هو لبيت المال؟ اختر مذهباً ليُحسب", "A surplus remains with no agnate: does it return to the sharers or go to the treasury? Choose a school"),
