@@ -49,8 +49,9 @@ def _meta(ident: str) -> dict:
     return _META[ident]
 
 
-def page_image(archive_id: str, leaf: int) -> bytes:
-    """archive_id قد يكون «المعرّف/اسم-الملف.pdf» لعنصر متعدد الأجزاء (مثل المغني)."""
+def page_image_url(archive_id: str, leaf: int) -> str:
+    """عنوانُ صورة الورقة. يُستعمل للتنزيل وللإحالة البشرية (ورقة التدقيق) معاً،
+    فلا يفترق ما يقرؤه الآلةُ عمّا يراه الإنسان."""
     ident, _, file = archive_id.partition("/")
     if file:  # صفحة من ملف بعينه: خادم صور القارئ بمسار ملف الجزء (؟file= يُتجاهل في الأرشيف)
         meta = _meta(ident)
@@ -60,6 +61,11 @@ def page_image(archive_id: str, leaf: int) -> bytes:
         url = f"https://{meta['server']}/BookReader/BookReaderImages.php?zip={z}&file={f}&id={ident}&scale=2&rotate=0"
     else:
         url = f"https://archive.org/download/{ident}/page/n{leaf}_w1000.jpg"
+    return url
+
+
+def page_image(archive_id: str, leaf: int) -> bytes:
+    url = page_image_url(archive_id, leaf)
     for attempt in range(4):
         try:
             with urllib.request.urlopen(url, timeout=120) as r:

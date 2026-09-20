@@ -128,12 +128,34 @@ def verdict(sheet: Path, claim: str, value: str, by: str, note: str = "") -> dic
     return {"claim": hit["claim"], "verdict": value, "left": left}
 
 
+def _image_links() -> dict[str, dict[int, str]]:
+    """{معرّف المصدر: {الصفحة المطبوعة: رابط صورة الورقة}}.
+
+    التدقيقُ البشريّ عملُه **مقابلةُ المقتطف بصورة الصفحة**، فإن لزمه بحثٌ عن الصورة
+    تركه. فتُبنى الروابطُ هنا من ورقة المقطع في المخزن ومن نسخة الأرشيف في `books.json`.
+    """
+    from .ocr_gemini import page_image_url
+    from .trust import load_store
+
+    cfg = json.loads((Path(__file__).resolve().parents[1] / "books.json").read_text(encoding="utf-8"))
+    out: dict[str, dict[int, str]] = {}
+    for b in cfg.get("books", []):
+        leaf_of: dict[int, int] = {}
+        for seg in load_store(b["source_id"]):
+            leaf_of.setdefault(seg["page"], seg.get("leaf"))
+        # العنوانُ طويلٌ جداً لبعض النسخ، فيُعرض رابطاً مختصراً باسم الورقة لا نصّاً خاماً
+        out[b["source_id"]] = {pg: f"[افتح صورة الورقة {lf}]({page_image_url(b['archive'], lf)})"
+                               for pg, lf in leaf_of.items() if lf is not None}
+    return out
+
+
 def digest(sheet: Path, out: Path | None = None) -> Path:
     """ورقة التدقيق في ملفٍّ واحد يقرؤه الإنسان: المقتطف وصفحته والدعوى، ثم أمرُ الحكم جاهزاً."""
     head, rows = read_sheet(sheet)
+    links = _image_links()
     lines = [f"# تدقيق عشوائي — {head['_audit']} (بذرة {head.get('seed')})", "",
              f"العيّنة {len(rows)} من {head.get('population')} · العتبة {head.get('threshold')}", "",
-             "لكل بند: قابِل المقتطف بصورة صفحته في المخزن، ثم انسخ أحد الأمرين.", ""]
+             "لكل بند: افتح **صورة الصفحة** بالرابط، وقابِل بها المقتطف، ثم انسخ أحد الأمرين.", ""]
     for i, r in enumerate(rows, 1):
         state = r.get("verdict") or "—"
         lines += [
@@ -141,6 +163,8 @@ def digest(sheet: Path, out: Path | None = None) -> Path:
             f"- **المسألة:** {r.get('question', '—')}",
             f"- **الدعوى:** {r.get('statement', '—')}",
             f"- **المقتطف:** «{r.get('excerpt', '—')}» — {r.get('source', '')} ص{r.get('page', '؟')}",
+            *( [f"- **صورة الصفحة:** {links[r['source']][r['page']]}"]
+               if links.get(r.get("source"), {}).get(r.get("page")) else [] ),
             "",
             "```bash",
             f"python -m fiqhlab_factory.audit verdict {sheet.name} {r['claim']} correct --by <اسمك>",

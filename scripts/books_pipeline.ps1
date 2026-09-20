@@ -1,4 +1,4 @@
-﻿# خطُّ كتب المذاهب (D-047): لكل كتابٍ في factory\books.json — قراءةٌ بصرية ← إدخالٌ للمخزن ← استخراجُ الباب.
+﻿﻿# خطُّ كتب المذاهب (D-047): لكل كتابٍ في factory\books.json — قراءةٌ بصرية ← إدخالٌ للمخزن ← استخراجُ الباب.
 # كلُّ خطوةٍ تتخطّى ما أُنجز (الاستئناف في ocr_gemini بالأوراق، وفي extract بالقطع)، فإعادةُ التشغيل آمنة.
 # ونفادُ الحصة ليس فشلاً: يُكتب ما قُرئ، ويُستأنف في الغد.
 #
@@ -14,6 +14,7 @@ function Note($m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm') $m" | Tee-Object -Ap
 Set-Location $factory
 $books = (Get-Content -Raw 'books.json' | ConvertFrom-Json).books
 foreach ($b in $books) {
+    if ($b.done) { continue }   # أُدخل المخزنَ فلا يُعاد قراءته
     $ocr = "store\raw\$($b.store)_ocr.jsonl"
     $a = $b.leaves[0]; $z = $b.leaves[1]
     Note "بدء $($b.store): الأوراق $a–$z من $($b.archive)"
