@@ -13,11 +13,16 @@ import java.net.URL
  * M6.1 على جانب التطبيق: مخزنٌ في مجلد الملفات الخاص، وجالبٌ بـ`HttpURLConnection` (بلا مكتبة).
  * والمنطق كلّه في المحرك (`PackUpdater`) فيُختبر بلا جهاز.
  *
- * ⛔ `BASE_URL` فارغ حتى يُقرَّر مستضيف الحزم (R2) ويأذن به المالك: وحينها يعمل الزرّ بلا تغيير شيفرة.
- * والتطبيق يعمل بلا إنترنت في الحالين (INV-07): الحزمة المضمّنة كافية.
+ * **المستضيف (D-046): إصداراتُ مستودعٍ عامٍّ صغير للحزم وحدها** — مجانيٌّ بلا حدّ نقل، وبلا
+ * مفتاحٍ ولا سرٍّ في التطبيق، وبلا خدمةٍ تُدار. والمستودعُ الأصليّ يبقى خاصّاً، ولا يُنشر إلا
+ * ما اجتاز بوّابة التدقيق أصلاً (نصوصُ ملكٍ عامّ ومقتطفاتٌ مسموحُ شحنها، INV-09).
+ * وتبديلُه إلى R2 لاحقاً سطرٌ واحد هنا.
+ *
+ * والتطبيق يعمل بلا إنترنت في الحالين (INV-07): الحزمة المضمّنة كافية، والتحديث زيادةٌ لا شرط.
  */
 object Updater {
-    const val BASE_URL = ""
+    /** جذر الحزم. ⚠️ الوسم `packs-latest` يُحرَّك مع كل نشرة (`scripts/publish_pack.sh`). */
+    const val BASE_URL = "https://github.com/mwqwf/fiqhlab-packs/releases/download/packs-latest/"
     private const val TIMEOUT_MS = 20_000
 
     val configured get() = BASE_URL.isNotBlank()
@@ -56,5 +61,6 @@ object Updater {
     fun update(ctx: Context, packId: String = "dev"): UpdateResult =
         // ⛔ بلا سبب نصّيّ: كل نصٍّ للمستخدم مفتاحُ مورد (INV-11)، والواجهة تعرض `update_offline`
         if (!configured) UpdateResult(UpdateResult.Outcome.OFFLINE)
-        else PackUpdater.update(FileStore(ctx, packId), httpFetcher, BASE_URL)
+        // أصولُ الإصدار مسطّحة بلا مجلّدات، فاسمُ الحزمة بادئةٌ لا مساراً: `faraid-manifest.json`
+        else PackUpdater.update(FileStore(ctx, packId), httpFetcher, "$BASE_URL$packId-")
 }
