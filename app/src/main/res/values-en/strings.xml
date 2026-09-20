@@ -56,6 +56,11 @@
     <string name="plan_free">Free</string>
     <string name="plan_pro">Pro</string>
     <string name="pack_label">Pack: %1$s (version %2$d)</string>
+    <string name="similar_masail">Similar questions</string>
+    <string name="similar_computed">Linked by computation, not by any book — here is the resemblance.</string>
+    <string name="similar_why_sabab">Same cause of disagreement</string>
+    <string name="similar_why_qaida">A shared maxim</string>
+    <string name="similar_why_variables">Similar variables</string>
     <string name="audit_label">Audit: %1$s</string>
     <string name="audit_human">A sample was checked by a named human auditor</string>
     <string name="audit_machine">Machine-audited; no human has reviewed it</string>

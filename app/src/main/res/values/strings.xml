@@ -56,6 +56,11 @@
     <string name="plan_free">مجانية</string>
     <string name="plan_pro">Pro</string>
     <string name="pack_label">الحزمة: %1$s (إصدار %2$d)</string>
+    <string name="similar_masail">مسائل مشابهة</string>
+    <string name="similar_computed">قرَنَها الحساب لا نصُّ كتاب — وهذا وجهُ الشبه.</string>
+    <string name="similar_why_sabab">سببُ الخلاف نفسُه</string>
+    <string name="similar_why_qaida">قاعدةٌ مشتركة</string>
+    <string name="similar_why_variables">متغيّراتٌ متشابهة</string>
     <string name="audit_label">التدقيق: %1$s</string>
     <string name="audit_human">دقّقته عيّنةٌ بيد مدقّقٍ مسمّى</string>
     <string name="audit_machine">دُقّق آلياً ولم يراجعه بشر</string>

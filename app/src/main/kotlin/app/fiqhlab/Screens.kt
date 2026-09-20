@@ -248,6 +248,18 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             data.graph.of("Sabab").filter { it.str("masala_id") == id }.forEach {
                 Text(stringResource(R.string.sabab, codeText("sabab", it.str("type"))))
             }
+            // M5.9 · D-051: «مسائل مشابهة» محسوبةٌ عندنا لا محكيّةٌ عن كتاب — فيُقال وجهُ الشبه
+            // صراحةً، ولا تُلبَس ثوبَ الدعوى. وبها يتمّ تنقّلُ P1: مسألة ← وجهُ شبهٍ ← نظيرتُها.
+            val similar = data.graph.similarTo(id)
+            if (similar.isNotEmpty()) {
+                Section(stringResource(R.string.similar_masail))
+                Text(stringResource(R.string.similar_computed), style = MaterialTheme.typography.bodySmall)
+                similar.forEach { e ->
+                    val to = e.str("to")
+                    Text("${t.label(to, ui.lang)} — ${codeText("similar_why", e.str("why"))}",
+                        Modifier.fillMaxWidth().clickable { go(Screen.Masala(to)) }.padding(vertical = 8.dp))
+                }
+            }
         }
         if (depth >= 2) {
             Section(stringResource(R.string.compare))

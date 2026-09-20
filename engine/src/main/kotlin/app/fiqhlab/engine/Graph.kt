@@ -37,6 +37,17 @@ class Graph(private val byId: Map<String, Entity>, private val typeOf: Map<Strin
 
     fun qawlsOf(masalaId: String): List<Entity> = qawlsByMasala[masalaId] ?: emptyList()
 
+    private val similarByMasala: Map<String, List<Entity>> =
+        (byType["Edge"] ?: emptyList()).filter { it.str("type") == "similar_to" }.groupBy { it.str("from") }
+
+    /**
+     * «مسائل مشابهة» لهذه المسألة (M5.9 · D-051 §٢): حوافُّ `similar_to` صادرةً عنها.
+     * ⛔ وهي **محسوبةٌ عندنا لا محكيّةٌ عن كتاب**، فتُعرض بوجه الشبه (`why`) ولا تُنسب إلى مصدر،
+     * وما لا وجهَ شبهٍ فيه لا يُعرض: قرْنُ مسألتين بلا سببٍ مذكور دعوى بلا بيّنة.
+     */
+    fun similarTo(masalaId: String): List<Entity> =
+        (similarByMasala[masalaId] ?: emptyList()).filter { it.strOrNull("why") != null }
+
     companion object {
         fun keyOf(type: String, e: Entity): String = when (type) {
             "DecisionTable" -> "table:${e.str("masala_id")}@${e.str("source_scope")}"

@@ -14,6 +14,8 @@ from pathlib import Path
 
 from .claims import ROOT, Corpus, _refs, check_references, key_of, load
 from .compile import compile_corpus
+from .edges import guard as edges_guard
+from .edges import similar_edges
 from .trust import guard, shippable_excerpt
 
 ENGINE_MIN = 1
@@ -49,11 +51,30 @@ def write_chunks(out_dir: Path, body: str) -> list[dict]:
     return out
 
 
+def add_computed_edges(c: Corpus) -> int:
+    """حوافُّ «مسائل مشابهة» تُحسب عند البناء لا تُكتب في المدوّنة (M5.9 · D-051 §٢).
+
+    ولماذا هنا لا في `claims/`؟ لأنها **دالّةٌ في المدوّنة**: تتغيّر بتغيّرها، فكتابتُها مرّةً
+    تجعلها تتقادم صامتةً. والحسابُ حتميّ (ترتيبٌ بالمعرّفات وعتباتٌ ثابتة) فلا تتبدّل الحزمةُ
+    بلا سبب. ⛔ وما كان موجوداً في المدوّنة بدعواه لا يُمسّ: المحسوبُ يُضاف ولا يُزاحم المحكيّ.
+    """
+    added = 0
+    for e in similar_edges(c):
+        raw = {x: y for x, y in e.items() if x != "entity"}
+        k = key_of("Edge", raw)
+        if k in c.entities:
+            continue
+        c.entities[k], c.types[k] = raw, "Edge"
+        added += 1
+    return added
+
+
 def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -> dict:
     if c.errors:
         raise ValueError("\n".join(c.errors))
+    add_computed_edges(c)
     if not dev:
-        errs = guard(c) + enum_value_texts(c)
+        errs = guard(c) + enum_value_texts(c) + edges_guard(c)
         errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
         errs += audit_gate(pack_id, c)
         if errs:

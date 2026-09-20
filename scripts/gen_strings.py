@@ -44,6 +44,18 @@ S = [
     ("about", "عن التطبيق", "About"), ("plan_label", "الخطة: %1$s", "Plan: %1$s"),
     ("plan_free", "مجانية", "Free"), ("plan_pro", "Pro", "Pro"),
     ("pack_label", "الحزمة: %1$s (إصدار %2$d)", "Pack: %1$s (version %2$d)"),
+    # M5.9 · D-051: «مسائل مشابهة» محسوبةٌ عندنا لا محكيّةٌ عن كتاب — فيُقال ذلك للقارئ صراحةً
+    ("similar_masail", "مسائل مشابهة", "Similar questions"),
+    ("similar_computed", "قرَنَها الحساب لا نصُّ كتاب — وهذا وجهُ الشبه.",
+     "Linked by computation, not by any book — here is the resemblance."),
+    ("similar_why_sabab", "سببُ الخلاف نفسُه", "Same cause of disagreement"),
+    ("similar_why_qaida", "قاعدةٌ مشتركة", "A shared maxim"),
+    ("similar_why_variables", "متغيّراتٌ متشابهة", "Similar variables"),
+    # D-050: من دقّق هذه الحزمة؟ يُقال بلا تجميل، ولا يُكتب «بشر» إلا إن دقّق إنسانٌ مسمّى
+    ("audit_label", "التدقيق: %1$s", "Audit: %1$s"),
+    ("audit_human", "دقّقته عيّنةٌ بيد مدقّقٍ مسمّى", "A sample was checked by a named human auditor"),
+    ("audit_machine", "دُقّق آلياً ولم يراجعه بشر", "Machine-audited; no human has reviewed it"),
+    ("audit_none", "لم تُدقَّق عيّنتُه بعد", "No sample has been audited yet"),
     ("reports_label", "بلاغات محفوظة: %1$d", "Saved reports: %1$d"),
     ("daily_quota", "تمارين اليوم: %1$d من %2$d", "Today’s exercises: %1$d of %2$d"),
     ("start_session", "ابدأ جلسة", "Start a session"), ("practice_mistakes", "تمرّن على خطئك", "Practise your mistakes"),
