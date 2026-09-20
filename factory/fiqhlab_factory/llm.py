@@ -1,7 +1,17 @@
-"""عميل نماذج مجاني للمصنع (M3): مفاتيح Gemini المجانية للمالك مع تدوير، بلا مكتبات.
+"""عميل نماذجَ مجانيٍّ للمصنع (M3 · M3.11/D-052): **مزوّدون متعدّدون** بتدوير، بلا مكتبات.
 
 INV-02: النموذج في المصنع لا في الحقيقة — كل ما يُخرجه مسودة لا تُقبل إلا بمقتطف حرفي متحقَّق
 وبموافقة نموذج ثانٍ مستقل (من عائلة أخرى).
+
+**لماذا تعدّدُ المزوّدين (M3.11):** العنقُ الأوّل في المشروع حصّةُ Gemini اليومية — تنفد فيقف
+الاستخراجُ والتحكيمُ والتدقيق. والأخطرُ منه أن **الاستقلالَ بين العائلات** شرطُ D-048 وD-050،
+ولا يتحقّق تامّاً بعائلتين من بيتٍ واحد. فصار اسمُ النموذج يقبل بادئةَ مزوّده:
+
+    "gemini-3.8-flash"            ⇐ Gemini (الافتراضيّ، فلا يتغيّر شيءٌ ممّا كُتب قبلُ)
+    "groq:llama-3.3-70b-versatile"  ·  "github:gpt-4o-mini"  ·  "openrouter:…"  ·  "cloudflare:…"
+
+⛔ **ومزوّدٌ لا مفتاحَ له يُتخطّى صامتاً** فلا يُعطّل الشوطَ غيابُ مفتاحٍ اختياريّ؛ ومزوّدٌ يطلب
+بطاقةً أو يتدرّب على ما يُرسَل إليه **لا يُضاف هنا** (D-052) — ونصوصُنا ملكٌ عامّ على كل حال.
 """
 from __future__ import annotations
 
@@ -15,41 +25,103 @@ from pathlib import Path
 
 EXTRACTOR = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-latest"]
 VERIFIER = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]  # عائلة أخرى: استقلال التحقق (M3.3)
-KEYS_FILE = Path(os.environ.get("FIQHLAB_KEYS", Path.home() / ".claude/skills/video-factory/keys.txt"))
+KEYS_ENV = os.environ.get("FIQHLAB_KEYS", "")
+DEFAULT_KEYS_FILE = Path.home() / ".claude/skills/video-factory/keys.txt"
 USAGE = Path(__file__).resolve().parents[1] / "store" / "llm_usage.jsonl"  # سجل التكلفة (M3.8)
+
+# مزوّدون مجانيّون بلا بطاقة (D-052). `kind`: شكلُ الطلب — `gemini` الأصليّ، أو المتوافقُ مع
+# OpenAI الذي تتكلّمه البقيّةُ كلُّها. و`url` دالّةٌ لأن حسابَ Cloudflare جزءٌ من عنوانه.
+PROVIDERS: dict[str, dict] = {
+    "gemini": {"kind": "gemini", "env": ("FIQHLAB_GEMINI_KEYS",),
+               "url": lambda m, k: f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"},
+    "groq": {"kind": "openai", "env": ("GROQ_API_KEY",),
+             "url": lambda m, k: "https://api.groq.com/openai/v1/chat/completions"},
+    "github": {"kind": "openai", "env": ("GITHUB_MODELS_TOKEN",),
+               "url": lambda m, k: "https://models.inference.ai.azure.com/chat/completions"},
+    "openrouter": {"kind": "openai", "env": ("OPENROUTER_API_KEY",),
+                   "url": lambda m, k: "https://openrouter.ai/api/v1/chat/completions"},
+    "cloudflare": {"kind": "openai", "env": ("CLOUDFLARE_API_TOKEN",),
+                   "url": lambda m, k: "https://api.cloudflare.com/client/v4/accounts/"
+                                       f"{os.environ.get('CLOUDFLARE_ACCOUNT_ID', '')}/ai/v1/chat/completions"},
+}
 
 
 class Exhausted(RuntimeError):
     pass
 
 
+def split_model(name: str) -> tuple[str, str]:
+    """`groq:llama-3.3` ⇒ («groq», «llama-3.3»)؛ وبلا بادئةٍ فالمزوّدُ Gemini (توافقُ ما مضى)."""
+    provider, _, model = name.partition(":")
+    return (provider, model) if model and provider in PROVIDERS else ("gemini", name)
+
+
+def provider_keys(provider: str) -> list[str]:
+    """مفاتيحُ مزوّدٍ من بيئته، أو [] إن لم يُهيَّأ (فيُتخطّى صامتاً).
+
+    ومفاتيحُ Gemini تُقبل **مساراً أو قيمةً** في `FIQHLAB_KEYS`: المسارُ عادةُ جهاز المالك،
+    والقيمةُ هي ما يفتح O-10 للجلسات السحابية. ولا يُطبع المفتاحُ في أي رسالة بحال.
+    """
+    if provider == "gemini":
+        if KEYS_ENV:
+            p = Path(KEYS_ENV)
+            if p.exists():
+                return p.read_text().split()
+            return [k for k in KEYS_ENV.replace(",", " ").split() if k]
+        if DEFAULT_KEYS_FILE.exists():
+            return DEFAULT_KEYS_FILE.read_text().split()
+    for env in PROVIDERS.get(provider, {}).get("env", ()):
+        if val := os.environ.get(env, "").strip():
+            return [k for k in val.replace(",", " ").split() if k]
+    return []
+
+
 class Client:
     def __init__(self, models: list[str], keys: list[str] | None = None):
         self.models = models
-        if keys is None and not KEYS_FILE.exists():
+        # لكلّ مزوّدٍ مفاتيحُه؛ و`keys` الصريحة تخصّ Gemini (توافقُ ما مضى ومدارُ الاختبارات)
+        self.by_provider = {p: (keys if p == "gemini" and keys else provider_keys(p))
+                            for p in {split_model(m)[0] for m in models}}
+        self.usable = [m for m in models if self.by_provider.get(split_model(m)[0])]
+        if not self.usable:
             # الجلسةُ السحابية لا تحمل المفاتيح (السرُّ لـActions وحده) — فيُقال لها ما تفعل
             # بدل «FileNotFoundError» عارياً: البديلُ أمرٌ واحد (D-059).
             raise Exhausted(
-                f"لا ملفَّ مفاتيح في {KEYS_FILE} — إن كنتَ جلسةً سحابية ففوِّض الخطوة: "
-                "bash scripts/cloud_run.sh <الخطوة>، أو ضع المفاتيح في متغيّر FIQHLAB_KEYS (O-10)")
-        self.keys = keys or KEYS_FILE.read_text().split()
+                "لا مفاتيحَ لأيّ مزوّدٍ من: " + "، ".join(sorted(self.by_provider)) +
+                " — إن كنتَ جلسةً سحابية ففوِّض الخطوة: bash scripts/cloud_run.sh <الخطوة>، "
+                "أو ضع المفاتيح في FIQHLAB_KEYS (O-10) أو في بيئة مزوّدٍ آخر (D-052)")
+        self.keys = self.by_provider.get("gemini") or []
         self.k = 0
         self.dead: set[tuple[int, str]] = set()
 
+    def _keys(self, model: str) -> list[str]:
+        return self.by_provider.get(split_model(model)[0]) or []
+
     def _call(self, model: str, key: str, parts: list[dict], json_mode: bool) -> tuple[str, dict]:
-        cfg: dict = {"temperature": 0}
-        if json_mode and not model.startswith("gemma"):
-            cfg["responseMimeType"] = "application/json"
-        body = {"contents": [{"parts": parts}], "generationConfig": cfg}
-        req = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
-            data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+        provider, name = split_model(model)
+        spec = PROVIDERS[provider]
+        if spec["kind"] == "gemini":
+            cfg: dict = {"temperature": 0}
+            if json_mode and not name.startswith("gemma"):
+                cfg["responseMimeType"] = "application/json"
+            body: dict = {"contents": [{"parts": parts}], "generationConfig": cfg}
+            headers = {"Content-Type": "application/json"}
+        else:
+            body = {"model": name, "temperature": 0, "messages": [{"role": "user", "content": _openai_parts(parts)}]}
+            if json_mode:
+                body["response_format"] = {"type": "json_object"}
+            headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+        req = urllib.request.Request(spec["url"](name, key), data=json.dumps(body).encode(), headers=headers)
         with urllib.request.urlopen(req, timeout=300) as r:
             out = json.loads(r.read())
-        parts_out = out["candidates"][0]["content"]["parts"]
-        answer = [p for p in parts_out if not p.get("thought")]  # أجزاء التفكير ليست جواباً
-        text = "".join(p.get("text", "") for p in (answer or parts_out[-1:]))
-        return text, out.get("usageMetadata", {})
+        if spec["kind"] == "gemini":
+            parts_out = out["candidates"][0]["content"]["parts"]
+            answer = [p for p in parts_out if not p.get("thought")]  # أجزاء التفكير ليست جواباً
+            text = "".join(p.get("text", "") for p in (answer or parts_out[-1:]))
+            return text, out.get("usageMetadata", {})
+        u = out.get("usage") or {}
+        return (out["choices"][0]["message"]["content"],
+                {"promptTokenCount": u.get("prompt_tokens", 0), "candidatesTokenCount": u.get("completion_tokens", 0)})
 
     def ask(self, prompt: str, json_mode: bool = True, tag: str = "",
             image: bytes | None = None, mime: str = "image/jpeg") -> tuple[object, str]:
@@ -62,14 +134,16 @@ class Client:
         if image is not None:
             parts = [{"inline_data": {"mime_type": mime, "data": base64.b64encode(image).decode()}},
                      {"text": prompt}]
-        for _ in range(len(self.keys) * len(self.models) * 2):
-            i = self.k % len(self.keys)
-            model = next((m for m in self.models if (i, m) not in self.dead), None)
-            if model is None:
-                self.k += 1
+        # جولةٌ على كل (نموذج، مفتاحِ مزوّده): مفتاحٌ نفد عند مزوّدٍ لا يُميت نماذجَ غيره.
+        # والترتيبُ يبدأ من `self.k` فتتوزّع الأسئلةُ على المفاتيح بالتناوب لا تتكدّس على الأول.
+        attempts = [(m, i) for m in self.usable for i in range(len(self._keys(m)))]
+        for step in range(len(attempts) * 2):
+            model, i = attempts[(self.k + step) % len(attempts)]
+            if (i, model) in self.dead:
                 continue
             try:
-                text, usage = self._call(model, self.keys[i], parts, json_mode)
+                text, usage = self._call(model, self._keys(model)[i], parts, json_mode)
+                self.k += step + 1
                 USAGE.parent.mkdir(parents=True, exist_ok=True)
                 with USAGE.open("a", encoding="utf-8") as f:
                     f.write(json.dumps({"t": int(time.time()), "tag": tag, "model": model,
@@ -80,11 +154,24 @@ class Client:
                 if e.code in (400, 403, 404, 429):
                     self.dead.add((i, model))
                 elif e.code >= 500:
-                    time.sleep(3)
-                self.k += 1
+                    time.sleep(3)   # زحامٌ عابر لا يُميت المفتاح
             except (ValueError, KeyError, OSError):  # ردّ معطوب، أو مهلة، أو انقطاع (URLError من OSError)
-                self.k += 1
+                pass                # و`step` يتقدّم وحده إلى المحاولة التالية
         raise Exhausted("نفدت المفاتيح أو النماذج")
+
+
+def _openai_parts(parts: list[dict]) -> object:
+    """أجزاءُ Gemini ⇐ محتوى رسالةٍ متوافقٍ مع OpenAI (نصٌّ وحده، أو نصٌّ وصورة)."""
+    if len(parts) == 1 and "text" in parts[0]:
+        return parts[0]["text"]
+    out = []
+    for p in parts:
+        if "text" in p:
+            out.append({"type": "text", "text": p["text"]})
+        elif d := p.get("inline_data"):
+            out.append({"type": "image_url",
+                        "image_url": {"url": f"data:{d['mime_type']};base64,{d['data']}"}})
+    return out
 
 
 def parse_json(text: str):
