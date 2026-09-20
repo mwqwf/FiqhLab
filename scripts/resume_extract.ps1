@@ -29,10 +29,13 @@ Note "انتهى الاستخراج — قطع المغني: $parts"
 # (2) تعاضد المصدرين قبل القفل: المطابقة تدمج مسائل وتنقل معرّفات، والقفل بعدها لا قبلها
 python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni *>> $log
 
-# (3) قفل المعرّفات (INV-08) بعد أن استقرّت
+# (3) ترجمة ما لم يُترجم بعدُ (M3.9): تُكتب المتحقَّقة وحدها، والمرفوض في طابورٍ بسببه
+python -m fiqhlab_factory.translate faraid --limit 40 *>> $log
+
+# (4) قفل المعرّفات (INV-08) بعد أن استقرّت
 python -m fiqhlab_factory.claims --lock *>> $log
 
-# (4) الفحص الكامل
+# (5) الفحص الكامل
 Set-Location $root
 $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 & 'C:\Program Files\Git\bin\bash.exe' scripts/check.sh *>> $log
