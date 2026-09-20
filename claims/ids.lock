@@ -33,6 +33,7 @@ claim:10e31449bc040e93
 claim:10f28e83244caf99
 claim:1123419b1c164708
 claim:113d3659d0bc640d
+claim:116b31c6ce14a920
 claim:11ae2de47ac6a576
 claim:132fe8e9a5874251
 claim:14125b613c21867a
@@ -78,12 +79,14 @@ claim:23341b61bac0161a
 claim:236bfa0fb3793075
 claim:24ab18c99a9d71b1
 claim:24cc9928991b724d
+claim:24d0e57953855406
 claim:258042807d9798d9
 claim:25bd45f9a1ebfd56
 claim:26939b59087a33b5
 claim:276e8fa285abc9bd
 claim:27ab37d9500f434f
 claim:280b39c40db6784b
+claim:285e56a18c461cd0
 claim:28a820ba91f403ab
 claim:291183f353d10cae
 claim:29a48fe5e356e641
@@ -92,6 +95,7 @@ claim:2a731c57661ccb48
 claim:2a92449e16b197e9
 claim:2b44f20214b56730
 claim:2b541d75d1163d80
+claim:2bc944188022cbaf
 claim:2bf5c461d547ed75
 claim:2c2e3f0aced92b27
 claim:2c441fd2d6a26863
@@ -169,6 +173,7 @@ claim:469c852cd5f9f959
 claim:47086b92860dca20
 claim:479c1a504a570c51
 claim:495ce3f9d65a8930
+claim:49afc520c1802642
 claim:4a071fbe1465f0e3
 claim:4c04216f5c6d42ba
 claim:4c1149412c844dad
@@ -234,6 +239,7 @@ claim:64ed59f49e0e8797
 claim:65604e4b6509f0e8
 claim:65d45d54df09fc76
 claim:6635a6b7e932906b
+claim:664e996f213c0e14
 claim:6661b8c41f19672a
 claim:668db0ec0faeaa5b
 claim:66cc7ab4d9072c79
@@ -243,9 +249,11 @@ claim:677972555730e2e9
 claim:6796a9385c77743f
 claim:679bc2d6541b1506
 claim:67cd283948718e14
+claim:67e4737b07d18c1e
 claim:67f4091b7ad63a17
 claim:686b1174ba1bfdfb
 claim:687fc37560bb9838
+claim:68d4fea99329b5f8
 claim:6905e9f4d533d4a2
 claim:6a4db1832da0eebc
 claim:6ab1a794d58d8101
@@ -337,6 +345,7 @@ claim:89372d80324f8fe0
 claim:893a6269fc2dd743
 claim:896f6ea7b6f73000
 claim:89adbc2dceb65e28
+claim:8a14d442d46f9080
 claim:8af7dca36de86c06
 claim:8afc957771c8629f
 claim:8b04db249b358663
@@ -522,6 +531,7 @@ claim:ca6c350081688c51
 claim:ca9d57cd72afd522
 claim:cb1aa4207931994f
 claim:cb2c236449b14ca5
+claim:cb5a996276e1f6ba
 claim:cb888c952d431193
 claim:cbe203df31939bb2
 claim:cc464285f954ed1f
@@ -557,6 +567,7 @@ claim:d5634c41f3aff1f1
 claim:d57c38f43c65f098
 claim:d584ca91d67f0ceb
 claim:d5d5d7dc98e5a9e7
+claim:d632ec3002f28213
 claim:d76fe429ddcbde45
 claim:d81e497a6f16fa3f
 claim:d897acd274ffd0aa
@@ -616,6 +627,7 @@ claim:eb4853e9d805ed4b
 claim:ec8fa0b36e68857c
 claim:ec92ef44c0617f02
 claim:ecc265133d5fb747
+claim:ed1f37699a917b78
 claim:eda5fd68c3a5755b
 claim:edaca4c44f3f2a59
 claim:ee72a1bc00a7781c
@@ -649,6 +661,7 @@ claim:f6493db6d699a2fb
 claim:f65bddb8c6c2e689
 claim:f69b8b158152acbe
 claim:f69c22656ea5392b
+claim:f70e4c0bc800a46c
 claim:f78bc96f32685313
 claim:f8322c219f86cc27
 claim:f886bd4b93cb701c
@@ -761,6 +774,7 @@ loc:28173b0df92a142d
 loc:285f84d7332780e5
 loc:2881d11bc04c1cc2
 loc:2903f3b6b4ad2164
+loc:291b93ebc1cb7e91
 loc:2923e6b8469ddb83
 loc:29797e329543e2d3
 loc:29844d4937abb8d6
@@ -811,6 +825,7 @@ loc:3e5c1eb60967d891
 loc:3fedbd48c9ffff8b
 loc:41bd3569f9d1d1ce
 loc:41c1a62971800bb8
+loc:42b9393427cecb28
 loc:44066b51d9d8ab14
 loc:4428c36426553861
 loc:44753e3b6557765e
@@ -826,6 +841,7 @@ loc:49e18e7a70eff7f0
 loc:4ab8ba30559049e4
 loc:4c0894da119e205f
 loc:4c5637e00b6cd673
+loc:4ca085f75e60bd65
 loc:4cd79d146a448402
 loc:4d975c986ed55df8
 loc:4dd3d2c0692d7853
@@ -863,6 +879,7 @@ loc:5984ea63ddcccd0c
 loc:5995676c59053b6b
 loc:5995aafc8513d0ca
 loc:59faecddfafcdacd
+loc:5a70722c767d0f50
 loc:5a80fef3e7d816ac
 loc:5bc340265c35b0b0
 loc:5bef7708f54f64c3
@@ -871,6 +888,7 @@ loc:5c141e6049323f6a
 loc:5c70d0f8098bdbf7
 loc:5c9a5b06e75da3a4
 loc:5e20cc3ca0fc7d37
+loc:5ee41c03d48d8436
 loc:5f28313777646ba6
 loc:5f4b7d504177517f
 loc:605482498b6d0673
@@ -879,6 +897,7 @@ loc:613a84bb460fb0b2
 loc:6159f69342ac8898
 loc:61ce68fcaca7c575
 loc:6267b1db6fb4e485
+loc:62d5b3ad3905facc
 loc:63e3f284db11dfc6
 loc:63e9423de30ea9f7
 loc:646a7b0c3d87d89c
@@ -959,10 +978,12 @@ loc:804d7912bc0a541d
 loc:8075685896cc78c4
 loc:808b406799c54e4c
 loc:812104a769276560
+loc:8188fe0757830a42
 loc:819cb5ab9d19f0ee
 loc:822d79734657a337
 loc:8247f2c5aa7e8348
 loc:8253482fc7d11dc4
+loc:8284a0d3c9d6bbe8
 loc:82ec8f88858af4d2
 loc:83040fa861ac7751
 loc:8316aee8633a3067
@@ -998,12 +1019,14 @@ loc:9008c6a18d813b09
 loc:900e5386894e3402
 loc:902d7f32e18f3719
 loc:908ece247b261fbf
+loc:91169a1906ec2d53
 loc:91f5c3ffce5a513a
 loc:921c444c570846b5
 loc:9266dc2fb3f87e8c
 loc:93be68fe06f88b3a
 loc:94134d6eedfd38af
 loc:9421cfc8b8b79422
+loc:943e9added535e3b
 loc:94a3abe16be4d5eb
 loc:950fa26c1f013b7a
 loc:951e373886a3b18e
@@ -1101,6 +1124,7 @@ loc:c250af08b6a98541
 loc:c2b8a46ab44c24f6
 loc:c2e3ccc504799c58
 loc:c2e5ee77e3bf20d7
+loc:c30410f01cf37260
 loc:c325cdbd122bd477
 loc:c3ac7f920961d4b1
 loc:c43172398152dd01
@@ -1117,6 +1141,7 @@ loc:c67c0323ff8bbedf
 loc:c6c62bdc771aead0
 loc:c7312b9e349b2f26
 loc:c75e099c20927e30
+loc:c8073dcbe4c897a5
 loc:c81a7d4419a9f241
 loc:c82da8dc73105d4b
 loc:c8909a3e269477a9
@@ -1237,6 +1262,7 @@ loc:f60d6b58fbfa8a41
 loc:f6aa2741e0320335
 loc:f6ad29d127253c61
 loc:f7771c9faa5b9259
+loc:f7d926b46df2b932
 loc:f8e9e44f65c1abe6
 loc:f93c88bf1f33f3af
 loc:f9b1328d1c82c164
@@ -2001,6 +2027,8 @@ qawl:faraid.b298.iqrar_ahad_al_ibnain_bi_akh.maliki
 qawl:faraid.b298.iqrar_ahad_al_ibnain_bi_akh.shafii
 qawl:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.maliki
 qawl:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.shafii
+qawl:faraid.b298.miraath_walad_al_mulaana.hanbali
+qawl:faraid.b298.miraath_walad_al_mulaana.maliki
 qawl:faraid.b30.akhawan_min_umm_ahaduhuma_ibn_amm.other
 qawl:faraid.b30.ibn_mulaana_bint_wa_asabat_al_umm.hanafi
 qawl:faraid.b30.ibn_mulaana_bint_wa_asabat_al_umm.other
@@ -2144,7 +2172,9 @@ qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.4
 qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.5
 qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.6
 qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.7
+qawl:faraid.b82.mirath_dhawi_al_arham.hanbali
 qawl:faraid.b82.mirath_dhawi_al_arham.maliki
+qawl:faraid.b82.mirath_dhawi_al_arham.other
 qawl:faraid.b82.mirath_dhawi_al_arham.other.2
 qawl:faraid.b82.mirath_dhawi_al_arham.other.3
 qawl:faraid.b82.mirath_dhawi_al_arham.shafii
@@ -2174,6 +2204,15 @@ qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other.2
 qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other
 qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other.2
 qawl:faraid.b94.ijma_taswiya_awlad_al_umm.other
+qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.hanbali
+qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.hanbali.2
+qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.other
+qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.other.2
+qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.other.3
+qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other
+qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.2
+qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.3
+qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.4
 qawl:faraid.b98.ibn_bint_ibn_wa_bint_ibn_bint.other
 qawl:faraid.b98.ibn_bint_ibn_wa_bint_ibn_bint.other.2
 qawl:faraid.b98.ibn_ukht_wa_bint_ukht.other
