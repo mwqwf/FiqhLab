@@ -36,7 +36,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      # ⛔ لا `android-actions/setup-android`: يطلب حزمة `tools` المهجورة فيسقط بـexit 1
+      #    (قيس 2026-09-20، الشوط 35513258733). ومشغّلُ ubuntu فيه SDK مثبَّتٌ مرخَّصٌ أصلاً
+      #    في `/usr/local/lib/android/sdk` و`ANDROID_HOME` مضبوط، و`check.sh` يكتشفه تلقائياً.
+      - name: التحقّق من SDK أندرويد المثبَّت مسبقاً
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-<فارغ>}"
+          ls "${ANDROID_HOME}/platforms" 2>/dev/null | head -5 || true
+          test -n "${ANDROID_HOME:-}" || { echo '⛔ لا SDK على المشغّل'; exit 1; }
 
       - uses: gradle/actions/setup-gradle@v4
 
