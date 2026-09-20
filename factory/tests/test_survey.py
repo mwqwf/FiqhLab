@@ -57,5 +57,26 @@ class BabTest(unittest.TestCase):
         self.assertIsNone(survey.bab_leaves([self.head(0, "كتاب الصلاة")], "كتاب الفرائض")["leaves"])
 
 
+class CandidateTest(unittest.TestCase):
+    def test_title_candidate_is_only_a_candidate(self):
+        p = pages(100, label=False)
+        p[3]["body"] = "كتاب المهذب\nتأليف الإمام الشيرازي\nالمطبعة الكبرى"
+        got = survey.title_candidates(p)
+        self.assertEqual(3, got[0]["leaf"])
+        self.assertIn("signals", got[0])
+
+    def test_late_body_mention_is_not_a_title_page(self):
+        p = pages(100, label=False)
+        p[80]["body"] = "كتاب الفرائض من تأليف فلان"
+        self.assertEqual([], survey.title_candidates(p))
+
+    def test_toc_requires_an_index_signal_or_numbered_density(self):
+        p = pages(20, label=False)
+        p[2]["body"] = "فهرست\nكتاب الصلاة ١\nكتاب الفرائض ٢٥\nكتاب الوصايا ٤٠"
+        p[8]["body"] = "كتاب الفرائض\nهذا متن الباب لا فهرسه"
+        got = survey.toc_candidates(p, "كتاب الفرائض")
+        self.assertEqual([2], [x["leaf"] for x in got])
+
+
 if __name__ == "__main__":
     unittest.main()

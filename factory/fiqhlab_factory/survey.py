@@ -27,6 +27,56 @@ TOP_BOTTOM_RATIO = 0.40
 TOP_BOTTOM_PAGES = 0.50
 
 
+def title_candidates(pages: list[dict], limit: int = 5) -> list[dict]:
+    """يرشّح أوراقَ العنوان من OCR بلا ادّعاء تعرّفٍ بصريّ.
+
+    الورقة المرشّحة لا تُثبت الطبعة ولا المؤلف؛ هي تقلّص ما يجب عرضه بصرياً على المدقّق.
+    نعتمد إشاراتٍ محافظة: ألفاظ التأليف/الطبعة مع قِصر النص ووقوعه في أول 8٪ من الكتاب.
+    """
+    if not pages:
+        return []
+    max_leaf = max((int(p.get("leaf", 0)) for p in pages), default=0)
+    early = max(12, int(max_leaf * 0.08))
+    signals = ("تأليف", "المؤلف", "طبعة", "المطبعة", "الجزء", "تصنيف")
+    out = []
+    for p in pages:
+        leaf, body = int(p.get("leaf", 0)), (p.get("body") or "").strip()
+        if not body or leaf > early:
+            continue
+        n = normalize(body)
+        hits = [s for s in signals if normalize(s) in n]
+        has_book = normalize("كتاب") in n
+        score = len(hits) * 2 + int(has_book) + int(len(body) < 1800)
+        if score >= 3:
+            out.append({"leaf": leaf, "score": score, "signals": hits,
+                        "excerpt": " ".join(body.split())[:240]})
+    return sorted(out, key=lambda x: (-x["score"], x["leaf"]))[:limit]
+
+
+def toc_candidates(pages: list[dict], bab: str, limit: int = 8) -> list[dict]:
+    """يرشّح أوراق الفهرس التي تذكر الباب؛ لا يستنتج منها مدىً بلا عنوانٍ في المتن."""
+    want = normalize(bab)
+    out = []
+    for p in pages:
+        body = (p.get("body") or "").strip()
+        n = normalize(body)
+        if not body or want not in n:
+            continue
+        index_words = {normalize(x) for x in ("فهرس", "فهرست", "المحتويات")}
+        index_signal = any(
+            (ln := normalize(line).strip(" :-—()[]")) in index_words
+            or any(ln.startswith(word + " ") for word in index_words)
+            for line in body.splitlines()
+        )
+        numbered_lines = sum(any(ch.isdigit() for ch in line) for line in body.splitlines())
+        # ذكرُ الباب وحده في المتن ليس فهرساً؛ نطلب علامةَ فهرس أو كثافةَ أسطر مرقمة.
+        if index_signal or numbered_lines >= 4:
+            out.append({"leaf": int(p.get("leaf", 0)), "index_signal": index_signal,
+                        "numbered_lines": numbered_lines,
+                        "excerpt": " ".join(body.split())[:240]})
+    return sorted(out, key=lambda x: (not x["index_signal"], -x["numbered_lines"], x["leaf"]))[:limit]
+
+
 def load_ocr(path: Path) -> list[dict]:
     return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
@@ -118,7 +168,8 @@ def survey(path: Path, bab: str = "كتاب الفرائض") -> dict:
     pages = load_ocr(path)
     read = [p for p in pages if (p.get("body") or "").strip()]
     res = {"file": path.name, "pages_read": len(read), "pages_total": len(pages),
-           "offset": offset(read), "layout": layout(read), "bab": bab_leaves(read, bab)}
+           "offset": offset(read), "layout": layout(read), "bab": bab_leaves(read, bab),
+           "title_candidates": title_candidates(read), "toc_candidates": toc_candidates(read, bab)}
     print(f"— مسحُ «{path.name}»: {len(read)} ورقةً فيها نصّ من {len(pages)} —")
     o = res["offset"]
     print(f"  الإزاحة: {o.get('offset')}" + (f" (تؤيّدها {o['votes']} من {o['labelled']} ورقةٍ مرقَّمة"
@@ -130,6 +181,8 @@ def survey(path: Path, bab: str = "كتاب الفرائض") -> dict:
     b = res["bab"]
     print(f"  أوراقُ «{bab}»: {b.get('leaves')}" + (f" (أُغلق بـ{b['closed_by']})" if b.get("leaves")
           else f" — {b.get('why')}"))
+    print(f"  مرشّحاتُ صفحة العنوان: {[x['leaf'] for x in res['title_candidates']] or 'لا شيء'}")
+    print(f"  مرشّحاتُ الفهرس للباب: {[x['leaf'] for x in res['toc_candidates']] or 'لا شيء'}")
     if b.get("leaves") and l.get("layout"):
         print("  سطرٌ مقترَحٌ لـbooks.json (يُراجَع ولا يُودَع بلا نظر):")
         print("  " + json.dumps({"source_id": "src:<املأه>", "store": "<املأه>",
