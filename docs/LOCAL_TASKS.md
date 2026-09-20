@@ -25,7 +25,10 @@ python -m fiqhlab_factory.ingest bidayat-al-mujtahid "store/raw/bidaya1909_gemin
 python -m fiqhlab_factory.extract faraid src:bidayat-al-mujtahid "كتاب الفرائض"
 python -m fiqhlab_factory.claims --lock
 python -m fiqhlab_factory.review list faraid          # ثم resolve لكل مختلف فيه (M3.6، D-023)
+python -m fiqhlab_factory.review digest faraid                  # ملخّصٌ يُحسم به الطابور بأوامر جاهزة
 python -m fiqhlab_factory.audit sample faraid --n 30 --seed 1
+python -m fiqhlab_factory.audit digest faraid.s1.jsonl          # ورقة التدقيق مقروءة
+python -m fiqhlab_factory.audit verdict faraid.s1.jsonl <claim> correct|wrong|unclear --by <اسمك>
 #   ← تُملأ verdict يدوياً بمقابلة كل مقتطف بصورة صفحته، ثم:
 python -m fiqhlab_factory.audit report qa/audits/faraid.s1.jsonl
 python -m fiqhlab_factory.match faraid <src:كتاب-المذهب>   # مرشَّحات R3 (M3.4، بعد L-03)
