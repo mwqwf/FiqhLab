@@ -119,8 +119,17 @@ def digest(pack: str = "", out: Path | None = None, base: Path | None = None, pa
         if r.get("why") != DISPUTE:
             other[r.get("why", "—")] = other.get(r.get("why", "—"), 0) + 1
 
+    # ترتيبٌ يُقصِّر الوقت: ما يذكر المقتطفُ صاحبَه أولاً (أقربُ إلى القبول)، وما لا اسم فيه آخِراً
+    def flagged(r: dict) -> bool:
+        q = ent.get(r.get("qawl", ""), {})
+        return _names_hint(r.get("excerpt") or (r.get("draft") or {}).get("excerpt", ""), q).startswith("⚠️")
+
+    disputed.sort(key=flagged)
+    n_flagged = sum(1 for r in disputed if flagged(r))
     lines = [f"# طابور المراجعة — ملخّص الحسم ({time.strftime('%Y-%m-%d')})", "",
-             f"يحسمه الإنسان: **{len(disputed)}**. ولكلّ بندٍ أمرٌ جاهز: انسخه وبدّل الاسم.", ""]
+             f"يحسمه الإنسان: **{len(disputed)}** — منها {len(disputed) - n_flagged} يذكر مقتطفُها صاحبَ القول، "
+             f"و**{n_flagged}** بلا اسمٍ فيه (مرشَّحةٌ للرفض، وهي في آخر الملف).",
+             "ولكلّ بندٍ أمرٌ جاهز: انسخه وبدّل الاسم.", ""]
     for i, r in enumerate(disputed, 1):
         qid = r.get("qawl", "")
         q = ent.get(qid, {})
