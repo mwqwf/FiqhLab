@@ -56,6 +56,10 @@
     <string name="plan_free">مجانية</string>
     <string name="plan_pro">Pro</string>
     <string name="pack_label">الحزمة: %1$s (إصدار %2$d)</string>
+    <string name="audit_label">التدقيق: %1$s</string>
+    <string name="audit_human">دقّقته عيّنةٌ بيد مدقّقٍ مسمّى</string>
+    <string name="audit_machine">دُقّق آلياً ولم يراجعه بشر</string>
+    <string name="audit_none">لم تُدقَّق عيّنتُه بعد</string>
     <string name="reports_label">بلاغات محفوظة: %1$d</string>
     <string name="daily_quota">تمارين اليوم: %1$d من %2$d</string>
     <string name="start_session">ابدأ جلسة</string>

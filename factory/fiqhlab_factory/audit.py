@@ -143,9 +143,21 @@ def _image_links() -> dict[str, dict[int, str]]:
         leaf_of: dict[int, int] = {}
         for seg in load_store(b["source_id"]):
             leaf_of.setdefault(seg["page"], seg.get("leaf"))
-        # العنوانُ طويلٌ جداً لبعض النسخ، فيُعرض رابطاً مختصراً باسم الورقة لا نصّاً خاماً
-        out[b["source_id"]] = {pg: f"[افتح صورة الورقة {lf}]({page_image_url(b['archive'], lf)})"
-                               for pg, lf in leaf_of.items() if lf is not None}
+        links: dict[int, str] = {}
+        for pg, lf in leaf_of.items():
+            if lf is None:
+                continue
+            try:
+                # العنوانُ طويلٌ جداً لبعض النسخ، فيُعرض رابطاً مختصراً باسم الورقة لا نصّاً خاماً
+                links[pg] = f"[افتح صورة الورقة {lf}]({page_image_url(b['archive'], lf)})"
+            except OSError as e:
+                # ⛔ بعضُ النسخ يحتاج بناءُ رابطها نداءَ `archive.org`، وهو **محجوبٌ في الحاويات
+                # السحابية**. وسقوطُ الملخّص كلِّه لأجل رابطٍ زينةٍ خطأ: الورقةُ تُقرأ بلا روابط،
+                # ويُقال ذلك صراحةً. (كان يُفشل 137 اختباراً بـ«Tunnel connection failed: 403».)
+                print(f"⚠️ تعذّر بناءُ روابط صور {b['source_id']} ({e}) — الملخّص بلا روابط",
+                      file=sys.stderr)
+                break
+        out[b["source_id"]] = links
     return out
 
 

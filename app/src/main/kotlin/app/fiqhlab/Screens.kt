@@ -390,6 +390,8 @@ fun SettingsTab(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
         Section(stringResource(R.string.about))
         Text(stringResource(R.string.plan_label, codeText("plan", ui.plan.name.lowercase())))
         Text(stringResource(R.string.pack_label, data.manifest.id, data.manifest.version))
+        // ⛔ الصدقُ في الوسم (D-050): من دقّق هذه الحزمة يُقال للمستخدم بلا تجميل
+        Text(stringResource(R.string.audit_label, codeText("audit", data.manifest.audit)))
         Text(stringResource(R.string.reports_label, ui.prefs.reports().size))
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
     }

@@ -46,14 +46,21 @@ object Sha256 {
 }
 
 /** بيان الحزمة (ARCHITECTURE: الحزمة .flpack). */
-data class PackManifest(val id: String, val version: Int, val engineMin: Int, val dev: Boolean, val sha256: String) {
+data class PackManifest(
+    val id: String, val version: Int, val engineMin: Int, val dev: Boolean, val sha256: String,
+    /**
+     * من دقّق هذه الحزمة: `human` (إنسانٌ مسمّى) · `machine` (تدقيقٌ آليّ بصريّ، D-050) · `none`.
+     * ⛔ وبيانٌ قديمٌ بلا هذا الحقل يُقرأ `none` لا `human`: الصمتُ ليس شهادة.
+     */
+    val audit: String = "none",
+) {
     companion object {
         @Suppress("UNCHECKED_CAST")
         fun parse(json: String): PackManifest {
             val m = Json.parse(json) as Map<String, Any?>
             return PackManifest(
                 m["id"] as String, (m["version"] as Number).toInt(), (m["engine_min"] as Number).toInt(),
-                m["dev"] as Boolean, m["sha256"] as String,
+                m["dev"] as Boolean, m["sha256"] as String, (m["audit"] as? String) ?: "none",
             )
         }
     }

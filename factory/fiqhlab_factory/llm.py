@@ -5,6 +5,7 @@ INV-02: النموذج في المصنع لا في الحقيقة — كل ما 
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import time
@@ -25,6 +26,12 @@ class Exhausted(RuntimeError):
 class Client:
     def __init__(self, models: list[str], keys: list[str] | None = None):
         self.models = models
+        if keys is None and not KEYS_FILE.exists():
+            # الجلسةُ السحابية لا تحمل المفاتيح (السرُّ لـActions وحده) — فيُقال لها ما تفعل
+            # بدل «FileNotFoundError» عارياً: البديلُ أمرٌ واحد (D-059).
+            raise Exhausted(
+                f"لا ملفَّ مفاتيح في {KEYS_FILE} — إن كنتَ جلسةً سحابية ففوِّض الخطوة: "
+                "bash scripts/cloud_run.sh <الخطوة>، أو ضع المفاتيح في متغيّر FIQHLAB_KEYS (O-10)")
         self.keys = keys or KEYS_FILE.read_text().split()
         self.k = 0
         self.dead: set[tuple[int, str]] = set()
@@ -44,9 +51,17 @@ class Client:
         text = "".join(p.get("text", "") for p in (answer or parts_out[-1:]))
         return text, out.get("usageMetadata", {})
 
-    def ask(self, prompt: str, json_mode: bool = True, tag: str = "") -> tuple[object, str]:
-        """يعيد (الناتج، النموذج). يدوّر المفاتيح والنماذج؛ 503 زحام عابر لا يُميت المفتاح."""
+    def ask(self, prompt: str, json_mode: bool = True, tag: str = "",
+            image: bytes | None = None, mime: str = "image/jpeg") -> tuple[object, str]:
+        """يعيد (الناتج، النموذج). يدوّر المفاتيح والنماذج؛ 503 زحام عابر لا يُميت المفتاح.
+
+        و`image` لسؤالٍ عن **صورةٍ** لا عن نصّ (المدقّق البصريّ، MC.7/D-050): الصورةُ تتقدّم
+        النصَّ في الأجزاء لأن السؤال عنها، والنصُّ تعليمةٌ عليها.
+        """
         parts = [{"text": prompt}]
+        if image is not None:
+            parts = [{"inline_data": {"mime_type": mime, "data": base64.b64encode(image).decode()}},
+                     {"text": prompt}]
         for _ in range(len(self.keys) * len(self.models) * 2):
             i = self.k % len(self.keys)
             model = next((m for m in self.models if (i, m) not in self.dead), None)

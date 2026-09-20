@@ -70,6 +70,9 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         "sources": sorted(e["id"] for e in c.of("Source")),
         "license_ok": True,  # مقتطفات المصادر غير المسموحة حُذفت أعلاه (INV-09)
         "chunks": chunks,    # التحديث التفاضلي: لا يُنزَّل إلا ما تغيّرت بصمته (M6.1)
+        # ⛔ الوسمُ الصادق (D-050): من دقّق هذه الحزمة؟ آلةٌ أم إنسانٌ مسمّى؟ يُقرأ من سجلّ
+        # التدقيق نفسِه لا يُكتب باليد، ويُعرض للمستخدم في «عن التطبيق» بلا تجميل.
+        "audit": audit_tag(pack_id) if not dev else "none",
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                            encoding="utf-8", newline="\n")
@@ -95,6 +98,26 @@ def enum_value_texts(c: Corpus) -> list[str]:
     return errs
 
 
+def _audit_rows(pack_id: str, log: Path | None = None) -> list[dict]:
+    path = log or ROOT / "qa" / "audits" / "log.jsonl"
+    if not path.exists():
+        return []
+    rows = [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    return [r for r in rows if pack_id in (r.get("pack"), r.get("audit"))]
+
+
+def audit_tag(pack_id: str, log: Path | None = None) -> str:
+    """`human` · `machine` · `none` — من **آخر** تدقيقٍ مجتاز، لا من أفضله ولا من دعوى.
+
+    ⛔ ولا يُكتب `human` إلا إن دقّق إنسانٌ مسمّى: التدقيقُ الآليّ (MC.7) يسم نفسه `machine`،
+    وشاشةُ «عن التطبيق» تقول للمستخدم صراحةً «دُقّق آلياً ولم يراجعه بشر» (D-050).
+    """
+    passed = [r for r in _audit_rows(pack_id, log) if r.get("pass")]
+    if not passed:
+        return "none"
+    return "machine" if passed[-1].get("audit_tag") == "machine" or passed[-1].get("machine") else "human"
+
+
 def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     """
     بوّابة التدقيق العشوائي (M3.7/D-022): لا تُبنى حزمةُ بابٍ لم يجتز **آخرُ** تدقيقٍ له.
@@ -102,11 +125,7 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     وشرطُ «آخر» يمنع انتقاء البذرة: سحبٌ جديدٌ فاشلٌ يمنع الشحن ولو سبقه ناجح.
     والعيّنة القديمة على مدوّنةٍ كبرت لا تُحتجّ بها: يُشترط أن يكون مجتمعها = عدد دعاوى الباب اليوم.
     """
-    path = log or ROOT / "qa" / "audits" / "log.jsonl"
-    rows = []
-    if path.exists():
-        rows = [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    mine = [r for r in rows if pack_id in (r.get("pack"), r.get("audit"))]
+    mine = _audit_rows(pack_id, log)
     if not mine:
         return [f"{pack_id}: لا تدقيق عشوائي مسجَّل — شغّل audit sample ثم audit report (D-022)"]
     last = mine[-1]
