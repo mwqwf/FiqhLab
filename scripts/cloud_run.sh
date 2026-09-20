@@ -26,7 +26,7 @@ REPO="${FIQHLAB_REPO:-mwqwf/FiqhLab}"
 API="https://api.github.com/repos/$REPO"
 STEP="${1:-all}"
 case "$STEP" in
-  all|extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate) ;;
+  all|extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate|pack) ;;
   *) echo "⛔ خطوةٌ غير معروفة: $STEP"; sed -n '/الاستعمال:/,/^#$/p' "$0"; exit 2 ;;
 esac
 

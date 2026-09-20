@@ -19,7 +19,7 @@ on:
         required: false
         default: all
         type: choice
-        options: [all, extract, repair, reextract, values, adjudicate, books, audit, corroborate, translate]
+        options: [all, extract, repair, reextract, values, adjudicate, books, audit, corroborate, translate, pack]
   # ⚡ زنادُ الجلسة السحابية (D-065): الجلسةُ **تملك الدفعَ ولا تملك `workflow_dispatch`**
   # (‏`403 Resource not accessible by integration` — جُرّب برمزَي الجلسة كليهما). فصار إلحاقُ سطرٍ
   # بـ`ops/kick.txt` ودفعُه يشعل الشوط. والمسارُ محصورٌ في هذا الملفّ وحدَه فلا يشتعل بدفعةٍ أخرى.
@@ -87,7 +87,7 @@ jobs:
           # فأشعل سطرُ تعليقٍ شوطاً كاملاً بلا حاجة (وقع 2026-09-20). والصوابُ في زنادٍ يُنفق
           # مالاً: **ما لم يُفهم لا يُفعل**. والجدولةُ وحدَها هي التي تعني `all`.
           case "$step" in
-            extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate|all) ;;
+            extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate|pack|all) ;;
             *)
               if [ -n "$from_kick" ]; then
                 echo "لا خطوةَ مفهومةً في آخر ops/kick.txt («$step») — لا يُشغَّل شيء"
@@ -103,7 +103,7 @@ jobs:
         run: |
           git config user.name  'FiqhLab Factory'
           git config user.email '199390446+mwqwf@users.noreply.github.com'
-          git add -A claims qa factory/books.json factory/store ops/out
+          git add -A claims qa factory/books.json factory/store ops/out packs
           if git diff --cached --quiet; then
             echo 'لا جديد اليوم'
           else

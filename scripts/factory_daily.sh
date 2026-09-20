@@ -117,5 +117,26 @@ fi
 # ⛔ وكلُّ شوطٍ يُنهي خلاصتَه بجوابِ السؤال الوحيد: **ما الذي يمنع أوّلَ حزمة؟** — مقيساً
 #    من البناء نفسِه لا من مستندٍ يتقادم، فيعرفه من يقرأ بلا أن يشغّل شيئاً.
 run python -m fiqhlab_factory.ready faraid
+
+# ⭐⭐ **والحلقةُ تُغلق هنا: إن زال المانعُ بُنيت الحزمةُ في الشوط نفسِه.**
+# فأوّلُ حزمةٍ حقيقيّةٍ في المشروع لا تنتظر أن ينتبه أحدٌ إلى أن الطريق خلا — تُبنى لحظةَ خلوِّه،
+# وتُودَع مع بقيّة الناتج. ⛔ **ولا يُتجاوز بهذا حارس**: `ready` يقرأ الحرّاسَ ولا يُعطّلها،
+# و`pack` يُشغّلها كلَّها من جديدٍ عند البناء فيردّ ما لا يستحقّ — فهذا تعجيلٌ لا تخفيف.
+# ⛔ وما يلي البناءَ (النشرُ في مستودعٍ عامّ) **لا يُفعل آلياً**: فعلٌ ظاهرٌ للناس يُقرَّر لا يُستأنس.
+if want pack || want all; then
+  if ( cd "$root/factory" && python -m fiqhlab_factory.ready faraid >/dev/null 2>&1 &&
+       python - <<'PYCHK'
+import sys
+sys.path.insert(0, ".")
+from fiqhlab_factory.ready import blockers
+sys.exit(0 if blockers("faraid")["ready"] else 1)
+PYCHK
+     ); then
+    note '🎉 زال المانعُ — تُبنى حزمةُ الفرائض'
+    run python -m fiqhlab_factory.pack faraid
+  else
+    note 'الحزمةُ لم تُبنَ بعد: المانعُ مذكورٌ أعلاه'
+  fi
+fi
 rm -f "$root/ops/out/.step"
 note '==== انتهى خط الإنتاج'
