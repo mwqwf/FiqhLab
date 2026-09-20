@@ -90,8 +90,15 @@ fun LabHome(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
 }
 
 @Composable
-fun LabScreen(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean, go: (Screen) -> Unit, back: () -> Unit) {
-    val session = remember { buildSession(data, ui, masalaId, targeted, (System.nanoTime() % 100_000).toInt()) }
+fun LabScreen(
+    data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean,
+    go: (Screen) -> Unit, back: () -> Unit,
+    // ⚠️ **بذرةُ الجلسة ظاهرةٌ عمداً** (MC.6): كانت `System.nanoTime()` وحدَها، فكانت لقطةُ
+    // المختبر **تتقلّب بين شوطٍ وشوط** فتُسقط الفحصَ بلا تغييرِ شيء — وحارسٌ يكذب مرّةً
+    // يُهمَل دائماً. والقيمةُ الافتراضيّةُ هي سلوكُ التطبيق نفسُه بلا تغيير، والاختبارُ يثبّتها.
+    seed: Int = (System.nanoTime() % 100_000).toInt(),
+) {
+    val session = remember(seed) { buildSession(data, ui, masalaId, targeted, seed) }
     var index by remember { mutableStateOf(0) }
     var grade by remember { mutableStateOf<Grade?>(null) }
     val picked = remember { mutableStateListOf<String>() }

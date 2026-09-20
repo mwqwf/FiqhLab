@@ -40,6 +40,9 @@ offline="--offline"
 
 if [ "$android" = on ]; then
   echo "== 3/3 المحرك والتطبيق${offline:+ (بلا شبكة)}"
+  # ‏`:app:testDebugUnitTest` يحوي **حارسَ اللقطات** (MC.6): يقارن بالمرجعية في `qa/screenshots/`
+  # ويسقط عند الفرق. وتحديثُ المرجعية بعلمٍ لا صامتاً:
+  #   FIQHLAB_RECORD=1 ./gradlew :app:testDebugUnitTest
   ./gradlew $offline -q :engine:test :plugins:faraid:test :app:testDebugUnitTest :app:assembleDebug
   echo "✓ check أخضر"
 else

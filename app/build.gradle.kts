@@ -33,6 +33,23 @@ android {
 
     buildFeatures { compose = true }
 
+    // MC.6: لقطاتٌ على JVM بـRobolectric — تحتاج موارد أندرويد في اختبار الوحدة.
+    // ⛔ وRoborazzi **معطَّلٌ افتراضاً** (‏`captureRoboImage` لا تكتب شيئاً) حتى يُطلب صراحةً
+    //    تسجيلٌ أو تحقّق — فسكوتُه كان يُوهم أن اللقطات تُلتقط وهي لا تُلتقط.
+    //    `FIQHLAB_RECORD=1` يسجّل المرجعية **بعلم**، وبدونه **يُتحقَّق** منها فيسقط الفحصُ عند الفرق.
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperty("robolectric.graphicsMode", "NATIVE")
+                val record = System.getenv("FIQHLAB_RECORD") == "1"
+                it.systemProperty("roborazzi.test.record", record.toString())
+                it.systemProperty("roborazzi.test.verify", (!record).toString())
+                it.systemProperty("roborazzi.output.dir", rootDir.resolve("qa/screenshots").path)
+            }
+        }
+    }
+
     // الحزم المُصرَّفة تُضمَّن أصولاً (manifest.json + graph.jsonl)، وgraph.sqlite لأدوات المكتب فقط.
     sourceSets["main"].assets.directories.add(rootDir.resolve("packs").path)
     androidResources { ignoreAssetsPattern = "!graph.sqlite:!.gitignore" }
@@ -55,6 +72,15 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation("junit:junit:4.13.2")   // اختبارات JVM لدوالّ التطبيق الخالصة
+    // MC.6 · لقطاتُ الشاشة على JVM بلا محاكٍ ولا جهاز (‏`testDebugUnitTest` لا `androidTest`)
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("androidx.test:core-ktx:1.7.0")
+    testImplementation("androidx.test.ext:junit:1.3.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.53.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.53.0")
+    testImplementation(platform("androidx.compose:compose-bom:2026.06.00"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     implementation("com.android.billingclient:billing-ktx:8.0.0")   // M7.2 (مخزّنة محلياً من «مصحفك»)
 }
 
