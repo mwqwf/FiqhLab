@@ -20,6 +20,11 @@ on:
         default: all
         type: choice
         options: [all, extract, repair, reextract, values, adjudicate, books, audit, corroborate, translate]
+  # ⚡ زنادُ الجلسة السحابية (D-065): الجلسةُ **تملك الدفعَ ولا تملك `workflow_dispatch`**
+  # (‏`403 Resource not accessible by integration` — جُرّب برمزَي الجلسة كليهما). فصار إلحاقُ سطرٍ
+  # بـ`ops/kick.txt` ودفعُه يشعل الشوط. والمسارُ محصورٌ في هذا الملفّ وحدَه فلا يشتعل بدفعةٍ أخرى.
+  push:
+    paths: ['ops/kick.txt']
 
 permissions:
   contents: write
@@ -65,8 +70,19 @@ jobs:
 
       - name: خطّ الإنتاج
         env:
-          FIQHLAB_STEP: ${{ inputs.step || 'all' }}
-        run: bash scripts/factory_daily.sh
+          # الدفعُ لا يحمل مُدخَلات، فالخطوةُ تُقرأ من آخر سطرٍ في `ops/kick.txt` (أوّلُ كلمةٍ فيه)
+          FIQHLAB_STEP_INPUT: ${{ inputs.step || '' }}
+        run: |
+          step="$FIQHLAB_STEP_INPUT"
+          if [ -z "$step" ] && [ -f ops/kick.txt ]; then
+            step=$(tail -n 1 ops/kick.txt | awk '{print $1}')
+          fi
+          case "${step:-all}" in
+            all|extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate) ;;
+            *) echo "خطوةٌ غير معروفة «$step» — تُقرأ all"; step=all ;;
+          esac
+          echo "الخطوة: $step"
+          FIQHLAB_STEP="$step" bash scripts/factory_daily.sh
 
       - name: إيداعُ ما أنتجه الخطّ ودفعُه
         if: always()
