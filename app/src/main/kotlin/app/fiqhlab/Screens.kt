@@ -49,6 +49,9 @@ import app.fiqhlab.engine.strs
 
 val MADHHABS = listOf("hanafi", "maliki", "shafii", "hanbali", "zahiri")
 
+/** لغات الواجهة المدعومة (L5) — يحرسها الاسترجاع فلا تُكتب لغةٌ بلا موارد. */
+val LANGS = listOf("ar", "en")
+
 /**
  * عزل اتجاه نصٍّ مضمَّن في جملةٍ بالاتجاه الآخر (M6.9): مقتطفٌ عربيّ داخل واجهةٍ إنجليزية —
  * أو حرفنةٌ لاتينية داخل جملةٍ عربية — يُحاط بـFSI/PDI فلا تنقلب علامات الترقيم ولا الأرقام.
@@ -105,8 +108,12 @@ fun Onboarding(data: Loaded, ui: UiState) {
 @Composable
 fun LensPicker(ui: UiState) {
     Capabilities.LENSES.forEach { lens ->
-        Row(Modifier.fillMaxWidth().clickable { ui.lens = lens; ui.prefs.lens = lens }.padding(vertical = 6.dp)) {
-            FilterChip(selected = ui.lens == lens, onClick = { ui.lens = lens; ui.prefs.lens = lens }, label = { Text(codeText("lens", lens)) })
+        // العدسة المدفوعة تُعرض بوسمها ولا تُختار: لا تُخفى (INV-12) ولا تُفتح مجاناً
+        val allowed = ui.canUse(lens)
+        val pick = { if (allowed) { ui.lens = lens; ui.prefs.lens = lens } }
+        Row(Modifier.fillMaxWidth().clickable(enabled = allowed) { pick() }.padding(vertical = 6.dp)) {
+            FilterChip(selected = ui.lens == lens, enabled = allowed, onClick = { pick() },
+                label = { Text(codeText("lens", lens) + if (allowed) "" else " — " + stringResource(R.string.pro_only)) })
             Text(codeText("lens_desc", lens), Modifier.padding(start = 8.dp, top = 8.dp).weight(1f), style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -164,11 +171,11 @@ private fun ResultRow(data: Loaded, ui: UiState, ref: String, go: (Screen) -> Un
 fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, back: () -> Unit) {
     val m = data.graph.require(id)
     val t = data.texts
-    var depth by remember(id) { mutableStateOf(Capabilities.LENSES.indexOf(ui.lens)) }
+    var depth by remember(id, ui.plan) { mutableStateOf(Capabilities.LENSES.indexOf(ui.allowedLens).coerceAtLeast(0)) }
     var report by remember { mutableStateOf(false) }
     val lens = Capabilities.LENSES[depth]
     val qawls = data.graph.qawlsOf(id)
-    val plan = ui.prefs.plan
+    val plan = ui.plan
     Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
         Title(t.label(id, ui.lang, lens))
@@ -326,10 +333,13 @@ fun SettingsTab(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
             ctx.startActivity(Intent.createChooser(send, null))
         }) { Text(stringResource(R.string.export_backup)) }
         OutlinedTextField(restore, { restore = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.paste_backup)) })
-        OutlinedButton({ restored = ui.prefs.restore(restore) }) { Text(stringResource(R.string.restore_backup)) }
+        OutlinedButton({
+            restored = ui.prefs.restore(restore)
+            if (restored == true) ui.reload()   // وإلا بقيت الشاشة على القديم فيظنّ أنه لم يعمل
+        }) { Text(stringResource(R.string.restore_backup)) }
         restored?.let { Text(stringResource(if (it) R.string.restored_ok else R.string.restored_bad)) }
         Section(stringResource(R.string.about))
-        Text(stringResource(R.string.plan_label, codeText("plan", ui.prefs.plan.name.lowercase())))
+        Text(stringResource(R.string.plan_label, codeText("plan", ui.plan.name.lowercase())))
         Text(stringResource(R.string.pack_label, data.manifest.id, data.manifest.version))
         Text(stringResource(R.string.reports_label, ui.prefs.reports().size))
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))

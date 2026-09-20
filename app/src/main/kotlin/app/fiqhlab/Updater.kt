@@ -54,6 +54,7 @@ object Updater {
 
     /** يُنادى من خيطٍ خلفيّ. */
     fun update(ctx: Context, packId: String = "dev"): UpdateResult =
-        if (!configured) UpdateResult(UpdateResult.Outcome.OFFLINE, reason = "لا مستضيف للحزم بعد")
+        // ⛔ بلا سبب نصّيّ: كل نصٍّ للمستخدم مفتاحُ مورد (INV-11)، والواجهة تعرض `update_offline`
+        if (!configured) UpdateResult(UpdateResult.Outcome.OFFLINE)
         else PackUpdater.update(FileStore(ctx, packId), httpFetcher, BASE_URL)
 }

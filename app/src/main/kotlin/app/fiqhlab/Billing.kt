@@ -37,6 +37,10 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
     private val _available = MutableStateFlow<Boolean?>(null)
     val available: StateFlow<Boolean?> = _available.asStateFlow()
 
+    /** الخطة حالةٌ تُراقَب لا قراءةٌ من التفضيلات: الشراء يظهر أثره بلا إعادة تشغيل. */
+    private val _plan = MutableStateFlow(Prefs(app).plan)
+    val plan: StateFlow<Plan> = _plan.asStateFlow()
+
     private var sub: ProductDetails? = null
     private var lifetime: ProductDetails? = null
 
@@ -67,9 +71,17 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
     }
 
     fun refresh(prefs: Prefs) = connect {
+        // ⚠️ الاستعلامان (اشتراكٌ ومنتجٌ مرّةً واحدة) يُجمعان ثم يُحكم مرّةً واحدة: كان كلٌّ منهما
+        // يحكم وحده، فاستعلامُ INAPP الفارغ يسحب Pro من مشترٍ فعليّ بحسب ترتيب ردّي Play.
+        val gathered = mutableListOf<Purchase>()
+        var answered = 0
         for (type in listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)) {
             client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()) { r, p ->
-                if (r.responseCode == BillingClient.BillingResponseCode.OK) handle(p, prefs, fromQuery = true)
+                synchronized(gathered) {
+                    if (r.responseCode == BillingClient.BillingResponseCode.OK) gathered += p
+                    answered++
+                    if (answered == 2) handle(gathered.toList(), prefs, fromQuery = true)
+                }
             }
         }
         val q = QueryProductDetailsParams.newBuilder().setProductList(
@@ -125,7 +137,11 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
         }
         val hasLifetime = prefs.lifetime || active.any { PRODUCT_LIFETIME in it.products }
         if (active.any { PRODUCT_LIFETIME in it.products }) prefs.lifetime = true
-        if (active.isNotEmpty() || fromQuery) prefs.plan = if (active.isNotEmpty() || hasLifetime) Plan.PRO else Plan.FREE
+        if (active.isNotEmpty() || fromQuery) {
+            val plan = if (active.isNotEmpty() || hasLifetime) Plan.PRO else Plan.FREE
+            prefs.plan = plan
+            _plan.value = plan      // الواجهة تقرأ من هنا فتتبدّل فوراً بلا إعادة تشغيل
+        }
         // ⛔ الشراء غير المُقَرّ به يُسترَدّ آلياً بعد ثلاثة أيام
         active.filter { !it.isAcknowledged }.forEach { p ->
             client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { }

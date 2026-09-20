@@ -33,7 +33,11 @@ import app.fiqhlab.engine.LearnerModel
 import app.fiqhlab.engine.LearnerState
 import app.fiqhlab.engine.str
 
-fun today(): Long = System.currentTimeMillis() / 86_400_000L
+/**
+ * اليوم بتوقيت جهاز المستخدم لا بتوقيت UTC: القسمة على 86400000 كانت تقلب الحصّة اليومية
+ * وجدولةَ FSRS عند منتصف ليل غرينتش — أي الواحدة صباحاً في الجزائر.
+ */
+fun today(): Long = java.time.LocalDate.now().toEpochDay()
 
 /**
  * جلسة تدريب (M6.3): تمارين من المحرك العام على مسألة أو على كل المسائل، أو موجّهة لأضعف المهارات
@@ -41,7 +45,7 @@ fun today(): Long = System.currentTimeMillis() / 86_400_000L
  */
 fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean, seed: Int): List<Exercise> {
     val gen = ExerciseGen(data.graph, data.ev, seed)
-    val plan = ui.prefs.plan
+    val plan = ui.plan
     val weak = if (targeted) LearnerModel.weaknesses(ui.prefs.learner().values, 5).map { it.first.substringAfter('@') } else emptyList()
     val masail = when {
         masalaId != null -> listOf(masalaId)
@@ -68,7 +72,7 @@ fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean
 @Composable
 fun LabHome(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
     val done = ui.prefs.doneToday(today())
-    val plan = ui.prefs.plan
+    val plan = ui.plan
     Column(Modifier.padding(16.dp)) {
         Text(stringResource(R.string.tab_lab), style = MaterialTheme.typography.titleLarge)
         if (!Capabilities.allows(plan, Feature.UNLIMITED_EXERCISES)) {
@@ -95,7 +99,7 @@ fun LabScreen(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean, g
     Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
         val ex = session.getOrNull(index)
-        val allowed = Capabilities.exerciseAllowed(ui.prefs.plan, ex?.kind ?: Kind.HUKM_ON_MATN, ui.prefs.doneToday(today()))
+        val allowed = Capabilities.exerciseAllowed(ui.plan, ex?.kind ?: Kind.HUKM_ON_MATN, ui.prefs.doneToday(today()))
         when {
             ex == null -> {
                 Text(stringResource(if (session.isEmpty()) R.string.no_exercises else R.string.session_done))

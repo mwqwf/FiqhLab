@@ -5,6 +5,7 @@ import app.fiqhlab.engine.Evaluators
 import app.fiqhlab.engine.Graph
 import app.fiqhlab.engine.Json
 import app.fiqhlab.engine.LearnerState
+import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Card
 import app.fiqhlab.engine.PackLoader
 import app.fiqhlab.engine.PackManifest
@@ -86,13 +87,23 @@ class Prefs(ctx: Context) {
         "lang" to lang, "lens" to lens, "madhhab" to madhhab))
 
     @Suppress("UNCHECKED_CAST")
+    /**
+     * الاسترجاع يتحقّق من القيم قبل حفظها: نسخةٌ فيها عدسةٌ غير معروفة كانت تُسقط التطبيق
+     * عند فتح أي مسألة (`LENSES[-1]`)، ولغةٌ غير مدعومة تترك الواجهة بلا نصوص.
+     */
     fun restore(json: String): Boolean = runCatching {
         val m = Json.parse(json) as Map<String, Any?>
         require(m["v"] == 1L)
+        val l = m["lang"] as String
+        val ln = m["lens"] as String
+        val md = m["madhhab"] as String?
+        require(l in LANGS) { "لغة غير مدعومة" }
+        require(ln in Capabilities.LENSES) { "عدسة غير معروفة" }
+        require(md == null || md in MADHHABS) { "مذهب غير معروف" }
         saveLearner(decode(Json.write(m["learner"])))
-        lang = m["lang"] as String
-        lens = m["lens"] as String
-        madhhab = m["madhhab"] as String?
+        lang = l
+        lens = ln
+        madhhab = md
     }.isSuccess
 
     companion object {

@@ -26,10 +26,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.fiqhlab.engine.Capabilities
+import app.fiqhlab.engine.Plan
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -57,6 +60,24 @@ class UiState(val prefs: Prefs) {
     var lens by mutableStateOf(prefs.lens)
     var madhhab by mutableStateOf(prefs.madhhab)
     var onboarded by mutableStateOf(prefs.onboarded)
+
+    /** الخطة حالةٌ تُقرأ منها الشاشات: الشراء أو انتهاؤه يظهر فوراً (M7.1). */
+    var plan by mutableStateOf(prefs.plan)
+
+    /** العدسة المسموحة بالخطة الحالية: المجاني لا يفتح «متقدم» و«متخصص» ولو كانت محفوظة. */
+    val allowedLens: String
+        get() = if (Capabilities.lensAllowed(plan, lens)) lens else Capabilities.LENSES[1]
+
+    /** هل هذه العدسة متاحة بخطة المستخدم؟ */
+    fun canUse(lens: String) = Capabilities.lensAllowed(plan, lens)
+
+    /** بعد استرجاع نسخةٍ احتياطية: تُقرأ التفضيلات من جديد فتظهر على الشاشة. */
+    fun reload() {
+        lang = prefs.lang
+        lens = prefs.lens
+        madhhab = prefs.madhhab
+        plan = prefs.plan
+    }
 }
 
 /** سياق مترجم للغة التطبيق (L5)، مستقل عن لغة الجهاز. */
@@ -80,7 +101,10 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
     val base = LocalContext.current
     val ctx = remember(ui.lang) { base.localized(ui.lang) }
     val dir = if (ui.lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr // اتجاه الواجهة يتبع اللغة (M6.9)
-    CompositionLocalProvider(LocalContext provides ctx, LocalLayoutDirection provides dir) {
+    // ‏`stringResource` تقرأ من `LocalResources` منذ Compose 1.8 لا من `LocalContext`، فبلا هذا
+    // السطر تبقى النصوص الثابتة بلغة الجهاز وتتبدّل الديناميكية وحدها (واجهةٌ مختلطة).
+    CompositionLocalProvider(LocalContext provides ctx, LocalResources provides ctx.resources,
+            LocalLayoutDirection provides dir) {
         if (!ui.onboarded) {
             Onboarding(data, ui)
             return@CompositionLocalProvider

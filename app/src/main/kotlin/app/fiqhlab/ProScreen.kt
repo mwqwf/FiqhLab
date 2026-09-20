@@ -38,11 +38,13 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
     val billing = remember { Billing.get(ctx) }
     val offers by billing.offers.collectAsState()
     val available by billing.available.collectAsState()
+    val plan by billing.plan.collectAsState()
     LaunchedEffect(Unit) { billing.refresh(ui.prefs) }
+    LaunchedEffect(plan) { ui.plan = plan }      // الشراء يظهر أثره في كل الشاشات بلا إعادة تشغيل
     Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
         Text(stringResource(R.string.pro_title), style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(R.string.plan_label, codeText("plan", ui.prefs.plan.name.lowercase())))
+        Text(stringResource(R.string.plan_label, codeText("plan", plan.name.lowercase())))
 
         Section(stringResource(R.string.pro_free_forever))
         Feature.entries.filter { !it.pro }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
@@ -62,7 +64,7 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
                 }
             }
         }
-        if (ui.prefs.plan == Plan.PRO) {
+        if (plan == Plan.PRO) {
             OutlinedButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(ctx)))) }, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.pro_manage))
             }

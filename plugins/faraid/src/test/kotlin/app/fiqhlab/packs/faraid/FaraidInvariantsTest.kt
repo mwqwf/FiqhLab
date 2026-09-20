@@ -66,6 +66,65 @@ class FaraidInvariantsTest {
         }
     }
 
+    /**
+     * خصائصُ الباب التي لا تتخلّف مهما كانت التركة — تكشف أخطاءً عامّة لا تكشفها الأمثلة المحفوظة:
+     * لا وارثٌ يتجاوز سقفَ فرضه، ولا الزوجية تزيد على النصف، ولا الأم على الثلث إلا بردٍّ،
+     * ولا يُعطى أحدٌ أكثر من التركة، ولا يزيد نصيبُ وارثٍ بزيادة مزاحمٍ له في جهته.
+     */
+    @Test fun `خصائص لا تتخلّف في ألفي مسألة`() {
+        var checked = 0
+        for (m in listOf(null, Madhhab.HANAFI, Madhhab.MALIKI, Madhhab.SHAFII, Madhhab.HANBALI)) {
+            for (e in estates(seed = 31, n = 400)) {
+                val s = Faraid.solve(e, m)
+                if (!s.solved) continue
+                checked++
+                val c = s.corrected
+                fun share(h: Heir) = Fraction((s.sharesPerHead[h] ?: 0) * (e[h] ?: 0), c)
+                for (h in e.keys) {
+                    assertTrue("$h أخذ أكثر من التركة في $e", share(h) <= Fraction.ONE)
+                }
+                // الزوجية: لا تتجاوز النصف للزوج ولا الربع للزوجات (ولا ردّ عليهما)
+                assertTrue("الزوج فوق النصف في $e", share(Heir.HUSBAND) <= Fraction(1, 2))
+                assertTrue("الزوجات فوق الربع في $e", share(Heir.WIFE) <= Fraction(1, 4))
+                // الأم: الثلث سقفُها إلا في الردّ (حيث يزيد نصيبها بنسبة فرضها)
+                if (!s.radd) assertTrue("الأم فوق الثلث بلا ردّ في $e", share(Heir.MOTHER) <= Fraction(1, 3))
+                // الجدّات: السدس بينهنّ جميعاً، إلا في الردّ
+                if (!s.radd) {
+                    val jaddat = share(Heir.GRANDMOTHER_MAT) + share(Heir.GRANDMOTHER_PAT)
+                    assertTrue("الجدّات فوق السدس في $e", jaddat <= Fraction(1, 6))
+                }
+                // ولد الأم: الثلث سقفهم، إلا في الردّ أو التشريك
+                if (!s.radd && Khilaf.TASHRIK !in s.khilaf) {
+                    assertTrue("ولد الأم فوق الثلث في $e", share(Heir.MAT_SIBLING) <= Fraction(1, 3))
+                }
+                // البنات: الثلثان سقفهنّ ما لم يُعصِّبهنّ ابن
+                if ((e[Heir.SON] ?: 0) == 0 && !s.radd) {
+                    assertTrue("البنات فوق الثلثين في $e", share(Heir.DAUGHTER) <= Fraction(2, 3))
+                }
+            }
+        }
+        assertTrue("حارسٌ فارغ: لم يُفحص إلا $checked مسألة", checked > 1000)
+    }
+
+    @Test fun `زيادة المزاحم لا تزيد نصيب الفرد`() {
+        var compared = 0
+        // إضافة ابنٍ ثانٍ لا ترفع نصيب الابن الواحد، وإضافة زوجةٍ لا ترفع نصيب الزوجة
+        for (e in estates(seed = 37, n = 300)) {
+            for (h in listOf(Heir.SON, Heir.DAUGHTER, Heir.WIFE, Heir.FULL_BROTHER)) {
+                val n = e[h] ?: 0
+                if (n == 0 || (h == Heir.WIFE && n >= 4)) continue
+                val a = Faraid.solve(e, Madhhab.HANBALI)
+                val b = runCatching { Faraid.solve(e + (h to n + 1), Madhhab.HANBALI) }.getOrNull() ?: continue
+                if (!a.solved || !b.solved) continue
+                val before = Fraction(a.sharesPerHead[h] ?: 0, a.corrected)
+                val after = Fraction(b.sharesPerHead[h] ?: 0, b.corrected)
+                assertTrue("نصيب $h ارتفع بزيادة مزاحمٍ له في $e", after <= before)
+                compared++
+            }
+        }
+        assertTrue("حارسٌ فارغ: لم تُقارن إلا $compared حالة", compared > 100)
+    }
+
     @Test fun `المحجوب لا يأخذ شيئا والوارث يأخذ`() {
         for (e in estates(seed = 11, n = 400)) {
             val s = Faraid.solve(e)
