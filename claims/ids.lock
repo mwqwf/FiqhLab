@@ -1,5 +1,6 @@
 bab:faraid
 claim:005053a6b44a3423
+claim:00b433b7ca485b1b
 claim:0147af58c4f262bc
 claim:014da60c58a4c453
 claim:01deeefbb5d0b285
@@ -77,6 +78,7 @@ claim:23341b61bac0161a
 claim:236bfa0fb3793075
 claim:24ab18c99a9d71b1
 claim:24cc9928991b724d
+claim:258042807d9798d9
 claim:25bd45f9a1ebfd56
 claim:26939b59087a33b5
 claim:276e8fa285abc9bd
@@ -108,6 +110,7 @@ claim:2f7e59c5931d7d7e
 claim:30184a0601f23fc9
 claim:30e47b5670d478c6
 claim:3209baae20f22728
+claim:3215eee4d52f4941
 claim:3242efc3b64e7b29
 claim:326d0eaea861f7f0
 claim:326e7f643ca456cd
@@ -116,6 +119,7 @@ claim:33f6eebbeec79b13
 claim:342778ae762aa0fa
 claim:345ea6631426e57f
 claim:346a1748cc69cf85
+claim:35901508e4152b88
 claim:35edeee04a749d7e
 claim:366830cca78a3abd
 claim:368862da8694dda8
@@ -135,6 +139,7 @@ claim:3bf44ee273e34d83
 claim:3c0617abf3c7f0e0
 claim:3c2bf6f866665436
 claim:3d2c45dfc2ab92de
+claim:3d8d50e391b44365
 claim:3d9416f364310d04
 claim:3da454d7a72899de
 claim:3dde28370825a0b4
@@ -186,6 +191,7 @@ claim:5584facf64d5ad21
 claim:55b3c2ac6128bc01
 claim:56eeb5872867fcfd
 claim:5765c2734c88737e
+claim:57e662c6137416f0
 claim:584d1aa8f6a8d895
 claim:58ee948aeccc9bb3
 claim:59445c6fe3038e1d
@@ -237,6 +243,7 @@ claim:6905e9f4d533d4a2
 claim:6a4db1832da0eebc
 claim:6ab1a794d58d8101
 claim:6ae830198ef8a8cd
+claim:6bce17a03afba72c
 claim:6be306eb0abedd5b
 claim:6c8807529ab80e9d
 claim:6d10eb76927ca6a9
@@ -261,6 +268,7 @@ claim:74bf8726aa224cd2
 claim:7524e06fd595b934
 claim:752d2a8ca911f598
 claim:7578ff27913d00e6
+claim:75d25f94cb8f68a5
 claim:761e4b8f2a4bc9f9
 claim:76583f9d42fa1afb
 claim:76f1aa8e72f75306
@@ -274,6 +282,7 @@ claim:7a6f494ab7f898bd
 claim:7ae2adf921eda4ea
 claim:7b4399ea0f218d84
 claim:7bc75fd7acebeed7
+claim:7c2b8913727085fb
 claim:7c75a7ffc276ea64
 claim:7c7d49fb3b28d2d9
 claim:7c9422bd39bce3d9
@@ -328,6 +337,7 @@ claim:8b1ff78aa592f1df
 claim:8b8365ed02326705
 claim:8d1356fd02da29e5
 claim:8e545776ea381990
+claim:8e8dd38f7855d6cd
 claim:8f357f84c0658206
 claim:8f3c68a9206ce2e1
 claim:8f5c4dee50e9fc5e
@@ -402,11 +412,13 @@ claim:ababad84c97bb8e7
 claim:abf1e285b9dbac71
 claim:ac25620ceda705c3
 claim:ac6b2a6ebb6a7758
+claim:ac96d64ea744b63f
 claim:acaad30c01d812b5
 claim:acb8d84c2f3c921a
 claim:acdfb3789e198d63
 claim:ad21b54e7f0c33fb
 claim:adf03fda98bfb429
+claim:ae22b06812469e6b
 claim:ae77e3220112c2f6
 claim:ae98c4ee9d313e48
 claim:aebcc590119cb9b6
@@ -421,6 +433,7 @@ claim:afe8bdc77210bb67
 claim:b006897e77431347
 claim:b0815133f2ce749b
 claim:b09474d0ffde9097
+claim:b0f4a9ba9229f581
 claim:b10e8abd3f021393
 claim:b13f030fd9ae6de7
 claim:b172d6d770847ff2
@@ -449,6 +462,7 @@ claim:b816b8d3ddae9821
 claim:b8801badb4e9512f
 claim:b89836f3bd44a7fb
 claim:b90ca5264a17f0c0
+claim:b930377f84547207
 claim:b94954041e2e1651
 claim:b96d6d994b1d5c57
 claim:b9812946672bd75c
@@ -472,6 +486,7 @@ claim:c15d81caeb0bb532
 claim:c161ac25fa00cf86
 claim:c24244466c626a68
 claim:c276d4e7a14a7006
+claim:c28767fd1c350fd0
 claim:c28b668ca5f606a1
 claim:c39ecf4e0d3829a2
 claim:c45467ba437f86da
@@ -493,8 +508,10 @@ claim:c944fcfb9f419632
 claim:ca6c350081688c51
 claim:ca9d57cd72afd522
 claim:cb1aa4207931994f
+claim:cb2c236449b14ca5
 claim:cb888c952d431193
 claim:cbe203df31939bb2
+claim:cca66e52ad203b0e
 claim:ccecc484964fbe72
 claim:ccf27f9a9d6f584e
 claim:cd825d214c72dde6
@@ -515,6 +532,7 @@ claim:d224062dfa650b10
 claim:d232f9dfca91ba8e
 claim:d28647cb61b4704b
 claim:d29f0f29875025b7
+claim:d35e7155dfa1da36
 claim:d3b398c7a9b945dd
 claim:d3f55c728abe1234
 claim:d42b782cb5463803
@@ -592,6 +610,7 @@ claim:eea667e4ff30ac8b
 claim:ef300553777a9f81
 claim:ef7ad569d9113f29
 claim:ef81cf14c2caee9d
+claim:f04fd2ddbd32f439
 claim:f08502e7ce9489a8
 claim:f122e0d5813cfd62
 claim:f136d12861eea082
@@ -637,6 +656,7 @@ loc:0155ec3bb75f5253
 loc:022dca93f4f10ee1
 loc:042fd995590c3db3
 loc:049b24014ae25a83
+loc:04d4c2a4113296f5
 loc:04e152cfe54d3f41
 loc:057073caed6cbb0d
 loc:061a5bd8d28220ad
@@ -649,6 +669,7 @@ loc:07f3a8e84642260b
 loc:08cf3c01059784a6
 loc:0aa0d1d1a3438c66
 loc:0aad4e12ec5cf655
+loc:0ab6ae70246bade1
 loc:0b0a3400c9c82e8a
 loc:0b43690241aa9053
 loc:0ba97ece7fb42f12
@@ -791,8 +812,10 @@ loc:4c5637e00b6cd673
 loc:4cd79d146a448402
 loc:4d975c986ed55df8
 loc:4dd3d2c0692d7853
+loc:4e1e97c81b566e2a
 loc:4e7034a7de855de2
 loc:4eb99d586476d5b8
+loc:4f0225822a2675e2
 loc:4f8113f9b5e20880
 loc:501a538de866ae38
 loc:5032dc691711308a
@@ -813,6 +836,7 @@ loc:56e268c8ae6fc0c8
 loc:58193d03e9a80593
 loc:5827403ada046d41
 loc:584a0a6193f5c14f
+loc:586cc0eb59a7d6f5
 loc:587e5a49f15a0aab
 loc:58efd06256397ec2
 loc:598012182d0b9d96
@@ -842,6 +866,7 @@ loc:646a7b0c3d87d89c
 loc:64ad84e5c326c818
 loc:64d9cc93c5f505d0
 loc:6543e11c0d1ef52c
+loc:6544d6604681e14d
 loc:666c1dd8c7a8be1e
 loc:670d3ecc75966eed
 loc:671f818013a8eea4
@@ -857,6 +882,7 @@ loc:6bcd0792f4c58878
 loc:6bdc70435fae81a4
 loc:6c34771dcce7da66
 loc:6cba80e3d0dc23c3
+loc:6d373356f89c31a3
 loc:6dafe9958514b98e
 loc:6e9663b61d2b7316
 loc:6f26874147796162
@@ -870,6 +896,7 @@ loc:71b99b189634b8bb
 loc:71db9ab27131f9c9
 loc:721ceab2d87d12f1
 loc:723317ba868c0aff
+loc:724717f2c9c1f49b
 loc:727db227772ff8a4
 loc:72fe3833d2526636
 loc:735db109e399a1b2
@@ -885,6 +912,7 @@ loc:76f75aa0bf651ec1
 loc:77bfe359b5feb8d2
 loc:77f22e21e3229116
 loc:78109a291848a781
+loc:7845f23f53be5cda
 loc:7877084bddfada00
 loc:7897606e9c0cebd3
 loc:79111d9a881d6acf
@@ -925,6 +953,7 @@ loc:85f7932ca3efe360
 loc:8645f4849c301c95
 loc:8649aa80b0476062
 loc:8697046b047dad9c
+loc:86ae4ac993c62197
 loc:86d690610d4648f1
 loc:874770b279bbffcb
 loc:875c6b1e74ff71a4
@@ -983,6 +1012,7 @@ loc:a12c4deca2107fcc
 loc:a1a492670aaa002e
 loc:a260e65f6390d808
 loc:a2d419a99d390dda
+loc:a3bd453e9af953a3
 loc:a41cfd3b083c531e
 loc:a4b825f5321c5082
 loc:a4fda05c4953783c
@@ -1026,6 +1056,7 @@ loc:b8598e32fee8f227
 loc:b8fee1b0328e8180
 loc:b9631bb9241e2ae2
 loc:b9d4a625f5e627f2
+loc:ba43add6c27b60cd
 loc:bac95a6b464b558f
 loc:bae20b5a8eac9da8
 loc:bb1ad61a62de7aea
@@ -1041,6 +1072,7 @@ loc:c0dcd697f1767d27
 loc:c18db533ad025dca
 loc:c1baecf69a8d2ebd
 loc:c1f72e2c7319b7b2
+loc:c1ff671c00bd4d1d
 loc:c250af08b6a98541
 loc:c2b8a46ab44c24f6
 loc:c2e3ccc504799c58
@@ -1075,6 +1107,7 @@ loc:ccba1f8e3a698728
 loc:cd51d9328a0d4ba0
 loc:cd7cfa01de0909dc
 loc:cdb2d9353eb3217e
+loc:ce0e9cd0d2db440d
 loc:ce1247fc60c21d8f
 loc:ce16a585df348603
 loc:ce1b578d1722e41d
@@ -1085,6 +1118,7 @@ loc:ce9616d2b7a7cc5f
 loc:cf818a747ead0b13
 loc:d05c6aab14308be0
 loc:d082f14867c2438b
+loc:d087f312c23d9e53
 loc:d0d8cfef599f6c3a
 loc:d19bd14256d43bbc
 loc:d20cff592f5eef57
@@ -1126,6 +1160,7 @@ loc:e2d02f3853e146f9
 loc:e30390c1f11bb0df
 loc:e350bfe2d5bb8971
 loc:e3a878dae4935df0
+loc:e41711c0bc416225
 loc:e50d6a4207ba7ede
 loc:e5ee4fdeeaee443c
 loc:e6f414c6c5343a89
@@ -1143,6 +1178,7 @@ loc:ea55a5a64b17f89e
 loc:eaf08f41ee3931d7
 loc:ebe9f6dcb1199e30
 loc:ec3efb20dce84703
+loc:eca499169b06f957
 loc:ed072e773628bf9f
 loc:ed421dd00d711fc3
 loc:eeb27a39b6379a8b
@@ -1544,10 +1580,20 @@ qawl:faraid.b130.miraath_al_mukatab.maliki
 qawl:faraid.b130.miraath_al_mukatab.other
 qawl:faraid.b130.miraath_al_mukatab.shafii
 qawl:faraid.b130.shurut_irth_al_hamal.hanbali
+qawl:faraid.b134.fetus_life_proof_for_inheritance.hanafi
+qawl:faraid.b134.fetus_life_proof_for_inheritance.hanbali
+qawl:faraid.b134.fetus_life_proof_for_inheritance.shafii
+qawl:faraid.b134.fetus_partial_emergence_crying.hanafi
+qawl:faraid.b134.fetus_partial_emergence_crying.hanbali
+qawl:faraid.b134.fetus_partial_emergence_crying.hanbali.2
+qawl:faraid.b134.fetus_partial_emergence_crying.shafii
 qawl:faraid.b134.mubaddad_inheritance.hanafi
 qawl:faraid.b134.mubaddad_inheritance.maliki
+qawl:faraid.b134.mubaddad_inheritance.other
 qawl:faraid.b134.mubaddad_inheritance.other.2
 qawl:faraid.b134.mubaddad_inheritance.shafii
+qawl:faraid.b134.mubaddad_inheritance.shafii.2
+qawl:faraid.b134.mubaddad_inheritance.zahiri
 qawl:faraid.b138.miraath_ibn_nisfuhu_hurr_wa_ibn_ibn.other
 qawl:faraid.b138.miraath_ibn_nisfuhu_hurr_wa_ibn_ibn.other.2
 qawl:faraid.b138.muddat_intidhar_al_mafqud.hanbali
@@ -1816,6 +1862,15 @@ qawl:faraid.b22.taswiyat_awlad_al_um_fi_al_mirath.hanbali
 qawl:faraid.b22.taswiyat_awlad_al_um_fi_al_mirath.other
 qawl:faraid.b22.x.other
 qawl:faraid.b22.x.other.2
+qawl:faraid.b26.awl_al_faraid.other
+qawl:faraid.b26.awl_al_faraid.other.2
+qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um.hanafi
+qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um.other
+qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other
+qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other.2
+qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other.3
+qawl:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.hanafi
+qawl:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.other
 qawl:faraid.b283.hajb_walad_al_ibn_lil_zawjayn_wal_umm.other
 qawl:faraid.b283.hajb_walad_al_ibn_lil_zawjayn_wal_umm.other.2
 qawl:faraid.b283.mirath_al_bintayn.other
@@ -3234,6 +3289,8 @@ text:faraid.b298.akthar_zaman_al_haml.q.ar
 text:faraid.b298.akthar_zaman_al_haml.q.en
 text:faraid.b298.akthar_zaman_al_haml.title.ar
 text:faraid.b298.akthar_zaman_al_haml.title.en
+text:faraid.b298.asaba_of_mother.name.ar
+text:faraid.b298.asaba_of_mother.name.en
 text:faraid.b298.ilhag_al_walad_bila_dukhul.q.ar
 text:faraid.b298.ilhag_al_walad_bila_dukhul.q.en
 text:faraid.b298.ilhag_al_walad_bila_dukhul.title.ar
@@ -3250,12 +3307,16 @@ text:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.q.ar
 text:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.q.en
 text:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.title.ar
 text:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.title.en
+text:faraid.b298.iqrar_one_son.name.ar
+text:faraid.b298.iqrar_one_son.name.en
 text:faraid.b298.miraath_walad_al_mulaana.q.ar
 text:faraid.b298.miraath_walad_al_mulaana.q.en
 text:faraid.b298.miraath_walad_al_mulaana.title.ar
 text:faraid.b298.miraath_walad_al_mulaana.title.en
 text:faraid.b298.pregnancy_duration_years.name.ar
 text:faraid.b298.pregnancy_duration_years.name.en
+text:faraid.b298.sole_heir_acknowledgment.name.ar
+text:faraid.b298.sole_heir_acknowledgment.name.en
 text:faraid.b30.akhawan_min_umm_ahaduhuma_ibn_amm.q.ar
 text:faraid.b30.akhawan_min_umm_ahaduhuma_ibn_amm.q.en
 text:faraid.b30.akhawan_min_umm_ahaduhuma_ibn_amm.title.ar
@@ -3600,6 +3661,8 @@ text:faraid.b82.mirath_dhawi_al_arham.q.ar
 text:faraid.b82.mirath_dhawi_al_arham.q.en
 text:faraid.b82.mirath_dhawi_al_arham.title.ar
 text:faraid.b82.mirath_dhawi_al_arham.title.en
+text:faraid.b82.no_furud_or_asabat.name.ar
+text:faraid.b82.no_furud_or_asabat.name.en
 text:faraid.b86.assigned_ancestor.name.ar
 text:faraid.b86.assigned_ancestor.name.en
 text:faraid.b86.assigned_ancestor_khalah.name.ar
@@ -3662,10 +3725,14 @@ text:faraid.b90.tardid_baid_qarib_dawi_arham.q.ar
 text:faraid.b90.tardid_baid_qarib_dawi_arham.q.en
 text:faraid.b90.tardid_baid_qarib_dawi_arham.title.ar
 text:faraid.b90.tardid_baid_qarib_dawi_arham.title.en
+text:faraid.b94.has_male_and_female_children.name.ar
+text:faraid.b94.has_male_and_female_children.name.en
 text:faraid.b94.ijma_taswiya_awlad_al_umm.q.ar
 text:faraid.b94.ijma_taswiya_awlad_al_umm.q.en
 text:faraid.b94.ijma_taswiya_awlad_al_umm.title.ar
 text:faraid.b94.ijma_taswiya_awlad_al_umm.title.en
+text:faraid.b94.is_same_origin.name.ar
+text:faraid.b94.is_same_origin.name.en
 text:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.q.ar
 text:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.q.en
 text:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.title.ar
@@ -3888,7 +3955,10 @@ var:faraid.b295.surplus_after_furood
 var:faraid.b295.unknown_order_of_death
 var:faraid.b298.actual_dukhul_or_possibility
 var:faraid.b298.adultery_in_islam
+var:faraid.b298.asaba_of_mother
+var:faraid.b298.iqrar_one_son
 var:faraid.b298.pregnancy_duration_years
+var:faraid.b298.sole_heir_acknowledgment
 var:faraid.b30.asabat_al_umm_mawjud
 var:faraid.b30.waratha
 var:faraid.b30.waratha_tarkat
@@ -3945,6 +4015,7 @@ var:faraid.b70.has_siblings_with_grandfather
 var:faraid.b70.sole_sisters_with_grandfather
 var:faraid.b74.heirs_combination
 var:faraid.b78.heirs
+var:faraid.b82.no_furud_or_asabat
 var:faraid.b86.assigned_ancestor
 var:faraid.b86.assigned_ancestor_khalah
 var:faraid.b86.division_rule
@@ -3956,6 +4027,8 @@ var:faraid.b90.has_mawla
 var:faraid.b90.is_asbaq
 var:faraid.b90.same_direction
 var:faraid.b90.spouse_present
+var:faraid.b94.has_male_and_female_children
+var:faraid.b94.is_same_origin
 var:faraid.b98.is_maternal_sibling_descendant
 var:faraid.b98.is_nearer_to_heir
 var:faraid.b98.maddala_bihi

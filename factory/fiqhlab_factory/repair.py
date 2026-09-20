@@ -49,6 +49,14 @@ def _queue_rows(path: Path) -> list[dict]:
     return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
+def _flush_queue(qpath: Path, fixed: set[str]) -> None:
+    """ما صار له قولٌ مكتوب يخرج من الطابور فوراً."""
+    rows = _queue_rows(qpath)
+    kept = [r for r in rows if not (r.get("why") == "شرط يقرأ متغيّراً ليس من المسألة" and r.get("qawl") in fixed)]
+    if len(kept) != len(rows):
+        qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
+
+
 def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
     root = ROOT / "claims" / pack
     qpath = ROOT / "qa" / "review_queue.jsonl"
@@ -214,10 +222,12 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
                 have.add(k)
                 chunk_rows.append(r)
         f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in chunk_rows), encoding="utf-8")
+        # ⛔ الطابورُ يُكتب **بعد كل مسألة** لا في آخر الشوط: توقّفٌ قبل النهاية كان يترك
+        # أقوالاً مكتوبةً في الدعاوى وباقيةً في الطابور معاً، فيكذب الملخّص على قارئه.
+        _flush_queue(qpath, fixed_qawls)
         print(f"✓ {mid}: أُعلن {len(declared)} متغيّراً، وأُصلح {len([r for r in items if r['qawl'] in fixed_qawls])} قولاً", flush=True)
 
-    kept = [r for r in rows if not (r.get("why") == "شرط يقرأ متغيّراً ليس من المسألة" and r.get("qawl") in fixed_qawls)]
-    qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
+    _flush_queue(qpath, fixed_qawls)
     print(f"✓ الإصلاح: {stats}")
     return stats
 
