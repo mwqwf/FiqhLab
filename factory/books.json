@@ -5,7 +5,10 @@
       "source_id": "src:tabyin-al-haqaiq",
       "store": "tabyin-al-haqaiq",
       "archive": "tabeen_al7qaeq/thkd6.pdf",
-      "leaves": [232, 255],
+      "leaves": [
+        232,
+        255
+      ],
       "layout": "margin",
       "note": "الحاشيةُ للشِّلْبي في الهامش تُعزل عن المتن (D-014)"
     },
@@ -13,9 +16,23 @@
       "source_id": "src:al-kharshi",
       "store": "al-kharshi",
       "archive": "khrchi-00/khrchi-8.pdf",
-      "leaves": [193, 240],
+      "leaves": [
+        193,
+        240
+      ],
       "layout": "margin",
       "note": "الحاشيةُ للعدوي في الهامش تُعزل عن المتن (D-014)"
+    },
+    {
+      "source_id": "src:al-muhadhdhab",
+      "store": "al-muhadhdhab",
+      "archive": "AAlexandrina-116034",
+      "leaves": [
+        38,
+        78
+      ],
+      "layout": "margin",
+      "note": "«النظم المستعذب» للرُّكبي في الهامش يُعزل عن المتن (D-014)"
     }
   ]
 }
