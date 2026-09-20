@@ -32,7 +32,7 @@ Note "انتهى الاستخراج — قطع المغني: $parts"
 
 # (1ب) إصلاح «شرطٌ يقرأ متغيّراً ليس من المسألة»: علّةُ مصنعٍ لا حسمٌ بشريّ،
 #      تُعلَن المتغيّراتُ الغائبة ثم يمرّ القولُ على التدقيق العاديّ (M3.6).
-Run 'python -m fiqhlab_factory.repair faraid src:al-mughni ''كتاب الفرائض'''
+Run 'python -m fiqhlab_factory.repair faraid'
 Run 'python -m fiqhlab_factory.trust --reindex'
 
 # (1ج) كتبُ المذاهب الثلاثة (D-047): قراءةٌ بصرية ← مخزن ← استخراج، كتاباً بعد كتاب.

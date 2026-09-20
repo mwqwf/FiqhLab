@@ -13,7 +13,7 @@
 كان النموذج نفسه قد بنى شرطه عليه، ولولا نسيانُه إعلانَه لَمَا وقع العطب.
 ⛔ ولا يُسقط الشرط ويُكتب القول مطلقاً: ذاك تحريفٌ للنصّ لا إصلاحٌ له.
 
-تشغيل: python -m fiqhlab_factory.repair <pack> <source-id> "<كتاب>"
+تشغيل: python -m fiqhlab_factory.repair <pack> ["<كتاب>"] — ويعمل على مصادر الباب كلّها
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def _queue_rows(path: Path) -> list[dict]:
     return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
-def repair(pack: str, source_id: str, kitab: str) -> dict:
+def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
     root = ROOT / "claims" / pack
     qpath = ROOT / "qa" / "review_queue.jsonl"
     rows = _queue_rows(qpath)
@@ -57,13 +57,33 @@ def repair(pack: str, source_id: str, kitab: str) -> dict:
     if not targets:
         print("✓ لا بند من هذا الصنف")
         return {}
-    segs = [s for s in load_store(source_id) if s.get("kitab") == kitab]
-    pages: dict[int, list[dict]] = {}
-    for s in segs:
-        pages.setdefault(s["page"], []).append(s)
-    src = next(json.loads(ln) for ln in (ROOT / "claims" / "common" / "sources.jsonl").read_text(encoding="utf-8").splitlines()
-               if ln.strip() and json.loads(ln)["id"] == source_id)
-    title = src["title"]
+    # ⛔ بنودُ الطابور تأتي من **مصادر الباب كلّها** لا من مصدرٍ واحد: كلُّ قطعةٍ اسمُها
+    # `<سبيكة معرّف المصدر>.p<صفحة>`، فمنها يُعرف مصدرُها. وتشغيلُ الإصلاح على مصدرٍ واحد
+    # كان يُفشل كلَّ قولٍ من الآخر صامتاً («لا موضع») لأن صفحاته ليست في المخزن المحمَّل.
+    sources = {}
+    for ln in (ROOT / "claims" / "common" / "sources.jsonl").read_text(encoding="utf-8").splitlines():
+        if not ln.strip():
+            continue
+        s = json.loads(ln)
+        if s.get("entity") == "Source":
+            sources[slug(s["id"].split(":", 1)[1])] = s
+
+    _loaded: dict[str, dict] = {}
+
+    def store_of(stem: str) -> dict:
+        """(pages, page_text, title, source_id) لمصدر القطعة، يُحمَّل مرّةً."""
+        if stem not in _loaded:
+            s = sources[stem]
+            segs = load_store(s["id"])
+            # مخزنُ بعض المصادر بلا وسم كتاب (أُدخل قبل أن يُوسَم)، والتصفيةُ به تُفرغه
+            # فيرسب كلُّ قولٍ منه بحجّة «لا موضع». فالتصفيةُ تتراجع إلى الكتاب كلّه.
+            named = [x for x in segs if x.get("kitab") == kitab]
+            pg: dict[int, list[dict]] = {}
+            for seg in (named or segs):
+                pg.setdefault(seg["page"], []).append(seg)
+            _loaded[stem] = {"pages": pg, "title": s["title"], "source_id": s["id"],
+                             "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
+        return _loaded[stem]
     ext, ver = Client(EXTRACTOR), Client(VERIFIER)
 
     # القول يُعرف مسألته من معرّفه: qawl:<pack>.b<page>.<masala>.<madhhab>[.n]
@@ -92,19 +112,21 @@ def repair(pack: str, source_id: str, kitab: str) -> dict:
         stray = sorted({v for r in items for v in (r.get("stray_vars") or [])} |
                        {v for r in items if not r.get("stray_vars")
                         for v in expr_vars(bind(r["draft"].get("conditions") or {}, scope) or {})})
+        # ما أُعلن في جولةٍ سابقة لا يُعاد سؤاله؛ ولا يُتخطّى القولُ لأجل ذلك:
+        # الإعلانُ شرطٌ للإصلاح لا بديلٌ عنه، وتخطّيه كان يُبقي القولَ محتجزاً أبداً.
         stray = [v for v in stray if v not in masala.get("variables", [])]
-        if not stray:
-            continue
         keys = [v.rsplit(".", 1)[-1] for v in stray]
         question = next((r.get("body", "") for r in chunk_rows
                          if r.get("entity") == "Text" and r.get("key") == masala.get("question_key", "")
                          and r.get("lang") == "ar"), "")
+        st = store_of(f.stem.rsplit(".p", 1)[0])      # مصدرُ القطعة من اسم ملفّها
+        pages, page_text, title, source_id = st["pages"], st["page_text"], st["title"], st["source_id"]
         text = "\n".join(s["text"] for s in pages.get(page, []))[:6000]
-        # اللصقُ يجري على صفحات الكتاب كلّها لا على صفحة المسألة وحدها: المقتطفُ قد يكون من جارتها
-        page_text = {p: "\n".join(s["text"] for s in segs_of) for p, segs_of in pages.items()}
-        got, _ = ext.ask(VARS_PROMPT.format(title=title, question=question, keys="، ".join(keys),
-                                            cond=json.dumps(items[0]["draft"].get("conditions"), ensure_ascii=False),
-                                            text=text), tag=f"repair-vars:{mid}")
+        got = None
+        if stray:
+            got, _ = ext.ask(VARS_PROMPT.format(title=title, question=question, keys="، ".join(keys),
+                                                cond=json.dumps(items[0]["draft"].get("conditions"), ensure_ascii=False),
+                                                text=text), tag=f"repair-vars:{mid}")
         defs = {slug(str(v.get("key", ""))): v for v in ((got or {}).get("variables") or []) if isinstance(v, dict)}
         new_rows: list[dict] = []
         declared = []
@@ -118,17 +140,16 @@ def repair(pack: str, source_id: str, kitab: str) -> dict:
                              **({"role": v["role"]} if v.get("role") in ("shart", "mani", "sabab") else {})})
             new_rows += texts(vid, f"{vid[4:]}.name", "name", v.get("ar", ""), v.get("en", ""))
             declared.append(vid)
-        if not declared:
+        if stray and not declared:
             stats["failed"] += len(items)
             continue
         stats["masail"] += 1
         stats["declared"] += len(declared)
         masala["variables"] = sorted(set(masala.get("variables", [])) | set(declared))
         var_ids = set(masala["variables"])
-        vardefs = [{"key": v["id"].rsplit(".", 1)[-1],
-                    "ar": next((t["body"] for t in new_rows if t.get("entity") == "Text"
-                                and t.get("key") == v["name_key"] and t.get("lang") == "ar"), "")}
-                   for v in new_rows if v.get("entity") == "Variable"]
+        names = {r["key"]: r["body"] for r in chunk_rows + new_rows
+                 if r.get("entity") == "Text" and r.get("lang") == "ar" and r.get("kind") == "name"}
+        vardefs = [{"key": v.rsplit(".", 1)[-1], "ar": names.get(f"text:{v[4:]}.name", "")} for v in var_ids]
 
         for r in items:
             qid, q = r["qawl"], r["draft"]
@@ -203,10 +224,10 @@ def repair(pack: str, source_id: str, kitab: str) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     a = argv if argv is not None else sys.argv[1:]
-    if len(a) < 3:
+    if not a:
         print(__doc__)
         return 2
-    repair(a[0], a[1], a[2])
+    repair(a[0], *a[1:2])
     return 0
 
 
