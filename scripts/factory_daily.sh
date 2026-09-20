@@ -16,10 +16,17 @@ note() { echo "$(date -u '+%Y-%m-%d %H:%M') $*" | tee -a "$log"; }
 # لا يوقف الخطَّ فشلُ خطوة: السبب يُكتب ويُمضى إلى التالية (أمر «لا تتوقّف أبداً»)
 run() { note "→ $*"; ( cd "$root/factory" && "$@" ) >>"$log" 2>&1 || note "⚠️ فشلت ($?): $*"; }
 
-note '==== بدء خط الإنتاج السحابيّ'
+# ☁️ خطوةٌ واحدة بدل الخطّ كلِّه: `FIQHLAB_STEP=adjudicate bash scripts/factory_daily.sh`
+# تستعملها **الجلسةُ السحابية** التي لا تملك مفاتيح: تُفوّض العملَ إلى مسار Actions الذي يملكها
+# (‏`gh workflow run factory-daily.yml -f step=adjudicate`). والقيمةُ الافتراضية `all`.
+STEP="${FIQHLAB_STEP:-all}"
+want() { [ "$STEP" = all ] || [ "$STEP" = "$1" ]; }
+
+note "==== بدء خط الإنتاج السحابيّ (الخطوة: $STEP)"
 [ -s "${FIQHLAB_KEYS:-/nonexistent}" ] || note '⚠️ لا مفاتيح نماذج (FIQHLAB_KEYS) — تجري الخطواتُ الحتميّة وحدها'
 
 # (1) استخراجُ المغني على أربعة أشطارٍ متوازية (تتخطّى القطعَ المنجزة)
+if want extract; then
 note '(1) استخراج src:al-mughni على أربعة أشطار'
 pids=()
 for i in 0 1 2 3; do
@@ -30,30 +37,37 @@ done
 for p in "${pids[@]}"; do wait "$p" || true; done
 parts=$(ls "$root"/claims/faraid/al_mughni.* 2>/dev/null | wc -l)
 note "انتهى الاستخراج — قطع المغني: $parts"
+fi
 
 # (1ب) إصلاح «شرطٌ يقرأ متغيّراً ليس من المسألة» (D-045): علّةُ مصنعٍ لا حسمٌ بشريّ
+if want repair; then
 run python -m fiqhlab_factory.repair faraid
 run python -m fiqhlab_factory.trust --reindex
+fi
 
 # (1ب١) إعادةُ استخراج المقتطفات التي لم تُلصق («غير موجود» و«يعبر عنواناً»)
-run python -m fiqhlab_factory.reextract faraid
+if want reextract; then run python -m fiqhlab_factory.reextract faraid; fi
 
 # (1ب٢) نصوصُ قيم المتغيّرات المعدودة (INV-11)
-run python -m fiqhlab_factory.repair values faraid
+if want values; then run python -m fiqhlab_factory.repair values faraid; fi
 
 # (1د) التحكيمُ الآليّ في الطابور (D-048) — وقبله معايرةٌ بدعاوى مزوّرة داخل الأداة نفسها
+if want adjudicate; then
 run python -m fiqhlab_factory.adjudicate faraid
 run python -m fiqhlab_factory.trust --reindex
+fi
 
 # (1ج) كتبُ المذاهب (D-047): قراءةٌ بصرية ← مخزن ← استخراج، كتاباً بعد كتاب
+if want books; then
 note '(1ج) خطّ كتب المذاهب'
 bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة غالباً)'
+fi
 
 # (2) تعاضدُ المصدرين قبل القفل
-run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni
+if want corroborate; then run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni; fi
 
 # (3) ترجمةُ ما لم يُترجم (M3.9 · D-039)
-run python -m fiqhlab_factory.translate faraid --limit 40
+if want translate; then run python -m fiqhlab_factory.translate faraid --limit 40; fi
 
 # (4) قفلُ المعرّفات (INV-08) بعد أن استقرّت
 run python -m fiqhlab_factory.claims --lock

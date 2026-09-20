@@ -13,6 +13,13 @@ on:
   schedule:
     - cron: '0 9 * * *'   # 10:00 بتوقيت الجزائر
   workflow_dispatch:
+    inputs:
+      step:
+        description: 'خطوةٌ واحدة بدل الخطّ كلِّه (تستعملها الجلسةُ السحابية التي لا تملك مفاتيح)'
+        required: false
+        default: all
+        type: choice
+        options: [all, extract, repair, reextract, values, adjudicate, books, corroborate, translate]
 
 permissions:
   contents: write
@@ -57,6 +64,8 @@ jobs:
           fi
 
       - name: خطّ الإنتاج
+        env:
+          FIQHLAB_STEP: ${{ inputs.step || 'all' }}
         run: bash scripts/factory_daily.sh
 
       - name: إيداعُ ما أنتجه الخطّ ودفعُه
