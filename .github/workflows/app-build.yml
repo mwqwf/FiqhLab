@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: '0 3 * * 0'   # الأحد فجراً: شبكةُ أمانٍ لا بوّابةُ دفعة
   workflow_dispatch:
+  # ⚡ زنادُ الجلسة السحابية (D-065) بملفٍّ **خاصٍّ بهذا المسار** لا بزناد المصنع: فلو شاركاه
+  # لبُني التطبيقُ مع كل خطوةِ نماذج بلا حاجة. ⛔ ومقيَّدٌ بـ`main` كأخيه (D-065).
+  push:
+    branches: [main]
+    paths: ['ops/kick-app.txt']
 
 permissions:
   contents: read
@@ -21,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok'
+    if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
