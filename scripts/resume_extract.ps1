@@ -30,6 +30,11 @@ $jobs | Remove-Job -Force
 $parts = @(Get-ChildItem (Join-Path $root 'claims\faraid') -Filter 'al_mughni.*' -ErrorAction SilentlyContinue).Count
 Note "انتهى الاستخراج — قطع المغني: $parts"
 
+# (1ب) إصلاح «شرطٌ يقرأ متغيّراً ليس من المسألة»: علّةُ مصنعٍ لا حسمٌ بشريّ،
+#      تُعلَن المتغيّراتُ الغائبة ثم يمرّ القولُ على التدقيق العاديّ (M3.6).
+Run 'python -m fiqhlab_factory.repair faraid src:al-mughni ''كتاب الفرائض'''
+Run 'python -m fiqhlab_factory.trust --reindex'
+
 # (2) تعاضد المصدرين قبل القفل: المطابقة تدمج مسائل وتنقل معرّفات، والقفل بعدها لا قبلها
 Run 'python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni'
 
