@@ -100,6 +100,8 @@ def repair(pack: str, source_id: str, kitab: str) -> dict:
                          if r.get("entity") == "Text" and r.get("key") == masala.get("question_key", "")
                          and r.get("lang") == "ar"), "")
         text = "\n".join(s["text"] for s in pages.get(page, []))[:6000]
+        # اللصقُ يجري على صفحات الكتاب كلّها لا على صفحة المسألة وحدها: المقتطفُ قد يكون من جارتها
+        page_text = {p: "\n".join(s["text"] for s in segs_of) for p, segs_of in pages.items()}
         got, _ = ext.ask(VARS_PROMPT.format(title=title, question=question, keys="، ".join(keys),
                                             cond=json.dumps(items[0]["draft"].get("conditions"), ensure_ascii=False),
                                             text=text), tag=f"repair-vars:{mid}")
