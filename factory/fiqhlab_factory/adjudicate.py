@@ -124,11 +124,17 @@ def _case(ctxt: dict, row: dict) -> dict | None:
 FAKE_HOLDERS = ["الليث بن سعد", "الأوزاعي", "سفيان الثوري", "إسحاق بن راهويه", "ابن جرير الطبري"]
 
 
-def calibrate(pack: str, n: int = 8, threshold: float = 0.85, ctxt: dict | None = None) -> float:
+def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None = None) -> float:
     """**المسطرة تُفتّش قبل المقيس:** حَكَمٌ يقبل كلّ شيء لا يحكم بل يُصدّق.
 
     تُعرض عليه دعاوى **مزوّرةٌ عمداً** (مقتطفٌ صحيحٌ من الكتاب، ونسبةٌ إلى قائلٍ ليس فيه،
     وحكمٌ مخالف)، فإن لم يرفض أكثرها فلا يُؤتمن على الطابور ويُوقَف الشوط.
+
+    ⛔⛔ **والعيّنةُ كانت ثمانيةً فسقطت المعايرةُ وأوقفت شوطاً كاملاً** (2026-09-20): وثمانيةٌ
+    **لا تفصل بين 85٪ و75٪ أصلاً** — فالخطأُ الواحد فيها يهبط بالنسبة إلى 87.5٪ والثاني إلى 75٪،
+    فصار الحكمُ على الحَكَم رهنَ صدفةِ بندٍ واحد. فرُفعت إلى **عشرين**. ⛔ **والعتبةُ لم تُمسّ**
+    وهي 85٪: القاعدةُ أنّ **الحدَّ الحدّيَّ يُحسم بتكبير العيّنة لا بتصغير العتبة** (ROADMAP M3)،
+    وكلُّ تعديلٍ على حارسٍ يجب أن يجعله **أصعبَ خداعاً لا أضعف** — وعشرون أصعبُ من ثمانية.
     """
     import random
 
@@ -150,7 +156,8 @@ def calibrate(pack: str, n: int = 8, threshold: float = 0.85, ctxt: dict | None 
         if (got or {}).get("verdict") == "reject":
             rejected += 1
     rate = rejected / asked if asked else 0.0
-    print(f"✓ معايرة الحَكَم: رفض {rejected} من {asked} دعوى مزوّرة ({rate:.0%})", flush=True)
+    print(f"✓ معايرة الحَكَم: رفض {rejected} من {asked} دعوى مزوّرة ({rate:.0%}) — العتبة {threshold:.0%}",
+          flush=True)
     if asked and rate < threshold:
         raise SystemExit(f"✗ الحَكَم لا يميّز التزوير ({rate:.0%} < {threshold:.0%}) — لا يُحكَّم في الطابور")
     return rate
