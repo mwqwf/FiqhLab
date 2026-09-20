@@ -65,6 +65,31 @@ def _claim_files(base: Path):
     return sorted(p for p in base.rglob("*.jsonl"))
 
 
+IMAMS = {
+    "hanafi": ["أبو حنيفة", "أبي حنيفة", "الحنفية", "أصحاب أبي حنيفة"],
+    "maliki": ["مالك", "المالكية", "أصحاب مالك"],
+    "shafii": ["الشافعي", "الشافعية", "أصحاب الشافعي"],
+    "hanbali": ["أحمد", "الحنابلة", "أصحاب أحمد"],
+    "zahiri": ["داود", "أهل الظاهر", "الظاهرية", "ابن حزم"],
+}
+
+
+def _names_hint(excerpt: str, qawl: dict) -> str:
+    """هل في المقتطف اسمُ صاحب القول أو إمامِ مذهبه؟ قرينةٌ للإنسان، لا حكمٌ ولا رفع رتبة."""
+    from .arabic import normalize
+    text = normalize(excerpt)
+    holder = (qawl.get("holder") or "").strip()
+    if holder and normalize(holder) in text:
+        return f"المقتطف يذكر «{holder}» صراحةً"
+    names = IMAMS.get(qawl.get("madhhab", ""), [])
+    found = [n for n in names if normalize(n) in text]
+    if found:
+        return f"المقتطف يذكر «{found[0]}»"
+    if qawl.get("madhhab") == "other" and not holder:
+        return "⚠️ قولٌ بلا صاحبٍ مسمّى في النسبة"
+    return "⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف"
+
+
 def digest(pack: str = "", out: Path | None = None, base: Path | None = None, path: Path | None = None) -> Path:
     """
     ملخّصٌ واحد يحسم به الإنسان الطابور بأقلّ وقت (M3.6): لكل دعوى مختلفٍ فيها **سؤالُ مسألتها**،
@@ -103,10 +128,14 @@ def digest(pack: str = "", out: Path | None = None, base: Path | None = None, pa
         question = texts.get(f"text:{q.get('masala_id', '')[7:]}.q", "") or masala.get("name_key", "")
         hukm = (q.get("ruling") or {}).get("hukm", "—")
         who = q.get("holder") or q.get("madhhab") or "—"
+        # قرينةٌ حتميّة لا حكم: أيذكر المقتطفُ صاحبَ القول أو إمامَ مذهبه؟ (تُسرِّع نظر الإنسان)
+        excerpt = r.get("excerpt") or (r.get("draft") or {}).get("excerpt", "")
+        hint = _names_hint(excerpt, q)
         lines += [
             f"## {i}. `{qid}`",
             f"- **المسألة:** {question or '—'}",
             f"- **القول:** {who} ⇐ {hukm}",
+            f"- **قرينة:** {hint}",
             f"- **المقتطف:** «{r.get('excerpt') or (r.get('draft') or {}).get('excerpt', '—')}»",
             f"- **اعتراض المدقّق:** {(r.get('verifier') or {}).get('why', '—')}",
             "",

@@ -34,5 +34,26 @@ class DigestTest(unittest.TestCase):
             self.assertNotIn("resolve qawl:p.m.other", text, "ما لا يحسمه الإنسان لا يُعطى أمر حسم")
 
 
+class NamesHintTest(unittest.TestCase):
+    """القرينة تُعين الإنسان ولا تحكم عنه: تقول ما في المقتطف لا ما ينبغي."""
+
+    def test_holder_named_in_excerpt(self):
+        q = {"madhhab": "other", "holder": "ابن مسعود"}
+        self.assertIn("ابن مسعود", review._names_hint("وكان ابن مسعود يقول في هذه…", q))
+
+    def test_imam_of_the_madhhab_named(self):
+        q = {"madhhab": "shafii"}
+        self.assertIn("الشافعي", review._names_hint("قال الشافعي رحمه الله…", q))
+
+    def test_no_name_is_flagged(self):
+        q = {"madhhab": "maliki"}
+        hint = review._names_hint("والميراث يكون على هذا الوجه", q)
+        self.assertTrue(hint.startswith("⚠️"), hint)
+
+    def test_unnamed_other_is_flagged(self):
+        q = {"madhhab": "other", "holder": ""}
+        self.assertTrue(review._names_hint("نصّ بلا اسم", q).startswith("⚠️"))
+
+
 if __name__ == "__main__":
     unittest.main()
