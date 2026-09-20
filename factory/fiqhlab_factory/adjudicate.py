@@ -138,8 +138,19 @@ def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None
     """
     import random
 
-    ctxt = ctxt or _load(pack)
+    # ⛔ `ctxt or _load(pack)` كان يعني أنّ **قاموساً فارغاً يُحمّل المدوّنةَ كلَّها** صامتاً
+    #    (قاموسٌ فارغٌ قيمتُه كاذبة) — فيقيس الاختبارُ غيرَ ما ظنّ أنّه يقيس.
+    ctxt = _load(pack) if ctxt is None else ctxt
     rows = [r for r in _rows(QUEUE) if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")]
+    # ⛔⛔ **ولا تُعايَر على الطابور وحدَه.** كان يُعايَر ببنوده، فإذا لم يبقَ فيه إلا أقلُّ من
+    # ثمانيةٍ سقطت المعايرةُ أبداً، فلا يُحكَّم فيها، فلا تنقص — **وبوّابةُ الشحن تُقفل قفلاً
+    # دائماً** لأن التدقيق ينتظر خلوَّ الطابور (D-068). والتزويرُ لا يشترط أن يكون البندُ
+    # مختلَفاً فيه أصلاً: أيُّ قولٍ له صفحةٌ ونصٌّ يصلح مسطرةً. فيُكمَّل النقصُ من سائر الأقوال.
+    if len(rows) < n:
+        seen = {r.get("qawl") for r in rows}
+        extra = [{"qawl": q, "verifier": {}} for q in sorted(ctxt.get("entities", {}))
+                 if q.startswith(f"qawl:{pack}.") and q not in seen]
+        rows = rows + extra
     arb, rnd, rejected, asked = Client(ARBITER), random.Random(7), 0, 0
     for r in rows:
         if asked >= n:

@@ -26,7 +26,7 @@ class CalibrationTest(unittest.TestCase):
         with mock.patch.object(adj, "Client", Fake), \
              mock.patch.object(adj, "_rows", lambda q: rows if rows is not None else ROWS), \
              mock.patch.object(adj, "_case", lambda ctxt, r: dict(CASE)):
-            return adj.calibrate("faraid", n=20, ctxt={})
+            return adj.calibrate("faraid", n=20, ctxt={"entities": {}})
 
     def test_an_arbiter_that_catches_the_forgeries_passes(self):
         self.assertEqual(1.0, self.calibrate(["reject"] * 20))
@@ -42,10 +42,26 @@ class CalibrationTest(unittest.TestCase):
         self.assertIn("المعايرة", str(e.exception))
         self.assertIn("بلا تغيير عتبة", str(e.exception))
 
-    def test_a_short_sample_never_passes_the_arbiter_through(self):
-        """ثلاثةُ بنودٍ لا تُعايِر حَكَماً — ولا تُتّخذ قلّتُها ذريعةً لتمريره."""
+    def test_a_short_queue_is_padded_from_other_opinions_not_deadlocked(self):
+        """⛔⛔ العطبُ المصحَّح: طابورٌ فيه أقلُّ من ثمانيةٍ كان يُسقط المعايرةَ **أبداً**،
+        فلا يُحكَّم فيه فلا ينقص — وبوّابةُ الشحن تُقفل قفلاً دائماً (التدقيقُ ينتظر خلوَّه).
+        والتزويرُ لا يشترط بنداً مختلَفاً فيه: أيُّ قولٍ يصلح مسطرة."""
+        ctxt = {"entities": {f"qawl:faraid.x{i}.hanbali": {} for i in range(30)}}
+        it = iter(["reject"] * 20)
+
+        class Fake:
+            def __init__(self, *a, **k): pass
+            def ask(self, *a, **k): return {"verdict": next(it)}, "fake"
+
+        with mock.patch.object(adj, "Client", Fake), \
+             mock.patch.object(adj, "_rows", lambda q: ROWS[:3]), \
+             mock.patch.object(adj, "_case", lambda c, r: dict(CASE)):
+            self.assertEqual(1.0, adj.calibrate("faraid", n=20, ctxt=ctxt))
+
+    def test_with_nothing_to_calibrate_on_it_still_refuses(self):
+        """ولا تُتّخذ قلّةُ المادّة ذريعةً لتمرير الحَكَم بلا معايرة."""
         with self.assertRaises(Exhausted):
-            self.calibrate(["reject"] * 3, rows=ROWS[:3])
+            self.calibrate(["reject"] * 20, rows=ROWS[:3])   # ولا مادّةَ أخرى في المدوّنة
 
     def test_adjudicate_says_why_and_stops_instead_of_crashing(self):
         with mock.patch.object(adj, "_rows", lambda q: ROWS), \

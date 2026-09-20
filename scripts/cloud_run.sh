@@ -45,14 +45,28 @@ elif [ -n "$TOKEN" ] && [ "$(api -o /dev/null -w '%{http_code}' -X POST -H 'Cont
   fired="rest"
 else
   # ⚡ الزناد الذي لا يحتاج إلا حقَّ الدفع
-  mkdir -p ops
-  echo "$STEP  # $(date -u '+%Y-%m-%dT%H:%MZ')" >> ops/kick.txt
-  git add -- ops/kick.txt && git commit -q -m "ops: زنادُ خطوة «$STEP»" -- ops/kick.txt || true
-  for i in 1 2 4 8 16; do
-    git push -q origin HEAD:main && { fired="kick"; break; }
-    echo "  تعذّر الدفع — إعادةٌ بعد ${i}ث"; sleep "$i"
-    git pull -q --rebase origin main || true
-  done
+  # ⛔⛔ **ولا يُدفع إلا سطرُ الزناد وحدَه.** كان `git push HEAD:main` من فرعِ عملٍ متقدّمٍ
+  #    بعشراتِ الإيداعات **ينشرها كلَّها في مصدر الحقيقة** — فيصير أمرُ تشغيلٍ نشراً كاملاً
+  #    بلا قصد. فيُبنى الإيداعُ **على رأس `origin/main` نفسِه** ويُدفع وحدَه، وشجرةُ العمل لا تُمسّ.
+  git fetch -q origin main || { echo "⛔ تعذّر جلبُ main"; exit 1; }
+  tmp=$(mktemp -d) || exit 1
+  trap 'rm -rf "$tmp"' EXIT
+  git worktree add -q --detach "$tmp" origin/main || { echo "⛔ تعذّرت شجرةُ العمل المؤقّتة"; exit 1; }
+  (
+    cd "$tmp"
+    mkdir -p ops
+    printf '%s  # %s\n' "$STEP" "$(date -u '+%Y-%m-%dT%H:%MZ')" >> ops/kick.txt
+    git add -- ops/kick.txt
+    git -c user.name='FiqhLab Session' -c user.email='199390446+mwqwf@users.noreply.github.com' \
+        commit -q -m "ops: زنادُ خطوة «$STEP»" -- ops/kick.txt
+    for i in 1 2 4 8 16; do
+      git push -q origin HEAD:main && exit 0
+      echo "  تعذّر الدفع — إعادةٌ بعد ${i}ث"; sleep "$i"
+      git fetch -q origin main && git rebase -q origin/main || true
+    done
+    exit 1
+  ) && fired="kick"
+  git worktree remove -f "$tmp" 2>/dev/null || true
 fi
 [ -n "$fired" ] || { echo "⛔ تعذّرت طرقُ الإشعال الثلاث — اكتب السببَ في docs/LOCAL_TASKS.md وتجاوز"; exit 1; }
 echo "  أُشعل بـ«$fired»"
@@ -73,8 +87,12 @@ for _ in $(seq 1 60); do
   sleep 30
 done
 
-# الشوطُ يودِع ويدفع بنفسه، فالنتيجةُ تُسحب لا تُنتظر
-echo "→ سحبُ ما أودعه الشوط"
-git pull --rebase --autostash origin main 2>&1 | tail -2
+# الشوطُ يودِع ويدفع بنفسه، فالنتيجةُ تُجلب لا تُنتظر.
+# ⛔ **ولا `rebase` على شجرة العمل:** كتابةُ تاريخِ فرعِ جلسةٍ من سكربتِ تشغيلٍ أثرٌ لا رجعةَ فيه
+#    ولم يطلبه أحد (وقاعدةُ المشروع: عند التعذّر `merge --no-edit` لا `rebase`). فيُجلب ويُقال.
+echo "→ جلبُ ما أودعه الشوط"
+git fetch -q origin main && echo "  origin/main الآن: $(git log --oneline -1 origin/main)"
+git merge-base --is-ancestor origin/main HEAD 2>/dev/null \
+  || echo "  ⚠️ فيه جديدٌ ليس عندك — ادمجه حين تشاء: git merge --no-edit origin/main" 
 echo "$st" | grep -q success || { echo "⛔ الشوط لم ينجح — اقرأ سجلَّه على صفحة الشوط أعلاه"; exit 1; }
 echo "✓ تمّت الخطوة «$STEP»"

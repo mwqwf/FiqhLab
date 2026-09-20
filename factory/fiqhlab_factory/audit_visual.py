@@ -146,7 +146,8 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict]) -> bool:
 
 
 def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
-           out_dir: Path | None = None, pool: list[dict] | None = None) -> Path:
+           out_dir: Path | None = None, pool: list[dict] | None = None,
+           leaves_index: dict | None = None) -> Path:
     pool = pool if pool is not None else audit.items(pack, base=base)
     if not pool:
         raise SystemExit(f"لا دعاوى صالحة في claims/{pack}")
@@ -154,6 +155,16 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     rnd = random.Random(seed)
     picked = [dict(r) for r in rnd.sample(pool, take)]
     picked.sort(key=lambda r: r["claim"])
+
+    # ⛔⛔ **الورقةُ تُعيَّن قبل التزوير.** تعيينُها يستدلّ بالمقتطف (‏`leaf_for`)، و**تزويرُ
+    # المقتطف يهدم هذا الدليلَ بعينه**: فتخرج `None` فلا صورة، فلا حكم — و**تُحسب المزوّرةُ
+    # مارّةً وهي لم تُعرض قطّ**. وربعُ المزوّرات من نوع `excerpt`، فكانت الورقةُ لا تجتاز أبداً
+    # في المصادر ذاتِ المجلَّدات. فتُحفظ الورقةُ في البند وهو بعدُ صحيح، ويقرؤها `run`.
+    leaves = leaves_index if leaves_index is not None else _leaves()
+    for row in picked:
+        archive, by_page = leaves.get(row.get("source", ""), ("", {}))
+        row["_leaf"] = leaf_for(by_page.get(row.get("page")) or [], row.get("excerpt", ""))
+        row["_archive"] = archive
 
     want = math.ceil(take * FORGE_RATIO)
     targets = rnd.sample(range(take), min(want, take))
@@ -327,8 +338,12 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
             continue
         if limit and len(pending) >= limit:
             continue
-        archive, by_page = leaves.get(row.get("source", ""), ("", {}))
-        leaf = leaf_for(by_page.get(row.get("page")) or [], row.get("excerpt", ""))
+        # الورقةُ عُيّنت في `sample` بالمقتطف **الصحيح** قبل أي تزوير؛ وتُعاد هنا للأوراق القديمة
+        archive = row.get("_archive") or leaves.get(row.get("source", ""), ("", {}))[0]
+        leaf = row.get("_leaf")
+        if leaf is None and not row.get("_forge"):
+            by_page = leaves.get(row.get("source", ""), ("", {}))[1]
+            leaf = leaf_for(by_page.get(row.get("page")) or [], row.get("excerpt", ""))
         if not archive or leaf is None:
             # ⛔ لا صورةَ مُعيَّنةً بيقين ⇒ لا حكم. ولا يُحتسب صواباً بحال: الشكُّ على الدعوى لا لها.
             row["verdict"], row["by"] = None, ""
@@ -358,8 +373,12 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
                         for f in futures:
                             f.cancel()
                         break
-                    except OSError as e:
-                        row["note"] = f"تعذّرت الصورة: {e}"
+                    except Exception as e:
+                        # ⛔ **عطبُ بندٍ يبقى في بنده.** كان يُلتقط `OSError` وحدَه، و`page_image`
+                        # يرفع `RuntimeError` بعد أربع محاولات — فيخرج الاستثناءُ من الحلقة،
+                        # وينتظر المجمَّعُ بقيّةَ الطلبات حتى تتمّ (فتُنفق الحصّةُ كلُّها) ثم
+                        # تُرمى أحكامُها. وبندٌ واحدٌ لا يُنزَّل لا يجوز أن يُحرق به شوط.
+                        row["note"] = f"تعذّر البند: {type(e).__name__}: {e}"
                         stats["no_image"] += 1
                         continue
                     row["verdict"], row["by"], row["note"] = v, f"machine:{model}", why
@@ -384,7 +403,11 @@ def report(sheet: Path, log: bool = True, out_dir: Path | None = None) -> dict:
     head, rows = read_sheet(sheet)
     forged = [r for r in rows if r.get("_forge")]
     real = [r for r in rows if not r.get("_forge")]
-    missed = [r for r in forged if r.get("verdict") != "wrong"]
+    # ⛔⛔ **«لم يُعرض» ليس «مرّ».** كان كلُّ مزوّرةٍ بلا حكمٍ تُعدّ مارّةً، فكُتب في السجلّ
+    # الدائم أنّ المدقّق كشف 2 من 20 وثمانيةَ عشرَ منها **لم تُعرض على نموذجٍ قطّ** — وهو
+    # قياسٌ لم يقع. فالمرورُ لا يكون إلا بحكمٍ صريحٍ غيرِ `wrong`، والباقي **ناقصٌ** لا فاشل.
+    judged_forged = [r for r in forged if r.get("verdict") in VERDICTS]
+    missed = [r for r in judged_forged if r.get("verdict") != "wrong"]
     judged = [r for r in real if r.get("verdict") in VERDICTS]
     correct = sum(1 for r in judged if r.get("verdict") == "correct")
     accuracy = correct / len(judged) if judged else 0.0
@@ -408,7 +431,8 @@ def report(sheet: Path, log: bool = True, out_dir: Path | None = None) -> dict:
     res = {"audit": head["_audit"], "pack": head["_audit"], "kind": "visual", "machine": True,
            "audit_tag": "machine", "auditor": head.get("auditor", AUDITOR),
            "population": head.get("population"), "seed": head.get("seed"), "sheet": sheet.name,
-           "n": len(rows), "forged": len(forged), "forged_caught": len(forged) - len(missed),
+           "n": len(rows), "forged": len(forged), "forged_shown": len(judged_forged),
+           "forged_caught": len(judged_forged) - len(missed),
            "judged": len(judged), "correct": correct,
            "wrong": sum(1 for r in judged if r.get("verdict") == "wrong"),
            "unclear": sum(1 for r in judged if r.get("verdict") == "unclear"),
@@ -420,7 +444,7 @@ def report(sheet: Path, log: bool = True, out_dir: Path | None = None) -> dict:
     res["reasons"] = reasons
 
     print(f"تدقيقٌ بصريّ — {res['audit']} (بذرة {res['seed']}): "
-          f"مزوّراتٌ كُشفت {res['forged_caught']}/{res['forged']} · "
+          f"مزوّراتٌ عُرضت {res['forged_shown']}/{res['forged']} وكُشفت {res['forged_caught']} · "
           f"بنودٌ صحيحة محكومة {len(judged)}/{len(real)} · دقّة {accuracy:.2%} (العتبة {THRESHOLD:.0%})")
     for r in res["failed_claims"][:10]:
         print(f"  ✗ {r['claim']}: {r['verdict']} — {r['note']}")

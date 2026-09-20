@@ -77,9 +77,11 @@ jobs:
         run: |
           step="$FIQHLAB_STEP_INPUT"
           from_kick=""
-          if [ -z "$step" ] && [ "${{ github.event_name }}" = "push" ] && [ -f ops/kick.txt ]; then
-            step=$(tail -n 1 ops/kick.txt | awk '{print $1}')
+          # ⛔ كلُّ دفعةٍ تُعدّ زناداً **ولو حُذف الملفّ**: مرشّحُ `paths` يستجيب للحذف أيضاً،
+          #    فكان غيابُ الملفّ يُسقط الأمرَ إلى `all` — وهو عينُ ما كُتب الحارسُ لمنعه.
+          if [ -z "$step" ] && [ "${{ github.event_name }}" = "push" ]; then
             from_kick=1
+            [ -f ops/kick.txt ] && step=$(tail -n 1 ops/kick.txt | awk '{print $1}')
           fi
           # ⛔⛔ **سطرٌ غيرُ مفهومٍ في الزناد لا يعني «شغّل كلَّ شيء».** كان الافتراضُ `all`
           # فأشعل سطرُ تعليقٍ شوطاً كاملاً بلا حاجة (وقع 2026-09-20). والصوابُ في زنادٍ يُنفق

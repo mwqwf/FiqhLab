@@ -105,6 +105,41 @@ class RunTest(unittest.TestCase):
                 self.assertNotIn("_forge", prompt, "⛔ المزوّرةُ عمياء: لا يُكشف للنموذج أنها مدسوسة")
 
 
+class ForgeryAccountingTest(unittest.TestCase):
+    """⛔⛔ عطبان تلازما: مزوّرةٌ لم تُعرض كانت تُعدّ «مرّت»، وتزويرُ المقتطف كان يمنع عرضَها."""
+
+    def sheet(self, tmp):
+        return av.sample("faraid", seed=1, out_dir=Path(tmp), pool=pool(), leaves_index={})
+
+    def test_an_unshown_forgery_is_not_counted_as_slipped_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = self.sheet(tmp)
+            head, rows = av.read_sheet(p)
+            shown = 0
+            for r in rows:                      # يُحكم في اثنين فقط، والباقي بلا حكم
+                if r.get("_forge") and shown < 2:
+                    r["verdict"], shown = "wrong", shown + 1
+            av._write(p, head, rows)
+            res = av.report(p, log=False)
+            self.assertEqual(2, res["forged_shown"])
+            self.assertEqual(2, res["forged_caught"])
+            self.assertFalse(any("مزوّرة" in x for x in res["reasons"]),
+                             "⛔ «لم يُعرض» ليس «مرّ» — وقد كُتب ذلك في سجلٍّ دائم")
+            self.assertTrue(any("بلا حكم" in x for x in res["reasons"]), "والورقةُ ناقصةٌ لا مُجتازة")
+
+    def test_the_leaf_is_resolved_before_forging_so_the_forgery_can_be_shown(self):
+        """تزويرُ المقتطف يهدم دليلَ تعيين الورقة، فتُعيَّن **قبله** وتُحفظ في البند."""
+        segs = {"src:al-mughni": ("arch", {100 + i: [{"leaf": i, "text": f"نصُّ المقتطف رقم {i}"}]
+                                           for i in range(120)})}
+        with tempfile.TemporaryDirectory() as tmp:
+            p = av.sample("faraid", seed=1, out_dir=Path(tmp), pool=pool(), leaves_index=segs)
+            _, rows = av.read_sheet(p)
+            forged_excerpt = [r for r in rows if r.get("_forge") == "excerpt"]
+            self.assertTrue(forged_excerpt, "لم تُدسّ مزوّرةُ مقتطفٍ أصلاً")
+            for r in forged_excerpt:
+                self.assertIsNotNone(r["_leaf"], "مزوّرةُ المقتطف بلا ورقة ⇒ لا تُعرض ⇒ تُعدّ مارّة")
+
+
 class LeafTest(unittest.TestCase):
     """⛔⛔ العطبُ الذي كشفه المدقّقُ في أوّل شوطٍ حقيقيّ: الصفحةُ المطبوعة لا تعيّن الورقة.
 
