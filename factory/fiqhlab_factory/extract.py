@@ -268,6 +268,41 @@ def texts(owner: str, key: str, kind: str, ar: str, en: str) -> list[dict]:
     return out
 
 
+def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond: dict,
+               excerpt: str, page: int, seg: dict, source_id: str,
+               model: str, run: str, vmodel: str, verdict: dict | None,
+               table_scope: str | None = None) -> list[dict]:
+    """صفوفُ القول الواحد بعد تحقّقه: موضعٌ ودعوى وقولٌ وجدولُ قرارٍ عند الموافقة.
+
+    ⛔ **الرتبة تُكتب هنا وحدها** لكل مسارات المصنع (استخراجٌ وإصلاحٌ وإعادةُ استخراج):
+    R1 عند موافقة المدقّق وR0 عند نزاعه، والدعوى `active` أو `disputed`. وكان هذا
+    محسوباً في كل مسارٍ على حدة، فكلُّ تشديدٍ للقاعدة يحتاج تعديلَ ثلاثة مواضع.
+    """
+    agree = bool((verdict or {}).get("agree"))
+    cond_ok = (verdict or {}).get("condition_supported")
+    who = holder or madhhab
+    lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{excerpt}".encode()).hexdigest()[:16]
+    cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]  # دعوى لكل قول ولو اشتركا في المقتطف
+    rows = [
+        {"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
+         "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)},
+        {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
+         "statement": f"{who}: {hukm}", "locus_ids": [lid],
+         "extractor": {"model": model, "version": "m3.v1", "run": run},
+         "verifier": {"models": [vmodel], "agree": agree,
+                      **({"condition_supported": bool(cond_ok)} if cond_ok is not None else {})},
+         "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"},
+        {"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab,
+         **({"holder": holder} if holder else {}), "rank_in_madhhab": "unknown",
+         "ruling": {"hukm": hukm, "conditions": cond}, "trust": "R1" if agree else "R0",
+         "claims": [cid]},
+    ]
+    if agree:
+        rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": table_scope or madhhab,
+                     "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
+    return rows
+
+
 def value_texts(vid: str, v: dict) -> list[dict]:
     """نصوصُ قيم المتغيّر المعدود بلغتيها (INV-11).
 
