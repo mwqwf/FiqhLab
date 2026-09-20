@@ -4,6 +4,7 @@
 فيُقال «لا جديد» وهو كذب. فيُربطان هنا بنصّهما.
 """
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -75,6 +76,48 @@ class PackPublishTest(unittest.TestCase):
         self.assertIn(f'gh release view "$TAG"', src)
         self.assertIn('releases/tags/$TAG', src)
         self.assertTrue(tag)
+
+
+    def test_the_rest_path_really_uploads(self):
+        """⛔⛔ الطريقُ بلا `gh` **لم يعمل قطّ** حين كُتب: سلسلةُ f فيها اقتباسٌ متداخلٌ خطأٌ
+        نحويٌّ في بايثون 3.11، فيموت السكربتُ بعد إنشاء الإصدار ولا يُرفع أصلٌ واحد.
+
+        ولم يكشفه اختبارُ «هل في النصّ `uploads.github.com`؟» — فالنصُّ موجودٌ والسلوكُ معطوب.
+        فيُشغَّل هنا بـ`curl` مزيَّفٍ يردّ ما يردّه GitHub، ويُقاس **ما فُعل** لا ما كُتب:
+        أأُنشئ الإصدار؟ أحُذف الأصلُ القديمُ قبل الجديد؟ أرُفع الاثنان باسميهما المسطّحين؟
+        """
+        fake = """#!/usr/bin/env bash
+echo "$*" >> "$CALLS"
+case "$*" in
+  *"releases/tags/"*) echo '{"message":"Not Found"}'; exit 22;;
+  *"assets?per_page=100&page=1"*) echo '[{"id":7,"name":"faraid-manifest.json"}]';;
+  *"assets?per_page=100&page="*) echo '[]';;
+  *"-X DELETE"*) echo '';;
+  *"uploads.github.com"*) echo '{"id":1,"name":"ok"}';;
+  *"/releases"*) echo '{"id": 999}';;
+  *) echo '{}';;
+esac
+"""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            (bin_dir / "curl").write_text(fake, encoding="utf-8")
+            (bin_dir / "curl").chmod(0o755)
+            calls = root / "calls.txt"
+            env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}",
+                   "CALLS": str(calls), "GITHUB_TOKEN": "fake", "GH_TOKEN": "fake",
+                   "FIQHLAB_PACKS_REPO": "mwqwf/fiqhlab-packs"}
+            env.pop("FIQHLAB_REPO", None)
+            r = subprocess.run(["bash", str(PUBLISH), str(_pack(root / "pack", dev=False))],
+                               capture_output=True, text=True, encoding="utf-8", env=env, timeout=120)
+            self.assertEqual(0, r.returncode, r.stdout + r.stderr)
+            self.assertIn("نُشرت", r.stdout)
+            log = calls.read_text(encoding="utf-8")
+            self.assertIn("-X DELETE", log, "لم يُحذف الأصلُ القديم ⇒ يصطدم الرفعُ ويبقى القديم")
+            self.assertIn("name=faraid-manifest.json", log)
+            self.assertIn("name=faraid-chunks-g.000", log)
+            self.assertLess(log.count("assets?per_page"), 5, "حلقةُ التصفّح لا تنتهي")
 
 
 if __name__ == "__main__":

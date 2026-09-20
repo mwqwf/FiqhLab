@@ -74,13 +74,17 @@ JSON
   fi
   # ⛔ والجردُ بمئةٍ في الصفحة وبتصفّح: ما بعد الثلاثين كان لا يُحذف، فيصطدم الرفعُ بـ422
   #    وتبقى قطعةُ أمسٍ ببصمةٍ تخالف البيانَ الجديد — وهو عينُ ما يُفسد التحديثَ التفاضليّ.
+  # ⛔ وبسقفٍ صلب: حلقةُ تصفّحٍ بلا حدٍّ تدور إلى الأبد إن ردّ الخادمُ صفحةً غيرَ فارغةٍ دائماً
+  #    (كُشف بمحاكاةٍ: بلغت الصفحةَ 6094 قبل أن تُقطع). ومئةُ صفحةٍ = عشرةُ آلاف أصل، وما بعدها
+  #    عطبٌ لا بيانات — ولا يُنشر على جردٍ مشكوكٍ فيه.
   page=1; assets=""
-  while :; do
+  while [ "$page" -le 100 ]; do
     got=$(api "$API/releases/$rel/assets?per_page=100&page=$page" \
           | python3 -c 'import sys,json;print(" ".join(str(a["id"])+":"+a["name"] for a in json.load(sys.stdin)))')
     [ -z "$got" ] && break
     assets="$assets $got"; page=$((page + 1))
   done
+  [ "$page" -gt 100 ] && { echo "✗ جردُ الأصول لا ينتهي — لا يُنشر على جردٍ مشكوكٍ فيه"; exit 1; }
   for f in "$stage"/*; do
     name=$(basename "$f")
     for a in $assets; do
