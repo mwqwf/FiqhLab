@@ -24,6 +24,7 @@ on:
   # (‏`403 Resource not accessible by integration` — جُرّب برمزَي الجلسة كليهما). فصار إلحاقُ سطرٍ
   # بـ`ops/kick.txt` ودفعُه يشعل الشوط. والمسارُ محصورٌ في هذا الملفّ وحدَه فلا يشتعل بدفعةٍ أخرى.
   push:
+    branches: [main]          # ⛔ `main` وحدَها: دفعةٌ إلى فرعِ عملٍ أشعلت شوطاً ثانياً (قِيس، D-065)
     paths: ['ops/kick.txt']
 
 permissions:
@@ -35,7 +36,8 @@ concurrency:
 
 jobs:
   factory:
-    if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok'
+    # حارسان لا واحد: بوّابةُ الإنفاق، **و`main` وحدَها** — فلا يكتب في مصدر الحقيقة شوطٌ من فرع
+    if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest      # المشغّل القياسيّ وحده (×1). ⛔ لا macOS ولا Windows
     timeout-minutes: 25         # سقفٌ صلب: 25 × 30 يوماً = 750 دقيقة/شهر
     steps:
