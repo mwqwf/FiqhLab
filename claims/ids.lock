@@ -28,6 +28,7 @@ claim:132fe8e9a5874251
 claim:14125b613c21867a
 claim:148cd56071059b37
 claim:14c300a0e39c9722
+claim:15549deefb5809f4
 claim:15dd4bea8dab33a2
 claim:1604a099d62dd2ff
 claim:1610feb53f075776
@@ -50,6 +51,7 @@ claim:1fc681b96b4f97e6
 claim:20d05ed29e3c86f6
 claim:2120d1d8b4e4ca8e
 claim:214fc79460659459
+claim:21a6860bf587a5ff
 claim:221466664e164d14
 claim:2330f0c140b249f1
 claim:23341b61bac0161a
@@ -124,6 +126,7 @@ claim:4e35899dd941fc30
 claim:4fbb568f306c38f4
 claim:50b6748797eb9d53
 claim:5148e6da17e9b60d
+claim:51a1e7c4bef24b62
 claim:51b242cec9d0dda5
 claim:51de324da33f322e
 claim:52d7251590d31e3c
@@ -189,6 +192,7 @@ claim:752d2a8ca911f598
 claim:7578ff27913d00e6
 claim:76583f9d42fa1afb
 claim:76f1aa8e72f75306
+claim:78d159ac5f676f46
 claim:7a0d9f1b3f02a4cb
 claim:7a5dcdaff9d3a3e7
 claim:7a6b8b8f8d7d8800
@@ -220,6 +224,7 @@ claim:86514e45f0a5dfc7
 claim:867743632f12762e
 claim:86b11f8e471b4ff8
 claim:86bfe2be2f22c201
+claim:8760e9ac452d578c
 claim:88492bf12bc663fd
 claim:887b2edc6c6c4a2f
 claim:88816487249c3e70
@@ -296,7 +301,9 @@ claim:b10e8abd3f021393
 claim:b13f030fd9ae6de7
 claim:b172d6d770847ff2
 claim:b202c31b10432aa0
+claim:b208756f1bfde8b1
 claim:b285075de1f6f9a2
+claim:b323a5dc4bbdc0d0
 claim:b37694077e785136
 claim:b377018d53347bcc
 claim:b3cfb3a415539fc1
@@ -358,6 +365,7 @@ claim:cf8a50827e8fbeb7
 claim:d1009e38da6fd5c7
 claim:d1d248976a3008ff
 claim:d21a0e96b8b27043
+claim:d224062dfa650b10
 claim:d232f9dfca91ba8e
 claim:d28647cb61b4704b
 claim:d29f0f29875025b7
@@ -449,6 +457,7 @@ claim:fed4c1ec55b72339
 loc:0034fe1c820c56f1
 loc:0155ec3bb75f5253
 loc:022dca93f4f10ee1
+loc:049b24014ae25a83
 loc:04e152cfe54d3f41
 loc:057073caed6cbb0d
 loc:061a5bd8d28220ad
@@ -490,6 +499,7 @@ loc:191fef5e22ce2b33
 loc:19eb22cad6aa02a9
 loc:1a17d5b06a90d480
 loc:1a9a0f99f3c2546b
+loc:1b00f49011cfb88d
 loc:1b65d27920ac0a00
 loc:1ba50a067c0968db
 loc:1ba9686e56c8c6e0
@@ -622,6 +632,7 @@ loc:715b6a3755aedfab
 loc:71db9ab27131f9c9
 loc:723317ba868c0aff
 loc:727db227772ff8a4
+loc:735db109e399a1b2
 loc:73cab4bc941e3525
 loc:752181e74930e21c
 loc:75be98ce047cac49
@@ -660,6 +671,7 @@ loc:8253482fc7d11dc4
 loc:82ec8f88858af4d2
 loc:83040fa861ac7751
 loc:8316aee8633a3067
+loc:8409e83b5e817432
 loc:84b85769a5c8e285
 loc:85efad3d7ff3d67f
 loc:85f7932ca3efe360
@@ -692,6 +704,7 @@ loc:96a9c3011332767d
 loc:9723918b3a442af0
 loc:98208b95b5dfd71b
 loc:98f1fc66011b025f
+loc:99ddadbe8a230cb0
 loc:9a6b298951763e39
 loc:9b3f5529c3f59611
 loc:9b457a202aad8985
@@ -719,6 +732,7 @@ loc:ac987be263986cd2
 loc:ace3f766f9ab0218
 loc:af0b919c6f01cfe8
 loc:afeccb9cdb76b910
+loc:b06fb38f4b3a78d3
 loc:b17377b7a5a17361
 loc:b208d1d974c2aedd
 loc:b2c258c0d87edecc
@@ -740,6 +754,7 @@ loc:beabd047ddcacf57
 loc:bee86a30d5c0ef5b
 loc:bf31024d981f758c
 loc:c0dcd697f1767d27
+loc:c18db533ad025dca
 loc:c1baecf69a8d2ebd
 loc:c2b8a46ab44c24f6
 loc:c2e3ccc504799c58
@@ -814,6 +829,7 @@ loc:f005cfc80ddfa7ef
 loc:f061081ed4f2c329
 loc:f07d5f10c29e6aeb
 loc:f0e65f079d6777c4
+loc:f0f134ed58b7df39
 loc:f1383c5d4e9ea86a
 loc:f142d86ddb7394e4
 loc:f24edb3d0486240f
@@ -894,6 +910,10 @@ masala:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar
 masala:faraid.b154.migdar_ma_yadfauhu_al_warith_al_muqir_lil_muqar_bih
 masala:faraid.b158.islam_al_warith_qabla_al_qismah
 masala:faraid.b158.mirath_qatil_amd
+masala:faraid.b166.apostate_estate_destination
+masala:faraid.b166.inheritance_different_kufr_religions
+masala:faraid.b166.inheriting_muslim_from_kafir
+masala:faraid.b166.joint_spousal_apostasy_marriage
 masala:faraid.b174.al_mawlud_bada_al_riddah
 masala:faraid.b174.awlad_al_murtaddayn_al_sighar
 masala:faraid.b174.irtidad_al_zawjayni_maan
@@ -1147,6 +1167,14 @@ qawl:faraid.b158.islam_al_warith_qabla_al_qismah.other.2
 qawl:faraid.b158.islam_al_warith_qabla_al_qismah.shafii
 qawl:faraid.b158.mirath_qatil_amd.other
 qawl:faraid.b158.mirath_qatil_amd.other.2
+qawl:faraid.b166.apostate_estate_destination.hanafi
+qawl:faraid.b166.apostate_estate_destination.hanbali
+qawl:faraid.b166.inheritance_different_kufr_religions.hanafi
+qawl:faraid.b166.inheritance_different_kufr_religions.hanbali
+qawl:faraid.b166.inheriting_muslim_from_kafir.hanafi
+qawl:faraid.b166.inheriting_muslim_from_kafir.other
+qawl:faraid.b166.joint_spousal_apostasy_marriage.hanafi
+qawl:faraid.b166.joint_spousal_apostasy_marriage.maliki
 qawl:faraid.b174.al_mawlud_bada_al_riddah.hanafi
 qawl:faraid.b174.al_mawlud_bada_al_riddah.hanbali
 qawl:faraid.b174.al_mawlud_bada_al_riddah.shafii
@@ -1851,6 +1879,32 @@ text:faraid.b158.mirath_qatil_amd.q.ar
 text:faraid.b158.mirath_qatil_amd.q.en
 text:faraid.b158.mirath_qatil_amd.title.ar
 text:faraid.b158.mirath_qatil_amd.title.en
+text:faraid.b166.apostate_estate_destination.q.ar
+text:faraid.b166.apostate_estate_destination.q.en
+text:faraid.b166.apostate_estate_destination.title.ar
+text:faraid.b166.apostate_estate_destination.title.en
+text:faraid.b166.deceased_is_kafir.name.ar
+text:faraid.b166.deceased_is_kafir.name.en
+text:faraid.b166.died_on_apostasy.name.ar
+text:faraid.b166.died_on_apostasy.name.en
+text:faraid.b166.different_religions.name.ar
+text:faraid.b166.different_religions.name.en
+text:faraid.b166.heir_is_muslim.name.ar
+text:faraid.b166.heir_is_muslim.name.en
+text:faraid.b166.inheritance_different_kufr_religions.q.ar
+text:faraid.b166.inheritance_different_kufr_religions.q.en
+text:faraid.b166.inheritance_different_kufr_religions.title.ar
+text:faraid.b166.inheritance_different_kufr_religions.title.en
+text:faraid.b166.inheriting_muslim_from_kafir.q.ar
+text:faraid.b166.inheriting_muslim_from_kafir.q.en
+text:faraid.b166.inheriting_muslim_from_kafir.title.ar
+text:faraid.b166.inheriting_muslim_from_kafir.title.en
+text:faraid.b166.joint_apostasy.name.ar
+text:faraid.b166.joint_apostasy.name.en
+text:faraid.b166.joint_spousal_apostasy_marriage.q.ar
+text:faraid.b166.joint_spousal_apostasy_marriage.q.en
+text:faraid.b166.joint_spousal_apostasy_marriage.title.ar
+text:faraid.b166.joint_spousal_apostasy_marriage.title.en
 text:faraid.b174.al_mawlud_bada_al_riddah.q.ar
 text:faraid.b174.al_mawlud_bada_al_riddah.q.en
 text:faraid.b174.al_mawlud_bada_al_riddah.title.ar
@@ -2741,6 +2795,11 @@ var:faraid.b154.iqrar_after_denial
 var:faraid.b154.tariqat_al_dafa
 var:faraid.b158.intentional_killing
 var:faraid.b158.islam_before_division
+var:faraid.b166.deceased_is_kafir
+var:faraid.b166.died_on_apostasy
+var:faraid.b166.different_religions
+var:faraid.b166.heir_is_muslim
+var:faraid.b166.joint_apostasy
 var:faraid.b174.born_6_months_after_apostasy
 var:faraid.b174.death_on_apostasy
 var:faraid.b174.fleeing_to_dar_harb
