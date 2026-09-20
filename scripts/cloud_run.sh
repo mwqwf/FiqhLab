@@ -9,6 +9,7 @@
 #   bash scripts/cloud_run.sh adjudicate      # تحكيمُ الطابور (D-048)
 #   bash scripts/cloud_run.sh reextract       # إعادةُ استخراج المقتطفات التي لم تُلصق
 #   bash scripts/cloud_run.sh books           # قراءةُ كتب المذاهب من الأرشيف (D-047)
+#   bash scripts/cloud_run.sh audit           # التدقيقُ البصريّ الآليّ — بوّابةُ الشحن (MC.7)
 #   bash scripts/cloud_run.sh corroborate|translate|extract|repair|values|all
 #
 # ⛔ وكلُّ شوطٍ يُنفق من رصيد المالك (حصّتُه المجانية نفدت — D-056): السقفُ ≤ 900 د/شهر،
@@ -17,7 +18,7 @@ set -uo pipefail
 REPO="${FIQHLAB_REPO:-mwqwf/FiqhLab}"
 STEP="${1:-all}"
 case "$STEP" in
-  all|extract|repair|reextract|values|adjudicate|books|corroborate|translate) ;;
+  all|extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate) ;;
   *) echo "⛔ خطوةٌ غير معروفة: $STEP"; sed -n '/الاستعمال:/,/^#$/p' "$0"; exit 2 ;;
 esac
 

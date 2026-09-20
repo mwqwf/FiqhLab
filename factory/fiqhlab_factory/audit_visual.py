@@ -295,6 +295,32 @@ def report(sheet: Path, log: bool = True, out_dir: Path | None = None) -> dict:
     return res
 
 
+def cycle(pack: str, limit: int = 0, out_dir: Path | None = None) -> dict:
+    """دورةُ التدقيق كاملةً لخطّ الإنتاج اليوميّ: ورقةٌ ← تشغيلٌ ← حكم.
+
+    **ولماذا لا تُسحب ورقةٌ جديدةٌ كلَّ يوم؟** لأن `pack.audit_gate` يشترط أن يكون مجتمعُ
+    التدقيق = عددَ دعاوى الباب اليوم؛ فما دامت المدوّنةُ لم تكبر، **تُستأنف الورقةُ القائمة**
+    (ونفادُ الحصّة أمسِ يُكمَّل اليوم) — ولو سُحبت ورقةٌ كلَّ يوم لما اكتملت واحدةٌ أبداً.
+    وإذا كبرت المدوّنةُ سُحبت ورقةٌ ببذرةٍ جديدة، ⛔ **ولا تُنتقى بذرةٌ بعد رؤية نتيجتها**:
+    الترقيمُ متتابعٌ آليّاً، وآخرُ تدقيقٍ هو الحَكَم ولو سبقه ناجح.
+    """
+    out = out_dir or AUDITS
+    population = len(audit.items(pack))
+    sheets = sorted(out.glob(f"{pack}.v*.jsonl"))
+    sheet, seed = None, 0
+    for p in sheets:
+        head, _ = read_sheet(p)
+        seed = max(seed, int(head.get("seed") or 0))
+        if head.get("population") == population:
+            sheet = p
+    if sheet is None:
+        sheet = sample(pack, seed=seed + 1, out_dir=out)
+    else:
+        print(f"→ استئنافُ الورقة القائمة {sheet.name} (المجتمعُ لم يتغيّر: {population})")
+    run(sheet, limit=limit)
+    return report(sheet, out_dir=out)
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
@@ -303,6 +329,10 @@ def main(argv: list[str]) -> int:
     opts = {a: b for a, b in zip(args, args[1:]) if a.startswith("--")}
     if cmd == "sample":
         sample(args[0], int(opts.get("--n", 0)), int(opts.get("--seed", 1)))
+    elif cmd == "cycle":
+        # ⛔ لا يُرجع رمزَ فشلٍ حين لا تجتاز الورقة: عدمُ الاجتياز حكمٌ صحيح، والبوّابةُ
+        # تمنع الشحنَ وحدَها. ولو أفشل الخطَّ اليوميّ لأوقف خطواتٍ لا علاقةَ لها بالتدقيق.
+        cycle(args[0], int(opts.get("--limit", 0)))
     elif cmd in ("run", "report"):
         p = Path(args[0])
         p = p if p.exists() else AUDITS / args[0]

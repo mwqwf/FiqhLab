@@ -7,6 +7,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fiqhlab_factory import audit_visual as av
 
@@ -148,6 +149,31 @@ class ReportTest(unittest.TestCase):
             p = self.build(tmp, lambda r: "wrong" if r.get("_forge") else "correct")
             av.report(p, log=True, out_dir=Path(tmp))
             self.assertEqual([], audit_gate("faraid", C(), log=Path(tmp) / "log.jsonl"))
+
+
+class CycleTest(unittest.TestCase):
+    """دورةُ الخطّ اليوميّ: **تُستأنف** الورقةُ ما دام المجتمعُ لم يكبر، ولا تُسحب بذرةٌ بالهوى."""
+
+    def run_cycle(self, tmp, population, verdicts="wrong"):
+        p = pool(population)
+        with mock.patch.object(av.audit, "items", lambda pack, **kw: p), \
+             mock.patch.object(av, "run", lambda sheet, limit=0: None), \
+             mock.patch.object(av, "report", lambda sheet, **kw: {"sheet": sheet.name, "pass": False}):
+            return av.cycle("faraid", out_dir=Path(tmp))
+
+    def test_the_same_population_resumes_the_same_sheet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = self.run_cycle(tmp, 120)
+            b = self.run_cycle(tmp, 120)
+            self.assertEqual(a["sheet"], b["sheet"], "⛔ ورقةٌ جديدةٌ كلَّ يوم لا تكتمل واحدةٌ منها أبداً")
+            self.assertEqual(1, len(list(Path(tmp).glob("faraid.v*.jsonl"))))
+
+    def test_a_grown_corpus_draws_a_new_sheet_with_the_next_seed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = self.run_cycle(tmp, 120)
+            b = self.run_cycle(tmp, 400)
+            self.assertNotEqual(a["sheet"], b["sheet"])
+            self.assertIn("v2", b["sheet"], "الترقيمُ متتابعٌ آلياً فلا تُنتقى بذرةٌ بعد رؤية نتيجتها")
 
 
 if __name__ == "__main__":

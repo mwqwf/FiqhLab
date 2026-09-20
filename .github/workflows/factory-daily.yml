@@ -19,7 +19,7 @@ on:
         required: false
         default: all
         type: choice
-        options: [all, extract, repair, reextract, values, adjudicate, books, corroborate, translate]
+        options: [all, extract, repair, reextract, values, adjudicate, books, audit, corroborate, translate]
 
 permissions:
   contents: write
