@@ -59,7 +59,8 @@ class SkillsExplainTest {
 
     @Test fun `لكل مهارة مسألة تولد حتميا`() {
         for (skill in FaraidSkills.ALL - FaraidSkills.MUNASAKHA) {
-            val m = if (skill == FaraidSkills.JADD_IKHWA || skill == FaraidSkills.MUSHARRAKA) Madhhab.SHAFII else null
+            // مهارات مواضع الخلاف لا تُولَّد إلا بمذهبٍ يحسمها (الجد مع الإخوة، والمشرّكة، والردّ)
+            val m = if (skill in listOf(FaraidSkills.JADD_IKHWA, FaraidSkills.MUSHARRAKA, FaraidSkills.RADD)) Madhhab.HANBALI else null
             val e = FaraidDrill.problem(skill, seed = 3, madhhab = m)
             assertNotNull("لا مسألة لمهارة $skill", e)
             assertTrue(skill in FaraidSkills.of(Faraid.solve(e!!, m)))

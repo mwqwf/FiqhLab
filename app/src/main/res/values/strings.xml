@@ -197,6 +197,10 @@
     <string name="faraid_step_unsupported_dhawu_al_arham">لا وارث من أصحاب الفروض ولا العصبة: ذوو الأرحام غير مدعومين بعد، فلا يُقرَّب الحساب</string>
     <string name="faraid_step_unsupported_radd_ala_zawj">لا وارث غير أحد الزوجين: الردّ عليه أو إلى غيره موضع خلاف غير مدعوم بعد</string>
     <string name="faraid_step_unsupported_no_heirs">لا ورثة</string>
+    <string name="faraid_step_unsupported_radd">بقي فضلٌ بلا عاصب: أيُردّ على أهل الفروض أم هو لبيت المال؟ اختر مذهباً ليُحسب</string>
+    <string name="faraid_step_bayt_al_mal">لا ردّ عند هذا المذهب: الفاضل %1$s من %2$s لبيت المال</string>
+    <string name="faraid_radd_ala_ahl_al_furud">الردّ على أهل الفروض</string>
+    <string name="faraid_al_fadil_li_bayt_al_mal">الفاضل لبيت المال</string>
     <string name="faraid_heir_husband">الزوج</string>
     <string name="faraid_heir_wife">الزوجة</string>
     <string name="faraid_heir_son">الابن</string>

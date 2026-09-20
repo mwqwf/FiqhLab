@@ -28,6 +28,9 @@ class FaraidTest {
 
     private fun solve(vararg h: Pair<Heir, Int>) = Faraid.solve(mapOf(*h))
 
+    /** مسائل الردّ يلزمها مذهبٌ يحسم الخلاف فيه (الحنابلة يردّون)، وبلا مذهبٍ تُعلن (D-035). */
+    private fun solveRadd(vararg h: Pair<Heir, Int>) = Faraid.solve(mapOf(*h), Madhhab.HANBALI)
+
     private fun assertShares(s: Solution, corrected: Long, vararg expected: Pair<Heir, Long>) {
         assertNull("لم تُحلّ: ${s.unsupported}", s.unsupported)
         assertEquals("المصحّ", corrected, s.corrected)
@@ -99,13 +102,14 @@ class FaraidTest {
 
     // ── الردّ ────────────────────────────────────────────────────────────────
     @Test fun `أم وبنت — ردّ`() {
-        val s = solve(MOTHER to 1, DAUGHTER to 1)
+        val s = solveRadd(MOTHER to 1, DAUGHTER to 1)
         assertTrue(s.radd)
+        assertEquals(Unsupported.RADD, solve(MOTHER to 1, DAUGHTER to 1).unsupported)   // بلا مذهبٍ يُعلن
         assertShares(s, 4, MOTHER to 1, DAUGHTER to 3)
     }
 
     @Test fun `زوج وأم — الباقي يُردّ على الأم لا على الزوج`() {
-        val s = solve(HUSBAND to 1, MOTHER to 1)
+        val s = solveRadd(HUSBAND to 1, MOTHER to 1)
         assertTrue(s.radd)
         assertShares(s, 2, HUSBAND to 1, MOTHER to 1)
     }
@@ -114,7 +118,7 @@ class FaraidTest {
         assertEquals(Unsupported.RADD_ALA_ZAWJ, solve(HUSBAND to 1).unsupported)
 
     @Test fun `زوجة وبنت وأم — الردّ على غير الزوجة`() {
-        val s = solve(WIFE to 1, DAUGHTER to 1, MOTHER to 1)
+        val s = solveRadd(WIFE to 1, DAUGHTER to 1, MOTHER to 1)
         assertTrue(s.radd)
         // للزوجة الثمن، والباقي (٧/٨) يُردّ على البنت والأم أرباعاً: ٣ للبنت و١ للأم من كل ٤
         assertShares(s, 32, WIFE to 4, DAUGHTER to 21, MOTHER to 7)
@@ -162,7 +166,7 @@ class FaraidTest {
             HUSBAND to 3, FULL_SISTER to 3, PAT_SISTER to 1)
 
     @Test fun `الشقيقتان تحجبان الأخت لأب`() {
-        val s = solve(FULL_SISTER to 2, PAT_SISTER to 1, FULL_BROTHER to 0, MOTHER to 1)
+        val s = solveRadd(FULL_SISTER to 2, PAT_SISTER to 1, FULL_BROTHER to 0, MOTHER to 1)
         assertTrue(s.blocked.any { it.heir == PAT_SISTER && it.by == FULL_SISTER })
     }
 
@@ -188,7 +192,7 @@ class FaraidTest {
 
     // ── بنت الابن ────────────────────────────────────────────────────────────
     @Test fun `بنتان تحجبان بنت الابن إلا بابن ابن يعصّبها`() {
-        val s = solve(DAUGHTER to 2, SON_DAUGHTER to 1)
+        val s = solveRadd(DAUGHTER to 2, SON_DAUGHTER to 1)
         assertTrue(s.blocked.any { it.heir == SON_DAUGHTER && it.by == DAUGHTER })
         val t = solve(DAUGHTER to 2, SON_DAUGHTER to 1, SON_SON to 1)
         assertShares(t, 9, DAUGHTER to 3, SON_SON to 2, SON_DAUGHTER to 1)

@@ -197,6 +197,10 @@
     <string name="faraid_step_unsupported_dhawu_al_arham">No sharer or agnate: distant kindred are not supported yet, so nothing is approximated</string>
     <string name="faraid_step_unsupported_radd_ala_zawj">Only a spouse inherits: whether the surplus returns to them is disputed and not supported yet</string>
     <string name="faraid_step_unsupported_no_heirs">No heirs</string>
+    <string name="faraid_step_unsupported_radd">A surplus remains with no agnate: does it return to the sharers or go to the treasury? Choose a school</string>
+    <string name="faraid_step_bayt_al_mal">No radd in this school: the remaining %1$s of %2$s goes to the public treasury</string>
+    <string name="faraid_radd_ala_ahl_al_furud">returning the surplus to the sharers</string>
+    <string name="faraid_al_fadil_li_bayt_al_mal">the surplus goes to the treasury</string>
     <string name="faraid_heir_husband">husband</string>
     <string name="faraid_heir_wife">wife</string>
     <string name="faraid_heir_son">son</string>

@@ -107,7 +107,8 @@ object Faraid {
         val siblings = listOf(FULL_BROTHER, FULL_SISTER, PAT_BROTHER, PAT_SISTER, MAT_SIBLING)
 
         if (n(SON) > 0) listOf(SON_SON, SON_DAUGHTER).forEach { block(it, SON) }
-        if (desc) block(MAT_SIBLING, if (n(SON) > 0) SON else if (n(DAUGHTER) > 0) DAUGHTER else SON_SON)
+        // الحاجب يُسمّى بمن هو في التركة فعلاً: «حجبه ابنُ الابن» ولا ابنَ ابنٍ فيها كذبٌ في الشرح
+        if (desc) block(MAT_SIBLING, listOf(SON, DAUGHTER, SON_SON, SON_DAUGHTER).first { n(it) > 0 })
         if (maleDesc) (siblings + lowerAsaba).forEach { block(it, if (n(SON) > 0) SON else SON_SON) }
         val fatherBlocks = if (Khilaf.JADDA_TARITH_MAA_IBNIHA in khilaf) emptyList() else listOf(GRANDMOTHER_PAT)
         if (n(FATHER) > 0) (siblings + lowerAsaba + GRANDFATHER + fatherBlocks).forEach { block(it, FATHER) }
@@ -249,14 +250,22 @@ object Faraid {
                 add(code, residue, *asabaMembers.toTypedArray())
             }
         } else if (residue.isPositive) {
-            // لا عاصب: ردٌّ على أصحاب الفروض غير الزوجين
+            // لا عاصب: أيُردّ الفاضل على أهل الفروض (الحنفية والحنابلة) أم هو لبيت المال (مشهور
+            // مالك والشافعي)؟ خلافٌ لا يُحسم صامتاً — وبلا مذهبٍ يُعلن ولا يُقرَّب.
             val raddIdx = parts.indices.filter { i -> parts[i].members.keys.none { it.isSpouse } }
             if (raddIdx.isEmpty()) return Solution(unsupported = Unsupported.RADD_ALA_ZAWJ)
-            radd = true
-            val sum = raddIdx.fold(Fraction.ZERO) { a, i -> a + parts[i].share }
-            for (i in raddIdx) {
-                val p = parts[i]
-                parts[i] = p.copy(code = p.code + "+radd", share = (p.share / sum) * (Fraction.ONE - spouse))
+            when (madhhab) {
+                null -> return Solution(unsupported = Unsupported.RADD)
+                Madhhab.HANAFI, Madhhab.HANBALI -> {
+                    khilaf += Khilaf.RADD
+                    radd = true
+                    val sum = raddIdx.fold(Fraction.ZERO) { a, i -> a + parts[i].share }
+                    for (i in raddIdx) {
+                        val p = parts[i]
+                        parts[i] = p.copy(code = p.code + "+radd", share = (p.share / sum) * (Fraction.ONE - spouse))
+                    }
+                }
+                else -> khilaf += Khilaf.BAYT_AL_MAL       // يبقى الفاضل خارج الأنصبة، ويُحسب سهامه أدناه
             }
         }
         if (parts.isEmpty()) return Solution(unsupported = Unsupported.DHAWU_AL_ARHAM)
@@ -281,7 +290,12 @@ object Faraid {
             val unit = raw[i] * factor / p.heads
             for (h in p.members.keys) perHead[h] = unit * if (h.male) p.maleWeight else 1
         }
-        return Solution(parts, base, awl, corrected, perHead, blocked, exhausted, radd,
+        // الفاضل لبيت المال (لا ردّ): سهامه من المصحّ، وليست لوارث
+        val baytAlMal = if (Khilaf.BAYT_AL_MAL in khilaf) (residue * corrected).n else 0L
+        // والسقوط بالاستغراق لا يُحكم به إلا على مَن لم يأخذ شيئاً: الأبُ عاصبٌ **وله فرضه**،
+        // فلا يُقال «سقط» وهو آخذٌ سدسه (وإلا كذب الشرح والتشخيص والتمرين معاً).
+        exhausted.retainAll { (perHead[it] ?: 0L) == 0L }
+        return Solution(parts, base, awl, corrected, perHead, blocked, exhausted, radd, baytAlMal,
             madhhab = madhhab, khilaf = khilaf)
     }
 

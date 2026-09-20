@@ -60,7 +60,7 @@ object FaraidSkills {
         if (Khilaf.JADD_HAJB_IKHWA in s.khilaf) out += JADD_IKHWA
         if (Khilaf.NO_TASHRIK in s.khilaf) out += MUSHARRAKA
         if (s.awl > 0) out += AWL
-        if (s.radd) out += RADD
+        if (s.radd || s.baytAlMal > 0) out += RADD       // مسألةُ الفاضل: ردّاً أو بيتَ مال
         if (s.corrected != (if (s.awl > 0) s.awl else s.base)) out += TASHIH
         return out
     }
@@ -147,7 +147,9 @@ object FaraidDiagnosis {
                 break
             }
         }
-        if (out.isEmpty()) out += if (sum.compareTo(Fraction.ONE) != 0) FaraidErrors.SUM_NOT_ONE else FaraidErrors.WRONG_SHARE
+        // المتوقَّع مجموعُ أنصبة الورثة، وقد يكون دون الواحد إذا كان الفاضل لبيت المال
+        val rightSum = heirs.fold(Fraction.ZERO) { a, h -> a + right.getValue(h) }
+        if (out.isEmpty()) out += if (sum.compareTo(rightSum) != 0) FaraidErrors.SUM_NOT_ONE else FaraidErrors.WRONG_SHARE
         return out.toList()
     }
 }

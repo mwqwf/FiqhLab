@@ -43,7 +43,11 @@ object FaraidExplain {
         }
         out += Explained("faraid_step_asl", listOf(s.base.toString()), rule = "qaida:faraid.asl")
         if (s.awl > 0) out += Explained("faraid_step_awl", listOf(s.base.toString(), s.awl.toString()), rule = "qaida:faraid.awl")
-        if (s.radd) out += Explained("faraid_step_radd", emptyList(), rule = "qaida:faraid.radd")
+        if (s.radd) out += Explained("faraid_step_radd", emptyList(), rule = "qaida:faraid.radd", khilaf = Khilaf.RADD)
+        if (s.baytAlMal > 0) {
+            out += Explained("faraid_step_bayt_al_mal", listOf(s.baytAlMal.toString(), s.corrected.toString()),
+                rule = "qaida:faraid.bayt_al_mal", khilaf = Khilaf.BAYT_AL_MAL)
+        }
         val pot = if (s.awl > 0) s.awl else s.base
         if (s.corrected != pot) {
             out += Explained("faraid_step_tashih", listOf(pot.toString(), (s.corrected / pot).toString(), s.corrected.toString()),
@@ -59,7 +63,8 @@ object FaraidExplain {
     fun allTextKeys(): Set<String> {
         val keys = LinkedHashSet<String>()
         keys += listOf("faraid_step_invalid", "faraid_step_khilaf", "faraid_step_hajb", "faraid_step_istighraq",
-            "faraid_step_asl", "faraid_step_awl", "faraid_step_radd", "faraid_step_tashih", "faraid_step_sahm")
+            "faraid_step_asl", "faraid_step_awl", "faraid_step_radd", "faraid_step_bayt_al_mal",
+            "faraid_step_tashih", "faraid_step_sahm")
         Unsupported.entries.forEach { keys += "faraid_step_unsupported_${it.name.lowercase()}" }
         PART_CODES.forEach { keys += "faraid_step_${it.replace(':', '_').replace('+', '_')}" }
         Heir.entries.forEach { keys += heirKey(it) }
@@ -78,5 +83,6 @@ object FaraidExplain {
     ).flatMap { if (it.startsWith("fard:")) listOf(it, "$it+radd") else listOf(it) }   // الردّ على أصحاب الفروض وحدهم
 
     val KHILAF_CODES = listOf(Khilaf.JADD_HAJB_IKHWA, Khilaf.JADD_MUQASAMA, Khilaf.MUADDA, Khilaf.AKDARIYYA,
-        Khilaf.TASHRIK, Khilaf.NO_TASHRIK, Khilaf.JADDA_TARITH_MAA_IBNIHA, Khilaf.JADDA_MAHJUBA_BI_IBNIHA)
+        Khilaf.TASHRIK, Khilaf.NO_TASHRIK, Khilaf.JADDA_TARITH_MAA_IBNIHA, Khilaf.JADDA_MAHJUBA_BI_IBNIHA,
+        Khilaf.RADD, Khilaf.BAYT_AL_MAL)
 }

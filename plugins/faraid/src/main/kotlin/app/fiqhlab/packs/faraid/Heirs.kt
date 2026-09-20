@@ -56,6 +56,7 @@ enum class Unsupported {
     MUSHARRAKA,            // المشرّكة: تشريك عمر أو إسقاط الجمهور — خلاف يحتاج M5.2
     DHAWU_AL_ARHAM,        // لا وارث من المدعومين: ذوو الأرحام (تنزيل/قرابة)
     RADD_ALA_ZAWJ,         // لا عاصب ولا صاحب فرض غير الزوج: ردّ على الزوجين أو بيت المال — خلاف
+    RADD,                  // فضلٌ عن الفروض بلا عاصب: ردٌّ على أهل الفروض أم لبيت المال؟ — خلاف يحتاج M5.2
     JADDA_MAA_IBNIHA,      // أم الأب مع الأب: يحجبها الجمهور، وترث معه عند الحنابلة — خلاف يحتاج M5.2
     NO_HEIRS,              // لا ورثة أصلاً
 }
@@ -76,6 +77,8 @@ object Khilaf {
     const val NO_TASHRIK = "khilaf:la_tashrik"                       // المشرّكة: يسقط الأشقاء
     const val JADDA_TARITH_MAA_IBNIHA = "khilaf:jadda_tarith_maa_ibniha"
     const val JADDA_MAHJUBA_BI_IBNIHA = "khilaf:jadda_mahjuba_bi_ibniha"
+    const val RADD = "khilaf:radd_ala_ahl_al_furud"                  // يُردّ الفاضل على أهل الفروض (الحنفية والحنابلة)
+    const val BAYT_AL_MAL = "khilaf:al_fadil_li_bayt_al_mal"         // لا ردّ، والفاضل لبيت المال (مشهور مالك والشافعي)
 }
 
 /**
@@ -95,12 +98,14 @@ data class Solution(
      */
     val exhausted: List<Heir> = emptyList(),
     val radd: Boolean = false,
+    /** سهامُ بيت المال من المصحّ حين لا ردّ (مشهور مالك والشافعي): ليست لوارث، وتدخل في الحساب. */
+    val baytAlMal: Long = 0,
     val unsupported: Unsupported? = null,
     val madhhab: Madhhab? = null,
     /** مواضع الخلاف التي حُسمت بالمذهب في هذه المسألة (رموز `Khilaf`). فارغةٌ إن لم يكن فيها خلاف. */
     val khilaf: List<String> = emptyList(),
 ) {
     val solved get() = unsupported == null
-    /** مجموع السهام بعد التصحيح = المصحّ (حارس داخلي). */
-    fun total(): Long = parts.sumOf { p -> p.members.entries.sumOf { (h, n) -> (sharesPerHead[h] ?: 0) * n } }
+    /** مجموع السهام بعد التصحيح = المصحّ (حارس داخلي)، وسهامُ بيت المال منها. */
+    fun total(): Long = parts.sumOf { p -> p.members.entries.sumOf { (h, n) -> (sharesPerHead[h] ?: 0) * n } } + baytAlMal
 }

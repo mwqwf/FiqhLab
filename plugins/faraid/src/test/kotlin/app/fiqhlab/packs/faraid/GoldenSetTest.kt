@@ -25,8 +25,10 @@ class GoldenSetTest {
 
     /** قارئ JSONL صغير يكفي هذا الملف: لا اعتمادات في الحزمة (كما في المحرك). */
     private fun parse(line: String): Case {
-        fun str(key: String): String? = Regex("\"$key\"\\s*:\\s*(\"([^\"]*)\"|null)").find(line)?.groupValues?.get(2)
-            ?.takeIf { !line.contains("\"$key\":null") }
+        fun str(key: String): String? {
+            val m = Regex("\"$key\"\\s*:\\s*(null|\"([^\"]*)\")").find(line) ?: return null
+            return if (m.groupValues[1] == "null") null else m.groupValues[2]
+        }
         fun num(key: String): Long = Regex("\"$key\"\\s*:\\s*(\\d+)").find(line)!!.groupValues[1].toLong()
         fun map(key: String): Map<Heir, Long> {
             val body = Regex("\"$key\"\\s*:\\s*\\{([^}]*)}").find(line)!!.groupValues[1]
