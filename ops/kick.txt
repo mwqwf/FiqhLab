@@ -1,3 +1,4 @@
 # ⚡ زنادُ الأشواط (D-065): آخرُ سطرٍ هو الخطوةُ التي تُشعَل عند دفع هذا الملف.
 # الخطوات: all|extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate
 audit  # أوّلُ تشغيلٍ حقيقيّ للمدقّق البصريّ (MC.7)
+audit  # الشوط الثاني: بعد إصلاح Expr
