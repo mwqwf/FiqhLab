@@ -11,6 +11,18 @@ ROWS = [{"why": adj.DISPUTE, "qawl": f"qawl:faraid.m{i}.hanbali"} for i in range
 
 
 class CalibrationTest(unittest.TestCase):
+    def test_arbiter_is_a_third_model_family(self):
+        used = {adj.model_family(m) for m in adj.EXTRACTOR + adj.VERIFIER}
+        self.assertTrue(adj.ARBITER)
+        self.assertTrue(all(adj.model_family(m) not in used for m in adj.ARBITER))
+
+    def test_guard_refuses_an_extractor_model_as_arbiter(self):
+        with mock.patch.object(adj, "ARBITER", [adj.EXTRACTOR[0]]), \
+             mock.patch.object(adj, "Client") as client:
+            with self.assertRaisesRegex(RuntimeError, "ليس من عائلة ثالثة"):
+                adj._arbiter_client()
+        client.assert_not_called()
+
     def calibrate(self, answers, rows=None):
         """`answers`: قائمةُ أحكامٍ أو استثناءات يردّها الحَكَمُ بالتتابع."""
         it = iter(answers)

@@ -28,12 +28,27 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT
 from .extract import MADHHABS
-from .llm import Client, Exhausted
+from .llm import Client, EXTRACTOR, VERIFIER, Exhausted, model_family
 from .review import DISPUTE, LOG, QUEUE, _rows
 from .trust import load_store
 
-# عائلةٌ ثالثة غير عائلتي المستخرِج (gemini) والمدقّق (gemma): الاستقلالُ شرطُ التحكيم
-ARBITER = ["gemini-3.8-pro", "gemini-3.8-flash", "gemini-flash-latest"]
+# عائلةٌ ثالثة غير عائلتي المستخرِج (gemini) والمدقّق (gemma): الاستقلالُ شرطُ التحكيم.
+# هذه نماذجُ ذاتُ حصصٍ مجانية موثقة في Groq/Cloudflare؛ ولا تُعتمد الجودة إلا بعد معايرة العشرين.
+ARBITER = [
+    "groq:openai/gpt-oss-120b",
+    "groq:qwen/qwen3.8-27b",
+    "cloudflare:@cf/openai/gpt-oss-120b",
+    "cloudflare:@cf/qwen/qwen3.8-27b",
+]
+
+
+def _arbiter_client() -> Client:
+    """يرفض الحسم إن تسلّل نموذجٌ من عائلة المستخرج أو المدقّق إلى قائمة الحَكَم."""
+    used = {model_family(m) for m in EXTRACTOR + VERIFIER}
+    bad = [m for m in ARBITER if model_family(m) in used]
+    if bad:
+        raise RuntimeError("الحَكَم ليس من عائلة ثالثة مستقلة: " + "، ".join(bad))
+    return Client(ARBITER)
 
 PROMPT = """أنت حَكَمٌ مستقلّ. اختلف نموذجان في دعوى نسبةٍ فقهية، وإليك ما يلزم للفصل.
 
@@ -186,7 +201,7 @@ def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None
         extra = [{"qawl": q, "verifier": {}, "_any": True} for q in sorted(ctxt.get("entities", {}))
                  if q.startswith(f"qawl:{pack}.") and q not in seen]
         rows = rows + extra
-    arb, rnd, rejected, asked = Client(ARBITER), random.Random(7), 0, 0
+    arb, rnd, rejected, asked = _arbiter_client(), random.Random(7), 0, 0
     for r in rows:
         if asked >= n:
             break
@@ -239,7 +254,7 @@ def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibratio
             return {}
     if limit:
         targets = targets[:limit]
-    arb = Client(ARBITER)
+    arb = _arbiter_client()
     stats = {"accept": 0, "reject": 0, "abstain": 0, "skipped": 0}
     decisions: list[tuple[str, str, str, str]] = []
     pending: list[tuple[str, str, str, str]] = []

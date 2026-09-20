@@ -8,7 +8,7 @@ INV-02: النموذج في المصنع لا في الحقيقة — كل ما 
 ولا يتحقّق تامّاً بعائلتين من بيتٍ واحد. فصار اسمُ النموذج يقبل بادئةَ مزوّده:
 
     "gemini-3.8-flash"            ⇐ Gemini (الافتراضيّ، فلا يتغيّر شيءٌ ممّا كُتب قبلُ)
-    "groq:llama-3.3-70b-versatile"  ·  "github:gpt-4o-mini"  ·  "openrouter:…"  ·  "cloudflare:…"
+    "groq:openai/gpt-oss-120b"  ·  "github:gpt-4o-mini"  ·  "openrouter:…"  ·  "cloudflare:…"
 
 ⛔ **ومزوّدٌ لا مفتاحَ له يُتخطّى صامتاً** فلا يُعطّل الشوطَ غيابُ مفتاحٍ اختياريّ؛ ومزوّدٌ يطلب
 بطاقةً أو يتدرّب على ما يُرسَل إليه **لا يُضاف هنا** (D-052) — ونصوصُنا ملكٌ عامّ على كل حال.
@@ -54,6 +54,21 @@ def split_model(name: str) -> tuple[str, str]:
     """`groq:llama-3.3` ⇒ («groq», «llama-3.3»)؛ وبلا بادئةٍ فالمزوّدُ Gemini (توافقُ ما مضى)."""
     provider, _, model = name.partition(":")
     return (provider, model) if model and provider in PROVIDERS else ("gemini", name)
+
+
+def model_family(name: str) -> str:
+    """اسمُ العائلة المستقلة، لا اسمُ المضيف الذي يشغّلها.
+
+    لا يكفي اختلافُ المزوّد: تشغيلُ Llama نفسه عند Groq وCloudflare لا يصنع شاهدين مستقلّين.
+    وما لم تُعرف عائلته يُرفض بدل أن يُعدّ مستقلاً بالتخمين.
+    """
+    model = split_model(name)[1].lower()
+    for marker, family in (("gpt-oss", "gpt-oss"), ("gemini", "gemini"), ("gemma", "gemma"),
+                           ("qwen", "qwen"), ("llama", "llama"), ("mistral", "mistral"),
+                           ("deepseek", "deepseek"), ("gpt", "gpt")):
+        if marker in model:
+            return family
+    raise ValueError(f"عائلةُ النموذج غير معروفة فلا تُعدّ مستقلة: {name}")
 
 
 def provider_keys(provider: str) -> list[str]:
