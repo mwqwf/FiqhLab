@@ -288,6 +288,8 @@
     <string name="privacy_body">No account, no sign-in, and nothing about your progress or searches leaves your device. Backup is entirely in your hands. The internet is used only to update content packs, and the app works fully without it.</string>
     <string name="terms_title">Terms</string>
     <string name="terms_body">This app reports scholars\' opinions with their sources for learning and comparison; it issues no fatwa for a specific case and prefers none on your behalf. Subscriptions renew automatically through your Play account until cancelled, and the founders plan is a one-time purchase.</string>
+    <string name="dev_pack_picker">Pack (development)</string>
+    <string name="dev_pack_note">For previewing real content before it is linked to its sources; reopen the app after switching.</string>
     <string name="updates">Pack updates</string>
     <string name="check_updates">Check for updates</string>
     <string name="update_updated">Pack updated — reopen the app</string>

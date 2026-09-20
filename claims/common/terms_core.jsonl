@@ -1,0 +1,18 @@
+{"entity": "Term", "ar": "باطل", "gloss": {"en": "void"}, "id": "term:hukm.batil", "translit": ["batil"]}
+{"entity": "Term", "ar": "فاسد", "gloss": {"en": "defective"}, "id": "term:hukm.fasid", "translit": ["fasid"]}
+{"entity": "Term", "ar": "حرام", "gloss": {"en": "prohibited"}, "id": "term:hukm.haram", "translit": ["haram"]}
+{"entity": "Term", "ar": "جائز", "gloss": {"en": "permissible"}, "id": "term:hukm.jaiz", "translit": ["jaiz"]}
+{"entity": "Term", "ar": "لا يجوز", "gloss": {"en": "not permitted"}, "id": "term:hukm.la_yajuz", "translit": ["la yajuz"]}
+{"entity": "Term", "ar": "مكروه", "gloss": {"en": "disliked"}, "id": "term:hukm.makruh", "translit": ["makruh"]}
+{"entity": "Term", "ar": "مندوب", "gloss": {"en": "recommended"}, "id": "term:hukm.mandub", "translit": ["mandub"]}
+{"entity": "Term", "ar": "مباح", "gloss": {"en": "neutral"}, "id": "term:hukm.mubah", "translit": ["mubah"]}
+{"entity": "Term", "ar": "منتفٍ", "gloss": {"en": "not affirmed"}, "id": "term:hukm.muntafi", "translit": ["muntafi"]}
+{"entity": "Term", "ar": "صحيح", "gloss": {"en": "valid"}, "id": "term:hukm.sahih", "translit": ["sahih"]}
+{"entity": "Term", "ar": "ثابت", "gloss": {"en": "affirmed"}, "id": "term:hukm.thabit", "translit": ["thabit"]}
+{"entity": "Term", "ar": "لم يُنصّ عليه في المصادر المدخلة", "gloss": {"en": "not stated in the entered sources"}, "id": "term:hukm.unknown", "translit": []}
+{"entity": "Term", "ar": "واجب", "gloss": {"en": "obligatory"}, "id": "term:hukm.wajib", "translit": ["wajib"]}
+{"entity": "Term", "ar": "الحنفية", "gloss": {"en": "Hanafis"}, "id": "term:madhhab.hanafi", "translit": ["hanafi"]}
+{"entity": "Term", "ar": "الحنابلة", "gloss": {"en": "Hanbalis"}, "id": "term:madhhab.hanbali", "translit": ["hanbali"]}
+{"entity": "Term", "ar": "المالكية", "gloss": {"en": "Malikis"}, "id": "term:madhhab.maliki", "translit": ["maliki"]}
+{"entity": "Term", "ar": "الشافعية", "gloss": {"en": "Shafiis"}, "id": "term:madhhab.shafii", "translit": ["shafii"]}
+{"entity": "Term", "ar": "الظاهرية", "gloss": {"en": "Zahiris"}, "id": "term:madhhab.zahiri", "translit": ["zahiri"]}

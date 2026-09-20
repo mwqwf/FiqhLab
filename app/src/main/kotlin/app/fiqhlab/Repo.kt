@@ -35,8 +35,14 @@ object Packs {
      * المضمّنة أولاً، فإن كان في مجلد الملفات حزمةٌ **أحدث ومتحقَّقة** فهي المقدَّمة (M6.1).
      * وفسادُ المحدَّثة لا يُعطّل التطبيق: يرجع إلى المضمّنة ويبقى يعمل بلا إنترنت (INV-07).
      */
+    /** الحزم المضمّنة المتاحة (لكلٍّ بيانُها): تُعرض في الإعدادات داخل حزمة التطوير وحدها. */
+    fun available(ctx: Context): List<String> =
+        (ctx.assets.list("")?.toList() ?: emptyList()).filter { name ->
+            runCatching { ctx.assets.open("$name/manifest.json").close(); true }.getOrDefault(false)
+        }.sorted()
+
     fun loadBundled(ctx: Context): Loaded {
-        val id = "dev"
+        val id = Prefs(ctx).pack.takeIf { it in available(ctx) } ?: "dev"
         val manifest = ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() }
         val graph = ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }
         val (m, g) = PackLoader.load(manifest, graph)
@@ -71,6 +77,11 @@ class Prefs(ctx: Context) {
     var plan: Plan
         get() = if (p.getBoolean("pro", false)) Plan.PRO else Plan.FREE
         set(v) = p.edit().putBoolean("pro", v == Plan.PRO).apply()
+
+    /** الحزمة المختارة (للتطوير فقط: معاينةُ محتوًى حقيقيّ قبل M5.3). الافتراض `dev`. */
+    var pack: String
+        get() = p.getString("pack", "dev")!!
+        set(v) = p.edit().putString("pack", v).apply()
 
     /** مدى الحياة للمؤسسين: شراءٌ مرّةً واحدة لا يُسحب بغياب اشتراك. */
     var lifetime: Boolean

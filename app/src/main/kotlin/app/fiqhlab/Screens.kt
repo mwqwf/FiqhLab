@@ -201,7 +201,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             qawls.isEmpty() -> Text(t.hukm("UNKNOWN", ui.lang))
             hukms.size == 1 -> Text(stringResource(R.string.all_entered, t.hukm(hukms[0], ui.lang)))
             else -> Text(stringResource(R.string.khilaf) + " " +
-                qawls.joinToString(" · ") { "${t.madhhab(it.str("madhhab"), ui.lang)}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" })
+                qawls.joinToString(" · ") { "${t.label(it.str("id"), ui.lang)}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" })
         }
         if (qawls.any { cond(it).isNotEmpty() } && depth == 0) Text(stringResource(R.string.khilaf_note), style = MaterialTheme.typography.bodySmall)
 
@@ -227,7 +227,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             Section(stringResource(R.string.compare))
             qawls.forEach { q ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                    Text(t.madhhab(q.str("madhhab"), ui.lang), Modifier.weight(1f))
+                    Text(t.label(q.str("id"), ui.lang), Modifier.weight(1f))
                     Text(t.hukm(ExerciseGen.rulingOf(q), ui.lang), Modifier.weight(1f))
                     Text(codeText("rank", q.str("rank_in_madhhab")), Modifier.weight(1f))
                     Text(q.str("trust"), Modifier.weight(0.5f))
@@ -310,6 +310,13 @@ fun SettingsTab(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
         LensPicker(ui)
         Section(stringResource(R.string.pick_madhhab))
         MadhhabPicker(data, ui)
+        // مبدّل الحزمة: في حزمة التطوير وحدها، لمعاينة محتوًى حقيقيّ قبل M5.3 (D-041)
+        if (data.manifest.dev) {
+            Section(stringResource(R.string.dev_pack_picker))
+            val packs = remember { Packs.available(ctx) }
+            Chips(packs, { it == ui.prefs.pack }, { it }) { ui.prefs.pack = it }
+            Text(stringResource(R.string.dev_pack_note), style = MaterialTheme.typography.bodySmall)
+        }
         Section(stringResource(R.string.pro_title))
         Button({ go(Screen.Pro) }) { Text(stringResource(R.string.pro_title)) }
         Section(stringResource(R.string.updates))

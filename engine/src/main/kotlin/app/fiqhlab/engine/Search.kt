@@ -96,7 +96,9 @@ class Texts(private val g: Graph) {
         }
         return when {
             ref.startsWith("term:") -> term(ref, lang)
-            ref.startsWith("qawl:") -> madhhab(e.str("madhhab"), lang)
+            // القولُ يُنسب إلى صاحبه المسمّى إن سمّاه الكتاب («الخرقي»، «ابن مسعود»)، وإلا فمذهبُه:
+            // «الحكاية قبل الدعوى» (D-021) تقتضي أن يُرى الاسمُ كما هو في المصدر.
+            ref.startsWith("qawl:") -> e.strOrNull("holder")?.takeIf { it.isNotBlank() } ?: madhhab(e.str("madhhab"), lang)
             else -> ref
         }
     }
@@ -144,8 +146,9 @@ class Texts(private val g: Graph) {
         val q = g.require(qawlId)
         val m = g.require(q.str("masala_id"))
         val pattern = g["tpl:qawl.$lang"]?.str("pattern") ?: "{madhhab}: {hukm} — {question}"
+        // صاحبُ القول كما سمّاه الكتاب أولى من اسم المذهب: «الخرقي» لا «الحنابلة» (D-021)
         return pattern
-            .replace("{madhhab}", madhhab(q.str("madhhab"), lang))
+            .replace("{madhhab}", q.strOrNull("holder")?.takeIf { it.isNotBlank() } ?: madhhab(q.str("madhhab"), lang))
             .replace("{hukm}", hukm(ExerciseGen.rulingOf(q), lang))
             .replace("{question}", text(m.strOrNull("question_key") ?: m.str("title_key"), lang, level) ?: "")
     }
