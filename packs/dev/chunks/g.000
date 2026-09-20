@@ -4,8 +4,42 @@
 {"entity": "Bab", "id": "bab:ibadat.prayer.sahw", "name_key": "text:bab.sahw"}
 {"entity": "Claim", "id": "claim:usul.doubt", "kind": "asl_link", "locus_ids": [], "statement": "amm", "status": "active", "subject_ref": "dalil:hadith.doubt", "trust": "R0"}
 {"entity": "Dalil", "id": "dalil:hadith.doubt", "kind": "hadith", "ref": "fixture:doubt"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.added_act", "origin": "computed", "to": "masala:sahw.follower", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.added_act", "origin": "computed", "to": "masala:sahw.intentional_addition", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.added_act", "origin": "computed", "to": "masala:sahw.left_wajib", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.added_act", "origin": "computed", "to": "masala:sahw.outside_prayer", "type": "similar_to", "why": "variables"}
 {"claims": [], "entity": "Edge", "from": "masala:sahw.doubt_count", "to": "qaida:yaqin", "type": "applies_qaida"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.doubt_count", "origin": "computed", "to": "masala:sahw.outside_prayer", "type": "similar_to", "why": "qaida"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.follower", "origin": "computed", "to": "masala:sahw.added_act", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.follower", "origin": "computed", "to": "masala:sahw.intentional_addition", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.follower", "origin": "computed", "to": "masala:sahw.left_wajib", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.follower", "origin": "computed", "to": "masala:sahw.outside_prayer", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.intentional_addition", "origin": "computed", "to": "masala:sahw.added_act", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.intentional_addition", "origin": "computed", "to": "masala:sahw.follower", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.intentional_addition", "origin": "computed", "to": "masala:sahw.left_wajib", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.intentional_addition", "origin": "computed", "to": "masala:sahw.outside_prayer", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.left_wajib", "origin": "computed", "to": "masala:sahw.added_act", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.left_wajib", "origin": "computed", "to": "masala:sahw.follower", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.left_wajib", "origin": "computed", "to": "masala:sahw.no_return_after", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.left_wajib", "origin": "computed", "to": "masala:sahw.outside_prayer", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.left_wajib", "origin": "computed", "to": "masala:sahw.return_tashahhud", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.long_gap", "origin": "computed", "to": "masala:sahw.left_wajib", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.naqs", "origin": "computed", "to": "masala:sahw.ziyada", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.no_return_after", "origin": "computed", "to": "masala:sahw.left_wajib", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.no_return_after", "origin": "computed", "to": "masala:sahw.outside_prayer", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.no_return_after", "origin": "computed", "to": "masala:sahw.return_tashahhud", "type": "similar_to", "why": "variables"}
 {"claims": [], "entity": "Edge", "from": "masala:sahw.outside_prayer", "to": "qaida:yaqin", "type": "applies_qaida"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.outside_prayer", "origin": "computed", "to": "masala:sahw.added_act", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.outside_prayer", "origin": "computed", "to": "masala:sahw.doubt_count", "type": "similar_to", "why": "qaida"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.outside_prayer", "origin": "computed", "to": "masala:sahw.follower", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.outside_prayer", "origin": "computed", "to": "masala:sahw.intentional_addition", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.outside_prayer", "origin": "computed", "to": "masala:sahw.left_wajib", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.return_tashahhud", "origin": "computed", "to": "masala:sahw.left_wajib", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.return_tashahhud", "origin": "computed", "to": "masala:sahw.no_return_after", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.return_tashahhud", "origin": "computed", "to": "masala:sahw.outside_prayer", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:sahw.ziyada", "origin": "computed", "to": "masala:sahw.naqs", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:usury.beyond", "origin": "computed", "to": "masala:usury.six", "type": "similar_to", "why": "variables"}
+{"claims": [], "entity": "Edge", "from": "masala:usury.six", "origin": "computed", "to": "masala:usury.beyond", "type": "similar_to", "why": "variables"}
 {"claims": [], "dalil_id": "dalil:hadith.doubt", "entity": "Istidlal", "id": "istidlal:sahw.doubt.shafii", "qawl_id": "qawl:sahw.doubt_count.shafii", "wajh_key": "text:wajh.doubt"}
 {"bab_id": "bab:faraid", "entity": "Masala", "id": "masala:akdariyya", "question_key": "text:akdariyya.q", "status": "draft", "title_key": "text:akdariyya.title", "variables": ["var:husband", "var:mother", "var:grandfather", "var:full_sister", "var:other_heirs"]}
 {"bab_id": "bab:ibadat.prayer.sahw", "entity": "Masala", "id": "masala:sahw.added_act", "status": "draft", "title_key": "text:sahw.added_act.title", "variables": ["var:in_prayer", "var:forgot", "var:added_act"]}

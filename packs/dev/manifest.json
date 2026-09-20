@@ -1,8 +1,9 @@
 {
+ "audit": "none",
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "a6303d8e2f5e4a445d61a68e54281f1c51aba7c993fb2b72b180ab0bdb12973f"
+   "sha256": "1e518edfba505cdfdd1251fa65bd2063586f5705b69f02f383ec8c9afc7ec7b4"
   }
  ],
  "counts": {
@@ -10,7 +11,7 @@
   "Claim": 1,
   "Dalil": 1,
   "DecisionTable": 67,
-  "Edge": 2,
+  "Edge": 36,
   "Istidlal": 1,
   "Masala": 16,
   "Qaida": 1,
@@ -25,7 +26,7 @@
  "engine_min": 1,
  "id": "dev",
  "license_ok": true,
- "sha256": "a6303d8e2f5e4a445d61a68e54281f1c51aba7c993fb2b72b180ab0bdb12973f",
+ "sha256": "1e518edfba505cdfdd1251fa65bd2063586f5705b69f02f383ec8c9afc7ec7b4",
  "sources": [],
  "trust_histogram": {
   "R0": 68
