@@ -33,7 +33,8 @@ from . import audit
 from .arabic import normalize
 from .audit import AUDITS, VERDICTS, read_sheet
 from .claims import ROOT
-from .llm import Client, Exhausted
+from .adjudicate import ARBITER
+from .llm import Client, EXTRACTOR, VERIFIER, Exhausted, model_family
 
 # ⛔ عتباتٌ لا تُخفَّض (ROADMAP M3 · D-050): الحدُّ يُحسم بتكبير العيّنة لا بتصغير العتبة
 THRESHOLD = 0.98        # دقّةُ الدلالة في البنود الصحيحة
@@ -47,14 +48,21 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # وتُعاد** — لأن **خلطَ قياسَين بآلتين مختلفتين أسوأُ من عدم القياس**: يُخفي عطبَ الأولى في
 # متوسّطٍ مع الثانية. (‏v1 ⇐ v2: صُحّحت ورقةُ الصورة في الطبعات ذاتِ المجلَّدات، وصار نصُّ
 # الدعوى عربياً بلا رموزٍ خام، وصارت الحرفيّةُ معنىً لا رسماً.)
-TOOL = "v2"
+TOOL = "v3"
 
 
-# عائلةُ المدقّق: **لم تستخرج ولم تحكم**. والمستخرِجُ والحَكَمُ من `gemini`، فالمدقّقُ من `gemma`.
-# ⚠️ وعائلةُ `gemma` هي عائلةُ المحقّق الثاني (`llm.VERIFIER`) — والاستقلالُ التامّ يحتاج مزوّداً
-#    رابعاً (M3.11). والذي يحفظ الحكمَ هنا شيئان: أنّ المحقّقَ الثاني لم يرَ **صورةً** قطّ، وأنّ
-#    المزوّراتِ المدسوسةَ تكشف المصدِّقَ أيّاً كانت عائلتُه. ويُبدَّل بالمتغيّر متى توفّر غيرُه.
-AUDITOR = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]
+# عائلةُ المدقّق **لم تستخرج ولم تتحقق ولم تحكم**: Qwen بصري عند Groq، بينما المستخرج Gemini،
+# والمحقق Gemma، والحَكَم GPT-OSS. لا بديلٌ نصي هنا: الصورةُ شرطٌ لا تحسين (D-050).
+AUDITOR = ["groq:qwen/qwen3.8-27b"]
+
+
+def _auditor_client() -> Client:
+    """يرفض التدقيق إن شاركت عائلتُه في أي دور سابق على الدعوى."""
+    used = {model_family(m) for m in EXTRACTOR + VERIFIER + ARBITER}
+    bad = [m for m in AUDITOR if model_family(m) in used]
+    if bad:
+        raise RuntimeError("المدقّق البصري ليس عائلةً رابعة مستقلة: " + "، ".join(bad))
+    return Client(AUDITOR)
 
 PROMPT = """أمامك **صورةُ صفحةٍ** من كتاب فقه مطبوع، ودعوى تقول إن هذه الصفحة تدلّ عليها.
 
@@ -324,7 +332,7 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
     ar = ar if ar is not None else _arabic()
     if client is None:
         try:
-            client = Client(AUDITOR)
+            client = _auditor_client()
         except Exhausted as e:
             # ⛔ بلا مفاتيحَ لا يُحكم — والورقةُ مسحوبةٌ محفوظةٌ تُستأنف متى توفّرت.
             # ولا يُرفع الاستثناءُ فيُسقط خطَّ الإنتاج: خطوةٌ لا تعمل لا تُوقف خطواتٍ تعمل.
@@ -510,6 +518,8 @@ def cycle(pack: str, limit: int = 0, out_dir: Path | None = None, force: bool = 
             for r in rows:
                 r["verdict"], r["by"], r["note"] = None, "", ""
             head["tool"] = TOOL
+            # الوسمُ شهادةٌ: لا يجوز أن تُعاد الأحكام بمدقّق جديد ويبقى التقرير ينسبها للقديم.
+            head["auditor"] = AUDITOR
             _write(sheet, head, rows)
             print(f"→ بصمةُ الأداة تغيّرت ({TOOL}): مُحي {wiped} حكماً أُخذ بآلةٍ سابقة، ويُعاد الحكم")
         else:

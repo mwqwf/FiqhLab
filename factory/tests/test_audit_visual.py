@@ -72,6 +72,18 @@ class SampleTest(unittest.TestCase):
 
 
 class RunTest(unittest.TestCase):
+    def test_auditor_is_a_fourth_model_family(self):
+        used = {av.model_family(m) for m in av.EXTRACTOR + av.VERIFIER + av.ARBITER}
+        self.assertTrue(av.AUDITOR)
+        self.assertTrue(all(av.model_family(m) not in used for m in av.AUDITOR))
+
+    def test_guard_refuses_a_verifier_model_as_visual_auditor(self):
+        with mock.patch.object(av, "AUDITOR", [av.VERIFIER[0]]), \
+             mock.patch.object(av, "Client") as client:
+            with self.assertRaisesRegex(RuntimeError, "ليس عائلةً رابعة"):
+                av._auditor_client()
+        client.assert_not_called()
+
     def sheet(self, tmp, n=120):
         return av.sample("faraid", seed=1, out_dir=Path(tmp), pool=pool(n))
 
@@ -322,6 +334,7 @@ class CycleTest(unittest.TestCase):
             self.run_cycle(tmp, 120)
             head2, rows2 = av.read_sheet(sheet)
             self.assertEqual(av.TOOL, head2["tool"])
+            self.assertEqual(av.AUDITOR, head2["auditor"], "لا تُنسب أحكام المدقّق الجديد إلى القديم")
             self.assertEqual(0, sum(1 for r in rows2 if r.get("verdict")), "لم تُمحَ الأحكامُ القديمة")
             self.assertEqual(len(rows), len(rows2), "والعيّنةُ نفسُها تبقى — الممحوُّ القياسُ لا المقيس")
 

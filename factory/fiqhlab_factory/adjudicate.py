@@ -36,9 +36,7 @@ from .trust import load_store
 # هذه نماذجُ ذاتُ حصصٍ مجانية موثقة في Groq/Cloudflare؛ ولا تُعتمد الجودة إلا بعد معايرة العشرين.
 ARBITER = [
     "groq:openai/gpt-oss-120b",
-    "groq:qwen/qwen3.8-27b",
     "cloudflare:@cf/openai/gpt-oss-120b",
-    "cloudflare:@cf/qwen/qwen3.8-27b",
 ]
 
 

@@ -18,7 +18,7 @@ bash scripts/check.sh --no-android      # يجب أن يخرج أخضر قبل �
 **٢) ما يعمل في الحاوية السحابية وما لا يعمل:**
 | يعمل ☁️ | لا يعمل في الحاوية — وبديلُه |
 |---|---|
-| المصنعُ كلُّه بخطواته **الحتميّة** (الحرّاس · `claims` · `trust` · `i18n` · `compile` · `pack`) | **نداءُ النماذج**: لا مفاتيح في الحاوية (السرُّ لـActions وحده) ⇐ ✅ **فوِّضه بأمرٍ واحد:** `bash scripts/cloud_run.sh adjudicate` (أو `reextract`/`books`/`corroborate`/`translate`/`extract`) — يُشغّل الخطوةَ على المسار الذي يملك المفاتيح، وينتظرها، ويسحب ما أودعه. **فلا ينتظر عملُ النماذج أحداً** (D-059) |
+| المصنعُ كلُّه بخطواته **الحتميّة** (الحرّاس · `claims` · `trust` · `i18n` · `compile` · `pack`) | **نداءُ النماذج**: لا مفاتيح في الحاوية (السرُّ لـActions وحده) ⇐ للخطوات ذات Gemini: `bash scripts/cloud_run.sh reextract` (أو `books`/`corroborate`/`translate`/`extract`). أمّا `adjudicate` و`audit` فيحتاجان سرّ Groq المستقل O-12؛ سرّ Gemini لا يكفي بعد D-091/D-092، ولا يُطلق Actions ما دام غائباً. |
 | المحرك و`:plugins:faraid` (‏`./gradlew -Pfiqhlab.android=off`) و137 اختبار المصنع | **بناءُ `:app`**: `dl.google.com` محجوب ⇐ مسارُ `app-build.yml` على Actions |
 | الوثائقُ والأدوات والمواصفات والمراجعات | **`archive.org`** محجوب ⇐ قراءةُ الكتب في الخطّ اليوميّ على Actions |
 
