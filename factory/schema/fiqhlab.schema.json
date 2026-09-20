@@ -550,6 +550,10 @@
       },
       "agree": {
        "type": "boolean"
+      },
+      "condition_supported": {
+       "type": "boolean",
+       "description": "رأي المدقّق في القيد وحده (منفصلٌ عن النسبة): قيدٌ لا يذكره المقتطف لا يُسقط النسبة، وحكمه إلى الإنسان."
       }
      },
      "additionalProperties": false

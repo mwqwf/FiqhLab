@@ -45,10 +45,45 @@ EXTRACT_PROMPT = """أنت مساعد في مصنع بيانات فقهية. أ�
 {text}
 """
 
-VERIFY_PROMPT = """أنت مدقّق مستقل. هل يدل المقتطف التالي من كتاب «{title}» على الدعوى المذكورة، دلالةً صريحة؟
+VERIFY_PROMPT = """أنت مدقّق مستقل. أمامك مقتطف حرفيّ من كتاب «{title}»، ودعوى نسبةٍ مبنيّةٌ عليه.
 المقتطف: «{excerpt}»
-الدعوى: ينسب الكتاب إلى «{who}» في مسألة «{question}» أن الحكم: {hukm}{cond}.
-أعد JSON فقط: {{"agree": true أو false, "why": "سبب قصير"}}"""
+الدعوى: ينسب الكتاب إلى «{who}» في مسألة «{question}» أن الحكم: {hukm}.
+{cond}
+أجب عن سؤالين منفصلين:
+1. `agree`: هل يدلّ المقتطف على **النسبة والحكم** دلالةً صريحة؟ (لا تشترط أن يذكر المقتطف الشرط.)
+2. `condition_supported`: هل يذكر المقتطف القيدَ المذكور أعلاه؟ (‏null إن لم يكن للقول قيد.)
+أعد JSON فقط: {{"agree": true أو false, "condition_supported": true أو false أو null, "why": "سبب قصير"}}"""
+
+
+def arabic_condition(bound: dict | None, raw: dict | None, variables: list[dict]) -> str:
+    """
+    يصوغ شرط القول بألفاظ المسألة (كما كتبها المستخرج) لا بلغة الآلة.
+    المدقّق إنسانُ لغةٍ لا قارئُ JSON: عرضُ الشرط له بصيغته الرمزية كان يُفسد الحكم على النسبة.
+    """
+    names = {v.get("key"): (v.get("ar") or v.get("key")) for v in variables if isinstance(v, dict)}
+
+    def one(node) -> str:
+        if not isinstance(node, dict):
+            return ""
+        if "const" in node:
+            return ""
+        if "all" in node:
+            return " و".join(filter(None, (one(x) for x in node["all"])))
+        if "any" in node:
+            return " أو ".join(filter(None, (one(x) for x in node["any"])))
+        if "not" in node:
+            return "ليس (" + one(node["not"]) + ")"
+        if "var" in node:
+            name = names.get(str(node["var"]).split(".")[-1], str(node["var"]))
+            value = node.get("value")
+            if value is True:
+                return name
+            if value is False:
+                return f"عدم {name}"
+            return f"{name}: {value}"
+        return ""
+
+    return one(raw if isinstance(raw, dict) else bound)
 
 
 def snap(excerpt: str, pages: dict[int, str], page_hint: int | None) -> tuple[int, str] | None:
@@ -162,11 +197,18 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                                     "stray_vars": stray, "masala_vars": sorted(var_ids), "draft": q})
                     stats["rejected_excerpt"] += 1
                     continue
+                # القيد يُعرض بألفاظ المسألة لا بلغة الآلة، ويُسأل عنه **منفصلاً** عن النسبة:
+                # خلطُهما كان يُنتج اعتراضاً على دعوى النسبة لأن المقتطف لم يذكر شرطاً مصاغاً JSON.
+                cond_ar = arabic_condition(cond, q.get("conditions"), m.get("variables") or [])
                 verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=excerpt, who=who,
                                                                question=m.get("question_ar", ""), hukm=hukm,
-                                                               cond=f" بشرط {json.dumps(cond, ensure_ascii=False)}"),
+                                                               cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar
+                                                                     else "ولا قيد مع هذا القول.")),
                                           tag=f"verify:{qid}")
                 agree = bool((verdict or {}).get("agree"))
+                # رأيُ المدقّق في القيد يُسجَّل ولا يُسقط النسبة: قيدٌ لا يذكره المقتطف قد يكون
+                # مأخوذاً من سياق المسألة، وحكمُه إلى الإنسان (M3.6).
+                cond_ok = (verdict or {}).get("condition_supported")
                 stats["agreed" if agree else "disputed"] += 1
                 cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]  # دعوى لكل قول ولو اشتركا في المقتطف
                 rows.append({"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
@@ -174,7 +216,8 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                 rows.append({"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
                              "statement": f"{who}: {hukm}", "locus_ids": [lid],
                              "extractor": {"model": model, "version": "m3.v1", "run": part},
-                             "verifier": {"models": [vmodel], "agree": agree},
+                             "verifier": {"models": [vmodel], "agree": agree,
+                                          **({"condition_supported": bool(cond_ok)} if cond_ok is not None else {})},
                              "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"})
                 rows.append({"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab,
                              **({"holder": q["holder"]} if q.get("holder") else {}), "rank_in_madhhab": "unknown",
