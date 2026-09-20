@@ -1,0 +1,74 @@
+# ☁️ بناءُ حزمة الإصدار وتوقيعُها سحابياً (MC.10 · D-049)
+# يُطلَق بيدٍ فقط. ولا يرفع إلى Play: الرفعُ ينتظر حسابَ المالك (O-04)، والأثرُ جاهزٌ قبله.
+# حارسُ الإصدار في `app/build.gradle.kts` يرفض حزمةَ `dev` تلقائياً (D-033).
+#
+# ⛔ بوّابةُ الإنفاق: انظر رأسَ `factory-daily.yml`.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'اسمُ الإصدار (مثل 0.1.0) — يُترك فارغاً ليُؤخذ من build.gradle.kts'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: مفتاحُ الرفع من السرّ
+        id: key
+        env:
+          KS_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "⚠️ لا سرّ UPLOAD_KEYSTORE_B64 — تُبنى حزمةٌ غيرُ موقّعة (لا تُرفع إلى Play)"
+            exit 0
+          fi
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "FIQHLAB_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: بناءُ AAB
+        env:
+          FIQHLAB_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          FIQHLAB_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          FIQHLAB_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew :app:bundleRelease
+
+      - name: التحقّقُ من التوقيع
+        run: |
+          aab=$(ls app/build/outputs/bundle/release/*.aab)
+          echo "الحزمة: $aab ($(du -h "$aab" | cut -f1))"
+          # keytool لا aapt2 (درسُ «مصحفك»/منبر): يُقرأ التوقيع من الحزمة نفسها
+          if unzip -l "$aab" | grep -q 'META-INF/.*\.RSA\|META-INF/.*\.EC'; then
+            echo '✓ الحزمة موقّعة'
+          else
+            echo '⚠️ الحزمة غير موقّعة — لن يقبلها Play'
+          fi
+          sha256sum "$aab"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fiqhlab-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          retention-days: 30

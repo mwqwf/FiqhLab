@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# ☁️ خطُّ المصنع اليوميّ — نسخةُ السحابة (MC.2 · D-049).
+# منقولٌ حرفَ ترتيبٍ عن `resume_extract.ps1` الويندوزيّ، ويعمل على ubuntu-latest وفي أي جلسة.
+# كلُّ خطوةٍ تتخطّى ما أُنجز، فإعادةُ التشغيل آمنة. ونفادُ الحصّة ليس فشلاً: يُكتب ما تمّ ويُستأنف غداً.
+#
+# الترتيب (لا يُغيَّر): استخراج ← إصلاح ← إعادةُ استخراج ← نصوصُ القيم ← تحكيم ← كتبُ المذاهب
+#                    ← تعاضد ← ترجمة ← قفلُ المعرّفات ← فحص.  (التعاضدُ قبل القفل — D-037)
+set -uo pipefail
+cd "$(dirname "$0")/.."
+root="$PWD"
+export PYTHONIOENCODING=utf-8 LANG="${LANG:-C.UTF-8}" LC_ALL="${LC_ALL:-C.UTF-8}"
+log="$root/factory/store/raw/pipeline.log"
+mkdir -p "$(dirname "$log")"
+
+note() { echo "$(date -u '+%Y-%m-%d %H:%M') $*" | tee -a "$log"; }
+# لا يوقف الخطَّ فشلُ خطوة: السبب يُكتب ويُمضى إلى التالية (أمر «لا تتوقّف أبداً»)
+run() { note "→ $*"; ( cd "$root/factory" && "$@" ) >>"$log" 2>&1 || note "⚠️ فشلت ($?): $*"; }
+
+note '==== بدء خط الإنتاج السحابيّ'
+[ -s "${FIQHLAB_KEYS:-/nonexistent}" ] || note '⚠️ لا مفاتيح نماذج (FIQHLAB_KEYS) — تجري الخطواتُ الحتميّة وحدها'
+
+# (1) استخراجُ المغني على أربعة أشطارٍ متوازية (تتخطّى القطعَ المنجزة)
+note '(1) استخراج src:al-mughni على أربعة أشطار'
+pids=()
+for i in 0 1 2 3; do
+  ( cd "$root/factory" && EXTRACT_SHARD="$i/4" python -m fiqhlab_factory.extract faraid src:al-mughni 'كتاب الفرائض' \
+      >"$root/factory/store/raw/ext_m$i.log" 2>&1 ) &
+  pids+=($!)
+done
+for p in "${pids[@]}"; do wait "$p" || true; done
+parts=$(ls "$root"/claims/faraid/al_mughni.* 2>/dev/null | wc -l)
+note "انتهى الاستخراج — قطع المغني: $parts"
+
+# (1ب) إصلاح «شرطٌ يقرأ متغيّراً ليس من المسألة» (D-045): علّةُ مصنعٍ لا حسمٌ بشريّ
+run python -m fiqhlab_factory.repair faraid
+run python -m fiqhlab_factory.trust --reindex
+
+# (1ب١) إعادةُ استخراج المقتطفات التي لم تُلصق («غير موجود» و«يعبر عنواناً»)
+run python -m fiqhlab_factory.reextract faraid
+
+# (1ب٢) نصوصُ قيم المتغيّرات المعدودة (INV-11)
+run python -m fiqhlab_factory.repair values faraid
+
+# (1د) التحكيمُ الآليّ في الطابور (D-048) — وقبله معايرةٌ بدعاوى مزوّرة داخل الأداة نفسها
+run python -m fiqhlab_factory.adjudicate faraid
+run python -m fiqhlab_factory.trust --reindex
+
+# (1ج) كتبُ المذاهب (D-047): قراءةٌ بصرية ← مخزن ← استخراج، كتاباً بعد كتاب
+note '(1ج) خطّ كتب المذاهب'
+bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة غالباً)'
+
+# (2) تعاضدُ المصدرين قبل القفل
+run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni
+
+# (3) ترجمةُ ما لم يُترجم (M3.9 · D-039)
+run python -m fiqhlab_factory.translate faraid --limit 40
+
+# (4) قفلُ المعرّفات (INV-08) بعد أن استقرّت
+run python -m fiqhlab_factory.claims --lock
+
+# (5) الفحص — بلا أندرويد هنا (مسارٌ آخر يبنيه: app-build.yml)
+note '(5) الفحص'
+if bash "$root/scripts/check.sh" --no-android >>"$log" 2>&1; then
+  note '✓ الفحص أخضر'
+else
+  note "⛔ الفحص أحمر ($?) — انظر آخر السجل"
+  tail -40 "$log"
+  exit 1
+fi
+note '==== انتهى خط الإنتاج'

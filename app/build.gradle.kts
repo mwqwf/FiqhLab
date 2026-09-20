@@ -17,6 +17,20 @@ android {
         versionName = "0.1.0"
     }
 
+    // ☁️ توقيعُ الإصدار من بيئة التشغيل (MC.10 · D-049): لا مفتاحَ ولا كلمةَ سرٍّ في المستودع،
+    // ولا على جهازٍ بعينه. المسارُ السحابيّ يفكّ السرَّ إلى ملفٍّ مؤقّت ويمرّره بهذه المتغيّرات.
+    // وبغيابها يبقى `bundleRelease` غيرَ موقّع (يُبنى ولا يُرفع) فلا يتعطّل عملٌ محليّ.
+    val keystore = System.getenv("FIQHLAB_KEYSTORE")
+    if (!keystore.isNullOrBlank()) {
+        signingConfigs.create("upload") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("FIQHLAB_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("FIQHLAB_KEY_ALIAS") ?: "upload"
+            keyPassword = System.getenv("FIQHLAB_KEY_PASSWORD")
+        }
+        buildTypes.getByName("release") { signingConfig = signingConfigs.getByName("upload") }
+    }
+
     buildFeatures { compose = true }
 
     // الحزم المُصرَّفة تُضمَّن أصولاً (manifest.json + graph.jsonl)، وgraph.sqlite لأدوات المكتب فقط.

@@ -1,0 +1,85 @@
+# ☁️ خطُّ المصنع اليوميّ على GitHub Actions (MC.4 · D-049)
+# يحلّ محلّ مهمّة Windows `FiqhLab-resume-extract` فيعمل والجهازُ مطفأ.
+#
+# ⛔ بوّابةُ الإنفاق (أمر المالك 2026-09-18 · مهارة github-actions-cost-control):
+#    المستودعُ خاصّ، فدقائقُه تُحتسب من الحصّة المجانية ثم **تُفوتَر**. فلا يعمل هذا المسار
+#    إلا إذا كان متغيّرُ المستودع `FIQHLAB_ACTIONS_BUDGET` يساوي `ok` — ويضعه المالكُ
+#    وحده بعد أن ينظر في حصّته وحدِّ إنفاقه. والوظيفةُ المتخطّاة لا تحجز مشغّلاً ولا تكلّف دقيقة.
+#    التفعيل:  gh variable set FIQHLAB_ACTIONS_BUDGET --body ok --repo mwqwf/FiqhLab
+#    الإيقاف:  gh variable delete FIQHLAB_ACTIONS_BUDGET --repo mwqwf/FiqhLab
+name: factory-daily
+
+on:
+  schedule:
+    - cron: '0 9 * * *'   # 10:00 بتوقيت الجزائر
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: factory-daily
+  cancel-in-progress: false   # لا يُقطع شوطٌ يكتب في مصدر الحقيقة
+
+jobs:
+  factory:
+    if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok'
+    runs-on: ubuntu-latest      # المشغّل القياسيّ وحده (×1). ⛔ لا macOS ولا Windows
+    timeout-minutes: 25         # سقفٌ صلب: 25 × 30 يوماً = 750 دقيقة/شهر
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: مفاتيحُ النماذج من السرّ
+        env:
+          KEYS_B64: ${{ secrets.FIQHLAB_KEYS_B64 }}
+        run: |
+          if [ -n "$KEYS_B64" ]; then
+            printf '%s' "$KEYS_B64" | base64 -d > "$RUNNER_TEMP/keys.txt"
+            echo "FIQHLAB_KEYS=$RUNNER_TEMP/keys.txt" >> "$GITHUB_ENV"
+            echo "عدد المفاتيح: $(wc -w < "$RUNNER_TEMP/keys.txt")"
+          else
+            echo "⚠️ لا سرّ FIQHLAB_KEYS_B64 — تجري الخطواتُ الحتميّة وحدها"
+          fi
+
+      - name: خطّ الإنتاج
+        run: bash scripts/factory_daily.sh
+
+      - name: إيداعُ ما أنتجه الخطّ ودفعُه
+        if: always()
+        run: |
+          git config user.name  'FiqhLab Factory'
+          git config user.email '199390446+mwqwf@users.noreply.github.com'
+          git add -A claims qa factory/books.json factory/store
+          if git diff --cached --quiet; then
+            echo 'لا جديد اليوم'
+          else
+            git commit \
+              -m "خطُّ المصنع اليوميّ ($(date -u +%F)) — استخراجٌ وتحكيمٌ وتعاضدٌ وترجمة" \
+              -m "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+            git pull --rebase --autostash origin main || true
+            git push origin HEAD:main
+          fi
+
+      - name: سجلُّ الشوط أثراً
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-log
+          path: factory/store/raw/*.log
+          retention-days: 7     # أقصرُ مدّةٍ تكفي للتشخيص (التخزين يُفوتَر مستقلاً)
+          if-no-files-found: ignore
