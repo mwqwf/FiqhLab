@@ -35,6 +35,11 @@ Note "انتهى الاستخراج — قطع المغني: $parts"
 Run 'python -m fiqhlab_factory.repair faraid src:al-mughni ''كتاب الفرائض'''
 Run 'python -m fiqhlab_factory.trust --reindex'
 
+# (1ج) كتبُ المذاهب الثلاثة (D-047): قراءةٌ بصرية ← مخزن ← استخراج، كتاباً بعد كتاب.
+#      تُقدَّم على الترجمة في ترتيب الحصة: المحتوى أوّلاً، والترجمة تلحق.
+$booksScript = Join-Path $PSScriptRoot 'books_pipeline.ps1'
+Run "& '$booksScript'"
+
 # (2) تعاضد المصدرين قبل القفل: المطابقة تدمج مسائل وتنقل معرّفات، والقفل بعدها لا قبلها
 Run 'python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni'
 
