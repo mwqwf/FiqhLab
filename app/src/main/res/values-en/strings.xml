@@ -240,6 +240,7 @@
     <string name="err_faraid_awl_ignored">The shares exceed the estate but you did not apply ʿawl</string>
     <string name="err_faraid_radd_missed">A surplus remained without an agnate and you did not return it</string>
     <string name="err_faraid_radd_ala_zawj">You returned the surplus to a spouse</string>
+    <string name="err_faraid_radd_where_none">You distributed the whole estate, but this school allows no radd: the surplus goes to the treasury</string>
     <string name="err_faraid_umariyya_missed">In the ʿUmariyyatān the mother takes a third of the remainder, not of the estate</string>
     <string name="err_faraid_umm_not_reduced">A descendant or two siblings reduce the mother to a sixth</string>
     <string name="err_faraid_umm_wrongly_reduced">Nothing reduces the mother here: she takes a third</string>

@@ -50,6 +50,16 @@ class SkillsExplainTest {
         assertTrue(d.toString(), FaraidErrors.GHAYR_EQUAL in d)
     }
 
+    @Test fun `الردّ على مذهبٍ لا يرى الردّ يُسمّى بسببه`() {
+        // مالك والشافعي: لا ردّ، فمن وزّع التركة كلّها خالف مذهبه لا حسابه
+        val e = mapOf(MOTHER to 1, DAUGHTER to 1)
+        val d = FaraidDiagnosis.diagnose(e, Madhhab.MALIKI, mapOf(MOTHER to f(1, 4), DAUGHTER to f(3, 4)))
+        assertTrue(d.toString(), FaraidErrors.RADD_WHERE_NONE in d)
+        // وبالحنابلة الجوابُ نفسه صحيح
+        assertEquals(emptyList<String>(),
+            FaraidDiagnosis.diagnose(e, Madhhab.HANBALI, mapOf(MOTHER to f(1, 4), DAUGHTER to f(3, 4))))
+    }
+
     @Test fun `جواب الحنفية في الأكدرية لطالب مالكي خلط مذاهب`() {
         val e = mapOf(HUSBAND to 1, MOTHER to 1, GRANDFATHER to 1, FULL_SISTER to 1)
         val hanafi = FaraidDiagnosis.answerOf(Faraid.solve(e, Madhhab.HANAFI), e)

@@ -178,6 +178,7 @@ FARAID = [(f"faraid_step_{k}", ar, en) for k, ar, en in FARAID_PARTS] + [
     ("err_faraid_awl_ignored", "زادت الفروض على التركة ولم تُعِل المسألة", "The shares exceed the estate but you did not apply ʿawl"),
     ("err_faraid_radd_missed", "بقي فضلٌ بلا عاصب ولم تردّه", "A surplus remained without an agnate and you did not return it"),
     ("err_faraid_radd_ala_zawj", "رددتَ على أحد الزوجين", "You returned the surplus to a spouse"),
+    ("err_faraid_radd_where_none", "قسمتَ التركة كلّها، وهذا المذهب لا يرى الردّ: الفاضل لبيت المال", "You distributed the whole estate, but this school allows no radd: the surplus goes to the treasury"),
     ("err_faraid_umariyya_missed", "في العمريّتين للأم ثلث الباقي لا ثلث المال", "In the ʿUmariyyatān the mother takes a third of the remainder, not of the estate"),
     ("err_faraid_umm_not_reduced", "الفرع الوارث أو جمع الإخوة يحجب الأم إلى السدس", "A descendant or two siblings reduce the mother to a sixth"),
     ("err_faraid_umm_wrongly_reduced", "لا حاجب للأم هنا: لها الثلث", "Nothing reduces the mother here: she takes a third"),

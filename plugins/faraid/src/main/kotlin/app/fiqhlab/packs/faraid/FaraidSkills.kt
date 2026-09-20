@@ -73,6 +73,7 @@ object FaraidErrors {
     const val AWL_IGNORED = "err:faraid:awl_ignored"                // زادت الفروض فلم يُعِل
     const val RADD_MISSED = "err:faraid:radd_missed"                // بقي فضلٌ بلا عاصب فلم يردّه
     const val RADD_ALA_ZAWJ = "err:faraid:radd_ala_zawj"            // ردّ على أحد الزوجين
+    const val RADD_WHERE_NONE = "err:faraid:radd_where_none"        // ردَّ على مذهبٍ لا يرى الردّ
     const val UMARIYYA_MISSED = "err:faraid:umariyya_missed"        // أعطى الأم ثلث الكل في العمريّتين
     const val UMM_NOT_REDUCED = "err:faraid:umm_not_reduced"        // لم يحجب الأم إلى السدس
     const val UMM_WRONGLY_REDUCED = "err:faraid:umm_wrongly_reduced"
@@ -118,6 +119,8 @@ object FaraidDiagnosis {
             }
         }
         if (s.awl > 0 && sum > Fraction.ONE) out += FaraidErrors.AWL_IGNORED
+        // مذهبٌ لا يرى الردّ (مالك والشافعي): مَن وزّع التركة كلّها لم يُخطئ حساباً بل خالف مذهبه
+        if (s.baytAlMal > 0 && sum.compareTo(Fraction.ONE) == 0) out += FaraidErrors.RADD_WHERE_NONE
         if (s.radd) {
             val spouse = heirs.firstOrNull { it.isSpouse }
             if (spouse != null && g(spouse) > right.getValue(spouse)) out += FaraidErrors.RADD_ALA_ZAWJ

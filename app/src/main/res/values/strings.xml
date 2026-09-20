@@ -240,6 +240,7 @@
     <string name="err_faraid_awl_ignored">زادت الفروض على التركة ولم تُعِل المسألة</string>
     <string name="err_faraid_radd_missed">بقي فضلٌ بلا عاصب ولم تردّه</string>
     <string name="err_faraid_radd_ala_zawj">رددتَ على أحد الزوجين</string>
+    <string name="err_faraid_radd_where_none">قسمتَ التركة كلّها، وهذا المذهب لا يرى الردّ: الفاضل لبيت المال</string>
     <string name="err_faraid_umariyya_missed">في العمريّتين للأم ثلث الباقي لا ثلث المال</string>
     <string name="err_faraid_umm_not_reduced">الفرع الوارث أو جمع الإخوة يحجب الأم إلى السدس</string>
     <string name="err_faraid_umm_wrongly_reduced">لا حاجب للأم هنا: لها الثلث</string>
