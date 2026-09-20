@@ -115,11 +115,16 @@ class Texts(private val g: Graph) {
         is Expr.Const -> ""
         is Expr.Cmp -> {
             val name = label(e.variable, lang)
+            // قيمةُ المتغيّر المعدود نصٌّ بمفتاحه لا رمزٌ لاتينيّ خام (INV-11): كانت تُعرض `ziyada`
+            // مفتاح قيمة المعدود مشتقٌّ من مفتاح اسم المتغيّر نفسه، فلا يُفترض شكلُ المعرّف
+            val nameKey = g[e.variable]?.strOrNull("name_key")
+            fun enumLabel(v: Any?): String =
+                nameKey?.let { text("$it.value.$v", lang) } ?: v.toString()
             val value = when (e.value) {
                 true -> w.yes
                 false -> w.no
-                is List<*> -> (e.value as List<*>).joinToString("/")
-                else -> e.value.toString()
+                is List<*> -> (e.value as List<*>).joinToString("/") { enumLabel(it) }
+                else -> enumLabel(e.value)
             }
             val op = when (e.op) { "eq" -> ":"; "ne" -> " ≠"; "in" -> " ∈"; "has" -> " ∋"; "lt" -> " <"; "le" -> " ≤"; "gt" -> " >"; else -> " ≥" }
             "$name$op $value"

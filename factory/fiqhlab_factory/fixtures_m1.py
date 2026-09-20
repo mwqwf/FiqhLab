@@ -48,10 +48,13 @@ def build() -> list[dict]:
         add({"entity": "Bab", "id": f"bab:{bab}", "name_key": f"text:bab.{bab}"})
         out += texts(f"bab:{bab}", f"bab.{bab}", "name", ar, en)
 
-    def var(name, type_, ar, en, values=None):
+    def var(name, type_, ar, en, values=None, value_texts=None):
+        """`value_texts`: {القيمة: (عربي، إنجليزي)} — قيمةُ المعدود تُعرض بنصّها لا برمزها (INV-11)."""
         add({"entity": "Variable", "id": f"var:{name}", "name_key": f"text:var.{name}", "type": type_,
              **({"values": values} if values else {})})
         out.extend(texts(f"var:{name}", f"var.{name}", "name", ar, en))
+        for value, (v_ar, v_en) in (value_texts or {}).items():
+            out.extend(texts(f"var:{name}", f"var.{name}.value.{value}", "name", v_ar, v_en))
 
     def masala(mid, bab, variables, title, question, rows, otherwise=None):
         """`otherwise`: (متغيّر، قيمة، حكم) صفٌّ يغطّي نقيض الشرط — بلا نقيضٍ مغطّى لا يصلح
@@ -96,7 +99,8 @@ def build() -> list[dict]:
            [(m, "THABIT", umar) for m in ("hanafi", "maliki", "shafii", "hanbali")] + [("zahiri", "MUNTAFI", umar)])
 
     # ── الصلاة (غير حسابية) ──
-    var("sahw_kind", "enum", "نوع السهو", "kind of forgetfulness", ["ziyada", "naqs"])
+    var("sahw_kind", "enum", "نوع السهو", "kind of forgetfulness", ["ziyada", "naqs"],
+        value_texts={"ziyada": ("زيادة", "an addition"), "naqs": ("نقص", "an omission")})
     zi, nq = v("sahw_kind", "eq", "ziyada"), v("sahw_kind", "eq", "naqs")
     masala("sahw.ziyada", "ibadat.prayer", ["sahw_kind"],
            ("سجود السهو للزيادة", "Prostration of forgetfulness for an addition"),
