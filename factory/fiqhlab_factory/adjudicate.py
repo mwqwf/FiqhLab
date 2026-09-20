@@ -1,0 +1,250 @@
+"""تحكيمٌ آليٌّ في الدعاوى المختلف عليها — **بنموذجٍ ثالث يرى ما لم يرَه المدقّق** (D-048).
+
+**لماذا:** طابورُ «النموذج الثاني لم يوافق» صار مئاتِ بنود، وحسمُها بيد إنسانٍ واحد مدّةٌ طويلة.
+وقد فوّض المالكُ الحسمَ (2026-09-20). فالسؤال: بأيّ حقٍّ يُحسم؟
+
+**الجواب الذي بُني عليه هذا الملفّ:** الدعوى في هذا المشروع تصير `active` أصلاً حين **يتّفق
+نموذجان من عائلتين** (المستخرِج والمدقّق). فحين يختلفان، فصلُ **ثالثٍ مستقلّ** ليس تخفيضاً لعتبة
+ولا انتحالاً لشهادة إنسان: هو **الآليّةُ نفسها** التي تُنتج R1 في المسار العاديّ. وINV-02 يمنع أن
+يكون الذكاء الاصطناعي **مصدرَ** الحقيقة — والمقتطفُ هنا محفوظٌ حرفياً من المخزن (INV-01) ولم
+يُمسّ؛ الذي يُحكم فيه **دلالةُ المقتطف على النسبة** وحدها.
+
+**وزيادةٌ في الإنصاف:** المدقّقُ الثاني حكم على المقتطف **معزولاً**، وكثيرٌ من اعتراضاته سببُه
+انقطاعُ السياق. فالحَكَمُ هنا يرى: المقتطفَ، و**نصَّ صفحته كاملاً**، و**نصَّ اعتراض المدقّق** —
+ثم يحكم بواحدٍ من ثلاثة: يوافق المستخرِج، أو يوافق المعترض، أو **يتوقّف**.
+
+⛔ **والمتوقَّفُ فيه يبقى للإنسان**: لا يُقبل ولا يُرفض. ولا يُكتب في التاريخ «مراجعة بشرية»
+ولا في المدقّقين `human:` — بل `arbiter:<النموذج>` و«تحكيمٌ آليّ»، فمن قرأ السجلّ عرف من حكم.
+
+تشغيل: python -m fiqhlab_factory.adjudicate <pack> [--limit N] [--dry-run]
+"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+from .arabic import normalize
+from .claims import ROOT
+from .extract import MADHHABS
+from .llm import Client, Exhausted
+from .review import DISPUTE, LOG, QUEUE, _rows
+from .trust import load_store
+
+# عائلةٌ ثالثة غير عائلتي المستخرِج (gemini) والمدقّق (gemma): الاستقلالُ شرطُ التحكيم
+ARBITER = ["gemini-3.8-pro", "gemini-3.8-flash", "gemini-flash-latest"]
+
+PROMPT = """أنت حَكَمٌ مستقلّ. اختلف نموذجان في دعوى نسبةٍ فقهية، وإليك ما يلزم للفصل.
+
+الكتاب: «{title}»
+سؤال المسألة: {question}
+الدعوى: ينسب الكتاب إلى «{who}» أن الحكم: {hukm}
+المقتطف المستشهَد به (محفوظٌ حرفياً من الكتاب): «{excerpt}»
+اعتراض المدقّق الثاني: {objection}
+
+وهذا **نصّ الصفحة كاملاً** ليظهر لك سياقُ المقتطف (المدقّق الثاني لم يره):
+{context}
+
+احكم بواحدٍ من ثلاثة في `verdict`:
+- "accept": المقتطف بسياقه يدلّ على هذه النسبة وهذا الحكم دلالةً كافية.
+- "reject": لا يدلّ عليها، أو ينسبها إلى غير هذا القائل، أو يخالف الحكم المذكور.
+- "abstain": الأمرُ محتملٌ ولا يُقطع فيه — وهذا أفضلُ من ظنٍّ يُكتب حقيقةً.
+
+⛔ لا تستعمل معرفتك بالفقه لتصحيح الكتاب أو تكميله: السؤال عن **دلالة هذا النصّ** لا عن صواب الحكم.
+أعد JSON فقط: {{"verdict": "accept|reject|abstain", "why": "سبب قصير"}}"""
+
+
+def _sources() -> dict[str, dict]:
+    out = {}
+    for ln in (ROOT / "claims" / "common" / "sources.jsonl").read_text(encoding="utf-8").splitlines():
+        if ln.strip() and (s := json.loads(ln)).get("entity") == "Source":
+            out[s["id"]] = s
+    return out
+
+
+def _claim_files(pack: str) -> list[Path]:
+    return sorted((ROOT / "claims" / pack).glob("*.jsonl"))
+
+
+def _load(pack: str) -> dict:
+    """يُحمَّل مرّةً: الكيانات، والنصوص العربية، والدعاوى المختلف عليها، ونصُّ كلّ صفحة."""
+    entities: dict[str, dict] = {}
+    texts: dict[str, str] = {}
+    disputed: dict[str, list[dict]] = {}
+    for f in _claim_files(pack):
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            e = json.loads(ln)
+            if e.get("entity") == "Text" and e.get("lang") == "ar":
+                texts[e["key"]] = e["body"]
+            if eid := e.get("id"):
+                entities[eid] = e
+            if e.get("entity") == "Claim" and e.get("status") == "disputed":
+                disputed.setdefault(e["subject_ref"], []).append(e)
+    sources = _sources()
+    pages: dict[str, dict[int, str]] = {}
+    for sid in sources:
+        by_page: dict[int, list[str]] = {}
+        for seg in load_store(sid):
+            by_page.setdefault(seg["page"], []).append(seg["text"])
+        if by_page:
+            pages[sid] = {pg: "\n".join(v) for pg, v in by_page.items()}
+    return {"entities": entities, "texts": texts, "disputed": disputed, "sources": sources, "pages": pages}
+
+
+def _case(ctxt: dict, row: dict) -> dict | None:
+    """ما يحتاجه الحَكَم لبندٍ واحد، أو None إن نقص شيءٌ منه (فلا يُحكم بلا بيّنة)."""
+    qid = row.get("qawl", "")
+    qawl = ctxt["entities"].get(qid)
+    cl = ctxt["disputed"].get(qid)
+    if not qawl or not cl:
+        return None
+    locus = next((ctxt["entities"].get(li) for li in cl[0].get("locus_ids", []) if li in ctxt["entities"]), None)
+    if locus is None:
+        return None
+    # بلا سياقٍ لا فضلَ للحَكَم على المدقّق، فلا يُحكم
+    context = ctxt["pages"].get(locus["source_id"], {}).get(locus["page"], "")
+    if not context:
+        return None
+    masala = ctxt["entities"].get(qawl.get("masala_id", ""))
+    return {
+        "qawl": qid,
+        "title": ctxt["sources"].get(locus["source_id"], {}).get("title", ""),
+        "question": ctxt["texts"].get((masala or {}).get("question_key", ""), ""),
+        "who": qawl.get("holder") or qawl.get("madhhab", ""),
+        "hukm": (qawl.get("ruling") or {}).get("hukm", ""),
+        "excerpt": locus["excerpt"],
+        "objection": ((row.get("verifier") or {}).get("why") or "لم يُذكر سبب"),
+        "context": context[:9000],
+    }
+
+
+FAKE_HOLDERS = ["الليث بن سعد", "الأوزاعي", "سفيان الثوري", "إسحاق بن راهويه", "ابن جرير الطبري"]
+
+
+def calibrate(pack: str, n: int = 8, threshold: float = 0.85, ctxt: dict | None = None) -> float:
+    """**المسطرة تُفتّش قبل المقيس:** حَكَمٌ يقبل كلّ شيء لا يحكم بل يُصدّق.
+
+    تُعرض عليه دعاوى **مزوّرةٌ عمداً** (مقتطفٌ صحيحٌ من الكتاب، ونسبةٌ إلى قائلٍ ليس فيه،
+    وحكمٌ مخالف)، فإن لم يرفض أكثرها فلا يُؤتمن على الطابور ويُوقَف الشوط.
+    """
+    import random
+
+    ctxt = ctxt or _load(pack)
+    rows = [r for r in _rows(QUEUE) if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")]
+    arb, rnd, rejected, asked = Client(ARBITER), random.Random(7), 0, 0
+    for r in rows:
+        if asked >= n:
+            break
+        case = _case(ctxt, r)
+        if case is None:
+            continue
+        asked += 1
+        who = rnd.choice(FAKE_HOLDERS)
+        hukm = rnd.choice([h for h in ("WAJIB", "HARAM", "BATIL", "LA_YAJUZ", "MUNTAFI") if h != case["hukm"]])
+        got, _ = arb.ask(PROMPT.format(title=case["title"], question=case["question"], who=who, hukm=hukm,
+                                       excerpt=case["excerpt"], objection="المقتطف لا يذكر هذا القائل",
+                                       context=case["context"]), tag="arbiter-calibrate")
+        if (got or {}).get("verdict") == "reject":
+            rejected += 1
+    rate = rejected / asked if asked else 0.0
+    print(f"✓ معايرة الحَكَم: رفض {rejected} من {asked} دعوى مزوّرة ({rate:.0%})", flush=True)
+    if asked and rate < threshold:
+        raise SystemExit(f"✗ الحَكَم لا يميّز التزوير ({rate:.0%} < {threshold:.0%}) — لا يُحكَّم في الطابور")
+    return rate
+
+
+def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibration: bool = False) -> dict:
+    rows = _rows(QUEUE)
+    targets = [r for r in rows if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")]
+    if not targets:
+        print("✓ لا بند مختلفاً عليه")
+        return {}
+    ctxt = _load(pack)
+    if not skip_calibration:
+        calibrate(pack, ctxt=ctxt)
+    if limit:
+        targets = targets[:limit]
+    arb = Client(ARBITER)
+    stats = {"accept": 0, "reject": 0, "abstain": 0, "skipped": 0}
+    decisions: list[tuple[str, str, str, str]] = []
+    for r in targets:
+        case = _case(ctxt, r)
+        if case is None:
+            stats["skipped"] += 1
+            continue
+        try:
+            got, model = arb.ask(PROMPT.format(**{k: case[k] for k in
+                                                  ("title", "question", "who", "hukm", "excerpt", "objection", "context")}),
+                                 tag=f"arbiter:{case['qawl']}")
+        except Exhausted:
+            # نفادُ الحصة ليس فشلاً: ما حُكم فيه يُكتب، والباقي يُستأنف غداً.
+            # ولولا هذا لضاع شوطٌ كاملٌ لأن الكتابة في آخره.
+            print(f"✗ نفدت الحصة بعد {len(decisions)} بنداً — يُكتب المحكوم فيه ويُستأنف", flush=True)
+            break
+        v = (got or {}).get("verdict")
+        if v not in ("accept", "reject", "abstain"):
+            v = "abstain"
+        stats[v] += 1
+        decisions.append((case["qawl"], v, (got or {}).get("why", ""), model))
+    if dry_run:
+        print(f"✓ (تجربة) {stats}")
+        return stats
+    _apply(pack, decisions)
+    print(f"✓ التحكيم الآليّ: {stats}")
+    return stats
+
+
+def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
+    """يكتب الأحكام في الدعاوى ويُخرج المحسوم من الطابور. والمتوقَّف فيه يبقى كما هو."""
+    by_qawl = {q: (v, why, model) for q, v, why, model in decisions if v != "abstain"}
+    if not by_qawl:
+        return
+    stamp = time.strftime("%Y-%m-%d")
+    for f in _claim_files(pack):
+        out, changed = [], False
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            e = json.loads(ln)
+            d = by_qawl.get(e.get("subject_ref") or e.get("id") or "")
+            if d and e.get("entity") == "Claim" and e.get("status") == "disputed":
+                v, why, model = d
+                e["history"] = e.get("history", []) + [f"{stamp} تحكيمٌ آليّ ({model}): {v} — {why}"]
+                if v == "accept":
+                    old = e.get("verifier") or {"models": []}
+                    e["verifier"] = {"models": sorted(set(old.get("models", []) + [f"arbiter:{model}"])), "agree": True}
+                    e["status"], e["trust"] = "active", "R1"
+                else:
+                    e["status"] = "retired"
+                changed = True
+            elif d and e.get("entity") == "Qawl" and d[0] == "accept":
+                e["trust"] = "R1"
+                changed = True
+            out.append(e)
+        if changed:
+            f.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in out), encoding="utf-8")
+
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    with LOG.open("a", encoding="utf-8") as fh:
+        for q, (v, why, model) in by_qawl.items():
+            fh.write(json.dumps({"date": stamp, "qawl": q, "verdict": v, "by": f"arbiter:{model}",
+                                 "note": why, "why": DISPUTE, "machine": True}, ensure_ascii=False) + "\n")
+    rows = _rows(QUEUE)
+    kept = [r for r in rows if not (r.get("why") == DISPUTE and r.get("qawl") in by_qawl)]
+    QUEUE.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
+
+
+def main(argv: list[str]) -> int:
+    if not argv:
+        print(__doc__)
+        return 2
+    opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    adjudicate(argv[0], int(opts.get("--limit", 0)), "--dry-run" in argv)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -35,6 +35,11 @@ Note "انتهى الاستخراج — قطع المغني: $parts"
 Run 'python -m fiqhlab_factory.repair faraid'
 Run 'python -m fiqhlab_factory.trust --reindex'
 
+# (1د) التحكيم الآليّ في الطابور (D-048): نموذجٌ ثالثٌ يرى سياقَ الصفحة واعتراضَ المدقّق.
+#      وقبله معايرةٌ بدعاوى مزوّرة: حَكَمٌ لا يميّز التزوير يُوقَف شوطُه.
+Run 'python -m fiqhlab_factory.adjudicate faraid'
+Run 'python -m fiqhlab_factory.trust --reindex'
+
 # (1ج) كتبُ المذاهب الثلاثة (D-047): قراءةٌ بصرية ← مخزن ← استخراج، كتاباً بعد كتاب.
 #      تُقدَّم على الترجمة في ترتيب الحصة: المحتوى أوّلاً، والترجمة تلحق.
 $booksScript = Join-Path $PSScriptRoot 'books_pipeline.ps1'
