@@ -30,9 +30,17 @@ echo "== 1/3 حراس الوثائق والدعاوى"
 echo "== 2/3 اختبارات المصنع"
 (cd factory && python -m unittest discover -s tests -q)
 
+# ⛔ `--offline` لجهاز المالك وحده (شبكةٌ شحيحة وكاشٌ دافئ). وفي بيئةٍ نظيفة —
+#    مشغّلُ Actions أو حاويةُ جلسة — الكاشُ فارغ، فيسقط البناءُ بـ
+#    `could not resolve plugin artifact 'com.android.tools.build:gradle:9.3.1'`
+#    والملفُّ منشورٌ فعلاً (قيس 2026-09-20: pom وmodule يردّان 200). فيُرفع العلمُ في CI.
+offline="--offline"
+[ -n "${CI:-}" ] && offline=""
+[ "${FIQHLAB_GRADLE_ONLINE:-}" = "1" ] && offline=""
+
 if [ "$android" = on ]; then
-  echo "== 3/3 المحرك والتطبيق"
-  ./gradlew --offline -q :engine:test :plugins:faraid:test :app:testDebugUnitTest :app:assembleDebug
+  echo "== 3/3 المحرك والتطبيق${offline:+ (بلا شبكة)}"
+  ./gradlew $offline -q :engine:test :plugins:faraid:test :app:testDebugUnitTest :app:assembleDebug
   echo "✓ check أخضر"
 else
   echo "== 3/3 المحرك وحزمة المواريث (لا SDK أندرويد هنا)"
