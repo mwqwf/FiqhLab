@@ -1,0 +1,54 @@
+"""جردُ ما يمنع أوّلَ حزمة (‏`ready.py`): يقيس من البناء، ولا يتجاوز حارساً، ولا يسكت عن مانع."""
+import unittest
+from unittest import mock
+
+from fiqhlab_factory import ready
+
+
+class Corpus:
+    def __init__(self, qawls, errors=()):
+        self._q, self.errors, self.entities, self.types = qawls, list(errors), {}, {}
+
+    def of(self, t):
+        return self._q if t == "Qawl" else []
+
+
+class ReadyTest(unittest.TestCase):
+    def blockers(self, qawls, errors=(), trust=(), values=(), edges=(), gate=(), queue=0):
+        with mock.patch("fiqhlab_factory.pack.pack_corpus", lambda p: Corpus(qawls, errors)), \
+             mock.patch("fiqhlab_factory.pack.add_computed_edges", lambda c: 0), \
+             mock.patch("fiqhlab_factory.pack.audit_gate", lambda p, c: list(gate)), \
+             mock.patch("fiqhlab_factory.pack.enum_value_texts", lambda c: list(values)), \
+             mock.patch("fiqhlab_factory.trust.guard", lambda c: list(trust)), \
+             mock.patch("fiqhlab_factory.edges.guard", lambda c: list(edges)), \
+             mock.patch("fiqhlab_factory.review._rows", lambda q: [
+                 {"why": "النموذج الثاني لم يوافق", "qawl": f"qawl:faraid.m{i}.x"} for i in range(queue)]), \
+             mock.patch("fiqhlab_factory.review.DISPUTE", "النموذج الثاني لم يوافق"):
+            return ready.blockers("faraid")
+
+    def test_a_clean_corpus_with_a_passing_audit_is_ready(self):
+        r = self.blockers([{"id": "qawl:a", "trust": "R1"}])
+        self.assertTrue(r["ready"], r["reasons"])
+        self.assertEqual([], r["reasons"])
+
+    def test_r0_opinions_are_named_with_their_count_and_their_queue(self):
+        r = self.blockers([{"id": f"qawl:{i}", "trust": "R0"} for i in range(215)], queue=213)
+        self.assertFalse(r["ready"])
+        self.assertEqual(215, r["r0"])
+        self.assertEqual(213, r["queue_disputed"])
+        self.assertTrue(any("215" in x and "213" in x for x in r["reasons"]))
+
+    def test_the_audit_gate_reason_is_repeated_verbatim(self):
+        r = self.blockers([{"id": "qawl:a", "trust": "R1"}], gate=["faraid: لا تدقيق عشوائي مسجَّل"])
+        self.assertFalse(r["ready"])
+        self.assertIn("faraid: لا تدقيق عشوائي مسجَّل", r["reasons"])
+
+    def test_no_guard_failure_is_swallowed(self):
+        r = self.blockers([{"id": "qawl:a", "trust": "R1"}], trust=["x"], values=["y"], edges=["z"],
+                          errors=["مدوّنة"])
+        for word in ("الثقة", "القيم", "الحوافّ", "معطوبة"):
+            self.assertTrue(any(word in x for x in r["reasons"]), f"سُكت عن {word}")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -57,5 +57,25 @@ class PackPublishTest(unittest.TestCase):
             self.assertIn("faraid-chunks-g.000", names)
 
 
+    def test_publishing_does_not_depend_on_the_gh_cli(self):
+        """⛔⛔ لا وجودَ لـ`gh` في حاويات الجلسات السحابية — وهي البيئةُ التي يُفترض أن تنشر منها.
+
+        فسطرٌ واحدٌ يعتمد عليه كان يُعطّل MC.8 كلَّها هناك. والنصُّ يُفحص لا يُشغَّل: النشرُ
+        الحقيقيُّ يكتب في مستودعٍ عامّ، ولا يُجرَّب ذلك في اختبار.
+        """
+        src = PUBLISH.read_text(encoding="utf-8")
+        self.assertIn("command -v gh", src, "لا بدّ من فحصِ وجود gh قبل استعماله")
+        self.assertIn("uploads.github.com", src, "ولا بدّ من طريقٍ ثانٍ بلا gh")
+        self.assertIn("GITHUB_TOKEN", src)
+
+    def test_the_two_paths_agree_on_the_tag(self):
+        """واسمُ الوسم واحدٌ في الطريقين — فلا يختلف موضعُ النشر باختلاف الأداة."""
+        src = PUBLISH.read_text(encoding="utf-8")
+        tag = re.search(r'^TAG="([^"]+)"', src, re.M).group(1)
+        self.assertIn(f'gh release view "$TAG"', src)
+        self.assertIn('releases/tags/$TAG', src)
+        self.assertTrue(tag)
+
+
 if __name__ == "__main__":
     unittest.main()

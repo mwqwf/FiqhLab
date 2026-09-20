@@ -45,8 +45,39 @@ n=$(ls -1 "$stage" | wc -l)
 echo "✓ جاهزٌ للنشر: $id v$ver — $n أصلاً إلى $REPO@$TAG"
 if [ "$dry" = "--dry-run" ]; then ls -1 "$stage"; exit 0; fi
 
-gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 ||
-  gh release create "$TAG" --repo "$REPO" --title "حزم FiqhLab" \
-     --notes "أحدثُ الحزم المتحقَّقة. يُحرَّك هذا الوسم مع كل نشرة."
-gh release upload "$TAG" --repo "$REPO" --clobber "$stage"/*
+# ⛔⛔ **ولا يُعلَّق النشرُ على `gh`:** لا وجودَ له في حاويات الجلسات السحابية (قِيس)، وكان
+# هذا السطرُ وحدَه يُعطّل MC.8 كلَّها في البيئة التي يُفترض أن تنشر منها. فيُجرَّب `gh` إن وُجد،
+# وإلا فنقطةُ REST بـ`GITHUB_TOKEN` مباشرةً — وقد قِيس وصولُها (‏`/releases` يردّ 200، بخلاف
+# `/actions/` المحجوب بالوسيط). والاصطلاحُ واحدٌ في الطريقين فلا يختلف اسمُ أصلٍ باختلاف الأداة.
+API="https://api.github.com/repos/$REPO"
+TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+api() { curl -sS -m 120 -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
+
+if command -v gh >/dev/null 2>&1; then
+  gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 ||
+    gh release create "$TAG" --repo "$REPO" --title "حزم FiqhLab" \
+       --notes "أحدثُ الحزم المتحقَّقة. يُحرَّك هذا الوسم مع كل نشرة."
+  gh release upload "$TAG" --repo "$REPO" --clobber "$stage"/*
+else
+  [ -n "$TOKEN" ] || { echo "✗ لا gh ولا GITHUB_TOKEN — لا سبيلَ إلى النشر"; exit 1; }
+  rel=$(api "$API/releases/tags/$TAG" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d.get("id") or "")' 2>/dev/null || echo "")
+  if [ -z "$rel" ]; then
+    rel=$(api -X POST -H 'Content-Type: application/json' "$API/releases" \
+          -d "{\"tag_name\":\"$TAG\",\"name\":\"حزم FiqhLab\",\"body\":\"أحدثُ الحزم المتحقَّقة. يُحرَّك هذا الوسم مع كل نشرة.\"}" \
+          | python3 -c 'import sys,json;print(json.load(sys.stdin).get("id",""))')
+    [ -n "$rel" ] || { echo "✗ تعذّر إنشاءُ الإصدار $TAG"; exit 1; }
+  fi
+  # ⛔ الرفعُ لا يستبدل أصلاً قائماً، فيُحذف القديمُ أوّلاً (وإلا صار `-1` في اسمه فانكسر الاصطلاح)
+  old_assets=$(api "$API/releases/$rel/assets" | python3 -c 'import sys,json;print(" ".join(f"{a[\"id\"]}:{a[\"name\"]}" for a in json.load(sys.stdin)))')
+  for f in "$stage"/*; do
+    name=$(basename "$f")
+    for a in $old_assets; do
+      [ "${a#*:}" = "$name" ] && api -X DELETE "$API/releases/assets/${a%%:*}" >/dev/null
+    done
+    api -X POST -H 'Content-Type: application/octet-stream' --data-binary @"$f" \
+        "https://uploads.github.com/repos/$REPO/releases/$rel/assets?name=$name" >/dev/null \
+      || { echo "✗ تعذّر رفعُ $name"; exit 1; }
+    echo "  ↑ $name"
+  done
+fi
 echo "✓ نُشرت $id v$ver"

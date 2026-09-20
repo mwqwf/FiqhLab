@@ -1,0 +1,73 @@
+"""ما يمنع **أوّلَ حزمةٍ مشحونة** — جرداً مقيساً من البناء نفسِه لا من مستند.
+
+**لماذا:** كان الجوابُ عن «ما الذي ينقصنا؟» يُجمَع من قراءة وثائقَ تتقادم. وهذه الأداةُ تسأل
+البناءَ نفسَه: تُحمّل مدوّنةَ الباب، وتُشغّل حرّاسَه كلَّها، وتقول **بالأرقام** ما يمنع — فإن
+لم يمنع شيءٌ قالت ذلك، وكان بناءُ الحزمة هو الخطوةَ التالية بلا تردّد.
+
+⛔ **ولا تُصلح شيئاً ولا تتجاوز حارساً:** تُخبر فقط. والإصلاحُ بخطواته المعروفة.
+
+تشغيل: python -m fiqhlab_factory.ready [<pack>]
+"""
+from __future__ import annotations
+
+import sys
+
+from .claims import ROOT
+
+
+def blockers(pack: str = "faraid") -> dict:
+    from .edges import guard as edges_guard
+    from .pack import add_computed_edges, audit_gate, enum_value_texts, pack_corpus
+    from .review import DISPUTE, QUEUE, _rows
+    from .trust import guard as trust_guard
+
+    c = pack_corpus(pack)
+    out: dict[str, object] = {"pack": pack, "corpus_errors": len(c.errors)}
+    qawls = c.of("Qawl")
+    r0 = [q["id"] for q in qawls if q.get("trust") == "R0"]
+    add_computed_edges(c)
+    out["qawls"] = len(qawls)
+    out["r0"] = len(r0)
+    out["trust_guard"] = len(trust_guard(c))
+    out["enum_values"] = len(enum_value_texts(c))
+    out["edges_guard"] = len(edges_guard(c))
+    out["audit_gate"] = audit_gate(pack, c)
+    out["queue_disputed"] = sum(1 for r in _rows(QUEUE)
+                                if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}."))
+    reasons = []
+    if c.errors:
+        reasons.append(f"المدوّنة معطوبة ({len(c.errors)} خطأً)")
+    if r0:
+        reasons.append(f"{len(r0)} قولاً في رتبة R0 لا تُشحن — يرفعها التحكيم "
+                       f"(في الطابور {out['queue_disputed']} بنداً)")
+    for name, key in (("حرّاس الثقة", "trust_guard"), ("نصوص القيم (INV-11)", "enum_values"),
+                      ("حرّاس الحوافّ", "edges_guard")):
+        if out[key]:
+            reasons.append(f"{name}: {out[key]} خطأً")
+    reasons += list(out["audit_gate"])
+    out["reasons"] = reasons
+    out["ready"] = not reasons
+    return out
+
+
+def report(pack: str = "faraid") -> dict:
+    r = blockers(pack)
+    print(f"— ما يمنع حزمةَ «{pack}» (مقيساً من البناء) —")
+    print(f"  أقوال: {r['qawls']} · منها R0: {r['r0']} · طابورٌ يحسمه التحكيم: {r['queue_disputed']}")
+    print(f"  حرّاس: ثقةٌ {r['trust_guard']} · قيمٌ {r['enum_values']} · حوافُّ {r['edges_guard']}"
+          f" · مدوّنةٌ {r['corpus_errors']}")
+    if r["ready"]:
+        print("  ✅ **لا مانع** — ابنِ الحزمة: python -m fiqhlab_factory.pack " + pack)
+    else:
+        for x in r["reasons"]:
+            print(f"  ⛔ {x}")
+    return r
+
+
+def main(argv: list[str]) -> int:
+    report(argv[0] if argv else "faraid")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
