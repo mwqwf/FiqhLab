@@ -2,3 +2,4 @@
 # الخطوات: all|extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate
 audit  # أوّلُ تشغيلٍ حقيقيّ للمدقّق البصريّ (MC.7)
 audit  # الشوط الثاني: بعد إصلاح Expr
+audit  # الشوط الثالث: بعد إصلاح الورقة والعرض والحرفيّة والتوازي
