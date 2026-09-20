@@ -149,6 +149,36 @@ def guard(c: Corpus, store: Path = STORE) -> list[str]:
     return errors
 
 
+def reindex(base: Path | None = None) -> dict:
+    """
+    يكتب **الرتبة المحسوبة** لكل قول في ملفّه (لا يعلنها أحد بيده: `compute_rank` وحده يحكم، D-025).
+    يُشغَّل بعد كل تغيّرٍ في المواضع أو الأدوار أو الحسم البشريّ.
+    """
+    from .claims import ROOT, load
+    root = base or ROOT / "claims"
+    c = load(root)
+    if c.errors:
+        raise SystemExit("✗ مدوّنة معطوبة، لا تُعاد الرتب قبل إصلاحها:\n" + "\n".join(c.errors[:10]))
+    ok = verified_loci(c)
+    wanted = {q["id"]: compute_rank(c, q, ok) for q in c.of("Qawl")}
+    changed: dict[str, int] = {}
+    for f in sorted(root.rglob("*.jsonl")):
+        rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        touched = 0
+        for r in rows:
+            if r.get("entity") == "Qawl" and r.get("id") in wanted and r.get("trust") != wanted[r["id"]]:
+                r["trust"] = wanted[r["id"]]
+                touched += 1
+        if touched:
+            f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+            changed[f.name] = touched
+    counts: dict[str, int] = {}
+    for r in wanted.values():
+        counts[r] = counts.get(r, 0) + 1
+    print(f"✓ أُعيد احتساب الرتب: {counts} — وتغيّر {sum(changed.values())} قولاً في {len(changed)} ملفاً")
+    return counts
+
+
 def main() -> int:
     """
     `python -m fiqhlab_factory.trust` — حرّاس الثقة على المدوّنة كلها (INV-01/INV-03/INV-09).
@@ -174,4 +204,7 @@ def shippable_excerpt(c: Corpus, locus: dict) -> bool:
 if __name__ == "__main__":
     import sys
 
+    if "--reindex" in sys.argv:
+        reindex()
+        sys.exit(0)
     sys.exit(main())
