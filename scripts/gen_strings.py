@@ -36,6 +36,8 @@ S = [
     ("report_error", "أبلغ عن خطأ في النسبة", "Report an attribution error"), ("report_hint", "ما الخطأ؟", "What is wrong?"),
     ("save", "حفظ", "Save"), ("cancel", "إلغاء", "Cancel"),
     ("detailed_map", "الخريطة التفصيلية", "Detailed map"),
+    # تقدُّمٌ على مسألةٍ من حزمةٍ غير محمّلة الآن: يُقال صراحةً ولا يُعرض معرّفُها الخام (INV-11)
+    ("unloaded_item", "مسألة من حزمة غير محمّلة", "A case from a pack that is not loaded"),
     ("backup", "النسخ الاحتياطي", "Backup"), ("export_backup", "صدّر تقدّمك", "Export your progress"),
     ("paste_backup", "الصق نسخة احتياطية", "Paste a backup"), ("restore_backup", "استرجع", "Restore"),
     ("restored_ok", "استُرجع التقدّم", "Progress restored"), ("restored_bad", "نسخة غير صالحة", "Invalid backup"),

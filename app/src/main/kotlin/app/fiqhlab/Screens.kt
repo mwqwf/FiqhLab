@@ -58,6 +58,32 @@ val LANGS = listOf("ar", "en")
  */
 fun bidi(s: String): String = "\u2068" + s + "\u2069"
 
+/**
+ * \u0645\u0641\u062a\u0627\u062d\u064f \u0627\u0644\u0645\u0647\u0627\u0631\u0629 `skill:<\u0646\u0648\u0639>@<\u0645\u0633\u0623\u0644\u0629>` \u064a\u064f\u0641\u0643\u0651 \u0625\u0644\u0649 (\u0627\u0644\u0646\u0648\u0639\u060c \u0645\u0639\u0631\u0651\u0641 \u0627\u0644\u0645\u0633\u0623\u0644\u0629).
+ * \u0648\u0645\u0627 \u0644\u0645 \u064a\u0643\u0646 \u0639\u0644\u0649 \u0647\u0630\u0647 \u0627\u0644\u0635\u0648\u0631\u0629 \u0631\u064f\u062f\u0651 \u0643\u0645\u0627 \u0647\u0648 \u0641\u064a \u0645\u0648\u0636\u0639 \u0627\u0644\u0645\u0633\u0623\u0644\u0629\u060c \u0641\u0644\u0627 \u064a\u064f\u0639\u0631\u0636 \u0646\u0635\u0641\u064f \u0645\u0641\u062a\u0627\u062d\u064d \u0645\u0628\u062a\u0648\u0631\u0627\u064b.
+ */
+fun skillParts(key: String): Pair<String, String> {
+    val at = key.indexOf('@')
+    if (!key.startsWith("skill:") || at < 0) return "" to key
+    return key.substring("skill:".length, at) to key.substring(at + 1)
+}
+
+/**
+ * \u0645\u0648\u0636\u0639\u064f \u0627\u0644\u0645\u0642\u062a\u0637\u0641: \u00ab\u0645\u062c\u0644\u064e\u0651\u062f/\u0635\u0641\u062d\u0629\u00bb\u060c \u0648\u0628\u0644\u0627 \u0645\u062c\u0644\u064e\u0651\u062f\u064d \u0641\u0627\u0644\u0635\u0641\u062d\u0629\u064f \u0648\u062d\u062f\u0647\u0627.
+ * (\u200f\u0643\u0627\u0646 \u064a\u064f\u0639\u0631\u0636 \u00ab0/61\u00bb \u0644\u0645\u0635\u062f\u0631\u064d \u0628\u0644\u0627 \u0645\u062c\u0644\u064e\u0651\u062f \u2014 \u0631\u0642\u0645\u064c \u0644\u0627 \u0645\u0639\u0646\u0649 \u0644\u0647 \u064a\u0648\u0647\u0645 \u0627\u0644\u0642\u0627\u0631\u0626\u064e \u0628\u0645\u062c\u0644\u064e\u0651\u062f\u064d \u0623\u0648\u0644.)
+ * \u0648\u0627\u0644\u0631\u0642\u0645\u064f \u0627\u0644\u0639\u0634\u0631\u064a\u064f\u0651 \u064a\u064f\u0642\u0635\u0651: \u0635\u0641\u062d\u0629\u064c \u00ab61.0\u00bb \u0644\u064a\u0633\u062a \u0635\u0641\u062d\u0629\u064b \u0641\u064a \u0643\u062a\u0627\u0628.
+ */
+fun locusRef(vol: Any?, page: Any?): String {
+    fun num(x: Any?): String? = when (x) {
+        null -> null
+        is Number -> if (x.toDouble() == x.toLong().toDouble()) x.toLong().toString() else x.toString()
+        else -> x.toString().takeIf { it.isNotBlank() }
+    }
+    val v = num(vol)?.takeIf { it != "0" }
+    val p = num(page)
+    return listOfNotNull(v, p).joinToString("/")
+}
+
 /** نص واجهة بمعرّف ديناميكي (رموز L0 ← موارد L5)، ويرجع إلى الرمز إن غاب. */
 @Composable
 fun codeText(prefix: String, code: String): String {
@@ -236,13 +262,18 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
         }
         if (depth >= 3) {
             Section(stringResource(R.string.loci))
-            val claims = qawls.flatMap { it.strs("claims") }.mapNotNull { data.graph[it] }
-            if (claims.isEmpty()) Text(t.hukm("UNKNOWN", ui.lang)) // INV-06: لا يُستنتج بالسكوت
-            claims.forEach { c ->
-                Text(c.str("statement"))
-                c.strs("locus_ids").mapNotNull { data.graph[it] }.forEach { l ->
-                    Text("${bidi(l.strs("path").joinToString(" > "))} · ${l["vol"] ?: ""}/${l["page"] ?: ""}", style = MaterialTheme.typography.bodySmall)
-                    l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»") } // المقتطف العربي الأصلي في كل لغة (INV-11)
+            val withClaims = qawls.map { q -> q to q.strs("claims").mapNotNull { data.graph[it] } }
+            if (withClaims.all { it.second.isEmpty() }) Text(t.hukm("UNKNOWN", ui.lang)) // INV-06: لا يُستنتج بالسكوت
+            withClaims.forEach { (q, claims) ->
+                claims.forEach { c ->
+                    // ⛔ لا يُعرض `statement` الخام: فيه رمزُ الحكم لاتينياً («أحمد: MUNTAFI»)،
+                    // والرمزُ لا يُعرض للقارئ (INV-11). يُبنى السطرُ من صاحب القول وحكمه المترجَم.
+                    Text("${t.label(q.str("id"), ui.lang)}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}")
+                    c.strs("locus_ids").mapNotNull { data.graph[it] }.forEach { l ->
+                        Text("${bidi(l.strs("path").joinToString(" > "))} · ${locusRef(l["vol"], l["page"])}",
+                             style = MaterialTheme.typography.bodySmall)
+                        l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»") } // المقتطف العربي الأصلي في كل لغة (INV-11)
+                    }
                 }
             }
         }
@@ -290,8 +321,19 @@ fun LevelMap(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
         if (!Capabilities.allows(ui.prefs.plan, Feature.LEVEL_MAP_DETAILED)) {
             Text(stringResource(R.string.pro_only))
         } else {
+            // ⛔ لا معرّفاتٍ لاتينيةً خاماً في وجه القارئ (INV-11): كان يُعرض
+            // `skill:hukm_on_matn@masala:faraid.b114…· err:mixed_scopes×1`.
+            // يُعرض بدلَها: اسمُ المسألة — نوعُ المهارة · النسبة · أسماءُ الأخطاء.
             states.values.sortedBy { it.mastery }.forEach { s ->
-                Text("${s.skill} · ${(s.mastery * 100).toInt()}% · ${s.errors.entries.joinToString { "${it.key}×${it.value}" }}")
+                val (kind, masala) = skillParts(s.skill)
+                // مسألةٌ من حزمةٍ غير محمّلة: يُقال ذلك صراحةً ولا يُعرض معرّفُها الخام
+                val title = data.texts.label(masala, ui.lang).takeIf { it != masala }
+                    ?: stringResource(R.string.unloaded_item)
+                val errs = s.errors.entries
+                    .map { (k, n) -> codeText("err", k.removePrefix("err:")) to n }
+                    .joinToString(" · ") { (name, n) -> "$name×$n" }
+                Text("$title — ${codeText("kind", kind)} · ${(s.mastery * 100).toInt()}%")
+                if (errs.isNotEmpty()) Text(errs, style = MaterialTheme.typography.bodySmall)
             }
         }
     }

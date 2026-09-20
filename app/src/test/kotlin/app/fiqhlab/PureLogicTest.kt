@@ -34,6 +34,23 @@ class PureLogicTest {
         assertEquals("الزوج", s.trim('⁨', '⁩'))
     }
 
+    @Test fun `مفتاح المهارة يُفكّ إلى نوعها ومسألتها`() {
+        assertEquals("hukm_on_matn" to "masala:faraid.b114.x",
+                     skillParts("skill:hukm_on_matn@masala:faraid.b114.x"))
+        // ما ليس على الصورة يُردّ كاملاً: لا يُعرض نصفُ مفتاحٍ مبتوراً
+        assertEquals("" to "شيء آخر", skillParts("شيء آخر"))
+        assertEquals("" to "skill:بلا_مسألة", skillParts("skill:بلا_مسألة"))
+    }
+
+    @Test fun `موضع المقتطف بلا مجلد يعرض صفحته وحدها`() {
+        assertEquals("61", locusRef(null, 61))
+        assertEquals("61", locusRef(0, 61))          // مصدرٌ بلا مجلَّد: لا يُخترع له «0»
+        assertEquals("7/61", locusRef(7, 61))
+        assertEquals("7/61", locusRef("7", "61"))
+        assertEquals("61", locusRef("", 61.0))       // ولا صفحةَ عشريّة في كتاب
+        assertEquals("", locusRef(null, null))
+    }
+
     // ── تصفية الخطوات بالعدسة (INV-12: تُنقص التفصيل ولا تُخفي خلافاً) ──
     private val steps = listOf(
         Explained("faraid_step_khilaf", listOf("x"), khilaf = Khilaf.RADD),

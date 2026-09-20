@@ -35,6 +35,10 @@ Note "انتهى الاستخراج — قطع المغني: $parts"
 Run 'python -m fiqhlab_factory.repair faraid'
 Run 'python -m fiqhlab_factory.trust --reindex'
 
+# (1ب٢) نصوصُ قيم المتغيّرات المعدودة (INV-11): القيمةُ تُعرض نصّاً لا رمزاً لاتينياً.
+#       حارسُ الشحن في `pack.py` يمنع الحزمة حتى تكتمل، وهذا الشوط يملؤها شيئاً فشيئاً.
+Run 'python -m fiqhlab_factory.repair values faraid'
+
 # (1د) التحكيم الآليّ في الطابور (D-048): نموذجٌ ثالثٌ يرى سياقَ الصفحة واعتراضَ المدقّق.
 #      وقبله معايرةٌ بدعاوى مزوّرة: حَكَمٌ لا يميّز التزوير يُوقَف شوطُه.
 Run 'python -m fiqhlab_factory.adjudicate faraid'

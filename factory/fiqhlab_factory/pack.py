@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from .claims import ROOT, Corpus, check_references, load
+from .claims import ROOT, Corpus, _refs, check_references, key_of, load
 from .compile import compile_corpus
 from .trust import guard, shippable_excerpt
 
@@ -53,7 +53,8 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     if c.errors:
         raise ValueError("\n".join(c.errors))
     if not dev:
-        errs = guard(c) + [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
+        errs = guard(c) + enum_value_texts(c)
+        errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
         errs += audit_gate(pack_id, c)
         if errs:
             raise ValueError("\n".join(errs))
@@ -73,6 +74,25 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                            encoding="utf-8", newline="\n")
     return manifest
+
+
+def enum_value_texts(c: Corpus) -> list[str]:
+    """حارسُ INV-11: لا تُشحن قيمةُ متغيّرٍ معدودٍ بلا نصٍّ عربيّ.
+
+    العلّة التي كشفتها المعاينة على المحاكي: شرطُ القول كان يُعرض «قاعدة القسمة: tafdil»،
+    لأن المستخرِج كتب مفاتيح القيم اللاتينية بلا نصوصها، والمحرك يتراجع إلى المفتاح نفسه.
+    والتراجعُ الصامت لا يُكشف إلا بحارس، فهذا هو: القيمةُ المعروضةُ بلا نصٍّ تمنع الشحن.
+    """
+    texts = {t["key"] for t in c.of("Text") if t.get("lang") == "ar"}
+    errs = []
+    for v in c.of("Variable"):
+        if v.get("type") != "enum":
+            continue
+        for val in (v.get("values") or []):
+            key = f"{v['name_key']}.value.{val}"
+            if key not in texts:
+                errs.append(f"{v['id']}: قيمة «{val}» بلا نصٍّ معروض {key} (INV-11)")
+    return errs
 
 
 def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
@@ -118,6 +138,51 @@ def pack_corpus(pack_id: str) -> Corpus:
     return merged
 
 
+def preview_corpus(pack_id: str, limit: int = 3) -> Corpus:
+    """حزمةُ معاينةٍ داخلية: المسائلُ التي **كلُّ أقوالها R2 فما فوق** وحدها.
+
+    غرضُها شاهدُ صحّةٍ لخطّ المصنع كلّه (سؤالٌ ← قولٌ بصاحبه ← رتبةٌ ← مقتطفٌ بصفحته)
+    قبل أن يجتاز البابُ بوّابةَ التدقيق. وهي **dev فلا تُشحن** (حارسُ الإصدار يرفضها).
+    والاختيارُ حتميٌّ بترتيب المعرّفات، فإعادةُ البناء تُعطي الحزمةَ نفسها.
+    """
+    src = pack_corpus(pack_id)
+    ok = {"R2", "R2+", "R3", "R3+"}
+    by_masala: dict[str, list[dict]] = {}
+    for q in src.of("Qawl"):
+        by_masala.setdefault(q["masala_id"], []).append(q)
+    chosen = sorted(m for m, qs in by_masala.items() if qs and all(q["trust"] in ok for q in qs))[:limit]
+
+    out = Corpus()
+
+    def take(key: str) -> None:
+        if key in src.entities and key not in out.entities:
+            out.entities[key], out.types[key] = src.entities[key], src.types[key]
+            for r in _refs(src.types[key], src.entities[key]):
+                take(r)
+
+    for m in chosen:
+        take(m)
+        for q in by_masala[m]:
+            take(q["id"])
+            for c in q.get("claims", []):
+                take(c)
+    for t in src.of("DecisionTable"):
+        if t.get("masala_id") in chosen:
+            out.entities[key_of("DecisionTable", t)] = t
+            out.types[key_of("DecisionTable", t)] = "DecisionTable"
+    # النصوص تتبع أصحابها: لا تُحمَّل نصوصُ البابِ كلِّه في حزمةِ ثلاثِ مسائل
+    keys = {k for k in out.entities}
+    for t in src.of("Text"):
+        if t.get("owner_ref") in keys or t["key"].startswith("text:bab."):
+            out.entities[t["id"]], out.types[t["id"]] = t, "Text"
+    for t in src.of("Term"):
+        out.entities[t["id"]], out.types[t["id"]] = t, "Term"
+        for r in _refs("Term", t):
+            take(r)
+    out.errors += check_references(out)
+    return out
+
+
 def dev_corpus() -> Corpus:
     """حزمة التطوير: مثبّتات M1 والحزمة الشاهدة معاً."""
     merged = Corpus()
@@ -133,6 +198,9 @@ def dev_corpus() -> Corpus:
 def main(argv: list[str]) -> int:
     if argv[:1] == ["dev"]:
         m = build("dev", dev_corpus(), PACKS / "dev", dev=True)
+    elif argv[:1] == ["preview"]:                 # معاينةٌ داخلية: مسائلُ R2+ وحدها، dev فلا تُشحن
+        name = f"{argv[1]}_preview"
+        m = build(name, preview_corpus(argv[1]), PACKS / name, dev=True)
     else:
         m = build(argv[0], pack_corpus(argv[0]), PACKS / argv[0], dev=False)
     print(f"✓ حزمة {m['id']}: {sum(m['counts'].values())} كياناً · sha256 {m['sha256'][:12]}")

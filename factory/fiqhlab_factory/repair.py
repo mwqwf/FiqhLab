@@ -24,8 +24,8 @@ from pathlib import Path
 
 from .arabic import normalize
 from .claims import ROOT, expr_vars
-from .extract import HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, slug, snap, texts
-from .llm import EXTRACTOR, VERIFIER, Client
+from .extract import HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, slug, snap, texts, value_texts
+from .llm import EXTRACTOR, VERIFIER, Client, Exhausted
 from .trust import excerpt_hash, load_store
 
 VARS_PROMPT = """أنت مساعد في مصنع بيانات فقهية. عندنا مسألة من كتاب «{title}»، وشرطٌ على قولٍ فيها
@@ -36,6 +36,8 @@ VARS_PROMPT = """أنت مساعد في مصنع بيانات فقهية. عند
 الشرط كما كُتب: {cond}
 
 لكل مفتاح أعد: key (كما هو حرفاً بحرف)، type من bool|enum|int، values (قائمة نصوص، لـenum وحده)،
+ومع `values`: `values_ar` و`values_en` كائنان مفتاحُهما القيمةُ ونصُّهما اسمُها بالعربية والإنجليزية
+(‏القيمةُ تُعرض للمستخدم نصّاً لا رمزاً لاتينياً — INV-11)،
 ar: اسم الواقعة بالعربية في كلمتين أو ثلاث (سؤالاً عن حال، مثل «استهلّ الجنين»)، en: مقابله الإنجليزي،
 role اختياري من shart|mani|sabab.
 أعد JSON فقط: {{"variables":[...]}}
@@ -147,6 +149,7 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
                              **({"values": [str(x) for x in v["values"]]} if v.get("values") else {}),
                              **({"role": v["role"]} if v.get("role") in ("shart", "mani", "sabab") else {})})
             new_rows += texts(vid, f"{vid[4:]}.name", "name", v.get("ar", ""), v.get("en", ""))
+            new_rows += value_texts(vid, v)
             declared.append(vid)
         if stray and not declared:
             stats["failed"] += len(items)
@@ -232,11 +235,75 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
     return stats
 
 
+VALUES_PROMPT = """أنت مترجم مصطلحات في مصنع بيانات فقهية. أمامك متغيّرٌ معدودٌ من مسألةٍ فقهية،
+وقيمُه مكتوبةٌ بمفاتيح لاتينية. أعطنا اسمَ كل قيمةٍ بالعربية والإنجليزية كما تُعرض للقارئ.
+
+المسألة: {question}
+المتغيّر: {name} (‏مفتاحه {key})
+القيم: {values}
+
+⛔ لا تُضف قيمةً ولا تحذف، ولا تُفسّر ولا تُطوّل: اسمٌ في كلمةٍ أو كلمتين لكل قيمة.
+أعد JSON فقط: {{"values_ar":{{"<القيمة>":"..."}},"values_en":{{"<القيمة>":"..."}}}}
+"""
+
+
+def repair_values(pack: str) -> dict:
+    """يملأ نصوصَ قيم المتغيّرات المعدودة الناقصة (INV-11) في دعاوى بابٍ مستخرَجٍ سلفاً.
+
+    العطبُ في البيانات القديمة: المستخرِج كتب `values` مفاتيحَ لاتينية بلا نصوصها،
+    فكان الشرط يُعرض «قاعدة القسمة: tafdil». والمستخرِجُ الجديد يكتبها مع كل متغيّر،
+    وهذا الشوط يلحق ما استُخرج قبله. ⛔ ولا يخترع قيمةً ولا يحذف: يترجم المفتاحَ وحده.
+    """
+    root = ROOT / "claims" / pack
+    ext = Client(EXTRACTOR)
+    stats = {"vars": 0, "values": 0, "failed": 0}
+    for f in sorted(root.glob("*.jsonl")):
+        rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        have = {r["key"] for r in rows if r.get("entity") == "Text" and r.get("lang") == "ar"}
+        names = {r["key"]: r["body"] for r in rows if r.get("entity") == "Text" and r.get("lang") == "ar"}
+        new_rows: list[dict] = []
+        for v in [r for r in rows if r.get("entity") == "Variable" and r.get("type") == "enum"]:
+            missing = [x for x in (v.get("values") or []) if f"{v['name_key']}.value.{x}" not in have]
+            if not missing:
+                continue
+            mid = next((r.get("id") for r in rows if r.get("entity") == "Masala"
+                        and v["id"] in (r.get("variables") or [])), "")
+            question = names.get(next((r.get("question_key") for r in rows
+                                       if r.get("entity") == "Masala" and r.get("id") == mid), ""), "")
+            try:
+                got, _ = ext.ask(VALUES_PROMPT.format(question=question, name=names.get(v["name_key"], ""),
+                                                      key=v["id"], values="، ".join(missing)),
+                                 tag=f"repair-values:{v['id']}")
+            except Exhausted:  # الحصّةُ تنفد يومياً: ما تمّ يُكتب، والبقيّةُ لشوط الغد
+                stats["exhausted"] = True
+                got = None
+                break
+            ar = (got or {}).get("values_ar") if isinstance((got or {}).get("values_ar"), dict) else {}
+            en = (got or {}).get("values_en") if isinstance((got or {}).get("values_en"), dict) else {}
+            rendered = value_texts(v["id"], {"values": missing, "values_ar": ar, "values_en": en})
+            done = {r["key"] for r in rendered if r.get("lang") == "ar"}
+            stats["vars"] += 1
+            stats["values"] += len(done)
+            stats["failed"] += len(missing) - len(done)
+            new_rows += rendered
+        if new_rows:
+            rows += [r for r in new_rows if r["key"] not in have or r.get("lang") == "en"]
+            f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+            print(f"✓ {f.name}: +{len(new_rows)} نصّ قيمة", flush=True)
+        if stats.get("exhausted"):
+            break
+    print(f"✓ نصوص القيم: {stats}")
+    return stats
+
+
 def main(argv: list[str] | None = None) -> int:
     a = argv if argv is not None else sys.argv[1:]
     if not a:
         print(__doc__)
         return 2
+    if a[0] == "values":                      # ملءُ نصوص قيم المتغيّرات المعدودة (INV-11)
+        repair_values(a[1])
+        return 0
     repair(a[0], *a[1:2])
     return 0
 

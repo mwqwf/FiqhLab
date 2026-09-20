@@ -44,6 +44,7 @@
     <string name="save">حفظ</string>
     <string name="cancel">إلغاء</string>
     <string name="detailed_map">الخريطة التفصيلية</string>
+    <string name="unloaded_item">مسألة من حزمة غير محمّلة</string>
     <string name="backup">النسخ الاحتياطي</string>
     <string name="export_backup">صدّر تقدّمك</string>
     <string name="paste_backup">الصق نسخة احتياطية</string>

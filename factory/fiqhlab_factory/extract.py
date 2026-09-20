@@ -33,6 +33,9 @@ EXTRACT_PROMPT = """أنت مساعد في مصنع بيانات فقهية. أ�
 لكل مسألة أعد:
 - key: معرّف لاتيني قصير (a-z وأرقام و_)، title_ar وtitle_en: عنوان قصير، question_ar وquestion_en: سؤال المسألة.
 - variables: الوقائع المؤثرة في الحكم كمتغيّرات: key لاتيني، type من bool|enum|int، values (لـenum)، ar، en، role اختياري من shart|mani|sabab.
+  ⛔ ولكل قيمةٍ من `values` **نصُّها باللغتين**: `values_ar` و`values_en` كائنان مفتاحُهما القيمةُ نفسها
+  (‏مثالاً: "values":["tafdil","taswiya"], "values_ar":{{"tafdil":"بالتفاضل","taswiya":"بالتسوية"}}) —
+  لأن القيمة تُعرض للمستخدم نصّاً لا رمزاً لاتينياً (INV-11).
 - aqwal: لكل قول ينسبه النص: madhhab من {madhhabs} — **الحكاية قبل الدعوى:** لا تضع مذهباً إلا إذا سمّى النص إمامه نفسه (أبو حنيفة، مالك، الشافعي، أحمد، داود/أهل الظاهر) أو قال «أصحاب فلان/مذهب فلان»؛ وأما التلاميذ والأصحاب والصحابة والأفراد (أبو يوسف، ابن القاسم، ابن أبي ليلى…) و«الجمهور» فـother مع الاسم في holder كما في النص،
   holder (اسم القائل كما في النص أو ""), hukm من {hukms}،
   conditions: شرط على المتغيّرات بصيغة JSON: {{"all":[...]}} أو {{"any":[...]}} أو {{"not":...}} أو {{"var":"<key>","op":"eq|ne|in|lt|le|gt|ge","value":...}} أو {{"const":true}}،
@@ -159,6 +162,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                              **({"values": [str(x) for x in v["values"]]} if v.get("values") else {}),
                              **({"role": v["role"]} if v.get("role") in ("shart", "mani", "sabab") else {})})
                 rows += texts(vid, f"{vid[4:]}.name", "name", v.get("ar", ""), v.get("en", ""))
+                rows += value_texts(vid, v)
             rows.append({"entity": "Masala", "id": mid, "bab_id": bab, "title_key": f"text:{mid[7:]}.title",
                          "question_key": f"text:{mid[7:]}.q", "status": "active", "variables": sorted(set(var_ids))})
             m.setdefault("title_ar", m.get("question_ar") or mid)
@@ -261,6 +265,23 @@ def texts(owner: str, key: str, kind: str, ar: str, en: str) -> list[dict]:
             out.append({"entity": "Text", "id": f"text:{key}.{lang}", "key": f"text:{key}", "owner_ref": owner,
                         "kind": kind, "lang": lang, "level": "student", "body": body,
                         "provenance": "machine" if lang == "en" else "machine+verified", "source_lang": "ar"})
+    return out
+
+
+def value_texts(vid: str, v: dict) -> list[dict]:
+    """نصوصُ قيم المتغيّر المعدود بلغتيها (INV-11).
+
+    القيمةُ تُعرض للمستخدم نصّاً لا رمزاً لاتينياً: «قاعدة القسمة: بالتفاضل» لا `tafdil`.
+    والمفتاحُ هو مفتاحُ اسم المتغيّر مضافاً إليه `.value.<القيمة>` — كما يطلبه المحرك
+    (‏`Search.conditions`)، فلا يُفترض شكلُ المعرّف في موضعين.
+    """
+    ar = v.get("values_ar") if isinstance(v.get("values_ar"), dict) else {}
+    en = v.get("values_en") if isinstance(v.get("values_en"), dict) else {}
+    out: list[dict] = []
+    for raw in (v.get("values") or []):
+        val = str(raw)
+        out += texts(vid, f"{vid[4:]}.name.value.{val}", "name",
+                     str(ar.get(val, "") or ""), str(en.get(val, "") or ""))
     return out
 
 

@@ -44,6 +44,7 @@
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="detailed_map">Detailed map</string>
+    <string name="unloaded_item">A case from a pack that is not loaded</string>
     <string name="backup">Backup</string>
     <string name="export_backup">Export your progress</string>
     <string name="paste_backup">Paste a backup</string>
