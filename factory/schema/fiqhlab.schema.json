@@ -761,7 +761,8 @@
       "applies_qaida",
       "exception_of",
       "branch_of",
-      "contrasts"
+      "contrasts",
+      "similar_to"
      ]
     },
     "claims": {
@@ -773,6 +774,21 @@
     },
     "min_lens": {
      "$ref": "#/$defs/Lens"
+    },
+    "origin": {
+     "enum": [
+      "claim",
+      "computed"
+     ],
+     "description": "claim: حافّةٌ نصّ عليها مصدرٌ بدعواها. computed: حسبناها نحن عند البناء فلا تُنسب إلى كتاب (D-051)"
+    },
+    "why": {
+     "enum": [
+      "sabab",
+      "qaida",
+      "variables"
+     ],
+     "description": "وجهُ الشبه في الحافّة المحسوبة — يُعرض للقارئ فيعرف لِمَ قُرنت المسألتان"
     }
    },
    "additionalProperties": false
