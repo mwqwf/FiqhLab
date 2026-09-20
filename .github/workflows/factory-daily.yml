@@ -76,12 +76,22 @@ jobs:
           FIQHLAB_STEP_INPUT: ${{ inputs.step || '' }}
         run: |
           step="$FIQHLAB_STEP_INPUT"
-          if [ -z "$step" ] && [ -f ops/kick.txt ]; then
+          from_kick=""
+          if [ -z "$step" ] && [ "${{ github.event_name }}" = "push" ] && [ -f ops/kick.txt ]; then
             step=$(tail -n 1 ops/kick.txt | awk '{print $1}')
+            from_kick=1
           fi
-          case "${step:-all}" in
-            all|extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate) ;;
-            *) echo "خطوةٌ غير معروفة «$step» — تُقرأ all"; step=all ;;
+          # ⛔⛔ **سطرٌ غيرُ مفهومٍ في الزناد لا يعني «شغّل كلَّ شيء».** كان الافتراضُ `all`
+          # فأشعل سطرُ تعليقٍ شوطاً كاملاً بلا حاجة (وقع 2026-09-20). والصوابُ في زنادٍ يُنفق
+          # مالاً: **ما لم يُفهم لا يُفعل**. والجدولةُ وحدَها هي التي تعني `all`.
+          case "$step" in
+            extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate|all) ;;
+            *)
+              if [ -n "$from_kick" ]; then
+                echo "لا خطوةَ مفهومةً في آخر ops/kick.txt («$step») — لا يُشغَّل شيء"
+                exit 0
+              fi
+              step=all ;;
           esac
           echo "الخطوة: $step"
           FIQHLAB_STEP="$step" bash scripts/factory_daily.sh
