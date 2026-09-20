@@ -95,12 +95,59 @@ class RunTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             p = self.sheet(tmp)
-            leaves = {"src:al-mughni": ("arch", {100 + i: i for i in range(120)})}
+            # صيغةُ المخزن الحقيقية: لكلّ صفحةٍ مقاطعُها، ولكلّ مقطعٍ ورقتُه ونصُّه
+            leaves = {"src:al-mughni": ("arch", {100 + i: [{"leaf": i, "text": f"نصُّ المقتطف رقم {i}"}]
+                                                 for i in range(120)})}
             av.run(p, client=Fake(), fetch=lambda a, lf: b"IMG", leaves=leaves, titles={"src:al-mughni": "المغني"})
             self.assertTrue(seen)
             for prompt, image in seen:
                 self.assertEqual(b"IMG", image, "لا حكمَ بلا صورة")
                 self.assertNotIn("_forge", prompt, "⛔ المزوّرةُ عمياء: لا يُكشف للنموذج أنها مدسوسة")
+
+
+class LeafTest(unittest.TestCase):
+    """⛔⛔ العطبُ الذي كشفه المدقّقُ في أوّل شوطٍ حقيقيّ: الصفحةُ المطبوعة لا تعيّن الورقة.
+
+    «بداية المجتهد» ثلاثةُ مجلَّداتٍ في مسحٍ واحد، فالصفحةُ 286 في ثلاث أوراق — وكان يُؤخذ
+    أوّلُها فتُرسل صورةُ صفحةٍ من كتاب الحجّ ويُسأل عنها المدقّقُ في دعوى مواريث.
+    """
+
+    def test_a_single_leaf_needs_no_excerpt(self):
+        self.assertEqual(7, av.leaf_for([{"leaf": 7, "text": "أيُّ نصّ"}], ""))
+
+    def test_the_excerpt_decides_between_volumes(self):
+        segs = [{"leaf": 291, "text": "باب صيد المحرم وجزائه"},
+                {"leaf": 705, "text": "والجمهور على أن ذكر ولد الابن يعصبهن"},
+                {"leaf": 1105, "text": "فصلٌ في الهدي والضحايا"}]
+        self.assertEqual(705, av.leaf_for(segs, "ذكر ولد الابن يعصبهن"))
+
+    def test_an_undecidable_page_yields_no_image_rather_than_a_wrong_one(self):
+        segs = [{"leaf": 291, "text": "نصٌّ أول"}, {"leaf": 705, "text": "نصٌّ ثانٍ"}]
+        self.assertIsNone(av.leaf_for(segs, "مقتطفٌ ليس في أيّهما"),
+                          "⛔ صورةٌ خاطئةٌ أسوأُ من لا صورة: تُنتج حكماً واثقاً على غير محلّه")
+        self.assertIsNone(av.leaf_for([], "أيّ شيء"))
+
+
+class ArabicRenderTest(unittest.TestCase):
+    """⛔ INV-11 في موضعٍ جديد: لا يُعرض على المدقّق رمزٌ لاتينيٌّ ولا تعبيرُ شرطٍ خام."""
+
+    AR = {"hukm": {"MUNTAFI": "منتفٍ", "WAJIB": "واجب"},
+          "var": {"var:a": "وجود ابن ابن", "var:b": "نوع المسألة"},
+          "val": {("var:b", "tafdil"): "التفضيل"}}
+
+    def test_ruling_codes_become_arabic_words(self):
+        self.assertEqual("أحمد: منتفٍ", av.say_hukm("أحمد: MUNTAFI", self.AR))
+
+    def test_an_expr_becomes_arabic_prose_with_value_texts(self):
+        got = av.say_expr({"all": [{"var": "var:b", "op": "eq", "value": "tafdil"},
+                                   {"var": "var:a", "op": "eq", "value": True}]}, self.AR)
+        self.assertIn("نوع المسألة = التفضيل", got)
+        self.assertIn("وجود ابن ابن: نعم", got)
+        for raw in ("var", "op", "value", "tafdil", "True"):
+            self.assertNotIn(raw, got, f"⛔ تسرّب «{raw}» خاماً — وهذا ما ردّ به المدقّقُ دعاوى صحيحة")
+
+    def test_an_unreadable_constraint_is_said_not_dumped(self):
+        self.assertEqual("قيدٌ غيرُ مقروء", av.say_expr({"غريب": 1}, self.AR))
 
 
 class ReportTest(unittest.TestCase):
@@ -187,6 +234,23 @@ class CycleTest(unittest.TestCase):
             b = self.run_cycle(tmp, 120)
             self.assertEqual(a["sheet"], b["sheet"], "⛔ ورقةٌ جديدةٌ كلَّ يوم لا تكتمل واحدةٌ منها أبداً")
             self.assertEqual(1, len(list(Path(tmp).glob("faraid.v*.jsonl"))))
+
+    def test_a_changed_tool_wipes_old_verdicts_instead_of_mixing_them(self):
+        """⛔ خلطُ قياسَين بآلتين مختلفتين أسوأُ من عدم القياس: يُخفي عطبَ الأولى في متوسّطٍ معها."""
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_cycle(tmp, 120)
+            sheet = next(Path(tmp).glob("faraid.v*.jsonl"))
+            head, rows = av.read_sheet(sheet)
+            for r in rows[:5]:
+                r["verdict"], r["by"] = "correct", "machine:قديم"
+            head["tool"] = "v-قديمة"
+            av._write(sheet, head, rows)
+
+            self.run_cycle(tmp, 120)
+            head2, rows2 = av.read_sheet(sheet)
+            self.assertEqual(av.TOOL, head2["tool"])
+            self.assertEqual(0, sum(1 for r in rows2 if r.get("verdict")), "لم تُمحَ الأحكامُ القديمة")
+            self.assertEqual(len(rows), len(rows2), "والعيّنةُ نفسُها تبقى — الممحوُّ القياسُ لا المقيس")
 
     def test_a_grown_corpus_draws_a_new_sheet_with_the_next_seed(self):
         with tempfile.TemporaryDirectory() as tmp:

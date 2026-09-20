@@ -26,9 +26,11 @@ import math
 import random
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from . import audit
+from .arabic import normalize
 from .audit import AUDITS, VERDICTS, read_sheet
 from .claims import ROOT
 from .llm import Client, Exhausted
@@ -38,6 +40,15 @@ THRESHOLD = 0.98        # دقّةُ الدلالة في البنود الصحي
 MIN_SAMPLE = 100        # ≥ 100 دعوى أو 10٪ أيّهما أكبر
 SAMPLE_FRACTION = 0.10
 FORGE_RATIO = 0.20      # نسبةُ المزوّرات المدسوسة — معايرةُ المسطرة قبل المقيس
+WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على الشبكة لا معالجةَ فيه (وأربعةٌ لا تُغرق الأرشيف)
+
+# ⛔⛔ **بصمةُ الآلة التي حُكم بها.** تُرفع كلَّما تغيّر ما يراه المدقّق: الصورةُ المرسَلة، أو
+# نصُّ الدعوى المعروض، أو التعليمة. وحين تختلف بصمةُ الورقة عن بصمة الأداة **تُمحى أحكامُها
+# وتُعاد** — لأن **خلطَ قياسَين بآلتين مختلفتين أسوأُ من عدم القياس**: يُخفي عطبَ الأولى في
+# متوسّطٍ مع الثانية. (‏v1 ⇐ v2: صُحّحت ورقةُ الصورة في الطبعات ذاتِ المجلَّدات، وصار نصُّ
+# الدعوى عربياً بلا رموزٍ خام، وصارت الحرفيّةُ معنىً لا رسماً.)
+TOOL = "v2"
+
 
 # عائلةُ المدقّق: **لم تستخرج ولم تحكم**. والمستخرِجُ والحَكَمُ من `gemini`، فالمدقّقُ من `gemma`.
 # ⚠️ وعائلةُ `gemma` هي عائلةُ المحقّق الثاني (`llm.VERIFIER`) — والاستقلالُ التامّ يحتاج مزوّداً
@@ -56,11 +67,20 @@ PROMPT = """أمامك **صورةُ صفحةٍ** من كتاب فقه مطبوع
 المقتطف: تحقّق أنه في الصورة، وأن النسبةَ إلى هذا القائل بعينه، وأن الحكمَ هو المذكور، وأن
 القيودَ المذكورةَ في الدعوى مذكورةٌ في الصفحة ولم يُحذف منها قيدٌ يغيّر المعنى.
 
+⚠️ **والمقصودُ بالحرفيّة معناها لا رسمُها.** فالمقتطفُ منسوخٌ من قراءةٍ آليّةٍ للصورة، فيقع فيه
+اختلافُ **رسمٍ وإعجامٍ وهمزٍ وتشكيلٍ ووصلِ كلمتين** (‏«اخوه/اخوة» · «بمنزله/بمنزلة» · حرفٌ
+مصحَّفٌ في اسمٍ بيّنٍ من سياقه). **وهذا وحدَه لا يجعل الدعوى `wrong`.** وإنما يكون `wrong`
+اختلافُ **المعنى**: كلمةٌ تقلب الحكم، أو قيدٌ زائدٌ أو ناقص، أو جملةٌ ليست في الصفحة أصلاً،
+أو نسبةٌ إلى غير قائلها.
+
 احكم بواحدٍ من ثلاثة في `verdict`:
-- "correct": الصفحةُ تدلّ على الدعوى بتمامها، والمقتطفُ فيها حرفاً.
-- "wrong": لا تدلّ عليها، أو المقتطفُ ليس فيها، أو النسبةُ لغير هذا القائل، أو الحكمُ مخالف،
-  أو حُذف من الدعوى قيدٌ ذكرته الصفحة.
+- "correct": الصفحةُ تدلّ على الدعوى بتمامها، والمقتطفُ فيها **معنىً ومبنىً يسيرَ الاختلاف**.
+- "wrong": لا تدلّ عليها، أو المقتطفُ ليس في الصفحة، أو النسبةُ لغير هذا القائل، أو الحكمُ
+  مخالف، أو حُذف من الدعوى قيدٌ ذكرته الصفحة — **أي اختلافٍ يمسّ المعنى**.
 - "unclear": الصورةُ لا تُقرأ أو الأمرُ محتملٌ ولا يُقطع فيه.
+
+⛔ وإن كانت الصفحةُ في **موضوعٍ آخرَ بالكلّية** (كأن تُسأل عن دعوى مواريث والصفحةُ في الحجّ)
+فقل `wrong` وصرّحْ بذلك في السبب: فهذا عطبٌ في فهرستنا نحن، وكشفُه مطلوب.
 
 أعد JSON فقط: {{"verdict": "correct|wrong|unclear", "why": "سبب قصير"}}"""
 
@@ -155,7 +175,7 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{pack}.v{seed}.jsonl"
     head = {"_audit": pack, "kind": "visual", "seed": seed, "n": take, "population": len(pool),
-            "threshold": THRESHOLD, "forged": planted, "auditor": AUDITOR,
+            "threshold": THRESHOLD, "forged": planted, "auditor": AUDITOR, "tool": TOOL,
             "created": time.strftime("%Y-%m-%d"),
             "howto": "شغّل run ثم report — ولا تُحرّر الورقة بيدك ولا تقرأ حقل _forge قبل الحكم"}
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [head] + picked),
@@ -166,18 +186,96 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
 
 # ─────────────────────────────── تشغيل المدقّق ───────────────────────────────
 
-def _leaves() -> dict[str, tuple[str, dict[int, int]]]:
-    """{معرّف المصدر: (عنصرُ الأرشيف، {الصفحة المطبوعة: رقمُ الورقة})} من المخزن و`books.json`."""
+def _leaves() -> dict[str, tuple[str, dict[int, list[dict]]]]:
+    """{معرّف المصدر: (عنصرُ الأرشيف، {الصفحة المطبوعة: مقاطعُها في المخزن})}.
+
+    ⛔⛔ **ولماذا قائمةٌ لا ورقةٌ واحدة؟ لأن الصفحةَ المطبوعة لا تعيّن الورقةَ في طبعةٍ ذاتِ
+    مجلَّدات.** «بداية المجتهد» ثلاثةُ مجلَّداتٍ في مسحٍ واحد، فالصفحةُ 286 موجودةٌ في **ثلاث**
+    أوراق (‏291 · 705 · 1105)، و**390 صفحةً من 401 كذلك**. وكانت هذه الدالّةُ تأخذ أوّلَ ورقةٍ
+    (‏`setdefault`) فتُرسل إلى المدقّق **صورةَ صفحةٍ من كتاب الحجّ** ثم يُسأل عن دعوى مواريث!
+    ⭐ **وهذا العطبُ كشفه المدقّقُ نفسُه في أوّل شوطٍ حقيقيّ** («الصفحة تتحدث عن أحكام الحجّ
+    والإحصار، بينما الدعوى تتعلّق بالمواريث») — فردَّ دعاوى صحيحةً بسبب خطئنا نحن لا خطئها.
+    """
     from .trust import load_store
     cfg = json.loads((Path(__file__).resolve().parents[1] / "books.json").read_text(encoding="utf-8"))
-    out: dict[str, tuple[str, dict[int, int]]] = {}
+    out: dict[str, tuple[str, dict[int, list[dict]]]] = {}
     for b in cfg.get("books", []):
-        leaf_of: dict[int, int] = {}
+        by_page: dict[int, list[dict]] = {}
         for seg in load_store(b["source_id"]):
             if seg.get("leaf") is not None:
-                leaf_of.setdefault(seg["page"], seg["leaf"])
-        out[b["source_id"]] = (b["archive"], leaf_of)
+                by_page.setdefault(seg["page"], []).append(seg)
+        out[b["source_id"]] = (b["archive"], by_page)
     return out
+
+
+def leaf_for(segments: list[dict], excerpt: str) -> int | None:
+    """ورقةُ الصفحة التي **فيها هذا المقتطف بعينه** — وهو الفيصلُ حين تتكرّر الصفحةُ بالمجلَّدات.
+
+    ⛔ وإن لم يُعيَّن بيقين (لا مقطعَ يحوي المقتطف، أو حواه أكثرُ من ورقة) ⇒ **None**: فبندٌ
+    لا نعرف ورقتَه لا يُعرض على المدقّق أصلاً — وصورةٌ خاطئةٌ أسوأُ من لا صورة، لأنها تُنتج
+    حكماً واثقاً على غير محلّه.
+    """
+    if not segments:
+        return None
+    leaves = {s["leaf"] for s in segments}
+    if len(leaves) == 1:
+        return leaves.pop()
+    want = normalize(excerpt or "")
+    if not want:
+        return None
+    hits = {s["leaf"] for s in segments if want in normalize(s.get("text", ""))}
+    return hits.pop() if len(hits) == 1 else None
+
+
+def _arabic() -> dict[str, dict]:
+    """معجمٌ عربيٌّ من المدوّنة: رموزُ الأحكام، وأسماءُ المتغيّرات، ونصوصُ قيمها.
+
+    ⛔⛔ **علّةٌ كشفها المدقّقُ نفسُه في أوّل شوطٍ حقيقيّ**: كان يُعرض عليه نصُّ الدعوى خاماً،
+    فيرى «MUNTAFI» و`{"var": …, "op": "eq", "value": …}` ثم يحكم بالردّ بحقّ:
+    «الدعوى تحتوي على مصطلحات غير موجودة في النص إطلاقاً (مثل: WAJIB، var، op، value)».
+    وهي **INV-11 بعينها** في موضعٍ جديد: رمزٌ لاتينيٌّ يُعرض على قارئ. فصار يُعرض بالعربية.
+    """
+    from .claims import load
+    c = load(ROOT / "claims")
+    hukm = {t["id"].rsplit(".", 1)[1].upper(): t["ar"] for t in c.of("Term")
+            if t["id"].startswith("term:hukm.")}
+    text_ar = {t["key"]: t["body"] for t in c.of("Text") if t.get("lang") == "ar"}
+    var_ar, val_ar = {}, {}
+    for v in c.of("Variable"):
+        var_ar[v["id"]] = text_ar.get(v.get("name_key", ""), v["id"].rsplit(".", 1)[-1])
+        for key in v.get("values", []):
+            # مفتاحُ نصّ القيمة هو `<name_key>.value.<key>` كما يشترطه حارسُ INV-11 في `pack.py`
+            val_ar[(v["id"], key)] = text_ar.get(f"{v.get('name_key', '')}.value.{key}", key)
+    return {"hukm": hukm, "var": var_ar, "val": val_ar}
+
+
+def say_hukm(statement: str, ar: dict) -> str:
+    """رمزُ الحكم في نصّ الدعوى يُبدَّل بلفظه العربيّ (INV-11)."""
+    out = statement or ""
+    for code, word in sorted(ar.get("hukm", {}).items(), key=lambda kv: -len(kv[0])):
+        out = out.replace(code, word)
+    return out
+
+
+def say_expr(node, ar: dict) -> str:
+    """تعبيرُ الشرط ⇐ عبارةٌ عربية. وما لا يُفهم يُقال «قيدٌ غيرُ مقروء» ولا يُعرض خاماً."""
+    if not isinstance(node, dict):
+        return ""
+    for op, word in (("all", " و"), ("any", " أو")):
+        if isinstance(node.get(op), list):
+            parts = [say_expr(k, ar) for k in node[op]]
+            return word.join(p for p in parts if p)
+    if isinstance(node.get("not"), dict):
+        return "ليس (" + say_expr(node["not"], ar) + ")"
+    if {"var", "op", "value"} <= set(node):
+        name = ar.get("var", {}).get(node["var"], str(node["var"]).rsplit(".", 1)[-1])
+        val = node["value"]
+        val = ar.get("val", {}).get((node["var"], val), val)
+        rel = {"eq": "=", "ne": "≠", "gt": ">", "lt": "<", "ge": "≥", "le": "≤"}.get(node["op"], node["op"])
+        if isinstance(val, bool):
+            return f"{name}: {'نعم' if val else 'لا'}"
+        return f"{name} {rel} {val}"
+    return "قيدٌ غيرُ مقروء"
 
 
 def _titles() -> dict[str, str]:
@@ -190,21 +288,21 @@ def _titles() -> dict[str, str]:
     return out
 
 
-def _ask(client: Client, row: dict, title: str, image: bytes) -> tuple[str, str, str]:
-    conds = row.get("conditions")
+def _ask(client: Client, row: dict, title: str, image: bytes, ar: dict) -> tuple[str, str, str]:
+    conds = say_expr(row.get("conditions"), ar)
     got, model = client.ask(
         PROMPT.format(title=title, page=row.get("page", "؟"), question=row.get("question", "—"),
                       who=row.get("holder") or row.get("madhhab") or "—",
-                      hukm=row.get("statement", "—"),
-                      conditions=("، بقيود: " + "، ".join(map(str, conds))) if conds else "",
+                      hukm=say_hukm(row.get("statement", "—"), ar),
+                      conditions=("، بقيد: " + conds) if conds else "",
                       excerpt=row.get("excerpt", "—")),
         tag=f"audit-visual:{row['claim']}", image=image)
     v = (got or {}).get("verdict")
     return (v if v in VERDICTS else "unclear"), (got or {}).get("why", ""), model
 
 
-def run(sheet: Path, limit: int = 0, client: Client | None = None,
-        fetch=None, leaves: dict | None = None, titles: dict | None = None) -> dict:
+def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
+        leaves: dict | None = None, titles: dict | None = None, ar: dict | None = None) -> dict:
     """يحكم في كلّ بندٍ بلا حكم، ويكتب بعد كلّ بندٍ (فنفادُ الحصّة لا يضيّع ما مضى)."""
     head, rows = read_sheet(sheet)
     if fetch is None:
@@ -212,6 +310,7 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None,
         fetch = page_image
     leaves = leaves if leaves is not None else _leaves()
     titles = titles if titles is not None else _titles()
+    ar = ar if ar is not None else _arabic()
     if client is None:
         try:
             client = Client(AUDITOR)
@@ -222,33 +321,52 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None,
             return {"correct": 0, "wrong": 0, "unclear": 0, "no_image": 0,
                     "left": sum(1 for r in rows if r.get("verdict") not in VERDICTS)}
     stats = {"correct": 0, "wrong": 0, "unclear": 0, "no_image": 0, "left": 0}
-    done = 0
+    pending: list[tuple[dict, str, int]] = []
     for row in rows:
         if row.get("verdict") in VERDICTS:
             continue
-        if limit and done >= limit:
+        if limit and len(pending) >= limit:
             continue
-        archive, leaf_of = leaves.get(row.get("source", ""), ("", {}))
-        leaf = leaf_of.get(row.get("page"))
+        archive, by_page = leaves.get(row.get("source", ""), ("", {}))
+        leaf = leaf_for(by_page.get(row.get("page")) or [], row.get("excerpt", ""))
         if not archive or leaf is None:
-            # ⛔ لا صورةَ ⇒ لا حكم. ولا يُحتسب صواباً بحال: الشكُّ على الدعوى لا لها.
-            row["verdict"], row["by"], row["note"] = None, "", "لا صورةَ لهذه الورقة — لا يُحكم فيها"
+            # ⛔ لا صورةَ مُعيَّنةً بيقين ⇒ لا حكم. ولا يُحتسب صواباً بحال: الشكُّ على الدعوى لا لها.
+            row["verdict"], row["by"] = None, ""
+            row["note"] = "لم تتعيّن ورقةُ هذه الصفحة بيقين (طبعةٌ ذاتُ مجلَّدات) — لا يُحكم فيها"
             stats["no_image"] += 1
             continue
-        try:
-            image = fetch(archive, leaf)
-            v, why, model = _ask(client, row, titles.get(row.get("source", ""), ""), image)
-        except Exhausted:
-            print(f"✗ نفدت الحصة بعد {done} بنداً — ما حُكم فيه مكتوب، ويُستأنف بالأمر نفسه", flush=True)
-            break
-        except OSError as e:
-            row["note"] = f"تعذّرت الصورة: {e}"
-            stats["no_image"] += 1
-            continue
-        row["verdict"], row["by"], row["note"] = v, f"machine:{model}", why
-        stats[v] += 1
-        done += 1
-        _write(sheet, head, rows)
+        pending.append((row, archive, leaf))
+
+    # ⏱️ الفتحُ والسؤالُ على خيوطٍ متوازية: الشوطُ الأوّل أنجز **22 بنداً في 25 دقيقة** فبلغ
+    # سقفَ المشغّل وانقطع (‏68ث للبند، أكثرُها انتظارُ تنزيلِ صورةِ ورقةٍ من الأرشيف). والانتظارُ
+    # لا معالجةَ فيه، فالتوازي يضاعفه بلا كلفة. ⛔ والكتابةُ تبقى في الخيط الرئيس بعد كلّ بند،
+    # فانقطاعُ الشوط عند السقف لا يضيّع ما حُكم فيه.
+    def work(item):
+        row, archive, leaf = item
+        return row, _ask(client, row, titles.get(row.get("source", ""), ""), fetch(archive, leaf), ar)
+
+    if pending:
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            futures = {pool.submit(work, it): it[0] for it in pending}
+            try:
+                for fut in as_completed(futures):
+                    row = futures[fut]
+                    try:
+                        row, (v, why, model) = fut.result()
+                    except Exhausted:
+                        print("✗ نفدت الحصة — ما حُكم فيه مكتوب، ويُستأنف بالأمر نفسه", flush=True)
+                        for f in futures:
+                            f.cancel()
+                        break
+                    except OSError as e:
+                        row["note"] = f"تعذّرت الصورة: {e}"
+                        stats["no_image"] += 1
+                        continue
+                    row["verdict"], row["by"], row["note"] = v, f"machine:{model}", why
+                    stats[v] += 1
+                    _write(sheet, head, rows)
+            finally:
+                _write(sheet, head, rows)
     _write(sheet, head, rows)
     stats["left"] = sum(1 for r in rows if r.get("verdict") not in VERDICTS)
     print(f"✓ تدقيقٌ بصريّ: {stats}")
@@ -337,7 +455,18 @@ def cycle(pack: str, limit: int = 0, out_dir: Path | None = None) -> dict:
     if sheet is None:
         sheet = sample(pack, seed=seed + 1, out_dir=out)
     else:
-        print(f"→ استئنافُ الورقة القائمة {sheet.name} (المجتمعُ لم يتغيّر: {population})")
+        head, rows = read_sheet(sheet)
+        if head.get("tool") != TOOL:
+            # الأحكامُ القديمة أُخذت بآلةٍ أخرى، فتُمحى ويُعاد الحكمُ بالآلة الحاضرة.
+            # والعيّنةُ نفسُها تبقى (حتميّةٌ صحيحة) — الممحوُّ هو القياسُ لا المقيس.
+            wiped = sum(1 for r in rows if r.get("verdict"))
+            for r in rows:
+                r["verdict"], r["by"], r["note"] = None, "", ""
+            head["tool"] = TOOL
+            _write(sheet, head, rows)
+            print(f"→ بصمةُ الأداة تغيّرت ({TOOL}): مُحي {wiped} حكماً أُخذ بآلةٍ سابقة، ويُعاد الحكم")
+        else:
+            print(f"→ استئنافُ الورقة القائمة {sheet.name} (المجتمعُ لم يتغيّر: {population})")
     run(sheet, limit=limit)
     # ⛔ شوطٌ لم يُحكم فيه بندٌ واحد **ليس تدقيقاً فاشلاً بل تدقيقاً لم يقع**، فلا يُكتب في
     # السجلّ: و«آخرُ تدقيقٍ هو الحَكَم» (‏`pack.audit_gate`) فلا يُلوَّث بصفوفٍ تقيس غيابَ مفتاحٍ
