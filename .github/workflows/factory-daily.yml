@@ -103,7 +103,7 @@ jobs:
         run: |
           git config user.name  'FiqhLab Factory'
           git config user.email '199390446+mwqwf@users.noreply.github.com'
-          git add -A claims qa factory/books.json factory/store
+          git add -A claims qa factory/books.json factory/store ops/out
           if git diff --cached --quiet; then
             echo 'لا جديد اليوم'
           else

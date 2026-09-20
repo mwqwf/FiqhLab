@@ -12,7 +12,15 @@ export PYTHONIOENCODING=utf-8 LANG="${LANG:-C.UTF-8}" LC_ALL="${LC_ALL:-C.UTF-8}
 log="$root/factory/store/raw/pipeline.log"
 mkdir -p "$(dirname "$log")"
 
-note() { echo "$(date -u '+%Y-%m-%d %H:%M') $*" | tee -a "$log"; }
+# ⛔⛔ **أثرُ الشوط يُودَع في المستودع، لا في ملفٍّ مستثنىً ولا في أثرٍ محجوب.**
+# `factory/store/.gitignore` يستثني `raw/*.log`، وأثرُ الشوط يُرفع إلى مضيفٍ لا تبلغه الجلساتُ
+# السحابية، وسجلُّ الوظيفة يُقرأ بصعوبة. فثلاثةُ طرقٍ كلُّها لا تُبلغ من يراقب. وهذا رابعٌ يبلغ:
+# خلاصةٌ قصيرةٌ في `ops/out/` تُودَع مع بقيّة الناتج، فيقرؤها من يسحب المستودع بلا أذونات.
+summary="$root/ops/out/last_run.md"
+mkdir -p "$(dirname "$summary")"
+: > "$summary"
+say() { printf '%s\n' "$*" >> "$summary"; }
+note() { echo "$(date -u '+%Y-%m-%d %H:%M') $*" | tee -a "$log"; say "- $*"; }
 # لا يوقف الخطَّ فشلُ خطوة: السبب يُكتب ويُمضى إلى التالية (أمر «لا تتوقّف أبداً»)
 # ⛔⛔ **وحصيلةُ كلّ خطوةٍ تُطبع على الشاشة لا في الملفّ وحدَه:** `factory/store/.gitignore`
 # يستثني `raw/*.log`، وأثرُ الشوط يُرفع إلى مضيفٍ **محجوبٍ عن الجلسات السحابية** — فكان
@@ -24,8 +32,10 @@ run() {
   # الشوطُ عند سقف المشغّل (وقد وقع) لم يُكتب شيءٌ أصلاً — فيُرفع الأثرُ فارغاً، وهو نقيضُ
   # الغرض. و`tee` تكتب في السجلّ **وفي الشاشة** لحظةً بلحظة، فما قُطع يبقى منه ما مضى.
   local rc
-  ( cd "$root/factory" && "$@" 2>&1 ) | tee -a "$log" | sed 's/^/   | /'
+  ( cd "$root/factory" && "$@" 2>&1 ) | tee -a "$log" | tee "$root/ops/out/.step" | sed 's/^/   | /'
   rc=${PIPESTATUS[0]}
+  # آخرُ ثمانيةِ أسطرٍ من الخطوة في الخلاصة المودَعة — وفيها سطرُ المعايرة وحصيلةُ التدقيق
+  say '```'; tail -n 8 "$root/ops/out/.step" >> "$summary" 2>/dev/null; say '```'
   [ "$rc" -eq 0 ] || note "⚠️ فشلت ($rc): $*"
 }
 
@@ -35,6 +45,8 @@ run() {
 STEP="${FIQHLAB_STEP:-all}"
 want() { [ "$STEP" = all ] || [ "$STEP" = "$1" ]; }
 
+say "# خلاصةُ شوط $(date -u '+%Y-%m-%d %H:%M')Z — الخطوة: $STEP"
+say ""
 note "==== بدء خط الإنتاج السحابيّ (الخطوة: $STEP)"
 # `FIQHLAB_KEYS` يُقبل **مساراً أو قيمةً** (D-062)، فيُفحص الوجهان قبل الإنذار
 [ -s "${FIQHLAB_KEYS:-/nonexistent}" ] || [ -n "${FIQHLAB_KEYS:-}" ] \
@@ -102,4 +114,5 @@ else
   tail -40 "$log"
   exit 1
 fi
+rm -f "$root/ops/out/.step"
 note '==== انتهى خط الإنتاج'

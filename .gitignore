@@ -14,3 +14,4 @@ replay_pid*.log
 .kotlin/
 # حزمة معاينةٍ داخلية تُولَّد عند الحاجة (dev=true فلا تُشحن)
 packs/faraid_preview/
+ops/out/.step
