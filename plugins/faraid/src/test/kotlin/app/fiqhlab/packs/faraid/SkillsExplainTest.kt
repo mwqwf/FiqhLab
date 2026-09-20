@@ -97,6 +97,18 @@ class SkillsExplainTest {
         }
     }
 
+    @Test fun `الإضافة لا تُعمي الباب عن جداوله`() {
+        // مسألةٌ في باب الفرائض بمتغيّراتٍ ليست من لغة الحلّال: يحكم فيها المقيِّم العام بجدولها
+        val g = app.fiqhlab.engine.Graph.fromJsonl(
+            """{"entity":"Masala","id":"masala:akdariyya","bab_id":"bab:faraid","name_key":"text:a","variables":["var:x"]}""" + "\n" +
+                """{"entity":"Variable","id":"var:x","name_key":"text:x","type":"bool"}""" + "\n" +
+                """{"entity":"Qawl","id":"qawl:a.maliki","masala_id":"masala:akdariyya","madhhab":"maliki","ruling":{"hukm":"THABIT"}}""" + "\n" +
+                """{"entity":"DecisionTable","masala_id":"masala:akdariyya","source_scope":"maliki","rows":[{"when":{"var":"var:x","op":"eq","value":true},"then":"THABIT","qawl_id":"qawl:a.maliki"}]}""" + "\n",
+        )
+        val v = FaraidPlugin.evaluate(g, "masala:akdariyya", "maliki", mapOf("var:x" to true))
+        assertEquals("THABIT", v.hukm)
+    }
+
     @Test fun `الشرح يسمي الخلاف بمذهبه`() {
         val x = FaraidExplain.explain(mapOf(HUSBAND to 1, MOTHER to 1, GRANDFATHER to 1, FULL_SISTER to 1), Madhhab.SHAFII)
         assertTrue(x.any { it.khilaf == Khilaf.AKDARIYYA })

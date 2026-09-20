@@ -12,13 +12,19 @@ import app.fiqhlab.engine.PackManifest
 import app.fiqhlab.engine.Plan
 import app.fiqhlab.engine.SearchIndex
 import app.fiqhlab.engine.Texts
+import app.fiqhlab.packs.faraid.FaraidPlugin
 import app.fiqhlab.engine.str
 
 /** الحزمة المحمّلة ومرافقها. تُحمَّل مرة واحدة وتعمل بلا إنترنت (INV-07). */
 class Loaded(val manifest: PackManifest, val graph: Graph) {
     val texts = Texts(graph)
     val search = SearchIndex(graph)
-    val ev = Evaluators()
+    /**
+     * مقيِّمات الحزم: باب الفرائض يُجيب بحلّاله (INV-05: المحرك لا يعرفه، والتسجيل هنا)، وغيره
+     * بالمقيِّم العام. وهذا لا يخرق حدّ العرض (D-027): الحلّال يُسأل «أيرث؟» ولا يُعرض حسابه
+     * خارج حزمة التطوير حتى M5.3.
+     */
+    val ev = Evaluators(mapOf("bab:faraid" to FaraidPlugin))
     val babs = graph.of("Bab")
     fun masailOf(bab: String) = graph.of("Masala").filter { it.str("bab_id") == bab }
 }

@@ -5,6 +5,7 @@ import app.fiqhlab.engine.Facts
 import app.fiqhlab.engine.Graph
 import app.fiqhlab.engine.Step
 import app.fiqhlab.engine.StepSolver
+import app.fiqhlab.engine.TableEvaluator
 import app.fiqhlab.engine.Verdict
 
 /**
@@ -38,11 +39,13 @@ object FaraidPlugin : Evaluator, StepSolver {
 
     /** THABIT = يرث · MUNTAFI = لا يرث (محجوبٌ أو غيرُ وارث) · UNKNOWN = لم يُنصّ أو لم يُدعم. */
     override fun evaluate(graph: Graph, masalaId: String, scope: String, facts: Facts): Verdict {
+        // الإضافة تُجيب فيما تعرف وحده: مسألةُ بابٍ بمتغيّراتٍ ليست من لغة الحلّال (تركةٌ بورثتها)
+        // يحكم فيها المقيِّم العام بجداولها — وإلا صار وجودُ الإضافة يُعمي الباب عن جداوله.
+        val estate = estateOf(facts)
+        if (estate.isEmpty()) return TableEvaluator.evaluate(graph, masalaId, scope, facts)
         val subject = facts[SUBJECT] as? String ?: return Verdict(Verdict.UNKNOWN, missing = setOf(SUBJECT))
         val heir = Heir.entries.firstOrNull { it.name == subject }
             ?: return Verdict(Verdict.UNKNOWN, missing = setOf(SUBJECT))
-        val estate = estateOf(facts)
-        if (estate.isEmpty()) return Verdict(Verdict.UNKNOWN, missing = setOf("$PREFIX$subject"))
         val s = runCatching { Faraid.solve(estate, madhhabOf(facts)) }.getOrNull()
             ?: return Verdict(Verdict.UNKNOWN)                  // تركة محالة: لا حكم لها
         if (!s.solved) return Verdict(Verdict.UNKNOWN)          // خلافٌ معلن لا حكمٌ مخترع
