@@ -4,6 +4,9 @@ import app.fiqhlab.packs.faraid.Heir.DAUGHTER
 import app.fiqhlab.packs.faraid.Heir.FATHER
 import app.fiqhlab.packs.faraid.Heir.FULL_BROTHER
 import app.fiqhlab.packs.faraid.Heir.FULL_COUSIN
+import app.fiqhlab.packs.faraid.Heir.HAML
+import app.fiqhlab.packs.faraid.Heir.KHUNTHA
+import app.fiqhlab.packs.faraid.Heir.MAFQUD
 import app.fiqhlab.packs.faraid.Heir.FULL_NEPHEW
 import app.fiqhlab.packs.faraid.Heir.FULL_SISTER
 import app.fiqhlab.packs.faraid.Heir.FULL_UNCLE
@@ -65,6 +68,16 @@ object Faraid {
         validate(estate)
         val c = estate.filterValues { it > 0 }
         if (c.isEmpty()) return Solution(unsupported = Unsupported.NO_HEIRS)
+
+        // ⛔⛔ **قبل كلّ حساب:** الحملُ والمفقودُ والخنثى **تمنع القسمةَ ولا تدخلها** (M5.1).
+        // وتُفحص أوّلاً لأنها تُبطل المسألةَ كلَّها لا فرعاً منها: نصيبُ غيرهم لا يُعرف حتى
+        // يُعرف نصيبُهم. ⛔ **ولا يُقرَّب فيها ولا يُقسَم الباقي «مؤقّتاً»** — وقسمةٌ مؤقّتةٌ
+        // في ميراثٍ تُقرأ حكماً، ومن أخذ بها ظلم أو ظُلم.
+        when {
+            (c[HAML] ?: 0) > 0 -> return Solution(unsupported = Unsupported.HAML)
+            (c[MAFQUD] ?: 0) > 0 -> return Solution(unsupported = Unsupported.MAFQUD)
+            (c[KHUNTHA] ?: 0) > 0 -> return Solution(unsupported = Unsupported.KHUNTHA)
+        }
         val n = { h: Heir -> c[h] ?: 0 }
 
         val maleDesc = n(SON) > 0 || n(SON_SON) > 0

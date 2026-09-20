@@ -61,6 +61,12 @@
     <string name="similar_why_sabab">سببُ الخلاف نفسُه</string>
     <string name="similar_why_qaida">قاعدةٌ مشتركة</string>
     <string name="similar_why_variables">متغيّراتٌ متشابهة</string>
+    <string name="faraid_heir_haml">حملٌ في البطن</string>
+    <string name="faraid_heir_mafqud">مفقود</string>
+    <string name="faraid_heir_khuntha">خنثى مشكل</string>
+    <string name="faraid_step_unsupported_haml">في الورثة حملٌ لم يُولد: يُوقف له نصيبُه، وفي قدره وكيفيّته خلافٌ بين الفقهاء — فلا تُقسم المسألةُ هنا.</string>
+    <string name="faraid_step_unsupported_mafqud">في الورثة مفقودٌ لا يُعلم أحيٌّ هو أم ميّت: يُعامَل بالأحوط ويُنتظر أجلُه — فلا تُقسم المسألةُ هنا.</string>
+    <string name="faraid_step_unsupported_khuntha">في الورثة خنثى مشكلٌ لم يتبيّن أمرُه: في نصيبه أقوالٌ للفقهاء — فلا تُقسم المسألةُ هنا.</string>
     <string name="audit_label">التدقيق: %1$s</string>
     <string name="audit_human">دقّقته عيّنةٌ بيد مدقّقٍ مسمّى</string>
     <string name="audit_machine">دُقّق آلياً ولم يراجعه بشر</string>

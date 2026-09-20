@@ -61,6 +61,12 @@
     <string name="similar_why_sabab">Same cause of disagreement</string>
     <string name="similar_why_qaida">A shared maxim</string>
     <string name="similar_why_variables">Similar variables</string>
+    <string name="faraid_heir_haml">An unborn child</string>
+    <string name="faraid_heir_mafqud">A missing heir</string>
+    <string name="faraid_heir_khuntha">An heir of indeterminate sex</string>
+    <string name="faraid_step_unsupported_haml">An unborn child is among the heirs: a share is withheld for it, and jurists differ on how much and how — so this case is not divided here.</string>
+    <string name="faraid_step_unsupported_mafqud">A missing heir is among them, not known to be alive or dead: the cautious course is taken and a term awaited — so this case is not divided here.</string>
+    <string name="faraid_step_unsupported_khuntha">An heir of indeterminate sex is among them: jurists hold differing views on the share — so this case is not divided here.</string>
     <string name="audit_label">Audit: %1$s</string>
     <string name="audit_human">A sample was checked by a named human auditor</string>
     <string name="audit_machine">Machine-audited; no human has reviewed it</string>

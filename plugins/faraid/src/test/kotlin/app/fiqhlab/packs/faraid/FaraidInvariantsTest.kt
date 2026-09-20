@@ -14,13 +14,17 @@ class FaraidInvariantsTest {
 
     private fun estates(seed: Int, n: Int): Sequence<Estate> = sequence {
         val rnd = Random(seed)
-        val heirs = Heir.entries
+        // ⛔ الحملُ والمفقودُ والخنثى **يمنعون القسمةَ ولا يدخلونها** (M5.1)، فتركةٌ فيها أحدُهم
+        //    تخرج `Unsupported` دائماً فلا تُقاس بها خاصّيّةُ قسمة. وإخراجُهم من المولّد يُبقي
+        //    الحارسَ على تغطيته؛ ⭐ **وقد كشف الحارسُ نفسُه أنه صار أقلَّ تغطيةً حين أُضيفوا**
+        //    («لم تُقارن إلا 86 حالة») — وهو عينُ ما وُضع له شرطُ العدد الأدنى.
+        val heirs = Heir.entries.filter { it !in listOf(Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA) }
         repeat(n) {
             val k = rnd.nextInt(1, 5)
             val e = List(k) { heirs[rnd.nextInt(heirs.size)] }.associateWith { rnd.nextInt(1, 4) }
                 .toMutableMap()
             if (Heir.HUSBAND in e && Heir.WIFE in e) e.remove(if (rnd.nextBoolean()) Heir.HUSBAND else Heir.WIFE)
-            Heir.entries.filter { it != Heir.WIFE }.forEach { h -> if (e[h] != null && h.single()) e[h] = 1 }
+            heirs.filter { it != Heir.WIFE }.forEach { h -> if (e[h] != null && h.single()) e[h] = 1 }
             yield(e)
         }
     }
