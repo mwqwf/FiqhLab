@@ -124,7 +124,10 @@ def _audit_rows(pack_id: str, log: Path | None = None) -> list[dict]:
     if not path.exists():
         return []
     rows = [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    return [r for r in rows if pack_id in (r.get("pack"), r.get("audit"))]
+    # ⛔ الصفُّ المُبطَل (`void`) **يبقى في السجلّ للتاريخ ولا يُعدّ تدقيقاً**: قياسٌ بآلةٍ
+    # معطوبةٍ ليس «آخرَ تدقيقٍ لم يجتز» — وإلا قرأه الحارسُ حكماً على المدوّنة وهو حكمٌ على
+    # الآلة. ولا يُضعف هذا البوّابةَ: غيابُ تدقيقٍ صالحٍ يحجب الشحنَ كما يحجبه تدقيقٌ فاشل.
+    return [r for r in rows if pack_id in (r.get("pack"), r.get("audit")) and not r.get("void")]
 
 
 def audit_tag(pack_id: str, log: Path | None = None) -> str:

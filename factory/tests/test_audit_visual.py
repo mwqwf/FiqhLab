@@ -140,6 +140,28 @@ class ForgeryAccountingTest(unittest.TestCase):
                 self.assertIsNotNone(r["_leaf"], "مزوّرةُ المقتطف بلا ورقة ⇒ لا تُعرض ⇒ تُعدّ مارّة")
 
 
+class VoidRowTest(unittest.TestCase):
+    """صفٌّ مُبطَلٌ يبقى للتاريخ ولا يُعدّ تدقيقاً — ولا يُضعف ذلك البوّابة."""
+
+    def test_a_void_row_is_not_read_as_the_last_audit(self):
+        from fiqhlab_factory.pack import audit_gate
+
+        class C:
+            def of(self, t):
+                return [{"id": f"claim:{i}", "status": "active"} for i in range(50)]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "log.jsonl"
+            log.write_text(
+                json.dumps({"pack": "faraid", "pass": False, "void": True,
+                            "reasons": ["قياسٌ بآلةٍ معطوبة"]}, ensure_ascii=False) + "\n",
+                encoding="utf-8")
+            errs = audit_gate("faraid", C(), log=log)
+            self.assertTrue(errs, "⛔ ولا يُفتح الشحنُ بإبطال صفّ: غيابُ التدقيق يحجب كما يحجب فشلُه")
+            self.assertTrue(any("لا تدقيق عشوائي مسجَّل" in e for e in errs),
+                            f"قُرئ المُبطَلُ حكماً على المدوّنة: {errs}")
+
+
 class LeafTest(unittest.TestCase):
     """⛔⛔ العطبُ الذي كشفه المدقّقُ في أوّل شوطٍ حقيقيّ: الصفحةُ المطبوعة لا تعيّن الورقة.
 
