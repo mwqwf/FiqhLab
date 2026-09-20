@@ -11,14 +11,14 @@
 │ Grader(مهيكل حتمي) · ErrorTaxonomy · Counterfactual · LearnerModel · Scheduler     │
 └──────────────▲───────────────────────────────────────────────────────────────────┘
                │ حزم مُصرَّفة (.flpack = SQLite موقّع + بيان)
-┌──────────────┴──────── المصنع (Python · على جهاز المطوّر/السحابة المجانية) ─────────┐
+┌──────────────┴──────── المصنع (Python · على السحابة المجانية: Actions/جلسات — D-049) ┐
 │ Ingest(نصوص بمواضع) → Normalize → Extract(AI مسودات) → Verify(حتمي+نموذجان)         │
 │ → Trust(R0..R3+) → Claims(git: YAML/JSONL) → Compile(حزم) → Guards → Audit          │
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 - **مصدر الحقيقة = ملفات الدعاوى النصية في git** (قابلة للمراجعة، وكل تغيير له تاريخ). الحزم ناتج مُصرَّف لا يُعدَّل يدوياً.
 - **المحرك في Kotlin Multiplatform (commonMain)**: الويب لاحقاً عبر Kotlin/Wasm أو JS بلا إعادة كتابة.
-- **التوزيع:** الحزم تُنزَّل مرة واحدة من R2 (خروج مجاني) وتعمل بلا إنترنت، وتُحدَّث تحديثاً تفاضلياً بالإصدار.
+- **التوزيع:** الحزم تُنزَّل مرة واحدة من إصدارات مستودع الحزم العامّ (D-046؛ وR2 بديلٌ بسطرٍ واحد) وتعمل بلا إنترنت، وتُحدَّث تحديثاً تفاضلياً بالإصدار.
 - **لا خادم في المسار الأساسي.** التحقق من الاشتراك عبر Play Billing، مع Worker مجاني عند الحاجة فقط.
 
 ## نموذج البيانات الأساسي (v1)
@@ -39,7 +39,8 @@ Istidlal    {id, qawl_id, dalil_id, wajh(وجه الدلالة), claims[]}
 Sabab       {id, masala_id, type(من قائمة مغلقة: ثبوت الخبر·العموم والخصوص·الإطلاق والتقييد·تعارض القياس والخبر·
              الاشتراك اللفظي·المفهوم·الحقيقة والمجاز·النسخ·…), claims[]}
 Qa'ida      {id, kind[fiqhiyya|usuliyya|dabit], text, exceptions[], claims[]}
-Edge        {from, to, type[takhrij_on|applies_qa'ida|exception_of|branch_of|contrasts], claims[]}
+Edge        {from, to, type[takhrij_on|applies_qa'ida|exception_of|branch_of|contrasts|similar_to], claims[] | computed:true}
+            -- similar_to محسوبةٌ عند التصريف (D-051) فلا تحمل دعوى ولا تُنسب إلى كتاب — مخطط v1.1
 DecisionTable {masala_id, source_scope(متن/مذهب), rows[{when: Expr, then: hukm, qawl_id}], default: UNKNOWN}
 Plugin      {pack_id, interface: Evaluator}                -- مثل حلّال المواريث
 Skill       {id, name, level, prerequisites[], masa'il[]}
@@ -60,7 +61,7 @@ LearnerState(محلي) {skill_id, mastery(Bayes/Elo), fsrs_card, error_counts, l
 
 ## التقنيات
 Kotlin/Compose (تطبيق) · Kotlin Multiplatform (محرك) · SQLite + FTS5 (بحث عربي بتطبيع موحَّد) · Python (مصنع) · git (دعاوى) · R2 (توزيع الحزم) · Play Billing.
-**الاختبارات تعمل محلياً أولاً.** أي CI على GitHub Actions يخضع لقاعدة ضبط التكلفة (مهارة github-actions-cost-control).
+**الاختبارات تعمل سحابياً أولاً** (D-049): `check.sh` بأقسامه الثلاثة على Actions هو الفحصُ المُلزِم، ويبقى صالحاً للتشغيل محلياً بلا شبكة. وكلُّ مسارٍ يخضع لقاعدة ضبط التكلفة (مهارة github-actions-cost-control) وميزانية `CLOUD_FIRST.md` §٤.
 
 ---
 
