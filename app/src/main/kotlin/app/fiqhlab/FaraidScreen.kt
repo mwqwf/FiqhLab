@@ -110,7 +110,7 @@ private fun HeirCounter(h: Heir, count: Int, onChange: (Int) -> Unit) {
  * العدسة تُنقص التفصيل ولا تُخفي خلافاً (INV-12): الميسَّر يرى الأنصبة وموضع الخلاف، والطالب يرى
  * الحجب والفروض والأصل، والمتقدّم والمتخصص يريان كل خطوة، والمتخصص معها رمز قاعدتها.
  */
-private fun stepsFor(lens: String, steps: List<Explained>): List<Explained> = when (lens) {
+fun lensSteps(lens: String, steps: List<Explained>): List<Explained> = when (lens) {
     "simple" -> steps.filter { it.textKey == "faraid_step_sahm" || it.khilaf != null || it.textKey.startsWith("faraid_step_unsupported") }
     "student" -> steps.filter { !it.textKey.startsWith("faraid_step_taseeb_ikhwa") && it.textKey != "faraid_step_tashih" }
     else -> steps
@@ -119,7 +119,7 @@ private fun stepsFor(lens: String, steps: List<Explained>): List<Explained> = wh
 @Composable
 private fun Steps(steps: List<Explained>, lens: String) {
     Text(stringResource(R.string.faraid_steps), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
-    stepsFor(lens, steps).forEachIndexed { i, x ->
+    lensSteps(lens, steps).forEachIndexed { i, x ->
         Text("${i + 1}. " + keyText(x.textKey, x.args), Modifier.padding(vertical = 2.dp))
         // المتخصص يرى القاعدة برمزها؛ وإحالتها إلى موضعها تنتظر M5.3 (D-027)
         if (lens == "expert" && x.rule != null) {

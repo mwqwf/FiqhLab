@@ -31,7 +31,7 @@ echo "== 2/3 اختبارات المصنع"
 
 if [ "$android" = on ]; then
   echo "== 3/3 المحرك والتطبيق"
-  ./gradlew --offline -q :engine:test :plugins:faraid:test :app:assembleDebug
+  ./gradlew --offline -q :engine:test :plugins:faraid:test :app:testDebugUnitTest :app:assembleDebug
   echo "✓ check أخضر"
 else
   echo "== 3/3 المحرك وحزمة المواريث (لا SDK أندرويد هنا)"
