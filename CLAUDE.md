@@ -7,3 +7,6 @@
 - لا تُعِد التخطيط: الخارطة في `docs/ROADMAP.md` هي المرجع الأعلى.
 - بعد كل عمل مهم حدّث `docs/STATE.md` قبل إنهاء الجلسة.
 - الأفكار الجديدة عبر `docs/PROPOSALS.md`، والثوابت في `docs/INVARIANTS.md`.
+
+## ذاكرة المالك الدائمة (مرآةٌ من جهازه — التفصيل في `.claude/memory/`)
+@.claude/memory/MEMORY.md
