@@ -320,9 +320,10 @@ def apply_pairs(pack: str, pairs: list[tuple[str, str, str]], sig: str, base: Pa
                 c.entities[k]["status"] == "disputed" for k in qa["claims"] if k in c.entities):
             continue
         gb = good_claims(c, qb, ok)
-        lids = sorted({li for k in gb for li in k["locus_ids"]})
         have = {li for k in qa["claims"] if k in c.entities for li in c.entities[k]["locus_ids"]}
-        if not lids or set(lids) <= have:
+        # ما عند قول أ من مواضع لا يُعاد في دعوى التعاضد: الدعوى شاهدُ المصدر الآخر وحده
+        lids = sorted({li for k in gb for li in k["locus_ids"]} - have)
+        if not lids:
             continue
         # المعرّفُ بطريقة المشروع (`extract`): sha1 للموضع والقول — فالتكرارُ يُنتج المعرّفَ نفسه فيُتخطّى
         cid = "claim:" + hashlib.sha1(f"{'|'.join(lids)}|{a}".encode()).hexdigest()[:16]
@@ -437,7 +438,42 @@ def ingest_sheet(pack: str, verdict_dir: Path, key_path: Path, base: Path = ROOT
     return report
 
 
+def mirror_sheet(pack: str, verdict_dir: Path, key_path: Path, base: Path = ROOT, store: Path = STORE,
+                 model: str = SHEET_ARBITER) -> dict:
+    """الزوجُ المحكومُ «حكمٌ واحد» يعاضد القولين معاً: فيُضاف لقول ب مواضعُ قول أ بالحكم نفسه.
+
+    ⛔ لا حكمَ جديد هنا ولا معايرةَ ثانية: يُقرأ السجلُّ فلا يعمل إلا لورقةٍ **اجتازت وطُبّقت**،
+    ولا يُطبَّق عكسُها مرّتين. والإلحاقُ والردُّ عند الفساد بـ`apply_pairs` نفسها.
+    """
+    key = json.loads(key_path.read_text(encoding="utf-8"))["items"]
+    sig = key_sha(key)
+    log = base / "qa" / "corroboration_log.jsonl"
+    rows = [json.loads(ln) for ln in log.read_text(encoding="utf-8").splitlines() if ln.strip()] if log.exists() else []
+    if not any(r.get("key_sha") == sig and r.get("applied") and r.get("calibration", {}).get("pass")
+               and r.get("direction", "forward") == "forward" for r in rows):
+        raise SystemExit("✗ لا عكسَ لورقةٍ لم تجتز ولم تُطبَّق")
+    if any(r.get("key_sha") == sig and r.get("direction") == "mirror" for r in rows):
+        raise SystemExit("✗ عكسُ هذه الورقة طُبّق من قبل")
+    verdicts, why = read_verdicts(verdict_dir)
+    pairs = [(v["b"], v["a"], why.get(cid, "")) for cid, v in sorted(key.items())
+             if v["kind"] == "real" and verdicts.get(cid) == "same"]
+    added = apply_pairs(pack, pairs, sig, base, store, model)
+    report = {"date": time.strftime("%Y-%m-%d"), "pack": pack, "arbiter": model, "key_sha": sig,
+              "direction": "mirror", "applied": True, "added": added}
+    with log.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(report, ensure_ascii=False) + "\n")
+    ranks: dict[str, int] = {}
+    for d in added:
+        ranks[d["after"]] = ranks.get(d["after"], 0) + 1
+    print(f"✓ عكسُ التعاضد: دعاوى مضافة {len(added)} · الرتب بعدها: {ranks}")
+    return report
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) >= 2 and argv[0] == "mirror":
+        opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+        mirror_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]))
+        return 0
     if len(argv) < 2 or argv[0] not in ("export", "ingest"):
         print(__doc__)
         return 2

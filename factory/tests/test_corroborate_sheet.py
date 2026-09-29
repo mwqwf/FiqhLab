@@ -197,6 +197,25 @@ class IngestTest(Base):
             self.ingest()
         self.assertEqual(self.snapshot(), snap)
 
+    def test_mirror_corroborates_b_once_and_only_after_a_passed_sheet(self):
+        items = self.make_key()
+        self.verdicts({cid: ("same" if cid == "p001" else "different") for cid in items})
+        mirror = lambda: cs.mirror_sheet(P, self.dir, self.key, base=self.base, store=self.store)
+        with self.assertRaises(SystemExit):      # لا عكسَ قبل ورقةٍ مجتازةٍ مطبَّقة
+            mirror()
+        self.assertTrue(self.ingest()["applied"])
+        r = mirror()
+        self.assertEqual(len(r["added"]), 1)
+        after = self.corpus()
+        claim = next(after.entities[k] for k in after.entities[B1]["claims"] if k.startswith("claim:")
+                     and after.entities[k].get("subject_ref") == B1 and "تعاضد" in "".join(after.entities[k].get("history", [])))
+        self.assertEqual(claim["locus_ids"], ["loc:a1"])
+        self.assertEqual(after.entities[B1]["trust"], "R2")
+        snap = self.snapshot()
+        with self.assertRaises(SystemExit):      # ولا يُطبَّق العكسُ مرّتين
+            mirror()
+        self.assertEqual(self.snapshot(), snap)
+
     def test_a_guard_failure_after_writing_restores_everything(self):
         # قولُ أ معلَنٌ R3 (أعلى من المستحقّ هنا R2): التعاضدُ لا يخفضه — وحارسُ الثقة هو الذي يرفض
         # التجاوز، فتُرَدّ الملفّات كما كانت ولا يُكتب نصفُ عمل.
