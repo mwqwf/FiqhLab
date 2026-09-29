@@ -52,18 +52,31 @@ note "==== بدء خط الإنتاج السحابيّ (الخطوة: $STEP)"
 [ -s "${FIQHLAB_KEYS:-/nonexistent}" ] || [ -n "${FIQHLAB_KEYS:-}" ] \
   || note '⚠️ لا مفاتيح نماذج (FIQHLAB_KEYS) — تجري الخطواتُ الحتميّة وحدها'
 
-# (1) استخراجُ المغني على أربعة أشطارٍ متوازية (تتخطّى القطعَ المنجزة)
+# (1) استخراجُ الباب على أربعة أشطارٍ متوازية (تتخطّى القطعَ المنجزة)
+#     الافتراضيُّ ما كان الخطُّ عليه حرفاً: المغني > كتاب الفرائض في حزمة faraid. ولبابٍ آخر (M9):
+#     FIQHLAB_STEP=extract FIQHLAB_PACK=salah FIQHLAB_SOURCE=src:bidayat-al-mujtahid \
+#       FIQHLAB_KITAB='كتاب الصلاة' FIQHLAB_SCOPE=salaha FIQHLAB_LEAVES=74-163 bash scripts/factory_daily.sh
+#     (والأوامرُ المقيسةُ كلُّها: `python -m fiqhlab_factory.books plan m9` — docs/M9_SOURCES_PREP.md)
+#     ⛔ والخطواتُ التالية (repair · adjudicate · audit · ready · pack) تبقى على faraid: بابٌ جديدٌ
+#     يُستخرج هنا ثم تُفتح له خطواتُه بقرارٍ حين تصير له حزمةٌ في `plugins/` — لا قبل ذلك.
 if want extract; then
-note '(1) استخراج src:al-mughni على أربعة أشطار'
+X_PACK="${FIQHLAB_PACK:-faraid}"
+X_SOURCE="${FIQHLAB_SOURCE:-src:al-mughni}"
+X_KITAB="${FIQHLAB_KITAB:-كتاب الفرائض}"
+x_flags=()
+[ -n "${FIQHLAB_SCOPE:-}" ] && x_flags+=("--scope=$FIQHLAB_SCOPE")
+[ -n "${FIQHLAB_LEAVES:-}" ] && x_flags+=("--leaves=$FIQHLAB_LEAVES")
+x_slug=$(printf '%s' "${X_SOURCE#src:}" | tr -c 'a-z0-9\n' '_')
+note "(1) استخراج $X_SOURCE > $X_KITAB (حزمة $X_PACK) على أربعة أشطار"
 pids=()
 for i in 0 1 2 3; do
-  ( cd "$root/factory" && EXTRACT_SHARD="$i/4" python -m fiqhlab_factory.extract faraid src:al-mughni 'كتاب الفرائض' \
-      >"$root/factory/store/raw/ext_m$i.log" 2>&1 ) &
+  ( cd "$root/factory" && EXTRACT_SHARD="$i/4" python -m fiqhlab_factory.extract "$X_PACK" "$X_SOURCE" "$X_KITAB" \
+      "${x_flags[@]}" >"$root/factory/store/raw/ext_m$i.log" 2>&1 ) &
   pids+=($!)
 done
 for p in "${pids[@]}"; do wait "$p" || true; done
-parts=$(ls "$root"/claims/faraid/al_mughni.* 2>/dev/null | wc -l)
-note "انتهى الاستخراج — قطع المغني: $parts"
+parts=$(ls "$root"/claims/"$X_PACK"/"$x_slug".* 2>/dev/null | wc -l)
+note "انتهى الاستخراج — قطع $X_SOURCE في $X_PACK: $parts"
 fi
 
 # (1ب) إصلاح «شرطٌ يقرأ متغيّراً ليس من المسألة» (D-045): علّةُ مصنعٍ لا حسمٌ بشريّ

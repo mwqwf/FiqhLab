@@ -5,7 +5,11 @@ M3.1 تقسيم الباب إلى قطع صفحات · M3.2 مسودات بنم�
 M3.5 جداول قرار لكل مذهب · M3.6 طابور مراجعة للمختلف عليه · M3.8 التكلفة في llm_usage.jsonl.
 
 الناتج: claims/<pack>/<source>.<part>.jsonl (مصدر الحقيقة، D-006) و qa/review_queue.jsonl.
-تشغيل: python -m fiqhlab_factory.extract <pack> <source-id> "<كتاب>" [pages_per_chunk]
+تشغيل: python -m fiqhlab_factory.extract <pack> <source-id> "<كتاب>" [pages_per_chunk] [--scope=x] [--leaves=a-b]
+  `--scope`: وسمٌ لاتينيّ يُلحق بوسم القطعة حين يُستخرج أكثرُ من كتابٍ من المصدر نفسه في الحزمة نفسها
+  (الطهارة: الوضوء والغسل والتيمم…) — وإلا تصادمت القطعُ التي تبدأ بالصفحة نفسها فتُخطّي الثانيةُ ظنّاً
+  أنها استئناف. `--leaves`: قصرُ الباب على مدى أوراقٍ، لأن فهرس الطبعة يدخل المخزنَ أحياناً بعناوين
+  الكتب نفسها (فهرست الجزء الأول في بداية المجتهد، الأوراق 394–420). والافتراضيّ بلاهما كما كان حرفاً.
 """
 from __future__ import annotations
 
@@ -117,10 +121,61 @@ def slug(s: str) -> str:
     return s or "x"
 
 
-def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
-    segs = [s for s in load_store(source_id) if s["path"][0] == kitab and s["origin"] == "author"]
+SCOPE_RE = re.compile(r"^[a-z][a-z0-9]*$")
+
+
+def chunk_tag(first_page: int, scope: str = "") -> str:
+    """وسمُ القطعة في المعرّفات: `b<الصفحة>` كما كان، ويُلحق به النطاقُ إن وُجد (`b5wudu`).
+
+    ⛔ يُلحق بالوسم ولا يُجعل مكوّناً جديداً: `repair` و`reextract` يقرآن نطاقَ المسألة من أول
+    مكوّنين (`<pack>.b<page>`)، ومكوّنٌ ثالثٌ كان سيُفسد ربطَ متغيّراتها. ويبدأ بحرفٍ كي لا يلتبس
+    `b5` + `12` بـ`b512`.
+    """
+    if scope and not SCOPE_RE.match(scope):
+        raise SystemExit(f"نطاقٌ غير صالح «{scope}»: حروفٌ لاتينية صغيرة وأرقام، يبدأ بحرف")
+    return f"b{first_page}{scope}"
+
+
+def part_name(source_id: str, first_page: int, scope: str = "") -> str:
+    """اسمُ ملفّ القطعة؛ وبلا نطاقٍ هو الاسمُ القديمُ نفسه فيبقى استئنافُ الفرائض كما هو."""
+    return f"{slug(source_id.split(':')[1])}.p{first_page}{scope}"
+
+
+def select_segments(segs: list[dict], kitab: str, leaves: tuple[int, int] | None = None) -> list[dict]:
+    """مقاطعُ المتن في الكتاب المطلوب، مقصورةً على مدى أوراقٍ إن أُعطي (يُقصى به الفهرس)."""
+    out = [s for s in segs if s["path"][0] == kitab and s["origin"] == "author"]
+    if leaves is not None:
+        a, z = leaves
+        out = [s for s in out if s.get("leaf") is not None and a <= s["leaf"] <= z]
+    return out
+
+
+def parse_args(argv: list[str]) -> dict:
+    """الموضعيّةُ كما كانت (pack source kitab [per_chunk])، والعلمان اختياريّان."""
+    scope, leaves, pos = "", None, []
+    for x in argv:
+        if x.startswith("--scope="):
+            scope = x.split("=", 1)[1]
+        elif x.startswith("--leaves="):
+            a, _, z = x.split("=", 1)[1].partition("-")
+            leaves = (int(a), int(z))
+            if leaves[0] > leaves[1]:
+                raise SystemExit(f"مدى أوراقٍ مقلوب: {x}")
+        else:
+            pos.append(x)
+    if len(pos) < 3:
+        raise SystemExit("الاستعمال: extract <pack> <source-id> <كتاب> [pages_per_chunk] [--scope=x] [--leaves=a-b]")
+    chunk_tag(0, scope)  # يرفض النطاقَ الفاسدَ قبل أي نداء نموذج
+    return {"pack": pos[0], "source_id": pos[1], "kitab": pos[2],
+            "per_chunk": int(pos[3]) if len(pos) > 3 else 4, "scope": scope, "leaves": leaves}
+
+
+def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = "",
+        leaves: tuple[int, int] | None = None) -> dict:
+    chunk_tag(0, scope)  # يرفض النطاقَ الفاسدَ قبل أي نداء نموذج
+    segs = select_segments(load_store(source_id), kitab, leaves)
     if not segs:
-        raise SystemExit(f"لا نص في المخزن لـ{source_id} > {kitab}")
+        raise SystemExit(f"لا نص في المخزن لـ{source_id} > {kitab}" + (f" في الأوراق {leaves[0]}–{leaves[1]}" if leaves else ""))
     src = next(json.loads(ln) for ln in (ROOT / "claims" / "common" / "sources.jsonl").read_text(encoding="utf-8").splitlines()
                if ln.strip() and json.loads(ln)["id"] == source_id)
     title = src["title"]
@@ -140,7 +195,8 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
         if k % shards != shard:
             continue
         chunk = page_nums[ci:ci + per_chunk]
-        part = f"{slug(source_id.split(':')[1])}.p{chunk[0]}"
+        part = part_name(source_id, chunk[0], scope)
+        tag = chunk_tag(chunk[0], scope)
         out_file = out_dir / f"{part}.jsonl"
         if out_file.exists():  # استئناف
             continue
@@ -151,10 +207,10 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
         rows: list[dict] = []
         masail = draft.get("masail", []) if isinstance(draft, dict) else draft if isinstance(draft, list) else []
         for m in (x for x in masail if isinstance(x, dict)):
-            mid = f"masala:{pack}.b{chunk[0]}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
+            mid = f"masala:{pack}.{tag}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
             var_ids = []
             for v in (x for x in m.get("variables") or [] if isinstance(x, dict)):
-                vid = f"var:{pack}.b{chunk[0]}.{slug(v.get('key', ''))}"  # نطاق القطعة: لا تصادم بين تعريفين
+                vid = f"var:{pack}.{tag}.{slug(v.get('key', ''))}"  # نطاق القطعة: لا تصادم بين تعريفين
                 var_ids.append(vid)
                 rows.append({"entity": "Variable", "id": vid, "name_key": f"text:{vid[4:]}.name",
                              "type": v.get("type") if v.get("type") in ("bool", "enum", "int") else "bool",
@@ -210,7 +266,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                 stats["snapped"] += 1
                 lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{excerpt}".encode()).hexdigest()[:16]
                 who = q.get("holder") or madhhab
-                cond = bind(q.get("conditions") or {"const": True}, f"{pack}.b{chunk[0]}")
+                cond = bind(q.get("conditions") or {"const": True}, f"{pack}.{tag}")
                 if cond is None or not expr_vars(cond) <= set(var_ids):
                     # يُسمّى المتغيّر الغريب بنصّه: «شرطٌ غريب» بلا اسمٍ لا يُعالَج
                     stray = sorted(expr_vars(cond) - set(var_ids)) if cond is not None else []
@@ -354,5 +410,4 @@ def append(path: Path, row: dict) -> None:
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]
-    print(run(a[0], a[1], a[2], int(a[3]) if len(a) > 3 else 4))
+    print(run(**parse_args(sys.argv[1:])))
