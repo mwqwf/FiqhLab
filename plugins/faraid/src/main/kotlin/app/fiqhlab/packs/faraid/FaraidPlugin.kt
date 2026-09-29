@@ -63,6 +63,7 @@ object FaraidPlugin : Evaluator, StepSolver {
         s.khilaf.forEach { out += Step("faraid:khilaf", "$it@${s.madhhab}") }
         s.blocked.forEach { out += Step("faraid:hajb", "${it.heir.name}<${it.by.name}") }
         s.exhausted.forEach { out += Step("faraid:istighraq", it.name) }
+        s.excluded.forEach { out += Step("faraid:la_yarith", it.name) }          // ذو رحمٍ في مذهبٍ لا يورّثه
         s.parts.forEach { p -> out += Step("faraid:${p.code}", "${p.members.keys.joinToString("+") { it.name }}=${p.share}") }
         out += Step("faraid:asl", s.base)
         if (s.awl > 0) out += Step("faraid:awl", s.awl)

@@ -27,9 +27,10 @@ object FaraidSkills {
     const val JADD_IKHWA = "skill:faraid.jadd_ikhwa"
     const val MUSHARRAKA = "skill:faraid.musharraka"
     const val MUNASAKHA = "skill:faraid.munasakha"
+    const val ARHAM = "skill:faraid.dhawu_al_arham"                // D-100: التنزيل والقرابة، أو «لا يرثون»
 
     val ALL = listOf(HAJB, ZAWJIYYA, UMM, UMARIYYA, JADDAT, BANAT, TAKMILA, AB_JADD, AKHAWAT, WALAD_UMM,
-        TASEEB_NAFS, TASEEB_GHAYR, TASEEB_MAA_GHAYR, ISTIGHRAQ, AWL, RADD, TASHIH, JADD_IKHWA, MUSHARRAKA, MUNASAKHA)
+        TASEEB_NAFS, TASEEB_GHAYR, TASEEB_MAA_GHAYR, ISTIGHRAQ, AWL, RADD, TASHIH, JADD_IKHWA, MUSHARRAKA, MUNASAKHA, ARHAM)
 
     /** المهارات التي تمتحنها مسألةٌ محلولة (من رموز حلّها لا من نصّ). */
     fun of(s: Solution): Set<String> {
@@ -55,8 +56,10 @@ object FaraidSkills {
                 c == "taseeb:bil_ghayr" -> out += TASEEB_GHAYR
                 c == "taseeb:maa_al_ghayr" -> out += TASEEB_MAA_GHAYR
                 c.startsWith("jadd:") || c.contains("maa_al_jadd") || c == "akdariyya" -> out += JADD_IKHWA
+                c.startsWith("rahm:") -> out += ARHAM
             }
         }
+        if (s.excluded.isNotEmpty()) out += ARHAM
         if (Khilaf.JADD_HAJB_IKHWA in s.khilaf) out += JADD_IKHWA
         if (Khilaf.NO_TASHRIK in s.khilaf) out += MUSHARRAKA
         if (s.awl > 0) out += AWL
@@ -171,7 +174,8 @@ object FaraidDrill {
     private val WEIGHTED = Heir.entries.filter { it !in BLOCKING } +
         listOf(Heir.SON, Heir.DAUGHTER, Heir.MOTHER, Heir.FATHER, Heir.WIFE,
         Heir.HUSBAND, Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.GRANDFATHER, Heir.MAT_SIBLING)
-    private val SINGLE = setOf(Heir.HUSBAND, Heir.FATHER, Heir.MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT)
+    private val SINGLE = setOf(Heir.HUSBAND, Heir.FATHER, Heir.MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT,
+        Heir.MAT_GRANDFATHER)
 
     fun problem(skill: String, seed: Int, madhhab: Madhhab? = null, maxHeirs: Int = 5): Estate? {
         require(skill in FaraidSkills.ALL) { "مهارة غير معروفة: $skill" }

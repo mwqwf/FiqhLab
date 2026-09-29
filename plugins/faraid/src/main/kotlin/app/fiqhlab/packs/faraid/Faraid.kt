@@ -49,7 +49,7 @@ object Faraid {
     )
 
     /** الواحد الذي لا يتعدّد: لا أبوان اثنان، ولا جدّان من جهة. */
-    private val SINGLE = listOf(HUSBAND, FATHER, MOTHER, GRANDFATHER, GRANDMOTHER_MAT, GRANDMOTHER_PAT)
+    private val SINGLE = listOf(HUSBAND, FATHER, MOTHER, GRANDFATHER, GRANDMOTHER_MAT, GRANDMOTHER_PAT, Heir.MAT_GRANDFATHER)
 
     /**
      * تركةٌ محالة (لا مختلفٌ فيها): زوجٌ وزوجةٌ معاً، أو تعدّدُ مَن لا يتعدّد، أو أكثر من أربع
@@ -80,6 +80,20 @@ object Faraid {
             (c[MAFQUD] ?: 0) > 0 -> return Solution(unsupported = Unsupported.MAFQUD)
             (c[KHUNTHA] ?: 0) > 0 -> return Solution(unsupported = Unsupported.KHUNTHA)
             (c[DHU_RAHM] ?: 0) > 0 -> return Solution(unsupported = Unsupported.DHAWU_AL_ARHAM)
+        }
+        // ⛔ ذوو الأرحام (D-100): لا يرثون مع صاحب فرضٍ غير الزوجين ولا مع عاصب — فالردُّ على أهل
+        // الفروض مقدَّمٌ عليهم عند من يردّ، وعند من لا يردّ الفاضلُ لبيت المال. فإن كان في التركة
+        // وارثٌ غيرُ الزوجين حُلّت المسألةُ بدونهم وحُجبوا به؛ وإلا قُسم لهم بمذهبٍ مسمّى أو أُعلنت.
+        val arham = c.keys.filter { it.isRahm }
+        if (arham.isNotEmpty()) {
+            val regular = c.filterKeys { !it.isRahm }
+            if (regular.keys.all { it.isSpouse }) return DhawuAlArham.solve(c, madhhab)
+            val s = solve(regular, madhhab)
+            if (!s.solved) return s
+            // الحاجبُ يُسمّى بوارثٍ آخذٍ فعلاً غيرِ الزوجين (لا يُقال «حجبه» مَن لم يأخذ)
+            val by = s.parts.flatMap { it.members.keys }.firstOrNull { !it.isSpouse && (s.sharesPerHead[it] ?: 0) > 0 }
+                ?: regular.keys.first { !it.isSpouse }
+            return s.copy(blocked = s.blocked + arham.map { Hajb(it, by) })
         }
         val n = { h: Heir -> c[h] ?: 0 }
 
