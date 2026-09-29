@@ -22,10 +22,10 @@ import json
 import sys
 from pathlib import Path
 
-from .arabic import normalize
+from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
 from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, claim_rows, slug, snap)
-from .llm import EXTRACTOR, VERIFIER, Client, Exhausted
+from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed
 from .trust import load_store
 
 WHYS = ("مقتطف غير موجود في النص (INV-01)", "مقتطف يعبر عنواناً")
@@ -50,6 +50,28 @@ def _rows(path: Path) -> list[dict]:
     return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
+def pages_of(segs: list[dict], kitab: str) -> dict[int, list[dict]]:
+    """مقاطعُ **متن المؤلف** في الكتاب المطلوب، مجموعةً بصفحاتها — كما يقرؤها `extract.run`.
+
+    ⛔⛔ كانت التصفيةُ بحقلٍ اسمُه `kitab` **لا وجودَ له في المخزن** (الكتابُ هو `path[0]`)، فتعود
+    دائماً إلى المخزن كلّه: كتبٌ أخرى تشاركنا أرقامَ الصفحات (‏«بداية المجتهد» ص283–302)،
+    و**الشرحُ الكبير المطبوعُ مع المغني** (‏147 مقطعاً `other_work`) وحواشي المحقّق. فيُعرض على
+    النموذج ما ليس من الكتاب، ويُلصق به المقتطف، فيُنسب إلى المغني كلامُ غيره.
+    """
+    pg: dict[int, list[dict]] = {}
+    for seg in segs:
+        if seg.get("path") and seg["path"][0] == kitab and seg.get("origin", "author") == "author":
+            pg.setdefault(seg["page"], []).append(seg)
+    return pg
+
+
+def _tried(r: dict) -> None:
+    """محاولةٌ دُفع ثمنُها ولم تُثمر: تُعدّ، وبعد الثانية يُحوَّل البندُ إلى الإنسان بعلّته."""
+    r["reextract_tries"] = int(r.get("reextract_tries", 0)) + 1
+    if r["reextract_tries"] >= 2:
+        r["why"] = "الصفحة لا تدلّ على الدعوى (يحسمه الإنسان)"
+
+
 def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
     root, qpath = ROOT / "claims" / pack, ROOT / "qa" / "review_queue.jsonl"
     queue = _rows(qpath)
@@ -68,11 +90,7 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
     def store_of(stem: str) -> dict:
         if stem not in loaded:
             s = sources[stem]
-            segs = load_store(s["id"])
-            named = [x for x in segs if x.get("kitab") == kitab] or segs
-            pg: dict[int, list[dict]] = {}
-            for seg in named:
-                pg.setdefault(seg["page"], []).append(seg)
+            pg = pages_of(load_store(s["id"]), kitab)
             loaded[stem] = {"pages": pg, "title": s["title"], "source_id": s["id"],
                             "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
         return loaded[stem]
@@ -119,21 +137,26 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
         except Exhausted:  # الحصّةُ تنفد يومياً: ما تمّ مكتوب، والبقيّةُ لشوط الغد
             stats["exhausted"] = True
             break
-        if not (got or {}).get("found"):
+        if not affirmed((got or {}).get("found")):
             stats["not_found"] += 1
-            r["reextract_tries"] = int(r.get("reextract_tries", 0)) + 1
-            if r["reextract_tries"] >= 2:
-                r["why"] = "الصفحة لا تدلّ على الدعوى (يحسمه الإنسان)"
+            _tried(r)
             qpath.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in queue), encoding="utf-8")
             continue
         snapped = snap(str(got.get("excerpt", "")), {page: st["page_text"][page]}, page)
-        if not snapped:  # نقلٌ ثانٍ غير مطابق: يُرفض ويبقى البند
+        # ⛔ نقلٌ ثانٍ غير مطابق أو عابرٌ حدَّ مقطعين: يُرفض ويبقى البند — **لكنّ المحاولةَ تُعدّ**.
+        #    كانت لا تُعدّ إلا حين يقول النموذج «لم أجد»، فبندٌ يُجيب عنه بنقلٍ معطوبٍ يُسأل عنه
+        #    في كلّ شوطٍ إلى الأبد، بنداءٍ مدفوعٍ على الحال نفسها.
+        if not snapped:
             stats["failed"] += 1
+            _tried(r)
+            qpath.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in queue), encoding="utf-8")
             continue
         pg, excerpt = snapped
         seg = next((s for s in st["pages"][pg] if excerpt in normalize(s["text"])), None)
-        if seg is None:  # ما زال يعبر حدّ مقطعين
+        if seg is None:
             stats["failed"] += 1
+            _tried(r)
+            qpath.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in queue), encoding="utf-8")
             continue
         scope = mid[len("masala:"):].split(".")[0] + "." + mid[len("masala:"):].split(".")[1]
         cond = bind(q.get("conditions") or {"const": True}, scope)
@@ -147,11 +170,15 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
         vardefs = [{"key": v.rsplit(".", 1)[-1], "ar": names.get(f"text:{v[4:]}.name", "")}
                    for v in masala.get("variables", [])]
         cond_ar = arabic_condition(cond, q.get("conditions"), vardefs)
-        verdict, vmodel = ver.ask(VERIFY_PROMPT.format(
-            title=st["title"], excerpt=excerpt, who=who, question=question, hukm=hukm,
-            cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")),
-            tag=f"reextract-verify:{qid}")
-        agree = bool((verdict or {}).get("agree"))
+        try:
+            verdict, vmodel = ver.ask(VERIFY_PROMPT.format(
+                title=st["title"], excerpt=literal(excerpt, seg["text"]) or excerpt, who=who, question=question,
+                hukm=hukm, cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")),
+                tag=f"reextract-verify:{qid}")
+        except Exhausted:  # حصّةُ المحقّق نفدت: ما تمّ مكتوب، والبندُ باقٍ لشوط الغد
+            stats["exhausted"] = True
+            break
+        agree = affirmed((verdict or {}).get("agree"))
         stats["agreed" if agree else "disputed"] += 1
         madhhab = q.get("madhhab") if q.get("madhhab") in MADHHABS else "other"
         new = claim_rows(qid=qid, mid=mid, madhhab=madhhab, holder=q.get("holder") or "", hukm=hukm, cond=cond,
@@ -171,7 +198,7 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
             fixed.add(qid)
         else:  # النزاعُ بندُ طابورٍ من صنفٍ آخر يحسمه الحَكَم (D-048)، لا بندُ مقتطف
             r["why"] = "النموذج الثاني لم يوافق"
-            r["excerpt"] = excerpt
+            r["excerpt"] = literal(excerpt, seg["text"]) or excerpt
             r["verifier"] = verdict
         # الطابورُ يُكتب بعد كل بند: توقّفٌ في الوسط لا يترك قولاً مكتوباً وبنداً باقياً معاً
         kept = [x for x in queue if not (x.get("why") in WHYS and x.get("qawl") in fixed)]

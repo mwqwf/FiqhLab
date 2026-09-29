@@ -17,9 +17,9 @@ import re
 import sys
 from pathlib import Path
 
-from .arabic import normalize
+from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
-from .llm import EXTRACTOR, VERIFIER, Client
+from .llm import EXTRACTOR, VERIFIER, Client, affirmed
 from .trust import excerpt_hash, load_store
 from .sabab import REJECTED as SABAB_REJECTED, SABABS, judge, sabab_rows
 
@@ -94,6 +94,12 @@ def snap(excerpt: str, pages: dict[int, str], page_hint: int | None) -> tuple[in
     needle = normalize(excerpt)
     if len(needle) < 8:
         return None
+    # ⛔ رقمُ الصفحة من جواب النموذج قد يأتي نصّاً («12») أو معطوباً: كان `abs(int - str)` يُسقط
+    #    القطعةَ كلَّها بعد أن دُفع ثمنُ استخراجها، فيُعاد النداءُ نفسُه في الشوط التالي.
+    try:
+        page_hint = int(page_hint) if page_hint is not None else None
+    except (TypeError, ValueError):
+        page_hint = None
     order = sorted(pages, key=lambda p: (p != page_hint, abs((p or 0) - (page_hint or 0))))
     for p in order:
         if needle in normalize(pages[p]):
@@ -177,15 +183,16 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                 if not sseg:
                     append(review, {"why": "مقتطف سبب الخلاف غير موجود في النص (INV-01)", "masala": mid, "draft": sb})
                 else:
-                    ok, sv, svm = judge(ver, title=title, excerpt=got[1], question=m.get("question_ar", ""),
+                    shown_sb = literal(got[1], sseg["text"]) or got[1]
+                    ok, sv, svm = judge(ver, title=title, excerpt=shown_sb, question=m.get("question_ar", ""),
                                         sabab_type=sb["type"], tag=f"verify:sabab:{mid}")
                     stats["sabab"] = stats.get("sabab", 0) + ok
                     if ok:
-                        rows += sabab_rows(mid=mid, sabab_type=sb["type"], excerpt=got[1], page=got[0],
+                        rows += sabab_rows(mid=mid, sabab_type=sb["type"], excerpt=shown_sb, page=got[0],
                                            path=sseg["path"], source_id=source_id, model=model,
                                            version="m3.v1", run=part, vmodel=svm)
                     else:
-                        append(review, {"why": SABAB_REJECTED, "masala": mid, "excerpt": got[1],
+                        append(review, {"why": SABAB_REJECTED, "masala": mid, "excerpt": shown_sb,
                                         "type": sb["type"], "verifier": sv, "model": svm})
             seen: dict[str, int] = {}
             for q in (x for x in m.get("aqwal") or [] if isinstance(x, dict)):
@@ -208,7 +215,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                     append(review, {"why": "مقتطف يعبر عنواناً", "qawl": qid, "excerpt": excerpt})
                     continue
                 stats["snapped"] += 1
-                lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{excerpt}".encode()).hexdigest()[:16]
+                shown = literal(excerpt, seg["text"]) or excerpt   # المقتطف بنصّ الطبعة لا بتطبيعه
                 who = q.get("holder") or madhhab
                 cond = bind(q.get("conditions") or {"const": True}, f"{pack}.b{chunk[0]}")
                 if cond is None or not expr_vars(cond) <= set(var_ids):
@@ -221,34 +228,21 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                 # القيد يُعرض بألفاظ المسألة لا بلغة الآلة، ويُسأل عنه **منفصلاً** عن النسبة:
                 # خلطُهما كان يُنتج اعتراضاً على دعوى النسبة لأن المقتطف لم يذكر شرطاً مصاغاً JSON.
                 cond_ar = arabic_condition(cond, q.get("conditions"), m.get("variables") or [])
-                verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=excerpt, who=who,
+                verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=shown, who=who,
                                                                question=m.get("question_ar", ""), hukm=hukm,
                                                                cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar
                                                                      else "ولا قيد مع هذا القول.")),
                                           tag=f"verify:{qid}")
-                agree = bool((verdict or {}).get("agree"))
                 # رأيُ المدقّق في القيد يُسجَّل ولا يُسقط النسبة: قيدٌ لا يذكره المقتطف قد يكون
-                # مأخوذاً من سياق المسألة، وحكمُه إلى الإنسان (M3.6).
-                cond_ok = (verdict or {}).get("condition_supported")
+                # مأخوذاً من سياق المسألة، وحكمُه إلى الإنسان (M3.6). والصفوفُ من `claim_rows`
+                # وحدها — موضعُ الرتبة الواحد لمسارات المصنع كلّها (كانت هنا نسخةٌ ثانيةٌ منه).
+                agree = affirmed((verdict or {}).get("agree"))
                 stats["agreed" if agree else "disputed"] += 1
-                cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]  # دعوى لكل قول ولو اشتركا في المقتطف
-                rows.append({"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
-                             "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)})
-                rows.append({"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
-                             "statement": f"{who}: {hukm}", "locus_ids": [lid],
-                             "extractor": {"model": model, "version": "m3.v1", "run": part},
-                             "verifier": {"models": [vmodel], "agree": agree,
-                                          **({"condition_supported": bool(cond_ok)} if cond_ok is not None else {})},
-                             "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"})
-                rows.append({"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab,
-                             **({"holder": q["holder"]} if q.get("holder") else {}), "rank_in_madhhab": "unknown",
-                             "ruling": {"hukm": hukm, "conditions": cond}, "trust": "R1" if agree else "R0",
-                             "claims": [cid]})
-                if agree:
-                    rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": madhhab + (f".{n}" if n > 1 else ""),
-                                 "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
-                else:
-                    append(review, {"why": "النموذج الثاني لم يوافق", "qawl": qid, "excerpt": excerpt,
+                rows += claim_rows(qid=qid, mid=mid, madhhab=madhhab, holder=q.get("holder") or "", hukm=hukm,
+                                   cond=cond, excerpt=excerpt, page=page, seg=seg, source_id=source_id,
+                                   model=model, run=part, vmodel=vmodel, verdict=verdict)
+                if not agree:
+                    append(review, {"why": "النموذج الثاني لم يوافق", "qawl": qid, "excerpt": shown,
                                     "verifier": verdict, "model": vmodel})
         out_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in dedupe(rows)), encoding="utf-8")
         print(f"✓ {part}: {stats}", flush=True)
@@ -288,26 +282,34 @@ def texts(owner: str, key: str, kind: str, ar: str, en: str) -> list[dict]:
 def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond: dict,
                excerpt: str, page: int, seg: dict, source_id: str,
                model: str, run: str, vmodel: str, verdict: dict | None,
-               table_scope: str | None = None) -> list[dict]:
+               table_scope: str | None = None, version: str = "m3.v1") -> list[dict]:
     """صفوفُ القول الواحد بعد تحقّقه: موضعٌ ودعوى وقولٌ وجدولُ قرارٍ عند الموافقة.
 
     ⛔ **الرتبة تُكتب هنا وحدها** لكل مسارات المصنع (استخراجٌ وإصلاحٌ وإعادةُ استخراج):
     R1 عند موافقة المدقّق وR0 عند نزاعه، والدعوى `active` أو `disputed`. وكان هذا
     محسوباً في كل مسارٍ على حدة، فكلُّ تشديدٍ للقاعدة يحتاج تعديلَ ثلاثة مواضع.
+
+    ⛔ ونطاقُ جدول القرار من معرّف القول (‏`madhhab.n` للقول الثاني فما بعده): كان الافتراضيّ
+    المذهبَ وحده، فيصطدم جدولُ القول الثاني بجدول الأوّل ويُسقطه الدمجُ صامتاً — قولٌ متَّفقٌ عليه
+    بلا صفٍّ في جدول القرار (قِيس 2026-09-29: خمسةُ أقوالٍ من `repair`).
+    ⛔ والموافقةُ `true` صريحةٌ وحدها (‏`llm.affirmed`)، والمقتطفُ يُكتب بنصّ الطبعة (‏`seg["text"]`)
+    والمعرّفُ من تطبيعه — فلا يتبدّل معرّفُ موضعٍ قائم.
     """
-    agree = bool((verdict or {}).get("agree"))
+    agree = affirmed((verdict or {}).get("agree"))
     cond_ok = (verdict or {}).get("condition_supported")
     who = holder or madhhab
-    lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{excerpt}".encode()).hexdigest()[:16]
+    norm = normalize(excerpt)
+    shown = literal(norm, seg.get("text", "")) or excerpt
+    lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{norm}".encode()).hexdigest()[:16]
     cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]  # دعوى لكل قول ولو اشتركا في المقتطف
     rows = [
         {"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
-         "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)},
+         "excerpt": shown, "excerpt_hash": excerpt_hash(shown)},
         {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
          "statement": f"{who}: {hukm}", "locus_ids": [lid],
-         "extractor": {"model": model, "version": "m3.v1", "run": run},
+         "extractor": {"model": model, "version": version, "run": run},
          "verifier": {"models": [vmodel], "agree": agree,
-                      **({"condition_supported": bool(cond_ok)} if cond_ok is not None else {})},
+                      **({"condition_supported": cond_ok} if isinstance(cond_ok, bool) else {})},
          "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"},
         {"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab,
          **({"holder": holder} if holder else {}), "rank_in_madhhab": "unknown",
@@ -315,9 +317,15 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
          "claims": [cid]},
     ]
     if agree:
-        rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": table_scope or madhhab,
+        rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": table_scope or table_scope_of(qid, madhhab),
                      "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
     return rows
+
+
+def table_scope_of(qid: str, madhhab: str) -> str:
+    """نطاقُ جدول القرار لقول: المذهب، ومعه رقمُ القول إن كان الثانيَ فما بعده (كما في الاستخراج والمراجعة)."""
+    tail = qid.rsplit(".", 1)[-1]
+    return madhhab + (f".{tail}" if tail.isdigit() else "")
 
 
 def value_texts(vid: str, v: dict) -> list[dict]:

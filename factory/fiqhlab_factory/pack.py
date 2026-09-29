@@ -179,8 +179,56 @@ def pack_corpus(pack_id: str) -> Corpus:
             merged.types.setdefault(k, t)
         # ولا تُنقل أخطاء كل مجلّد على حدة: الإحالة إلى `bab:` تُحلّ بعد الضمّ لا قبله
         merged.errors += [e for e in c.errors if "إحالة معلّقة" not in e and "مفتاح نص بلا" not in e]
+    drop_rejected(merged)
     merged.errors += check_references(merged)
     return merged
+
+
+def rejected_qawls(c: Corpus) -> set[str]:
+    """الأقوالُ التي **حُسم ردُّها**: رتبتُها R0 وكلُّ دعاواها متقاعدةٌ (ردّها الحَكَم أو إنسانٌ مسمّى).
+
+    ⛔⛔ **لماذا:** الردُّ (‏`review.resolve … reject` و`adjudicate`) يُقاعد الدعوى ولا يملك أن يُقاعد
+    القول (لا `status` له في المخطط)، فيبقى القولُ R0 في المدوّنة — وحارسُ البناء يرفض **كلَّ** R0
+    ⇒ **كلُّ ردٍّ واحدٍ يُقفل الحزمةَ قفلاً دائماً**، ولا أداةَ في المصنع ترفعه. والمقصودُ بـ«R0 لا
+    يُشحن» (TRUST_MODEL) ألّا يُشحن هو، لا أن يُحبس البابُ كلُّه به.
+    ⛔ **ولا يُضعف هذا حارساً:** لا يخرج إلا ما انتهى حسمُه بالردّ؛ والقولُ المختلفُ فيه الذي لم
+    يُحسم (دعوى `disputed`) أو الذي لا دعوى له يبقى R0 ويحجز البناء كما كان.
+    """
+    out = set()
+    for q in c.of("Qawl"):
+        if q.get("trust") != "R0":
+            continue
+        claims = [c.entities.get(k) for k in q.get("claims", [])]
+        if claims and all(k is not None and k.get("status") == "retired" for k in claims):
+            out.add(q["id"])
+    return out
+
+
+def drop_rejected(c: Corpus) -> list[str]:
+    """يُخرج من مدوّنة الحزمة الأقوالَ المردودة وما لا يعيش إلا بها (دعاواها ونصوصها وصفوفها ومواضعُها
+    التي لا يحيل إليها غيرها). لا يُمسّ ملفٌّ في `claims/`: المحذوفُ من **الحزمة** لا من التاريخ (INV-08)."""
+    gone = rejected_qawls(c)
+    if not gone:
+        return []
+    claims = {k for q in gone for k in c.entities[q].get("claims", [])}
+    drop = set(gone) | claims
+    drop |= {k for k, t in c.types.items() if t == "Text" and c.entities[k].get("owner_ref") in gone}
+    drop |= {k for k, t in c.types.items() if t == "Edge"
+             and (c.entities[k].get("from") in gone or c.entities[k].get("to") in gone)}
+    kept_loci = {li for k, t in c.types.items() if t == "Claim" and k not in drop
+                 for li in c.entities[k].get("locus_ids", [])}
+    drop |= {li for k in claims for li in c.entities.get(k, {}).get("locus_ids", []) if li not in kept_loci}
+    for k, t in list(c.types.items()):
+        if t == "DecisionTable":
+            rows = [r for r in c.entities[k]["rows"] if r.get("qawl_id") not in gone]
+            if not rows:
+                drop.add(k)
+            elif len(rows) != len(c.entities[k]["rows"]):
+                c.entities[k] = dict(c.entities[k], rows=rows)
+    for k in drop:
+        c.entities.pop(k, None)
+        c.types.pop(k, None)
+    return sorted(gone)
 
 
 def preview_corpus(pack_id: str, limit: int = 3) -> Corpus:

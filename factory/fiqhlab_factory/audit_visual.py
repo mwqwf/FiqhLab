@@ -48,7 +48,9 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # وتُعاد** — لأن **خلطَ قياسَين بآلتين مختلفتين أسوأُ من عدم القياس**: يُخفي عطبَ الأولى في
 # متوسّطٍ مع الثانية. (‏v1 ⇐ v2: صُحّحت ورقةُ الصورة في الطبعات ذاتِ المجلَّدات، وصار نصُّ
 # الدعوى عربياً بلا رموزٍ خام، وصارت الحرفيّةُ معنىً لا رسماً.)
-TOOL = "v3"
+# (‏v3 ⇐ v4: الحكمُ يُعرض رمزاً وحده لا «القائلُ: الحكم» — كان تزويرُ القائل يُبقي اسمَ القائل
+# الحقيقيّ في سطر الحكم، فتفضح المزوّرةُ نفسَها بتناقضٍ نصّيٍّ يُكشف بلا قراءة الصورة.)
+TOOL = "v4"
 
 
 # عائلةُ المدقّق **لم تستخرج ولم تتحقق ولم تحكم**: Qwen بصري عند Groq، بينما المستخرج Gemini،
@@ -276,6 +278,16 @@ def say_hukm(statement: str, ar: dict) -> str:
     return out
 
 
+def hukm_of(statement: str) -> str:
+    """رمزُ الحكم وحده من نصّ الدعوى («مالك: MUNTAFI» ⇐ «MUNTAFI»).
+
+    ⛔ نصُّ الدعوى يبدأ باسم القائل، والقائلُ يُعرض في سطره. فعرضُ النصّ كاملاً في سطر الحكم كان
+    يجعل **تزويرَ القائل أعمى بالاسم لا بالمضمون**: «إلى الأوزاعي أن الحكم: مالك: منتفٍ» —
+    مزوّرةٌ تكشفها المقارنةُ النصّية فلا تمتحن قراءةَ الصورة، فتُعايَر المسطرةُ بأسهل مما تُقاس به.
+    """
+    return (statement or "").rsplit(":", 1)[-1].strip()
+
+
 def say_expr(node, ar: dict) -> str:
     """تعبيرُ الشرط ⇐ عبارةٌ عربية. وما لا يُفهم يُقال «قيدٌ غيرُ مقروء» ولا يُعرض خاماً."""
     if not isinstance(node, dict):
@@ -312,7 +324,7 @@ def _ask(client: Client, row: dict, title: str, image: bytes, ar: dict) -> tuple
     got, model = client.ask(
         PROMPT.format(title=title, page=row.get("page", "؟"), question=row.get("question", "—"),
                       who=row.get("holder") or row.get("madhhab") or "—",
-                      hukm=say_hukm(row.get("statement", "—"), ar),
+                      hukm=say_hukm(hukm_of(row.get("statement", "")) or "—", ar),
                       conditions=("، بقيد: " + conds) if conds else "",
                       excerpt=row.get("excerpt", "—")),
         tag=f"audit-visual:{row['claim']}", image=image)

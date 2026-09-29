@@ -29,7 +29,7 @@ from .arabic import normalize
 from .claims import ROOT
 from .extract import MADHHABS
 from .llm import Client, EXTRACTOR, VERIFIER, Exhausted, model_family
-from .review import DISPUTE, LOG, QUEUE, _rows
+from .review import DISPUTE, LOG, QUEUE, _rows, _with_table, reconcile_rows
 from .trust import load_store
 
 # عائلةٌ ثالثة غير عائلتي المستخرِج (gemini) والمدقّق (gemma): الاستقلالُ شرطُ التحكيم.
@@ -101,6 +101,10 @@ def _load(pack: str) -> dict:
     for sid in sources:
         by_page: dict[int, list[str]] = {}
         for seg in load_store(sid):
+            # ⛔ «نصُّ الصفحة» نصُّ **المؤلف** وحدَه: صفحةُ المغني المطبوعة تحمل الشرحَ الكبير
+            #    (‏`other_work`) وحواشيَ المحقّق، فكان الحَكَمُ يرى كلامَ غيره سياقاً لدعوى على المغني.
+            if seg.get("origin", "author") != "author":
+                continue
             by_page.setdefault(seg["page"], []).append(seg["text"])
         if by_page:
             pages[sid] = {pg: "\n".join(v) for pg, v in by_page.items()}
@@ -238,11 +242,17 @@ CHECKPOINT_EVERY = 5
 
 def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibration: bool = False) -> dict:
     rows = _rows(QUEUE)
+    ctxt = _load(pack)
+    # ⛔ الطابورُ يُصالَح مع الدعاوى قبل أيّ نداء (حتميّ بلا نموذج): قولٌ مختلفٌ فيه غائبٌ عن
+    #    الطابور لا يُحكَّم أبداً فيحجز الحزمة، وبندٌ لا قولَ له يُتخطّى كلَّ شوطٍ فيحجز التدقيق.
+    rows, fixed = reconcile_rows(pack, ctxt.get("entities") or {}, ctxt.get("disputed") or {}, rows)
+    if (fixed["added"] or fixed["orphaned"]) and not dry_run:
+        QUEUE.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        print(f"→ مصالحةُ الطابور: {fixed}", flush=True)
     targets = [r for r in rows if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")]
     if not targets:
         print("✓ لا بند مختلفاً عليه")
         return {}
-    ctxt = _load(pack)
     if not skip_calibration:
         try:
             calibrate(pack, ctxt=ctxt)
@@ -319,6 +329,11 @@ def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
                 changed = True
             out.append(e)
         if changed:
+            # ⛔ القولُ المقبولُ بالتحكيم يدخل جدولَ القرار كما يدخله المقبولُ في الاستخراج وفي
+            #    المراجعة البشرية (‏`review._with_table`)؛ وكان يُرفع R1 بلا صفٍّ فيغيب عن المختبر.
+            for q, (v, _, _) in by_qawl.items():
+                if v == "accept":
+                    out = _with_table(out, q)
             f.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in out), encoding="utf-8")
 
     LOG.parent.mkdir(parents=True, exist_ok=True)

@@ -13,7 +13,7 @@ import json
 import re
 from pathlib import Path
 
-from .arabic import normalize
+from .arabic import literal, normalize
 from .claims import Corpus
 
 STORE = Path(__file__).resolve().parents[1] / "store"
@@ -58,6 +58,54 @@ def verify_locus(locus: dict, segments: list[dict]) -> str | None:
     return None
 
 
+def literal_excerpt(locus: dict, segments: list[dict]) -> str | None:
+    """نصُّ المقتطف **كما هو في الطبعة** (بتشكيله وهمزاته) من مقاطع موضعه — ومتنُ المؤلف أوّلاً.
+
+    ⛔ لا يُحسب إلا لموضعٍ يمرّ على `verify_locus`: المقتطفُ الذي لا يثبت لا يُجمَّل.
+    """
+    if verify_locus(locus, segments) is not None:
+        return None
+    placed = [s for s in segments
+              if s["path"][:len(locus["path"])] == locus["path"]
+              and locus.get("vol") in (None, s.get("vol")) and locus.get("page") in (None, s.get("page"))]
+    placed.sort(key=lambda s: s.get("origin", "author") != "author")
+    return next((x for x in (literal(locus["excerpt"], s["text"]) for s in placed) if x), None)
+
+
+def literalize(base: Path | None = None, store: Path = STORE) -> dict:
+    """يردّ مقتطفاتِ المواضع المكتوبة بصيغتها المطبَّعة إلى نصّها الحرفيّ (D-021 · INV-01).
+
+    ⛔ **حتميٌّ آمن:** البصمةُ تُحسب على التطبيع فلا تتغيّر، والمعرّفاتُ لا تُمسّ، ولا يُكتب إلا
+    ما يطابق تطبيعُه المقتطفَ القائم حرفاً — فما لم يُسترَدّ يبقى كما هو ويُعدّ.
+    """
+    from .claims import ROOT
+    root = base or ROOT / "claims"
+    cache: dict[str, list[dict]] = {}
+    stats = {"changed": 0, "kept": 0, "unrecovered": 0}
+    for f in sorted(root.rglob("*.jsonl")):
+        rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        touched = False
+        for r in rows:
+            if r.get("entity") != "Locus":
+                continue
+            segs = cache.setdefault(r["source_id"], load_store(r["source_id"], store))
+            lit = literal_excerpt(r, segs)
+            if lit is None:
+                stats["unrecovered"] += 1
+            elif lit == r["excerpt"]:
+                stats["kept"] += 1
+            elif excerpt_hash(lit) == r["excerpt_hash"]:
+                r["excerpt"] = lit
+                stats["changed"] += 1
+                touched = True
+            else:
+                stats["unrecovered"] += 1
+        if touched:
+            f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    print(f"✓ المقتطفات الحرفية: {stats}")
+    return stats
+
+
 def verified_loci(c: Corpus, store: Path = STORE) -> dict[str, str | None]:
     cache: dict[str, list[dict]] = {}
     out = {}
@@ -80,8 +128,11 @@ def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     authors = {c.entities[s]["author"] for s in sources}
     in_madhhab = [s for s in sources if "madhhab_text" in c.entities[s]["role"]
                   and c.entities[s].get("madhhab") == qawl["madhhab"]]
+    # ⛔ «كتابُ تصحيحٍ **في المذهب**» (TRUST_MODEL): كتابُ ترجيحٍ من مذهبٍ آخر لا يجعل قولاً
+    #    «المعتمدَ» في غير مذهبه — وكان يكفي أيُّ مصدرٍ دورُه `tarjih` فيُعلن R3+ لغير أهله.
     tarjih = [k for k in good if k["kind"] == "tarjih" and any(
-        "tarjih" in c.entities[c.entities[li]["source_id"]]["role"] for li in k["locus_ids"])]
+        "tarjih" in c.entities[c.entities[li]["source_id"]]["role"]
+        and c.entities[c.entities[li]["source_id"]].get("madhhab") == qawl["madhhab"] for li in k["locus_ids"])]
     if in_madhhab and tarjih:
         return "R3+"
     if in_madhhab:
@@ -206,5 +257,8 @@ if __name__ == "__main__":
 
     if "--reindex" in sys.argv:
         reindex()
+        sys.exit(0)
+    if "--literal" in sys.argv:   # ردُّ المقتطفات المطبَّعة إلى نصّها الحرفيّ (حتميّ)
+        literalize()
         sys.exit(0)
     sys.exit(main())

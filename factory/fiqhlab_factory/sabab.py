@@ -28,8 +28,9 @@ import re
 import sys
 from pathlib import Path
 
-from .arabic import normalize
+from .arabic import literal, normalize
 from .claims import ROOT, load
+from .llm import affirmed
 from .trust import excerpt_hash, load_store
 
 SABABS = ["thubut_khabar", "umum_khusus", "itlaq_taqyid", "taarud_qiyas_khabar", "ishtirak_lafzi", "mafhum",
@@ -57,7 +58,8 @@ SABAB_VERIFY_PROMPT = """أنت مدقّق مستقل. أمامك مقتطف ح�
 def sabab_rows(*, mid: str, sabab_type: str, excerpt: str, page: int, path: list[str], source_id: str,
                model: str, version: str, run: str, vmodel: str, n: int = 1) -> list[dict]:
     """صفوفُ سببٍ **وافق عليه المحقّق**: موضعٌ ودعوى (R1) والكيانُ نفسُه. لا يُنادى لغير الموافَق."""
-    lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{excerpt}".encode()).hexdigest()[:16]
+    # المعرّفُ من تطبيع المقتطف (كمواضع الأقوال)، والنصُّ المكتوبُ نصُّ الطبعة كما هو
+    lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{normalize(excerpt)}".encode()).hexdigest()[:16]
     sid = f"sabab:{mid[7:]}" + (f".{n}" if n > 1 else "")
     cid = "claim:" + hashlib.sha1(f"{lid}|{sid}".encode()).hexdigest()[:16]
     return [
@@ -76,7 +78,8 @@ def judge(ver, *, title: str, excerpt: str, question: str, sabab_type: str, tag:
     verdict, vmodel = ver.ask(SABAB_VERIFY_PROMPT.format(title=title, excerpt=excerpt, question=question,
                                                          type_ar=SABAB_AR[sabab_type]), tag=tag)
     v = verdict if isinstance(verdict, dict) else {}
-    return bool(v.get("agree")) and bool(v.get("type_ok")), v, vmodel
+    # ⛔ «"false"» نصّاً ليس موافقة (كان `bool` يجعله موافقة)
+    return affirmed(v.get("agree")) and affirmed(v.get("type_ok")), v, vmodel
 
 
 def unverified_sabab(c) -> list[str]:
@@ -174,7 +177,9 @@ def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض
                 general = any(g in sent for g in _GENERAL)
                 mid = None if general or not before else max(before)[1]
                 t, signals = suggest_type(sent)
-                out.append({"source_id": source_id, "page": page, "path": seg["path"], "excerpt": sent,
+                # الجملةُ تُقتنص من المطبَّع وتُكتب بنصّ الطبعة (D-021): «وسببُ اختلافهم» لا «وسبب اختلافهم»
+                shown = literal(sent, seg["text"]) or sent
+                out.append({"source_id": source_id, "page": page, "path": seg["path"], "excerpt": shown,
                             "masala_id": mid, "scope": "bab" if general else "masala" if mid else "unlinked",
                             "suggested_type": t, "signals": signals})
     out.sort(key=lambda r: (r["source_id"], r["page"] or 0, r["excerpt"]))

@@ -97,6 +97,15 @@ def provider_keys(provider: str) -> list[str]:
     return []
 
 
+def affirmed(value) -> bool:
+    """أوافق النموذجُ **صراحةً**؟ — `true` في JSON وحدَه، لا كلُّ قيمةٍ «صادقة» في بايثون.
+
+    ⛔ كان `bool(verdict.get("agree"))` يجعل الجوابَ النصّيَّ `"false"` موافقةً (نصٌّ غيرُ فارغ)،
+    فيُكتب قولٌ نازع فيه المحقّقُ R1 ودعواه `active`. والشكُّ على الدعوى لا لها.
+    """
+    return value is True
+
+
 def forbidden_model(model: str) -> bool:
     """أهذا نموذجٌ من نماذج مصنع الأفلام أو من عائلة 3.8؟ (D-096)"""
     provider, name = split_model(model)
