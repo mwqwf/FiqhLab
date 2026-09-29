@@ -12,7 +12,7 @@ from fiqhlab_factory import llm
 
 class SplitTest(unittest.TestCase):
     def test_bare_name_stays_gemini_so_nothing_written_before_breaks(self):
-        self.assertEqual(("gemini", "gemini-3.8-flash"), llm.split_model("gemini-3.8-flash"))
+        self.assertEqual(("gemini", "gemini-3.6-flash"), llm.split_model("gemini-3.6-flash"))
         self.assertEqual(("gemini", "gemma-4-31b-it"), llm.split_model("gemma-4-31b-it"))
 
     def test_known_prefix_selects_its_provider(self):
@@ -75,7 +75,7 @@ class RequestShapeTest(unittest.TestCase):
         return seen
 
     def test_gemini_keeps_its_native_shape_and_key_in_the_url(self):
-        s = self.shape("gemini-3.8-flash", "KEY")
+        s = self.shape("gemini-3.6-flash", "KEY")
         self.assertIn("generativelanguage.googleapis.com", s["url"])
         self.assertIn("contents", s["body"])
         self.assertNotIn("authorization", s["headers"])
@@ -106,7 +106,7 @@ class RotationTest(unittest.TestCase):
              mock.patch.object(llm, "KEYS_ENV", "K1 K2"), \
              mock.patch.object(llm.Client, "_call", fake_call), \
              mock.patch.object(llm, "USAGE", llm.Path(os.devnull)):
-            c = llm.Client(["gemini-3.8-flash", "groq:llama"])
+            c = llm.Client(["gemini-3.6-flash", "groq:llama"])
             got, used = c.ask("س")
         self.assertEqual("groq:llama", used, "نفادُ حصّة Gemini يُكمل عند مزوّدٍ آخر — وهذا عينُ M3.11")
         self.assertTrue(any(m.startswith("gemini") for m, _ in calls))

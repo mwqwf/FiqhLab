@@ -7,7 +7,7 @@ INV-02: النموذج في المصنع لا في الحقيقة — كل ما 
 الاستخراجُ والتحكيمُ والتدقيق. والأخطرُ منه أن **الاستقلالَ بين العائلات** شرطُ D-048 وD-050،
 ولا يتحقّق تامّاً بعائلتين من بيتٍ واحد. فصار اسمُ النموذج يقبل بادئةَ مزوّده:
 
-    "gemini-3.8-flash"            ⇐ Gemini (الافتراضيّ، فلا يتغيّر شيءٌ ممّا كُتب قبلُ)
+    "gemini-3.6-flash"            ⇐ Gemini (الافتراضيّ بلا بادئة)
     "groq:openai/gpt-oss-120b"  ·  "github:gpt-4o-mini"  ·  "openrouter:…"  ·  "cloudflare:…"
 
 ⛔ **ومزوّدٌ لا مفتاحَ له يُتخطّى صامتاً** فلا يُعطّل الشوطَ غيابُ مفتاحٍ اختياريّ؛ ومزوّدٌ يطلب
@@ -23,7 +23,13 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-EXTRACTOR = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-latest"]
+# ⛔⛔ أمر المالك 2026-09-29 (D-096): **لا يُستعمل هنا أيُّ نموذجٍ يستعمله مصنعُ الأفلام** ولا
+#    Gemini 3.8 بحال — المفاتيحُ مشتركة والحصّةُ لكلّ نموذجٍ على المشروع، فكلُّ نداءٍ منّا يأكل
+#    من صوت الأفلام وفحصها. والمحرَّم: عائلةُ 3.8 كلُّها، و3.5-flash(-lite)، و2.5-flash، وكلُّ
+#    نموذج صوت (tts)، والأسماءُ المستعارة `*-latest` (تشير إلى ما لا نعلم، وقد تشير إلى المحرَّم).
+#    وما سواها (‏3.6 و3.1 وGemma) مباح عند الحاجة. والحارسُ يرفض المحرَّم **قبل أيّ نداء**.
+FORBIDDEN_GEMINI = ("gemini-3.8", "gemini-3.5-flash", "gemini-2.5-flash", "tts", "-latest")
+EXTRACTOR = ["gemini-3.6-flash", "gemini-3.1-flash", "gemini-3.1-flash-lite"]
 VERIFIER = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]  # عائلة أخرى: استقلال التحقق (M3.3)
 KEYS_ENV = os.environ.get("FIQHLAB_KEYS", "")
 DEFAULT_KEYS_FILE = Path.home() / ".claude/skills/video-factory/keys.txt"
@@ -91,8 +97,17 @@ def provider_keys(provider: str) -> list[str]:
     return []
 
 
+def forbidden_model(model: str) -> bool:
+    """أهذا نموذجٌ من نماذج مصنع الأفلام أو من عائلة 3.8؟ (D-096)"""
+    provider, name = split_model(model)
+    return provider == "gemini" and name.startswith("gemini") and any(x in name for x in FORBIDDEN_GEMINI)
+
+
 class Client:
     def __init__(self, models: list[str], keys: list[str] | None = None):
+        bad = [m for m in models if forbidden_model(m)]
+        if bad:
+            raise ValueError(f"⛔ نماذجُ مصنع الأفلام أو Gemini 3.8 محرَّمةٌ في المختبر (D-096): {bad}")
         self.models = models
         # لكلّ مزوّدٍ مفاتيحُه؛ و`keys` الصريحة تخصّ Gemini (توافقُ ما مضى ومدارُ الاختبارات)
         self.by_provider = {p: (keys if p == "gemini" and keys else provider_keys(p))

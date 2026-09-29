@@ -17,7 +17,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-MODELS = ["gemini-flash-lite-latest", "gemini-3.6-flash", "gemini-flash-latest"]
+# ⛔ لا نماذجَ مصنع الأفلام ولا 3.8 ولا الأسماء المستعارة `*-latest` (D-096)
+MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash"]
 PROMPT = (
     "هذه صورة صفحة من كتاب فقه مطبوع قديم. انسخ نصّها العربي حرفياً كما هو مطبوع تماماً: "
     "لا تصحّح، ولا تكمل، ولا تشكّل ما لم يُشكَّل، ولا تضف شيئاً. احفظ ترتيب الأسطر. "
@@ -33,6 +34,13 @@ PROMPT_TOP_BOTTOM = (
     "body (نص الكتاب الأعلى وحده، فوق الخط الفاصل، مع سطر الترويسة), "
     "margin (نص الكتاب الأسفل وحده، تحت الخط الفاصل، أو \"\" إن لم يوجد). لا تخلط بين القسمين أبداً."
 )
+
+
+def _guard_models() -> None:
+    from .llm import forbidden_model
+    bad = [m for m in MODELS if forbidden_model(m)]
+    if bad:
+        raise SystemExit(f"⛔ نماذجُ مصنع الأفلام محرَّمةٌ في المختبر (D-096): {bad}")
 
 
 def prompt() -> str:
@@ -100,6 +108,7 @@ def shape(r) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    _guard_models()
     archive_id, a, b, out = argv[0], int(argv[1]), int(argv[2]), Path(argv[3])
     keys_src = argv[4] if len(argv) > 4 else None
     keys = (Path(keys_src).read_text().split() if keys_src else os.environ["GEMINI_KEYS"].split())
