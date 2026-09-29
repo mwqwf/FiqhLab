@@ -303,7 +303,8 @@
     <string name="feature_step_references">Every step linked to its rule and source</string>
     <string name="feature_export">Export your progress and notes</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">No account, no sign-in, and nothing about your progress or searches leaves your device. Backup is entirely in your hands. The internet is used only to update content packs, and the app works fully without it.</string>
+    <string name="privacy_body">No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The internet is used only to download the public content packs from GitHub, and the app works fully without it. Purchases go through Google Play, so we never see payment details.</string>
+    <string name="privacy_full">Full privacy policy</string>
     <string name="terms_title">Terms</string>
     <string name="terms_body">This app reports scholars\' opinions with their sources for learning and comparison; it issues no fatwa for a specific case and prefers none on your behalf. Subscriptions renew automatically through your Play account until cancelled, and the founders plan is a one-time purchase.</string>
     <string name="dev_pack_picker">Pack (development)</string>
