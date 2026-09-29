@@ -2,7 +2,17 @@ pluginManagement {
     val agp = "9.3.1"
     val kotlinVer = "2.2.20"
     repositories {
-        google()
+        google {
+            // ⛔ مستودعُ Google لمجموعات أندرويد وحدها: كان يُسأل أوّلاً عن كلّ شيء، فإذا ردّ
+            //    `dl.google.com` بـ403 (حاويةٌ محجوبٌ عنها — قيس 2026-09-29) سقط حلُّ
+            //    `kotlinx-coroutines` وغيرِه وهو في Maven Central؛ فـ403 عند Gradle فشلٌ لا «غياب».
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("androidx.*")
+                includeGroupByRegex("com\\.google\\.android.*")
+                includeGroup("com.google.testing.platform")
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -35,7 +45,17 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
+        google {
+            // ⛔ مستودعُ Google لمجموعات أندرويد وحدها: كان يُسأل أوّلاً عن كلّ شيء، فإذا ردّ
+            //    `dl.google.com` بـ403 (حاويةٌ محجوبٌ عنها — قيس 2026-09-29) سقط حلُّ
+            //    `kotlinx-coroutines` وغيرِه وهو في Maven Central؛ فـ403 عند Gradle فشلٌ لا «غياب».
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("androidx.*")
+                includeGroupByRegex("com\\.google\\.android.*")
+                includeGroup("com.google.testing.platform")
+            }
+        }
         mavenCentral()
     }
 }
