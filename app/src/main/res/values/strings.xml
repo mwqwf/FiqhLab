@@ -282,6 +282,7 @@
     <string name="pro_included">ما يضيفه Pro</string>
     <string name="pro_plans">الخطط</string>
     <string name="pro_trial">تجربة مجانية</string>
+    <string name="pro_trial_terms">بعد انتهاء التجربة المجانية يبدأ الاشتراك بالسعر المعروض ويتجدّد تلقائياً، ما لم تُلغه قبل انتهائها من إدارة الاشتراك في Play. ومدّةُ التجربة تظهر في نافذة الشراء قبل التأكيد.</string>
     <string name="pro_manage">إدارة الاشتراك في Play</string>
     <string name="pro_restore">استرجاع المشتريات</string>
     <string name="pro_unavailable">متجر Play غير متاح على هذا الجهاز</string>
@@ -303,7 +304,7 @@
     <string name="feature_step_references">إحالة كل خطوة إلى قاعدتها وموضعها</string>
     <string name="feature_export">تصدير تقدّمك وملاحظاتك</string>
     <string name="privacy_title">الخصوصية</string>
-    <string name="privacy_body">لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يُطلب الإنترنت إلا لتحديث حزم المحتوى، والتطبيق يعمل كاملاً بدونه.</string>
+    <string name="privacy_body">لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك أو بلاغاتك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يتصل التطبيق بالإنترنت إلا حين تطلب أنت تحديث حزم المحتوى (من GitHub) أو تفتح صفحة الاشتراك (عبر Google Play)، ويعمل كاملاً بدونه.</string>
     <string name="terms_title">الشروط</string>
     <string name="terms_body">هذا التطبيق يحكي أقوال الفقهاء بمواضعها من كتبها للتعلّم والمقارنة، ولا يُفتي في واقعةٍ بعينها ولا يرجّح على المستخدم. والاشتراك يُجدَّد تلقائياً من حساب Play حتى تُلغيه من إدارة الاشتراك، وخطة المؤسسين شراءٌ مرّةً واحدة.</string>
     <string name="dev_pack_picker">الحزمة (تطوير)</string>

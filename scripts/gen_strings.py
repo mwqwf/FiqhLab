@@ -237,6 +237,8 @@ S += FARAID + [
     ("pro_included", "ما يضيفه Pro", "What Pro adds"),
     ("pro_plans", "الخطط", "Plans"),
     ("pro_trial", "تجربة مجانية", "free trial"),
+    # سياسة اشتراكات Play: شرطُ التجربة يُقال قبل الشراء لا بعده (PLAY_COMPLIANCE §٤)
+    ("pro_trial_terms", "بعد انتهاء التجربة المجانية يبدأ الاشتراك بالسعر المعروض ويتجدّد تلقائياً، ما لم تُلغه قبل انتهائها من إدارة الاشتراك في Play. ومدّةُ التجربة تظهر في نافذة الشراء قبل التأكيد.", "When the free trial ends, the subscription starts at the price shown and renews automatically unless you cancel before it ends in Play subscription settings. The trial length is shown in the purchase window before you confirm."),
     ("pro_manage", "إدارة الاشتراك في Play", "Manage subscription in Play"),
     ("pro_restore", "استرجاع المشتريات", "Restore purchases"),
     ("pro_unavailable", "متجر Play غير متاح على هذا الجهاز", "Google Play is not available on this device"),
@@ -257,7 +259,8 @@ S += FARAID + [
     ("feature_step_references", "إحالة كل خطوة إلى قاعدتها وموضعها", "Every step linked to its rule and source"),
     ("feature_export", "تصدير تقدّمك وملاحظاتك", "Export your progress and notes"),
     ("privacy_title", "الخصوصية", "Privacy"),
-    ("privacy_body", "لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يُطلب الإنترنت إلا لتحديث حزم المحتوى، والتطبيق يعمل كاملاً بدونه.", "No account, no sign-in, and nothing about your progress or searches leaves your device. Backup is entirely in your hands. The internet is used only to update content packs, and the app works fully without it."),
+    # ⛔ يطابق docs/PLAY_COMPLIANCE.md §٣ وصفحة الخصوصية العامّة: الجهتان الوحيدتان اللتان يتصل بهما التطبيق مسمّاتان
+    ("privacy_body", "لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك أو بلاغاتك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يتصل التطبيق بالإنترنت إلا حين تطلب أنت تحديث حزم المحتوى (من GitHub) أو تفتح صفحة الاشتراك (عبر Google Play)، ويعمل كاملاً بدونه.", "No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page (through Google Play), and it works fully without the internet."),
     ("terms_title", "الشروط", "Terms"),
     ("terms_body", "هذا التطبيق يحكي أقوال الفقهاء بمواضعها من كتبها للتعلّم والمقارنة، ولا يُفتي في واقعةٍ بعينها ولا يرجّح على المستخدم. والاشتراك يُجدَّد تلقائياً من حساب Play حتى تُلغيه من إدارة الاشتراك، وخطة المؤسسين شراءٌ مرّةً واحدة.", "This app reports scholars' opinions with their sources for learning and comparison; it issues no fatwa for a specific case and prefers none on your behalf. Subscriptions renew automatically through your Play account until cancelled, and the founders plan is a one-time purchase."),    ("dev_pack_picker", "الحزمة (تطوير)", "Pack (development)"),
     ("dev_pack_note", "لمعاينة محتوًى حقيقيّ قبل ربطه بمواضعه؛ يلزم إعادة فتح التطبيق بعد التبديل.", "For previewing real content before it is linked to its sources; reopen the app after switching."),
