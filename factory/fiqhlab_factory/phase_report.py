@@ -37,6 +37,11 @@ def snapshot(pack: str = "faraid") -> dict:
         "qawl_trust": dict(sorted(Counter(q.get("trust", "?") for q in qawls).items())),
         "claims": len(claims),
         "claim_status": dict(sorted(Counter(c.get("status", "?") for c in claims).items())),
+        # سببُ الخلاف (D-094): المتحقَّقُ في الدعاوى، والمرشَّحُ المحصود المربوط بمسألةٍ ينتظر المحقّق
+        "sabab": sum(e.get("entity") == "Sabab" for e in entities),
+        "sabab_candidates": sum(bool(r.get("masala_id", "").startswith(f"masala:{pack}."))
+                                for r in _rows(ROOT / "qa" / "sabab_candidates.jsonl")
+                                if isinstance(r.get("masala_id"), str)),
         "queue": len(queue),
         "queue_disputed": sum(r.get("why") == DISPUTE for r in queue),
         "latest_audit": audits[-1] if audits else None,
@@ -50,6 +55,7 @@ def report(pack: str = "faraid") -> dict:
     print(f"## تقرير مرحلة — {pack}")
     print(f"- الكيانات: {s['entities']} · الأقوال: {s['qawls']} · الدعاوى: {s['claims']}")
     print("- رتب الأقوال: " + " · ".join(f"{k}={v}" for k, v in s["qawl_trust"].items()))
+    print(f"- أسباب الخلاف: متحقَّقة {s['sabab']} · مرشّحة مربوطة {s['sabab_candidates']}")
     print(f"- الطابور: {s['queue']} · المختلف عليه: {s['queue_disputed']}")
     if s["latest_audit"]:
         a = s["latest_audit"]

@@ -21,12 +21,11 @@ from .arabic import normalize
 from .claims import ROOT, expr_vars
 from .llm import EXTRACTOR, VERIFIER, Client
 from .trust import excerpt_hash, load_store
+from .sabab import REJECTED as SABAB_REJECTED, SABABS, judge, sabab_rows
 
 MADHHABS = ["hanafi", "maliki", "shafii", "hanbali", "zahiri", "other"]
 HUKMS = ["WAJIB", "MANDUB", "MUBAH", "MAKRUH", "HARAM", "SAHIH", "BATIL", "FASID", "JAIZ", "LA_YAJUZ",
          "SHART", "MANI", "SABAB", "THABIT", "MUNTAFI"]
-SABABS = ["thubut_khabar", "umum_khusus", "itlaq_taqyid", "taarud_qiyas_khabar", "ishtirak_lafzi", "mafhum",
-          "haqiqa_majaz", "naskh", "taarud_adilla", "other"]
 
 EXTRACT_PROMPT = """أنت مساعد في مصنع بيانات فقهية. أمامك نص من كتاب «{title}» مقسوماً بصفحاته.
 استخرج **كل مسألة خلافية أو إجماعية** يذكرها النص، ولا تضف شيئاً ليس في النص (لا من علمك).
@@ -170,6 +169,24 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
             rows += texts(mid, f"{mid[7:]}.title", "title", m.get("title_ar", ""), m.get("title_en", ""))
             rows += texts(mid, f"{mid[7:]}.q", "question", m.get("question_ar", ""), m.get("question_en", ""))
             stats["masail"] += 1
+            # سببُ الخلاف: كان يُطلب من النموذج ثم يُهمل (D-094)؛ لا يُكتب إلا ما وافق عليه المحقّق
+            sb = m.get("sabab") if isinstance(m.get("sabab"), dict) else None
+            if sb and sb.get("type") in SABABS and sb["type"] != "other":
+                got = snap(sb.get("excerpt", ""), page_text, sb.get("page"))
+                sseg = next((sg for sg in pages[got[0]] if got[1] in normalize(sg["text"])), None) if got else None
+                if not sseg:
+                    append(review, {"why": "مقتطف سبب الخلاف غير موجود في النص (INV-01)", "masala": mid, "draft": sb})
+                else:
+                    ok, sv, svm = judge(ver, title=title, excerpt=got[1], question=m.get("question_ar", ""),
+                                        sabab_type=sb["type"], tag=f"verify:sabab:{mid}")
+                    stats["sabab"] = stats.get("sabab", 0) + ok
+                    if ok:
+                        rows += sabab_rows(mid=mid, sabab_type=sb["type"], excerpt=got[1], page=got[0],
+                                           path=sseg["path"], source_id=source_id, model=model,
+                                           version="m3.v1", run=part, vmodel=svm)
+                    else:
+                        append(review, {"why": SABAB_REJECTED, "masala": mid, "excerpt": got[1],
+                                        "type": sb["type"], "verifier": sv, "model": svm})
             seen: dict[str, int] = {}
             for q in (x for x in m.get("aqwal") or [] if isinstance(x, dict)):
                 madhhab = q.get("madhhab") if q.get("madhhab") in MADHHABS else "other"

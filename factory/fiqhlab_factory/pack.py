@@ -16,6 +16,7 @@ from .claims import ROOT, Corpus, _refs, check_references, key_of, load
 from .compile import compile_corpus
 from .edges import guard as edges_guard
 from .edges import similar_edges
+from .sabab import unverified_sabab
 from .trust import guard, shippable_excerpt
 
 ENGINE_MIN = 1
@@ -76,6 +77,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     if not dev:
         errs = guard(c) + enum_value_texts(c) + edges_guard(c)
         errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
+        errs += unverified_sabab(c)  # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
         errs += audit_gate(pack_id, c)
         if errs:
             raise ValueError("\n".join(errs))

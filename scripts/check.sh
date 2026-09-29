@@ -12,6 +12,13 @@ if [ -z "${JAVA_HOME:-}" ] && [ -d "/c/Program Files/Android/Android Studio/jbr"
   export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 fi
 
+# ☁️ حاويةُ الجلسة السحابية: وكيلُها في `HTTPS_PROXY` ومنفذُه يتبدّل كلَّ جلسة، وGradle لا يقرؤه
+#    بنفسه (D-089). فيُشتقّ منه مضيفٌ ومنفذ ما لم يُعطَ Gradle وكيلاً صريحاً.
+if [ -n "${HTTPS_PROXY:-}" ] && [[ "${GRADLE_OPTS:-}" != *proxyHost* ]]; then
+  hp="${HTTPS_PROXY#*://}"; hp="${hp##*@}"; hp="${hp%%/*}"
+  export GRADLE_OPTS="${GRADLE_OPTS:-} -Dhttp.proxyHost=${hp%:*} -Dhttp.proxyPort=${hp##*:} -Dhttps.proxyHost=${hp%:*} -Dhttps.proxyPort=${hp##*:}"
+fi
+
 android="${FIQHLAB_ANDROID:-auto}"
 [ "${1:-}" = "--no-android" ] && android=off
 if [ "$android" = auto ]; then

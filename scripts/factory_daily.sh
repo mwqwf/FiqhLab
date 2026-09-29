@@ -99,6 +99,12 @@ if want audit; then run python -m fiqhlab_factory.audit_visual cycle faraid --li
 # (2) تعاضدُ المصدرين قبل القفل
 if want corroborate; then run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni; fi
 
+# (2ب) أسبابُ الخلاف: حصادٌ حتميّ من نصّ الكتاب ثم محقّقٌ يوافق أو يردّ (D-094)
+if want sabab; then
+  run python -m fiqhlab_factory.sabab harvest faraid bidayat-al-mujtahid al-mughni
+  run python -m fiqhlab_factory.sabab verify faraid --limit 40
+fi
+
 # (3) ترجمةُ ما لم يُترجم (M3.9 · D-039)
 if want translate; then run python -m fiqhlab_factory.translate faraid --limit 40; fi
 
