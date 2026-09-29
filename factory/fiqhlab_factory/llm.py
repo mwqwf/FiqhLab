@@ -65,7 +65,7 @@ def model_family(name: str) -> str:
     model = split_model(name)[1].lower()
     for marker, family in (("gpt-oss", "gpt-oss"), ("gemini", "gemini"), ("gemma", "gemma"),
                            ("qwen", "qwen"), ("llama", "llama"), ("mistral", "mistral"),
-                           ("deepseek", "deepseek"), ("gpt", "gpt")):
+                           ("deepseek", "deepseek"), ("claude", "claude"), ("gpt", "gpt")):
         if marker in model:
             return family
     raise ValueError(f"عائلةُ النموذج غير معروفة فلا تُعدّ مستقلة: {name}")

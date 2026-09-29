@@ -2,7 +2,15 @@ pluginManagement {
     val agp = "9.3.1"
     val kotlinVer = "2.2.20"
     repositories {
-        google()
+        google {
+            // ⛔ يُسأل مستودعُ Google عن مجموعاته وحدَها: في الحاويات السحابية يردّ 403، وGradle
+            //    يعدّ 403 فشلاً لا «غير موجود» فيُسقط حلَّ مكتبات Kotlin التي في Maven Central.
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -35,7 +43,15 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
+        google {
+            // ⛔ يُسأل مستودعُ Google عن مجموعاته وحدَها: في الحاويات السحابية يردّ 403، وGradle
+            //    يعدّ 403 فشلاً لا «غير موجود» فيُسقط حلَّ مكتبات Kotlin التي في Maven Central.
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         mavenCentral()
     }
 }
