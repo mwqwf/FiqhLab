@@ -1,10 +1,12 @@
 # نصّ صفحة الهبوط — بوابة $0 (MONETIZATION §٥)
 
 > **حالة هذا الملف: نصٌّ جاهز، غير منشور.** النشرُ والتسعيرُ وبيعُ خطة المؤسسين **قرارُ المالك** ولا يُفعَل بلا إذنه.
+> ويُولَّد منه `site/index.html` (ما بين علامتي `publish` وحده) بـ`python -m fiqhlab_factory.web_reference pages` — انظر `docs/WEB_REFERENCE.md`.
 > وغرضُ البوابة: اختبارُ القيمة المدفوعة **قبل** اكتمال P1 — لا جمعُ مالٍ على وعد.
 > ⛔ ولا يُعرض في الصفحة رقمٌ لا نملك شاهده، ولا يُقال «مراجَعٌ من علماء» ما لم يقع (INV-02 وR-03).
 
 ## العنوان والوعد (عربي)
+<!-- publish:ar -->
 **FiqhLab — كلُّ قولٍ بموضعه.**
 مرجعٌ فقهيّ مقارن ومختبرُ تدريب: تقرأ المسألة بأقوالها، وترى **مَن قال** و**من أيّ كتابٍ وصفحة**، ثم تتمرّن على ما فهمته ويُصحَّح لك خطؤك بسببه لا بـ«خطأ» مبهمة.
 
@@ -19,18 +21,23 @@
 - **طالب العلم:** المتون والمواضع والرتب، و«أرني أعمق» في كل مسألة.
 - **المعلّم:** مسائلُ مصحَّحة، وأمثلةٌ معروفة الجواب من كتب الفرائض.
 - **غير المتخصص:** عدسةٌ ميسَّرة تقول الحكم بلغةٍ واضحة **وتُبقي الخلاف ظاهراً** ولا تدّعي فتوى.
+<!-- /publish -->
 
 ## الدعوة (نداءان لا واحد)
+<!-- publish:ar -->
 1. **جرّبه مجاناً** — المرجع والبحث بلا حدّ، وتمارينُ يومية.
-2. **خطة المؤسسين** (عددٌ محدود، ثم تُغلق): دعمٌ مبكر مقابل **مدى الحياة**؛ وتُفتح حين يأذن المالك.
+2. **خطة المؤسسين** (عددٌ محدود، ثم تُغلق): دعمٌ مبكر مقابل **مدى الحياة**؛ وتُعلَن هنا حين تُفتح.
+<!-- /publish -->
 
 ## النصّ الإنجليزي (مختصراً)
+<!-- publish:en -->
 **FiqhLab — every opinion with its source.**
 A comparative fiqh reference and a training lab: read a question with its opinions, see **who held it** and **from which book and page**, then practise and get your mistake named, not just marked wrong.
 - **No ruling without a source location** — verbatim excerpt, named edition, page, and a trust rank (reported · corroborated · stated in the school).
 - **Disagreement is shown, never hidden**, and never decided for you.
 - **Works offline, no account, nothing leaves your device.**
 - **First pack: inheritance** — exact fractions, and disputed points are declared rather than guessed.
+<!-- /publish -->
 
 ## ما يلزم قبل النشر (قائمة تحقّق)
 - [ ] إذن المالك بالنشر والتسعير، ومعرّفُ المتجر النهائي (قبل M7).
