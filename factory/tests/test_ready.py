@@ -14,13 +14,14 @@ class Corpus:
 
 
 class ReadyTest(unittest.TestCase):
-    def blockers(self, qawls, errors=(), trust=(), values=(), edges=(), gate=(), queue=0):
+    def blockers(self, qawls, errors=(), trust=(), values=(), edges=(), gate=(), queue=0, tables=()):
         with mock.patch("fiqhlab_factory.pack.pack_corpus", lambda p: Corpus(qawls, errors)), \
              mock.patch("fiqhlab_factory.pack.add_computed_edges", lambda c: 0), \
              mock.patch("fiqhlab_factory.pack.audit_gate", lambda p, c: list(gate)), \
              mock.patch("fiqhlab_factory.pack.enum_value_texts", lambda c: list(values)), \
              mock.patch("fiqhlab_factory.trust.guard", lambda c: list(trust)), \
              mock.patch("fiqhlab_factory.edges.guard", lambda c: list(edges)), \
+             mock.patch("fiqhlab_factory.pack.table_guard", lambda c: list(tables)), \
              mock.patch("fiqhlab_factory.review._rows", lambda q: [
                  {"why": "النموذج الثاني لم يوافق", "qawl": f"qawl:faraid.m{i}.x"} for i in range(queue)]), \
              mock.patch("fiqhlab_factory.review.DISPUTE", "النموذج الثاني لم يوافق"):
@@ -30,6 +31,11 @@ class ReadyTest(unittest.TestCase):
         r = self.blockers([{"id": "qawl:a", "trust": "R1"}])
         self.assertTrue(r["ready"], r["reasons"])
         self.assertEqual([], r["reasons"])
+
+    def test_a_qawl_without_a_decision_row_blocks(self):
+        r = self.blockers([{"id": "qawl:a", "trust": "R1"}], tables=["qawl:a: قولٌ بلا صفٍّ"])
+        self.assertFalse(r["ready"])
+        self.assertTrue(any("جداول القرار" in x for x in r["reasons"]))
 
     def test_r0_opinions_are_named_with_their_count_and_their_queue(self):
         r = self.blockers([{"id": f"qawl:{i}", "trust": "R0"} for i in range(215)], queue=213)

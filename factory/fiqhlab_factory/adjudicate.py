@@ -299,6 +299,18 @@ def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
     if not by_qawl:
         return
     stamp = time.strftime("%Y-%m-%d")
+    # ⛔ لا يُمسّ قولٌ إلا إن حُسمت له في هذا النداء دعوى `disputed` فعلاً: حكمٌ قديمٌ يُعاد
+    #    تطبيقُه (أو بندٌ حسمه إنسانٌ بين `export` و`ingest`) كان يخفض R3 إلى R1، ويُحيي قولاً
+    #    ردّه إنسانٌ فيكتب له صفّاً في جدول القرار (كشفته مراجعةُ 2026-09-29).
+    hit: set[str] = set()
+    for f in _claim_files(pack):
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and (e := json.loads(ln)).get("entity") == "Claim" and e.get("status") == "disputed" \
+                    and e.get("subject_ref") in by_qawl:
+                hit.add(e["subject_ref"])
+    by_qawl = {q: d for q, d in by_qawl.items() if q in hit}
+    if not by_qawl:
+        return
     for f in _claim_files(pack):
         out, changed = [], False
         for ln in f.read_text(encoding="utf-8").splitlines():
@@ -317,7 +329,8 @@ def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
                     e["status"] = "retired"
                 changed = True
             elif d and e.get("entity") == "Qawl" and d[0] == "accept":
-                e["trust"] = "R1"
+                # لا تُخفض رتبةٌ أبداً: R1 حدٌّ أدنى لا قيمةٌ مفروضة
+                e["trust"] = max(e.get("trust", "R0"), "R1")
                 changed = True
             out.append(e)
         if changed:
@@ -349,6 +362,7 @@ SHEET_ARBITER = "anthropic:claude-agent"
 #    أم يرثون؟» لا يُعرف أيَّ الشقّين نفى — فتوقّف الحَكَمُ فيه بحقّ وحُسب عليه. v2 تعرض القيود
 #    بالعربية، ولا تقلب إلا حكماً معناه لا يتبع صيغةَ السؤال.
 SHEET_TOOL = "v2"
+NEUTRAL = "اختلف نموذجان في هذه الدعوى — تحقّق منها بنفسك في نصّ الصفحة"
 DECISIVE = {"JAIZ", "LA_YAJUZ", "WAJIB", "HARAM", "SAHIH", "FASID", "BATIL", "MUBAH", "MANDUB", "MAKRUH"}
 FORGE_HOLDERS = {"الليث بن سعد": "الليث", "الأوزاعي": "الاوزاعي", "سفيان الثوري": "الثوري",
                  "إسحاق بن راهويه": "اسحاق", "ابن جرير الطبري": "الطبري", "ابن أبي ليلى": "ليلى",
@@ -395,6 +409,8 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
     import math
     import random
 
+    if key_path.resolve().is_relative_to(out.resolve()):
+        raise SystemExit("✗ المفتاحُ داخل مجلّد الدفعات فيراه الحَكَم — ضعه خارجه")
     rnd = random.Random(seed)
     ctxt = _load(pack)
     from .audit_visual import _arabic, say_expr
@@ -404,7 +420,6 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
             if (c := _case(ctxt, r))]
     # ما توقّف فيه حَكَمٌ سابقٌ يبقى كما قضى (D-048) — لا يُعاد عرضُه طلباً لحكمٍ آخر
     real = [c for c in real if c["qawl"] not in (exclude or set())]
-    objections = [c["objection"] for c in real]
     # المزوّراتُ من أقوالٍ **غير** مختلَفٍ فيها، كي لا يُرى أصلُها بجوارها في الورقة فيُستدلّ به
     disputed = {c["qawl"] for c in real}
     pool = []
@@ -419,7 +434,7 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
             break
         kind = kinds[len(forged) % 3]
         if f := _forge(c, kind, rnd, pool):
-            f["objection"] = rnd.choice(objections) if objections else "لم يُذكر سبب"
+            f["objection"] = NEUTRAL
             forged.append((kind, f))
     if len(forged) < need:
         raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(forged)}) — لا ورقةَ بلا مسطرة")
@@ -431,6 +446,9 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
         cid = f"c{i:03d}"
         key[cid] = {"qawl": c["qawl"], "kind": kind}
         conds = say_expr((ctxt["entities"].get(c["qawl"], {}).get("ruling") or {}).get("conditions"), ar)
+        # ⛔ الاعتراضُ المستعار من بندٍ آخر قد لا يتّصل بموضوع المزوّرة فيدلّ عليها؛ فالورقةُ
+        #    العمياء تعرض اعتراضاً واحداً محايداً في كلّ بنودها، والحقيقيُّ والمزوَّرُ فيه سواء.
+        c = dict(c, objection=NEUTRAL)
         sheet.append({"id": cid, "title": c["title"], "question": c["question"], "who": c["who"],
                       "hukm": _say(c["hukm"], words), "conditions": conds or "بلا قيد",
                       "excerpt": c["excerpt"],
@@ -470,7 +488,13 @@ def ingest_sheet(pack: str, verdict_dir: Path, key_path: Path, model: str = SHEE
     used = {model_family(m) for m in EXTRACTOR + VERIFIER}
     if model_family(model) in used:
         raise RuntimeError("الحَكَم ليس من عائلة ثالثة مستقلة: " + model)
-    key = json.loads(key_path.read_text(encoding="utf-8"))["items"]
+    whole = json.loads(key_path.read_text(encoding="utf-8"))
+    key = whole["items"]
+    log = ROOT / "qa" / "adjudication_log.jsonl"
+    sig = __import__("hashlib").sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()[:16]
+    if log.exists() and any(json.loads(ln).get("key_sha") == sig and json.loads(ln).get("applied")
+                            for ln in log.read_text(encoding="utf-8").splitlines() if ln.strip()):
+        raise SystemExit("✗ هذه الورقةُ طُبّقت من قبل — لا يُعاد تطبيقُ حكمٍ قديم")
     verdicts, why = {}, {}
     for f in sorted(verdict_dir.glob("verdicts_*.json")):
         for v in json.loads(f.read_text(encoding="utf-8")):
@@ -481,19 +505,21 @@ def ingest_sheet(pack: str, verdict_dir: Path, key_path: Path, model: str = SHEE
     real = {cid: v["qawl"] for cid, v in key.items() if v["kind"] == "real"}
     stats = {k: sum(1 for cid in real if verdicts.get(cid) == k) for k in ("accept", "reject", "abstain")}
     report = {"date": time.strftime("%Y-%m-%d"), "pack": pack, "arbiter": model, "blind": True,
-              "tool": json.loads(key_path.read_text(encoding="utf-8")).get("tool", "v1"),
+              "tool": whole.get("tool", "v1"), "key_sha": sig,
               "calibration": score, "real": len(real), "stats": stats, "applied": False}
     print(f"✓ معايرةٌ عمياء: رُدّت {score['forged_rejected']} من {score['forged']} مزوّرة "
           f"({score['rate']:.0%}) — العتبة {threshold:.0%}", flush=True)
     if score["missing"]:
         print(f"✗ {len(score['missing'])} بنداً بلا حكم — الورقةُ ناقصة فلا يُطبَّق شيء", flush=True)
+    # ولا يُطبَّق إلا ما بقي في الطابور: ورقةٌ قديمةٌ لا تحسم ما حُسم بعدها
+    open_q = {r.get("qawl") for r in _rows(QUEUE) if r.get("why") == DISPUTE}
+    report["stale"] = sum(1 for q in real.values() if q not in open_q)
     if score["pass"] and not dry_run:
         _apply(pack, [(q, verdicts[cid], why.get(cid, ""), model) for cid, q in real.items()
-                      if verdicts.get(cid) in ("accept", "reject", "abstain")])
+                      if q in open_q and verdicts.get(cid) in ("accept", "reject", "abstain")])
         report["applied"] = True
     elif not score["pass"]:
         print("✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد", flush=True)
-    log = ROOT / "qa" / "adjudication_log.jsonl"
     if not dry_run:
         with log.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(report, ensure_ascii=False) + "\n")
@@ -502,18 +528,21 @@ def ingest_sheet(pack: str, verdict_dir: Path, key_path: Path, model: str = SHEE
 
 
 def backfill_tables(pack: str) -> int:
-    """صفوفُ جدول القرار لأقوالٍ قبلها التحكيمُ قبل إصلاح `_apply` (2026-09-29)."""
+    """صفوفُ جدول القرار الناقصة لكلّ قولٍ ثابت (2026-09-29)."""
     added = 0
     for f in _claim_files(pack):
         rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
         before = json.dumps(rows, ensure_ascii=False)
-        accepted = {e["subject_ref"] for e in rows if e.get("entity") == "Claim" and e.get("status") == "active"
-                    and any("تحكيمٌ آليّ" in h and ": accept" in h for h in e.get("history", []))}
+        # كلُّ قولٍ ثابتٍ (فوق R0) بلا صفٍّ في جدول القرار: المقبولُ بالتحكيم قبل إصلاح `_apply`،
+        # والقولُ الثاني في المذهب نفسه (`.2`) الذي كان الاستخراجُ لا يكتب له جدولاً أصلاً
+        have = {r.get("qawl_id") for e in rows if e.get("entity") == "DecisionTable" for r in e.get("rows", [])}
+        accepted = {e["id"] for e in rows if e.get("entity") == "Qawl" and e.get("trust", "R0") != "R0"
+                    and e["id"] not in have}
         for q in sorted(accepted):
             rows = _with_table(rows, q)
         if json.dumps(rows, ensure_ascii=False) != before:
             f.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in rows), encoding="utf-8")
-            added += len(accepted)
+            added += json.dumps(rows, ensure_ascii=False).count('"qawl_id"') - before.count('"qawl_id"')
     return added
 
 

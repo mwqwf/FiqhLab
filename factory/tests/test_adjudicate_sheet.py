@@ -67,7 +67,8 @@ class IngestTest(unittest.TestCase):
             (d / "key.json").write_text(json.dumps({"items": k}), encoding="utf-8")
             (d / "verdicts_01.json").write_text(json.dumps(
                 [{"id": cid, "verdict": v, "why": "سبب"} for cid, v in verdicts.items()]), encoding="utf-8")
-            with mock.patch.object(adj, "_apply") as apply, mock.patch.object(adj, "ROOT", d):
+            with mock.patch.object(adj, "_apply") as apply, mock.patch.object(adj, "ROOT", d), \
+                 mock.patch.object(adj, "_rows", lambda q: [{"why": adj.DISPUTE, "qawl": x["qawl"]} for x in k.values()]):
                 (d / "qa").mkdir()
                 report = adj.ingest_sheet("faraid", d, d / "key.json")
             return report, apply

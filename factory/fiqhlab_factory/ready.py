@@ -17,7 +17,7 @@ from .claims import ROOT
 
 def blockers(pack: str = "faraid") -> dict:
     from .edges import guard as edges_guard
-    from .pack import add_computed_edges, audit_gate, drop_refuted, enum_value_texts, pack_corpus
+    from .pack import add_computed_edges, audit_gate, drop_refuted, enum_value_texts, pack_corpus, table_guard
     from .review import DISPUTE, QUEUE, _rows
     from .trust import guard as trust_guard
 
@@ -33,6 +33,7 @@ def blockers(pack: str = "faraid") -> dict:
     out["trust_guard"] = len(trust_guard(c))
     out["enum_values"] = len(enum_value_texts(c))
     out["edges_guard"] = len(edges_guard(c))
+    out["tables"] = len(table_guard(c))
     out["audit_gate"] = audit_gate(pack, c)
     out["queue_disputed"] = sum(1 for r in _rows(QUEUE)
                                 if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}."))
@@ -43,7 +44,7 @@ def blockers(pack: str = "faraid") -> dict:
         reasons.append(f"{len(r0)} قولاً في رتبة R0 لا تُشحن — يرفعها التحكيم "
                        f"(في الطابور {out['queue_disputed']} بنداً)")
     for name, key in (("حرّاس الثقة", "trust_guard"), ("نصوص القيم (INV-11)", "enum_values"),
-                      ("حرّاس الحوافّ", "edges_guard")):
+                      ("حرّاس الحوافّ", "edges_guard"), ("جداول القرار", "tables")):
         if out[key]:
             reasons.append(f"{name}: {out[key]} خطأً")
     reasons += list(out["audit_gate"])

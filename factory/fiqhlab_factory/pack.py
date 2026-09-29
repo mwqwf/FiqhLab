@@ -91,7 +91,21 @@ def drop_refuted(c: Corpus) -> int:
             e["rows"] = [r for r in e.get("rows", []) if r.get("qawl_id") not in refuted]
             if not e["rows"]:
                 del c.entities[k], c.types[k]
+    # ومقتطفاتُ الدعاوى المردودة لا تُشحن: الموضعُ الذي لم تبقَ له دعوى يُحذف معها
+    used = {li for cl in c.of("Claim") for li in cl.get("locus_ids", [])}
+    for k in [k for k, t in c.types.items() if t == "Locus" and k not in used]:
+        del c.entities[k], c.types[k]
     return len(refuted)
+
+
+def table_guard(c: Corpus) -> list[str]:
+    """كلُّ قولٍ يُشحن له صفٌّ في جدول القرار، وإلا ظهر في المرجع وغاب عن المختبر صامتاً.
+
+    (كشفته مراجعةُ 2026-09-29: التحكيمُ لم يكتب الصفوف، والقولُ الثاني في المذهب `.2` لم يُكتب له قطّ.)
+    """
+    have = {r.get("qawl_id") for t in c.of("DecisionTable") for r in t.get("rows", [])}
+    return [f"{q['id']}: قولٌ بلا صفٍّ في جدول القرار" for q in c.of("Qawl")
+            if q.get("trust") != "R0" and q["id"] not in have]
 
 
 def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -> dict:
@@ -100,7 +114,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     add_computed_edges(c)
     drop_refuted(c)
     if not dev:
-        errs = guard(c) + enum_value_texts(c) + edges_guard(c)
+        errs = guard(c) + enum_value_texts(c) + edges_guard(c) + table_guard(c)
         errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
         errs += audit_gate(pack_id, c)
         if errs:
