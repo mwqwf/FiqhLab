@@ -17,12 +17,14 @@ from .claims import ROOT
 
 def blockers(pack: str = "faraid") -> dict:
     from .edges import guard as edges_guard
-    from .pack import add_computed_edges, audit_gate, enum_value_texts, pack_corpus
+    from .pack import add_computed_edges, audit_gate, drop_refuted, enum_value_texts, pack_corpus
     from .review import DISPUTE, QUEUE, _rows
     from .trust import guard as trust_guard
 
     c = pack_corpus(pack)
     out: dict[str, object] = {"pack": pack, "corpus_errors": len(c.errors)}
+    # كما يفعل البناء: القولُ المردودةُ دعاواه كلُّها لا يُشحن فلا يُعدّ مانعاً
+    out["refuted"] = drop_refuted(c)
     qawls = c.of("Qawl")
     r0 = [q["id"] for q in qawls if q.get("trust") == "R0"]
     add_computed_edges(c)

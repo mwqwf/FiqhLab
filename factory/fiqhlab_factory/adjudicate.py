@@ -31,7 +31,7 @@ from .arabic import normalize
 from .claims import ROOT
 from .extract import MADHHABS
 from .llm import Client, EXTRACTOR, VERIFIER, Exhausted, model_family
-from .review import DISPUTE, LOG, QUEUE, _rows
+from .review import DISPUTE, LOG, QUEUE, _rows, _with_table
 from .trust import load_store
 
 # عائلةٌ ثالثة غير عائلتي المستخرِج (gemini) والمدقّق (gemma): الاستقلالُ شرطُ التحكيم.
@@ -321,6 +321,11 @@ def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
                 changed = True
             out.append(e)
         if changed:
+            # ⛔ القبولُ يكتب صفَّ جدول القرار كما تكتبه المراجعة (`review._with_table`)؛ وكان
+            #    التحكيمُ يرفع الرتبة ولا يكتبه، فيصير القولُ مرجعاً بلا حكمٍ في المختبر.
+            for q, (v, _w, _m) in by_qawl.items():
+                if v == "accept":
+                    out = _with_table(out, q)
             f.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in out), encoding="utf-8")
 
     LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -385,7 +390,7 @@ def _forge(case: dict, kind: str, rnd, pool: list[dict]) -> dict | None:
 
 
 def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: int = 94,
-                 forged_share: float = 0.2) -> dict:
+                 forged_share: float = 0.2, exclude: set[str] | None = None) -> dict:
     """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل."""
     import math
     import random
@@ -397,6 +402,8 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
     words = ar["hukm"]
     real = [c for r in _rows(QUEUE) if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")
             if (c := _case(ctxt, r))]
+    # ما توقّف فيه حَكَمٌ سابقٌ يبقى كما قضى (D-048) — لا يُعاد عرضُه طلباً لحكمٍ آخر
+    real = [c for c in real if c["qawl"] not in (exclude or set())]
     objections = [c["objection"] for c in real]
     # المزوّراتُ من أقوالٍ **غير** مختلَفٍ فيها، كي لا يُرى أصلُها بجوارها في الورقة فيُستدلّ به
     disputed = {c["qawl"] for c in real}
@@ -494,14 +501,34 @@ def ingest_sheet(pack: str, verdict_dir: Path, key_path: Path, model: str = SHEE
     return report
 
 
+def backfill_tables(pack: str) -> int:
+    """صفوفُ جدول القرار لأقوالٍ قبلها التحكيمُ قبل إصلاح `_apply` (2026-09-29)."""
+    added = 0
+    for f in _claim_files(pack):
+        rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        before = json.dumps(rows, ensure_ascii=False)
+        accepted = {e["subject_ref"] for e in rows if e.get("entity") == "Claim" and e.get("status") == "active"
+                    and any("تحكيمٌ آليّ" in h and ": accept" in h for h in e.get("history", []))}
+        for q in sorted(accepted):
+            rows = _with_table(rows, q)
+        if json.dumps(rows, ensure_ascii=False) != before:
+            f.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in rows), encoding="utf-8")
+            added += len(accepted)
+    return added
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
         return 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
     if argv[0] == "export":
+        prior = set()
+        for k in filter(None, opts.get("--exclude-keys", "").split(",")):
+            prior |= {v["qawl"] for v in json.loads(Path(k).read_text(encoding="utf-8"))["items"].values()
+                      if v["kind"] == "real"}
         export_sheet(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 21)),
-                     int(opts.get("--seed", 94)))
+                     int(opts.get("--seed", 94)), exclude=prior)
         return 0
     if argv[0] == "ingest":
         r = ingest_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)

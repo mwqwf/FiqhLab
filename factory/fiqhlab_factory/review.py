@@ -240,6 +240,48 @@ def _with_table(rows: list[dict], qawl: str) -> list[dict]:
                     "default": "UNKNOWN"}]
 
 
+def reconcile(pack: str, base: Path | None = None, qpath: Path | None = None, log: Path | None = None) -> dict:
+    """الطابورُ والمدوّنةُ يتصالحان: كلُّ دعوى `disputed` لها بندٌ، ولا بندَ لقولٍ غير موجود.
+
+    ⛔ كشفت جلسةُ 2026-09-29 قفلين صامتين: (١) أقوالٌ أصلحها `repair` فصارت دعاواها `disputed`
+    **بلا بندٍ في الطابور** — والتحكيمُ لا يرى إلا الطابور، فتبقى R0 أبداً وتقفل الحزمة؛
+    (٢) بنودٌ لأقوالٍ أُعيد استخراجُها بمعرّفاتٍ أخرى — تُعدّ «مختلفاً فيه» وليس لها ما يُحكم فيه.
+    فالأوّلُ يُضاف بنداً، والثاني يخرج إلى السجلّ موسوماً `stale` (لا يُمحى أثرُه).
+    """
+    qpath = qpath or QUEUE
+    rows = _rows(qpath)
+    qawls, disputed = set(), {}
+    for f in _claim_files(base or ROOT / "claims"):
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            e = json.loads(ln)
+            if e.get("entity") == "Qawl" and e.get("id", "").startswith(f"qawl:{pack}."):
+                qawls.add(e["id"])
+            if e.get("entity") == "Claim" and e.get("status") == "disputed" \
+                    and e.get("subject_ref", "").startswith(f"qawl:{pack}."):
+                disputed.setdefault(e["subject_ref"], e)
+    mine = [r for r in rows if r.get("qawl", "").startswith(f"qawl:{pack}.")]
+    stale = [r for r in mine if r.get("qawl") not in qawls]
+    queued = {r.get("qawl") for r in mine if r.get("why") == DISPUTE}
+    added = [{"why": DISPUTE, "qawl": q, "excerpt": "", "model": (c.get("extractor") or {}).get("model", ""),
+              "verifier": dict(c.get("verifier") or {}, why=(c.get("verifier") or {}).get("why")
+                               or "لم يُسجَّل اعتراضُ المدقّق (دعوى أُصلحت بعد الاستخراج)")}
+             for q, c in sorted(disputed.items()) if q not in queued]
+    if stale or added:
+        kept = [r for r in rows if r not in stale] + added
+        qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
+        stamp = time.strftime("%Y-%m-%d")
+        (log or LOG).parent.mkdir(parents=True, exist_ok=True)
+        with (log or LOG).open("a", encoding="utf-8") as fh:
+            for r in stale:
+                fh.write(json.dumps({"date": stamp, "qawl": r.get("qawl"), "verdict": "stale", "by": "reconcile",
+                                     "note": "القولُ غير موجود في المدوّنة", "why": r.get("why"),
+                                     "machine": True}, ensure_ascii=False) + "\n")
+    print(f"✓ مصالحة الطابور: أُضيف {len(added)} · خرج {len(stale)} بنداً لأقوالٍ غير موجودة")
+    return {"added": len(added), "stale": len(stale)}
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
@@ -252,6 +294,8 @@ def main(argv: list[str]) -> int:
         digest(args[0] if args and not args[0].startswith("--") else "")
     elif cmd == "show":
         return 0 if show(args[0]) else 1
+    elif cmd == "reconcile":
+        reconcile(args[0])
     elif cmd == "resolve":
         resolve(args[0], args[1], opts.get("--by", ""), opts.get("--note", ""))
     else:

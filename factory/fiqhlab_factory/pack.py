@@ -69,10 +69,36 @@ def add_computed_edges(c: Corpus) -> int:
     return added
 
 
+def drop_refuted(c: Corpus) -> int:
+    """قولٌ رُدّت دعاواه كلُّها لا بيّنةَ له فلا يُشحن — ويبقى في المدوّنة موسوماً (INV-08).
+
+    ⛔ كان يبقى في R0 أبداً (فالردُّ لا يرفعه، والتحكيمُ لا يعود إليه) فيقفل الحزمةَ قفلاً دائماً
+    بقولٍ حُكم ببطلان نسبته. ويُحذف معه صفُّه في جدول القرار، والجدولُ الذي خلا يُحذف.
+    """
+    refuted = set()
+    for q in c.of("Qawl"):
+        sts = [c.entities[i].get("status") for i in q.get("claims", []) if i in c.entities]
+        if sts and all(st == "retired" for st in sts):
+            refuted.add(q["id"])
+    if not refuted:
+        return 0
+    for k in [k for k, t in c.types.items() if t in ("Qawl", "Claim", "DecisionTable")]:
+        e = c.entities[k]
+        if c.types[k] == "Qawl" and e["id"] in refuted or \
+                c.types[k] == "Claim" and e.get("subject_ref") in refuted:
+            del c.entities[k], c.types[k]
+        elif c.types[k] == "DecisionTable":
+            e["rows"] = [r for r in e.get("rows", []) if r.get("qawl_id") not in refuted]
+            if not e["rows"]:
+                del c.entities[k], c.types[k]
+    return len(refuted)
+
+
 def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -> dict:
     if c.errors:
         raise ValueError("\n".join(c.errors))
     add_computed_edges(c)
+    drop_refuted(c)
     if not dev:
         errs = guard(c) + enum_value_texts(c) + edges_guard(c)
         errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
