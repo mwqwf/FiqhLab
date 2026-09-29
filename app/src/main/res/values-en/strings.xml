@@ -194,6 +194,7 @@
     <string name="faraid_step_jadd_thuluth_al_mal">The grandfather (%1$s) takes a third of the estate, the best option for him: %2$s</string>
     <string name="faraid_step_jadd_thuluth_al_baqi">The grandfather (%1$s) takes a third of the remainder, the best option for him: %2$s</string>
     <string name="faraid_step_jadd_sudus">The grandfather (%1$s) takes a sixth of the estate, the best option for him: %2$s</string>
+    <string name="faraid_step_jadd_malikiyya">The Malikiyya: the grandfather (%1$s) takes what the maternal siblings would have had but for him, and the brothers get nothing (Malik): %2$s</string>
     <string name="faraid_step_akdariyya">The Akdariyya: the grandfather gets a sixth and the sister a half, then their total (%1$s) is split two to one: %2$s</string>
     <string name="faraid_step_taseeb_ikhwa_maa_al_jadd">The rest after the grandfather goes to the full siblings (%1$s): %2$s</string>
     <string name="faraid_step_taseeb_akhawat_maa_al_jadd">The full sister(s) (%1$s) take up to their fixed share: %2$s</string>
@@ -224,6 +225,7 @@
     <string name="faraid_heir_daughter">daughter</string>
     <string name="faraid_heir_son_son">son\'s son</string>
     <string name="faraid_heir_son_daughter">son\'s daughter</string>
+    <string name="faraid_heir_son_son_lower">son\'s son\'s son (or lower)</string>
     <string name="faraid_heir_father">father</string>
     <string name="faraid_heir_mother">mother</string>
     <string name="faraid_heir_grandfather">grandfather</string>
@@ -248,6 +250,7 @@
     <string name="faraid_jadd_muqasama">the grandfather shares with siblings (Zayd\'s view)</string>
     <string name="faraid_muadda">the Muʿādda (counting half-siblings)</string>
     <string name="faraid_akdariyya">the Akdariyya</string>
+    <string name="faraid_malikiyya">the Malikiyya and its like</string>
     <string name="faraid_tashrik">sharing in the Mushtaraka</string>
     <string name="faraid_la_tashrik">no sharing in the Mushtaraka</string>
     <string name="faraid_jadda_tarith_maa_ibniha">the grandmother inherits alongside her son</string>

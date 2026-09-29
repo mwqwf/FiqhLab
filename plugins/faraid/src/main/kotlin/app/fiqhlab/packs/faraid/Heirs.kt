@@ -9,8 +9,12 @@ enum class Heir(val male: Boolean, val order: Int = -1) {
     WIFE(false),
     SON(true, 1),
     DAUGHTER(false),
-    SON_SON(true, 2),            // ابن الابن وإن نزل
+    SON_SON(true, 2),            // ابن الابن **في درجة بنت الابن** (يعصّبها)
     SON_DAUGHTER(false),         // بنت الابن
+    // ⛔ «القريب المبارك»: ابنُ ابنِ ابنٍ فأنزل. كان `SON_SON` موصوفاً «وإن نزل» فيعصّب بنتَ
+    // الابن دائماً — وهو لا يعصّبها إلا إن احتاجته (استغرقت البناتُ الثلثين)؛ وإلا أخذت فرضها
+    // وأخذ الباقي. قِيس: بنتُ ابنٍ مع أنزل منها كانت تأخذ الثلث والصواب النصف (2026-09-29).
+    SON_SON_LOWER(true, 2),      // ابن ابن الابن فأنزل
     FATHER(true, 3),
     MOTHER(false),
     GRANDFATHER(true, 4),        // أبو الأب
@@ -96,6 +100,7 @@ object Khilaf {
     const val JADD_MUQASAMA = "khilaf:jadd_muqasama"                 // مذهب زيد: الأحظّ من المقاسمة وثلث (الباقي) والسدس
     const val MUADDA = "khilaf:muadda"                               // المعادّة: الأشقاء يعدّون الإخوة لأب على الجد
     const val AKDARIYYA = "khilaf:akdariyya"                         // الأكدرية: يُفرض للأخت ثم يُقاسم
+    const val MALIKIYYA = "khilaf:malikiyya"                         // المالكية وشبهها: الجد يأخذ ما كان لولد الأم ويسقط الإخوة (مالك)
     const val TASHRIK = "khilaf:tashrik"                             // المشرّكة: يشترك الأشقاء مع ولد الأم في الثلث
     const val NO_TASHRIK = "khilaf:la_tashrik"                       // المشرّكة: يسقط الأشقاء
     const val JADDA_TARITH_MAA_IBNIHA = "khilaf:jadda_tarith_maa_ibniha"

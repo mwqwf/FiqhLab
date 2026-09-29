@@ -194,6 +194,7 @@
     <string name="faraid_step_jadd_thuluth_al_mal">للجد (%1$s) ثلث المال، وهو الأحظّ له: %2$s</string>
     <string name="faraid_step_jadd_thuluth_al_baqi">للجد (%1$s) ثلث الباقي بعد الفروض، وهو الأحظّ له: %2$s</string>
     <string name="faraid_step_jadd_sudus">للجد (%1$s) سدس المال، وهو الأحظّ له: %2$s</string>
+    <string name="faraid_step_jadd_malikiyya">المالكية: للجد (%1$s) ما كان لولد الأم لولا حجبُه إيّاهم، ويسقط الإخوة (مالك): %2$s</string>
     <string name="faraid_step_akdariyya">الأكدرية: يُفرض للجد السدس وللأخت النصف فتعول، ثم يُقسم مجموعهما (%1$s) للذكر مثل حظّ الأنثيين: %2$s</string>
     <string name="faraid_step_taseeb_ikhwa_maa_al_jadd">الباقي بعد الجد للإخوة الأشقاء (%1$s): %2$s</string>
     <string name="faraid_step_taseeb_akhawat_maa_al_jadd">تأخذ الشقيقة أو الشقيقات (%1$s) إلى تمام فرضهن: %2$s</string>
@@ -224,6 +225,7 @@
     <string name="faraid_heir_daughter">البنت</string>
     <string name="faraid_heir_son_son">ابن الابن</string>
     <string name="faraid_heir_son_daughter">بنت الابن</string>
+    <string name="faraid_heir_son_son_lower">ابن ابن الابن فأنزل</string>
     <string name="faraid_heir_father">الأب</string>
     <string name="faraid_heir_mother">الأم</string>
     <string name="faraid_heir_grandfather">الجد</string>
@@ -248,6 +250,7 @@
     <string name="faraid_jadd_muqasama">الجد يقاسم الإخوة (مذهب زيد)</string>
     <string name="faraid_muadda">المعادّة</string>
     <string name="faraid_akdariyya">الأكدرية</string>
+    <string name="faraid_malikiyya">المالكية وشبهها</string>
     <string name="faraid_tashrik">التشريك في المشرّكة</string>
     <string name="faraid_la_tashrik">لا تشريك في المشرّكة</string>
     <string name="faraid_jadda_tarith_maa_ibniha">الجدّة ترث مع ابنها</string>

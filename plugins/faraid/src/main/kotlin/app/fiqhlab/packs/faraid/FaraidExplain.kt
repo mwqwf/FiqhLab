@@ -78,11 +78,11 @@ object FaraidExplain {
         "fard:zawj", "fard:zawja", "fard:umm", "fard:umm_thuluth_al_baqi", "fard:jadda", "fard:bint", "fard:bint_ibn",
         "fard:ab", "fard:ukht_shaqiqa", "fard:ukht_li_ab", "fard:walad_umm", "fard:walad_umm+tashrik",
         "taseeb:ab_wa_fard", "taseeb:bil_ghayr", "taseeb:maa_al_ghayr", "taseeb:bil_nafs",
-        "jadd:muqasama", "jadd:thuluth_al_mal", "jadd:thuluth_al_baqi", "jadd:sudus", "akdariyya",
+        "jadd:muqasama", "jadd:thuluth_al_mal", "jadd:thuluth_al_baqi", "jadd:sudus", "jadd:malikiyya", "akdariyya",
         "taseeb:ikhwa_maa_al_jadd", "taseeb:akhawat_maa_al_jadd", "taseeb:ikhwa_li_ab_baqi", "taseeb:ikhwa_li_ab_maa_al_jadd",
     ).flatMap { if (it.startsWith("fard:")) listOf(it, "$it+radd") else listOf(it) }   // الردّ على أصحاب الفروض وحدهم
 
-    val KHILAF_CODES = listOf(Khilaf.JADD_HAJB_IKHWA, Khilaf.JADD_MUQASAMA, Khilaf.MUADDA, Khilaf.AKDARIYYA,
+    val KHILAF_CODES = listOf(Khilaf.JADD_HAJB_IKHWA, Khilaf.JADD_MUQASAMA, Khilaf.MUADDA, Khilaf.AKDARIYYA, Khilaf.MALIKIYYA,
         Khilaf.TASHRIK, Khilaf.NO_TASHRIK, Khilaf.JADDA_TARITH_MAA_IBNIHA, Khilaf.JADDA_MAHJUBA_BI_IBNIHA,
         Khilaf.RADD, Khilaf.BAYT_AL_MAL)
 }
