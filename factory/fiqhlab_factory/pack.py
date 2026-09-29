@@ -16,6 +16,7 @@ from .claims import ROOT, Corpus, _refs, check_references, key_of, load
 from .compile import compile_corpus
 from .edges import guard as edges_guard
 from .edges import similar_edges
+from .explain import drop_unverified_explanations, explain_ship_guard
 from .trust import guard, shippable_excerpt
 
 ENGINE_MIN = 1
@@ -114,7 +115,10 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     add_computed_edges(c)
     drop_refuted(c)
     if not dev:
-        errs = guard(c) + enum_value_texts(c) + edges_guard(c) + table_guard(c)
+        # ⛔ الشرحُ الذي لم يجتز التحكيمَ الأعمى (`machine`) أو سُحب لا يُشحن (D-103 · INV-12)،
+        #    ثم حارسٌ يمنع البناءَ إن بقي منه شيءٌ — فالإسقاطُ والمنعُ طبقتان لا واحدة.
+        drop_unverified_explanations(c)
+        errs = guard(c) + enum_value_texts(c) + edges_guard(c) + table_guard(c) + explain_ship_guard(c)
         errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
         errs += audit_gate(pack_id, c)
         if errs:
@@ -205,13 +209,15 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     return out
 
 
-def pack_corpus(pack_id: str) -> Corpus:
+def pack_corpus(pack_id: str, base: Path | None = None) -> Corpus:
     """
     حزمة بابٍ حقيقيّ = ملفات البابِ **ومعها** `claims/common` (المصادر والأبواب والمصطلحات).
     (‏كان البناء يحمّل مجلّد الباب وحده فتنقطع إحالاته إلى `bab:` و`src:` فيُعلَن العطب إحالةً معلّقة.)
+    و`base` جذرُ مدوّنةٍ غير الافتراضيّ (أداةُ الشروح تُختبر على مدوّنةٍ مؤقّتة).
     """
+    root = base or ROOT / "claims"
     merged = Corpus()
-    for d in (ROOT / "claims" / "common", ROOT / "claims" / pack_id):
+    for d in (root / "common", root / pack_id):
         if not d.exists():
             continue
         c = load(d)
