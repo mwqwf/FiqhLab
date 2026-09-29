@@ -196,7 +196,10 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     out = []
     if not last.get("pass"):
         out.append(f"{pack_id}: آخر تدقيق لم يجتز ({' · '.join(last.get('reasons', []))})")
-    population = len([q for q in c.of("Claim") if q.get("status") == "active"])
+    # المجتمعُ هو ما تسحب منه العيّنةُ نفسُها (`audit.items`): دعاوى الأقوال وحدها. ودعاوى
+    # `sabab:` (M5.9) لا تدخل الورقة، فعدُّها هنا كان سيحجب الشحنَ أبداً بـ«أعد السحب».
+    population = len([q for q in c.of("Claim") if q.get("status") == "active"
+                      and str(q.get("subject_ref", "qawl:")).startswith("qawl:")])
     if last.get("population") and population > last["population"]:
         out.append(f"{pack_id}: التدقيق على {last['population']} دعوى والباب اليوم {population} — أعد السحب")
     return out

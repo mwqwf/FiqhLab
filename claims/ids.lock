@@ -177,6 +177,7 @@ claim:49afc520c1802642
 claim:4a071fbe1465f0e3
 claim:4c04216f5c6d42ba
 claim:4c1149412c844dad
+claim:4c6c207dd01bb3f1
 claim:4cdec34527d2a9a2
 claim:4df2ecf0ac708961
 claim:4e0bc4c2c35b25bb
@@ -193,6 +194,7 @@ claim:51fba60521e6eeca
 claim:52d7251590d31e3c
 claim:530e6b296a5b7939
 claim:534258da4a3aa0ea
+claim:53bdad208385de79
 claim:542103fb1117a53d
 claim:54b6bc937e07ef16
 claim:5539bfd10e971a96
@@ -235,6 +237,7 @@ claim:643584c0e8029368
 claim:6446bdb6bc958919
 claim:648641567f7bb9c6
 claim:64adf5c666124c44
+claim:64b4d87b7c128044
 claim:64ed59f49e0e8797
 claim:65604e4b6509f0e8
 claim:65d45d54df09fc76
@@ -446,6 +449,7 @@ claim:aedcd942d8dc41a7
 claim:af0cf9a5f5e7dc73
 claim:af63d3ebd73f1b15
 claim:af65761f30670268
+claim:af6cd24308ec8a77
 claim:af7e022c80b44f2b
 claim:af8c18240ea36330
 claim:af94f21653adc06e
@@ -498,6 +502,7 @@ claim:bdca7776ea947522
 claim:bed100c11dbbf767
 claim:bed3cb2f0826b269
 claim:bf3b92f46cb2614e
+claim:bf461a01a58e4e5f
 claim:bf6a520935718926
 claim:bf7cd1d67fe3e391
 claim:bfd586addc2af4d0
@@ -836,6 +841,7 @@ loc:46da1f3b474ff5e3
 loc:47091fed5450d22e
 loc:482365946dd87be9
 loc:484d1d67ce36a7e7
+loc:48a46d669573b442
 loc:48bb3159dcb28377
 loc:48d2e995e4b6bd9c
 loc:49e18e7a70eff7f0
@@ -1005,6 +1011,7 @@ loc:8789ce01e45aa998
 loc:87f24e9e223a4b10
 loc:88f797fd16608fe2
 loc:89b08cbd8479fb2a
+loc:8a412696db02dfa3
 loc:8a9c89aa313180a2
 loc:8b5fc5b43ea13ee3
 loc:8bdfb84908117e2d
@@ -1022,6 +1029,7 @@ loc:902d7f32e18f3719
 loc:908ece247b261fbf
 loc:91169a1906ec2d53
 loc:91f5c3ffce5a513a
+loc:92164d518b283d77
 loc:921c444c570846b5
 loc:9266dc2fb3f87e8c
 loc:93be68fe06f88b3a
@@ -1116,6 +1124,7 @@ loc:bcf632e15938eb48
 loc:bd82764ad7fcf336
 loc:beabd047ddcacf57
 loc:bee86a30d5c0ef5b
+loc:bf02962b3908f63c
 loc:bf31024d981f758c
 loc:c0dcd697f1767d27
 loc:c18db533ad025dca
@@ -1217,6 +1226,7 @@ loc:e2d02f3853e146f9
 loc:e30390c1f11bb0df
 loc:e350bfe2d5bb8971
 loc:e3a878dae4935df0
+loc:e3b803977ecc98da
 loc:e41711c0bc416225
 loc:e50d6a4207ba7ede
 loc:e5ee4fdeeaee443c
@@ -2222,6 +2232,11 @@ qawl:faraid.b98.ibn_ukht_wa_bint_ukht.other
 qawl:faraid.b98.ibn_ukht_wa_bint_ukht.other.2
 qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other
 qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.2
+sabab:faraid.b283.mirath_al_bintayn
+sabab:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn
+sabab:faraid.b289.hajb_al_jadd_lil_ikhwah
+sabab:faraid.b301.mirath_al_qatil
+sabab:faraid.b304.tartib_al_jadd_wa_al_ikhwah_fi_taasib_al_wala
 src:al-kharshi
 src:al-mughni
 src:al-muhadhdhab
