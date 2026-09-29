@@ -246,7 +246,7 @@ def leaf_for(segments: list[dict], excerpt: str) -> int | None:
     return hits.pop() if len(hits) == 1 else None
 
 
-def _arabic() -> dict[str, dict]:
+def _arabic(c=None) -> dict[str, dict]:
     """معجمٌ عربيٌّ من المدوّنة: رموزُ الأحكام، وأسماءُ المتغيّرات، ونصوصُ قيمها.
 
     ⛔⛔ **علّةٌ كشفها المدقّقُ نفسُه في أوّل شوطٍ حقيقيّ**: كان يُعرض عليه نصُّ الدعوى خاماً،
@@ -255,7 +255,8 @@ def _arabic() -> dict[str, dict]:
     وهي **INV-11 بعينها** في موضعٍ جديد: رمزٌ لاتينيٌّ يُعرض على قارئ. فصار يُعرض بالعربية.
     """
     from .claims import load
-    c = load(ROOT / "claims")
+    # مدوّنةٌ مُمرَّرة تُقرأ كما هي (أداةُ التعاضد تعمل على مجلّدٍ غير الافتراضيّ في الاختبار)
+    c = load(ROOT / "claims") if c is None else c
     hukm = {t["id"].rsplit(".", 1)[1].upper(): t["ar"] for t in c.of("Term")
             if t["id"].startswith("term:hukm.")}
     text_ar = {t["key"]: t["body"] for t in c.of("Text") if t.get("lang") == "ar"}
@@ -279,6 +280,10 @@ def say_hukm(statement: str, ar: dict) -> str:
 def say_expr(node, ar: dict) -> str:
     """تعبيرُ الشرط ⇐ عبارةٌ عربية. وما لا يُفهم يُقال «قيدٌ غيرُ مقروء» ولا يُعرض خاماً."""
     if not isinstance(node, dict):
+        return ""
+    # ⛔ `{"const": true}` هو «بلا قيد» في المخطط (93 قولاً في الفرائض)، وكان يُعرض «قيدٌ غيرُ
+    #    مقروء» فيتوقّف الحَكَمُ بسببه (D-097 ج). والنصّ الفارغ عند كلّ المستعملين يعني «بلا قيد».
+    if node.get("const") is True and len(node) == 1:
         return ""
     for op, word in (("all", " و"), ("any", " أو")):
         if isinstance(node.get(op), list):

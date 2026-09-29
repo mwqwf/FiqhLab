@@ -218,6 +218,10 @@ class ArabicRenderTest(unittest.TestCase):
     def test_an_unreadable_constraint_is_said_not_dumped(self):
         self.assertEqual("قيدٌ غيرُ مقروء", av.say_expr({"غريب": 1}, self.AR))
 
+    def test_const_true_is_no_constraint_not_an_unreadable_one(self):
+        # كان «بلا قيد» يُعرض «قيدٌ غيرُ مقروء» فيتوقّف الحَكَمُ بسببه (D-097 ج)
+        self.assertEqual("", av.say_expr({"const": True}, self.AR))
+
 
 class ReportTest(unittest.TestCase):
     def build(self, tmp, verdict_of):
