@@ -27,7 +27,8 @@ class FilmModelsForbiddenTest(unittest.TestCase):
 
     def test_every_model_list_is_clean(self):
         for name, models in (("EXTRACTOR", llm.EXTRACTOR), ("VERIFIER", llm.VERIFIER),
-                             ("ARBITER", adjudicate.ARBITER), ("AUDITOR", audit_visual.AUDITOR),
+                             ("ARBITER", adjudicate.ARBITER), ("ARBITER_FALLBACK", adjudicate.ARBITER_FALLBACK),
+                             ("AUDITOR", audit_visual.AUDITOR),
                              ("OCR", ocr_gemini.MODELS)):
             self.assertEqual([], [m for m in models if llm.forbidden_model(m)], name)
 

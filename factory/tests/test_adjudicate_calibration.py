@@ -119,5 +119,24 @@ class CalibrationTest(unittest.TestCase):
         self.assertEqual([5, 5, 2], [len(b) for b in batches])
 
 
+    def test_a_deadline_stops_asking_and_keeps_what_was_judged(self):
+        """شوطٌ ذو سقفٍ صلب ينتهي بنقطة حفظٍ نظيفة لا بقطعٍ في منتصف كتابة (D-108)."""
+        clock = iter(range(0, 1000, 10))
+        batches = []
+
+        class Fake:
+            def __init__(self, *a, **k): pass
+            def ask(self, *a, **k): return {"verdict": "accept", "why": "يدل"}, "fake"
+
+        with mock.patch.object(adj, "Client", Fake), \
+             mock.patch.object(adj.time, "monotonic", lambda: next(clock)), \
+             mock.patch.object(adj, "_rows", lambda q: ROWS[:12]), \
+             mock.patch.object(adj, "_load", lambda p: {}), \
+             mock.patch.object(adj, "_case", lambda ctxt, r: dict(CASE, qawl=r["qawl"])), \
+             mock.patch.object(adj, "_apply", lambda pack, decisions: batches.append(list(decisions))):
+            got = adj.adjudicate("faraid", skip_calibration=True, deadline=35)
+        self.assertEqual(3, got["accept"])
+        self.assertEqual(3, sum(len(b) for b in batches), "ما حُكم فيه يُكتب")
+
 if __name__ == "__main__":
     unittest.main()

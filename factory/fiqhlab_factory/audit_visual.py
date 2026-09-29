@@ -18,12 +18,23 @@
   python -m fiqhlab_factory.audit_visual sample <pack> [--n 100] [--seed 1]
   python -m fiqhlab_factory.audit_visual run <ورقة> [--limit N]
   python -m fiqhlab_factory.audit_visual report <ورقة>
+  python -m fiqhlab_factory.audit_visual leaves <pack>                  # الأوراقُ المطلوبة للجلب المسبق
+  python -m fiqhlab_factory.audit_visual fetch-leaves <pack> [--workers 4] [--timeout 60] [--deadline 600]
+
+☁️ **المدقّقُ وكلاءُ الجلسة عبر المزوّد الملفّيّ (D-108):** `FIQHLAB_FILE_PROVIDER=<مجلد>` ثم
+`cycle`، ثم `file_provider export|import` — والتفصيلُ في `docs/FILE_PROVIDER.md`. والصورُ تُقرأ من
+`qa/audits/leaves/<slug>/<leaf>.jpg` المجلوبةِ مسبقاً في شوط `critical` (الجلسةُ لا تبلغ الأرشيف).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import os
 import random
+import re
+import shutil
+import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -33,8 +44,8 @@ from . import audit
 from .arabic import normalize
 from .audit import AUDITS, VERDICTS, read_sheet
 from .claims import ROOT
-from .adjudicate import ARBITER
-from .llm import Client, EXTRACTOR, VERIFIER, Exhausted, model_family
+from .adjudicate import ARBITER, ARBITER_FALLBACK
+from .llm import Client, EXTRACTOR, VERIFIER, Exhausted, Pending, model_family
 
 # ⛔ عتباتٌ لا تُخفَّض (ROADMAP M3 · D-050): الحدُّ يُحسم بتكبير العيّنة لا بتصغير العتبة
 THRESHOLD = 0.98        # دقّةُ الدلالة في البنود الصحيحة
@@ -50,17 +61,22 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # الدعوى عربياً بلا رموزٍ خام، وصارت الحرفيّةُ معنىً لا رسماً.)
 # (‏v3 ⇐ v4: الحكمُ يُعرض رمزاً وحده لا «القائلُ: الحكم» — كان تزويرُ القائل يُبقي اسمَ القائل
 # الحقيقيّ في سطر الحكم، فتفضح المزوّرةُ نفسَها بتناقضٍ نصّيٍّ يُكشف بلا قراءة الصورة.)
-TOOL = "v4"
+# (‏v4 ⇐ v5 · D-108: الصورةُ تُقرأ من ورقةٍ مجلوبةٍ مسبقاً وقد أُعيد ضغطُها، والمدقّقُ صار وكلاءَ
+# الجلسة عبر المزوّد الملفّيّ — فما يراه المدقّقُ تغيّر، فلا تُخلط أحكامُ الآلتين.)
+TOOL = "v5"
+LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المجلوبة مسبقاً (شوط `critical`)
 
 
-# عائلةُ المدقّق **لم تستخرج ولم تتحقق ولم تحكم**: Qwen بصري عند Groq، بينما المستخرج Gemini،
-# والمحقق Gemma، والحَكَم GPT-OSS. لا بديلٌ نصي هنا: الصورةُ شرطٌ لا تحسين (D-050).
-AUDITOR = ["groq:qwen/qwen3.8-27b"]
+# عائلةُ المدقّق **لم تستخرج ولم تتحقق ولم تحكم** (D-050 · D-108): وكلاءُ Claude داخل الجلسة عبر
+# المزوّد الملفّيّ، بينما المستخرج Gemini، والمحقق Gemma، والحَكَم GPT/Mistral/Llama (GitHub Models)
+# واحتياطُه GPT-OSS. لا بديلٌ نصي هنا: الصورةُ شرطٌ لا تحسين (D-050).
+# ⛔ اسمُ عائلةٍ عامّ (`claude-session`) لا معرّفُ نموذجٍ محدّد.
+AUDITOR = ["file:claude-session"]
 
 
 def _auditor_client() -> Client:
-    """يرفض التدقيق إن شاركت عائلتُه في أي دور سابق على الدعوى."""
-    used = {model_family(m) for m in EXTRACTOR + VERIFIER + ARBITER}
+    """يرفض التدقيق إن شاركت عائلتُه في أي دور سابق على الدعوى — **بما فيها كلُّ عائلات الحَكَم**."""
+    used = {model_family(m) for m in EXTRACTOR + VERIFIER + ARBITER + ARBITER_FALLBACK}
     bad = [m for m in AUDITOR if model_family(m) in used]
     if bad:
         raise RuntimeError("المدقّق البصري ليس عائلةً رابعة مستقلة: " + "، ".join(bad))
@@ -229,6 +245,128 @@ def _leaves() -> dict[str, tuple[str, dict[int, list[dict]]]]:
     return out
 
 
+def _slugs() -> dict[str, str]:
+    """{عنصر الأرشيف: اسمُ مخزنه} من `books.json` — اسمُ مجلّد الأوراق مقروءٌ لا بصمة."""
+    cfg = json.loads((Path(__file__).resolve().parents[1] / "books.json").read_text(encoding="utf-8"))
+    return {b["archive"]: b.get("store") or b["source_id"].split(":", 1)[-1] for b in cfg.get("books", [])}
+
+
+def leaf_path(archive: str, leaf: int, base: Path | None = None, slugs: dict | None = None) -> Path:
+    """`qa/audits/leaves/<slug>/<leaf>.jpg` — والـslug اسمُ المخزن، أو بصمةٌ لأرشيفٍ غيرِ مسجَّل."""
+    slug = (slugs if slugs is not None else _slugs()).get(archive)
+    if not slug:
+        slug = "x" + hashlib.sha1(archive.encode("utf-8")).hexdigest()[:12]
+    slug = re.sub(r"[^a-z0-9_-]", "_", slug.lower())
+    return (base or LEAVES) / slug / f"{int(leaf)}.jpg"
+
+
+# ⚖️ حجمُ الأوراق: 144 ورقةً متميّزة لدعاوى faraid النشطة (124 للمغني بخادم الصور scale=2 و20
+# لبداية المجتهد بعرض 1000). الخامُ قد يبلغ ~50–70 م.ب، فيُعاد ضغطُه **إن وُجد ImageMagick**
+# على المشغّل (طولٌ أقصى 1800 نقطة وجودة 72 — يبقى الحرفُ المطبوع مقروءاً) فينزل إلى ~20–30 م.ب.
+# ⛔ ولا اعتمادَ جديدٌ في بايثون (M0: المكتبةُ القياسية وحدها): الأداةُ خارجيّةٌ اختياريّة.
+SHRINK_EDGE = 1800
+SHRINK_QUALITY = 72
+
+
+def shrink(data: bytes) -> bytes:
+    """يعيد ضغطَ الصورة إن وُجد ImageMagick وكان الناتجُ أصغر؛ وإلا فالخامُ كما هو."""
+    tool = shutil.which("magick") or shutil.which("convert")
+    if not tool:
+        return data
+    try:
+        out = subprocess.run([tool, "-", "-resize", f"{SHRINK_EDGE}x{SHRINK_EDGE}>", "-strip",
+                              "-quality", str(SHRINK_QUALITY), "jpg:-"],
+                             input=data, capture_output=True, timeout=60, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return data
+    return out if out and len(out) < len(data) else data
+
+
+def _store_leaf(path: Path, data: bytes) -> bytes:
+    data = shrink(data)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".part")
+    tmp.write_bytes(data)
+    tmp.replace(path)   # ذرّيٌّ: ورقةٌ نصفُ مكتوبةٍ لا تُقرأ صورةً
+    return data
+
+
+def fetch_leaf(archive: str, leaf: int, network: bool | None = None, base: Path | None = None) -> bytes:
+    """صورةُ الورقة من المجلّد المحلّي أوّلاً، ثم من الأرشيف (وتُحفظ فيُقرأ الشيءُ نفسُه بعدها).
+
+    ⛔ ومع المزوّد الملفّيّ **لا شبكة** افتراضاً: معرّفُ الحالة يتضمّن بصمةَ الصورة، فصورةٌ
+    تُجلب اليوم خاماً وتُقرأ غداً مضغوطةً حالتان لا حالة. وغيابُ الورقة يُرفع `FileNotFoundError`
+    فيسجّله `run` بلا صورة (‏`no_image`) ولا يُحتسب صواباً بحال.
+    """
+    path = leaf_path(archive, leaf, base)
+    if path.exists():
+        return path.read_bytes()
+    if network is None:
+        network = not os.environ.get("FIQHLAB_FILE_PROVIDER") and not os.environ.get("FIQHLAB_LEAVES_ONLY")
+    if not network:
+        raise FileNotFoundError(f"الورقةُ غيرُ مجلوبة: {path} — شغّل `critical` أو fetch-leaves")
+    from .ocr_gemini import page_image
+    return _store_leaf(path, page_image(archive, leaf))
+
+
+def leaves_needed(pack: str, pool: list[dict] | None = None, leaves: dict | None = None,
+                  base: Path | None = None) -> list[dict]:
+    """الأوراقُ التي تحتاجها **كلُّ الدعاوى النشطة** في الباب (والعيّنةُ بعضُها، فتكفيها)."""
+    pool = pool if pool is not None else audit.items(pack)
+    leaves = leaves if leaves is not None else _leaves()
+    slugs = _slugs()
+    seen: dict[tuple[str, int], dict] = {}
+    for r in pool:
+        archive, by_page = leaves.get(r.get("source", ""), ("", {}))
+        leaf = leaf_for(by_page.get(r.get("page")) or [], r.get("excerpt", ""))
+        if not archive or leaf is None:
+            continue
+        key = (archive, leaf)
+        if key not in seen:
+            path = leaf_path(archive, leaf, base, slugs)
+            seen[key] = {"archive": archive, "leaf": leaf, "path": path, "have": path.exists(), "claims": 0}
+        seen[key]["claims"] += 1
+    return sorted(seen.values(), key=lambda x: (str(x["path"].parent), x["leaf"]))
+
+
+def fetch_leaves(pack: str, workers: int = WORKERS, timeout: int = 60, deadline: float = 600,
+                 need: list[dict] | None = None, fetch=None) -> dict:
+    """يجلب الناقصَ من الأوراق بأربعة خيوطٍ ومهلةٍ لكلّ طلبٍ ومهلةٍ كلّية، ويتخطّى الموجود."""
+    need = need if need is not None else leaves_needed(pack)
+    todo = [x for x in need if not x["path"].exists()]
+    if fetch is None:
+        from .ocr_gemini import page_image
+
+        def fetch(a, lf):
+            return page_image(a, lf, timeout=timeout, attempts=3)
+    started = time.monotonic()
+    stats = {"needed": len(need), "had": len(need) - len(todo), "fetched": 0, "failed": 0, "late": 0}
+
+    def work(x):
+        if deadline and time.monotonic() - started > deadline:
+            return x, None, "late"
+        try:
+            _store_leaf(x["path"], fetch(x["archive"], x["leaf"]))
+            return x, True, ""
+        except Exception as e:  # noqa: BLE001 — عطبُ ورقةٍ يبقى في ورقته
+            return x, False, f"{type(e).__name__}: {e}"
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for fut in as_completed([ex.submit(work, x) for x in todo]):
+            x, ok, why = fut.result()
+            if ok:
+                stats["fetched"] += 1
+            elif why == "late":
+                stats["late"] += 1
+            else:
+                stats["failed"] += 1
+                print(f"  ✗ الورقة {x['leaf']} ({x['path'].parent.name}): {why}", flush=True)
+    size = sum(x["path"].stat().st_size for x in need if x["path"].exists())
+    stats["mb"] = round(size / 1e6, 1)
+    print(f"✓ أوراق التدقيق: {stats}", flush=True)
+    return stats
+
+
 def leaf_for(segments: list[dict], excerpt: str) -> int | None:
     """ورقةُ الصفحة التي **فيها هذا المقتطف بعينه** — وهو الفيصلُ حين تتكرّر الصفحةُ بالمجلَّدات.
 
@@ -337,8 +475,7 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
     """يحكم في كلّ بندٍ بلا حكم، ويكتب بعد كلّ بندٍ (فنفادُ الحصّة لا يضيّع ما مضى)."""
     head, rows = read_sheet(sheet)
     if fetch is None:
-        from .ocr_gemini import page_image
-        fetch = page_image
+        fetch = fetch_leaf   # المحلّيُّ أوّلاً (‏`qa/audits/leaves/`)، ثم الأرشيف إن أُذن بالشبكة
     leaves = leaves if leaves is not None else _leaves()
     titles = titles if titles is not None else _titles()
     ar = ar if ar is not None else _arabic()
@@ -349,9 +486,9 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
             # ⛔ بلا مفاتيحَ لا يُحكم — والورقةُ مسحوبةٌ محفوظةٌ تُستأنف متى توفّرت.
             # ولا يُرفع الاستثناءُ فيُسقط خطَّ الإنتاج: خطوةٌ لا تعمل لا تُوقف خطواتٍ تعمل.
             print(f"✗ لا تدقيقَ اليوم: {e}", flush=True)
-            return {"correct": 0, "wrong": 0, "unclear": 0, "no_image": 0,
+            return {"correct": 0, "wrong": 0, "unclear": 0, "no_image": 0, "pending": 0,
                     "left": sum(1 for r in rows if r.get("verdict") not in VERDICTS)}
-    stats = {"correct": 0, "wrong": 0, "unclear": 0, "no_image": 0, "left": 0}
+    stats = {"correct": 0, "wrong": 0, "unclear": 0, "no_image": 0, "pending": 0, "left": 0}
     pending: list[tuple[dict, str, int]] = []
     for row in rows:
         if row.get("verdict") in VERDICTS:
@@ -396,6 +533,13 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
                         for f in futures:
                             f.cancel()
                         break
+                    except Pending:
+                        # ⛔ الحالةُ كُتبت للمزوّد الملفّيّ ولم يُحكم فيها: **لا حكمَ ولا صواب**
+                        #    ولا «تعذّر» — تبقى بلا `verdict` فيعدّها `report` ناقصةً لا مارّة (D-108)
+                        row["verdict"], row["by"] = None, ""
+                        row["note"] = "تنتظر حكمَ الملف (المزوّد الملفّيّ)"
+                        stats["pending"] += 1
+                        continue
                     except Exception as e:
                         # ⛔ **عطبُ بندٍ يبقى في بنده.** كان يُلتقط `OSError` وحدَه، و`page_image`
                         # يرفع `RuntimeError` بعد أربع محاولات — فيخرج الاستثناءُ من الحلقة،
@@ -523,7 +667,8 @@ def cycle(pack: str, limit: int = 0, out_dir: Path | None = None, force: bool = 
         sheet = sample(pack, seed=seed + 1, out_dir=out)
     else:
         head, rows = read_sheet(sheet)
-        if head.get("tool") != TOOL:
+        # ⛔ واختلافُ المدقّق كاختلاف الأداة (D-108): أحكامُ آلةٍ أخرى تُمحى ولا تُنسب إلى الحاضرة
+        if head.get("tool") != TOOL or head.get("auditor") != AUDITOR:
             # الأحكامُ القديمة أُخذت بآلةٍ أخرى، فتُمحى ويُعاد الحكمُ بالآلة الحاضرة.
             # والعيّنةُ نفسُها تبقى (حتميّةٌ صحيحة) — الممحوُّ هو القياسُ لا المقيس.
             wiped = sum(1 for r in rows if r.get("verdict"))
@@ -533,7 +678,7 @@ def cycle(pack: str, limit: int = 0, out_dir: Path | None = None, force: bool = 
             # الوسمُ شهادةٌ: لا يجوز أن تُعاد الأحكام بمدقّق جديد ويبقى التقرير ينسبها للقديم.
             head["auditor"] = AUDITOR
             _write(sheet, head, rows)
-            print(f"→ بصمةُ الأداة تغيّرت ({TOOL}): مُحي {wiped} حكماً أُخذ بآلةٍ سابقة، ويُعاد الحكم")
+            print(f"→ بصمةُ الأداة أو المدقّق تغيّرت ({TOOL} · {AUDITOR}): مُحي {wiped} حكماً أُخذ بآلةٍ سابقة، ويُعاد الحكم")
         else:
             print(f"→ استئنافُ الورقة القائمة {sheet.name} (المجتمعُ لم يتغيّر: {population})")
     run(sheet, limit=limit)
@@ -557,6 +702,16 @@ def main(argv: list[str]) -> int:
         # ⛔ لا يُرجع رمزَ فشلٍ حين لا تجتاز الورقة: عدمُ الاجتياز حكمٌ صحيح، والبوّابةُ
         # تمنع الشحنَ وحدَها. ولو أفشل الخطَّ اليوميّ لأوقف خطواتٍ لا علاقةَ لها بالتدقيق.
         cycle(args[0], int(opts.get("--limit", 0)), force="--force" in args)
+    elif cmd == "leaves":
+        need = leaves_needed(args[0])
+        for x in need:
+            shown = x["path"].relative_to(ROOT) if x["path"].is_relative_to(ROOT) else x["path"]
+            print(f"{'✓' if x['have'] else '·'}\t{x['leaf']}\t{x['claims']}\t{shown}")
+        have = sum(1 for x in need if x["have"])
+        print(f"— {len(need)} ورقة مطلوبة لدعاوى {args[0]} النشطة: موجودٌ {have} وناقصٌ {len(need) - have}")
+    elif cmd == "fetch-leaves":
+        fetch_leaves(args[0], int(opts.get("--workers", WORKERS)), int(opts.get("--timeout", 60)),
+                     float(opts.get("--deadline", 600)))
     elif cmd in ("run", "report"):
         p = Path(args[0])
         p = p if p.exists() else AUDITS / args[0]

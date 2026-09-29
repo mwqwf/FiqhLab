@@ -43,6 +43,10 @@ run() {
 # تستعملها **الجلسةُ السحابية** التي لا تملك مفاتيح: تُفوّض العملَ إلى مسار Actions الذي يملكها
 # (‏`gh workflow run factory-daily.yml -f step=adjudicate`). والقيمةُ الافتراضية `all`.
 STEP="${FIQHLAB_STEP:-all}"
+case "$STEP" in
+  all|critical|extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack) ;;
+  *) echo "⛔ خطوةٌ غير معروفة: $STEP"; exit 2 ;;
+esac
 want() { [ "$STEP" = all ] || [ "$STEP" = "$1" ]; }
 
 say "# خلاصةُ شوط $(date -u '+%Y-%m-%d %H:%M')Z — الخطوة: $STEP"
@@ -51,6 +55,31 @@ note "==== بدء خط الإنتاج السحابيّ (الخطوة: $STEP)"
 # `FIQHLAB_KEYS` يُقبل **مساراً أو قيمةً** (D-062)، فيُفحص الوجهان قبل الإنذار
 [ -s "${FIQHLAB_KEYS:-/nonexistent}" ] || [ -n "${FIQHLAB_KEYS:-}" ] \
   || note '⚠️ لا مفاتيح نماذج (FIQHLAB_KEYS) — تجري الخطواتُ الحتميّة وحدها'
+
+# ⚡ (D-108) **المسارُ الحرج مركّباً في شوطٍ واحد** — `FIQHLAB_STEP=critical`:
+#    تحكيمٌ (GitHub Models بـ`GITHUB_TOKEN`) ← إعادةُ فهرسة الثقة ← تعاضد ← تحقّقُ أسباب الخلاف
+#    ← تحقّقُ الحوافّ ← قفلُ المعرّفات ← جلبُ كلّ أوراق التدقيق إلى `qa/audits/leaves/`.
+#    والإيداعُ والدفعُ في خطوة المسار التالية كما في الخطّ اليوميّ. ⛔ لا يُشغَّل بـ`all` (ليس جزءاً
+#    من الخطّ اليوميّ)، ولا يُدقّق هنا: المدقّقُ وكلاءُ الجلسة عبر المزوّد الملفّيّ بعد جلب الأوراق.
+#    ⏱️ والمهلُ داخليّةٌ دون سقف الوظيفة (25 د): التحكيمُ يقف عند `FIQHLAB_ADJ_DEADLINE` (780ث)
+#    بنقطة حفظٍ نظيفة، وجلبُ الأوراق عند `FIQHLAB_LEAVES_DEADLINE` (300ث).
+if [ "$STEP" = critical ]; then
+  note '(⚡) المسارُ الحرج مركّباً (D-108)'
+  run python -m fiqhlab_factory.adjudicate faraid --deadline "${FIQHLAB_ADJ_DEADLINE:-780}"
+  run python -m fiqhlab_factory.trust --reindex
+  run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni
+  run python -m fiqhlab_factory.sabab verify faraid --limit 40
+  run python -m fiqhlab_factory.edges_harvest verify faraid --limit 40
+  run python -m fiqhlab_factory.claims --lock
+  command -v convert >/dev/null || command -v magick >/dev/null \
+    || note '⚠️ لا ImageMagick على المشغّل — تُحفظ الأوراقُ خاماً بلا إعادة ضغط'
+  run python -m fiqhlab_factory.audit_visual fetch-leaves faraid --workers 4 --timeout 60 \
+      --deadline "${FIQHLAB_LEAVES_DEADLINE:-300}"
+  run python -m fiqhlab_factory.audit_visual leaves faraid
+  rm -f "$root/ops/out/.step"
+  note '==== انتهى المسارُ الحرج — الإيداعُ والدفعُ في خطوة المسار التالية'
+  exit 0
+fi
 
 # (1) استخراجُ الباب على أربعة أشطارٍ متوازية (تتخطّى القطعَ المنجزة)
 #     الافتراضيُّ ما كان الخطُّ عليه حرفاً: المغني > كتاب الفرائض في حزمة faraid. ولبابٍ آخر (M9):

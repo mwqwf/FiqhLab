@@ -8,7 +8,8 @@ INV-02: النموذج في المصنع لا في الحقيقة — كل ما 
 ولا يتحقّق تامّاً بعائلتين من بيتٍ واحد. فصار اسمُ النموذج يقبل بادئةَ مزوّده:
 
     "gemini-3.6-flash"            ⇐ Gemini (الافتراضيّ بلا بادئة)
-    "groq:openai/gpt-oss-120b"  ·  "github:gpt-4o-mini"  ·  "openrouter:…"  ·  "cloudflare:…"
+    "groq:openai/gpt-oss-120b"  ·  "github:openai/gpt-4.1-mini"  ·  "openrouter:…"  ·  "cloudflare:…"
+    "file:claude-session"       ⇐ مزوّدٌ ملفّيٌّ بلا شبكة: وكلاءُ الجلسة يحكمون (D-108 · docs/FILE_PROVIDER.md)
 
 ⛔ **ومزوّدٌ لا مفتاحَ له يُتخطّى صامتاً** فلا يُعطّل الشوطَ غيابُ مفتاحٍ اختياريّ؛ ومزوّدٌ يطلب
 بطاقةً أو يتدرّب على ما يُرسَل إليه **لا يُضاف هنا** (D-052) — ونصوصُنا ملكٌ عامّ على كل حال.
@@ -20,6 +21,7 @@ import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -42,18 +44,36 @@ PROVIDERS: dict[str, dict] = {
                "url": lambda m, k: f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"},
     "groq": {"kind": "openai", "env": ("GROQ_API_KEY",),
              "url": lambda m, k: "https://api.groq.com/openai/v1/chat/completions"},
-    "github": {"kind": "openai", "env": ("GITHUB_MODELS_TOKEN",),
-               "url": lambda m, k: "https://models.inference.ai.azure.com/chat/completions"},
+    # GitHub Models (D-108): رمزُ الشوط نفسُه (`GITHUB_TOKEN` بإذن `models: read`) فلا سرَّ جديداً.
+    # ⛔ و`host` حارسٌ: لا يُرسَل هذا الرمزُ إلى مضيفٍ غيرِه ولو عُدّل العنوانُ خطأً.
+    "github": {"kind": "openai", "env": ("GITHUB_MODELS_TOKEN", "GITHUB_TOKEN"),
+               "host": "models.github.ai",
+               "url": lambda m, k: "https://models.github.ai/inference/chat/completions"},
     "openrouter": {"kind": "openai", "env": ("OPENROUTER_API_KEY",),
                    "url": lambda m, k: "https://openrouter.ai/api/v1/chat/completions"},
     "cloudflare": {"kind": "openai", "env": ("CLOUDFLARE_API_TOKEN",),
                    "url": lambda m, k: "https://api.cloudflare.com/client/v4/accounts/"
                                        f"{os.environ.get('CLOUDFLARE_ACCOUNT_ID', '')}/ai/v1/chat/completions"},
+    # مزوّدٌ ملفّيٌّ بلا شبكة (D-108): «مفتاحُه» مجلّدُ الحالات في `FIQHLAB_FILE_PROVIDER`، وبدونه
+    # يُتخطّى كسائر المزوّدين بلا مفتاح. يحكم فيه وكلاءُ الجلسة من عائلة `claude` (docs/FILE_PROVIDER.md).
+    "file": {"kind": "file", "env": ("FIQHLAB_FILE_PROVIDER",), "url": None},
 }
 
 
 class Exhausted(RuntimeError):
     pass
+
+
+class Pending(RuntimeError):
+    """الحالةُ كُتبت في ملفّ المزوّد الملفّيّ وتنتظر حكمَ الوكيل — **ليست حكماً** ولا نفادَ حصّة.
+
+    ⛔ لا يرثُ `Exhausted` عمداً: نفادُ الحصّة يوقف الشوطَ كلَّه، والانتظارُ يخصّ بندَه وحده.
+    ولا يرثُ `ValueError`/`OSError` كي لا يبتلعه تدويرُ `ask` فيُجرَّب نموذجٌ آخر.
+    """
+
+
+class HostRefused(RuntimeError):
+    """مضيفٌ غيرُ المسجَّل لمزوّدٍ مقيَّد المضيف — يُرفض قبل أيّ اتصال (لا يُبتلع في التدوير)."""
 
 
 def split_model(name: str) -> tuple[str, str]:
@@ -69,7 +89,7 @@ def model_family(name: str) -> str:
     وما لم تُعرف عائلته يُرفض بدل أن يُعدّ مستقلاً بالتخمين.
     """
     model = split_model(name)[1].lower()
-    for marker, family in (("gpt-oss", "gpt-oss"), ("gemini", "gemini"), ("gemma", "gemma"),
+    for marker, family in (("claude", "claude"), ("gpt-oss", "gpt-oss"), ("gemini", "gemini"), ("gemma", "gemma"),
                            ("qwen", "qwen"), ("llama", "llama"), ("mistral", "mistral"),
                            ("deepseek", "deepseek"), ("gpt", "gpt")):
         if marker in model:
@@ -93,6 +113,8 @@ def provider_keys(provider: str) -> list[str]:
             return DEFAULT_KEYS_FILE.read_text().split()
     for env in PROVIDERS.get(provider, {}).get("env", ()):
         if val := os.environ.get(env, "").strip():
+            if provider == "file":
+                return [val]   # مسارُ مجلّدٍ واحد، وقد يحوي مسافة فلا يُقسَّم
             return [k for k in val.replace(",", " ").split() if k]
     return []
 
@@ -113,15 +135,23 @@ def forbidden_model(model: str) -> bool:
 
 
 class Client:
-    def __init__(self, models: list[str], keys: list[str] | None = None):
-        bad = [m for m in models if forbidden_model(m)]
+    def __init__(self, models: list[str], keys: list[str] | None = None,
+                 fallback: list[str] | None = None):
+        """`fallback`: نماذجُ احتياطٍ لا تُسأل إلا إذا ماتت نماذجُ `models` كلُّها في هذا الشوط.
+
+        والتدويرُ يجري **داخل** كلّ طبقةٍ لا بينهما (فتتوزّع حصصُ الدقيقة على الأساسيّات).
+        """
+        fallback = list(fallback or [])
+        bad = [m for m in models + fallback if forbidden_model(m)]
         if bad:
             raise ValueError(f"⛔ نماذجُ مصنع الأفلام أو Gemini 3.8 محرَّمةٌ في المختبر (D-096): {bad}")
-        self.models = models
+        self.models = models + fallback
         # لكلّ مزوّدٍ مفاتيحُه؛ و`keys` الصريحة تخصّ Gemini (توافقُ ما مضى ومدارُ الاختبارات)
         self.by_provider = {p: (keys if p == "gemini" and keys else provider_keys(p))
-                            for p in {split_model(m)[0] for m in models}}
-        self.usable = [m for m in models if self.by_provider.get(split_model(m)[0])]
+                            for p in {split_model(m)[0] for m in self.models}}
+        self.primary = [m for m in models if self.by_provider.get(split_model(m)[0])]
+        self.backup = [m for m in fallback if self.by_provider.get(split_model(m)[0])]
+        self.usable = self.primary + self.backup
         if not self.usable:
             # الجلسةُ السحابية لا تحمل المفاتيح (السرُّ لـActions وحده) — فيُقال لها ما تفعل
             # بدل «FileNotFoundError» عارياً: البديلُ أمرٌ واحد (D-059).
@@ -139,6 +169,13 @@ class Client:
     def _call(self, model: str, key: str, parts: list[dict], json_mode: bool) -> tuple[str, dict]:
         provider, name = split_model(model)
         spec = PROVIDERS[provider]
+        if spec["kind"] == "file":
+            # بلا شبكة: حكمٌ مسجَّلٌ يُعاد، أو تُكتب الحالةُ ويُرفع `Pending` (D-108)
+            from . import file_provider
+            return file_provider.answer(Path(key), parts), {}
+        url = spec["url"](name, key)
+        if (want := spec.get("host")) and urllib.parse.urlsplit(url).hostname != want:
+            raise HostRefused(f"⛔ مزوّد {provider} لا يُرسَل إلا إلى {want}، لا إلى {url.split('/')[2]}")
         if spec["kind"] == "gemini":
             cfg: dict = {"temperature": 0}
             if json_mode and not name.startswith("gemma"):
@@ -147,10 +184,12 @@ class Client:
             headers = {"Content-Type": "application/json"}
         else:
             body = {"model": name, "temperature": 0, "messages": [{"role": "user", "content": _openai_parts(parts)}]}
-            if json_mode:
+            # ⛔ GitHub Models لا يقبل `response_format` إلا في نماذج OpenAI، ورفضُه 400 يُميت
+            #    النموذجَ للشوط كلِّه؛ و`parse_json` يستخرج الكائنَ من النصّ الحرّ على كل حال.
+            if json_mode and (provider != "github" or name.startswith("openai/")):
                 body["response_format"] = {"type": "json_object"}
             headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
-        req = urllib.request.Request(spec["url"](name, key), data=json.dumps(body).encode(), headers=headers)
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
         with urllib.request.urlopen(req, timeout=300) as r:
             out = json.loads(r.read())
         if spec["kind"] == "gemini":
@@ -175,27 +214,29 @@ class Client:
                      {"text": prompt}]
         # جولةٌ على كل (نموذج، مفتاحِ مزوّده): مفتاحٌ نفد عند مزوّدٍ لا يُميت نماذجَ غيره.
         # والترتيبُ يبدأ من `self.k` فتتوزّع الأسئلةُ على المفاتيح بالتناوب لا تتكدّس على الأول.
-        attempts = [(m, i) for m in self.usable for i in range(len(self._keys(m)))]
-        for step in range(len(attempts) * 2):
-            model, i = attempts[(self.k + step) % len(attempts)]
-            if (i, model) in self.dead:
-                continue
-            try:
-                text, usage = self._call(model, self._keys(model)[i], parts, json_mode)
-                self.k += step + 1
-                USAGE.parent.mkdir(parents=True, exist_ok=True)
-                with USAGE.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps({"t": int(time.time()), "tag": tag, "model": model,
-                                        "in": usage.get("promptTokenCount", 0),
-                                        "out": usage.get("candidatesTokenCount", 0), "cost_usd": 0}) + "\n")
-                return (parse_json(text) if json_mode else text), model
-            except urllib.error.HTTPError as e:
-                if e.code in (400, 403, 404, 429):
-                    self.dead.add((i, model))
-                elif e.code >= 500:
-                    time.sleep(3)   # زحامٌ عابر لا يُميت المفتاح
-            except (ValueError, KeyError, OSError):  # ردّ معطوب، أو مهلة، أو انقطاع (URLError من OSError)
-                pass                # و`step` يتقدّم وحده إلى المحاولة التالية
+        # والطبقاتُ بالترتيب: الاحتياطُ لا يُسأل إلا إذا ماتت الأساسيّاتُ كلُّها.
+        for group in (g for g in (self.primary, self.backup) if g):
+            attempts = [(m, i) for m in group for i in range(len(self._keys(m)))]
+            for step in range(len(attempts) * 2):
+                model, i = attempts[(self.k + step) % len(attempts)]
+                if (i, model) in self.dead:
+                    continue
+                try:
+                    text, usage = self._call(model, self._keys(model)[i], parts, json_mode)
+                    self.k += step + 1
+                    USAGE.parent.mkdir(parents=True, exist_ok=True)
+                    with USAGE.open("a", encoding="utf-8") as f:
+                        f.write(json.dumps({"t": int(time.time()), "tag": tag, "model": model,
+                                            "in": usage.get("promptTokenCount", 0),
+                                            "out": usage.get("candidatesTokenCount", 0), "cost_usd": 0}) + "\n")
+                    return (parse_json(text) if json_mode else text), model
+                except urllib.error.HTTPError as e:
+                    if e.code in (400, 401, 403, 404, 429):
+                        self.dead.add((i, model))
+                    elif e.code >= 500:
+                        time.sleep(3)   # زحامٌ عابر لا يُميت المفتاح
+                except (ValueError, KeyError, OSError):  # ردّ معطوب، أو مهلة، أو انقطاع (URLError من OSError)
+                    pass                # و`step` يتقدّم وحده إلى المحاولة التالية
         raise Exhausted("نفدت المفاتيح أو النماذج")
 
 

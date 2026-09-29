@@ -72,11 +72,11 @@ def page_image_url(archive_id: str, leaf: int) -> str:
     return url
 
 
-def page_image(archive_id: str, leaf: int) -> bytes:
+def page_image(archive_id: str, leaf: int, timeout: int = 120, attempts: int = 4) -> bytes:
     url = page_image_url(archive_id, leaf)
-    for attempt in range(4):
+    for attempt in range(attempts):
         try:
-            with urllib.request.urlopen(url, timeout=120) as r:
+            with urllib.request.urlopen(url, timeout=timeout) as r:
                 return r.read()
         except Exception:  # noqa: BLE001 — الشبكة؛ نعيد
             time.sleep(5 * (attempt + 1))

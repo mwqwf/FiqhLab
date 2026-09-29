@@ -16,7 +16,7 @@
 ⛔ **والمتوقَّفُ فيه يبقى للإنسان**: لا يُقبل ولا يُرفض. ولا يُكتب في التاريخ «مراجعة بشرية»
 ولا في المدقّقين `human:` — بل `arbiter:<النموذج>` و«تحكيمٌ آليّ»، فمن قرأ السجلّ عرف من حكم.
 
-تشغيل: python -m fiqhlab_factory.adjudicate <pack> [--limit N] [--dry-run]
+تشغيل: python -m fiqhlab_factory.adjudicate <pack> [--limit N] [--dry-run] [--deadline ثوانٍ]
 """
 from __future__ import annotations
 
@@ -33,20 +33,30 @@ from .review import DISPUTE, LOG, QUEUE, _rows, _with_table, reconcile_rows
 from .trust import load_store
 
 # عائلةٌ ثالثة غير عائلتي المستخرِج (gemini) والمدقّق (gemma): الاستقلالُ شرطُ التحكيم.
-# هذه نماذجُ ذاتُ حصصٍ مجانية موثقة في Groq/Cloudflare؛ ولا تُعتمد الجودة إلا بعد معايرة العشرين.
+# (D-108) **الأساسُ GitHub Models بـ`GITHUB_TOKEN` داخل شوط Actions** — بلا سرٍّ جديدٍ من المالك —
+# من **ثلاث عائلاتٍ مختلفة** (gpt · mistral · llama) يدور التحكيمُ بينها فتتوزّع حصصُ الدقيقة.
+# ثم مرشّحا Groq/Cloudflare **احتياطاً** لا يُسألان إلا إن ماتت الثلاثةُ في الشوط.
+# ⛔ ولا تُعتمد الجودةُ إلا بعد معايرة العشرين (85٪) قبل لمس الطابور.
 ARBITER = [
+    "github:openai/gpt-4.1-mini",
+    "github:mistral-ai/mistral-small-2503",
+    "github:meta/Llama-4-Scout-17B-16E-Instruct",
+]
+ARBITER_FALLBACK = [
     "groq:openai/gpt-oss-120b",
     "cloudflare:@cf/openai/gpt-oss-120b",
 ]
+# ⛔⛔ عائلةُ `claude` **للمدقّق البصريّ وحده** (D-108): لو حكم Claude ثم دقّق لشهد على نفسه.
+RESERVED_FOR_AUDITOR = {"claude"}
 
 
 def _arbiter_client() -> Client:
-    """يرفض الحسم إن تسلّل نموذجٌ من عائلة المستخرج أو المدقّق إلى قائمة الحَكَم."""
-    used = {model_family(m) for m in EXTRACTOR + VERIFIER}
-    bad = [m for m in ARBITER if model_family(m) in used]
+    """يرفض الحسم إن تسلّل نموذجٌ من عائلة المستخرج أو المدقّق — أو عائلةُ `claude` — إلى الحَكَم."""
+    used = {model_family(m) for m in EXTRACTOR + VERIFIER} | RESERVED_FOR_AUDITOR
+    bad = [m for m in ARBITER + ARBITER_FALLBACK if model_family(m) in used]
     if bad:
         raise RuntimeError("الحَكَم ليس من عائلة ثالثة مستقلة: " + "، ".join(bad))
-    return Client(ARBITER)
+    return Client(ARBITER, fallback=ARBITER_FALLBACK)
 
 PROMPT = """أنت حَكَمٌ مستقلّ. اختلف نموذجان في دعوى نسبةٍ فقهية، وإليك ما يلزم للفصل.
 
@@ -240,7 +250,11 @@ def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None
 CHECKPOINT_EVERY = 5
 
 
-def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibration: bool = False) -> dict:
+def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibration: bool = False,
+               deadline: float = 0) -> dict:
+    """`deadline` (ثوانٍ، 0 = بلا حدّ): لا يُبدأ سؤالٌ بعد انقضائها — فشوطٌ ذو سقفٍ صلبٍ ينتهي
+    بنقطة حفظٍ نظيفة بدل أن يُقطع في منتصف كتابة. والباقي يبقى في الطابور لشوطٍ قادم."""
+    started = time.monotonic()
     rows = _rows(QUEUE)
     ctxt = _load(pack)
     # ⛔ الطابورُ يُصالَح مع الدعاوى قبل أيّ نداء (حتميّ بلا نموذج): قولٌ مختلفٌ فيه غائبٌ عن
@@ -267,6 +281,9 @@ def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibratio
     decisions: list[tuple[str, str, str, str]] = []
     pending: list[tuple[str, str, str, str]] = []
     for r in targets:
+        if deadline and time.monotonic() - started > deadline:
+            print(f"⏱️ انقضت المهلة ({deadline:.0f}ث) بعد {len(decisions)} حكماً — الباقي لشوطٍ قادم", flush=True)
+            break
         case = _case(ctxt, r)
         if case is None:
             stats["skipped"] += 1
@@ -351,7 +368,8 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
-    adjudicate(argv[0], int(opts.get("--limit", 0)), "--dry-run" in argv)
+    adjudicate(argv[0], int(opts.get("--limit", 0)), "--dry-run" in argv,
+               deadline=float(opts.get("--deadline", 0)))
     return 0
 
 
