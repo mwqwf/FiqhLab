@@ -278,6 +278,8 @@ class ReportTest(unittest.TestCase):
         from fiqhlab_factory.pack import audit_gate
 
         class C:
+            entities: dict = {}   # لا أقوال: المجتمعُ صفرٌ فلا يزيد على العيّنة
+
             def of(self, t):
                 return [{"id": f"claim:{i}", "status": "active"} for i in range(120)]
 

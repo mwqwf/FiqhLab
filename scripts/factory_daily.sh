@@ -105,6 +105,12 @@ if want sabab; then
   run python -m fiqhlab_factory.sabab verify faraid --limit 40
 fi
 
+# (2ج) حوافُّ الرسم المحكيّة: قاعدةٌ وأصلٌ واستثناء بحصادٍ حتميّ ثم محقّقٌ يوافق أو يردّ (M3.12)
+if want edges; then
+  run python -m fiqhlab_factory.edges_harvest harvest faraid bidayat-al-mujtahid al-mughni
+  run python -m fiqhlab_factory.edges_harvest verify faraid --limit 40
+fi
+
 # (3) ترجمةُ ما لم يُترجم (M3.9 · D-039)
 if want translate; then run python -m fiqhlab_factory.translate faraid --limit 40; fi
 

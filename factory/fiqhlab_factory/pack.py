@@ -16,6 +16,7 @@ from .claims import ROOT, Corpus, _refs, check_references, key_of, load
 from .compile import compile_corpus
 from .edges import guard as edges_guard
 from .edges import similar_edges
+from .edges_harvest import unverified_edges
 from .sabab import unverified_sabab
 from .trust import guard, shippable_excerpt
 
@@ -78,6 +79,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         errs = guard(c) + enum_value_texts(c) + edges_guard(c)
         errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
         errs += unverified_sabab(c)  # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
+        errs += unverified_edges(c)  # ولا حافّةٌ محكيّةٌ ولا قاعدةٌ بلا دعوى متحقَّقةٍ من نوعها (M3.12)
         errs += audit_gate(pack_id, c)
         if errs:
             raise ValueError("\n".join(errs))
@@ -158,10 +160,25 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     out = []
     if not last.get("pass"):
         out.append(f"{pack_id}: آخر تدقيق لم يجتز ({' · '.join(last.get('reasons', []))})")
-    population = len([q for q in c.of("Claim") if q.get("status") == "active"])
+    population = audit_population(pack_id, c)
     if last.get("population") and population > last["population"]:
         out.append(f"{pack_id}: التدقيق على {last['population']} دعوى والباب اليوم {population} — أعد السحب")
     return out
+
+
+def audit_population(pack_id: str, c: Corpus) -> int:
+    """مجتمعُ التدقيق **كما يسحبه `audit.items` نفسُه**: دعاوى الأقوال النشطة في الباب.
+
+    ⛔ كان الحارسُ يعدّ كلَّ دعوى نشطة، والعيّنةُ لا تسحب إلا دعاوى الأقوال؛ فأوّلُ دعوى سببِ خلافٍ
+    (D-094) أو حافّةٍ محكيّة (M3.12) كانت تجعل «الباب اليوم» أكبرَ من كلّ عيّنةٍ ممكنة أبداً، فلا تُشحن
+    حزمةٌ ولو أُعيد السحب ألف مرّة. والمقامان صارا واحداً.
+    """
+    n = 0
+    for q in c.of("Claim"):
+        qawl = c.entities.get(q.get("subject_ref", ""), {})
+        masala = c.entities.get(qawl.get("masala_id", ""), {})
+        n += q.get("status") == "active" and masala.get("bab_id") == f"bab:{pack_id}"
+    return n
 
 
 def pack_corpus(pack_id: str) -> Corpus:
