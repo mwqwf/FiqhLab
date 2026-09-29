@@ -35,7 +35,7 @@ import re
 import sys
 from pathlib import Path
 
-from .arabic import normalize
+from .arabic import literal, normalize
 from .claims import ROOT, Corpus, load
 from .sabab import _loci_by_page
 from .trust import TARJIH_WORDS, excerpt_hash, load_store
@@ -181,8 +181,9 @@ def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض
                     before = [(text.find(ex), mid) for ex, mid in by_page.get(page, [])
                               if 0 <= text.find(ex) < pos]
                     mid = max(before)[1] if before else None
+                    # `excerpt` مطبَّعٌ للمطابقة والمعرّفات، و`shown` نصُّ الطبعة بحروفه وتشكيله للعرض (D-021)
                     row = {"kind": kind, "source_id": source_id, "page": page, "path": seg["path"],
-                           "excerpt": sent, "masala_id": mid}
+                           "excerpt": sent, "shown": literal(sent, seg["text"]) or sent, "masala_id": mid}
                     if kind == "asl":
                         row["dalil_kind"] = dalil_kind(sent)
                     if kind == "exception":
@@ -211,8 +212,9 @@ def edge_rows(r: dict, *, pack: str, vmodel: str, run: str) -> list[dict]:
     kind, excerpt, source_id = r["kind"], r["excerpt"], r["source_id"]
     claim_kind, edge_type = KINDS[kind]
     lid = "loc:" + _h(source_id, str(r["page"]), excerpt)
+    shown = r.get("shown") or excerpt   # البصمةُ على التطبيع فلا تتغيّر بين الصيغتين
     rows: list[dict] = [{"entity": "Locus", "id": lid, "source_id": source_id, "path": r["path"],
-                         "page": r["page"], "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)}]
+                         "page": r["page"], "excerpt": shown, "excerpt_hash": excerpt_hash(shown)}]
     if kind == "qaida":
         # ⭐ المعرّفُ من نصّ القاعدة لا من موضعها: القاعدةُ نفسُها في موضعين كيانٌ واحد فتلتقي عندها المسائل
         qid = f"qaida:{pack}.{_h(excerpt, n=12)}"
@@ -230,7 +232,7 @@ def edge_rows(r: dict, *, pack: str, vmodel: str, run: str) -> list[dict]:
     if kind == "qaida":
         key = f"text:qaida.{to.split(':', 1)[1]}"
         rows.append({"entity": "Text", "id": f"{key}.ar", "key": key, "owner_ref": to, "kind": "qaida",
-                     "lang": "ar", "level": "student", "body": excerpt, "provenance": "machine+verified",
+                     "lang": "ar", "level": "student", "body": shown, "provenance": "machine+verified",
                      "source_lang": "ar"})
         rows.append({"entity": "Qaida", "id": to, "kind": "fiqhiyya", "text_key": key, "claims": [cid]})
     elif kind == "asl":

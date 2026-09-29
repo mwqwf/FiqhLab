@@ -257,5 +257,25 @@ class ReleaseGuardTest(unittest.TestCase):
         self.assertEqual([], eh.unverified_edges(c))
 
 
+
+
+class EdgeExcerptIsLiteralTest(unittest.TestCase):
+    """D-021: موضعُ الحافّة يُكتب بنصّ الطبعة لا بصيغته المطبَّعة، والبصمةُ لا تتغيّر."""
+
+    def test_written_locus_keeps_the_edition_spelling(self):
+        from fiqhlab_factory.edges_harvest import edge_rows
+        from fiqhlab_factory.arabic import normalize
+        from fiqhlab_factory.trust import excerpt_hash
+        shown = "والأصلُ أنْ لا يَرِثَ إلا مَن تُيُقِّنَتْ حياتُه"
+        r = {"kind": "qaida", "source_id": "src:bk", "page": 5, "path": ["كتاب الفرائض"],
+             "excerpt": normalize(shown), "shown": shown, "masala_id": "masala:p.m1"}
+        rows = edge_rows(r, pack="p", vmodel="v", run="t")
+        (loc,) = [x for x in rows if x["entity"] == "Locus"]
+        self.assertEqual(shown, loc["excerpt"])
+        self.assertEqual(excerpt_hash(normalize(shown)), loc["excerpt_hash"])
+        (txt,) = [x for x in rows if x["entity"] == "Text"]
+        self.assertEqual(shown, txt["body"])
+
+
 if __name__ == "__main__":
     unittest.main()
