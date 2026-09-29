@@ -2,7 +2,9 @@ package app.fiqhlab
 
 import android.app.Activity
 import android.content.Context
+import app.fiqhlab.engine.Entitlements
 import app.fiqhlab.engine.Plan
+import app.fiqhlab.engine.PurchaseFact
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -73,14 +75,22 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
     fun refresh(prefs: Prefs) = connect {
         // ⚠️ الاستعلامان (اشتراكٌ ومنتجٌ مرّةً واحدة) يُجمعان ثم يُحكم مرّةً واحدة: كان كلٌّ منهما
         // يحكم وحده، فاستعلامُ INAPP الفارغ يسحب Pro من مشترٍ فعليّ بحسب ترتيب ردّي Play.
+        // ⚠️ ويُحفظ **أيُّ الاستعلامين نجح**: الخطأ العابر كان يُعدّ جواباً فيُسحب Pro من مشتركٍ يدفع
+        // (القرار في `Entitlements.resolve` بالمحرك، مختبَراً بلا جهاز).
         val gathered = mutableListOf<Purchase>()
+        val answeredOk = mutableSetOf<String>()
         var answered = 0
         for (type in listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)) {
             client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()) { r, p ->
                 synchronized(gathered) {
-                    if (r.responseCode == BillingClient.BillingResponseCode.OK) gathered += p
+                    if (r.responseCode == BillingClient.BillingResponseCode.OK) {
+                        gathered += p
+                        answeredOk += type
+                    }
                     answered++
-                    if (answered == 2) handle(gathered.toList(), prefs, fromQuery = true)
+                    if (answered == 2) handle(gathered.toList(), prefs, fromQuery = true,
+                        subsAnswered = BillingClient.ProductType.SUBS in answeredOk,
+                        inappAnswered = BillingClient.ProductType.INAPP in answeredOk)
                 }
             }
         }
@@ -128,23 +138,25 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
     }
 
     /**
-     * من الاستعلام: غياب الشراء يعني انتهاءه (إلغاءً أو استرداداً) فتُسحب Pro — إلا أن تكون
-     * **مدى الحياة** فهي لا تُسحب بغياب اشتراك. ومن التحديث لا يُسحب شيء (درس «مصحفك»).
+     * القرارُ كلُّه في المحرك (`Entitlements.resolve`): من الاستعلام لا يُسحب إلا ما شهد استعلامُه الناجح
+     * بغيابه — فمدى الحياة المستردُّ يُسحب، والخطأ العابر لا يسحب شيئاً. ومن إشعار الشراء لا يُسحب شيء.
      */
-    private fun handle(purchases: List<Purchase>, prefs: Prefs, fromQuery: Boolean) {
-        val active = purchases.filter {
-            it.purchaseState == Purchase.PurchaseState.PURCHASED && (PRODUCT_SUB in it.products || PRODUCT_LIFETIME in it.products)
+    private fun handle(
+        purchases: List<Purchase>, prefs: Prefs, fromQuery: Boolean,
+        subsAnswered: Boolean = false, inappAnswered: Boolean = false,
+    ) {
+        val facts = purchases.map {
+            PurchaseFact(it.products, it.purchaseState == Purchase.PurchaseState.PURCHASED, it.isAcknowledged, it.purchaseToken)
         }
-        val hasLifetime = prefs.lifetime || active.any { PRODUCT_LIFETIME in it.products }
-        if (active.any { PRODUCT_LIFETIME in it.products }) prefs.lifetime = true
-        if (active.isNotEmpty() || fromQuery) {
-            val plan = if (active.isNotEmpty() || hasLifetime) Plan.PRO else Plan.FREE
+        val d = Entitlements.resolve(facts, PRODUCT_SUB, PRODUCT_LIFETIME, prefs.lifetime, fromQuery, subsAnswered, inappAnswered)
+        prefs.lifetime = d.lifetime
+        d.plan?.let { plan ->
             prefs.plan = plan
             _plan.value = plan      // الواجهة تقرأ من هنا فتتبدّل فوراً بلا إعادة تشغيل
         }
         // ⛔ الشراء غير المُقَرّ به يُسترَدّ آلياً بعد ثلاثة أيام
-        active.filter { !it.isAcknowledged }.forEach { p ->
-            client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { }
+        d.acknowledge.forEach { token ->
+            client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build()) { }
         }
     }
 

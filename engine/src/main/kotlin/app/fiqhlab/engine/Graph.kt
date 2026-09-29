@@ -20,6 +20,9 @@ class Graph(private val byId: Map<String, Entity>, private val typeOf: Map<Strin
 
     fun require(id: String): Entity = byId[id] ?: throw NoSuchElementException("غير موجود في الرسم: $id")
 
+    /** نوع الكيان كما صُرِّف (`Masala`، `Qawl`، `Claim`، `Locus`…)، أو `null` إن لم يكن في الرسم. */
+    fun entityType(id: String): String? = typeOf[id]
+
     // فهارس تُبنى مرّة عند التحميل: `of` كانت تمسح كل الكيانات في كل نداء، وهي تُنادى في حلقات (M6.8)
     private val byType: Map<String, List<Entity>> =
         typeOf.entries.groupBy({ it.value }, { byId.getValue(it.key) })

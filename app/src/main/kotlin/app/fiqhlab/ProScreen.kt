@@ -70,6 +70,8 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
                 }
             }
         }
+        // سياسة اشتراكات Play: ما يحدث بعد التجربة يُقال بجوار زرّ الشراء لا في صفحةٍ بعيدة
+        if (offers.any { it.trial }) Text(stringResource(R.string.pro_trial_terms), style = MaterialTheme.typography.bodySmall)
         if (plan == Plan.PRO) {
             OutlinedButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(ctx)))) }, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.pro_manage))

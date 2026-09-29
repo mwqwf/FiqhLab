@@ -308,6 +308,7 @@
     <string name="pro_included">What Pro adds</string>
     <string name="pro_plans">Plans</string>
     <string name="pro_trial">free trial</string>
+    <string name="pro_trial_terms">When the free trial ends, the subscription starts at the price shown and renews automatically unless you cancel before it ends in Play subscription settings. The trial length is shown in the purchase window before you confirm.</string>
     <string name="pro_manage">Manage subscription in Play</string>
     <string name="pro_restore">Restore purchases</string>
     <string name="pro_unavailable">Google Play is not available on this device</string>
@@ -329,7 +330,7 @@
     <string name="feature_step_references">Every step linked to its rule and source</string>
     <string name="feature_export">Export your progress and notes</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The internet is used only to download the public content packs from GitHub, and the app works fully without it. Purchases go through Google Play, so we never see payment details.</string>
+    <string name="privacy_body">No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page (through Google Play, so we never see payment details), and it works fully without the internet.</string>
     <string name="privacy_full">Full privacy policy</string>
     <string name="terms_title">Terms</string>
     <string name="terms_body">This app reports scholars\' opinions with their sources for learning and comparison; it issues no fatwa for a specific case and prefers none on your behalf. Subscriptions renew automatically through your Play account until cancelled, and the founders plan is a one-time purchase.</string>
