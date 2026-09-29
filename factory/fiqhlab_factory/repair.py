@@ -24,8 +24,8 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT, expr_vars
 from .arabic import literal
-from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, append, arabic_condition, bind, claim_rows, slug, snap, texts,
-                      value_texts)
+from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, append, arabic_condition, bind, bind_to_masala, claim_rows,
+                      slug, snap, texts, value_texts)
 from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed
 from .reextract import pages_of
 from .trust import load_store
@@ -163,7 +163,7 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
 
         for r in items:
             qid, q = r["qawl"], r["draft"]
-            cond = bind(q.get("conditions") or {"const": True}, scope)
+            cond = bind_to_masala(bind(q.get("conditions") or {"const": True}, scope), masala)
             if cond is None or not expr_vars(cond) <= var_ids:
                 stats["failed"] += 1
                 continue

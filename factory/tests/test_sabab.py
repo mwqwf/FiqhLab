@@ -116,6 +116,26 @@ class HarvestVerifyTest(unittest.TestCase):
         self.assertIsNone(r["masala_id"])
         self.assertEqual("bab", r["scope"])
 
+    def test_this_bab_after_one_masala_is_that_masala(self):
+        """⛔ ص290: «فسببُ الخلاف تعارضُ القياس في هذا الباب…» بعد أقوال مسألة الجدّ وحدها — عن الجدّ."""
+        seg = {"path": KITAB, "page": 5, "origin": "author",
+               "text": PAGE.replace("عند اهل العلم", "في هذا الباب عند اهل العلم")}
+        (self.store / "bk.jsonl").write_text(json.dumps(seg, ensure_ascii=False) + "\n", encoding="utf-8")
+        (r,) = self.harvest()
+        self.assertEqual((self.mid, "masala"), (r["masala_id"], r["scope"]))
+
+    def test_this_bab_without_a_preceding_masala_stays_general(self):
+        seg = {"path": KITAB, "page": 5, "origin": "author",
+               "text": "وسبب اختلافهم تعارض القياس في هذا الباب عند اهل العلم بالفرائض * " + PAGE}
+        (self.store / "bk.jsonl").write_text(json.dumps(seg, ensure_ascii=False) + "\n", encoding="utf-8")
+        general = [r for r in self.harvest() if "هذا الباب" in normalize(r["excerpt"])]
+        self.assertEqual([(None, "bab")], [(r["masala_id"], r["scope"]) for r in general])
+
+    def test_weak_marker_with_two_topics_before_stays_general(self):
+        self.assertTrue(sabab.is_general(normalize("فسبب الخلاف في هذا الباب"), {"masala:a", "masala:b"}))
+        self.assertFalse(sabab.is_general(normalize("فسبب الخلاف في هذا الباب"), {"masala:a"}))
+        self.assertTrue(sabab.is_general(normalize("فسبب الاختلاف في اكثر مسائل الفرائض"), {"masala:a"}))
+
     def test_accepted_sabab_is_a_valid_verified_entity(self):
         self.harvest()
         ver = FakeVerifier()

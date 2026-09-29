@@ -23,6 +23,7 @@ claim:0c8083947ea5fefb
 claim:0ca99c5faa3e3561
 claim:0d97837b01592ede
 claim:0dd5573c2add99e4
+claim:0e2317e644f03273
 claim:0e47bdbf96208c7b
 claim:0e6c225821f992a4
 claim:0e944c678de2b67d
@@ -61,6 +62,7 @@ claim:1bc73162bb4e0cc7
 claim:1c4ee83263dda4d4
 claim:1c5cfb00892a7fec
 claim:1d0ea9e8ee5f8733
+claim:1d52a0daa847fec4
 claim:1dc3854808041d64
 claim:1dd6311f60d06374
 claim:1e2bdefffef76ec9
@@ -120,6 +122,7 @@ claim:3215eee4d52f4941
 claim:3242efc3b64e7b29
 claim:326d0eaea861f7f0
 claim:326e7f643ca456cd
+claim:33a518e73754abf3
 claim:33d8346d51b88b9a
 claim:33f6eebbeec79b13
 claim:342778ae762aa0fa
@@ -284,6 +287,7 @@ claim:7524e06fd595b934
 claim:752d2a8ca911f598
 claim:7578ff27913d00e6
 claim:75d25f94cb8f68a5
+claim:75d30cfb7d424abc
 claim:761e4b8f2a4bc9f9
 claim:76583f9d42fa1afb
 claim:76f1aa8e72f75306
@@ -1600,6 +1604,7 @@ qawl:faraid.b118.tawaruth_qabla_tamam_liaan.shafii
 qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanafi
 qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanbali
 qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other
+qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other.2
 qawl:faraid.b122.miraath_ibn_mulaana_bint_wa_asabah.hanafi
 qawl:faraid.b122.miraath_ibn_mulaana_bint_wa_asabah.other
 qawl:faraid.b122.miraath_ibn_mulaana_mawla_am_vs_radd.other
@@ -1746,6 +1751,7 @@ qawl:faraid.b170.tawaruth_kuffar_ikhtilaf_diyar.hanafi
 qawl:faraid.b170.tawaruth_kuffar_ikhtilaf_diyar.other
 qawl:faraid.b174.al_mawlud_bada_al_riddah.hanafi
 qawl:faraid.b174.al_mawlud_bada_al_riddah.hanbali
+qawl:faraid.b174.al_mawlud_bada_al_riddah.other
 qawl:faraid.b174.al_mawlud_bada_al_riddah.shafii
 qawl:faraid.b174.al_mawlud_bada_al_riddah.shafii.2
 qawl:faraid.b174.awlad_al_murtaddayn_al_sighar.hanafi
@@ -2110,7 +2116,9 @@ qawl:faraid.b54.inheritance_of_paternal_grandmother_equal_rank.zahiri
 qawl:faraid.b54.maternal_near_grandmother_blocking_paternal_distant.other
 qawl:faraid.b54.maternal_near_grandmother_blocking_paternal_distant.other.2
 qawl:faraid.b54.maximum_number_of_inheriting_grandmothers.hanbali
+qawl:faraid.b54.maximum_number_of_inheriting_grandmothers.hanbali.2
 qawl:faraid.b54.maximum_number_of_inheriting_grandmothers.maliki
+qawl:faraid.b54.maximum_number_of_inheriting_grandmothers.other
 qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali
 qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali.2
 qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.maliki
@@ -3422,6 +3430,8 @@ text:faraid.b292.ijma_two_grandmothers_share.q.ar
 text:faraid.b292.ijma_two_grandmothers_share.q.en
 text:faraid.b292.ijma_two_grandmothers_share.title.ar
 text:faraid.b292.ijma_two_grandmothers_share.title.en
+text:faraid.b292.kharqa_case.heirs_composition.name.ar
+text:faraid.b292.kharqa_case.heirs_composition.name.en
 text:faraid.b292.kharqa_case.q.ar
 text:faraid.b292.kharqa_case.q.en
 text:faraid.b292.kharqa_case.title.ar
@@ -3916,6 +3926,10 @@ text:faraid.b78.heirs.name.ar
 text:faraid.b78.heirs.name.en
 text:faraid.b78.heirs.name.value.umm_ukht_jadd.ar
 text:faraid.b78.heirs.name.value.umm_ukht_jadd.en
+text:faraid.b78.mirath_bint_wa_ukht_wa_jadd.heirs.name.ar
+text:faraid.b78.mirath_bint_wa_ukht_wa_jadd.heirs.name.en
+text:faraid.b78.mirath_bint_wa_ukht_wa_jadd.heirs.name.value.bint_ukht_jadd.ar
+text:faraid.b78.mirath_bint_wa_ukht_wa_jadd.heirs.name.value.bint_ukht_jadd.en
 text:faraid.b78.mirath_bint_wa_ukht_wa_jadd.q.ar
 text:faraid.b78.mirath_bint_wa_ukht_wa_jadd.q.en
 text:faraid.b78.mirath_bint_wa_ukht_wa_jadd.title.ar
@@ -4240,6 +4254,7 @@ var:faraid.b292.grandmother_count
 var:faraid.b292.has_grandfather_and_full_and_paternal_siblings
 var:faraid.b292.heirs_case
 var:faraid.b292.heirs_composition
+var:faraid.b292.kharqa_case.heirs_composition
 var:faraid.b292.shares_exceed_estate
 var:faraid.b295.deceased_is_murtad
 var:faraid.b295.different_kufr_religions
@@ -4312,6 +4327,7 @@ var:faraid.b70.has_siblings_with_grandfather
 var:faraid.b70.sole_sisters_with_grandfather
 var:faraid.b74.heirs_combination
 var:faraid.b78.heirs
+var:faraid.b78.mirath_bint_wa_ukht_wa_jadd.heirs
 var:faraid.b82.no_furud_or_asabat
 var:faraid.b86.assigned_ancestor
 var:faraid.b86.assigned_ancestor_khalah

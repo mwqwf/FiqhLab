@@ -24,7 +24,8 @@ from pathlib import Path
 
 from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
-from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, claim_rows, slug, snap)
+from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, bind_to_masala, claim_rows, slug,
+                      snap)
 from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed
 from .trust import load_store
 
@@ -159,7 +160,7 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
             qpath.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in queue), encoding="utf-8")
             continue
         scope = mid[len("masala:"):].split(".")[0] + "." + mid[len("masala:"):].split(".")[1]
-        cond = bind(q.get("conditions") or {"const": True}, scope)
+        cond = bind_to_masala(bind(q.get("conditions") or {"const": True}, scope), masala)
         if cond is None or not expr_vars(cond) <= set(masala.get("variables", [])):
             # شرطٌ على متغيّرٍ غير معلَن: علّةٌ أخرى لها أداتُها (repair)، فيُحوَّل إليها بصنفه
             r["why"] = "شرط يقرأ متغيّراً ليس من المسألة"

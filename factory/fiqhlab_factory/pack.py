@@ -197,8 +197,53 @@ def pack_corpus(pack_id: str) -> Corpus:
         # ولا تُنقل أخطاء كل مجلّد على حدة: الإحالة إلى `bab:` تُحلّ بعد الضمّ لا قبله
         merged.errors += [e for e in c.errors if "إحالة معلّقة" not in e and "مفتاح نص بلا" not in e]
     drop_rejected(merged)
+    drop_unshippable_masail(merged)
     merged.errors += check_references(merged)
     return merged
+
+
+def unshippable_masail(c: Corpus) -> set[str]:
+    """المسائلُ التي لا تُشحن: المتقاعدةُ (دُمجت في غيرها، INV-08) والتي **لا قولَ لها** في مدوّنة الحزمة.
+
+    ⛔⛔ **لماذا:** مسألةٌ بلا قولٍ كانت تُشحن فارغةً — سؤالٌ في صفحته بلا جواب ولا موضع (سبعٌ في
+    المغني قِيست 2026-09-29، وتلحقها كلُّ مسألةٍ رُدّت أقوالُها كلُّها فأخرجها `drop_rejected`)؛
+    والمتقاعدةُ كانت تُشحن كأنها حيّة، فتظهر المسألةُ المدموجةُ مرّتين. ⛔ ولا تُمحى من `claims/`.
+    """
+    has_qawl = {q.get("masala_id") for q in c.of("Qawl")}
+    return {m["id"] for m in c.of("Masala") if m.get("status") == "retired" or m["id"] not in has_qawl}
+
+
+def drop_unshippable_masail(c: Corpus) -> list[str]:
+    """يُخرج من مدوّنة الحزمة المسائلَ التي لا تُشحن وما لا يعيش إلا بها: نصوصُها وجداولُها وأسبابُها
+    (بدعاواها ومواضعها المنفردة) وحوافُّها، ومتغيّراتُها التي لا تقرؤها مسألةٌ باقية، وأقوالُ المتقاعدة."""
+    gone = unshippable_masail(c)
+    if not gone:
+        return []
+    drop = set(gone)
+    for k, t in c.types.items():
+        e = c.entities[k]
+        if t in ("Qawl", "Sabab", "DecisionTable") and e.get("masala_id") in gone:
+            drop.add(k)
+        elif t == "Edge" and (e.get("from") in gone or e.get("to") in gone):
+            drop.add(k)
+    claims = {cid for k in drop if c.types.get(k) in ("Qawl", "Sabab") for cid in c.entities[k].get("claims", [])}
+    drop |= claims
+    kept_vars = {v for k, t in c.types.items() if t == "Masala" and k not in drop
+                 for v in c.entities[k].get("variables", [])}
+    drop |= {v for m in gone for v in c.entities[m].get("variables", []) if v not in kept_vars}
+    kept_loci = {li for k, t in c.types.items() if t == "Claim" and k not in drop
+                 for li in c.entities[k].get("locus_ids", [])}
+    drop |= {li for k in claims for li in c.entities.get(k, {}).get("locus_ids", []) if li not in kept_loci}
+    drop |= {k for k, t in c.types.items() if t == "Text" and c.entities[k].get("owner_ref") in drop}
+    for k in drop:
+        c.entities.pop(k, None)
+        c.types.pop(k, None)
+    for k, t in c.types.items():   # ولا تبقى إحالةُ أبٍ أو ابنٍ إلى مسألةٍ خرجت
+        e = c.entities[k]
+        if t == "Masala" and any(x in gone for x in e.get("parents", []) + e.get("children", [])):
+            c.entities[k] = dict(e, **{f: [x for x in e.get(f, []) if x not in gone]
+                                       for f in ("parents", "children") if f in e})
+    return sorted(gone)
 
 
 def rejected_qawls(c: Corpus) -> set[str]:

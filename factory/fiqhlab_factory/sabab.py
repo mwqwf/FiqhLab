@@ -101,7 +101,11 @@ _OPENER = re.compile(r"[وف]?سبب (?:ال)?(?:خلاف|اختلاف)(?:هم)?
 _END = re.compile(r"[*.؟?:]")
 MIN_WORDS, MAX_WORDS = 6, 45
 # ما يدلّ على أنّ الجملة عن الباب كلّه لا عن مسألة: لا تُربط بمسألة
-_GENERAL = [normalize(w) for w in ("في اكثر مسائل", "في هذا الباب", "في جميع هذه المسائل")]
+_GENERAL = [normalize(w) for w in ("في اكثر مسائل", "في جميع هذه المسائل")]
+# ⛔ «في هذا الباب» وحدها قرينةٌ ضعيفة: ابنُ رشد يقولها في سياق مسألةٍ بعينها («فسببُ الخلاف تعارضُ
+#    القياس في هذا الباب… قياسُ من ساوى بين الأب والجدّ»، ص290 — عن الجدّ مع الإخوة، وكانت تُصنَّف عامّةً).
+#    فلا تجعل الجملةَ عامّةً إلا إن لم يسبقها في صفحتها قولٌ مستخرج، أو سبقتها أقوالُ أكثر من مسألة.
+_GENERAL_WEAK = [normalize(w) for w in ("في هذا الباب",)]
 # اقتراحُ النوع بألفاظٍ صريحة — بالترتيب، والأوّلُ يغلب. ⛔ اقتراحٌ يمتحنه المحقّق لا حكم.
 _TYPE_SIGNALS: list[tuple[str, list[str]]] = [
     ("taarud_qiyas_khabar", ["القياس للاثر", "القياس للخبر", "القياس للحديث", "القياس والاثر", "القياس والخبر",
@@ -139,6 +143,13 @@ def sentences(text: str) -> list[tuple[int, str]]:
     return out
 
 
+def is_general(sentence: str, masail_before: set[str]) -> bool:
+    """أعامّةٌ للباب هذه الجملة؟ القرينةُ القويّة تكفي وحدها، والضعيفةُ لا تكفي مع موضوعٍ واحدٍ سابق."""
+    if any(g in sentence for g in _GENERAL):
+        return True
+    return any(g in sentence for g in _GENERAL_WEAK) and len(masail_before) != 1
+
+
 def _loci_by_page(c, source_id: str) -> dict[int, list[tuple[str, str]]]:
     """مواضعُ أقوال المصدر في كلّ صفحة: (المقتطفُ المطبَّع، المسألة)."""
     masala_of_claim = {}
@@ -174,7 +185,7 @@ def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض
                 # المسألةُ التي يقع آخرُ مقتطفٍ من أقوالها قبل الجملة في الصفحة نفسها
                 before = [(text.find(ex), mid) for ex, mid in by_page.get(page, [])
                           if 0 <= text.find(ex) < pos]
-                general = any(g in sent for g in _GENERAL)
+                general = is_general(sent, {mid for _, mid in before})
                 mid = None if general or not before else max(before)[1]
                 t, signals = suggest_type(sent)
                 # الجملةُ تُقتنص من المطبَّع وتُكتب بنصّ الطبعة (D-021): «وسببُ اختلافهم» لا «وسبب اختلافهم»

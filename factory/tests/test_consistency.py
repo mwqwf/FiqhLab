@@ -41,9 +41,24 @@ class ConsistencyTest(unittest.TestCase):
         c = corpus(qawl("qawl:a", "HARAM", trust="R0"), qawl("qawl:b", "JAIZ"))
         self.assertEqual([], consistency(c))
 
-    def test_different_holders_are_not_a_contradiction(self):
-        c = corpus(qawl("qawl:a", "HARAM", holder="مالك"), qawl("qawl:b", "JAIZ", holder="ابن القاسم"))
-        self.assertEqual([], consistency(c))
+    def test_different_holders_in_other_are_not_a_contradiction(self):
+        a, b = qawl("qawl:a", "HARAM", holder="ابن المسيب"), qawl("qawl:b", "JAIZ", holder="الشعبي")
+        a["madhhab"] = b["madhhab"] = "other"
+        self.assertEqual([], consistency(corpus(a, b)))
+
+    def test_holder_wording_does_not_hide_a_madhhab_contradiction(self):
+        """⛔ (2026-09-29) «أحمد (في رواية صالح)» و«أحمد (في ظاهر المذهب)» مرّا صامتَين لاختلاف نصّ الصاحب."""
+        c = corpus(qawl("qawl:a", "HARAM", holder="مالك (في رواية)"), qawl("qawl:b", "JAIZ", holder="مالك"))
+        self.assertTrue(consistency(c))
+
+    def test_overlapping_sources_are_the_same_source(self):
+        """⛔ قولٌ من {أ} وقولٌ من {أ، ب} كانا في مجموعتين لأن المجموعة تُقارن حرفياً."""
+        c = corpus(qawl("qawl:a", "HARAM"), qawl("qawl:b", "JAIZ"))
+        c.entities["loc:m"], c.types["loc:m"] = dict(LOC, id="loc:m", source_id="src:b"), "Locus"
+        c.entities["claim:d"], c.types["claim:d"] = {"id": "claim:d", "locus_ids": ["loc:l", "loc:m"],
+                                                     "status": "active"}, "Claim"
+        c.entities["qawl:b"]["claims"] = ["claim:d"]
+        self.assertEqual(1, len(consistency(c)), "تناقضٌ من المصدر المشترك خُفي، أو أُنذر به مرّتين")
 
 
 if __name__ == "__main__":

@@ -212,11 +212,27 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                                                      sababs="|".join(SABABS), text=text), tag=f"extract:{part}")
         rows: list[dict] = []
         masail = draft.get("masail", []) if isinstance(draft, dict) else draft if isinstance(draft, list) else []
+        # ⛔ التصادمُ داخل القطعة (قِيس 2026-09-29): `dedupe` يُبقي أوّلَ الكيانين بالمعرّف نفسه ويُسقط
+        #    الثاني صامتاً. فمتغيّران بمفتاحٍ واحدٍ وتعريفين في مسألتين صار الثاني يقرأ تعريفَ الأوّل
+        #    («الخرقاء» قرأت «اجتماع زوج…» من «الأكدرية» في ص292، وقيمةُ «بنت وأخت وجد» سقطت في ص78).
+        used_mids: set[str] = set()
+        var_sigs: dict[str, str] = {}
         for m in (x for x in masail if isinstance(x, dict)):
-            mid = f"masala:{pack}.{tag}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
-            var_ids = []
+            base_mid = f"masala:{pack}.{tag}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
+            mid, dup = base_mid, 1
+            while mid in used_mids:  # مسألتان بمفتاحٍ واحد في القطعة: الثانية لا تُسقط بل تُرقَّم
+                dup += 1
+                mid = f"{base_mid}.{dup}"
+            used_mids.add(mid)
+            var_ids, remap = [], {}
             for v in (x for x in m.get("variables") or [] if isinstance(x, dict)):
-                vid = f"var:{pack}.{tag}.{slug(v.get('key', ''))}"  # نطاق القطعة: لا تصادم بين تعريفين
+                vid = f"var:{pack}.{tag}.{slug(v.get('key', ''))}"  # نطاق القطعة
+                sig = variable_signature(v)
+                if var_sigs.setdefault(vid, sig) != sig:
+                    # المفتاحُ نفسُه بتعريفٍ آخر: يُنسب المتغيّرُ إلى مسألته، ويُعاد ربطُ شروطها إليه
+                    own = masala_scoped_var(vid, mid, pack, tag)
+                    remap[vid], vid = own, own
+                    var_sigs.setdefault(vid, sig)
                 var_ids.append(vid)
                 rows.append({"entity": "Variable", "id": vid, "name_key": f"text:{vid[4:]}.name",
                              "type": v.get("type") if v.get("type") in ("bool", "enum", "int") else "bool",
@@ -273,7 +289,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 stats["snapped"] += 1
                 shown = literal(excerpt, seg["text"]) or excerpt   # المقتطف بنصّ الطبعة لا بتطبيعه
                 who = q.get("holder") or madhhab
-                cond = bind(q.get("conditions") or {"const": True}, f"{pack}.{tag}")
+                cond = remap_vars(bind(q.get("conditions") or {"const": True}, f"{pack}.{tag}"), remap)
                 if cond is None or not expr_vars(cond) <= set(var_ids):
                     # يُسمّى المتغيّر الغريب بنصّه: «شرطٌ غريب» بلا اسمٍ لا يُعالَج
                     stray = sorted(expr_vars(cond) - set(var_ids)) if cond is not None else []
@@ -323,6 +339,50 @@ def bind(e, pack: str):
     if "const" in e:
         return {"const": bool(e["const"])}
     return None
+
+
+def variable_signature(v: dict) -> str:
+    """ما يجعل متغيّرين «واحداً»: النوعُ والقيمُ والدورُ والاسمان ونصوصُ القيم. تكرارٌ مطابقٌ مشتركٌ مقبول."""
+    keys = ("type", "values", "role", "ar", "en", "values_ar", "values_en")
+    return json.dumps({k: v.get(k) for k in keys}, ensure_ascii=False, sort_keys=True, default=str)
+
+
+def masala_scoped_var(vid: str, mid: str, pack: str, tag: str) -> str:
+    """`var:<pack>.<tag>.<key>` ← `var:<pack>.<tag>.<ذيل المسألة>.<key>` (متغيّرٌ يخصّ مسألته)."""
+    prefix = f"{pack}.{tag}."
+    return f"var:{prefix}{mid[len('masala:') + len(prefix):]}.{vid[len('var:') + len(prefix):]}"
+
+
+def remap_vars(expr, remap: dict[str, str]):
+    """يستبدل معرّفات المتغيّرات في الشرط؛ الشرطُ المعطوب (None) يبقى None."""
+    if not remap or not isinstance(expr, dict):
+        return expr
+    if "var" in expr:
+        return dict(expr, var=remap.get(expr["var"], expr["var"]))
+    for k in ("all", "any"):
+        if k in expr:
+            return {k: [remap_vars(x, remap) for x in expr[k]]}
+    if "not" in expr:
+        return {"not": remap_vars(expr["not"], remap)}
+    return expr
+
+
+def bind_to_masala(cond, masala: dict):
+    """لأدوات الإصلاح: شرطٌ رُبط بنطاق القطعة يُعاد إلى متغيّر المسألة الخاصّ إن كان لها (انظر `run`)."""
+    mine = set(masala.get("variables", []))
+    if not isinstance(cond, dict):
+        return cond
+    tail = masala["id"][len("masala:"):].split(".", 2)
+    if len(tail) < 3:
+        return cond
+    remap = {}
+    for v in expr_vars(cond):
+        if v in mine:
+            continue
+        own = masala_scoped_var(v, masala["id"], tail[0], tail[1])
+        if own in mine:
+            remap[v] = own
+    return remap_vars(cond, remap)
 
 
 def texts(owner: str, key: str, kind: str, ar: str, en: str) -> list[dict]:
