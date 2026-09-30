@@ -120,7 +120,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # ⛔ الشرحُ الذي لم يجتز التحكيمَ الأعمى (`machine`) أو سُحب لا يُشحن (D-120 · INV-12)،
         #    ثم حارسٌ يمنع البناءَ إن بقي منه شيءٌ — فالإسقاطُ والمنعُ طبقتان لا واحدة.
         drop_unverified_explanations(c)
-        errs = guard(c) + enum_value_texts(c) + edges_guard(c) + table_guard(c) + explain_ship_guard(c)
+        errs = guard(c) + enum_value_texts(c) + hukm_terms(c) + edges_guard(c) + table_guard(c) + explain_ship_guard(c)
         errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
         errs += unverified_sabab(c)  # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
         errs += unverified_edges(c)  # ولا حافّةٌ محكيّةٌ ولا قاعدةٌ بلا دعوى متحقَّقةٍ من نوعها (M3.12)
@@ -164,6 +164,22 @@ def enum_value_texts(c: Corpus) -> list[str]:
             key = f"{v['name_key']}.value.{val}"
             if key not in texts:
                 errs.append(f"{v['id']}: قيمة «{val}» بلا نصٍّ معروض {key} (INV-11)")
+    return errs
+
+
+def hukm_terms(c: Corpus) -> list[str]:
+    """حارسُ INV-11 لألفاظ الأحكام: لا يُشحن قولٌ حكمُه بلا مصطلحٍ عربيٍّ وإنجليزيّ في المعجم.
+
+    العلّةُ التي كشفها كاتبُ شروحٍ 2026-09-30: `term:hukm.mani` (ومعه `shart` و`sabab`) لم يكن في
+    المدوّنة، فكان «MANI» يُعرض لاتينياً في الواجهة وفي أوراق الحكّام، والحرّاسُ كلُّها خضراء.
+    """
+    terms = {t["id"]: t for t in c.of("Term")}
+    errs = []
+    for q in c.of("Qawl"):
+        code = str((q.get("ruling") or {}).get("hukm", "")).lower()
+        t = terms.get(f"term:hukm.{code}")
+        if not t or not t.get("ar") or not t.get("gloss", {}).get("en"):
+            errs.append(f"{q['id']}: الحكم «{code}» بلا مصطلحٍ معروضٍ term:hukm.{code} (INV-11)")
     return errs
 
 
