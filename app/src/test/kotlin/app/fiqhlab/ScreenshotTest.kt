@@ -64,7 +64,7 @@ class ScreenshotTest {
             LocalLayoutDirection provides dir,
         ) {
             // سمةُ التطبيق نفسُها (FiqhTheme) لا سمةُ Material الافتراضيّة: اللقطةُ تشهد على الهويّة
-            FiqhTheme(dark = dark) {
+            FiqhTheme(dark = dark, lang = lang) {
                 Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { body(data, ui) } }
             }
         }
@@ -105,6 +105,19 @@ class ScreenshotTest {
                     MasalaScreen(d, u, id, {}, {})
                 }
             }
+        }
+    }
+
+    /**
+     * هيكلُ التطبيق كما يركّبه `FiqhApp` نفسُه (السمةُ والإزاحةُ وشريطُ التنقّل بأيقوناته المرسومة) —
+     * بعد البدء. ⚠️ Robolectric لا يحاكي أشرطة النظام (insets صفر)، فاللقطةُ تشهد على الأيقونات
+     * والسمة لا على الإزاحة؛ والإزاحةُ مضمونةٌ بـ`safeDrawingPadding` في جذر `FiqhApp`.
+     */
+    @Test fun appShell() {
+        for (lang in listOf("ar", "en")) captureRoboImage(file("app_shell_$lang")) {
+            val ctx = LocalContext.current
+            val prefs = remember { Prefs(ctx).also { it.onboarded = true; it.lang = lang } }
+            FiqhApp(Packs.loadBundled(ctx.localized(lang)), prefs)
         }
     }
 

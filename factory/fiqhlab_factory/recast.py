@@ -59,12 +59,16 @@ class Paths:
     """مواضعُ القراءة والكتابة — افتراضُها المدوّنةُ الحقيقية، وتُمرَّر غيرَها في الاختبار."""
 
     def __init__(self, base: Path | None = None, queue: Path | None = None, log: Path | None = None,
-                 adjudication: Path | None = None, store: Path | None = None):
+                 adjudication: Path | None = None, store: Path | None = None, requeue: Path | None = None):
         self.base = base or ROOT / "claims"
         self.queue = queue or ROOT / "qa" / "review_queue.jsonl"
         self.log = log or ROOT / "qa" / "recast_log.jsonl"
         self.adjudication = adjudication or ROOT / "qa" / "adjudication"
         self.store = store or STORE
+        # سجلُّ الإعادة المسبَّبة (‏`requeue`): قولٌ مقبولٌ كشف مسحٌ خطأه — في ملفٍّ مستقلّ عن طابور النزاع
+        # فلا يعدّه `adjudicate` ولا `reconcile_rows` بنداً للحَكَم (فلا حكمَ أعمى على ما لم يُكتب بديلُه)
+        self.requeue = requeue or (self.log.parent / "recast_requeue.jsonl" if log else
+                                   ROOT / "qa" / "recast_requeue.jsonl")
 
 
 def _dump(rows: list[dict]) -> str:
@@ -99,6 +103,34 @@ def born(p: Paths) -> set[str]:
     return {n for r in _rows(p.log) for n in r.get("new", [])}
 
 
+def _requeue_log(p: Paths) -> tuple[dict[str, dict], set[str]]:
+    """من سجلّ recast: (قولٌ مُعادٌ كُتب بديلُه وينتظر التحكيم ← سطرُه، الأقوالُ المُعادةُ التي حُسمت).
+
+    الحسمُ سطرٌ `requeue` فيه `drop` (إسقاطٌ مسبَّبٌ من الكاتب) أو `settled` (‏`finalize` بعد التحكيم)."""
+    pending: dict[str, dict] = {}
+    settled: set[str] = set()
+    for r in _rows(p.log):
+        if not r.get("requeue"):
+            continue
+        if r.get("drop") or r.get("settled"):
+            settled.add(r["old"])
+            pending.pop(r["old"], None)
+        elif r.get("new"):
+            pending[r["old"]] = r
+    return pending, settled
+
+
+def held(pack: str, p: Paths | None = None) -> list[dict]:
+    """الأقوالُ المقبولةُ التي أُعيدت بسببٍ مسجَّل ولم تُحسم بعد (لا بديلٌ حُكِّم ولا إسقاطٌ مسبَّب).
+
+    ⛔ **مانعٌ للشحن** في `ready` و`pack.build`: القولُ القديمُ باقٍ في المدوّنة برتبته (لا يُنزَل قبل
+    البديل)، لكنّ الحزمة لا تُبنى وفيها ما ثبت خطؤه. وبهذا لا يُحتاج إلى تقاعدٍ مبكّرٍ يوهم الاتفاق."""
+    p = p or Paths()
+    _, settled = _requeue_log(p)
+    return [r for r in _rows(p.requeue)
+            if r.get("qawl", "").startswith(f"qawl:{pack}.") and r["qawl"] not in settled]
+
+
 def _recast_done(ix: dict, q: dict) -> bool:
     """قولٌ طُبّقت عليه إعادةُ الصياغة: كلُّ دعاواه متقاعدةٌ وفي تاريخها علامةُ هذه الأداة."""
     claims = [ix[c][1] for c in q.get("claims", []) if c in ix]
@@ -121,7 +153,92 @@ def eligible(p: Paths, pack: str, files: dict | None = None) -> dict[str, dict]:
         last = verdicts.get(qid)
         if q.get("entity") == "Qawl" and q.get("trust") == "R0" and disputed and last and last[1] == "abstain":
             out[qid] = {"item": r, "qawl": q, "claim": disputed[0], "verdict": last}
+    # ومعه القولُ المقبولُ (R1+) الذي أُعيد بسببٍ مسجَّل (‏`requeue`): دعواه المسمّاةُ ما زالت نشطة
+    pending, _ = _requeue_log(p)
+    for rec in held(pack, p):
+        qid, q, k = rec["qawl"], ix.get(rec["qawl"], (None, {}))[1], ix.get(rec["claim"], (None, {}))[1]
+        if q.get("entity") == "Qawl" and k.get("status") == "active" and qid not in out:
+            out[qid] = {"item": {}, "qawl": q, "claim": k, "verdict": ("scan", "requeue", rec["why"]),
+                        "requeue": rec, "pending": pending.get(qid)}
     return out
+
+
+def requeue(pack: str, src: Path, tiers: list[str], p: Paths | None = None, dry_run: bool = False,
+            stamp: str | None = None, decision: str = "D-128") -> dict:
+    """يُعيد أقوالاً **مقبولة** كشف مسحٌ خطأها إلى مسار recast بسببٍ مسجَّل — ولا يمسّ المدوّنة.
+
+    يقرأ من ملفّ المسح المرتَّب (‏`qa/scan/…/requeue_ranked.json`) بنودَ الطبقات المطلوبة (مفتاحٌ يبدأ
+    بـ`tier<N>_`، وكلُّ بندٍ `{claim, why}`)، ويحلّ الدعوى (معرّفاً كاملاً أو بادئةً فريدة) إلى قولها،
+    ويكتب سطراً في `qa/recast_requeue.jsonl`: «كشفه مسحُ <القرار>: <السبب>». ⛔ لا تُمسّ رتبةٌ ولا حالةُ
+    دعوى: القديمُ باقٍ حتى يُحكَّم بديلُه أو يُسقَط بسبب (‏`finalize`/`ingest`)، والحزمةُ محجوزةٌ به (‏`held`).
+    ⛔ الكلُّ أو لا شيء، والتكرارُ بلا أثر، والمولودُ من recast لا يُعاد، والمتقاعدُ والـR0 لا يُعادان."""
+    p = p or Paths()
+    stamp = stamp or time.strftime("%Y-%m-%d")
+    raw = src.read_bytes()
+    ranked = json.loads(raw.decode("utf-8"))
+    files = _pack_rows(p, pack)
+    ix = _index(files)
+    claims = sorted(k for k, (_, r) in ix.items() if r.get("entity") == "Claim")
+    kids = born(p)
+    have = {r.get("qawl") for r in _rows(p.requeue)}
+    errors, recs, skipped, seen = [], [], [], set()
+    for tier in tiers:
+        keys = [k for k in ranked if k.startswith(f"tier{tier}_")]
+        if not keys:
+            errors.append(f"الطبقة {tier}: لا مفتاحَ `tier{tier}_…` في {src.name}")
+        for key in keys:
+            items = ranked[key] if isinstance(ranked[key], list) else [ranked[key]]
+            for it in items:
+                if not isinstance(it, dict) or not it.get("claim") or not str(it.get("why") or "").strip():
+                    errors.append(f"{key}: بندٌ بلا دعوى مسمّاةٍ أو بلا سبب — {str(it)[:60]}")
+                    continue
+                want = it["claim"] if it["claim"].startswith("claim:") else f"claim:{it['claim']}"
+                hits = [want] if want in ix else [k for k in claims if k.startswith(want)]
+                if len(hits) != 1:
+                    errors.append(f"{key}: {want} {'لا دعوى بها' if not hits else f'بادئةٌ غامضة ({len(hits)})'}"
+                                  f" في حزمة {pack}")
+                    continue
+                cid = hits[0]
+                k = ix[cid][1]
+                qid = k.get("subject_ref", "")
+                q = ix.get(qid, (None, {}))[1]
+                where = f"{key}: {cid} ⇐ {qid or '؟'}"
+                if q.get("entity") != "Qawl":
+                    errors.append(f"{where}: ليست دعوى قول")
+                elif qid in kids:
+                    errors.append(f"{where}: وُلد من إعادة صياغةٍ سابقة فلا يُعاد صياغتُه ثانيةً")
+                elif k.get("status") != "active" or _recast_done(ix, q):
+                    if qid in have:
+                        skipped.append(qid)
+                    else:
+                        errors.append(f"{where}: الدعوى ليست نشطة ({k.get('status')}) — لا يُعاد ما تقاعد")
+                elif q.get("trust") == "R0":
+                    errors.append(f"{where}: R0 مسارُه التحكيمُ المعتاد لا الإعادة")
+                elif qid in have:
+                    skipped.append(qid)
+                elif qid in seen:
+                    errors.append(f"{where}: القولُ مسمّىً مرّتين في المسح")
+                else:
+                    seen.add(qid)
+                    recs.append({"date": stamp, "pack": pack, "qawl": qid, "claim": cid, "tier": key,
+                                 "trust": q.get("trust"), "why": f"كشفه مسحُ {decision}: {str(it['why']).strip()}",
+                                 "scan": src.as_posix().split("qa/", 1)[-1] if "qa/" in src.as_posix() else src.name,
+                                 "scan_sha": hashlib.sha256(raw).hexdigest()[:16], "by": "recast-requeue"})
+    stats = {"requeued": [r["qawl"] for r in recs], "skipped": sorted(set(skipped)), "errors": errors,
+             "applied": False}
+    if errors:
+        print("✗ لم يُكتب شيء:\n  " + "\n  ".join(errors))
+        return stats
+    say = "".join(f"\n  {r['qawl']} ({r['trust']}) — {r['why']}" for r in recs)
+    if dry_run or not recs:
+        print(f"✓ ({'تجربة' if dry_run else 'لا جديد'}) يُعاد {len(recs)} · أُعيد من قبل {len(stats['skipped'])}{say}")
+        return stats
+    p.requeue.parent.mkdir(parents=True, exist_ok=True)
+    with p.requeue.open("a", encoding="utf-8") as fh:
+        fh.write(_dump(recs))
+    stats["applied"] = True
+    print(f"✓ أُعيد {len(recs)} قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة){say}")
+    return stats
 
 
 def _sources(p: Paths) -> dict[str, dict]:
@@ -195,6 +312,18 @@ README = """تعليماتُ الكاتب — إعادةُ صياغة الأقو
   ⛔ ولا متغيّرَ من خارج `masala.variables`.
 - ⛔ لا تستعمل معرفتك بالفقه لتكميل الكتاب: الصياغةُ لما في **هذا النصّ** وحده.
 - ما تكتبه لا يُقبل بكتابتك: كلُّ قولٍ جديدٍ يدخل ورقةَ تحكيمٍ عمياء عادية بمزوّراتها قبل أن يُرفع.
+
+⚠️ **أقوالٌ مقبولةٌ كشف المسحُ خطأها** (في ملفّ الحقائق `scan_why` و`requeue`): القولُ الحاليّ مقبولٌ
+(‏`current.trust` R1 فأعلى) لكنّ مسحاً لاحقاً وجد فيه عيباً مسمّىً في `scan_why` — اقرأه أوّلاً، ثم
+تحقّق منه في `pages` بنفسك: فإن لم يصدق على النصّ فأعِد القولَ كما هو (نفسَ القائل والحكم والقيد) بمقتطفه
+الحرفيّ، ولا تُصلح ما ليس معيباً. وأنواعُ العيب:
+- **قيدٌ ناقص / قطبيّةٌ مقلوبة** (‏«إن لاعنت لم ترث وإلا ورثت»، «ولا ميراث لهن» رُمّزت ثابتاً): قُل ما يقوله
+  النصُّ بقيدٍ من متغيّرات المسألة، أو `drop` بسببه إن لم يسعه متغيّر.
+- **سؤالٌ ذو شقّين** (النكاحُ والتوارث، العقلُ والولاية): الحكمُ جوابُ السؤال كما صيغ؛ فإن كان النصُّ في
+  شقٍّ واحدٍ فقط أو يفرّق بين الشقّين ولا يسعه رمزٌ واحد فـ`drop` بسببه (‏وتُوسَم المسألةُ لتُفصَل).
+- **القائلُ أوسعُ من المقتطف**: `who` هو ما يسمّيه **مقتطفُك** وحده، لا القائمةُ الأوسع في `current.who`.
+  وإن كانت في `requeue.other_claims` دعاوى أخرى للقول نفسه فهي باقيةٌ له، وبديلُك يحلّ محلَّ هذا الموضع وحده.
+- القديمُ لا يُقاعَد بكتابتك: يبقى حتى يُحكَّم بديلُك (فإن قُبل حلّ محلّه، وإن رُدّ أُسقط القديمُ ووُسمت مسألتُه).
 """
 
 
@@ -205,7 +334,8 @@ def export(pack: str, out: Path, p: Paths | None = None, kitab: str | None = Non
     files = _pack_rows(p, pack)
     ix = _index(files)
     kids = born(p)
-    todo = {q: t for q, t in eligible(p, pack, files).items() if q not in kids}   # المولودُ مسارُه finalize
+    # المولودُ مسارُه finalize، والمُعادُ الذي كُتب بديلُه ينتظر تحكيمَه فلا يُصدَّر ثانيةً
+    todo = {q: t for q, t in eligible(p, pack, files).items() if q not in kids and not t.get("pending")}
     sources = _sources(p)
     # ألفاظُ الأحكام العربية من مصطلحات المدوّنة (INV-11): الكاتبُ يقرأ عربيةً لا رموزاً
     hukm_ar = {r["id"].rsplit(".", 1)[1].upper(): r.get("ar", "") for f in sorted((p.base / "common").glob("*.jsonl"))
@@ -239,6 +369,21 @@ def export(pack: str, out: Path, p: Paths | None = None, kitab: str | None = Non
             "pages": {str(pg): [{"n": i, "text": s["text"]} for i, s in enumerate(pages[pg])] for pg in window},
             "allowed": {"hukm": {h: hukm_ar.get(h, "") for h in HUKMS}, "madhhab": MADHHABS, "ops": list(OPS)},
         }
+        rec = t.get("requeue")
+        if rec:
+            # قولٌ مقبولٌ كشف المسحُ خطأه: السببُ للكاتب صريحاً، ودعاواه الأخرى (إن كان الموضعُ تعاضداً)
+            others = [c for c in q.get("claims", []) if c != claim["id"] and ix.get(c, (0, {}))[1].get("status") == "active"]
+            facts["scan_why"] = rec["why"]
+            facts["current"]["trust"] = q.get("trust")
+            facts["requeue"] = {"claim": claim["id"], "tier": rec.get("tier", ""), "scan": rec.get("scan", ""),
+                                "other_claims": [
+                                    {"claim": c, "excerpt": ix[ix[c][1]["locus_ids"][0]][1]["excerpt"],
+                                     "page": ix[ix[c][1]["locus_ids"][0]][1]["page"],
+                                     "source": ix[ix[c][1]["locus_ids"][0]][1]["source_id"]} for c in others]}
+            if len(claim.get("locus_ids", [])) > 1:
+                facts["requeue"]["other_loci"] = [
+                    {"page": ix[li][1]["page"], "excerpt": ix[li][1]["excerpt"]}
+                    for li in claim["locus_ids"][1:] if li in ix]
         f = out / f"facts_{stem}.json"
         f.write_text(json.dumps(facts, ensure_ascii=False, indent=1), encoding="utf-8")
         written.append(f)

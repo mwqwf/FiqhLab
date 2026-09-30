@@ -104,6 +104,16 @@ val FiqhType: Typography = Typography().let { t ->
     )
 }
 
+/**
+ * سلّمُ الواجهة اللاتينية: السلّمُ نفسُه بخطّ النظام وبالثخانة نفسِها للعناوين. ⚠️ لا يُفرض النسخ
+ * على الإنجليزية: فيه علاماتُ ترقيمٍ وأرقام، فكانت «Hanafis: prohibited» تُرسم بنقطتَي النسخ
+ * وأرقامِه وسط حروف Roboto (لقطة masala_en 2026-09-30). والمقتطفُ العربيُّ فيها يأخذه النظامُ من خطّه.
+ */
+val LatinType: Typography = Typography().let { t ->
+    fun TextStyle.bold() = copy(fontWeight = FontWeight.Bold)
+    t.copy(titleLarge = t.titleLarge.bold(), titleMedium = t.titleMedium.bold(), titleSmall = t.titleSmall.bold())
+}
+
 /** المسافاتُ الموحَّدة: بدلُ القيم المبعثرة (4/6/8/10/12/16/20/24.dp) في الشاشات. */
 object Spacing {
     /** بين سطرين متلاصقين في جدول (صفّ المقارنة، حقل إدخال). */
@@ -124,12 +134,12 @@ val FiqhShapes = Shapes(
     extraLarge = RoundedCornerShape(24.dp),
 )
 
-/** السمةُ الوحيدة للتطبيق ولقطاته: الفاتحُ والداكنُ يتبعان النظام. */
+/** السمةُ الوحيدة للتطبيق ولقطاته: الفاتحُ والداكنُ يتبعان النظام، والسلّمُ الطباعيُّ يتبع لغة الواجهة. */
 @Composable
-fun FiqhTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) =
+fun FiqhTheme(dark: Boolean = isSystemInDarkTheme(), lang: String = "ar", content: @Composable () -> Unit) =
     MaterialTheme(
         colorScheme = if (dark) Dark else Light,
-        typography = FiqhType,
+        typography = if (lang == "ar") FiqhType else LatinType,
         shapes = FiqhShapes,
         content = content,
     )

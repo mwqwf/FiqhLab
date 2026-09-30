@@ -118,41 +118,45 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
     // السطر تبقى النصوص الثابتة بلغة الجهاز وتتبدّل الديناميكية وحدها (واجهةٌ مختلطة).
     CompositionLocalProvider(LocalContext provides ctx, LocalResources provides ctx.resources,
             LocalLayoutDirection provides dir) {
-        if (!ui.onboarded) {
-            Column(Modifier.safeDrawingPadding()) { Onboarding(data, ui) }
-            return@CompositionLocalProvider
+        // السلّمُ الطباعيُّ يتبع لغة الواجهة (النسخ للعربية، وخطُّ النظام للّاتينية)، والألوانُ نفسُها
+        FiqhTheme(lang = ui.lang) {
+            // الإزاحةُ عن أشرطة النظام (والقاطعةِ ولوحةِ المفاتيح) مرّةً واحدةً هنا لكلّ الشاشات
+            Column(Modifier.safeDrawingPadding()) {
+                if (ui.onboarded) AppBody(data, ui) else Onboarding(data, ui)
+            }
         }
-        var stack by remember { mutableStateOf(listOf<Screen>(Screen.Tabs)) }
-        var tab by remember { mutableStateOf(0) }
-        val go: (Screen) -> Unit = { stack = stack + it }
-        val back: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) }
-        BackHandler(stack.size > 1) { back() }
-        // الإزاحةُ عن أشرطة النظام (والقاطعةِ ولوحةِ المفاتيح) مرّةً واحدةً هنا لكلّ الشاشات
-        Column(Modifier.safeDrawingPadding()) {
-            if (data.manifest.dev) DevBanner()
-            when (val s = stack.last()) {
-                is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
-                is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
-                Screen.Faraid -> FaraidScreen(ui, back)
-                Screen.Pro -> ProScreen(ui, back)
-                Screen.Tabs -> Scaffold(bottomBar = {
-                    NavigationBar {
-                        TABS.forEachIndexed { i, (label, icon) ->
-                            // الوسمُ ظاهرٌ بجوار الأيقونة، فلا وصفَ مكرّراً لقارئ الشاشة
-                            NavigationBarItem(selected = tab == i, onClick = { tab = i },
-                                icon = { Icon(painterResource(icon), contentDescription = null) },
-                                label = { Text(stringResource(label)) })
-                        }
-                    }
-                }) { pad ->
-                    Column(Modifier.padding(pad)) {
-                        when (tab) {
-                            0 -> ReferenceTab(data, ui, go)
-                            1 -> LabHome(data, ui, go)
-                            2 -> LevelMap(data, ui, go)
-                            else -> SettingsTab(data, ui, go = go)
-                        }
-                    }
+    }
+}
+
+@Composable
+private fun AppBody(data: Loaded, ui: UiState) {
+    var stack by remember { mutableStateOf(listOf<Screen>(Screen.Tabs)) }
+    var tab by remember { mutableStateOf(0) }
+    val go: (Screen) -> Unit = { stack = stack + it }
+    val back: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) }
+    BackHandler(stack.size > 1) { back() }
+    if (data.manifest.dev) DevBanner()
+    when (val s = stack.last()) {
+        is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
+        is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
+        Screen.Faraid -> FaraidScreen(ui, back)
+        Screen.Pro -> ProScreen(ui, back)
+        Screen.Tabs -> Scaffold(bottomBar = {
+            NavigationBar {
+                TABS.forEachIndexed { i, (label, icon) ->
+                    // الوسمُ ظاهرٌ بجوار الأيقونة، فلا وصفَ مكرّراً لقارئ الشاشة
+                    NavigationBarItem(selected = tab == i, onClick = { tab = i },
+                        icon = { Icon(painterResource(icon), contentDescription = null) },
+                        label = { Text(stringResource(label)) })
+                }
+            }
+        }) { pad ->
+            Column(Modifier.padding(pad)) {
+                when (tab) {
+                    0 -> ReferenceTab(data, ui, go)
+                    1 -> LabHome(data, ui, go)
+                    2 -> LevelMap(data, ui, go)
+                    else -> SettingsTab(data, ui, go = go)
                 }
             }
         }

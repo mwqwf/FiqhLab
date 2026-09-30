@@ -230,18 +230,11 @@ _PREFIX = ("وبال", "وال", "فال", "بال", "كال", "لل", "ال", "
 _SUFFIX = ("هما", "تهم", "هم", "هن", "ها", "ته", "ات", "ان", "ين", "ون", "ه", "ا", "ي", "ت")
 
 
-def _stem(w: str) -> str:
-    """جذعٌ تقريبيّ للمقارنة وحدها: تُنزع سابقةٌ ولاحقةٌ شائعتان ما بقي حرفان
-    («الحائز/حائزاً» ⇐ «حايز» · «الأم/وأم» ⇐ «ام» · «الردة/ردته» ⇐ «رد»)."""
-    for p in _PREFIX:
-        if w.startswith(p) and len(w) - len(p) >= 2:
-            w = w[len(p):]
-            break
-    for x in _SUFFIX:
-        if w.endswith(x) and len(w) - len(x) >= 2:
-            w = w[:-len(x)]
-            break
-    return w
+def _stems(w: str) -> set[str]:
+    """جذوعٌ تقريبيّةٌ للمقارنة وحدها: الكلمةُ، وبلا سابقةٍ شائعة، وبلا لاحقةٍ شائعة، وبلاهما — ما بقي حرفان
+    («الحائز/حائزاً» ⇐ «حايز» · «الأم/وأم» ⇐ «ام» · «الردة/ردته» ⇐ «رد» · و«فرض» تبقى «فرض» أيضاً)."""
+    heads = {w} | {w[len(p):] for p in _PREFIX if w.startswith(p) and len(w) - len(p) >= 2}
+    return heads | {h[:-len(x)] for h in heads for x in _SUFFIX if h.endswith(x) and len(h) - len(x) >= 2}
 
 
 def _shares_word(a: set[str], b: set[str]) -> bool:
@@ -249,7 +242,7 @@ def _shares_word(a: set[str], b: set[str]) -> bool:
 
     ⛔ والخطأُ هنا مقصودٌ في جهة التخطّي: قيدٌ يُظنّ مذكوراً فيُترك أرخصُ من مزوّرةٍ يفضحها السؤال.
     """
-    sa, sb = {_stem(w) for w in a}, {_stem(w) for w in b}
+    sa, sb = set().union(*map(_stems, a)), set().union(*map(_stems, b))
     if sa & sb:
         return True
     # هيكلُ الحروف بلا حروف المدّ: «اتحاد/اتحدت» · «الفروض/فرض» · «أصحاب/صاحب» · «الخارج/خرج»
@@ -259,7 +252,7 @@ def _shares_word(a: set[str], b: set[str]) -> bool:
     for x in sa:
         for y in sb:
             n = len(os.path.commonprefix([x, y]))
-            if n >= 4 and n >= 0.6 * min(len(x), len(y)):
+            if n >= 4 and n >= 0.6 * min(len(x), len(y)):   # يُقاس على الجذوع كلّها
                 return True
     return False
 
