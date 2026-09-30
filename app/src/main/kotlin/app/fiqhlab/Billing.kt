@@ -30,7 +30,14 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 class Billing private constructor(private val app: Context) : PurchasesUpdatedListener {
 
-    data class Offer(val id: String, val price: String, val token: String?, val lifetime: Boolean, val trial: Boolean)
+    /**
+     * [period]: دورةُ الفوترة بصيغة ISO 8601 من Play (`P1M`، `P1Y`)، و[trialPeriod]: مدّةُ المرحلة المجانية (`P7D`).
+     * تُعرضان على زرّ الخطة قبل الشراء كما تشترط سياسةُ اشتراكات Play (تدقيق 2026-09-30).
+     */
+    data class Offer(
+        val id: String, val price: String, val token: String?, val lifetime: Boolean, val trial: Boolean,
+        val period: String? = null, val trialPeriod: String? = null,
+    )
 
     private val _offers = MutableStateFlow<List<Offer>>(emptyList())
     val offers: StateFlow<List<Offer>> = _offers.asStateFlow()
@@ -112,8 +119,9 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
                         val offer = offers.firstOrNull { o -> o.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L } }
                             ?: offers.firstOrNull { it.offerId == null } ?: offers.first()
                         val paid = offer.pricingPhases.pricingPhaseList.lastOrNull { it.priceAmountMicros > 0L } ?: return@mapNotNull null
-                        Offer(base, paid.formattedPrice, offer.offerToken, lifetime = false,
-                            trial = offer.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L })
+                        val free = offer.pricingPhases.pricingPhaseList.firstOrNull { it.priceAmountMicros == 0L }
+                        Offer(base, paid.formattedPrice, offer.offerToken, lifetime = false, trial = free != null,
+                            period = paid.billingPeriod, trialPeriod = free?.billingPeriod)
                     }
                 } else if (pd.productId == PRODUCT_LIFETIME) {
                     lifetime = pd

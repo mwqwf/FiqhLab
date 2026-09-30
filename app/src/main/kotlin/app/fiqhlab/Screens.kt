@@ -32,6 +32,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.ExerciseGen
@@ -370,7 +374,8 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                 similar.forEach { e ->
                     val to = e.str("to")
                     Text("${t.label(to, ui.lang)} — ${codeText("similar_why", e.str("why"))}",
-                        Modifier.fillMaxWidth().clickable { go(Screen.Masala(to)) }.padding(vertical = Spacing.s))
+                        // هدفُ لمسٍ ≥ 48dp (سطرٌ 24 + حشوتان 12) ودورُ زرٍّ لقارئ الشاشة (تدقيق Play 2026-09-30)
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { go(Screen.Masala(to)) }.padding(vertical = Spacing.m))
                 }
             }
         }
@@ -501,13 +506,16 @@ fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (S
 
         // الطيُّ يُخفي ولا يحذف: التحديثُ والنسخُ الاحتياطيُّ ومبدّلُ الحزم كلُّها هنا بنقرةٍ واحدة
         HorizontalDivider(Modifier.padding(top = Spacing.l))
-        Row(Modifier.fillMaxWidth().clickable { advanced = !advanced }.padding(vertical = Spacing.m)) {
+        val advState = stringResource(if (advanced) R.string.state_expanded else R.string.state_collapsed)
+        // قارئُ الشاشة يسمع «زرّ · مفتوحة/مطويّة» لا رمزَ السهم حرفياً
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { advanced = !advanced }
+            .semantics { stateDescription = advState }.padding(vertical = Spacing.m)) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.advanced_options), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.advanced_options_hint), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline)
             }
-            Text(if (advanced) "▴" else "▾", style = MaterialTheme.typography.titleMedium)
+            Text(if (advanced) "▴" else "▾", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleMedium)
         }
         if (advanced) AdvancedSettings(data, ui)
         HorizontalDivider()
@@ -516,6 +524,8 @@ fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (S
         Text(stringResource(R.string.pack_label, data.manifest.id, data.manifest.version))
         // ⛔ الصدقُ في الوسم (D-050): من دقّق هذه الحزمة يُقال للمستخدم بلا تجميل
         Text(stringResource(R.string.audit_label, codeText("audit", data.manifest.audit)))
+        // INV-14 · MD.0: إسنادُ نصّ القرآن شرطُ رخصة Tanzil (CC BY 3.0) — النسبةُ والرابط، ولا تعديل
+        Text(stringResource(R.string.quran_attribution), style = MaterialTheme.typography.bodySmall)
         Text(stringResource(R.string.reports_label, ui.prefs.reports().size))
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.s))
     }

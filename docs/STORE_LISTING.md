@@ -37,13 +37,13 @@ FiqhLab ليس كتاباً منقولاً إلى شاشة، بل مرجعٌ ف�
 لا يرجّح عليك التطبيق. ولك أن تختار مذهباً فيُقدَّم قولُه، وتبقى بقيّةُ الأقوال ظاهرةً لا محذوفة. وحيث اختلف الفقهاء يقول لك: هنا خلاف، وهذا سببه.
 
 • مختبرٌ لا اختبار
-تتمرّن على ما قرأته، فيُصحَّح لك الجواب ويُشخَّص خطؤك بسببه: «ورّثتَ محجوباً»، «لم تُعِل المسألة»، «جوابك صحيح لكن على مذهبٍ آخر». وخريطةُ مستوى تُظهر ما رسخ وما يحتاج مراجعة، وتمارينُ تُعاد عليك في وقتها لا كلَّ يوم.
+تتمرّن على ما قرأته، فيُصحَّح لك الجواب ويُشخَّص خطؤك بسببه: «أغفلتَ واقعةً مؤثّرة»، «خلطتَ بين فوات الشرط ووجود المانع»، «جوابك حكمُ مذهبٍ آخر». وخريطةُ مستوى تُظهر ما رسخ وما يحتاج مراجعة، وتمارينُ تُعاد عليك في وقتها لا كلَّ يوم.
 
 • أوّل حزمة: المواريث
-حلّالٌ يحسب بكسورٍ صحيحة لا بتقريب — فالمال لا يُقرَّب. يعرف الحجب والفروض والعصبات والعول والردّ والتصحيح والانكسار والمناسخات، والجدَّ مع الإخوة، والمشرَّكة والأكدرية والعمريّتين. ويبدّل المذهب في كل موضع خلاف فترى كيف يختلف الجواب. وإذا كانت المسألة خارج ما يحسمه، قال لك ذلك صراحةً ولم يخترع لها جواباً.
+مسائلُ الفرائض بأقوال المذاهب فيها ومواضعها من كتبها: تقرؤها، وتقارن بين المذاهب في كل موضع خلاف، وتتمرّن عليها.
 
 • يعمل بلا إنترنت، وبلا حساب
-لا تسجيل دخول، ولا يُرسل عنك شيء. تقدّمك وبحثك على جهازك وحده، والنسخُ الاحتياطي بيدك. ولا يُطلب الإنترنت إلا لتحديث حزم المحتوى، وهو تحديثٌ جزئيٌّ لا يُنزّل إلا ما تغيّر.
+لا تسجيل دخول، ولا يُرسل عنك شيء. تقدّمك وبحثك على جهازك وحده، والنسخُ الاحتياطي بيدك. ولا يُطلب الإنترنت إلا لتحديث حزم المحتوى (وهو تحديثٌ جزئيٌّ لا يُنزّل إلا ما تغيّر)، وللاشتراك عبر Google Play إن اخترته.
 
 • بالعربية والإنجليزية
 الواجهةُ والمصطلحاتُ والشروحُ باللغتين، والنصُّ العربيّ الأصليّ يبقى عربياً كما هو، على بُعد لمسةٍ واحدة.
@@ -77,13 +77,13 @@ Every view carries the name of whoever held it, as the book names him, plus a ve
 The app does not pick for you. Choose a school and its view comes first — the others stay visible, never removed. Where the jurists differed, it tells you so, and why.
 
 • A lab, not a quiz
-Practise what you read. Answers are corrected and diagnosed by cause: "you gave a share to an excluded heir", "you missed the proportional reduction", "your answer is right — in another school". A mastery map shows what has settled and what needs review, and exercises return when they are due.
+Practise what you read. Answers are corrected and diagnosed by cause: "you missed a relevant fact", "you confused a missing condition with an impediment", "your answer is another school's ruling". A mastery map shows what has settled and what needs review, and exercises return when they are due.
 
 • First pack: inheritance
-A solver that works in exact fractions, never approximations — estates are not rounded. It handles exclusion, fixed shares, residuaries, 'awl and radd, correction of shares, successive estates, the grandfather with siblings, and the classic named cases. Switch schools at any point of disagreement and watch the answer change. Where a case falls outside what it can settle, it says so instead of inventing an answer.
+Inheritance cases with each school's opinions and their locations in the books: read them, compare the schools wherever they differ, and practise on them.
 
 • Offline, no account
-No sign-in, nothing sent about you. Your progress and searches stay on your device; backup is yours to keep. The internet is needed only to update content packs, and that update downloads only what changed.
+No sign-in, nothing sent about you. Your progress and searches stay on your device; backup is yours to keep. The internet is needed only to update content packs (downloading only what changed) and, if you choose, to subscribe through Google Play.
 
 • Arabic and English
 Interface, terminology and explanations in both. The original Arabic text stays Arabic, one tap away.
@@ -101,7 +101,7 @@ Reference and search are free and unlimited, with daily exercises. Pro unlocks u
 | هل يجمع التطبيق بيانات أو يشاركها؟ | **لا** | لا حساب ولا تحليلات ولا تتبّع؛ ولا يخرج من الجهاز شيء |
 | هل البيانات مشفّرة أثناء النقل؟ | لا ينطبق (لا تُنقل بيانات مستخدم) | التنزيلُ الوحيد **من** الخادم: ملفّاتُ حزم عامّة |
 | هل يمكن للمستخدم طلب الحذف؟ | نعم — بإلغاء تثبيت التطبيق | كلُّ شيءٍ محليّ |
-| أذونات النظام | **الإنترنت** في بياننا (لتحديث الحزم)، و`com.android.vending.BILLING` تُدمجه مكتبةُ الفوترة عند البناء — لا غير | ⛔ ولا يُطلب إذنٌ يُستنتج منه عتادٌ مطلوب (درسُ رفض Play في منبر). ويُتحقَّق من **البيان المدموج** في ناتج البناء قبل كل رفع (`docs/PLAY_COMPLIANCE.md` §١) |
+| أذونات النظام | **الإنترنت** في بياننا (لتحديث الحزم ولـGoogle Play)، و`com.android.vending.BILLING` و`ACCESS_NETWORK_STATE` تُدمجهما مكتبةُ الفوترة 8.0.0 عند البناء (الثاني من `transport-backend-cct`/`transport-runtime` 3.1.8 لإرسال سجلّاتها إلى Google — ثبت في البيان المدموج 2026-09-30) — لا غير | ⛔ ولا يُطلب إذنٌ يُستنتج منه عتادٌ مطلوب (درسُ رفض Play في منبر). ويُتحقَّق من **البيان المدموج** في ناتج البناء قبل كل رفع (`docs/PLAY_COMPLIANCE.md` §١) |
 | سجلّ الشراء | **لا يُجمع** | يعالجه Google Play على الجهاز؛ والتطبيق يقرأ حالة الاشتراك محلياً ولا يرسلها إلى أحد |
 
 > ⚠️ **يُراجَع عند تعبئة الإقرار (2026-09-29):** الجوابُ «لا» صادقٌ ما دام التطبيق لا يرسل إلا طلبَ تنزيلٍ لملفّاتٍ عامّة؛
@@ -126,7 +126,7 @@ Reference and search are free and unlimited, with daily exercises. Pro unlocks u
    الصفحةُ الجهةَ نفسها وأن تذكر وسيلةَ تواصل.
 2. **الأسعار ومعرّفات منتجات Play** (M7.2) — الاشتراك الشهريّ والسنويّ وخطة المؤسسين.
 3. **حساب المطوّر ورفع الحزمة** (M7.5 الاختبار المغلق، ثم M7.6 الإنتاج).
-4. ⛔ **قبل الرفع: الوصفُ يَعِد بالحلّال والتطبيقُ يُخفيه** — فقرة «أوّل حزمة: المواريث» واللقطة الرابعة تصفان حلّالاً لا يظهر في الإصدار حتى M5.3 (D-027). وهذا عينُ ما تسمّيه سياسة Play «بياناتٍ وصفيّة مضلّلة». فإمّا أن يُرفع بعد M5.3، وإمّا أن تُحذف الفقرة واللقطة من القائمة الأولى (`docs/PLAY_COMPLIANCE.md` §٦).
+4. ✅ **حُسم 2026-09-30 (تدقيق Play، `qa/play_audit/2026-09-30.json`): حُذف وعدُ الحلّال من الوصف وصفحة الهبوط** وبقي التنبيه للّقطة الرابعة. وكان نصُّه: الوصفُ يَعِد بالحلّال والتطبيقُ يُخفيه — فقرة «أوّل حزمة: المواريث» واللقطة الرابعة تصفان حلّالاً لا يظهر في الإصدار حتى M5.3 (D-027). وهذا عينُ ما تسمّيه سياسة Play «بياناتٍ وصفيّة مضلّلة». فإمّا أن يُرفع بعد M5.3، وإمّا أن تُحذف الفقرة واللقطة من القائمة الأولى (`docs/PLAY_COMPLIANCE.md` §٦).
 
 ## ✅ الأصول المصوَّرة — صُنعت 2026-09-20
 | الأصل | الملف | كيف يُعاد |

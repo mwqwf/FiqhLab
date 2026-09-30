@@ -13,9 +13,9 @@
 ### لماذا هو مختلف
 - **لا حكم بلا موضع:** كلُّ قولٍ معه مقتطفٌ حرفيّ من طبعةٍ مسمّاة بصفحتها، ورتبةٌ تقول لك: أهو محكيٌّ عن مصدرٍ واحد، أم متعاضدٌ من مصدرين، أم **منصوصٌ في المذهب**؟
 - **الخلاف يُعرض لا يُخفى:** ولا يُرجَّح عليك؛ ولك أن تختار مذهباً فترى قوله أولاً وتبقى ترى البقية.
-- **مختبرٌ لا اختبار:** تمارينُ تُصحَّح وتُشخَّص («ورّثتَ محجوباً»، «لم تُعِل المسألة»، «جوابك صحيح على مذهبٍ آخر»)، وخريطةُ مستوى تُظهر ما رسخ وما يحتاج مراجعة.
+- **مختبرٌ لا اختبار:** تمارينُ تُصحَّح وتُشخَّص («أغفلتَ واقعةً مؤثّرة»، «خلطتَ بين فوات الشرط ووجود المانع»، «جوابك حكمُ مذهبٍ آخر»)، وخريطةُ مستوى تُظهر ما رسخ وما يحتاج مراجعة.
 - **يعمل بلا إنترنت، وبلا حساب، ولا يُرسل عنك شيئاً.**
-- **أوّل حزمةٍ: المواريث** — بحلّالٍ يحسب بكسورٍ صحيحة (لا تقريب في مال)، ويقول لك متى تكون المسألة موضع خلافٍ فلا يخترع لها جواباً.
+- **أوّل حزمةٍ: المواريث** — مسائلُ الفرائض بأقوال المذاهب فيها ومواضعها من كتبها، تقارن بينها وتتمرّن عليها.
 
 ### للطالب · للمعلّم · لغير المتخصص
 - **طالب العلم:** المتون والمواضع والرتب، و«أرني أعمق» في كل مسألة.
@@ -35,8 +35,8 @@
 A comparative fiqh reference and a training lab: read a question with its opinions, see **who held it** and **from which book and page**, then practise and get your mistake named, not just marked wrong.
 - **No ruling without a source location** — verbatim excerpt, named edition, page, and a trust rank (reported · corroborated · stated in the school).
 - **Disagreement is shown, never hidden**, and never decided for you.
-- **Works offline, no account, nothing leaves your device.**
-- **First pack: inheritance** — exact fractions, and disputed points are declared rather than guessed.
+- **Works offline, no account; your progress and searches never leave your device.**
+- **First pack: inheritance** — inheritance cases with each school's opinions and their sources, to compare and practise.
 <!-- /publish -->
 
 ## ما يلزم قبل النشر (قائمة تحقّق)

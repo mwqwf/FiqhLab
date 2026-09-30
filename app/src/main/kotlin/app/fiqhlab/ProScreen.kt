@@ -63,8 +63,7 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
             offers.isEmpty() -> Text(stringResource(R.string.pro_no_products))
             else -> offers.forEach { o ->
                 Button({ ctx.findActivity()?.let { billing.buy(it, o) } }, Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
-                    Text(codeText("offer", if (o.lifetime) "lifetime" else o.id) + " — " + o.price +
-                        (if (o.trial) " · " + stringResource(R.string.pro_trial) else ""))
+                    Text(offerLabel(o))
                 }
             }
         }
@@ -88,4 +87,38 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
         Spacer(Modifier.height(Spacing.s))
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall)
     }
+}
+
+/**
+ * وسمُ زرّ الخطة: اسمُها ثم سعرُها ودورتُه، ثم مدّةُ التجربة إن كانت (سياسة اشتراكات Play: تُقال قبل الشراء).
+ * الاسمُ من دورة الفوترة لا من معرّف الخطة الخام في Console، فلا يظهر للمستخدم معرّفٌ لاتينيّ (INV-11).
+ * مثال: «سنوي — 24.99 US$ كلّ سنة · تجربة مجانية مدّتها 7 أيام».
+ */
+@Composable
+private fun offerLabel(o: Billing.Offer): String {
+    val period = o.period?.lowercase()
+    val name = when {
+        o.lifetime -> stringResource(R.string.offer_lifetime)
+        period == "p1m" -> stringResource(R.string.offer_monthly)
+        period == "p1y" -> stringResource(R.string.offer_annual)
+        else -> optionalText("offer_${o.id}") ?: stringResource(R.string.offer_plan)
+    }
+    val cycle = if (o.lifetime) stringResource(R.string.pro_one_time)
+        else period?.let { optionalText("every_$it") }?.let { stringResource(R.string.pro_every, it) }
+    val trial = if (!o.trial) null
+        else o.trialPeriod?.lowercase()?.let { optionalText("period_$it") }?.let { stringResource(R.string.pro_trial_len, it) }
+            ?: stringResource(R.string.pro_trial)
+    return buildString {
+        append(name).append(" — ").append(o.price)
+        cycle?.let { append(' ').append(it) }
+        trial?.let { append(" · ").append(it) }
+    }
+}
+
+/** نصُّ مفتاحٍ إن وُجد، وإلا null (لا معرّفَ خاماً على الشاشة). */
+@Composable
+private fun optionalText(key: String): String? {
+    val ctx = LocalContext.current
+    val id = ctx.resources.getIdentifier(key, "string", ctx.packageName)
+    return if (id != 0) ctx.getString(id) else null
 }

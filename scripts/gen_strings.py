@@ -324,7 +324,19 @@ S += FARAID + [
     ("pro_plans", "الخطط", "Plans"),
     ("pro_trial", "تجربة مجانية", "free trial"),
     # سياسة اشتراكات Play: شرطُ التجربة يُقال قبل الشراء لا بعده (PLAY_COMPLIANCE §٤)
-    ("pro_trial_terms", "بعد انتهاء التجربة المجانية يبدأ الاشتراك بالسعر المعروض ويتجدّد تلقائياً، ما لم تُلغه قبل انتهائها من إدارة الاشتراك في Play. ومدّةُ التجربة تظهر في نافذة الشراء قبل التأكيد.", "When the free trial ends, the subscription starts at the price shown and renews automatically unless you cancel before it ends in Play subscription settings. The trial length is shown in the purchase window before you confirm."),
+    # ومدّةُ التجربة ودورةُ الفوترة على زرّ كلّ خطة من `billingPeriod` (تدقيق Play 2026-09-30) لا في نافذة Play وحدها
+    ("pro_trial_terms", "مدّةُ التجربة المجانية ودورةُ التجديد مكتوبتان على زرّ كلّ خطة. فإذا انتهت التجربة بدأ الاشتراك بالسعر المعروض وتجدّد تلقائياً في كلّ دورة، ما لم تُلغه من إدارة الاشتراك في Play؛ ولا تُحاسَب شيئاً إن ألغيته قبل انتهاء التجربة.", "The free-trial length and the renewal period are written on each plan’s button. When the trial ends, the subscription starts at the price shown and renews automatically every period unless you cancel it in Play subscription settings; you are not charged if you cancel before the trial ends."),
+    ("pro_trial_len", "تجربة مجانية مدّتها %1$s", "%1$s free trial"),
+    ("pro_every", "كلّ %1$s", "every %1$s"),
+    ("pro_one_time", "دفعة واحدة", "one-time payment"),
+    ("offer_plan", "اشتراك", "Subscription"),
+    # مددُ Play بصيغة ISO 8601 (`billingPeriod`)؛ والمدّةُ بلا مفتاح تُسكت ولا تُعرض خاماً (INV-11)
+    ("period_p3d", "3 أيام", "3-day"), ("period_p7d", "7 أيام", "7-day"), ("period_p1w", "أسبوع", "1-week"),
+    ("period_p14d", "14 يوماً", "14-day"), ("period_p2w", "أسبوعان", "2-week"), ("period_p30d", "30 يوماً", "30-day"),
+    ("period_p1m", "شهر", "1-month"), ("period_p3m", "3 أشهر", "3-month"), ("period_p6m", "6 أشهر", "6-month"),
+    ("period_p1y", "سنة", "1-year"),
+    ("every_p1w", "أسبوع", "week"), ("every_p1m", "شهر", "month"), ("every_p3m", "3 أشهر", "3 months"),
+    ("every_p6m", "6 أشهر", "6 months"), ("every_p1y", "سنة", "year"),
     ("pro_manage", "إدارة الاشتراك في Play", "Manage subscription in Play"),
     ("pro_restore", "استرجاع المشتريات", "Restore purchases"),
     ("pro_unavailable", "متجر Play غير متاح على هذا الجهاز", "Google Play is not available on this device"),
@@ -332,7 +344,8 @@ S += FARAID + [
     ("free_daily", "المجاني: %1$d تمارين في اليوم، والمرجع والبحث بلا حدّ", "Free: %1$d exercises a day; reference and search are unlimited"),
     ("offer_monthly", "شهري", "Monthly"), ("offer_annual", "سنوي", "Yearly"),
     ("offer_lifetime", "مدى الحياة للمؤسسين", "Founders lifetime"),
-    ("feature_reference", "المرجع: الأقوال بمواضعها ومقتطفاتها", "Reference: opinions with their sources and excerpts"),
+    # ⛔ لا «بمقتطفاتها»: المقتطفُ والصفحةُ في عدسة «متخصص» المدفوعة (تدقيق Play 2026-09-30)
+    ("feature_reference", "المرجع: كل المسائل وأقوال المذاهب فيها", "Reference: every case and the schools’ opinions on it"),
     ("feature_search", "البحث في كل المسائل والمصطلحات", "Search across all cases and terms"),
     ("feature_basic_exercises", "تمارين يومية", "Daily exercises"),
     ("feature_level_map_basic", "خريطة مستواك", "Your level map"),
@@ -346,7 +359,7 @@ S += FARAID + [
     ("feature_export", "تصدير تقدّمك وملاحظاتك", "Export your progress and notes"),
     ("privacy_title", "الخصوصية", "Privacy"),
     # ⛔ يطابق docs/PLAY_COMPLIANCE.md §٣ و`docs/PRIVACY_POLICY.md`: الجهتان الوحيدتان اللتان يتصل بهما التطبيق مسمّاتان
-    ("privacy_body", "لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك أو بلاغاتك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يتصل التطبيق بالإنترنت إلا حين تطلب أنت تحديث حزم المحتوى (من GitHub) أو تفتح صفحة الاشتراك (عبر Google Play، فلا نرى بيانات الدفع)، ويعمل كاملاً بدونه.", "No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page (through Google Play, so we never see payment details), and it works fully without the internet."),
+    ("privacy_body", "لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك أو بلاغاتك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يتصل التطبيق بالإنترنت إلا حين تطلب أنت تحديث حزم المحتوى (من GitHub) أو تفتح صفحة الاشتراك (عبر Google Play، فلا نرى بيانات الدفع، وترسل مكتبةُ الفوترة من Google إليها سجلّاتِ تشخيصٍ لا نتلقّاها)، ويعمل كاملاً بدونه.", "No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page (through Google Play, so we never see payment details; Google’s billing library sends Google diagnostic logs that we never receive), and it works fully without the internet."),
     ("privacy_full", "سياسة الخصوصية كاملة", "Full privacy policy"),
     ("terms_title", "الشروط", "Terms"),
     ("terms_body", "هذا التطبيق يحكي أقوال الفقهاء بمواضعها من كتبها للتعلّم والمقارنة، ولا يُفتي في واقعةٍ بعينها ولا يرجّح على المستخدم. والاشتراك يُجدَّد تلقائياً من حساب Play حتى تُلغيه من إدارة الاشتراك، وخطة المؤسسين شراءٌ مرّةً واحدة.", "This app reports scholars' opinions with their sources for learning and comparison; it issues no fatwa for a specific case and prefers none on your behalf. Subscriptions renew automatically through your Play account until cancelled, and the founders plan is a one-time purchase."),    ("dev_pack_picker", "الحزمة (تطوير)", "Pack (development)"),
@@ -379,6 +392,7 @@ S += FARAID + [
      "The bundled content pack could not be opened. Reinstall or update the app."),
     ("advanced_options", "خيارات متقدّمة", "Advanced options"),
     ("advanced_options_hint", "تحديث الحزم والنسخ الاحتياطي", "Pack updates and backup"),
+    ("state_expanded", "مفتوحة", "Expanded"), ("state_collapsed", "مطويّة", "Collapsed"),
     ("onboarding_later", "اخترنا لك إعداداتٍ مناسبة؛ غيّرها هنا أو من «الإعدادات» متى شئت.",
      "We picked sensible settings for you; change them here or in Settings any time."),
     ("step_n", "الخطوة %1$d", "Step %1$d"),
