@@ -6,18 +6,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -28,9 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Plan
 import java.util.Locale
@@ -40,13 +39,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = Prefs(this)
         val loaded = runCatching { Packs.loadBundled(this) }
+        // edge-to-edge إلزاميٌّ مع targetSdk 36 على Android 15+: الخلفيةُ تُرسم تحت الأشرطة،
+        // والمحتوى يُزاح عنها بـ`safeDrawingPadding` في `FiqhApp` فلا يقع «رجوع» تحت شريط الحالة.
+        enableEdgeToEdge()
         setContent {
-            val dark = isSystemInDarkTheme()
-            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+            FiqhTheme {
                 Surface(Modifier.fillMaxSize()) {
                     loaded.fold(
                         onSuccess = { FiqhApp(it, prefs) },
-                        onFailure = { Text(it.message ?: "pack error", Modifier.padding(24.dp)) },
+                        // ⛔ لا رسالة استثناءٍ خام للمستخدم (INV-11): النصّ مفتاحٌ بلغتيه
+                        onFailure = {
+                            Text(stringResource(R.string.pack_load_error),
+                                Modifier.safeDrawingPadding().padding(Spacing.xl))
+                        },
                     )
                 }
             }
@@ -95,6 +100,14 @@ sealed interface Screen {
     data object Pro : Screen
 }
 
+/** التبويبات الأربعة: وسمٌ وأيقونةٌ مرسومةٌ يدوياً في `res/drawable`. */
+private val TABS = listOf(
+    R.string.tab_reference to R.drawable.ic_nav_reference,
+    R.string.tab_lab to R.drawable.ic_nav_lab,
+    R.string.tab_level to R.drawable.ic_nav_level,
+    R.string.tab_settings to R.drawable.ic_nav_settings,
+)
+
 @Composable
 fun FiqhApp(data: Loaded, prefs: Prefs) {
     val ui = remember { UiState(prefs) }
@@ -106,7 +119,7 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
     CompositionLocalProvider(LocalContext provides ctx, LocalResources provides ctx.resources,
             LocalLayoutDirection provides dir) {
         if (!ui.onboarded) {
-            Onboarding(data, ui)
+            Column(Modifier.safeDrawingPadding()) { Onboarding(data, ui) }
             return@CompositionLocalProvider
         }
         var stack by remember { mutableStateOf(listOf<Screen>(Screen.Tabs)) }
@@ -114,7 +127,8 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
         val go: (Screen) -> Unit = { stack = stack + it }
         val back: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) }
         BackHandler(stack.size > 1) { back() }
-        Column {
+        // الإزاحةُ عن أشرطة النظام (والقاطعةِ ولوحةِ المفاتيح) مرّةً واحدةً هنا لكلّ الشاشات
+        Column(Modifier.safeDrawingPadding()) {
             if (data.manifest.dev) DevBanner()
             when (val s = stack.last()) {
                 is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
@@ -123,11 +137,12 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
                 Screen.Pro -> ProScreen(ui, back)
                 Screen.Tabs -> Scaffold(bottomBar = {
                     NavigationBar {
-                        listOf(R.string.tab_reference, R.string.tab_lab, R.string.tab_level, R.string.tab_settings)
-                            .forEachIndexed { i, label ->
-                                NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = {},
-                                    label = { Text(stringResource(label)) })
-                            }
+                        TABS.forEachIndexed { i, (label, icon) ->
+                            // الوسمُ ظاهرٌ بجوار الأيقونة، فلا وصفَ مكرّراً لقارئ الشاشة
+                            NavigationBarItem(selected = tab == i, onClick = { tab = i },
+                                icon = { Icon(painterResource(icon), contentDescription = null) },
+                                label = { Text(stringResource(label)) })
+                        }
                     }
                 }) { pad ->
                     Column(Modifier.padding(pad)) {

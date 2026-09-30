@@ -63,6 +63,27 @@ class FileProviderTest(unittest.TestCase):
             self.assertEqual(b"IMG", (d / "img" / f"{cid}.jpg").read_bytes())
             self.assertFalse((d / "verdicts.jsonl").exists(), "الانتظارُ لا يكتب حكماً")
 
+    def test_a_second_image_is_its_own_case_and_travels_with_its_batch(self):
+        """الصفحةُ والمجاورة (D-128): بصمتا الصورتين في المعرّف، والثانيةُ تُكتب وتُصدَّر بجوار الأولى."""
+        self.assertEqual(fp.case_id("س", b"A"), fp.case_id("س", [b"A"]), "الصورةُ الواحدة بمعرّفها القديم")
+        self.assertNotEqual(fp.case_id("س", [b"A", b"B"]), fp.case_id("س", b"A"))
+        self.assertNotEqual(fp.case_id("س", [b"A", b"B"]), fp.case_id("س", [b"B", b"A"]))
+        prompt = 'أعد JSON: {"verdict": "correct|wrong|unclear"}'
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            with mock.patch.dict(os.environ, {"FIQHLAB_FILE_PROVIDER": str(d)}, clear=True):
+                with self.assertRaises(llm.Pending):
+                    client(d).ask(prompt, image=[b"PAGE", b"NEXT"])
+            (row,) = fp._rows(d / "cases.jsonl")
+            self.assertEqual(fp.case_id(prompt, [b"PAGE", b"NEXT"]), row["id"])
+            self.assertEqual(b"PAGE", (d / row["image"]).read_bytes())
+            self.assertEqual(b"NEXT", (d / row["image2"]).read_bytes())
+            (b,) = fp.export(d)
+            (it,) = json.loads((b / "cases.json").read_text(encoding="utf-8"))["cases"]
+            self.assertEqual(b"NEXT", (b / it["image2"]).read_bytes(), "الصورتان في مجلّد الدفعة")
+            (d / row["image2"]).unlink()
+            self.assertEqual([], fp.export(d), "⛔ لا تُعرض حالةٌ بنصف صورها")
+
     def test_the_image_fingerprint_is_part_of_the_case(self):
         self.assertNotEqual(fp.case_id("س", b"A"), fp.case_id("س", b"B"))
         self.assertNotEqual(fp.case_id("س", b"A"), fp.case_id("س"))
@@ -148,7 +169,7 @@ class AuditWithFileProviderTest(unittest.TestCase):
             self.assertNotIn("_forge", text)
             self.assertNotIn("claim:", text)
             for r in fp._rows(d / "cases.jsonl"):
-                self.assertLessEqual(set(r), {"id", "kind", "allowed", "prompt", "image"})
+                self.assertLessEqual(set(r), {"id", "kind", "allowed", "prompt", "image", "image2"})
 
             # «الوكيل»: يرى الصورةَ فيحكم — والمحاكاةُ هنا تعرف المزوّرة من الورقة لا من الحالة
             forged = {r["_leaf"] for r in rows if r.get("_forge")}
@@ -281,13 +302,14 @@ class LeavesTest(unittest.TestCase):
 
 
 class AuditorChangeTest(unittest.TestCase):
-    def test_a_changed_auditor_wipes_verdicts_even_with_the_same_tool(self):
+    def test_a_changed_auditor_draws_a_new_sheet_even_with_the_same_tool(self):
+        """⛔ أحكامُ مدقّقٍ آخر لا تُنسب إلى الحاضر ولا تُخلط به — والورقةُ القديمة لا تُمسّ (D-128)."""
         p = pool(120)
         with tempfile.TemporaryDirectory() as tmp, \
              mock.patch.object(av.audit, "items", lambda pack, **kw: p), \
              mock.patch.object(av, "_queue_pending", lambda pack: 0), \
              mock.patch.object(av, "run", lambda sheet, limit=0: None), \
-             mock.patch.object(av, "report", lambda sheet, **kw: {"pass": False}):
+             mock.patch.object(av, "report", lambda sheet, **kw: {"pass": False, "sheet": sheet.name}):
             av.cycle("faraid", out_dir=Path(tmp))
             sheet = next(Path(tmp).glob("faraid.v*.jsonl"))
             head, rows = av.read_sheet(sheet)
@@ -295,8 +317,11 @@ class AuditorChangeTest(unittest.TestCase):
                 r["verdict"], r["by"] = "correct", "machine:groq:qwen/qwen3.8-27b"
             head["auditor"] = ["groq:qwen/qwen3.8-27b"]   # البصمةُ نفسُها والمدقّقُ غيرُه
             av._write(sheet, head, rows)
-            av.cycle("faraid", out_dir=Path(tmp))
-            head2, rows2 = av.read_sheet(sheet)
+            frozen = sheet.read_bytes()
+            res = av.cycle("faraid", out_dir=Path(tmp))
+            self.assertNotEqual(sheet.name, res["sheet"])
+            self.assertEqual(frozen, sheet.read_bytes())
+            head2, rows2 = av.read_sheet(Path(tmp) / res["sheet"])
             self.assertEqual(av.AUDITOR, head2["auditor"])
             self.assertEqual(0, sum(1 for r in rows2 if r.get("verdict")))
 

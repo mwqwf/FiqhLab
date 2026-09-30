@@ -38,7 +38,7 @@
     <string name="compare">Comparison</string>
     <string name="loci">Sources and excerpts</string>
     <string name="show_deeper">Show me deeper</string>
-    <string name="pro_only">Available in Pro</string>
+    <string name="pro_only">Included in full access</string>
     <string name="practice_this">Practise this case</string>
     <string name="report_error">Report an attribution error</string>
     <string name="report_hint">What is wrong?</string>
@@ -55,7 +55,7 @@
     <string name="about">About</string>
     <string name="plan_label">Plan: %1$s</string>
     <string name="plan_free">Free</string>
-    <string name="plan_pro">Pro</string>
+    <string name="plan_pro">Full access</string>
     <string name="pack_label">Pack: %1$s (version %2$d)</string>
     <string name="similar_masail">Similar questions</string>
     <string name="similar_computed">Linked by computation, not by any book — here is the resemblance.</string>
@@ -329,9 +329,9 @@
     <string name="faraid_answer_hint">Write each group\'s total share as a fraction like 1/6, and 0 if excluded</string>
     <string name="faraid_new_problem">Another problem</string>
     <string name="faraid_clear">Clear heirs</string>
-    <string name="pro_title">Pro plan</string>
+    <string name="pro_title">Full access</string>
     <string name="pro_free_forever">Free forever</string>
-    <string name="pro_included">What Pro adds</string>
+    <string name="pro_included">What full access adds</string>
     <string name="pro_plans">Plans</string>
     <string name="pro_trial">free trial</string>
     <string name="pro_trial_terms">When the free trial ends, the subscription starts at the price shown and renews automatically unless you cancel before it ends in Play subscription settings. The trial length is shown in the purchase window before you confirm.</string>
@@ -381,4 +381,17 @@
     <string name="explain_simple">Plain explanation</string>
     <string name="explain_expert">Specialist explanation</string>
     <string name="explain_machine_note">Written by a machine model and checked against this question\'s opinions and sources in a blind review; it prefers no opinion and is not a fatwa.</string>
+    <string name="pack_load_error">The bundled content pack could not be opened. Reinstall or update the app.</string>
+    <string name="advanced_options">Advanced options</string>
+    <string name="advanced_options_hint">Pack updates and backup</string>
+    <string name="onboarding_later">We picked sensible settings for you; change them here or in Settings any time.</string>
+    <string name="step_n">Step %1$d</string>
+    <string name="update_reason_manifest_fetch">The pack manifest could not be fetched</string>
+    <string name="update_reason_manifest_unreadable">The pack manifest is unreadable</string>
+    <string name="update_reason_identity">The offered pack is not the installed one</string>
+    <string name="update_reason_engine_newer">This pack needs a newer version of the app</string>
+    <string name="update_reason_no_chunks">The pack manifest has no content</string>
+    <string name="update_reason_network_cut">The connection dropped during download</string>
+    <string name="update_reason_chunk_hash">A downloaded part failed its checksum and was rejected</string>
+    <string name="update_reason_graph_hash">The assembled content failed the manifest checksum and was rejected</string>
 </resources>

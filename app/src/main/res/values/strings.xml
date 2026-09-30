@@ -38,7 +38,7 @@
     <string name="compare">المقارنة</string>
     <string name="loci">المواضع والمقتطفات</string>
     <string name="show_deeper">أرني أعمق</string>
-    <string name="pro_only">متاح في Pro</string>
+    <string name="pro_only">ضمن الاشتراك الكامل</string>
     <string name="practice_this">تمرّن على هذه المسألة</string>
     <string name="report_error">أبلغ عن خطأ في النسبة</string>
     <string name="report_hint">ما الخطأ؟</string>
@@ -55,7 +55,7 @@
     <string name="about">عن التطبيق</string>
     <string name="plan_label">الخطة: %1$s</string>
     <string name="plan_free">مجانية</string>
-    <string name="plan_pro">Pro</string>
+    <string name="plan_pro">الاشتراك الكامل</string>
     <string name="pack_label">الحزمة: %1$s (إصدار %2$d)</string>
     <string name="similar_masail">مسائل مشابهة</string>
     <string name="similar_computed">قرَنَها الحساب لا نصُّ كتاب — وهذا وجهُ الشبه.</string>
@@ -329,9 +329,9 @@
     <string name="faraid_answer_hint">اكتب نصيب الصنف كلّه كسراً مثل 1/6، و0 للمحجوب</string>
     <string name="faraid_new_problem">مسألة أخرى</string>
     <string name="faraid_clear">امسح الورثة</string>
-    <string name="pro_title">خطة Pro</string>
+    <string name="pro_title">الاشتراك الكامل</string>
     <string name="pro_free_forever">يبقى مجانياً للأبد</string>
-    <string name="pro_included">ما يضيفه Pro</string>
+    <string name="pro_included">ما يضيفه الاشتراك الكامل</string>
     <string name="pro_plans">الخطط</string>
     <string name="pro_trial">تجربة مجانية</string>
     <string name="pro_trial_terms">بعد انتهاء التجربة المجانية يبدأ الاشتراك بالسعر المعروض ويتجدّد تلقائياً، ما لم تُلغه قبل انتهائها من إدارة الاشتراك في Play. ومدّةُ التجربة تظهر في نافذة الشراء قبل التأكيد.</string>
@@ -381,4 +381,17 @@
     <string name="explain_simple">شرحٌ ميسَّر</string>
     <string name="explain_expert">شرحُ المتخصّص</string>
     <string name="explain_machine_note">كتبه نموذجٌ آليّ وطوبق بأقوال المسألة ومواضعها في تحكيمٍ أعمى؛ لا ترجيح فيه ولا فتوى.</string>
+    <string name="pack_load_error">تعذّر فتح حزمة المحتوى المضمّنة. أعد تثبيت التطبيق أو حدّثه.</string>
+    <string name="advanced_options">خيارات متقدّمة</string>
+    <string name="advanced_options_hint">تحديث الحزم والنسخ الاحتياطي</string>
+    <string name="onboarding_later">اخترنا لك إعداداتٍ مناسبة؛ غيّرها هنا أو من «الإعدادات» متى شئت.</string>
+    <string name="step_n">الخطوة %1$d</string>
+    <string name="update_reason_manifest_fetch">تعذّر جلب بيان الحزمة</string>
+    <string name="update_reason_manifest_unreadable">بيان الحزمة غير مقروء</string>
+    <string name="update_reason_identity">الحزمة المعروضة غير الحزمة المثبّتة</string>
+    <string name="update_reason_engine_newer">تحتاج هذه الحزمة إصداراً أحدث من التطبيق</string>
+    <string name="update_reason_no_chunks">بيان الحزمة بلا محتوى</string>
+    <string name="update_reason_network_cut">انقطعت الشبكة أثناء التنزيل</string>
+    <string name="update_reason_chunk_hash">جزءٌ منزَّل لا يطابق بصمته فرُفض</string>
+    <string name="update_reason_graph_hash">المحتوى المركَّب لا يطابق بصمة البيان فرُفض</string>
 </resources>

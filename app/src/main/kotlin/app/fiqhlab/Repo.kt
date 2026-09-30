@@ -68,7 +68,9 @@ class Prefs(ctx: Context) {
         get() = p.getBoolean("onboarded", false)
         set(v) = p.edit().putBoolean("onboarded", v).apply()
     var lang: String
-        get() = p.getString("lang", "ar")!!
+        // افتراضٌ ذكيّ: لغةُ الجهاز إن كانت مدعومة (LANGS)، وإلا العربيةُ الأصل (D-008)
+        get() = p.getString("lang", null)
+            ?: java.util.Locale.getDefault().language.takeIf { it in LANGS } ?: "ar"
         set(v) = p.edit().putString("lang", v).apply()
     var lens: String
         get() = p.getString("lens", "student")!!

@@ -106,6 +106,8 @@ val FiqhType: Typography = Typography().let { t ->
 
 /** المسافاتُ الموحَّدة: بدلُ القيم المبعثرة (4/6/8/10/12/16/20/24.dp) في الشاشات. */
 object Spacing {
+    /** بين سطرين متلاصقين في جدول (صفّ المقارنة، حقل إدخال). */
+    val xxs = 2.dp
     val xs = 4.dp
     val s = 8.dp
     val m = 12.dp

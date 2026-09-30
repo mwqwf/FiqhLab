@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Feature
 import app.fiqhlab.engine.Plan
@@ -47,9 +46,9 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
     val plan by billing.plan.collectAsState()
     LaunchedEffect(Unit) { billing.refresh(ui.prefs) }
     LaunchedEffect(plan) { ui.plan = plan }      // الشراء يظهر أثره في كل الشاشات بلا إعادة تشغيل
-    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
-        Text(stringResource(R.string.pro_title), style = MaterialTheme.typography.titleLarge)
+        Title(stringResource(R.string.pro_title))
         Text(stringResource(R.string.plan_label, codeText("plan", plan.name.lowercase())))
 
         Section(stringResource(R.string.pro_free_forever))
@@ -57,14 +56,14 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
         Section(stringResource(R.string.pro_included))
         Feature.entries.filter { it.pro }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
         Text(stringResource(R.string.free_daily, Capabilities.FREE_DAILY_EXERCISES),
-            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.xs))
 
         Section(stringResource(R.string.pro_plans))
         when {
             available == false -> Text(stringResource(R.string.pro_unavailable))
             offers.isEmpty() -> Text(stringResource(R.string.pro_no_products))
             else -> offers.forEach { o ->
-                Button({ (ctx as? Activity)?.let { billing.buy(it, o) } }, Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Button({ (ctx as? Activity)?.let { billing.buy(it, o) } }, Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
                     Text(codeText("offer", if (o.lifetime) "lifetime" else o.id) + " — " + o.price +
                         (if (o.trial) " · " + stringResource(R.string.pro_trial) else ""))
                 }
@@ -87,7 +86,7 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
         }
         Section(stringResource(R.string.terms_title))
         Text(stringResource(R.string.terms_body))
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s))
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall)
     }
 }

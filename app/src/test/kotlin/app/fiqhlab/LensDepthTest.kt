@@ -2,7 +2,7 @@ package app.fiqhlab
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -56,7 +56,7 @@ class LensDepthTest {
             LocalResources provides ctx.resources,
             LocalLayoutDirection provides LayoutDirection.Rtl,
         ) {
-            MaterialTheme {
+            FiqhTheme(dark = false) {
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize()) {
                         val id = data.masailOf(data.babs.first().str("id")).first().str("id")

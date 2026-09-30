@@ -2,7 +2,6 @@ package app.fiqhlab
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -49,7 +48,7 @@ class StoreShotsTest {
             LocalResources provides ctx.resources,
             LocalLayoutDirection provides LayoutDirection.Rtl,
         ) {
-            MaterialTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { body(data, ui) } } }
+            FiqhTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { body(data, ui) } } }
         }
     }
 

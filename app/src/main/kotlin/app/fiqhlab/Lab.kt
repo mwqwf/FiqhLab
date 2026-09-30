@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -20,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.fiqhlab.engine.Answer
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Exercise
@@ -80,12 +80,11 @@ fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean
 fun LabHome(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
     val done = ui.prefs.doneToday(today())
     val plan = ui.plan
-    Column(Modifier.padding(16.dp)) {
-        Text(stringResource(R.string.tab_lab), style = MaterialTheme.typography.titleLarge)
+    Column(Modifier.padding(Spacing.l), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.s)) {
+        Title(stringResource(R.string.tab_lab))
         if (!Capabilities.allows(plan, Feature.UNLIMITED_EXERCISES)) {
             Text(stringResource(R.string.daily_quota, done, Capabilities.FREE_DAILY_EXERCISES))
         }
-        Spacer(Modifier.height(12.dp))
         Button({ go(Screen.Lab(null)) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_session)) }
         val targetedOk = Capabilities.allows(plan, Feature.TARGETED_PRACTICE)
         OutlinedButton({ go(Screen.Lab(null, targeted = true)) }, Modifier.fillMaxWidth(), enabled = targetedOk) {
@@ -110,7 +109,7 @@ fun LabScreen(
     var grade by remember { mutableStateOf<Grade?>(null) }
     val picked = remember { mutableStateListOf<String>() }
     val grader = remember { Grader(data.graph, data.ev) }
-    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
         val ex = session.getOrNull(index)
         val allowed = Capabilities.exerciseAllowed(ui.plan, ex?.kind ?: Kind.HUKM_ON_MATN, ui.prefs.doneToday(today()))
@@ -125,12 +124,14 @@ fun LabScreen(
             }
         }
         ex!!
-        Text("${index + 1}/${session.size} · ${codeText("kind", ex.kind.code)}", style = MaterialTheme.typography.labelMedium)
-        Text(prompt(data, ui, ex), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 8.dp))
+        // التقدّمُ شريطٌ رفيع بدل «1/5»: يُرى بلمحةٍ ولا يُقرأ
+        LinearProgressIndicator(progress = { (index + 1f) / session.size }, modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s))
+        Text(codeText("kind", ex.kind.code), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
+        Text(prompt(data, ui, ex), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = Spacing.s))
         if (ex.facts.isNotEmpty()) {
             ex.facts.forEach { (v, value) -> Text("• ${data.texts.label(v, ui.lang)}: ${valueText(value)}") }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s))
         // الترتيب: النقرة تُلحق العنصر بموضعه التالي، وتظهر رتبته؛ وغيره اختيار
         val ordering = ex.correct is Answer.Order
         Chips(ex.options.map { it.ref }, { it in picked }, { ref ->
@@ -144,7 +145,7 @@ fun LabScreen(
                 else -> { picked.clear(); picked.add(ref) }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.m))
         val g = grade
         if (g == null) {
             Button({
@@ -162,7 +163,9 @@ fun LabScreen(
                 val right = when (val c = ex.correct) {
                     is Answer.Choice -> c.refs.map { optionLabel(data, ui, it) }.joinToString(" · ")
                     is Answer.Order -> c.refs.mapIndexed { i, r -> "${i + 1}. " + optionLabel(data, ui, r) }.joinToString(" · ")
-                    is Answer.Steps -> c.steps.joinToString(" · ") { it.code }
+                    // ⛔ لا رمزَ خطوةٍ خاماً (INV-11): نصُّها بمفتاحها إن وُجد، وإلا رقمُها
+                    // (مسارٌ لا تبلغه الجلسةُ اليوم: `buildSession` لا يولّد STEPWISE)
+                    is Answer.Steps -> c.steps.mapIndexed { i, st -> stepText(st.code, i + 1) }.joinToString(" · ")
                 }
                 Text(stringResource(R.string.right_answer, right))
                 g.errors.forEach { Text("• " + codeText("err", it.removePrefix("err:"))) }
@@ -197,7 +200,7 @@ fun prompt(data: Loaded, ui: UiState, ex: Exercise): String {
         Kind.QAIDA_APPLY -> stringResource(R.string.q_qaida, t.label(ex.focus["qaida"] as String, ui.lang))
         Kind.USUL_TAGGING -> stringResource(R.string.q_usul)
         Kind.STEPWISE -> stringResource(R.string.q_steps)
-    } + (ex.masalaId?.let { "\n(" + t.label(it, ui.lang) + ")" } ?: "")
+    } + (ex.masalaId?.let { "\n(" + bidi(t.label(it, ui.lang)) + ")" } ?: "")
 }
 
 @Composable
@@ -207,5 +210,15 @@ fun optionLabel(data: Loaded, ui: UiState, ref: String): String = when {
     ref in listOf("shart", "mani", "sabab") -> codeText("role", ref)
     ref in ExerciseGen.SABAB_TYPES -> codeText("sabab", ref)
     ref in ExerciseGen.USUL_TAGS -> codeText("usul", ref)
+    // اسمُ القائل كما في مصدره معزولُ الاتجاه: لا تنقلب أقواسُه «(في أحد قوليه)» في الواجهة الأخرى
+    ref.startsWith("qawl:") -> bidi(data.texts.label(ref, ui.lang))
     else -> data.texts.label(ref, ui.lang)
+}
+
+/** نصُّ خطوةٍ برمزها (`faraid:taqdir` ← `faraid_taqdir`) إن كان له مفتاح، وإلا «الخطوة n». */
+@Composable
+private fun stepText(code: String, n: Int): String {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val id = ctx.resources.getIdentifier(code.replace(':', '_'), "string", ctx.packageName)
+    return if (id != 0) ctx.getString(id) else stringResource(R.string.step_n, n)
 }

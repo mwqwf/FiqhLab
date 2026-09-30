@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -15,7 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import app.fiqhlab.packs.faraid.Heir
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
@@ -54,7 +52,7 @@ class ScreenshotTest {
      * لا على تركيبٍ خاصٍّ بالاختبار.
      */
     @Composable
-    private fun Screen(lang: String, body: @Composable (Loaded, UiState) -> Unit) {
+    private fun Screen(lang: String, dark: Boolean = false, body: @Composable (Loaded, UiState) -> Unit) {
         val base = LocalContext.current
         val ctx = base.localized(lang)
         val data = Packs.loadBundled(ctx)
@@ -65,7 +63,8 @@ class ScreenshotTest {
             LocalResources provides ctx.resources,
             LocalLayoutDirection provides dir,
         ) {
-            MaterialTheme {
+            // سمةُ التطبيق نفسُها (FiqhTheme) لا سمةُ Material الافتراضيّة: اللقطةُ تشهد على الهويّة
+            FiqhTheme(dark = dark) {
                 Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { body(data, ui) } }
             }
         }
@@ -109,6 +108,19 @@ class ScreenshotTest {
         }
     }
 
+    /** الوضعُ الداكن: لوحةٌ مصمَّمةٌ لا مقلوبةٌ آلياً — البدءُ والمسألةُ بعدسة الطالب والإعداداتُ مفتوحةً. */
+    @Test fun dark() {
+        captureRoboImage(file("onboarding_dark_ar")) { Screen("ar", dark = true) { d, u -> Onboarding(d, u) } }
+        captureRoboImage(file("masala_dark_ar")) {
+            Screen("ar", dark = true) { d, u ->
+                MasalaScreen(d, u, d.masailOf(d.babs.first()["id"] as String).first()["id"] as String, {}, {})
+            }
+        }
+        captureRoboImage(file("settings_dark_en")) {
+            Screen("en", dark = true) { d, u -> SettingsTab(d, u, {}, advancedOpen = true) }
+        }
+    }
+
     private fun both(name: String, body: @Composable (Loaded, UiState) -> Unit) {
         capture(name, "ar", body)
         capture(name, "en", body)
@@ -147,7 +159,7 @@ class ScreenshotTest {
     @Config(qualifiers = "w411dp-h1400dp-xhdpi")
     @Test fun faraidHeirsArhamEntered() = capture("faraid_heirs_arham_entered", "ar") { _, _ ->
         val counts = remember { mutableStateMapOf(Heir.MAT_UNCLE to 1) }
-        Column(Modifier.padding(16.dp)) { HeirSections(counts) }
+        Column(Modifier.padding(Spacing.l)) { HeirSections(counts) }
     }
 
     /** سببُ الخلاف بمقتطف ابن رشد الحرفيّ ومصدره (عدسة الطالب). */

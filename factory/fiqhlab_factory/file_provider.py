@@ -12,7 +12,7 @@
   4. يُعاد الأمرُ (1) فتُقرأ الأحكام، ثم `report`.
 
 ⛔ **الضماناتُ في البنية لا في النيّة:**
-  - `cases.jsonl` لا يحمل إلا `id` و`prompt` و`image` و`allowed` و`kind` — **لا `_forge` ولا
+  - `cases.jsonl` لا يحمل إلا `id` و`prompt` و`image` (و`image2` للمجاورة) و`allowed` و`kind` — **لا `_forge` ولا
     معرّفَ دعوى**؛ فالوكيلُ والجلسةُ الأمّ لا يعرفان أيَّ الحالات مزوّرة.
   - الحالةُ المنتظرة **ليست حكماً**: `Pending` يُرفع فلا يُكتب شيءٌ في الورقة ولا في الدعاوى.
   - كلُّ ملفّ أحكامٍ يُستورد تُسجَّل بصمتُه (sha256) في `imports.jsonl`، وما لم يُتحقَّق منه يُرفض.
@@ -43,9 +43,14 @@ TEXT_BATCH = 11    # 10–12 للنصّ
 _LOCK = threading.Lock()   # `audit_visual.run` يسأل من أربعة خيوط
 
 
-def case_id(prompt: str, image: bytes | None = None) -> str:
-    """معرّفُ الحالة: بصمةُ التعليمة **وبصمةُ الصورة** — فصورةٌ أخرى بالتعليمة نفسها حالةٌ أخرى."""
-    fp = hashlib.sha256(image).hexdigest() if image is not None else ""
+def case_id(prompt: str, image: bytes | list[bytes] | None = None) -> str:
+    """معرّفُ الحالة: بصمةُ التعليمة **وبصمةُ الصورة** — فصورةٌ أخرى بالتعليمة نفسها حالةٌ أخرى.
+
+    وحين تكون صورتان (الصفحةُ والمجاورة · D-128) تدخل بصمتاهما معاً بترتيبهما؛ والصورةُ الواحدة
+    بصمتُها كما كانت فلا تتبدّل معرّفاتُ الحالات القائمة.
+    """
+    images = image if isinstance(image, list) else ([] if image is None else [image])
+    fp = "".join(hashlib.sha256(im).hexdigest() for im in images)
     return hashlib.sha256((prompt + fp).encode("utf-8")).hexdigest()[:16]
 
 
@@ -83,10 +88,10 @@ def cases(d: Path) -> dict[str, dict]:
     return out
 
 
-def _split(parts: list[dict]) -> tuple[str, bytes | None]:
+def _split(parts: list[dict]) -> tuple[str, list[bytes]]:
     prompt = "".join(p.get("text", "") for p in parts if "text" in p)
-    image = next((base64.b64decode(p["inline_data"]["data"]) for p in parts if p.get("inline_data")), None)
-    return prompt, image
+    images = [base64.b64decode(p["inline_data"]["data"]) for p in parts if p.get("inline_data")]
+    return prompt, images
 
 
 def answer(d: Path, parts: list[dict]) -> str:
@@ -94,8 +99,9 @@ def answer(d: Path, parts: list[dict]) -> str:
 
     ⛔ لا يُخترع هنا حكمٌ بحال: غيابُ الحكم انتظارٌ لا «unclear» ولا «correct».
     """
-    prompt, image = _split(parts)
-    cid = case_id(prompt, image)
+    prompt, images = _split(parts)
+    cid = case_id(prompt, images)
+    image = images[0] if images else None
     with _LOCK:
         got = verdicts(d).get(cid)
         if got:
@@ -108,6 +114,10 @@ def answer(d: Path, parts: list[dict]) -> str:
                 (d / "img").mkdir(exist_ok=True)
                 (d / "img" / f"{cid}.jpg").write_bytes(image)
                 row["image"] = f"img/{cid}.jpg"
+                if len(images) > 1:
+                    # الصورةُ الثانية: الورقةُ المجاورة حين يعبر الموضعُ حدَّ الصفحة (D-128)
+                    (d / "img" / f"{cid}.2.jpg").write_bytes(images[1])
+                    row["image2"] = f"img/{cid}.2.jpg"
             with (d / "cases.jsonl").open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
     raise Pending(f"الحالة {cid} تنتظر حكمَ الملف في {d}")
@@ -141,6 +151,12 @@ def export(d: Path, image_batch: int = IMAGE_BATCH, text_batch: int = TEXT_BATCH
                         continue   # حالةٌ بلا صورتها لا تُعرض (لا حكمَ على صورةٍ غائبة)
                     shutil.copyfile(src, b / f"{c['id']}.jpg")
                     item["image"] = f"{c['id']}.jpg"
+                if c.get("image2"):
+                    src2 = d / c["image2"]
+                    if not src2.exists():
+                        continue   # ⛔ صورتان مطلوبتان وغابت الثانية: لا تُعرض بنصفها
+                    shutil.copyfile(src2, b / f"{c['id']}.2.jpg")
+                    item["image2"] = f"{c['id']}.2.jpg"
                 items.append(item)
             if not items:
                 shutil.rmtree(b)

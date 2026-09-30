@@ -34,7 +34,7 @@ S = [
     ("opinions", "الأقوال", "Opinions"), ("rationale", "العلّة: %1$s", "Rationale: %1$s"),
     ("sabab", "سبب الخلاف: %1$s", "Cause of disagreement: %1$s"),
     ("compare", "المقارنة", "Comparison"), ("loci", "المواضع والمقتطفات", "Sources and excerpts"),
-    ("show_deeper", "أرني أعمق", "Show me deeper"), ("pro_only", "متاح في Pro", "Available in Pro"),
+    ("show_deeper", "أرني أعمق", "Show me deeper"), ("pro_only", "ضمن الاشتراك الكامل", "Included in full access"),
     ("practice_this", "تمرّن على هذه المسألة", "Practise this case"),
     ("report_error", "أبلغ عن خطأ في النسبة", "Report an attribution error"), ("report_hint", "ما الخطأ؟", "What is wrong?"),
     ("save", "حفظ", "Save"), ("cancel", "إلغاء", "Cancel"),
@@ -45,7 +45,7 @@ S = [
     ("paste_backup", "الصق نسخة احتياطية", "Paste a backup"), ("restore_backup", "استرجع", "Restore"),
     ("restored_ok", "استُرجع التقدّم", "Progress restored"), ("restored_bad", "نسخة غير صالحة", "Invalid backup"),
     ("about", "عن التطبيق", "About"), ("plan_label", "الخطة: %1$s", "Plan: %1$s"),
-    ("plan_free", "مجانية", "Free"), ("plan_pro", "Pro", "Pro"),
+    ("plan_free", "مجانية", "Free"), ("plan_pro", "الاشتراك الكامل", "Full access"),
     ("pack_label", "الحزمة: %1$s (إصدار %2$d)", "Pack: %1$s (version %2$d)"),
     # M5.9 · D-051: «مسائل مشابهة» محسوبةٌ عندنا لا محكيّةٌ عن كتاب — فيُقال ذلك للقارئ صراحةً
     ("similar_masail", "مسائل مشابهة", "Similar questions"),
@@ -310,9 +310,9 @@ S += FARAID + [
     ("faraid_answer_hint", "اكتب نصيب الصنف كلّه كسراً مثل 1/6، و0 للمحجوب", "Write each group's total share as a fraction like 1/6, and 0 if excluded"),
     ("faraid_new_problem", "مسألة أخرى", "Another problem"),
     ("faraid_clear", "امسح الورثة", "Clear heirs"),
-    ("pro_title", "خطة Pro", "Pro plan"),
+    ("pro_title", "الاشتراك الكامل", "Full access"),
     ("pro_free_forever", "يبقى مجانياً للأبد", "Free forever"),
-    ("pro_included", "ما يضيفه Pro", "What Pro adds"),
+    ("pro_included", "ما يضيفه الاشتراك الكامل", "What full access adds"),
     ("pro_plans", "الخطط", "Plans"),
     ("pro_trial", "تجربة مجانية", "free trial"),
     # سياسة اشتراكات Play: شرطُ التجربة يُقال قبل الشراء لا بعده (PLAY_COMPLIANCE §٤)
@@ -366,6 +366,22 @@ S += FARAID + [
     ("explain_expert", "شرحُ المتخصّص", "Specialist explanation"),
     ("explain_machine_note", "كتبه نموذجٌ آليّ وطوبق بأقوال المسألة ومواضعها في تحكيمٍ أعمى؛ لا ترجيح فيه ولا فتوى.",
      "Written by a machine model and checked against this question's opinions and sources in a blind review; it prefers no opinion and is not a fatwa."),
+    # الهويّة والتبسيط (2026-09-30): ما كان رمزاً خاماً أو ميزةً مبعثرة صار مفتاحاً بلغتيه (INV-10 · INV-11)
+    ("pack_load_error", "تعذّر فتح حزمة المحتوى المضمّنة. أعد تثبيت التطبيق أو حدّثه.",
+     "The bundled content pack could not be opened. Reinstall or update the app."),
+    ("advanced_options", "خيارات متقدّمة", "Advanced options"),
+    ("advanced_options_hint", "تحديث الحزم والنسخ الاحتياطي", "Pack updates and backup"),
+    ("onboarding_later", "اخترنا لك إعداداتٍ مناسبة؛ غيّرها هنا أو من «الإعدادات» متى شئت.",
+     "We picked sensible settings for you; change them here or in Settings any time."),
+    ("step_n", "الخطوة %1$d", "Step %1$d"),
+    ("update_reason_manifest_fetch", "تعذّر جلب بيان الحزمة", "The pack manifest could not be fetched"),
+    ("update_reason_manifest_unreadable", "بيان الحزمة غير مقروء", "The pack manifest is unreadable"),
+    ("update_reason_identity", "الحزمة المعروضة غير الحزمة المثبّتة", "The offered pack is not the installed one"),
+    ("update_reason_engine_newer", "تحتاج هذه الحزمة إصداراً أحدث من التطبيق", "This pack needs a newer version of the app"),
+    ("update_reason_no_chunks", "بيان الحزمة بلا محتوى", "The pack manifest has no content"),
+    ("update_reason_network_cut", "انقطعت الشبكة أثناء التنزيل", "The connection dropped during download"),
+    ("update_reason_chunk_hash", "جزءٌ منزَّل لا يطابق بصمته فرُفض", "A downloaded part failed its checksum and was rejected"),
+    ("update_reason_graph_hash", "المحتوى المركَّب لا يطابق بصمة البيان فرُفض", "The assembled content failed the manifest checksum and was rejected"),
 ]
 
 

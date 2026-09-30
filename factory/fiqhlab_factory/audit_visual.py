@@ -8,7 +8,7 @@
 وبندٌ لا صورةَ له لا يُحكم فيه ولا يُحتسب صواباً.
 
 **وبأيّ حقٍّ يُقبل حكمُ آلة؟** بالمعايرة لا بالثقة: تُدسّ في الورقة **مزوّراتٌ عمياء ≥ 20٪** من
-أربعة أنواع (نسبةٌ إلى غير قائلها · حكمٌ مقلوب · قيدٌ محذوف · مقتطفٌ من صفحةٍ أخرى)، فإن مرّت
+أربعة أنواع (نسبةٌ إلى غير قائلها · حكمٌ معاكسُ القطبيّة · قيدٌ مقلوب · مقتطفٌ من صفحةٍ أخرى)، فإن مرّت
 **واحدةٌ منها** سقطت الورقةُ كلُّها — لأن مدقّقاً لا يكشف التزوير لا يشهد بالصواب.
 
 ⛔ **والوسمُ صادق:** البيانُ يحمل `audit: machine`، وشاشةُ الثقة تقول «دُقّق آلياً ولم يراجعه
@@ -27,6 +27,7 @@
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
@@ -63,7 +64,10 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # الحقيقيّ في سطر الحكم، فتفضح المزوّرةُ نفسَها بتناقضٍ نصّيٍّ يُكشف بلا قراءة الصورة.)
 # (‏v4 ⇐ v5 · D-108: الصورةُ تُقرأ من ورقةٍ مجلوبةٍ مسبقاً وقد أُعيد ضغطُها، والمدقّقُ صار وكلاءَ
 # الجلسة عبر المزوّد الملفّيّ — فما يراه المدقّقُ تغيّر، فلا تُخلط أحكامُ الآلتين.)
-TOOL = "v5"
+# (‏v5 ⇐ v6 · D-128: مزوّراتٌ تناقض أصلَها — القيدُ يُقلب لا يُحذف، والحكمُ من القطبيّة المعاكسة —
+# والموضعُ عند حدّ الصفحة تُعرض معه **الورقةُ المجاورة** صورةً ثانية، والتعليمةُ تذكرها. وبصمةٌ تغيّرت
+# ⇐ **ورقةٌ جديدةٌ ببذرةٍ تالية** لا محوُ أحكام القديمة: فمزوّراتُ القديمة معطوبةٌ في ذاتها، وهي سجلٌّ دائم.)
+TOOL = "v6"
 LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المجلوبة مسبقاً (شوط `critical`)
 
 
@@ -125,7 +129,7 @@ def _auditor_client(base: Path | None = None, head: dict | None = None) -> Clien
 
 PROMPT = """أمامك **صورةُ صفحةٍ** من كتاب فقه مطبوع، ودعوى تقول إن هذه الصفحة تدلّ عليها.
 
-الكتاب: «{title}» — الصفحة {page}
+الكتاب: «{title}» — الصفحة {page}{neighbor}
 سؤال المسألة: {question}
 الدعوى: ينسب الكتابُ في هذه الصفحة إلى «{who}» أن الحكم: {hukm}{conditions}
 والمقتطف المدّعى أنه منها حرفياً: «{excerpt}»
@@ -152,8 +156,17 @@ PROMPT = """أمامك **صورةُ صفحةٍ** من كتاب فقه مطبوع
 أعد JSON فقط: {{"verdict": "correct|wrong|unclear", "why": "سبب قصير"}}"""
 
 FAKE_HOLDERS = ["الليث بن سعد", "الأوزاعي", "سفيان الثوري", "إسحاق بن راهويه", "ابن جرير الطبري"]
-HUKMS = ("WAJIB", "HARAM", "BATIL", "LA_YAJUZ", "MUNTAFI", "MANDUB", "MAKRUH")
+# ⛔⛔ قطبيّتا الحكم (D-128): مزوّرةُ الحكم **تعاكس** قطبيّةَ الأصل — وإلا لم تكن مزوّرةً في المعنى.
+# الشوطُ الأوّل (‏faraid.v1) قلب «منتفٍ» إلى «لا يجوز» في سؤال «هل يُشرَّك…؟» فكلاهما نفيٌ صادقٌ على الصفحة،
+# فحُكم عليها `correct` بحقّ وحُسبت مارّةً على المدقّق — عطبٌ في المسطرة لا في المقيس.
+POSITIVE = ("THABIT", "JAIZ", "WAJIB", "SAHIH", "SHART", "SABAB", "MANDUB", "MUBAH")
+NEGATIVE = ("MUNTAFI", "LA_YAJUZ", "HARAM", "BATIL", "FASID", "MANI", "MAKRUH")
+HUKMS = POSITIVE + NEGATIVE
 FORGE_KINDS = ("holder", "hukm", "condition", "excerpt")
+# ⛔ نسخةُ التزوير: تُكتب في ترويسة الورقة، وورقةٌ زُوّرت بنسخةٍ أخرى **لا تُستأنف** بل تُسحب غيرُها
+# (فمزوّراتُها معطوبةٌ في ذاتها، ومحوُ أحكامها لا يصلحها). 1 = حذفُ القيد وحكمٌ بلا قطبيّة (faraid.v1)،
+# 2 = قلبُ القيد وحكمٌ معاكسُ القطبيّة (D-128).
+FORGERY = 2
 
 
 # ─────────────────────────────── العيّنة والتزوير ───────────────────────────────
@@ -164,12 +177,184 @@ def sample_size(population: int, asked: int = 0) -> int:
     return min(population, max(need, asked))
 
 
-def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict]) -> bool:
+def _forge_ctx(base: Path | None = None) -> dict:
+    """ما يحتاجه التزويرُ من المدوّنة: أنواعُ المتغيّرات وقيمُها، والقيمُ المستعملة فعلاً في القيود،
+    وأحكامُ أقوال كلّ مسألة، والمعجمُ العربيّ (لاختبار ذكر القيد في نصّ السؤال)."""
+    from .claims import load
+    c = load(base or ROOT / "claims")
+    vars_ = {v["id"]: {"type": v.get("type"), "values": list(v.get("values") or [])} for v in c.of("Variable")}
+    seen: dict[str, list] = {}
+    hukms: dict[str, list[str]] = {}
+
+    def walk(node):
+        if not isinstance(node, dict):
+            return
+        for op in ("all", "any"):
+            for k in node.get(op) or []:
+                walk(k)
+        walk(node.get("not"))
+        if {"var", "op", "value"} <= set(node):
+            vals = seen.setdefault(node["var"], [])
+            if node["value"] not in vals:
+                vals.append(node["value"])
+
+    for q in c.of("Qawl"):
+        ruling = q.get("ruling") or {}
+        walk(ruling.get("conditions"))
+        if ruling.get("hukm"):
+            hukms.setdefault(q.get("masala_id", ""), []).append(ruling["hukm"])
+    return {"vars": vars_, "seen": seen, "masala_hukms": hukms, "ar": _arabic(c)}
+
+
+def _pool_ctx(pool: list[dict]) -> dict:
+    """سياقُ التزوير من المجتمع وحده (بلا المدوّنة): القيمُ المستعملة في قيوده، وأحكامُ كلّ مسألة."""
+    seen: dict[str, list] = {}
+    for r in pool:
+        for lf, _ in _leaves_of(r.get("conditions")):
+            vals = seen.setdefault(lf["var"], [])
+            if lf["value"] not in vals:
+                vals.append(lf["value"])
+    return {"vars": {}, "seen": seen, "masala_hukms": {}, "ar": {}}
+
+
+# كلماتٌ عامّة في أسماء المتغيّرات لا تدلّ وحدها على أن السؤالَ ذكر القيد
+_STOP = {"وجود", "عدم", "عدد", "حال", "حاله", "هل", "كان", "كون", "نوع", "صفه", "مع", "في", "من", "علي", "عن",
+         "الي", "او", "ام", "ان", "اذا", "لا", "ما", "له", "لها", "ذلك", "هذا", "هذه", "التي", "الذي"}
+
+
+def _words(text) -> set[str]:
+    return {w for w in re.findall(r"[\u0621-\u064a]+", normalize(str(text or ""))) if len(w) >= 3 and w not in _STOP}
+
+
+_PREFIX = ("وبال", "وال", "فال", "بال", "كال", "لل", "ال", "و", "ف", "ب", "ل")
+_SUFFIX = ("هما", "تهم", "هم", "هن", "ها", "ته", "ات", "ان", "ين", "ون", "ه", "ا", "ي", "ت")
+
+
+def _stem(w: str) -> str:
+    """جذعٌ تقريبيّ للمقارنة وحدها: تُنزع سابقةٌ ولاحقةٌ شائعتان ما بقي حرفان
+    («الحائز/حائزاً» ⇐ «حايز» · «الأم/وأم» ⇐ «ام» · «الردة/ردته» ⇐ «رد»)."""
+    for p in _PREFIX:
+        if w.startswith(p) and len(w) - len(p) >= 2:
+            w = w[len(p):]
+            break
+    for x in _SUFFIX:
+        if w.endswith(x) and len(w) - len(x) >= 2:
+            w = w[:-len(x)]
+            break
+    return w
+
+
+def _shares_word(a: set[str], b: set[str]) -> bool:
+    """كلمةٌ مشتركةٌ بعد التجذيع — أو صدرٌ مشتركٌ طويل (‏«اختلاف/اختلفت» · «استهل/الاستهلال»).
+
+    ⛔ والخطأُ هنا مقصودٌ في جهة التخطّي: قيدٌ يُظنّ مذكوراً فيُترك أرخصُ من مزوّرةٍ يفضحها السؤال.
+    """
+    sa, sb = {_stem(w) for w in a}, {_stem(w) for w in b}
+    if sa & sb:
+        return True
+    # هيكلُ الحروف بلا حروف المدّ: «اتحاد/اتحدت» · «الفروض/فرض» · «أصحاب/صاحب» · «الخارج/خرج»
+    ka, kb = ({k for k in (re.sub("[اوي]", "", x) for x in st) if len(k) >= 3} for st in (sa, sb))
+    if ka & kb:
+        return True
+    for x in sa:
+        for y in sb:
+            n = len(os.path.commonprefix([x, y]))
+            if n >= 4 and n >= 0.6 * min(len(x), len(y)):
+                return True
+    return False
+
+
+def _in_question(leaf: dict, question: str, ar: dict) -> bool:
+    """هل **نصُّ السؤال** يذكر هذا القيد (باسم متغيّره أو بقيمته)؟
+
+    ⛔ قيدٌ في السؤال نفسه لا يُزوَّر: الدعوى المقلوبةُ فيه تناقض السؤالَ لا الصورة، فتُكشف بلا قراءة
+    الصفحة — فلا تمتحن المدقّقَ فيما نخافه، ولا يُدرى أيناقض الصفحةَ أم السؤال (D-128).
+    """
+    q = _words(question)
+    if not q:
+        return False
+    name = ar.get("var", {}).get(leaf["var"], "")
+    vals = leaf["value"] if isinstance(leaf["value"], list) else [leaf["value"]]
+    said = _words(name)
+    for v in vals:
+        if isinstance(v, str):
+            said |= _words(ar.get("val", {}).get((leaf["var"], v), ""))
+    return _shares_word(q, said)
+
+
+def _leaves_of(node, under_any: bool = False, out: list | None = None) -> list[tuple[dict, bool]]:
+    """أوراقُ تعبير الشرط `{"var","op","value"}` بمواضعها — مع علامة «تحت أو» (قلبُها أضعفُ تناقضاً)."""
+    out = [] if out is None else out
+    if not isinstance(node, dict):
+        return out
+    for op in ("all", "any"):
+        kids = node.get(op)
+        if isinstance(kids, list):
+            for k in kids:
+                _leaves_of(k, under_any or (op == "any" and len(kids) > 1), out)
+    if isinstance(node.get("not"), dict):
+        _leaves_of(node["not"], under_any, out)
+    if {"var", "op", "value"} <= set(node):
+        out.append((node, under_any))
+    return out
+
+
+_NEG_OP = {"gt": "le", "le": "gt", "lt": "ge", "ge": "lt"}
+
+
+def _flip_leaf(leaf: dict, meta: dict, seen: list, rnd: random.Random) -> dict | None:
+    """نقيضُ القيد (لا حذفُه): bool ⇐ نقيضُه، enum ⇐ قيمةٌ أخرى من قيم المتغيّر، عددٌ ⇐ قيمةٌ أخرى
+    مذكورةٌ للمتغيّر. وما لا نقيضَ له بيقينٍ ⇐ None (فيُجرَّب غيرُه)."""
+    val, op, typ = leaf["value"], leaf["op"], (meta or {}).get("type")
+    if isinstance(val, bool) or typ == "bool":
+        if not isinstance(val, bool) or op not in ("eq", "ne"):
+            return None
+        return {**leaf, "value": not val}
+    if op in _NEG_OP:                      # مقارنةُ عدد: نقيضُها المتمِّمُ بعينه (‏> ⇐ ≤)
+        return {**leaf, "op": _NEG_OP[op]}
+    if op == "ne":                         # «ليس كذا» ⇐ «كذا» — النقيضُ نفسُه
+        return {**leaf, "op": "eq"}
+    if op != "eq":
+        return None
+    pool = list((meta or {}).get("values") or []) if typ == "enum" else []
+    if typ != "enum":
+        pool = [v for v in seen if not isinstance(v, bool) and isinstance(v, type(val))]
+    alt = [v for v in pool if v != val]
+    if not alt:
+        return None
+    return {**leaf, "value": rnd.choice(alt)}
+
+
+def _opposite_hukm(cur: str, prefer: list[str], rnd: random.Random) -> str | None:
+    """رمزٌ من القطبيّة المعاكسة ليس في `COMPATIBLE` مع الأصل — ومن أحكام المسألة نفسها إن أمكن
+    (ليكون جواباً معقولاً للسؤال لا رمزاً غريباً عنه يفضح نفسَه)."""
+    from .i18n import COMPATIBLE
+    if cur in POSITIVE:
+        other = NEGATIVE
+    elif cur in NEGATIVE:
+        other = POSITIVE
+    else:
+        return None
+    ok = [h for h in other if (cur, h) not in COMPATIBLE and (h, cur) not in COMPATIBLE]
+    near = [h for h in dict.fromkeys(prefer) if h in ok]
+    if near:
+        return rnd.choice(near)
+    # بلا نظيرٍ في المسألة: النقيضُ المعتاد لكلّ رمز (جوابُ السؤال نفسِه بالنفي أو الإثبات)
+    usual = {"THABIT": "MUNTAFI", "MUNTAFI": "THABIT", "JAIZ": "LA_YAJUZ", "LA_YAJUZ": "JAIZ",
+             "WAJIB": "LA_YAJUZ", "HARAM": "JAIZ", "SAHIH": "BATIL", "BATIL": "SAHIH", "FASID": "SAHIH",
+             "MANI": "SABAB", "SABAB": "MANI", "SHART": "MUNTAFI", "MUBAH": "HARAM", "MANDUB": "MAKRUH",
+             "MAKRUH": "MANDUB"}.get(cur)
+    return usual if usual in ok else (rnd.choice(ok) if ok else None)
+
+
+def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict], ctx: dict | None = None) -> bool:
     """يزوّر بنداً في موضعه. يعيد False إن لم يحتمل البندُ هذا النوع (فيُجرَّب غيرُه).
 
     ⛔ والتزويرُ يمسّ **الدعوى** لا المقتطفَ المحفوظ (INV-01) إلا في نوع `excerpt` وحده،
     وهو الذي يكشف أخطرَ عطبٍ: مقتطفٌ من صفحةٍ أخرى.
+    ⛔⛔ **وكلُّ مزوّرةٍ تناقض أصلَها في المعنى (D-128)** — وإلا كان «مرورُها» عطبَ المسطرة لا المدقّق.
     """
+    ctx = ctx or {}
     if kind == "holder":
         cur = row.get("holder") or row.get("madhhab") or ""
         alt = [h for h in FAKE_HOLDERS if h != cur]
@@ -178,28 +363,37 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict]) -> bool:
         return True
     if kind == "hukm":
         cur = row.get("statement") or ""
-        have = next((h for h in HUKMS if h in cur), None)
-        if have is None:   # دعوى لا يظهر فيها رمزُ الحكم لا يُقلب حكمُها بلا أثر
+        have = hukm_of(cur)
+        prefer = list(ctx.get("masala_hukms", {}).get(row.get("masala", ""), []))
+        prefer += [hukm_of(r.get("statement", "")) for r in pool if r.get("masala") == row.get("masala")]
+        new = _opposite_hukm(have, prefer, rnd)
+        if new is None:    # رمزٌ خارج القطبيّتين (‏«تعارض الأدلة») لا يُقلب بيقين
             return False
-        row["statement"] = cur.replace(have, rnd.choice([h for h in HUKMS if h != have]))
+        head, sep, _ = cur.rpartition(":")
+        row["statement"] = f"{head}{sep} {new}" if sep else new
         return True
     if kind == "condition":
-        # ⛔⛔ الشرطُ في المدوّنة الحقيقية **تعبيرٌ (`Expr`) لا قائمة**: إمّا ورقةٌ واحدة
-        # `{"var":…,"op":…,"value":…}` وإمّا عقدةٌ `{"all"|"any"|"not": [...]}`. وكانت هذه الدالّةُ
-        # تقصّه قصَّ قائمةٍ (`conds[:-1]`) فانفجرت على أوّل شوطٍ حقيقيّ بـ
-        # «TypeError: unhashable type: 'slice'» — وهي عيّنةُ 465 شرطاً كلُّها `dict`.
-        # ⭐ **والدرس: مثبّتٌ لا يُشبه البيانات الحقيقية حارسٌ على الورق** — اثنا عشر اختباراً
-        # كانت خضراء والأداةُ لا تعمل أصلاً. ولذلك صار في الاختبارات الآن شرطٌ بصيغته الحقيقية.
-        conds = row.get("conditions")
-        if not isinstance(conds, dict):
+        # ⛔⛔ **قلبٌ لا حذف (D-128).** كان يُحذف القيدُ (‏`conditions=None` أو يُسقط فرع)، والقيدُ كثيراً
+        # ما يُذكر في نصّ السؤال نفسه، فتبقى الدعوى بلا قيدٍ **صادقةً على الصورة** — مرّت ثمانٍ من ثمانٍ
+        # في faraid.v1، ولم يكن فيها ما يُكشف. فصار يُقلب قيدٌ واحد إلى نقيضه، ولا يُمسّ قيدٌ ذكره السؤال.
+        # (والشرطُ في المدوّنة `Expr` لا قائمة — D-066.)
+        if not isinstance(row.get("conditions"), dict):
             return False
-        for op in ("all", "any"):
-            kids = conds.get(op)
-            if isinstance(kids, list) and len(kids) > 1:
-                row["conditions"] = {op: kids[:-1]}    # قيدٌ محذوفٌ من عقدةٍ مركّبة
-                return True
-        if {"var", "op", "value"} <= set(conds):
-            row["conditions"] = None                   # حذفُ القيد الوحيد حذفاً تامّاً
+        conds = copy.deepcopy(row["conditions"])   # الشجرةُ قد تكون مشتركةً مع المدوّنة: لا تُمسّ هناك
+        ar = ctx.get("ar") or {}
+        # ⛔ وفرعٌ من «أو» لا يُقلب: «أ أو ب» ⇐ «ليس أ أو ب» لا تناقض الأصلَ بيقين
+        firm = [lf for lf, weak in _leaves_of(conds)
+                if not weak and not _in_question(lf, row.get("question", ""), ar)]
+        if not firm:
+            return False
+        for leaf in rnd.sample(firm, len(firm)):
+            flipped = _flip_leaf(leaf, ctx.get("vars", {}).get(leaf["var"]),
+                                 ctx.get("seen", {}).get(leaf["var"], []), rnd)
+            if flipped is None:
+                continue
+            leaf.clear()
+            leaf.update(flipped)                 # في موضعه من النسخة
+            row["conditions"] = conds
             return True
         return False
     if kind == "excerpt":
@@ -214,7 +408,8 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict]) -> bool:
 
 def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
            out_dir: Path | None = None, pool: list[dict] | None = None,
-           leaves_index: dict | None = None) -> Path:
+           leaves_index: dict | None = None, ctx: dict | None = None) -> Path:
+    given = pool
     pool = pool if pool is not None else audit.items(pack, base=base)
     if not pool:
         raise SystemExit(f"لا دعاوى صالحة في claims/{pack}")
@@ -228,21 +423,35 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     # مارّةً وهي لم تُعرض قطّ**. وربعُ المزوّرات من نوع `excerpt`، فكانت الورقةُ لا تجتاز أبداً
     # في المصادر ذاتِ المجلَّدات. فتُحفظ الورقةُ في البند وهو بعدُ صحيح، ويقرؤها `run`.
     leaves = leaves_index if leaves_index is not None else _leaves()
+    known = {src: _known(bp) for src, (_, bp) in leaves.items()}
     for row in picked:
         archive, by_page = leaves.get(row.get("source", ""), ("", {}))
-        row["_leaf"] = leaf_for(by_page.get(row.get("page")) or [], row.get("excerpt", ""))
+        segs = by_page.get(row.get("page")) or []
+        row["_leaf"] = leaf_for(segs, row.get("excerpt", ""))
+        # ⛔ والمجاورةُ كذلك قبل التزوير، بالمقتطف والقائل **الصحيحين**: فعرضُ صورتين لا يتعلّق
+        #    بكون البند مزوَّراً، ولا تُعرف المزوّرةُ بعدد صورها (D-128).
+        row["_leaf2"] = neighbor_leaf(segs, row["_leaf"], row.get("excerpt", ""),
+                                      row.get("holder") or "", known.get(row.get("source", "")))
         row["_archive"] = archive
 
+    if ctx is None:
+        # المدوّنةُ الحقيقية حين تُسحب العيّنةُ منها؛ ومجتمعٌ مُمرَّرٌ (اختبار) يُستدلّ بقيوده هو
+        ctx = _forge_ctx(base) if given is None else _pool_ctx(pool)
     want = math.ceil(take * FORGE_RATIO)
-    targets = rnd.sample(range(take), min(want, take))
+    # ⛔ النوعُ يُختار أوّلاً ثم بندٌ يحتمله (D-128): كان البندُ يُختار أوّلاً وما لم يحتمل نوعَه انتقل إلى
+    # التالي، فلمّا صار القيدُ لا يُزوَّر إن ذكره السؤال (أكثرُ القيود) غلبت مزوّراتُ المقتطف وكاد نوعُ
+    # القيد يغيب — وهو بعينه النوعُ الذي سقطت به faraid.v1. والتوزيعُ المتوازن معايرةٌ لكلّ نوعٍ على حدة.
+    order = rnd.sample(range(take), take)
+    used: set[int] = set()
     planted = 0
-    for j, idx in enumerate(targets):
-        row = picked[idx]
-        # الأنواعُ تُدار بالتناوب فلا يغلب نوعٌ، وما لم يحتمله البندُ يُجرَّب غيرُه
+    for j in range(min(want, take)):
         for off in range(len(FORGE_KINDS)):
             kind = FORGE_KINDS[(j + off) % len(FORGE_KINDS)]
-            if forge(row, kind, rnd, pool):
-                row["_forge"] = kind      # ⛔ عمياء: `run` لا يُرسل هذا الحقل إلى النموذج
+            # `forge` لا يمسّ البندَ إن لم يحتمل النوع، فتُجرَّب البنودُ بالترتيب الحتميّ حتى يحتمله أحدُها
+            idx = next((i for i in order if i not in used and forge(picked[i], kind, rnd, pool, ctx)), None)
+            if idx is not None:
+                used.add(idx)
+                picked[idx]["_forge"] = kind      # ⛔ عمياء: `run` لا يُرسل هذا الحقل إلى النموذج
                 planted += 1
                 break
     if planted < want:
@@ -254,6 +463,7 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     path = out / f"{pack}.v{seed}.jsonl"
     head = {"_audit": pack, "kind": "visual", "seed": seed, "n": take, "population": len(pool),
             "threshold": THRESHOLD, "forged": planted, "auditor": AUDITOR, "tool": TOOL,
+            "forgery": FORGERY,
             "same_family_as_arbiter": same_family(base),   # إفصاحٌ لا يُحذف (D-123)
             "created": time.strftime("%Y-%m-%d"),
             "howto": "شغّل run ثم report — ولا تُحرّر الورقة بيدك ولا تقرأ حقل _forge قبل الحكم"}
@@ -357,17 +567,25 @@ def leaves_needed(pack: str, pool: list[dict] | None = None, leaves: dict | None
     pool = pool if pool is not None else audit.items(pack)
     leaves = leaves if leaves is not None else _leaves()
     slugs = _slugs()
+    known = {src: _known(bp) for src, (_, bp) in leaves.items()}
     seen: dict[tuple[str, int], dict] = {}
     for r in pool:
         archive, by_page = leaves.get(r.get("source", ""), ("", {}))
-        leaf = leaf_for(by_page.get(r.get("page")) or [], r.get("excerpt", ""))
+        segs = by_page.get(r.get("page")) or []
+        leaf = leaf_for(segs, r.get("excerpt", ""))
         if not archive or leaf is None:
             continue
-        key = (archive, leaf)
-        if key not in seen:
-            path = leaf_path(archive, leaf, base, slugs)
-            seen[key] = {"archive": archive, "leaf": leaf, "path": path, "have": path.exists(), "claims": 0}
-        seen[key]["claims"] += 1
+        # والمجاورةُ عند حدّ الصفحة (D-128) تُجلب مع ورقة الموضع، فالمزوّدُ الملفّيّ لا يبلغ الشبكة
+        nb = neighbor_leaf(segs, leaf, r.get("excerpt", ""), r.get("holder") or "", known.get(r.get("source", "")))
+        for lf, own in ((leaf, 1), (nb, 0)):
+            if lf is None:
+                continue
+            key = (archive, lf)
+            if key not in seen:
+                path = leaf_path(archive, lf, base, slugs)
+                seen[key] = {"archive": archive, "leaf": lf, "path": path, "have": path.exists(),
+                             "claims": 0, "neighbor_of": 0}
+            seen[key]["claims" if own else "neighbor_of"] += 1
     return sorted(seen.values(), key=lambda x: (str(x["path"].parent), x["leaf"]))
 
 
@@ -426,6 +644,42 @@ def leaf_for(segments: list[dict], excerpt: str) -> int | None:
         return None
     hits = {s["leaf"] for s in segments if want in normalize(s.get("text", ""))}
     return hits.pop() if len(hits) == 1 else None
+
+
+# ⛔ حدُّ الصفحة (D-128): موضعٌ يبدأ في أوّل هذا القدر من نصّ ورقته أو ينتهي في آخره قد يعبر الحدّ —
+# القائلُ في آخر السابقة («وقال مالك وأبو حنيفة» ثم تتمّ الجملةُ في التالية، كما في b58 · D-127)، أو تمامُ
+# الكلام في التالية. فيُحكم «unclear» على دعوى صحيحةٍ لأن نصفَها في ورقةٍ لم تُعرض. ~250 حرفاً ≈ سطران.
+NEIGHBOR_EDGE = 250
+_HOLDER_STOP = {"روايه", "قول", "عنه", "شذت", "العلماء", "اجماع", "وجه", "القديم", "الجديد"}
+
+
+def neighbor_leaf(segments: list[dict], leaf: int | None, excerpt: str, holder: str = "",
+                  known: set | None = None) -> int | None:
+    """الورقةُ المجاورة التي تُعرض مع ورقة الموضع، أو None.
+
+    السابقةُ إن بدأ المقتطفُ في أوّل الورقة أو لم يُذكر القائلُ فيها أصلاً (فالنسبةُ قبل الحدّ)،
+    والتاليةُ إن انتهى في آخرها. و`known` أوراقُ المخزن: مجاورةٌ ليست فيه لا تُطلب (حدُّ الباب أو لوحة).
+    """
+    if leaf is None or not segments:
+        return None
+    text = normalize(" ".join(s.get("text", "") for s in segments if s.get("leaf") == leaf))
+    ex = normalize(excerpt or "")
+    at = text.find(ex) if ex else -1
+    if at < 0:
+        return None
+    who = _words(holder) - _HOLDER_STOP
+    absent = bool(who) and not any(w in text for w in who)
+    if at < NEIGHBOR_EDGE or absent:
+        cand = leaf - 1
+    elif at + len(ex) > len(text) - NEIGHBOR_EDGE:
+        cand = leaf + 1
+    else:
+        return None
+    return cand if known is None or cand in known else None
+
+
+def _known(by_page: dict) -> set:
+    return {s["leaf"] for segs in by_page.values() for s in segs if s.get("leaf") is not None}
 
 
 def _arabic(c=None) -> dict[str, dict]:
@@ -504,10 +758,23 @@ def _titles() -> dict[str, str]:
     return out
 
 
-def _ask(client: Client, row: dict, title: str, image: bytes, ar: dict) -> tuple[str, str, str]:
+def _neighbor_note(row: dict) -> str:
+    """سطرُ الصورة الثانية في التعليمة — فارغٌ حين لا مجاورة."""
+    lf, lf2 = row.get("_leaf"), row.get("_leaf2")
+    if lf is None or lf2 is None:
+        return ""
+    where = "السابقةُ لها" if lf2 < lf else "التاليةُ لها"
+    return ("\n⚠️ ومعها **صورةٌ ثانية** هي الورقةُ " + where + " (الصورةُ الأولى هي الصفحةُ المذكورة): "
+            "الموضعُ عند حدّ الصفحة، فقد يكون القائلُ أو أوّلُ الجملة أو تمامُها في الثانية. "
+            "اقرأ الكلامَ متّصلاً عبر الحدّ، والدعوى منسوبةٌ إلى الصفحة الأولى وما اتّصل بها.")
+
+
+def _ask(client: Client, row: dict, title: str, image, ar: dict) -> tuple[str, str, str]:
+    """`image` صورةٌ واحدة، أو قائمةٌ [الصفحة، المجاورة] حين يكون الموضعُ عند الحدّ (D-128)."""
     conds = say_expr(row.get("conditions"), ar)
     got, model = client.ask(
         PROMPT.format(title=title, page=row.get("page", "؟"), question=row.get("question", "—"),
+                      neighbor=_neighbor_note(row) if isinstance(image, list) else "",
                       who=row.get("holder") or row.get("madhhab") or "—",
                       hukm=say_hukm(hukm_of(row.get("statement", "")) or "—", ar),
                       conditions=("، بقيد: " + conds) if conds else "",
@@ -557,7 +824,7 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
             row["note"] = "لم تتعيّن ورقةُ هذه الصفحة بيقين (طبعةٌ ذاتُ مجلَّدات) — لا يُحكم فيها"
             stats["no_image"] += 1
             continue
-        pending.append((row, archive, leaf))
+        pending.append((row, archive, leaf))   # والمجاورةُ من `_leaf2` المعيَّنة في `sample` وحدها (عمياء)
 
     # ⏱️ الفتحُ والسؤالُ على خيوطٍ متوازية: الشوطُ الأوّل أنجز **22 بنداً في 25 دقيقة** فبلغ
     # سقفَ المشغّل وانقطع (‏68ث للبند، أكثرُها انتظارُ تنزيلِ صورةِ ورقةٍ من الأرشيف). والانتظارُ
@@ -565,7 +832,12 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
     # فانقطاعُ الشوط عند السقف لا يضيّع ما حُكم فيه.
     def work(item):
         row, archive, leaf = item
-        return row, _ask(client, row, titles.get(row.get("source", ""), ""), fetch(archive, leaf), ar)
+        image = fetch(archive, leaf)
+        if row.get("_leaf2") is not None and leaf == row.get("_leaf"):
+            # ⛔ مجاورةٌ غائبة ⇒ لا حكم (يُلتقط عطباً في بنده فيُعدّ `no_image`): لا تُعرض ورقةٌ واحدة
+            #    على موضعٍ يعبر الحدّ فيُحكم «unclear» على دعوى صحيحة، أو «correct» بنصفها.
+            image = [image, fetch(archive, row["_leaf2"])]
+        return row, _ask(client, row, titles.get(row.get("source", ""), ""), image, ar)
 
     if pending:
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
@@ -705,30 +977,27 @@ def cycle(pack: str, limit: int = 0, out_dir: Path | None = None, force: bool = 
         return {"pack": pack, "skipped": "الطابورُ لم يُحسم", "waiting": waiting, "pass": False}
     population = len(audit.items(pack))
     sheets = sorted(out.glob(f"{pack}.v*.jsonl"))
-    sheet, seed = None, 0
+    sheet, seed, stale = None, 0, []
     for p in sheets:
         head, _ = read_sheet(p)
         seed = max(seed, int(head.get("seed") or 0))
-        if head.get("population") == population:
+        if head.get("population") != population:
+            continue
+        # ⛔⛔ **الورقةُ تُستأنف بآلتها وحدها (D-128).** كانت بصمةٌ مختلفةٌ تمحو أحكامَ الورقة وتعيدها
+        # فوق مزوّراتها — ومزوّراتُ faraid.v1 معطوبةٌ في ذاتها (قيدٌ محذوفٌ صادقٌ على الصورة، وحكمٌ من
+        # قطبيّة الأصل)، فالمحوُ لا يصلحها، والورقةُ سجلٌّ دائمٌ لا يُكتب فوقه. فاختلافُ الأداة أو
+        # المدقّق أو نسخةِ التزوير ⇐ **ورقةٌ جديدةٌ ببذرةٍ تالية**، والقديمةُ تبقى كما هي.
+        if (head.get("tool"), head.get("auditor"), head.get("forgery")) == (TOOL, AUDITOR, FORGERY):
             sheet = p
+        else:
+            stale.append(p.name)
     if sheet is None:
+        if stale:
+            print(f"→ ورقةٌ بآلةٍ سابقة لا تُستأنف ({', '.join(stale)}): تُسحب ورقةٌ جديدة "
+                  f"بالآلة {TOOL} ونسخة التزوير {FORGERY}، والقديمةُ تبقى سجلاً كما هي", flush=True)
         sheet = sample(pack, seed=seed + 1, out_dir=out)
     else:
-        head, rows = read_sheet(sheet)
-        # ⛔ واختلافُ المدقّق كاختلاف الأداة (D-108): أحكامُ آلةٍ أخرى تُمحى ولا تُنسب إلى الحاضرة
-        if head.get("tool") != TOOL or head.get("auditor") != AUDITOR:
-            # الأحكامُ القديمة أُخذت بآلةٍ أخرى، فتُمحى ويُعاد الحكمُ بالآلة الحاضرة.
-            # والعيّنةُ نفسُها تبقى (حتميّةٌ صحيحة) — الممحوُّ هو القياسُ لا المقيس.
-            wiped = sum(1 for r in rows if r.get("verdict"))
-            for r in rows:
-                r["verdict"], r["by"], r["note"] = None, "", ""
-            head["tool"] = TOOL
-            # الوسمُ شهادةٌ: لا يجوز أن تُعاد الأحكام بمدقّق جديد ويبقى التقرير ينسبها للقديم.
-            head["auditor"] = AUDITOR
-            _write(sheet, head, rows)
-            print(f"→ بصمةُ الأداة أو المدقّق تغيّرت ({TOOL} · {AUDITOR}): مُحي {wiped} حكماً أُخذ بآلةٍ سابقة، ويُعاد الحكم")
-        else:
-            print(f"→ استئنافُ الورقة القائمة {sheet.name} (المجتمعُ لم يتغيّر: {population})")
+        print(f"→ استئنافُ الورقة القائمة {sheet.name} (المجتمعُ لم يتغيّر: {population})")
     run(sheet, limit=limit)
     # ⛔ شوطٌ لم يُحكم فيه بندٌ واحد **ليس تدقيقاً فاشلاً بل تدقيقاً لم يقع**، فلا يُكتب في
     # السجلّ: و«آخرُ تدقيقٍ هو الحَكَم» (‏`pack.audit_gate`) فلا يُلوَّث بصفوفٍ تقيس غيابَ مفتاحٍ
