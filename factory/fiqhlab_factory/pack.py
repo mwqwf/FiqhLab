@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from .claims import ROOT, Corpus, _refs, check_references, key_of, load
+from .curate import HELD
 from .compile import compile_corpus
 from .edges import guard as edges_guard
 from .edges import similar_edges
@@ -131,6 +132,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # ⛔ ولا قولٌ مقبولٌ كشف مسحٌ خطأه ولم يُحسم بديلُه (‏`recast requeue` ← `finalize`)
         from .recast import held
         errs += [f"{r['qawl']}: {r['why']} — ينتظر بديلاً محكَّماً (‏recast)" for r in held(pack_id)]
+        errs += held_guard(c)   # ⛔ ولا مسألةُ سؤالِ قيمةٍ محجوبة (‏`value_question:held`، D-128)
         if errs:
             raise ValueError("\n".join(errs))
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -148,6 +150,8 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # مسائلُ أُسقط منها قولٌ لم يُصَغ بحكمٍ واحد (وسمُ `unformulated:` يُشحن فيها كما هو): تعرض
         # الواجهةُ فيها «ليس ما هنا حصراً» بدل «الأقوال المدخلة كلها» (INV-12)
         "unformulated": sum(is_unformulated(m) for m in c.of("Masala")),
+        # مسائلُ سؤالِ قيمةٍ حُجبت من هذه الحزمة (‏`value_question:held`) — عددُها يُعلَن ولا يُخفى (INV-12)
+        "value_question_held": len(c.held),
         # ⛔ الوسمُ الصادق (D-050): من دقّق هذه الحزمة؟ آلةٌ أم إنسانٌ مسمّى؟ يُقرأ من سجلّ
         # التدقيق نفسِه لا يُكتب باليد، ويُعرض للمستخدم في «عن التطبيق» بلا تجميل.
         "audit": audit_tag(pack_id) if not dev else "none",
@@ -268,9 +272,23 @@ def pack_corpus(pack_id: str, base: Path | None = None) -> Corpus:
         # ولا تُنقل أخطاء كل مجلّد على حدة: الإحالة إلى `bab:` تُحلّ بعد الضمّ لا قبله
         merged.errors += [e for e in c.errors if "إحالة معلّقة" not in e and "مفتاح نص بلا" not in e]
     drop_rejected(merged)
+    merged.held = held_masail(merged)
     drop_unshippable_masail(merged)
     merged.errors += check_references(merged)
     return merged
+
+
+def held_masail(c: Corpus) -> list[str]:
+    """مسائلُ سؤالِ قيمةٍ حُجبت (وسمُ `value_question:held` بـ`curate hold`، D-128 ← P-012): سؤالٌ بـ«أم»
+    مرمَّزٌ ثنائياً لم يُصَغ بعد، فمعسكراه المتضادّان برمزٍ واحد ⇒ «اتفاقٌ» في الواجهة وتمرينٌ خاطئ الجواب."""
+    return sorted(m["id"] for m in c.of("Masala") if HELD in (m.get("tags") or []) and m.get("status") != "retired")
+
+
+def held_guard(c: Corpus) -> list[str]:
+    """حارسُ الشحن: لا تبقى في الحزمة مسألةٌ محجوبة (ولا قولٌ لها) — فالإخراجُ والمنعُ طبقتان لا واحدة."""
+    held = set(held_masail(c))
+    return [f"{m}: مسألةُ سؤالِ قيمةٍ محجوبة ({HELD}) تسرّبت إلى الحزمة" for m in sorted(held)] + \
+           [f"{q['id']}: قولٌ لمسألةٍ محجوبة ({HELD}) في الحزمة" for q in c.of("Qawl") if q.get("masala_id") in held]
 
 
 def unshippable_masail(c: Corpus) -> set[str]:
@@ -281,7 +299,9 @@ def unshippable_masail(c: Corpus) -> set[str]:
     والمتقاعدةُ كانت تُشحن كأنها حيّة، فتظهر المسألةُ المدموجةُ مرّتين. ⛔ ولا تُمحى من `claims/`.
     """
     has_qawl = {q.get("masala_id") for q in c.of("Qawl")}
-    return {m["id"] for m in c.of("Masala") if m.get("status") == "retired" or m["id"] not in has_qawl}
+    # ⛔ ومسألةُ سؤالِ قيمةٍ محجوبة (‏`value_question:held`، D-128): معسكراها برمزٍ واحد ⇒ «اتفاقٌ» كاذب
+    return {m["id"] for m in c.of("Masala") if m.get("status") == "retired" or m["id"] not in has_qawl
+            or HELD in (m.get("tags") or [])}
 
 
 def drop_unshippable_masail(c: Corpus) -> list[str]:

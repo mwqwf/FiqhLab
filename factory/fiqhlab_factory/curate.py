@@ -39,7 +39,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+import shutil
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -250,7 +253,7 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
         body = str(op.get(f"question_{lang}") or "").strip()
         if not body:
             raise SystemExit(f"{m['id']}: نصُّ السؤال الجديد بـ{lang} مفقود (INV-11: مفتاح × لغة)")
-        if lang == "ar" and ("؟" not in body or any(w == "أم" for w in body.replace("؟", " ").split())):
+        if lang == "ar" and ("؟" not in body or re.search(r"(?:^|\s)أم\s+\S", body)):
             raise SystemExit(f"{m['id']}: السؤالُ الجديد ليس ثنائياً (فيه «أم» أو بلا علامة استفهام): {body}")
         _, t = store.find(f"{m['question_key']}.{lang}", "Text")
         if t["body"] != body:
@@ -304,10 +307,9 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
             nqr["rank_in_madhhab"] = rank
         store.files[mf] += new_claims + [nqr]
         store.drop_table_rows(qid)
-        loci = {lid: r for rows in store.files.values() for r in rows if r.get("entity") == "Locus"
-                for lid in [r.get("id")]}
+        _, locus = store.find(new_claims[0]["locus_ids"][0], "Locus")
         queue[:] = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") == qid)]
-        queue.append({"why": DISPUTE, "qawl": nq, "excerpt": loci.get(new_claims[0]["locus_ids"][0], {}).get("excerpt", ""),
+        queue.append({"why": DISPUTE, "qawl": nq, "excerpt": locus.get("excerpt", ""),
                       "recoded_from": qid, "model": REFRAME_WRITER,
                       "verifier": {"agree": False, "why": "أُعيد ترميزُ حكمه بعد صياغة سؤال مسألته ثنائياً — "
                                                           "يُحكَّم بورقةٍ عمياء"}})
@@ -354,6 +356,12 @@ def _as_accepted(c, fresh: set[str]) -> list[str]:
     return [x for x in consistency(c) if x not in now]
 
 
+def _guards(c) -> list[str]:
+    """حرّاسُ المعجم والترجمة (‏`i18n.guard`) والثقة والاتّساق (‏`trust.guard`) — يُقارن ما بعدُ بما قبلُ."""
+    from . import i18n, trust
+    return i18n.guard(c) + trust.guard(c)
+
+
 def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue_path: Path | None = None,
           stamp: str | None = None) -> dict:
     from .review import _rows, _with_table
@@ -364,8 +372,10 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
     queue = _rows(qpath)
     before = {f: f.read_text(encoding="utf-8") for f in store.files}
     q_before = qpath.read_text(encoding="utf-8") if qpath.exists() else None
-    stats = {"rehomed": [], "duplicates": 0, "retired_masail": 0, "ranks": 0, "split_vars": 0}
+    stats = {"rehomed": [], "duplicates": 0, "retired_masail": 0, "ranks": 0, "split_vars": 0,
+             "questions": 0, "recoded": [], "dropped": [], "unlinked": [], "held": 0}
     touched: set[str] = set()
+    guarded = False   # إعادةُ الترميز والحجبُ يمرّان بحرّاس الترجمة والثقة والاتّساق قبل أن يُقبلا
     for op in ops:
         kind = op["op"]
         if kind == "rehome":
@@ -383,6 +393,19 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             stats["ranks"] += set_rank(store, op)
         elif kind == "split_var":
             stats["split_vars"] += split_var(store, op)
+        elif kind == "reframe":
+            if not guarded:
+                guard_before, guarded = _guards(load(base)), True
+            r = reframe(store, op, stamp, queue)
+            stats["questions"] += r["question"]
+            stats["recoded"] += r["recoded"]
+            stats["dropped"] += r["dropped"]
+            stats["unlinked"] += [(op["masala"], f) for f in r["unlinked"]]
+            touched |= {x for pair in r["recoded"] for x in pair} | set(r["dropped"])
+        elif kind == "hold":
+            if not guarded:
+                guard_before, guarded = _guards(load(base)), True
+            stats["held"] += hold(store, op)
         else:
             raise SystemExit(f"عمليةٌ مجهولة: {kind}")
 
@@ -416,6 +439,11 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
     c = load(base)
     if c.errors:
         restore(c.errors)
+    if guarded:
+        fresh = [e for e in _guards(c) if e not in guard_before]
+        fresh += _as_accepted(load(base), {n for _, n in stats["recoded"]})
+        if fresh:
+            restore(fresh)
     qpath.parent.mkdir(parents=True, exist_ok=True)
     qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in queue), encoding="utf-8")
     stats["ranks_now"] = {q: c.entities[q]["trust"] for q in sorted(touched) if q in c.entities}
@@ -426,16 +454,44 @@ def main(argv: list[str]) -> int:
     if not argv or argv[0] != "apply":
         print(__doc__)
         return 2
-    pack = argv[1] if len(argv) > 1 else "faraid"
-    ops = [json.loads(ln) for ln in PLAN.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    rest = [a for i, a in enumerate(argv[1:], 1) if not a.startswith("--") and not argv[i - 1] == "--plan"]
+    pack = rest[0] if rest else "faraid"
+    plan = Path(opts["--plan"]) if "--plan" in opts else PLAN
+    ops = [json.loads(ln) for ln in plan.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    if "--dry-run" in argv:
+        # ⛔ لا كتابةَ ولا ردَّ في الحقيقية: تُنسخ `claims/` كلُّها (ومعها `common/` والقفل) والطابور إلى
+        #    مجلّدٍ مؤقّت، ويُطبَّق هناك، ويُطبع ما كان سيحدث — ثم يُمحى المؤقّت.
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "claims"
+            shutil.copytree(ROOT / "claims", base)
+            queue = Path(tmp) / "review_queue.jsonl"
+            if QUEUE.exists():
+                shutil.copy(QUEUE, queue)
+            stats = apply(ops, pack, base=base, queue_path=queue)
+            print("(تجربة على نسخةٍ مؤقّتة — لم يُكتب في claims/ ولا qa/ شيء)")
+            _say(stats)
+        return 0
     stats = apply(ops, pack)
+    _say(stats)
+    return 0
+
+
+def _say(stats: dict) -> None:
     for old, new in stats["rehomed"]:
         print(f"  نُقل {old} ⇐ {new}")
     print(f"✓ التصحيح: نُقل {len(stats['rehomed'])} قولاً · تقاعد {stats['duplicates']} مكرَّراً · "
           f"{stats['retired_masail']} مسألةً مدموجة · {stats['ranks']} رتبةً في المذهب · {stats['split_vars']} متغيّراً مفكوكاً")
+    for old, new in stats["recoded"]:
+        print(f"  أُعيد ترميزه {old} ⇐ {new} (R0 إلى الطابور)")
+    for q in stats["dropped"]:
+        print(f"  أُسقط {q} ووُسمت مسألتُه {UNFORMULATED}")
+    for m, f in stats["unlinked"]:
+        print(f"  فُكّ ربطُ {f} عن {m}")
+    print(f"✓ سؤالُ القيمة: {stats['questions']} نصَّ سؤالٍ أُعيد · {len(stats['recoded'])} قولاً أُعيد ترميزه · "
+          f"{len(stats['dropped'])} أُسقط · {stats['held']} مسألةً حُجبت ({HELD})")
     for q, r in stats["ranks_now"].items():
         print(f"  {r}  {q}")
-    return 0
 
 
 if __name__ == "__main__":

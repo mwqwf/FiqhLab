@@ -229,7 +229,7 @@ def requeue(pack: str, src: Path, tiers: list[str], p: Paths | None = None, dry_
                     seen.add(qid)
                     recs.append({"date": stamp, "pack": pack, "qawl": qid, "claim": cid, "tier": key,
                                  "trust": q.get("trust"), "why": f"كشفه مسحُ {decision}: {str(it['why']).strip()}",
-                                 "scan": src.as_posix().split("qa/", 1)[-1] if "qa/" in src.as_posix() else src.name,
+                                 "scan": "qa/" + src.as_posix().split("qa/", 1)[-1] if "qa/" in src.as_posix() else src.name,
                                  "scan_sha": hashlib.sha256(raw).hexdigest()[:16], "by": "recast-requeue"})
     stats = {"requeued": [r["qawl"] for r in recs], "skipped": sorted(set(skipped)), "errors": errors,
              "applied": False}
@@ -395,7 +395,7 @@ def export(pack: str, out: Path, p: Paths | None = None, kitab: str | None = Non
         f.write_text(json.dumps(facts, ensure_ascii=False, indent=1), encoding="utf-8")
         written.append(f)
     (out / "README.txt").write_text(README, encoding="utf-8")
-    print(f"✓ ملفّاتُ حقائق: {len(written)} قولاً متوقَّفاً فيه ⇐ {out}")
+    print(f"✓ ملفّاتُ حقائق: {len(written)} قولاً (متوقَّفٌ فيه أو مُعادٌ بمسح) ⇐ {out}")
     return written
 
 

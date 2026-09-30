@@ -23,6 +23,8 @@ class Corpus:
     entities: dict[str, dict] = field(default_factory=dict)  # id ← الكيان (بلا type)
     types: dict[str, str] = field(default_factory=dict)      # id ← النوع
     errors: list[str] = field(default_factory=list)
+    # مسائلُ حُجبت من الحزمة بوسم `value_question:held` (يملؤها `pack.pack_corpus`؛ عدّادُها في البيان)
+    held: list[str] = field(default_factory=list)
 
     def of(self, type_: str) -> list[dict]:
         return [self.entities[i] for i, t in self.types.items() if t == type_]
