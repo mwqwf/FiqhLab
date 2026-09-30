@@ -129,7 +129,7 @@ jobs:
         uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb
         with:
           serviceAccountJson: ${{ runner.temp }}/play.json
-          packageName: app.fiqhlab
+          packageName: com.ali.fiqhlab
           releaseFiles: app/build/outputs/bundle/release/*.aab
           track: ${{ env.TRACK }}
           status: ${{ env.RELEASE_STATUS }}

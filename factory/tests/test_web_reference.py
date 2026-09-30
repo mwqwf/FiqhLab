@@ -283,9 +283,9 @@ class Mc8PagesTest(unittest.TestCase):
         ar, en = text.split('<section lang="en"', 1)
         must = {
             "ar": ["لا نجمع", "نظام الفوترة في Google Play", "يتجدّد تلقائياً حتى تلغيه", "حذفها",
-                   "الأطفال", "GitHub", "عنوانَ IP", "التواصل", "تاريخ السريان", "app.fiqhlab", "الأذونات"],
+                   "الأطفال", "GitHub", "عنوانَ IP", "التواصل", "تاريخ السريان", "com.ali.fiqhlab", "الأذونات"],
             "en": ["do not collect", "Google Play's billing system", "renew automatically until you cancel",
-                   "deletion", "Children", "GitHub", "IP address", "Contact", "Effective date", "app.fiqhlab",
+                   "deletion", "Children", "GitHub", "IP address", "Contact", "Effective date", "com.ali.fiqhlab",
                    "Permissions"],
         }
         for lang, part in (("ar", ar), ("en", en)):
