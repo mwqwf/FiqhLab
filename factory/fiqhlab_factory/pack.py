@@ -137,7 +137,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # ⛔ ولا مسألةٌ متغيّرُها هو الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ ولم يُحجب) — النوعُ لا الحالة
         from .value_questions import guard as opinion_var_guard
         errs += opinion_var_guard(c)
-        # ⛔ ولا مسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحد مع شذوذٍ أو إجماعٍ ساقطٍ أو مذهبٍ غائب (D-132):
+        # ⛔ ولا مسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحد مع شذوذٍ أو إجماعٍ ساقطٍ أو مذهبٍ غائب (D-130 §٤):
         #    تُحجب أو تُدمج؛ والوسمُ `unformulated:` لا يُعفيها — النوعُ لا الحالة
         from .camps import guard as camp_guard
         from .review import QUEUE, _rows
@@ -161,7 +161,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         "unformulated": sum(is_unformulated(m) for m in c.of("Masala")),
         # مسائلُ سؤالِ قيمةٍ حُجبت من هذه الحزمة (‏`value_question:held`) — عددُها يُعلَن ولا يُخفى (INV-12)
         "value_question_held": len(c.held),
-        # ومسائلُ حُجبت لأنها فقدت معسكراً فيوهم باقيها الاتفاق (‏`camp_lost:held`، D-132) — يُعلَن ولا يُخفى
+        # ومسائلُ حُجبت لأنها فقدت معسكراً فيوهم باقيها الاتفاق (‏`camp_lost:held`، D-130 §٤) — يُعلَن ولا يُخفى
         "camp_lost_held": len(c.camp_held),
         # ⛔ الوسمُ الصادق (D-050): من دقّق هذه الحزمة؟ آلةٌ أم إنسانٌ مسمّى؟ يُقرأ من سجلّ
         # التدقيق نفسِه لا يُكتب باليد، ويُعرض للمستخدم في «عن التطبيق» بلا تجميل.
@@ -327,7 +327,7 @@ def drop_opinion_vars(c: Corpus) -> list[str]:
 def held_masail(c: Corpus, tag: str = HELD) -> list[str]:
     """مسائلُ سؤالِ قيمةٍ حُجبت (وسمُ `value_question:held` بـ`curate hold`، D-128 ← P-012): سؤالٌ بـ«أم»
     مرمَّزٌ ثنائياً لم يُصَغ بعد، فمعسكراه المتضادّان برمزٍ واحد ⇒ «اتفاقٌ» في الواجهة وتمرينٌ خاطئ الجواب.
-    و`tag=CAMP_HELD`: مسائلُ حُجبت لأنها فقدت معسكراً فبقي فيها حكمٌ واحدٌ يوهم الاتفاق (‏`camps`، D-132)."""
+    و`tag=CAMP_HELD`: مسائلُ حُجبت لأنها فقدت معسكراً فبقي فيها حكمٌ واحدٌ يوهم الاتفاق (‏`camps`، D-130 §٤)."""
     return sorted(m["id"] for m in c.of("Masala") if tag in (m.get("tags") or []) and m.get("status") != "retired")
 
 
@@ -350,7 +350,7 @@ def unshippable_masail(c: Corpus) -> set[str]:
     """
     has_qawl = {q.get("masala_id") for q in c.of("Qawl")}
     # ⛔ ومسألةُ سؤالِ قيمةٍ محجوبة (‏`value_question:held`، D-128): معسكراها برمزٍ واحد ⇒ «اتفاقٌ» كاذب
-    # ⛔ ومسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحدٌ يوهم الاتفاق (‏`camp_lost:held`، D-132)
+    # ⛔ ومسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحدٌ يوهم الاتفاق (‏`camp_lost:held`، D-130 §٤)
     return {m["id"] for m in c.of("Masala") if m.get("status") == "retired" or m["id"] not in has_qawl
             or HELD in (m.get("tags") or []) or CAMP_HELD in (m.get("tags") or [])}
 

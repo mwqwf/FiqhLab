@@ -64,7 +64,7 @@ class ReadyTest(unittest.TestCase):
         self.assertTrue(any("كشف المسحُ خطأه" in x for x in r["reasons"]), r["reasons"])
 
     def test_a_masala_that_lost_a_camp_blocks_as_in_the_build(self):
-        """⛔ ما يمنعه `pack.build` (حارسُ المعسكر الساقط، D-132) يُعدّ هنا مانعاً — لا يُسكت عنه."""
+        """⛔ ما يمنعه `pack.build` (حارسُ المعسكر الساقط، D-130 §٤) يُعدّ هنا مانعاً — لا يُسكت عنه."""
         r = self.blockers([{"id": "qawl:a", "trust": "R1"}], camp=3)
         self.assertFalse(r["ready"])
         self.assertEqual(3, r["camp_guard"])

@@ -53,7 +53,7 @@ def blockers(pack: str = "faraid") -> dict:
     out["held"] = len(held(pack))
     if out["held"]:
         reasons.append(f"{out['held']} قولاً مقبولاً كشف المسحُ خطأه ينتظر بديلاً محكَّماً أو إسقاطاً (‏`recast`)")
-    # ⛔ ومسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحد مع شذوذٍ أو إجماعٍ ساقطٍ أو مذهبٍ غائب (D-132) — كما في البناء
+    # ⛔ ومسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحد مع شذوذٍ أو إجماعٍ ساقطٍ أو مذهبٍ غائب (D-130 §٤) — كما في البناء
     from .camps import guard as camp_guard
     out["camp_guard"] = len(camp_guard(c, _rows(QUEUE)))
     if out["camp_guard"]:
