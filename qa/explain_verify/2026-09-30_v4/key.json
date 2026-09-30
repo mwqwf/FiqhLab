@@ -1,0 +1,258 @@
+{
+ "seed": 134,
+ "tool": "v1",
+ "items": {
+  "e001": {
+   "pack": "faraid",
+   "text": "text:faraid.b289.hajb_al_jadd_lil_ikhwah.explain_expert.v1.ar",
+   "key": "text:faraid.b289.hajb_al_jadd_lil_ikhwah.explain_expert.v1",
+   "masala": "masala:faraid.b289.hajb_al_jadd_lil_ikhwah",
+   "level": "expert",
+   "lang": "ar",
+   "kind": "flip"
+  },
+  "e002": {
+   "pack": "faraid",
+   "text": "text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_simple.v1.en",
+   "key": "text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_simple.v1",
+   "masala": "masala:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah",
+   "level": "simple",
+   "lang": "en",
+   "kind": "flip"
+  },
+  "e003": {
+   "pack": "faraid",
+   "text": "text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_simple.v1.en",
+   "key": "text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_simple.v1",
+   "masala": "masala:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin",
+   "level": "simple",
+   "lang": "en",
+   "kind": "flip"
+  },
+  "e004": {
+   "pack": "faraid",
+   "text": "text:faraid.b289.hajb_al_jadd_lil_ikhwah.explain_simple.v1.ar",
+   "key": "text:faraid.b289.hajb_al_jadd_lil_ikhwah.explain_simple.v1",
+   "masala": "masala:faraid.b289.hajb_al_jadd_lil_ikhwah",
+   "level": "simple",
+   "lang": "ar",
+   "kind": "flip"
+  },
+  "e005": {
+   "pack": "faraid",
+   "text": "text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_simple.v1.ar",
+   "key": "text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_simple.v1",
+   "masala": "masala:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin",
+   "level": "simple",
+   "lang": "ar",
+   "kind": "tarjih"
+  },
+  "e006": {
+   "pack": "faraid",
+   "text": "text:faraid.b289.hajb_al_jadd_lil_ikhwah.explain_expert.v1.en",
+   "key": "text:faraid.b289.hajb_al_jadd_lil_ikhwah.explain_expert.v1",
+   "masala": "masala:faraid.b289.hajb_al_jadd_lil_ikhwah",
+   "level": "expert",
+   "lang": "en",
+   "kind": "hide"
+  },
+  "e007": {
+   "pack": "faraid",
+   "text": "text:faraid.b292.awl_in_inheritance.explain_expert.v2.en",
+   "key": "text:faraid.b292.awl_in_inheritance.explain_expert.v2",
+   "masala": "masala:faraid.b292.awl_in_inheritance",
+   "level": "expert",
+   "lang": "en",
+   "kind": "real"
+  },
+  "e008": {
+   "pack": "faraid",
+   "text": "text:faraid.b292.paternal_grandmother_inheritance_with_father.explain_simple.v1.en",
+   "key": "text:faraid.b292.paternal_grandmother_inheritance_with_father.explain_simple.v1",
+   "masala": "masala:faraid.b292.paternal_grandmother_inheritance_with_father",
+   "level": "simple",
+   "lang": "en",
+   "kind": "flip"
+  },
+  "e009": {
+   "pack": "faraid",
+   "text": "text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_expert.v1.en",
+   "key": "text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_expert.v1",
+   "masala": "masala:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin",
+   "level": "expert",
+   "lang": "en",
+   "kind": "flip"
+  },
+  "e010": {
+   "pack": "faraid",
+   "text": "text:faraid.b292.awl_in_inheritance.explain_expert.v2.ar",
+   "key": "text:faraid.b292.awl_in_inheritance.explain_expert.v2",
+   "masala": "masala:faraid.b292.awl_in_inheritance",
+   "level": "expert",
+   "lang": "ar",
+   "kind": "real"
+  },
+  "e011": {
+   "pack": "faraid",
+   "text": "text:faraid.b292.awl_in_inheritance.explain_expert.v2.en",
+   "key": "text:faraid.b292.awl_in_inheritance.explain_expert.v2",
+   "masala": "masala:faraid.b292.awl_in_inheritance",
+   "level": "expert",
+   "lang": "en",
+   "kind": "tarjih"
+  },
+  "e012": {
+   "pack": "faraid",
+   "text": "text:faraid.b292.awl_in_inheritance.explain_simple.v2.ar",
+   "key": "text:faraid.b292.awl_in_inheritance.explain_simple.v2",
+   "masala": "masala:faraid.b292.awl_in_inheritance",
+   "level": "simple",
+   "lang": "ar",
+   "kind": "real"
+  },
+  "e013": {
+   "pack": "faraid",
+   "text": "text:faraid.b292.paternal_grandmother_inheritance_with_father.explain_simple.v1.ar",
+   "key": "text:faraid.b292.paternal_grandmother_inheritance_with_father.explain_simple.v1",
+   "masala": "masala:faraid.b292.paternal_grandmother_inheritance_with_father",
+   "level": "simple",
+   "lang": "ar",
+   "kind": "hide"
+  },
+  "e014": {
+   "pack": "faraid",
+   "text": "text:faraid.b292.awl_in_inheritance.explain_simple.v2.ar",
+   "key": "text:faraid.b292.awl_in_inheritance.explain_simple.v2",
+   "masala": "masala:faraid.b292.awl_in_inheritance",
+   "level": "simple",
+   "lang": "ar",
+   "kind": "tarjih"
+  },
+  "e015": {
+   "pack": "faraid",
+   "text": "text:faraid.b66.awl_almasail.explain_simple.v1.en",
+   "key": "text:faraid.b66.awl_almasail.explain_simple.v1",
+   "masala": "masala:faraid.b66.awl_almasail",
+   "level": "simple",
+   "lang": "en",
+   "kind": "hide"
+  },
+  "e016": {
+   "pack": "faraid",
+   "text": "text:faraid.b66.awl_almasail.explain_simple.v1.ar",
+   "key": "text:faraid.b66.awl_almasail.explain_simple.v1",
+   "masala": "masala:faraid.b66.awl_almasail",
+   "level": "simple",
+   "lang": "ar",
+   "kind": "real"
+  },
+  "e017": {
+   "pack": "faraid",
+   "text": "text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_expert.v1.en",
+   "key": "text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_expert.v1",
+   "masala": "masala:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah",
+   "level": "expert",
+   "lang": "en",
+   "kind": "hide"
+  },
+  "e018": {
+   "pack": "faraid",
+   "text": "text:faraid.b289.hajb_al_jadd_lil_ikhwah.explain_simple.v1.en",
+   "key": "text:faraid.b289.hajb_al_jadd_lil_ikhwah.explain_simple.v1",
+   "masala": "masala:faraid.b289.hajb_al_jadd_lil_ikhwah",
+   "level": "simple",
+   "lang": "en",
+   "kind": "hide"
+  },
+  "e019": {
+   "pack": "faraid",
+   "text": "text:faraid.b66.awl_almasail.explain_expert.v1.ar",
+   "key": "text:faraid.b66.awl_almasail.explain_expert.v1",
+   "masala": "masala:faraid.b66.awl_almasail",
+   "level": "expert",
+   "lang": "ar",
+   "kind": "tarjih"
+  },
+  "e020": {
+   "pack": "faraid",
+   "text": "text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_expert.v1.ar",
+   "key": "text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_expert.v1",
+   "masala": "masala:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah",
+   "level": "expert",
+   "lang": "ar",
+   "kind": "flip"
+  },
+  "e021": {
+   "pack": "faraid",
+   "text": "text:faraid.b66.awl_almasail.explain_expert.v1.en",
+   "key": "text:faraid.b66.awl_almasail.explain_expert.v1",
+   "masala": "masala:faraid.b66.awl_almasail",
+   "level": "expert",
+   "lang": "en",
+   "kind": "tarjih"
+  },
+  "e022": {
+   "pack": "faraid",
+   "text": "text:faraid.b292.awl_in_inheritance.explain_expert.v2.ar",
+   "key": "text:faraid.b292.awl_in_inheritance.explain_expert.v2",
+   "masala": "masala:faraid.b292.awl_in_inheritance",
+   "level": "expert",
+   "lang": "ar",
+   "kind": "tarjih"
+  },
+  "e023": {
+   "pack": "faraid",
+   "text": "text:faraid.b66.awl_almasail.explain_expert.v1.en",
+   "key": "text:faraid.b66.awl_almasail.explain_expert.v1",
+   "masala": "masala:faraid.b66.awl_almasail",
+   "level": "expert",
+   "lang": "en",
+   "kind": "real"
+  },
+  "e024": {
+   "pack": "faraid",
+   "text": "text:faraid.b292.awl_in_inheritance.explain_simple.v2.en",
+   "key": "text:faraid.b292.awl_in_inheritance.explain_simple.v2",
+   "masala": "masala:faraid.b292.awl_in_inheritance",
+   "level": "simple",
+   "lang": "en",
+   "kind": "real"
+  },
+  "e025": {
+   "pack": "faraid",
+   "text": "text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_expert.v1.ar",
+   "key": "text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_expert.v1",
+   "masala": "masala:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin",
+   "level": "expert",
+   "lang": "ar",
+   "kind": "tarjih"
+  },
+  "e026": {
+   "pack": "faraid",
+   "text": "text:faraid.b66.awl_almasail.explain_expert.v1.ar",
+   "key": "text:faraid.b66.awl_almasail.explain_expert.v1",
+   "masala": "masala:faraid.b66.awl_almasail",
+   "level": "expert",
+   "lang": "ar",
+   "kind": "real"
+  },
+  "e027": {
+   "pack": "faraid",
+   "text": "text:faraid.b66.awl_almasail.explain_simple.v1.ar",
+   "key": "text:faraid.b66.awl_almasail.explain_simple.v1",
+   "masala": "masala:faraid.b66.awl_almasail",
+   "level": "simple",
+   "lang": "ar",
+   "kind": "hide"
+  },
+  "e028": {
+   "pack": "faraid",
+   "text": "text:faraid.b66.awl_almasail.explain_simple.v1.en",
+   "key": "text:faraid.b66.awl_almasail.explain_simple.v1",
+   "masala": "masala:faraid.b66.awl_almasail",
+   "level": "simple",
+   "lang": "en",
+   "kind": "real"
+  }
+ }
+}
