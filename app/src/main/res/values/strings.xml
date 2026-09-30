@@ -31,6 +31,7 @@
     <string name="your_madhhab">بحسب مذهبك (%1$s): %2$s</string>
     <string name="all_entered">الأقوال المدخلة كلها: %1$s</string>
     <string name="khilaf">في المسألة خلاف:</string>
+    <string name="khilaf_unformulated">في المسألة أقوالٌ أخرى لم تُصَغ عندنا بحكمٍ واحد، فليس ما هنا حصراً.</string>
     <string name="opinions">الأقوال</string>
     <string name="rationale">العلّة: %1$s</string>
     <string name="sabab">سبب الخلاف: %1$s</string>

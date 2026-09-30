@@ -351,6 +351,9 @@ def render_masala(g: Graph, L: L10n, manifest: dict, m: dict, qawls: list[tuple[
         b.append(f"<h3>{esc(L.a('loci', lang))}</h3>")
         b += [_locus_html(g, L, loc, lang) for loc in loci]
         b.append("</section>")
+    # ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ (`unformulated:`): ما فوق ليس حصراً للأقوال — يُقال صراحةً (INV-12)
+    if any(str(t).startswith("unformulated:") for t in (m.get("tags") or [])):
+        b.append(f'<p class="note">{esc(L.a("khilaf_unformulated", lang))}</p>')
     sabab = shown_sabab(g, m["id"])
     if sabab:
         b.append("<ul>" + "".join(f"<li>{esc(L.a('sabab', lang, L.a('sabab_' + s['type'], lang)))}</li>" for s in sabab) + "</ul>")

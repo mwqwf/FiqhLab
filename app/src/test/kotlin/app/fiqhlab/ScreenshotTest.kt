@@ -165,7 +165,16 @@ class ScreenshotTest {
         }
     }
 
+    /**
+     * مسألةٌ أُسقط منها قولٌ لم يُصَغ (`unformulated:`): الباقي منسوباً إلى قائله، وملاحظةُ «ليس ما هنا
+     * حصراً» بدل «الأقوال المدخلة كلها» (INV-12).
+     */
+    @Test fun masalaUnformulated() {
+        for (lang in listOf("ar", "en")) fixtureMasala("masala_unformulated", UNFORMULATED_MASALA, "simple", lang)
+    }
+
     private companion object {
+        const val UNFORMULATED_MASALA = "masala:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh"
         const val SABAB_MASALA = "masala:faraid.b301.mirath_al_qatil"
         const val EXPLAIN_MASALA = "masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"
     }

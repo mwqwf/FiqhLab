@@ -143,4 +143,26 @@ class PureLogicTest {
         val machine = graph("""{"entity": "Text", "id": "text:e.ar", "key": "text:e", "lang": "ar", "level": "simple", "body": "شرح", "provenance": "machine"}""")
         assertNull("شرحٌ آليٌّ لم يجتز التحكيم عُرض", explanation(machine, "text:e", "ar"))
     }
+
+    // ── المسألة التي أُسقط منها قولٌ لم يُصَغ (`unformulated:`): لا يُوهَم الاتفاق (INV-12) ──
+    private val unformulated = "masala:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh"
+
+    @Test fun `المسألة الموسومة تُعرف بوسمها وحده`() {
+        assertTrue(isUnformulated(fixture[unformulated]))
+        // وحكمٌ واحدٌ باقٍ فيها — وهو بعينه ما كان يُعرض «الأقوال المدخلة كلها»
+        assertEquals(1, fixture.qawlsOf(unformulated).map { app.fiqhlab.engine.ExerciseGen.rulingOf(it) }.distinct().size)
+        assertTrue(!isUnformulated(fixture["masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"]))
+        assertTrue(!isUnformulated(null))
+        val merged = graph("""{"entity": "Masala", "id": "masala:m", "tags": ["merged_into:masala:n"]}""")
+        assertTrue("وسمٌ آخر ليس إسقاطاً", !isUnformulated(merged["masala:m"]))
+    }
+
+    @Test fun `المختبر يتخطى المسألة الموسومة فلا تمرين جوابه اتفاق`() {
+        val ids = fixture.of("Masala").map { it.str("id") }
+        val ok = practicableMasail(fixture, ids)
+        assertTrue(unformulated in ids)
+        assertTrue("وُلّد تمرينٌ على مسألةٍ موسومة", unformulated !in ok)
+        assertEquals(ids - unformulated, ok)
+        assertTrue("«تمرّن على هذه المسألة» يُخلي الجلسة", practicableMasail(fixture, listOf(unformulated)).isEmpty())
+    }
 }

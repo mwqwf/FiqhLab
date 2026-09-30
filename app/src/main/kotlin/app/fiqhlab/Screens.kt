@@ -98,6 +98,12 @@ fun verifiedSababClaims(g: Graph, sabab: Entity): List<Entity> =
             c.strs("locus_ids").any { g[it] != null }
     }
 
+/**
+ * أأُسقط من المسألة قولٌ لم يُصَغ بحكمٍ واحد؟ (وسمُ `unformulated:` في `tags`، يكتبه `recast drop`)
+ * ⛔ فما بقي فيها ليس حصراً للأقوال: لا يُقال «الأقوال المدخلة كلها» ولا يُولَّد تمرينٌ جوابه اتفاق (INV-12).
+ */
+fun isUnformulated(m: Entity?): Boolean = m?.strs("tags").orEmpty().any { it.startsWith("unformulated:") }
+
 /** ما يُعرض من الشروح: ما كتبه إنسانٌ، أو ما كتبته الآلة ثم اجتاز التحكيمَ الأعمى (D-120). */
 private val SHOWN_EXPLAIN = setOf("human", "machine+verified")
 
@@ -253,12 +259,17 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                     cond(it).takeIf { c -> c.isNotEmpty() }?.let { c -> " — " + withCond.format(c) }.orEmpty())
             }
         }
+        // ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ: لا «الأقوال المدخلة كلها» بل ملاحظةٌ صريحة في كلّ عدسة (INV-12)
+        val unformulated = isUnformulated(m)
+        val attributed = qawls.joinToString(" · ") { "${t.label(it.str("id"), ui.lang)}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" }
         when {
             qawls.isEmpty() -> Text(t.hukm("UNKNOWN", ui.lang))
-            hukms.size == 1 -> Text(stringResource(R.string.all_entered, t.hukm(hukms[0], ui.lang)))
-            else -> Text(stringResource(R.string.khilaf) + " " +
-                qawls.joinToString(" · ") { "${t.label(it.str("id"), ui.lang)}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" })
+            hukms.size == 1 && !unformulated -> Text(stringResource(R.string.all_entered, t.hukm(hukms[0], ui.lang)))
+            // وما بقي يُعرض منسوباً إلى قائله لا مجمَلاً، فلا يُفهم منه اتفاق
+            hukms.size == 1 -> Text(attributed)
+            else -> Text(stringResource(R.string.khilaf) + " " + attributed)
         }
+        if (unformulated) Text(stringResource(R.string.khilaf_unformulated))
         if (qawls.any { cond(it).isNotEmpty() } && depth == 0) Text(stringResource(R.string.khilaf_note), style = MaterialTheme.typography.bodySmall)
 
         // D-120 · INV-12: الشرحُ الميسَّر طبقةُ الخلاصة فيبقى في كلّ عدسة («أرني أعمق» يزيد ولا يُبدّل)،
@@ -347,7 +358,8 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                 Text(if (allowed) stringResource(R.string.show_deeper) else stringResource(R.string.pro_only))
             }
         }
-        Button({ go(Screen.Lab(id)) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.practice_this)) }
+        // والمختبرُ يتخطّى المسألةَ الموسومة (`practicableMasail`)، فلا يُعرض زرٌّ يفتح جلسةً فارغة
+        if (!unformulated) Button({ go(Screen.Lab(id)) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.practice_this)) }
         TextButton({ report = true }) { Text(stringResource(R.string.report_error)) }
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall)
     }

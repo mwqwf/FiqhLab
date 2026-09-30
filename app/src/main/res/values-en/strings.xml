@@ -31,6 +31,7 @@
     <string name="your_madhhab">According to your school (%1$s): %2$s</string>
     <string name="all_entered">All entered opinions: %1$s</string>
     <string name="khilaf">The question is disputed:</string>
+    <string name="khilaf_unformulated">Other opinions on this question could not be stated here as a single ruling; this list is not exhaustive.</string>
     <string name="opinions">Opinions</string>
     <string name="rationale">Rationale: %1$s</string>
     <string name="sabab">Cause of disagreement: %1$s</string>

@@ -16,7 +16,7 @@ from .claims import ROOT, Corpus, _refs, check_references, key_of, load
 from .compile import compile_corpus
 from .edges import guard as edges_guard
 from .edges import similar_edges
-from .explain import drop_unverified_explanations, explain_ship_guard
+from .explain import drift_guard, drop_unverified_explanations, explain_ship_guard, is_unformulated, unformulated_guard
 from .edges_harvest import unverified_edges
 from .sabab import unverified_sabab
 from .trust import guard, shippable_excerpt
@@ -125,6 +125,9 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         errs += unverified_sabab(c)  # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
         errs += unverified_edges(c)  # ولا حافّةٌ محكيّةٌ ولا قاعدةٌ بلا دعوى متحقَّقةٍ من نوعها (M3.12)
         errs += audit_gate(pack_id, c)
+        # ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ لا تحمل شرحاً، وكلُّ شرحٍ مشحونٍ يُعاد فحصُه على حقائق
+        #    مسألته الآن: كيانُ `Text` بلا `facts_sha` فلا يمسك انحرافَه إلا هذا (INV-12)
+        errs += unformulated_guard(c) + drift_guard(c)
         if errs:
             raise ValueError("\n".join(errs))
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -139,6 +142,9 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         "sources": sorted(e["id"] for e in c.of("Source")),
         "license_ok": True,  # مقتطفات المصادر غير المسموحة حُذفت أعلاه (INV-09)
         "chunks": chunks,    # التحديث التفاضلي: لا يُنزَّل إلا ما تغيّرت بصمته (M6.1)
+        # مسائلُ أُسقط منها قولٌ لم يُصَغ بحكمٍ واحد (وسمُ `unformulated:` يُشحن فيها كما هو): تعرض
+        # الواجهةُ فيها «ليس ما هنا حصراً» بدل «الأقوال المدخلة كلها» (INV-12)
+        "unformulated": sum(is_unformulated(m) for m in c.of("Masala")),
         # ⛔ الوسمُ الصادق (D-050): من دقّق هذه الحزمة؟ آلةٌ أم إنسانٌ مسمّى؟ يُقرأ من سجلّ
         # التدقيق نفسِه لا يُكتب باليد، ويُعرض للمستخدم في «عن التطبيق» بلا تجميل.
         "audit": audit_tag(pack_id) if not dev else "none",

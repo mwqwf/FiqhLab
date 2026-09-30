@@ -40,6 +40,13 @@ import app.fiqhlab.engine.str
 fun today(): Long = java.time.LocalDate.now().toEpochDay()
 
 /**
+ * المسائلُ التي يجوز التمرّن عليها من قائمةٍ: تُتخطّى الموسومةُ `unformulated:` (أُسقط منها قولٌ لم يُصَغ)،
+ * لأنّ تمرينها يُصحَّح على أقوالها المدخلة وحدها فيكون جوابُه اتفاقاً لا يحمله النصّ (INV-12).
+ */
+fun practicableMasail(g: app.fiqhlab.engine.Graph, ids: List<String>): List<String> =
+    ids.filterNot { isUnformulated(g[it]) }
+
+/**
  * جلسة تدريب (M6.3): تمارين من المحرك العام على مسألة أو على كل المسائل، أو موجّهة لأضعف المهارات
  * («تمرّن على خطئك»، Pro). أعلام القدرات من المحرك لا من الواجهة (M4.10).
  */
@@ -51,7 +58,7 @@ fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean
         masalaId != null -> listOf(masalaId)
         weak.isNotEmpty() -> weak.filter { it.startsWith("masala:") }.distinct()
         else -> data.graph.of("Masala").map { it.str("id") }.shuffled(kotlin.random.Random(seed))
-    }
+    }.let { practicableMasail(data.graph, it) }
     val out = mutableListOf<Exercise>()
     for (m in masail) {
         val scope = ui.madhhab?.takeIf { s -> data.graph.table(m, s) != null } ?: data.graph.tables(m).firstOrNull()?.scope ?: continue

@@ -50,6 +50,8 @@ MAX_CHARS = {"simple": 900, "expert": 4500}   # بعد حذف المعرّفات
 MIN_RANK = "R2"
 PENDING, VERIFIED = "machine", "machine+verified"
 FILE = "explain.jsonl"                         # ملفُّ الشروح في مجلّد الباب
+# وسمُ المسألة التي أُسقط منها قولٌ لم يُصَغ بحكمٍ واحد (`recast drop`): ما بقي فيها ليس حصراً للأقوال
+UNFORMULATED = "unformulated:"
 LOG = ROOT / "qa" / "explain_log.jsonl"
 THRESHOLD = 0.85
 MIN_FORGED = 20
@@ -436,6 +438,41 @@ def explain_ship_guard(c: Corpus) -> list[str]:
     return errs + corpus_guard(c)
 
 
+def unformulated_guard(c: Corpus) -> list[str]:
+    """حارسُ الشحن: مسألةٌ موسومة `unformulated:` لا تحمل شرحاً — كُتب على أنّ أقوالها تامّة (INV-12)."""
+    return [f"{m['id']}: موسومةٌ {UNFORMULATED} وتحمل شرحاً {f} — الشرحُ يوهم أنّ الأقوال تامّة (INV-12)"
+            for m in c.of("Masala") if is_unformulated(m) for f in FIELD.values() if m.get(f)]
+
+
+def drift_guard(c: Corpus) -> list[str]:
+    """حارسُ انحراف الشروح: كلُّ شرحٍ في الحزمة يُعاد فحصُه على حقائق مسألته **الآن**.
+
+    ⛔ **لماذا:** كيانُ `Text` لا يحفظ `facts_sha`، فحارسُ البصمة (البند ز) لا يجري إلا عند الإدخال؛
+    فإن تغيّر بعده حكمُ قولٍ أو سُحبت دعوى أو سقط قولٌ من المسألة بقي الشرحُ المربوطُ يُشحن صامتاً.
+    والحقائقُ تُحسب من أقوال المسألة كلِّها بترتيب معرّفاتها كما يمرّرها `eligible` — **لا يُشترط
+    تأهّلُها**: مسألةٌ هبط قولُها عن R2 أو وُسمت بعد الشرح يجب أن يُسقط شرحُها البناءَ لا أن يُتخطّى.
+    """
+    by: dict[str, list[dict]] = {}
+    for q in c.of("Qawl"):
+        by.setdefault(q["masala_id"], []).append(q)
+    ctx = None
+    facts: dict[str, dict] = {}
+    errs: list[str] = []
+    for t in sorted(c.of("Text"), key=lambda t: t["id"]):
+        if t.get("kind") not in LEVEL_OF:
+            continue
+        m = t.get("owner_ref", "")
+        if m not in c.entities or not by.get(m):
+            errs.append(f"{t['id']}: شرحٌ لمسألةٍ لا أقوالَ لها في الحزمة")
+            continue
+        if m not in facts:
+            ctx = ctx or _context(c)
+            facts[m] = facts_for(c, m, sorted(by[m], key=lambda q: q["id"]), ctx)
+        e, _ = check_text(facts[m], LEVEL_OF[t["kind"]], t["lang"], marked(stored_sentences(t)))
+        errs += [f"{t['id']}: انحرف عن حقائق مسألته — {x}" for x in e]
+    return errs
+
+
 # ─────────────────────────────── الحقائق ───────────────────────────────
 
 def _corpus(pack: str, base: Path | None = None) -> Corpus:
@@ -446,8 +483,17 @@ def _corpus(pack: str, base: Path | None = None) -> Corpus:
     return c
 
 
+def is_unformulated(m: dict) -> bool:
+    """أفي المسألة قولٌ أُسقط لأنه لم يُصَغ بحكمٍ واحد؟ (وسمُ `unformulated:` في `tags`)"""
+    return any(str(t).startswith(UNFORMULATED) for t in (m.get("tags") or []))
+
+
 def eligible(c: Corpus) -> dict[str, list[dict]]:
-    """المسائلُ التي **كلُّ أقوالها R2 فأعلى** (بترتيب المعرّفات)."""
+    """المسائلُ التي **كلُّ أقوالها R2 فأعلى** (بترتيب المعرّفات).
+
+    ⛔ والمسألةُ الموسومة `unformulated:` لا تُشرح: الشرحُ يُكتب على أنّ أقوالها المدخلةَ تامّة،
+    وفيها قولٌ أُسقط لم يُصَغ — فشرحُ الباقي وحده حكايةُ اتفاقٍ لا يحمله النصّ (INV-12).
+    """
     by: dict[str, list[dict]] = {}
     for q in c.of("Qawl"):
         by.setdefault(q["masala_id"], []).append(q)
@@ -455,7 +501,7 @@ def eligible(c: Corpus) -> dict[str, list[dict]]:
     out = {}
     for m in sorted(by):
         me = c.entities.get(m)
-        if not me or me.get("status") == "retired":
+        if not me or me.get("status") == "retired" or is_unformulated(me):
             continue
         qs = sorted(by[m], key=lambda q: q["id"])
         if qs and all(q["trust"] in RANKS and RANKS.index(q["trust"]) >= floor for q in qs):
@@ -671,7 +717,7 @@ def review(pack: str, directory: Path, c: Corpus) -> list[tuple[str, str, list[s
         if not isinstance(m, str) or _pack_of(m or "x:x") != pack:
             continue
         if m not in elig:
-            out.append((name, m, ["ليست مسألةً مؤهَّلة: فيها قولٌ دون R2 أو لا وجود لها"], {}))
+            out.append((name, m, ["ليست مسألةً مؤهَّلة: فيها قولٌ دون R2، أو موسومةٌ unformulated:، أو لا وجود لها"], {}))
             continue
         errs, texts = check_doc(facts_for(c, m, elig[m], ctx), doc, terms)
         out.append((name, m, errs, texts))
