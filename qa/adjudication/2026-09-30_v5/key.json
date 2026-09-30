@@ -1,0 +1,103 @@
+{
+ "pack": "faraid",
+ "seed": 127,
+ "tool": "v3",
+ "items": {
+  "c001": {
+   "qawl": "qawl:faraid.b206.mafqud_non_hazardous_waiting_period.other.2",
+   "kind": "holder"
+  },
+  "c002": {
+   "qawl": "qawl:faraid.b2.taarif_al_kalalah.other.2",
+   "kind": "holder"
+  },
+  "c003": {
+   "qawl": "qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.other.2",
+   "kind": "real"
+  },
+  "c004": {
+   "qawl": "qawl:faraid.b174.ishtibah_al_nikah_al_sahih_bil_fasid_fii_al_mirath.hanafi",
+   "kind": "holder"
+  },
+  "c005": {
+   "qawl": "qawl:faraid.b206.estate_division_with_missing_heir.hanbali",
+   "kind": "hukm"
+  },
+  "c006": {
+   "qawl": "qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other.3",
+   "kind": "real"
+  },
+  "c007": {
+   "qawl": "qawl:faraid.b174.irtidad_al_zawjayni_maan.shafii",
+   "kind": "excerpt"
+  },
+  "c008": {
+   "qawl": "qawl:faraid.b298.iqrar_ahad_al_ibnain_bi_akh.maliki",
+   "kind": "hukm"
+  },
+  "c009": {
+   "qawl": "qawl:faraid.b206.mafqud_non_hazardous_waiting_period.hanbali",
+   "kind": "holder"
+  },
+  "c010": {
+   "qawl": "qawl:faraid.b18.umariyatan_mother_share.other.3",
+   "kind": "holder"
+  },
+  "c011": {
+   "qawl": "qawl:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.shafii",
+   "kind": "hukm"
+  },
+  "c012": {
+   "qawl": "qawl:faraid.b166.inheriting_muslim_from_kafir.other",
+   "kind": "excerpt"
+  },
+  "c013": {
+   "qawl": "qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.hanbali",
+   "kind": "hukm"
+  },
+  "c014": {
+   "qawl": "qawl:faraid.b110.qismat_mirath_awlad_alakhawat_almuftariqat.other.2",
+   "kind": "excerpt"
+  },
+  "c015": {
+   "qawl": "qawl:faraid.b10.fard_albint_alalwahida.other",
+   "kind": "holder"
+  },
+  "c016": {
+   "qawl": "qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.other.3",
+   "kind": "real"
+  },
+  "c017": {
+   "qawl": "qawl:faraid.b174.ishtibah_al_nikah_al_sahih_bil_fasid_fii_al_mirath.shafii",
+   "kind": "excerpt"
+  },
+  "c018": {
+   "qawl": "qawl:faraid.b22.al_masala_al_himariyya.hanbali",
+   "kind": "excerpt"
+  },
+  "c019": {
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.other.2",
+   "kind": "hukm"
+  },
+  "c020": {
+   "qawl": "qawl:faraid.b162.itq_alabd_bada_mawt_almurith_qabla_alqisma.other",
+   "kind": "hukm"
+  },
+  "c021": {
+   "qawl": "qawl:faraid.b304.wirathat_al_nisa_lil_wala.other.2",
+   "kind": "hukm"
+  },
+  "c022": {
+   "qawl": "qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.maliki.2",
+   "kind": "real"
+  },
+  "c023": {
+   "qawl": "qawl:faraid.b295.tawaruth_ahl_al_milal_al_mukhtalifa.hanafi",
+   "kind": "excerpt"
+  },
+  "c024": {
+   "qawl": "qawl:faraid.b289.hajb_al_jadd_lil_ikhwah.hanafi",
+   "kind": "holder"
+  }
+ }
+}
