@@ -14,7 +14,7 @@
   python -m fiqhlab_factory.review show <qawl-id>
   python -m fiqhlab_factory.review digest [<pack>]        # ملخّصٌ واحد للحسم السريع
   python -m fiqhlab_factory.review resolve <qawl-id> accept|reject --by <اسم> [--note "..."]
-  python -m fiqhlab_factory.review reconcile <pack>        # مصالحةُ الطابور مع الدعاوى (حتميّ)
+  python -m fiqhlab_factory.review reconcile <pack> [--dry-run]   # مصالحةُ الطابور مع الدعاوى (حتميّ)
   python -m fiqhlab_factory.review tables <pack>           # صفُّ جدول القرار لكلّ قولٍ متَّفقٍ عليه بلا صفّ
 """
 from __future__ import annotations
