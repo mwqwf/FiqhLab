@@ -41,7 +41,10 @@ import java.io.File
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi")
+// ⚠️ بطول الصفحة كلّها لا أوّلِ شاشة (2026-09-30): حين حُذف وسمُ العدسة المعلّق من رأس المسألة
+//    تطابقت «طالب» و«متقدّم» في أوّل 891dp — فقد كان الوسمُ وحده يفرّقهما هناك، وإضافةُ «متقدّم»
+//    (جدولُ المقارنة) تحت الطيّة. والشرطُ «أرني أعمق يزيد» يُقاس على ما يُضاف أينما كان في الصفحة.
+@Config(sdk = [34], qualifiers = "w411dp-h2600dp-xhdpi")
 class LensDepthTest {
 
     private val out = File(System.getProperty("java.io.tmpdir"), "lens-depth").also { it.mkdirs() }

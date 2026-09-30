@@ -74,7 +74,7 @@ class ScreenshotTest {
     // الاختبار الواحد (‏«has already set content»)، ولقطاتُنا عدّةٌ في الاختبار الواحد
     // (لغتان، وأربعُ عدسات). و`captureRoboImage { }` ترسم المُركَّبَ وتلتقطه بلا قاعدةٍ ولا نشاط.
     private fun capture(name: String, lang: String, body: @Composable (Loaded, UiState) -> Unit) {
-        captureRoboImage(file("${name}_$lang")) { Screen(lang, body) }
+        captureRoboImage(file("${name}_$lang")) { Screen(lang, body = body) }
     }
 
     // ── الشاشاتُ الستّ × اللغتين (عربيّ RTL · إنجليزيّ LTR) ──
@@ -117,7 +117,7 @@ class ScreenshotTest {
             }
         }
         captureRoboImage(file("settings_dark_en")) {
-            Screen("en", dark = true) { d, u -> SettingsTab(d, u, {}, advancedOpen = true) }
+            Screen("en", dark = true) { d, u -> SettingsTab(d, u, advancedOpen = true) {} }
         }
     }
 

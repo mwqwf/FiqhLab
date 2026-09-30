@@ -437,7 +437,7 @@ fun LevelMap(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
 
 // ── الإعدادات (M6.7): الأساسيُّ ظاهر، وما لا يحتاجه أكثرُ الناس مطويٌّ تحت «خيارات متقدّمة» ──
 @Composable
-fun SettingsTab(data: Loaded, ui: UiState, go: (Screen) -> Unit, advancedOpen: Boolean = false) {
+fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (Screen) -> Unit) {
     val ctx = LocalContext.current
     var advanced by remember { mutableStateOf(advancedOpen) }
     Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {

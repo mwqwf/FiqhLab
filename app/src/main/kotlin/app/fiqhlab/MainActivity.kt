@@ -150,7 +150,7 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
                             0 -> ReferenceTab(data, ui, go)
                             1 -> LabHome(data, ui, go)
                             2 -> LevelMap(data, ui, go)
-                            else -> SettingsTab(data, ui, go)
+                            else -> SettingsTab(data, ui, go = go)
                         }
                     }
                 }
