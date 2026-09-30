@@ -20,18 +20,23 @@ data class Munasakha(
 
 object Munasakhat {
 
+    /** مفتاحُ سهام بيت المال في `shares` — ليس وارثاً. */
+    const val BAYT_AL_MAL = "bayt_al_mal"
+
     /**
      * @param first التركة الأولى (وفيها المتوفَّى الثاني رأسٌ من صنفه).
      * @param deceased صنف الوارث الذي مات قبل القسمة.
      * @param second ورثة المتوفَّى الثاني.
+     * @param madhhab يُحسم به موضعُ الخلاف في المسألتين. وكان لا يُمرَّر، فتُرفض كلُّ مناسخةٍ
+     *   فيها موضعُ خلافٍ ولو سمّى المستخدمُ مذهبه (تدقيق 2026-09-29).
      */
-    fun solve(first: Estate, deceased: Heir, second: Estate): Munasakha {
+    fun solve(first: Estate, deceased: Heir, second: Estate, madhhab: Madhhab? = null): Munasakha {
         require((first[deceased] ?: 0) > 0) { "المتوفَّى الثاني ليس من ورثة الأولى: $deceased" }
-        val s1 = Faraid.solve(first)
+        val s1 = Faraid.solve(first, madhhab)
         val share = s1.sharesPerHead[deceased] ?: 0
         require(s1.solved) { "الأولى لم تُحلّ: ${s1.unsupported}" }
         require(share > 0) { "لا مناسخة: المتوفَّى الثاني لا سهم له" }
-        val s2 = Faraid.solve(second)
+        val s2 = Faraid.solve(second, madhhab)
         if (!s2.solved) return Munasakha(s1, s2, 0, emptyMap())
 
         val mult = s2.corrected / Fraction.gcd(share, s2.corrected).coerceAtLeast(1)   // الموافقة أو التباين
@@ -43,6 +48,9 @@ object Munasakhat {
         }
         val fromDead = share * mult                                   // سهم الميت الثاني بعد الضرب
         for ((h, v) in s2.sharesPerHead) shares["second:${h.name}"] = v * fromDead / s2.corrected
+        // بيتُ المال (لا ردّ عند المالكية والشافعية) يأخذ من الجامعة سهامَه من المسألتين
+        val bayt = s1.baytAlMal * mult + s2.baytAlMal * fromDead / s2.corrected
+        if (bayt > 0) shares[BAYT_AL_MAL] = bayt
         return Munasakha(s1, s2, jamia, shares)
     }
 
@@ -50,6 +58,7 @@ object Munasakhat {
     fun total(m: Munasakha, first: Estate, deceased: Heir, second: Estate): Long {
         var t = 0L
         for ((k, v) in m.shares) {
+            if (k == BAYT_AL_MAL) { t += v; continue }
             val (which, name) = k.split(":")
             val h = Heir.valueOf(name)
             val count = if (which == "first") (first[h] ?: 0) - (if (h == deceased) 1 else 0) else (second[h] ?: 0)

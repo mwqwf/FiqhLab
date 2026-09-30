@@ -34,7 +34,13 @@ object FaraidExplain {
                 khilaf = k)
         }
         s.blocked.forEach { b ->
-            out += Explained("faraid_step_hajb", listOf(heirKey(b.heir), heirKey(b.by)), rule = "qaida:faraid.hajb.${b.heir.name.lowercase()}")
+            // ذو رحمٍ مع صاحب فرضٍ أو عاصب: لا يُقال «محجوبٌ به» مجرّدةً — يُقال لماذا (D-117)
+            val key = if (b.heir.isRahm && !b.by.isRahm) "faraid_step_hajb_rahm" else "faraid_step_hajb"
+            out += Explained(key, listOf(heirKey(b.heir), heirKey(b.by)), rule = "qaida:faraid.hajb.${b.heir.name.lowercase()}")
+        }
+        s.excluded.forEach { h ->
+            out += Explained("faraid_step_rahm_la_yarith", listOf(heirKey(h)), rule = "qaida:faraid.rahm.la_yarith",
+                khilaf = Khilaf.ARHAM_LA_YARITHUN)
         }
         s.exhausted.forEach { h -> out += Explained("faraid_step_istighraq", listOf(heirKey(h)), rule = "qaida:faraid.istighraq") }
         s.parts.forEach { p ->
@@ -127,7 +133,8 @@ object FaraidExplain {
     /** كل مفاتيح النصوص التي قد يطلبها الشرح — ليتحقق مولّد النصوص أن لا مفتاح بلا لغتيه. */
     fun allTextKeys(): Set<String> {
         val keys = LinkedHashSet<String>()
-        keys += listOf("faraid_step_invalid", "faraid_step_khilaf", "faraid_step_hajb", "faraid_step_istighraq",
+        keys += listOf("faraid_step_invalid", "faraid_step_khilaf", "faraid_step_hajb", "faraid_step_hajb_rahm",
+            "faraid_step_rahm_la_yarith", "faraid_step_istighraq",
             "faraid_step_asl", "faraid_step_awl", "faraid_step_radd", "faraid_step_bayt_al_mal",
             "faraid_step_tashih", "faraid_step_sahm")
         keys += TAQDIR_KEYS
@@ -144,13 +151,14 @@ object FaraidExplain {
         "fard:zawj", "fard:zawja", "fard:umm", "fard:umm_thuluth_al_baqi", "fard:jadda", "fard:bint", "fard:bint_ibn",
         "fard:ab", "fard:ukht_shaqiqa", "fard:ukht_li_ab", "fard:walad_umm", "fard:walad_umm+tashrik",
         "taseeb:ab_wa_fard", "taseeb:bil_ghayr", "taseeb:maa_al_ghayr", "taseeb:bil_nafs",
-        "jadd:muqasama", "jadd:thuluth_al_mal", "jadd:thuluth_al_baqi", "jadd:sudus", "akdariyya",
+        "jadd:muqasama", "jadd:thuluth_al_mal", "jadd:thuluth_al_baqi", "jadd:sudus", "jadd:malikiyya", "akdariyya",
         "taseeb:ikhwa_maa_al_jadd", "taseeb:akhawat_maa_al_jadd", "taseeb:ikhwa_li_ab_baqi", "taseeb:ikhwa_li_ab_maa_al_jadd",
-    ).flatMap { if (it.startsWith("fard:")) listOf(it, "$it+radd") else listOf(it) }   // الردّ على أصحاب الفروض وحدهم
+    ).flatMap { if (it.startsWith("fard:")) listOf(it, "$it+radd") else listOf(it) } +  // الردّ على أصحاب الفروض وحدهم
+        DhawuAlArham.PART_CODES                                                            // ذوو الأرحام (D-117)
 
-    val KHILAF_CODES = listOf(Khilaf.JADD_HAJB_IKHWA, Khilaf.JADD_MUQASAMA, Khilaf.MUADDA, Khilaf.AKDARIYYA,
+    val KHILAF_CODES = listOf(Khilaf.JADD_HAJB_IKHWA, Khilaf.JADD_MUQASAMA, Khilaf.MUADDA, Khilaf.AKDARIYYA, Khilaf.MALIKIYYA,
         Khilaf.TASHRIK, Khilaf.NO_TASHRIK, Khilaf.JADDA_TARITH_MAA_IBNIHA, Khilaf.JADDA_MAHJUBA_BI_IBNIHA,
-        Khilaf.RADD, Khilaf.BAYT_AL_MAL,
+        Khilaf.RADD, Khilaf.BAYT_AL_MAL, Khilaf.ARHAM_QARABA, Khilaf.ARHAM_TANZIL, Khilaf.ARHAM_LA_YARITHUN,
         Khilaf.KHUNTHA_ASWA, Khilaf.KHUNTHA_AKHDHAR, Khilaf.KHUNTHA_NISF,
         Khilaf.HAML_WAHID, Khilaf.HAML_ITHNAN, Khilaf.HAML_LA_HADD, Khilaf.HAML_WAQF_AL_QISMA)
 }

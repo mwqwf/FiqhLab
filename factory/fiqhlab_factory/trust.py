@@ -115,13 +115,22 @@ def verified_loci(c: Corpus, store: Path = STORE) -> dict[str, str | None]:
     return out
 
 
+def good_claims(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> list[dict]:
+    """دعاوى القول التي تُحتسب في رتبته: نشطةٌ، وافق عليها المدقّق، وكلُّ مواضعها متحقَّقة.
+
+    (فُصلت من `compute_rank` لتقرأها أداةُ التعاضد بالشرط نفسه لا بنسخةٍ منه تفترق عنه.)
+    """
+    all_claims = [c.entities[i] for i in qawl["claims"] if i in c.entities]
+    return [k for k in all_claims if k["status"] == "active" and k.get("verifier", {}).get("agree")
+            and k["locus_ids"] and all(ok.get(li) is None and li in ok for li in k["locus_ids"])]
+
+
 def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     """الرتبة المستحقة للقول من دعاواه النشطة (TRUST_MODEL)."""
     all_claims = [c.entities[i] for i in qawl["claims"] if i in c.entities]
     if any(k["status"] == "disputed" for k in all_claims):
         return "R0"
-    good = [k for k in all_claims if k["status"] == "active" and k.get("verifier", {}).get("agree")
-            and k["locus_ids"] and all(ok.get(li) is None and li in ok for li in k["locus_ids"])]
+    good = good_claims(c, qawl, ok)
     if not good:
         return "R0"
     sources = {c.entities[li]["source_id"] for k in good for li in k["locus_ids"]}

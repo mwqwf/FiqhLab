@@ -40,9 +40,23 @@ def _text(rows: list[dict], key: str) -> str:
     return next((r["body"] for r in rows if r["entity"] == "Text" and r["key"] == key and r["lang"] == "ar"), "")
 
 
+def locked_in(rows_by_file: dict[Path, list[dict]], lock_path: Path) -> list[str]:
+    """معرّفاتُ المصدر الثاني المقفلة في `ids.lock` — وهي ما يحذفه `run` أو ينقله بمعرّفٍ جديد."""
+    if not lock_path.exists():
+        return []
+    locked = set(lock_path.read_text(encoding="utf-8").split())
+    return sorted({r["id"] for rows in rows_by_file.values() for r in rows if r.get("id") in locked})
+
+
 def run(pack: str, primary: str, secondary: str) -> dict:
+    """⛔ مهجور (D-118): يحذف مسألة المصدر الثاني وينقل أقوالها بمعرّفاتٍ جديدة، وذلك يخرق INV-08
+    متى أُقفلت المعرّفات. البديلُ غيرُ الهادم: `python -m fiqhlab_factory.corroborate_sheet`."""
     pack_dir = ROOT / "claims" / pack
     A, B = _rows(pack_dir, primary), _rows(pack_dir, secondary)
+    hit = locked_in(B, ROOT / "claims" / "ids.lock")
+    if hit:
+        raise SystemExit(f"✗ corroborate.run مهجور: سيحذف أو يعيد تسمية {len(hit)} معرّفاً مقفلاً في ids.lock "
+                         f"(INV-08، مثل {hit[0]}) — استعمل: python -m fiqhlab_factory.corroborate_sheet (D-118)")
     a_rows = [r for rows in A.values() for r in rows]
     a_masail = [r for r in a_rows if r["entity"] == "Masala"]
     a_questions = [_text(a_rows, m["question_key"]) for m in a_masail]

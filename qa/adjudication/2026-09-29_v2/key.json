@@ -1,0 +1,1015 @@
+{
+ "pack": "faraid",
+ "seed": 95,
+ "tool": "v2",
+ "items": {
+  "c001": {
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.hanafi",
+   "kind": "holder"
+  },
+  "c002": {
+   "qawl": "qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.shafii",
+   "kind": "real"
+  },
+  "c003": {
+   "qawl": "qawl:faraid.b174.mirath_al_zandiq.maliki",
+   "kind": "excerpt"
+  },
+  "c004": {
+   "qawl": "qawl:faraid.b178.tawaruth_kuffar_nikah_in_iddah.hanafi",
+   "kind": "real"
+  },
+  "c005": {
+   "qawl": "qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other.2",
+   "kind": "real"
+  },
+  "c006": {
+   "qawl": "qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.maliki",
+   "kind": "real"
+  },
+  "c007": {
+   "qawl": "qawl:faraid.b166.apostate_estate_destination.hanafi",
+   "kind": "real"
+  },
+  "c008": {
+   "qawl": "qawl:faraid.b186.talaq_al_marid_mubtatat_mutaqaddim_al_idda.shafii.2",
+   "kind": "real"
+  },
+  "c009": {
+   "qawl": "qawl:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.other",
+   "kind": "real"
+  },
+  "c010": {
+   "qawl": "qawl:faraid.b2.hajb_ikwah_al_um.other.2",
+   "kind": "real"
+  },
+  "c011": {
+   "qawl": "qawl:faraid.b295.tawaruth_ahl_al_milal_al_mukhtalifa.maliki",
+   "kind": "holder"
+  },
+  "c012": {
+   "qawl": "qawl:faraid.b182.inheritance_with_two_kinships.other",
+   "kind": "real"
+  },
+  "c013": {
+   "qawl": "qawl:faraid.b126.mirath_tawam_mulaanah_min_akhihi.maliki",
+   "kind": "real"
+  },
+  "c014": {
+   "qawl": "qawl:faraid.b304.bay_wala_al_saibah_wa_hibatuh.other",
+   "kind": "real"
+  },
+  "c015": {
+   "qawl": "qawl:faraid.b134.fetus_partial_emergence_crying.shafii",
+   "kind": "hukm"
+  },
+  "c016": {
+   "qawl": "qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanbali",
+   "kind": "real"
+  },
+  "c017": {
+   "qawl": "qawl:faraid.b190.iqrar_marid_bi_talaq_ihda_zawjatayn_madkhul_bihima.shafii",
+   "kind": "excerpt"
+  },
+  "c018": {
+   "qawl": "qawl:faraid.b186.talaq_al_marid_mubtatat_mutaqaddim_al_idda.hanafi",
+   "kind": "holder"
+  },
+  "c019": {
+   "qawl": "qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanafi",
+   "kind": "real"
+  },
+  "c020": {
+   "qawl": "qawl:faraid.b174.ishtibah_al_nikah_al_sahih_bil_fasid_fii_al_mirath.shafii",
+   "kind": "real"
+  },
+  "c021": {
+   "qawl": "qawl:faraid.b283.tawrith_dhawi_al_arham.other",
+   "kind": "excerpt"
+  },
+  "c022": {
+   "qawl": "qawl:faraid.b214.talaq_mubham_khamisa.other",
+   "kind": "real"
+  },
+  "c023": {
+   "qawl": "qawl:faraid.b86.idlaw_bi_jamaah_sabaqa_baduhum_min_jihatayn.other",
+   "kind": "real"
+  },
+  "c024": {
+   "qawl": "qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.shafii",
+   "kind": "real"
+  },
+  "c025": {
+   "qawl": "qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.hanafi",
+   "kind": "real"
+  },
+  "c026": {
+   "qawl": "qawl:faraid.b301.wala_al_islam_ala_yadayh.other",
+   "kind": "excerpt"
+  },
+  "c027": {
+   "qawl": "qawl:faraid.b298.ilhag_al_walad_bila_dukhul.maliki",
+   "kind": "hukm"
+  },
+  "c028": {
+   "qawl": "qawl:faraid.b78.mirath_bint_wa_ukht_wa_jadd.other.2",
+   "kind": "real"
+  },
+  "c029": {
+   "qawl": "qawl:faraid.b106.bint_ibn_am_wa_bint_am.other",
+   "kind": "hukm"
+  },
+  "c030": {
+   "qawl": "qawl:faraid.b210.ishtibah_al_nikah_al_sahih_bi_al_fasid.shafii",
+   "kind": "real"
+  },
+  "c031": {
+   "qawl": "qawl:faraid.b214.talaq_mubham_khamisa.hanafi",
+   "kind": "real"
+  },
+  "c032": {
+   "qawl": "qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.other",
+   "kind": "real"
+  },
+  "c033": {
+   "qawl": "qawl:faraid.b82.mirath_dhawi_al_arham.maliki",
+   "kind": "real"
+  },
+  "c034": {
+   "qawl": "qawl:faraid.b106.khalat_wa_ammat_mutaforriqat.other",
+   "kind": "real"
+  },
+  "c035": {
+   "qawl": "qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other",
+   "kind": "real"
+  },
+  "c036": {
+   "qawl": "qawl:faraid.b58.jaddah_dhat_qarabatayn.other",
+   "kind": "real"
+  },
+  "c037": {
+   "qawl": "qawl:faraid.b166.inheritance_different_kufr_religions.hanbali",
+   "kind": "real"
+  },
+  "c038": {
+   "qawl": "qawl:faraid.b174.al_mawlud_bada_al_riddah.hanafi",
+   "kind": "real"
+  },
+  "c039": {
+   "qawl": "qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.hanafi",
+   "kind": "real"
+  },
+  "c040": {
+   "qawl": "qawl:faraid.b102.mirth_banat_akhawat_muftariqat.other",
+   "kind": "real"
+  },
+  "c041": {
+   "qawl": "qawl:faraid.b206.estate_division_with_missing_heir.hanbali",
+   "kind": "hukm"
+  },
+  "c042": {
+   "qawl": "qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other",
+   "kind": "real"
+  },
+  "c043": {
+   "qawl": "qawl:faraid.b74.akdariyya_case_division.other",
+   "kind": "real"
+  },
+  "c044": {
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.other",
+   "kind": "hukm"
+  },
+  "c045": {
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.hanafi",
+   "kind": "real"
+  },
+  "c046": {
+   "qawl": "qawl:faraid.b122.miraath_ibn_mulaana_bint_wa_asabah.hanafi",
+   "kind": "real"
+  },
+  "c047": {
+   "qawl": "qawl:faraid.b146.tarjih_alamat_khuntha_albaul.hanafi",
+   "kind": "real"
+  },
+  "c048": {
+   "qawl": "qawl:faraid.b190.hajb_man_la_yarith_bi_mani.other.3",
+   "kind": "real"
+  },
+  "c049": {
+   "qawl": "qawl:faraid.b166.inheriting_muslim_from_kafir.hanafi",
+   "kind": "real"
+  },
+  "c050": {
+   "qawl": "qawl:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud.shafii",
+   "kind": "real"
+  },
+  "c051": {
+   "qawl": "qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.other",
+   "kind": "real"
+  },
+  "c052": {
+   "qawl": "qawl:faraid.b162.tawaruth_alkuffar_ma_ittihad_addin.other",
+   "kind": "hukm"
+  },
+  "c053": {
+   "qawl": "qawl:faraid.b158.islam_al_warith_qabla_al_qismah.shafii",
+   "kind": "real"
+  },
+  "c054": {
+   "qawl": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanafi",
+   "kind": "real"
+  },
+  "c055": {
+   "qawl": "qawl:faraid.b210.mirath_al_asir.other.2",
+   "kind": "real"
+  },
+  "c056": {
+   "qawl": "qawl:faraid.b58.ibna_amm_ahaduhuma_akh_li_umm.hanafi",
+   "kind": "real"
+  },
+  "c057": {
+   "qawl": "qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other.2",
+   "kind": "real"
+  },
+  "c058": {
+   "qawl": "qawl:faraid.b86.dhawee_al_arham_method.other",
+   "kind": "real"
+  },
+  "c059": {
+   "qawl": "qawl:faraid.b158.islam_al_warith_qabla_al_qismah.hanbali",
+   "kind": "real"
+  },
+  "c060": {
+   "qawl": "qawl:faraid.b202.taghrim_almuqir_lilakh_althani_inda_inkar_alawwal.hanbali",
+   "kind": "real"
+  },
+  "c061": {
+   "qawl": "qawl:faraid.b126.lihaq_nasab_ibn_mulaanah_ikdhab_nafsahi_after_death.other",
+   "kind": "real"
+  },
+  "c062": {
+   "qawl": "qawl:faraid.b206.mafqud_non_hazardous_waiting_period.hanbali",
+   "kind": "real"
+  },
+  "c063": {
+   "qawl": "qawl:faraid.b118.tawaruth_qabla_tamam_liaan.shafii",
+   "kind": "real"
+  },
+  "c064": {
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.hanafi",
+   "kind": "real"
+  },
+  "c065": {
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.maliki",
+   "kind": "real"
+  },
+  "c066": {
+   "qawl": "qawl:faraid.b126.lihaq_walad_zina_bi_zani.other.2",
+   "kind": "real"
+  },
+  "c067": {
+   "qawl": "qawl:faraid.b292.malik_vs_zaid_special_case.other",
+   "kind": "real"
+  },
+  "c068": {
+   "qawl": "qawl:faraid.b146.dhaman_almuqir_lil_thani.hanafi",
+   "kind": "real"
+  },
+  "c069": {
+   "qawl": "qawl:faraid.b202.yithbat_nasab_wal_mirath_biiqrar_yaghtub_almuqir.other",
+   "kind": "real"
+  },
+  "c070": {
+   "qawl": "qawl:faraid.b110.qismat_mirath_awlad_alakhawat_almuftariqat.other",
+   "kind": "real"
+  },
+  "c071": {
+   "qawl": "qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanbali",
+   "kind": "real"
+  },
+  "c072": {
+   "qawl": "qawl:faraid.b102.mirth_banat_akhawat_muftariqat.hanbali",
+   "kind": "real"
+  },
+  "c073": {
+   "qawl": "qawl:faraid.b18.umariyatan_mother_share.other.3",
+   "kind": "holder"
+  },
+  "c074": {
+   "qawl": "qawl:faraid.b170.itq_abd_qabla_qismat_mirath.other",
+   "kind": "real"
+  },
+  "c075": {
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.hanafi",
+   "kind": "real"
+  },
+  "c076": {
+   "qawl": "qawl:faraid.b292.akdariya_case.maliki",
+   "kind": "real"
+  },
+  "c077": {
+   "qawl": "qawl:faraid.b174.maseer_mal_al_murtad.maliki",
+   "kind": "real"
+  },
+  "c078": {
+   "qawl": "qawl:faraid.b178.tawaruth_kuffar_nikah_in_iddah.hanbali",
+   "kind": "excerpt"
+  },
+  "c079": {
+   "qawl": "qawl:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.hanbali",
+   "kind": "real"
+  },
+  "c080": {
+   "qawl": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.maliki",
+   "kind": "real"
+  },
+  "c081": {
+   "qawl": "qawl:faraid.b142.thubut_nasab_bi_iqrar_jami_al_waratha.other",
+   "kind": "real"
+  },
+  "c082": {
+   "qawl": "qawl:faraid.b301.mirath_al_qatil.other.2",
+   "kind": "real"
+  },
+  "c083": {
+   "qawl": "qawl:faraid.b178.tawaruth_nikah_al_habla_min_zawj.shafii",
+   "kind": "real"
+  },
+  "c084": {
+   "qawl": "qawl:faraid.b122.miraath_ibn_mulaana_bint_wa_asabah.other",
+   "kind": "hukm"
+  },
+  "c085": {
+   "qawl": "qawl:faraid.b98.ibn_bint_ibn_wa_bint_ibn_bint.other.2",
+   "kind": "real"
+  },
+  "c086": {
+   "qawl": "qawl:faraid.b210.ishtibah_al_nikah_al_sahih_bi_al_fasid.hanafi",
+   "kind": "real"
+  },
+  "c087": {
+   "qawl": "qawl:faraid.b6.suqut_banat_al_ibn_bi.shafii",
+   "kind": "excerpt"
+  },
+  "c088": {
+   "qawl": "qawl:faraid.b126.mirath_tawam_mulaanah_min_akhihi.shafii",
+   "kind": "real"
+  },
+  "c089": {
+   "qawl": "qawl:faraid.b118.khuntha_multiple_inheritance_method.other",
+   "kind": "real"
+  },
+  "c090": {
+   "qawl": "qawl:faraid.b206.mafqud_non_hazardous_waiting_period.other.2",
+   "kind": "real"
+  },
+  "c091": {
+   "qawl": "qawl:faraid.b158.islam_al_warith_qabla_al_qismah.other.2",
+   "kind": "real"
+  },
+  "c092": {
+   "qawl": "qawl:faraid.b150.iqrar_akhowayn_tasdeeq_wahid.other",
+   "kind": "real"
+  },
+  "c093": {
+   "qawl": "qawl:faraid.b46.fard_al_ibnatayn.other.2",
+   "kind": "real"
+  },
+  "c094": {
+   "qawl": "qawl:faraid.b106.bint_am_wa_ibn_ammah.other",
+   "kind": "real"
+  },
+  "c095": {
+   "qawl": "qawl:faraid.b182.divorce_three_before_consummation_in_illness.shafii",
+   "kind": "real"
+  },
+  "c096": {
+   "qawl": "qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other",
+   "kind": "real"
+  },
+  "c097": {
+   "qawl": "qawl:faraid.b122.taqdim_radd_wa_dhawi_al_arham_ala_bayt_al_mal.shafii",
+   "kind": "real"
+  },
+  "c098": {
+   "qawl": "qawl:faraid.b304.wirathat_al_nisa_lil_wala.other.2",
+   "kind": "hukm"
+  },
+  "c099": {
+   "qawl": "qawl:faraid.b150.iqrar_akhowayn_tasdeeq_wahid.other.2",
+   "kind": "real"
+  },
+  "c100": {
+   "qawl": "qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.other",
+   "kind": "real"
+  },
+  "c101": {
+   "qawl": "qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.maliki",
+   "kind": "real"
+  },
+  "c102": {
+   "qawl": "qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.other.2",
+   "kind": "real"
+  },
+  "c103": {
+   "qawl": "qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other.3",
+   "kind": "holder"
+  },
+  "c104": {
+   "qawl": "qawl:faraid.b2.hajb_ikwah_al_um.other",
+   "kind": "real"
+  },
+  "c105": {
+   "qawl": "qawl:faraid.b304.masalat_al_wala_lil_kibr.other",
+   "kind": "real"
+  },
+  "c106": {
+   "qawl": "qawl:faraid.b292.number_of_inheriting_grandmothers.hanafi",
+   "kind": "real"
+  },
+  "c107": {
+   "qawl": "qawl:faraid.b102.mirth_banat_amumah_muftariqin.other",
+   "kind": "real"
+  },
+  "c108": {
+   "qawl": "qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.zahiri",
+   "kind": "real"
+  },
+  "c109": {
+   "qawl": "qawl:faraid.b6.ahwal_irth_al_ab.other",
+   "kind": "real"
+  },
+  "c110": {
+   "qawl": "qawl:faraid.b142.thubut_nasab_bi_iqrar_jami_al_waratha.maliki",
+   "kind": "excerpt"
+  },
+  "c111": {
+   "qawl": "qawl:faraid.b82.mirath_dhawi_al_arham.zahiri",
+   "kind": "real"
+  },
+  "c112": {
+   "qawl": "qawl:faraid.b14.mirath_walad_al_ab_ma_istikmal_al_shaqaiq_al_thuluthayn.other",
+   "kind": "real"
+  },
+  "c113": {
+   "qawl": "qawl:faraid.b86.tanzil_al_khalah.other",
+   "kind": "real"
+  },
+  "c114": {
+   "qawl": "qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.shafii",
+   "kind": "real"
+  },
+  "c115": {
+   "qawl": "qawl:faraid.b22.awl_al_masail_fi_al_faraid.shafii",
+   "kind": "real"
+  },
+  "c116": {
+   "qawl": "qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other.2",
+   "kind": "real"
+  },
+  "c117": {
+   "qawl": "qawl:faraid.b178.irth_bi_jami_al_qarabat.shafii.2",
+   "kind": "real"
+  },
+  "c118": {
+   "qawl": "qawl:faraid.b190.talaq_ihda_zawjatayn_thumma_mowt_ihdahuma.hanafi",
+   "kind": "real"
+  },
+  "c119": {
+   "qawl": "qawl:faraid.b82.mirath_dhawi_al_arham.other.3",
+   "kind": "real"
+  },
+  "c120": {
+   "qawl": "qawl:faraid.b114.three_different_maternal_uncles_inheritance.hanbali",
+   "kind": "holder"
+  },
+  "c121": {
+   "qawl": "qawl:faraid.b214.inkar_zawjiyya.other",
+   "kind": "real"
+  },
+  "c122": {
+   "qawl": "qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.shafii",
+   "kind": "real"
+  },
+  "c123": {
+   "qawl": "qawl:faraid.b86.dhawee_al_arham_method.hanbali",
+   "kind": "holder"
+  },
+  "c124": {
+   "qawl": "qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanafi",
+   "kind": "real"
+  },
+  "c125": {
+   "qawl": "qawl:faraid.b146.tarjih_alamat_khuntha_albaul.hanbali",
+   "kind": "real"
+  },
+  "c126": {
+   "qawl": "qawl:faraid.b178.irth_bi_jami_al_qarabat.other.2",
+   "kind": "excerpt"
+  },
+  "c127": {
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.other.2",
+   "kind": "real"
+  },
+  "c128": {
+   "qawl": "qawl:faraid.b186.ifsakh_al_marah_nikahaha_fi_marad_mawt.hanafi",
+   "kind": "excerpt"
+  },
+  "c129": {
+   "qawl": "qawl:faraid.b292.paternal_grandmother_inheritance_with_father.hanbali",
+   "kind": "holder"
+  },
+  "c130": {
+   "qawl": "qawl:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.other.2",
+   "kind": "excerpt"
+  },
+  "c131": {
+   "qawl": "qawl:faraid.b130.miraath_al_mukatab.other",
+   "kind": "real"
+  },
+  "c132": {
+   "qawl": "qawl:faraid.b174.awlad_al_murtaddayn_al_sighar.hanbali",
+   "kind": "real"
+  },
+  "c133": {
+   "qawl": "qawl:faraid.b130.miraath_al_abd.hanafi",
+   "kind": "real"
+  },
+  "c134": {
+   "qawl": "qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali",
+   "kind": "real"
+  },
+  "c135": {
+   "qawl": "qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other",
+   "kind": "real"
+  },
+  "c136": {
+   "qawl": "qawl:faraid.b174.maseer_mal_al_murtad.hanafi",
+   "kind": "real"
+  },
+  "c137": {
+   "qawl": "qawl:faraid.b58.ibna_amm_ahaduhuma_akh_li_umm.maliki",
+   "kind": "real"
+  },
+  "c138": {
+   "qawl": "qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other",
+   "kind": "real"
+  },
+  "c139": {
+   "qawl": "qawl:faraid.b304.itlaq_wala_al_abd_al_muslim_al_mutaq_min_nasrani.other",
+   "kind": "holder"
+  },
+  "c140": {
+   "qawl": "qawl:faraid.b86.tanzil_al_ammah.other",
+   "kind": "real"
+  },
+  "c141": {
+   "qawl": "qawl:faraid.b94.ijma_taswiya_awlad_al_umm.other",
+   "kind": "real"
+  },
+  "c142": {
+   "qawl": "qawl:faraid.b190.talaq_ihda_zawjatayn_thumma_mowt_ihdahuma.shafii.2",
+   "kind": "real"
+  },
+  "c143": {
+   "qawl": "qawl:faraid.b82.mirath_dhawi_al_arham.shafii",
+   "kind": "real"
+  },
+  "c144": {
+   "qawl": "qawl:faraid.b202.miqdar_dafa_almuqir_lilmuqir_bihi.hanafi",
+   "kind": "real"
+  },
+  "c145": {
+   "qawl": "qawl:faraid.b46.fard_al_ibnatayn.other",
+   "kind": "excerpt"
+  },
+  "c146": {
+   "qawl": "qawl:faraid.b126.mirath_tawam_mulaanah_min_akhihi.other",
+   "kind": "real"
+  },
+  "c147": {
+   "qawl": "qawl:faraid.b2.taarif_al_kalalah.hanbali",
+   "kind": "real"
+  },
+  "c148": {
+   "qawl": "qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.2",
+   "kind": "real"
+  },
+  "c149": {
+   "qawl": "qawl:faraid.b304.intiqal_wala_walad_al_mara.other.2",
+   "kind": "real"
+  },
+  "c150": {
+   "qawl": "qawl:faraid.b162.itq_alabd_bada_mawt_almurith_qabla_alqisma.other",
+   "kind": "real"
+  },
+  "c151": {
+   "qawl": "qawl:faraid.b301.islam_al_warith_qabl_al_qisma.other",
+   "kind": "hukm"
+  },
+  "c152": {
+   "qawl": "qawl:faraid.b202.mirath_ghurrat_aljanin.other.2",
+   "kind": "real"
+  },
+  "c153": {
+   "qawl": "qawl:faraid.b170.itq_abd_qabla_qismat_mirath.hanbali",
+   "kind": "excerpt"
+  },
+  "c154": {
+   "qawl": "qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other",
+   "kind": "real"
+  },
+  "c155": {
+   "qawl": "qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.hanbali",
+   "kind": "hukm"
+  },
+  "c156": {
+   "qawl": "qawl:faraid.b182.inheritance_with_two_kinships.maliki",
+   "kind": "real"
+  },
+  "c157": {
+   "qawl": "qawl:faraid.b174.irtidad_fii_marad_al_mawt_mirath_al_zawjayn.hanafi",
+   "kind": "real"
+  },
+  "c158": {
+   "qawl": "qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.4",
+   "kind": "real"
+  },
+  "c159": {
+   "qawl": "qawl:faraid.b301.al_hukm_bi_al_qafah.other",
+   "kind": "holder"
+  },
+  "c160": {
+   "qawl": "qawl:faraid.b114.khuntha_more_urine_preference.hanafi",
+   "kind": "real"
+  },
+  "c161": {
+   "qawl": "qawl:faraid.b106.khalat_wa_ammat_mutaforriqat.other.2",
+   "kind": "real"
+  },
+  "c162": {
+   "qawl": "qawl:faraid.b174.irtidad_al_zawjayni_maan.shafii",
+   "kind": "real"
+  },
+  "c163": {
+   "qawl": "qawl:faraid.b22.awl_al_masail_fi_al_faraid.maliki",
+   "kind": "real"
+  },
+  "c164": {
+   "qawl": "qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other.2",
+   "kind": "real"
+  },
+  "c165": {
+   "qawl": "qawl:faraid.b106.khala_wa_bint_am.other",
+   "kind": "real"
+  },
+  "c166": {
+   "qawl": "qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.zahiri",
+   "kind": "real"
+  },
+  "c167": {
+   "qawl": "qawl:faraid.b174.maseer_mal_al_murtad.shafii",
+   "kind": "real"
+  },
+  "c168": {
+   "qawl": "qawl:faraid.b22.awl_al_masail_fi_al_faraid.other.2",
+   "kind": "hukm"
+  },
+  "c169": {
+   "qawl": "qawl:faraid.b182.divorce_three_before_consummation_in_illness.other.3",
+   "kind": "real"
+  },
+  "c170": {
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.other.2",
+   "kind": "real"
+  },
+  "c171": {
+   "qawl": "qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other.2",
+   "kind": "real"
+  },
+  "c172": {
+   "qawl": "qawl:faraid.b70.mualada_in_grandfather_and_siblings.other",
+   "kind": "real"
+  },
+  "c173": {
+   "qawl": "qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other.2",
+   "kind": "real"
+  },
+  "c174": {
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.other",
+   "kind": "real"
+  },
+  "c175": {
+   "qawl": "qawl:faraid.b22.al_masala_al_himariyya.hanafi",
+   "kind": "real"
+  },
+  "c176": {
+   "qawl": "qawl:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn.other",
+   "kind": "real"
+  },
+  "c177": {
+   "qawl": "qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other",
+   "kind": "real"
+  },
+  "c178": {
+   "qawl": "qawl:faraid.b130.miraath_al_mukatab.maliki",
+   "kind": "real"
+  },
+  "c179": {
+   "qawl": "qawl:faraid.b126.lihaq_walad_zina_bi_zani.other.4",
+   "kind": "real"
+  },
+  "c180": {
+   "qawl": "qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.hanbali.2",
+   "kind": "real"
+  },
+  "c181": {
+   "qawl": "qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali.2",
+   "kind": "real"
+  },
+  "c182": {
+   "qawl": "qawl:faraid.b174.irtidad_al_zawjayni_maan.maliki",
+   "kind": "real"
+  },
+  "c183": {
+   "qawl": "qawl:faraid.b126.asabat_walad_zina.other",
+   "kind": "real"
+  },
+  "c184": {
+   "qawl": "qawl:faraid.b286.hajb_alumm_bilakhawat_almunfaridat.other",
+   "kind": "real"
+  },
+  "c185": {
+   "qawl": "qawl:faraid.b122.taqdim_radd_wa_dhawi_al_arham_ala_bayt_al_mal.maliki",
+   "kind": "real"
+  },
+  "c186": {
+   "qawl": "qawl:faraid.b110.mirth_dhi_alraham_bi_qarabatayn.other.2",
+   "kind": "real"
+  },
+  "c187": {
+   "qawl": "qawl:faraid.b126.aql_wa_wilayat_asabat_om_ibn_mulaanah.other.2",
+   "kind": "real"
+  },
+  "c188": {
+   "qawl": "qawl:faraid.b174.awlad_al_murtaddayn_al_sighar.shafii",
+   "kind": "real"
+  },
+  "c189": {
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.hanbali",
+   "kind": "real"
+  },
+  "c190": {
+   "qawl": "qawl:faraid.b298.iqrar_ahad_al_ibnain_bi_akh.maliki",
+   "kind": "holder"
+  },
+  "c191": {
+   "qawl": "qawl:faraid.b214.wat_taayin.shafii",
+   "kind": "excerpt"
+  },
+  "c192": {
+   "qawl": "qawl:faraid.b174.maseer_mal_al_murtad.other",
+   "kind": "real"
+  },
+  "c193": {
+   "qawl": "qawl:faraid.b174.al_mawlud_bada_al_riddah.shafii",
+   "kind": "real"
+  },
+  "c194": {
+   "qawl": "qawl:faraid.b90.taqdim_mawla_ala_dawi_al_arham.other.2",
+   "kind": "real"
+  },
+  "c195": {
+   "qawl": "qawl:faraid.b146.dhaman_almuqir_lil_thani.other",
+   "kind": "real"
+  },
+  "c196": {
+   "qawl": "qawl:faraid.b174.awlad_al_murtaddayn_al_sighar.hanafi",
+   "kind": "hukm"
+  },
+  "c197": {
+   "qawl": "qawl:faraid.b301.ilhaq_al_walad_bi_rajulayni.maliki",
+   "kind": "real"
+  },
+  "c198": {
+   "qawl": "qawl:faraid.b198.shurut_ithbat_hayat_al_fatus_limayrith.other",
+   "kind": "excerpt"
+  },
+  "c199": {
+   "qawl": "qawl:faraid.b289.al_masalah_al_mushtarakah.hanbali",
+   "kind": "real"
+  },
+  "c200": {
+   "qawl": "qawl:faraid.b126.lihaq_walad_zina_bi_zani.other",
+   "kind": "real"
+  },
+  "c201": {
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.other",
+   "kind": "real"
+  },
+  "c202": {
+   "qawl": "qawl:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud.other.2",
+   "kind": "holder"
+  },
+  "c203": {
+   "qawl": "qawl:faraid.b98.ibn_bint_ibn_wa_bint_ibn_bint.other",
+   "kind": "real"
+  },
+  "c204": {
+   "qawl": "qawl:faraid.b301.mirath_al_qatil.other",
+   "kind": "real"
+  },
+  "c205": {
+   "qawl": "qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.other.3",
+   "kind": "holder"
+  },
+  "c206": {
+   "qawl": "qawl:faraid.b130.miraath_al_abd.shafii",
+   "kind": "real"
+  },
+  "c207": {
+   "qawl": "qawl:faraid.b6.tasib_al_akhawat_maa_al_banat.other",
+   "kind": "real"
+  },
+  "c208": {
+   "qawl": "qawl:faraid.b114.khuntha_mushkil_inheritance_rules.other",
+   "kind": "real"
+  },
+  "c209": {
+   "qawl": "qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali",
+   "kind": "real"
+  },
+  "c210": {
+   "qawl": "qawl:faraid.b22.al_masala_al_himariyya.maliki",
+   "kind": "real"
+  },
+  "c211": {
+   "qawl": "qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.5",
+   "kind": "real"
+  },
+  "c212": {
+   "qawl": "qawl:faraid.b190.talaq_ihda_zawjatayn_thumma_mowt_ihdahuma.shafii",
+   "kind": "real"
+  },
+  "c213": {
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.shafii.2",
+   "kind": "hukm"
+  },
+  "c214": {
+   "qawl": "qawl:faraid.b106.bint_ibn_am_wa_bint_am.other.2",
+   "kind": "real"
+  },
+  "c215": {
+   "qawl": "qawl:faraid.b22.awl_al_masail_fi_al_faraid.other",
+   "kind": "real"
+  },
+  "c216": {
+   "qawl": "qawl:faraid.b162.itq_alabd_bada_mawt_almurith_qabla_alqisma.other.2",
+   "kind": "real"
+  },
+  "c217": {
+   "qawl": "qawl:faraid.b298.ilhag_awlad_al_zina.other.2",
+   "kind": "holder"
+  },
+  "c218": {
+   "qawl": "qawl:faraid.b304.itlaq_wala_al_abd_al_muslim_al_mutaq_min_nasrani.maliki",
+   "kind": "holder"
+  },
+  "c219": {
+   "qawl": "qawl:faraid.b102.mirth_banat_amumah_muftariqin.other.2",
+   "kind": "real"
+  },
+  "c220": {
+   "qawl": "qawl:faraid.b289.al_masalah_al_mushtarakah.zahiri",
+   "kind": "real"
+  },
+  "c221": {
+   "qawl": "qawl:faraid.b295.mirath_al_muslim_min_al_kafir.other.2",
+   "kind": "holder"
+  },
+  "c222": {
+   "qawl": "qawl:faraid.b174.al_mawlud_bada_al_riddah.hanbali",
+   "kind": "hukm"
+  },
+  "c223": {
+   "qawl": "qawl:faraid.b126.lihaq_walad_zina_bi_zani.other.3",
+   "kind": "real"
+  },
+  "c224": {
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.shafii",
+   "kind": "real"
+  },
+  "c225": {
+   "qawl": "qawl:faraid.b2.hajb_al_ikwah_bil_ibn_wa_al_ab.other",
+   "kind": "real"
+  },
+  "c226": {
+   "qawl": "qawl:faraid.b58.ibna_amm_ahaduhuma_akh_li_umm.shafii",
+   "kind": "real"
+  },
+  "c227": {
+   "qawl": "qawl:faraid.b174.al_mawlud_bada_al_riddah.shafii.2",
+   "kind": "real"
+  },
+  "c228": {
+   "qawl": "qawl:faraid.b178.irth_bi_jami_al_qarabat.zahiri",
+   "kind": "excerpt"
+  },
+  "c229": {
+   "qawl": "qawl:faraid.b118.khuntha_multiple_inheritance_method.other.2",
+   "kind": "real"
+  },
+  "c230": {
+   "qawl": "qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.shafii",
+   "kind": "real"
+  },
+  "c231": {
+   "qawl": "qawl:faraid.b178.irth_bi_jami_al_qarabat.shafii",
+   "kind": "real"
+  },
+  "c232": {
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.shafii",
+   "kind": "real"
+  },
+  "c233": {
+   "qawl": "qawl:faraid.b22.al_masala_al_himariyya.shafii",
+   "kind": "real"
+  },
+  "c234": {
+   "qawl": "qawl:faraid.b166.inheriting_muslim_from_kafir.other",
+   "kind": "real"
+  },
+  "c235": {
+   "qawl": "qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other",
+   "kind": "real"
+  },
+  "c236": {
+   "qawl": "qawl:faraid.b301.mirath_al_qatil.maliki.2",
+   "kind": "hukm"
+  },
+  "c237": {
+   "qawl": "qawl:faraid.b130.miraath_al_abd.maliki",
+   "kind": "real"
+  },
+  "c238": {
+   "qawl": "qawl:faraid.b301.wala_al_islam_ala_yadayh.other.2",
+   "kind": "excerpt"
+  },
+  "c239": {
+   "qawl": "qawl:faraid.b283.sifat_tawrith_dhawi_al_arham.hanafi",
+   "kind": "excerpt"
+  },
+  "c240": {
+   "qawl": "qawl:faraid.b138.miraath_ibn_nisfuhu_hurr_wa_ibn_ibn.other.2",
+   "kind": "real"
+  },
+  "c241": {
+   "qawl": "qawl:faraid.b202.mirath_ghurrat_aljanin.other",
+   "kind": "hukm"
+  },
+  "c242": {
+   "qawl": "qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.shafii",
+   "kind": "real"
+  },
+  "c243": {
+   "qawl": "qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.7",
+   "kind": "real"
+  },
+  "c244": {
+   "qawl": "qawl:faraid.b202.miqdar_dafa_almuqir_lilmuqir_bihi.maliki",
+   "kind": "hukm"
+  },
+  "c245": {
+   "qawl": "qawl:faraid.b114.khuntha_half_male_female_calculation_method.hanbali",
+   "kind": "real"
+  },
+  "c246": {
+   "qawl": "qawl:faraid.b170.irth_bi_qarabatayn.other",
+   "kind": "real"
+  },
+  "c247": {
+   "qawl": "qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other",
+   "kind": "real"
+  },
+  "c248": {
+   "qawl": "qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.hanbali",
+   "kind": "real"
+  },
+  "c249": {
+   "qawl": "qawl:faraid.b50.uterine_siblings_equality.other",
+   "kind": "real"
+  },
+  "c250": {
+   "qawl": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.shafii",
+   "kind": "real"
+  },
+  "c251": {
+   "qawl": "qawl:faraid.b182.divorce_three_before_consummation_in_illness.other.2",
+   "kind": "real"
+  },
+  "c252": {
+   "qawl": "qawl:faraid.b86.idlaw_bi_jamaah_sabaqa_baduhum_min_jihatayn.hanbali",
+   "kind": "holder"
+  }
+ }
+}

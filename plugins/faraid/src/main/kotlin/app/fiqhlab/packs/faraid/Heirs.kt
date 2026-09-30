@@ -9,8 +9,12 @@ enum class Heir(val male: Boolean, val order: Int = -1) {
     WIFE(false),
     SON(true, 1),
     DAUGHTER(false),
-    SON_SON(true, 2),            // ابن الابن وإن نزل
+    SON_SON(true, 2),            // ابن الابن **في درجة بنت الابن** (يعصّبها)
     SON_DAUGHTER(false),         // بنت الابن
+    // ⛔ «القريب المبارك»: ابنُ ابنِ ابنٍ فأنزل. كان `SON_SON` موصوفاً «وإن نزل» فيعصّب بنتَ
+    // الابن دائماً — وهو لا يعصّبها إلا إن احتاجته (استغرقت البناتُ الثلثين)؛ وإلا أخذت فرضها
+    // وأخذ الباقي. قِيس: بنتُ ابنٍ مع أنزل منها كانت تأخذ الثلث والصواب النصف (2026-09-29).
+    SON_SON_LOWER(true, 2),      // ابن ابن الابن فأنزل
     FATHER(true, 3),
     MOTHER(false),
     GRANDFATHER(true, 4),        // أبو الأب
@@ -41,9 +45,24 @@ enum class Heir(val male: Boolean, val order: Int = -1) {
     // بنتِ بنتٍ وخالٍ لم يجد ما يُدخله، وإن أدخل ما يستطيع خرج له **«لا ورثة أصلاً»** —
     // وهو باطلٌ في نفسه، ويوهم أنّ التركةَ لبيت المال، وتلك مسألةُ خلافٍ لا حقيقةٌ مقرَّرة.
     // فصار يُمثَّل **صنفاً واحداً** (لا يُفصَّل قبل أن تُدرس أقوالُ التنزيل والقرابة بمواضعها).
-    DHU_RAHM(true);              // ذو رحمٍ: يُعلَن ولا يُقسَم له هنا
+    // ⛔ وبعد D-117 صار **لمن لا يطابقه صنفٌ من الأصناف التسعة أدناه** وحده: يُعلَن ولا يُقسَم.
+    DHU_RAHM(true),              // ذو رحمٍ آخر: يُعلَن ولا يُقسَم له هنا
+
+    // ── ذوو الأرحام المدعومون (M5.1 · D-117): صنفٌ محدودٌ معلَن، كلٌّ بقرابةٍ **شقيقة** معيّنة ──
+    // لا يرثون إلا حين لا صاحبَ فرضٍ ولا عصبةَ غيرُ الزوجين، وكيفيّةُ توريثهم في `DhawuAlArham`.
+    DAUGHTER_SON(true),          // ابن البنت
+    DAUGHTER_DAUGHTER(false),    // بنت البنت
+    SISTER_SON(true),            // ابن الأخت الشقيقة
+    SISTER_DAUGHTER(false),      // بنت الأخت الشقيقة
+    BROTHER_DAUGHTER(false),     // بنت الأخ الشقيق
+    MAT_UNCLE(true),             // الخال الشقيق (أخو الأم لأبويها)
+    MAT_AUNT(false),             // الخالة الشقيقة (أخت الأم لأبويها)
+    PAT_AUNT(false),             // العمّة الشقيقة (أخت الأب لأبويه)
+    MAT_GRANDFATHER(true);       // أبو الأم (الجدّ الفاسد)
 
     val isSpouse get() = this == HUSBAND || this == WIFE
+    /** من ذوي الأرحام المدعومين بأصنافهم (لا يدخل فيهم `DHU_RAHM` العامّ فهو يُعلَن). */
+    val isRahm get() = this in DhawuAlArham.ALL
 }
 
 /** التركة: الوارث ← عدده. العدد صفرٌ أو أقلّ كالغياب. */
@@ -69,7 +88,7 @@ data class Part(
 enum class Unsupported {
     JADD_MA_AL_IKHWA,      // الجد مع الإخوة: مقاسمة/ثلث الباقي/معادّة/أكدرية — خلاف يحتاج M5.2
     MUSHARRAKA,            // المشرّكة: تشريك عمر أو إسقاط الجمهور — خلاف يحتاج M5.2
-    DHAWU_AL_ARHAM,        // لا وارث من المدعومين: ذوو الأرحام (تنزيل/قرابة)
+    DHAWU_AL_ARHAM,        // ذوو أرحامٍ بلا مذهبٍ مسمّى، أو ذو رحمٍ عامّ، أو اجتماعٌ خارج النطاق المعلن (D-117)
     RADD_ALA_ZAWJ,         // لا عاصب ولا صاحب فرض غير الزوج: ردّ على الزوجين أو بيت المال — خلاف
     RADD,                  // فضلٌ عن الفروض بلا عاصب: ردٌّ على أهل الفروض أم لبيت المال؟ — خلاف يحتاج M5.2
     JADDA_MAA_IBNIHA,      // أم الأب مع الأب: يحجبها الجمهور، وترث معه عند الحنابلة — خلاف يحتاج M5.2
@@ -99,12 +118,18 @@ object Khilaf {
     const val JADD_MUQASAMA = "khilaf:jadd_muqasama"                 // مذهب زيد: الأحظّ من المقاسمة وثلث (الباقي) والسدس
     const val MUADDA = "khilaf:muadda"                               // المعادّة: الأشقاء يعدّون الإخوة لأب على الجد
     const val AKDARIYYA = "khilaf:akdariyya"                         // الأكدرية: يُفرض للأخت ثم يُقاسم
+    const val MALIKIYYA = "khilaf:malikiyya"                         // المالكية وشبهها: الجد يأخذ ما كان لولد الأم ويسقط الإخوة (مالك)
     const val TASHRIK = "khilaf:tashrik"                             // المشرّكة: يشترك الأشقاء مع ولد الأم في الثلث
     const val NO_TASHRIK = "khilaf:la_tashrik"                       // المشرّكة: يسقط الأشقاء
     const val JADDA_TARITH_MAA_IBNIHA = "khilaf:jadda_tarith_maa_ibniha"
     const val JADDA_MAHJUBA_BI_IBNIHA = "khilaf:jadda_mahjuba_bi_ibniha"
     const val RADD = "khilaf:radd_ala_ahl_al_furud"                  // يُردّ الفاضل على أهل الفروض (الحنفية والحنابلة)
     const val BAYT_AL_MAL = "khilaf:al_fadil_li_bayt_al_mal"         // لا ردّ، والفاضل لبيت المال (مشهور مالك والشافعي)
+    // ذوو الأرحام (D-117): أبو حنيفة وأصحابه على ترتيب العصبات، وسائرُ مَن ورّثهم بالتنزيل،
+    // ومالكٌ والشافعيّ وزيدٌ لا يورّثونهم (بداية المجتهد ص284؛ المغني 7/83–86)
+    const val ARHAM_QARABA = "khilaf:tawrith_al_arham_bil_qaraba"     // الحنفية: أهل القرابة
+    const val ARHAM_TANZIL = "khilaf:tawrith_al_arham_bil_tanzil"     // الحنابلة: أهل التنزيل
+    const val ARHAM_LA_YARITHUN = "khilaf:al_arham_la_yarithun"       // مالك والشافعي: لا يرثون، والمال لبيت المال
 
     // ── الحالات النادرة بالتقدير (M5.1 · `Taqdir`) ──
     const val KHUNTHA_ASWA = "khilaf:khuntha_aswa_al_halayn"          // الحنفية: للخنثى أسوأ حاليه، والباقي للورثة بلا إيقاف
@@ -139,6 +164,11 @@ data class Solution(
     val madhhab: Madhhab? = null,
     /** مواضع الخلاف التي حُسمت بالمذهب في هذه المسألة (رموز `Khilaf`). فارغةٌ إن لم يكن فيها خلاف. */
     val khilaf: List<String> = emptyList(),
+    /**
+     * ذوو أرحامٍ **لا يرثون في هذا المذهب أصلاً** (مالك والشافعي على المشهور المتقدّم): ليسوا
+     * محجوبين بأحد، والمالُ أو فاضلُه لبيت المال (D-117).
+     */
+    val excluded: List<Heir> = emptyList(),
 ) {
     val solved get() = unsupported == null
     /** مجموع السهام بعد التصحيح = المصحّ (حارس داخلي)، وسهامُ بيت المال منها. */

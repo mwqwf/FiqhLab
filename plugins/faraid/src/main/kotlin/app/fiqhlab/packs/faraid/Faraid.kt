@@ -25,6 +25,7 @@ import app.fiqhlab.packs.faraid.Heir.PAT_UNCLE
 import app.fiqhlab.packs.faraid.Heir.SON
 import app.fiqhlab.packs.faraid.Heir.SON_DAUGHTER
 import app.fiqhlab.packs.faraid.Heir.SON_SON
+import app.fiqhlab.packs.faraid.Heir.SON_SON_LOWER
 import app.fiqhlab.packs.faraid.Heir.WIFE
 
 /**
@@ -39,7 +40,7 @@ import app.fiqhlab.packs.faraid.Heir.WIFE
 object Faraid {
 
     private val ASABA_CHAIN = listOf(
-        SON, SON_SON, FATHER, GRANDFATHER, FULL_BROTHER, PAT_BROTHER,
+        SON, SON_SON, SON_SON_LOWER, FATHER, GRANDFATHER, FULL_BROTHER, PAT_BROTHER,
         FULL_NEPHEW, PAT_NEPHEW, FULL_UNCLE, PAT_UNCLE, FULL_COUSIN, PAT_COUSIN,
     )
     /** أنثى تُعصَّب بأخيها في نفس الدرجة (العصبة بالغير). */
@@ -48,7 +49,7 @@ object Faraid {
     )
 
     /** الواحد الذي لا يتعدّد: لا أبوان اثنان، ولا جدّان من جهة. */
-    private val SINGLE = listOf(HUSBAND, FATHER, MOTHER, GRANDFATHER, GRANDMOTHER_MAT, GRANDMOTHER_PAT)
+    private val SINGLE = listOf(HUSBAND, FATHER, MOTHER, GRANDFATHER, GRANDMOTHER_MAT, GRANDMOTHER_PAT, Heir.MAT_GRANDFATHER)
 
     /**
      * تركةٌ محالة (لا مختلفٌ فيها): زوجٌ وزوجةٌ معاً، أو تعدّدُ مَن لا يتعدّد، أو أكثر من أربع
@@ -79,9 +80,23 @@ object Faraid {
             (c[KHUNTHA] ?: 0) > 0 -> return Solution(unsupported = Unsupported.KHUNTHA)
             (c[DHU_RAHM] ?: 0) > 0 -> return Solution(unsupported = Unsupported.DHAWU_AL_ARHAM)
         }
+        // ⛔ ذوو الأرحام (D-117): لا يرثون مع صاحب فرضٍ غير الزوجين ولا مع عاصب — فالردُّ على أهل
+        // الفروض مقدَّمٌ عليهم عند من يردّ، وعند من لا يردّ الفاضلُ لبيت المال. فإن كان في التركة
+        // وارثٌ غيرُ الزوجين حُلّت المسألةُ بدونهم وحُجبوا به؛ وإلا قُسم لهم بمذهبٍ مسمّى أو أُعلنت.
+        val arham = c.keys.filter { it.isRahm }
+        if (arham.isNotEmpty()) {
+            val regular = c.filterKeys { !it.isRahm }
+            if (regular.keys.all { it.isSpouse }) return DhawuAlArham.solve(c, madhhab)
+            val s = solve(regular, madhhab)
+            if (!s.solved) return s
+            // الحاجبُ يُسمّى بوارثٍ آخذٍ فعلاً غيرِ الزوجين (لا يُقال «حجبه» مَن لم يأخذ)
+            val by = s.parts.flatMap { it.members.keys }.firstOrNull { !it.isSpouse && (s.sharesPerHead[it] ?: 0) > 0 }
+                ?: regular.keys.first { !it.isSpouse }
+            return s.copy(blocked = s.blocked + arham.map { Hajb(it, by) })
+        }
         val n = { h: Heir -> c[h] ?: 0 }
 
-        val maleDesc = n(SON) > 0 || n(SON_SON) > 0
+        val maleDesc = n(SON) > 0 || n(SON_SON) > 0 || n(SON_SON_LOWER) > 0
         val femaleDesc = n(DAUGHTER) > 0 || n(SON_DAUGHTER) > 0
         val desc = maleDesc || femaleDesc                       // فرع وارث
         val siblingsAll = n(FULL_BROTHER) + n(FULL_SISTER) + n(PAT_BROTHER) + n(PAT_SISTER) + n(MAT_SIBLING)
@@ -97,6 +112,12 @@ object Faraid {
             else -> khilaf += Khilaf.JADD_MUQASAMA
         }
         val zaydi = jaddIkhwa && madhhab != Madhhab.HANAFI
+        // المالكية وشبهها: زوجٌ وأمٌّ (أو جدّة) وجدٌّ وولدا أمٍّ فأكثر وإخوةٌ ذكورٌ لأبٍ أو أشقّاء.
+        // خالف فيها مالكٌ زيداً: لولا الجدُّ لأخذ ولدُ الأم الثلث ولم يبقَ للإخوة شيء، فالجدُّ
+        // حجبهم فأخذ ما كان لهم (مختصر خليل وشرحه للخرشي، «الملقّبات»).
+        val malikiyya = zaydi && madhhab == Madhhab.MALIKI && n(HUSBAND) > 0 &&
+            (n(MOTHER) > 0 || n(GRANDMOTHER_MAT) + n(GRANDMOTHER_PAT) > 0) && n(MAT_SIBLING) >= 2 &&
+            n(FULL_SISTER) + n(PAT_SISTER) == 0 && n(FULL_BROTHER) + n(PAT_BROTHER) > 0
         val mushtarika = n(HUSBAND) > 0 && (n(MOTHER) > 0 || n(GRANDMOTHER_MAT) + n(GRANDMOTHER_PAT) > 0) &&
             n(MAT_SIBLING) >= 2 && n(FULL_BROTHER) > 0 && n(FATHER) == 0 && n(GRANDFATHER) == 0 && !desc
         if (mushtarika) when (madhhab) {
@@ -120,10 +141,11 @@ object Faraid {
         val lowerAsaba = listOf(FULL_NEPHEW, PAT_NEPHEW, FULL_UNCLE, PAT_UNCLE, FULL_COUSIN, PAT_COUSIN)
         val siblings = listOf(FULL_BROTHER, FULL_SISTER, PAT_BROTHER, PAT_SISTER, MAT_SIBLING)
 
-        if (n(SON) > 0) listOf(SON_SON, SON_DAUGHTER).forEach { block(it, SON) }
+        if (n(SON) > 0) listOf(SON_SON, SON_DAUGHTER, SON_SON_LOWER).forEach { block(it, SON) }
+        if (n(SON_SON) > 0) block(SON_SON_LOWER, SON_SON)
         // الحاجب يُسمّى بمن هو في التركة فعلاً: «حجبه ابنُ الابن» ولا ابنَ ابنٍ فيها كذبٌ في الشرح
-        if (desc) block(MAT_SIBLING, listOf(SON, DAUGHTER, SON_SON, SON_DAUGHTER).first { n(it) > 0 })
-        if (maleDesc) (siblings + lowerAsaba).forEach { block(it, if (n(SON) > 0) SON else SON_SON) }
+        if (desc) block(MAT_SIBLING, listOf(SON, DAUGHTER, SON_SON, SON_DAUGHTER, SON_SON_LOWER).first { n(it) > 0 })
+        if (maleDesc) (siblings + lowerAsaba).forEach { block(it, listOf(SON, SON_SON, SON_SON_LOWER).first { n(it) > 0 }) }
         val fatherBlocks = if (Khilaf.JADDA_TARITH_MAA_IBNIHA in khilaf) emptyList() else listOf(GRANDMOTHER_PAT)
         if (n(FATHER) > 0) (siblings + lowerAsaba + GRANDFATHER + fatherBlocks).forEach { block(it, FATHER) }
         if (n(MOTHER) > 0) listOf(GRANDMOTHER_MAT, GRANDMOTHER_PAT).forEach { block(it, MOTHER) }
@@ -132,7 +154,8 @@ object Faraid {
         if (n(GRANDFATHER) > 0 && n(FATHER) == 0) (lowerAsaba + MAT_SIBLING + jaddBlocks).forEach { block(it, GRANDFATHER) }
         // مع الجد على مذهب زيد: الإخوة لأب يُعَدّون على الجد ثم يُنظر في أخذهم (المعادّة) — فلا حجب هنا
         if (n(FULL_BROTHER) > 0) (listOf(PAT_BROTHER, PAT_SISTER).filter { !zaydi } + lowerAsaba).forEach { block(it, FULL_BROTHER) }
-        if (n(DAUGHTER) >= 2 && n(SON_SON) == 0) block(SON_DAUGHTER, DAUGHTER)
+        // والأنزلُ يعصّبها هنا (القريب المبارك) فلا تُحجب
+        if (n(DAUGHTER) >= 2 && n(SON_SON) == 0 && n(SON_SON_LOWER) == 0) block(SON_DAUGHTER, DAUGHTER)
         // الأخت الشقيقة العصبة مع الغير كالأخ الشقيق: تحجب مَن دونها
         val fullSisterAsaba = !zaydi && n(FULL_SISTER) > 0 && n(FULL_BROTHER) == 0 && n(FATHER) == 0 && !maleDesc && femaleDesc
         if (fullSisterAsaba) (listOf(PAT_BROTHER, PAT_SISTER) + lowerAsaba).forEach { block(it, FULL_SISTER) }
@@ -188,7 +211,8 @@ object Faraid {
         if (ok(DAUGHTER) && !daughtersAsaba) {
             add("fard:bint", if (n(DAUGHTER) == 1) Fraction(1, 2) else Fraction(2, 3), DAUGHTER)
         }
-        val sonDaughtersAsaba = ok(SON_SON)
+        // ويعصّبها الأنزلُ منها حين لا فرضَ لها (استغرقت البناتُ الثلثين) — وإلا أخذت فرضها
+        val sonDaughtersAsaba = ok(SON_SON) || (ok(SON_SON_LOWER) && n(DAUGHTER) >= 2)
         if (ok(SON_DAUGHTER) && !sonDaughtersAsaba) {
             val share = when {
                 n(DAUGHTER) == 0 -> if (n(SON_DAUGHTER) == 1) Fraction(1, 2) else Fraction(2, 3)
@@ -228,17 +252,22 @@ object Faraid {
         // ── الجد مع الإخوة على مذهب زيد (مالك والشافعي وأحمد) ──────────────────────────
         val exhausted = mutableListOf<Heir>()
         if (zaydi) jaddMaaIkhwa(n, ok = { ok(it) }, parts = parts, add = { code, share, who -> add(code, share, *who) },
-            khilaf = khilaf, blocked = blocked, exhausted = exhausted, desc = desc)
+            khilaf = khilaf, blocked = blocked, exhausted = exhausted, desc = desc, malikiyya = malikiyya)
 
         val fards = parts.fold(Fraction.ZERO) { a, p -> a + p.share }
         // أصل المسألة يُؤخذ من مقامات **الفروض** قبل ضمّ الباقي تعصيباً: مسألةٌ فيها سدسٌ
         // أصلها ستة وإن صار نصيب الأب بعد الباقي نصفاً.
         val fardDens = parts.map { it.share.d }
+        // وأصلُ المسألة **المعروض** من الفروض وما يقوم مقامها (ثلث الباقي والسدس والأكدرية)،
+        // لا من المقاسمة ولا من تعصيب الإخوة مع الجد: زوجةٌ وجدٌّ وأخٌ أصلُها أربعةٌ وتصحّ من
+        // ثمانية، وكان يُعرض أصلُها ثمانيةً فتغيب خطوةُ التصحيح (مراجعة 2026-09-29).
+        val aslDens = parts.filter { !it.code.startsWith("taseeb") && it.code != "jadd:muqasama" }.map { it.share.d }
 
         // ── التعصيب ──────────────────────────────────────────────────────────────
         val head = ASABA_CHAIN.firstOrNull { ok(it) }
         val asabaMembers: List<Heir> = when {
             zaydi || tashrik -> emptyList()                  // حُسما أعلاه
+            head == SON_SON_LOWER -> listOfNotNull(head, SON_DAUGHTER.takeIf { ok(it) && sonDaughtersAsaba })
             head != null -> listOfNotNull(head, BY_OTHER[head]?.takeIf { ok(it) })
             fullSisterAsaba -> listOf(FULL_SISTER)
             patSisterAsabaMaaGhayr -> listOf(PAT_SISTER)
@@ -313,7 +342,14 @@ object Faraid {
         // والسقوط بالاستغراق لا يُحكم به إلا على مَن لم يأخذ شيئاً: الأبُ عاصبٌ **وله فرضه**،
         // فلا يُقال «سقط» وهو آخذٌ سدسه (وإلا كذب الشرح والتشخيص والتمرين معاً).
         exhausted.retainAll { (perHead[it] ?: 0L) == 0L }
-        return Solution(parts, base, awl, corrected, perHead, blocked, exhausted, radd, baytAlMal,
+        // الأصلُ المعروض: من مقامات الفروض؛ فإن كانوا عصبةً كلُّهم فعددُ رؤوسهم بسهامها.
+        // ويبقى `base` الداخليّ أساسَ الحساب، وهو مضاعفٌ للمعروض فلا يتغيّر مصحٌّ ولا سهم.
+        val asl = when {
+            radd || awl > 0 -> base
+            aslDens.isNotEmpty() -> aslDens.fold(1L) { a, d -> Fraction.lcm(a, d) }
+            else -> corrected / perHead.values.filter { it > 0 }.fold(0L) { a, v -> Fraction.gcd(a, v) }.coerceAtLeast(1)
+        }
+        return Solution(parts, asl, awl, corrected, perHead, blocked, exhausted, radd, baytAlMal,
             madhhab = madhhab, khilaf = khilaf)
     }
 
@@ -326,7 +362,7 @@ object Faraid {
     private fun jaddMaaIkhwa(
         n: (Heir) -> Int, ok: (Heir) -> Boolean, parts: MutableList<Part>,
         add: (String, Fraction, Array<Heir>) -> Unit, khilaf: MutableList<String>,
-        blocked: MutableList<Hajb>, exhausted: MutableList<Heir>, desc: Boolean,
+        blocked: MutableList<Hajb>, exhausted: MutableList<Heir>, desc: Boolean, malikiyya: Boolean = false,
     ) {
         val fb = n(FULL_BROTHER); val fs = n(FULL_SISTER); val pb = n(PAT_BROTHER); val ps = n(PAT_SISTER)
         val others = parts.fold(Fraction.ZERO) { a, p -> a + p.share }
@@ -339,6 +375,12 @@ object Faraid {
             return
         }
         val rest = Fraction.ONE - others
+        if (malikiyya) {
+            khilaf += Khilaf.MALIKIYYA
+            add("jadd:malikiyya", rest, arrayOf(GRANDFATHER))
+            exhausted += listOf(FULL_BROTHER, PAT_BROTHER).filter { n(it) > 0 }
+            return
+        }
         val heads = 2L + 2L * (fb + pb) + fs + ps
         val muqasama = if (rest.isPositive) rest * Fraction(2, heads) else Fraction.ZERO
         val options = if (others.isZero) {

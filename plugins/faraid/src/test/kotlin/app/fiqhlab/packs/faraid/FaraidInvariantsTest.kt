@@ -32,6 +32,7 @@ class FaraidInvariantsTest {
     /** مَن لا يتعدّد في الواقع (‏كالأب والأم)، فلا تُولَّد له تركة محالة. */
     private fun Heir.single() = this in listOf(
         Heir.HUSBAND, Heir.FATHER, Heir.MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT,
+        Heir.MAT_GRANDFATHER,
     )
 
     @Test fun `لا سهم يضيع ولا يُخترع في ألف مسألة`() {
@@ -58,8 +59,9 @@ class FaraidInvariantsTest {
             assertEquals("$m: مجموع السهام ≠ المصحّ في $e", s.corrected, s.total())
             assertEquals(0, s.corrected % (if (s.awl > 0) s.awl else s.base))
             for (h in s.blocked) assertEquals("$m: محجوب أخذ: ${h.heir} في $e", 0L, s.sharesPerHead[h.heir] ?: 0)
+            // ومَن لا يورّثه المذهبُ أصلاً (ذوو الأرحام عند مالك والشافعي، D-117) مسمّىً في `excluded`
             for (h in e.keys) assertTrue("$m: $h لا وارث ولا ساقط في $e",
-                (s.sharesPerHead[h] ?: 0) > 0 || s.blocked.any { it.heir == h } || h in s.exhausted)
+                (s.sharesPerHead[h] ?: 0) > 0 || s.blocked.any { it.heir == h } || h in s.exhausted || h in s.excluded)
             // المذهب لا يغيّر مسألةً متّفقاً عليها، ولا يحسم خلافاً إلا مسمّى برمزه
             if (bare.solved) {
                 assertEquals("$m غيّر مسألة إجماع: $e", bare.sharesPerHead, s.sharesPerHead)
@@ -113,7 +115,9 @@ class FaraidInvariantsTest {
     @Test fun `زيادة المزاحم لا تزيد نصيب الفرد`() {
         var compared = 0
         // إضافة ابنٍ ثانٍ لا ترفع نصيب الابن الواحد، وإضافة زوجةٍ لا ترفع نصيب الزوجة
-        for (e in estates(seed = 37, n = 300)) {
+        // ⭐ كشف شرطُ العدد الأدنى نفسُه أنّ إضافةَ تسعةِ أصنافٍ من ذوي الأرحام (D-117) خفّفت بِركةَ
+        //    المولّد فلم تُقارن إلا 89 حالة — فكُبّرت العيّنةُ ولم يُخفَّض الشرط.
+        for (e in estates(seed = 37, n = 500)) {
             for (h in listOf(Heir.SON, Heir.DAUGHTER, Heir.WIFE, Heir.FULL_BROTHER)) {
                 val n = e[h] ?: 0
                 if (n == 0 || (h == Heir.WIFE && n >= 4)) continue

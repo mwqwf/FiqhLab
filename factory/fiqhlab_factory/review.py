@@ -337,10 +337,10 @@ def main(argv: list[str]) -> int:
         digest(args[0] if args and not args[0].startswith("--") else "")
     elif cmd == "show":
         return 0 if show(args[0]) else 1
-    elif cmd == "resolve":
-        resolve(args[0], args[1], opts.get("--by", ""), opts.get("--note", ""))
     elif cmd == "reconcile":
         reconcile(args[0] if args else "faraid")
+    elif cmd == "resolve":
+        resolve(args[0], args[1], opts.get("--by", ""), opts.get("--note", ""))
     elif cmd == "tables":
         restore_tables(args[0] if args else "faraid")
     else:

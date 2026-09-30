@@ -58,4 +58,14 @@ class MunasakhaTest {
         assertEquals(Unsupported.JADD_MA_AL_IKHWA, m.second.unsupported)
         assertTrue(m.shares.isEmpty())
     }
+
+    @Test fun `مناسخة بمذهب فيها فاضل لبيت المال`() {
+        // زوجة وابن وبنت، ثم مات الابن عن أمّه (الزوجة) وأخته (البنت): لا عاصب، فالفاضل لبيت المال عند الشافعية
+        val first = mapOf(Heir.WIFE to 1, Heir.SON to 1, Heir.DAUGHTER to 1)
+        val second = mapOf(Heir.MOTHER to 1, Heir.FULL_SISTER to 1)
+        val m = Munasakhat.solve(first, Heir.SON, second, Madhhab.SHAFII)
+        assertTrue(m.solved)
+        assertTrue((m.shares[Munasakhat.BAYT_AL_MAL] ?: 0L) > 0L)
+        assertEquals(m.jamia, Munasakhat.total(m, first, Heir.SON, second))
+    }
 }

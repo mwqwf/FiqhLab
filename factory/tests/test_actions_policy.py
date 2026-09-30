@@ -33,16 +33,34 @@ def active_events(text: str) -> set[str]:
     return events
 
 
+# ما يُجاز لكلّ مسارٍ بعينه. `repository_dispatch` لا يُطلقه دفعٌ ولا طلبُ دمج، بل نداءٌ صريحٌ مُوثَّق
+# من واجهة GitHub — فهو يدويٌّ بالمعنى الذي يحرسه هذا الاختبار. أضافه cb2a576 للرفع السحابيّ إلى Play
+# (فاحمرّ main بهذا الاختبار)، ويُجاز لـ`release.yml` وحده، مقيّداً بنوعه ووراء بوابة الإنفاق (D-122).
+ALLOWED = {name: {"workflow_dispatch"} for name in WORKFLOWS}
+ALLOWED["release.yml"] = {"workflow_dispatch", "repository_dispatch"}
+
+
 class ActionsCostPolicyTest(unittest.TestCase):
     def test_workflows_are_manual_only(self):
         for name in WORKFLOWS:
             with self.subTest(workflow=name):
                 text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
                 self.assertEqual(
-                    {"workflow_dispatch"},
+                    ALLOWED[name],
                     active_events(text),
                     f"{name}: ظهر زناد غير يدوي قد ينفق بمجرد الدفع",
                 )
+
+    def test_release_dispatch_is_typed_and_behind_the_gate(self):
+        text = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^  repository_dispatch:\n    types: \[fiqhlab-release\]$",
+                         "النداءُ مقيّدٌ بنوعه لا بأيّ حدث")
+        jobs = text[text.index("\njobs:\n"):]
+        heads = re.findall(r"(?m)^  ([a-z_-]+):\n    if: (.+)$", jobs)
+        names = re.findall(r"(?m)^  ([a-z_-]+):$", jobs)
+        self.assertEqual(sorted(names), sorted(n for n, _ in heads), "كلُّ وظيفةٍ لها شرطُ بدء")
+        for n, cond in heads:
+            self.assertIn("vars.FIQHLAB_ACTIONS_BUDGET == 'ok'", cond, f"{n}: وظيفةٌ بلا بوابة الإنفاق")
 
     def test_every_workflow_has_budget_gate(self):
         gate = "vars.FIQHLAB_ACTIONS_BUDGET == 'ok'"

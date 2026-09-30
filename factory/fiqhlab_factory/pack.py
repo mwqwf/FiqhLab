@@ -16,6 +16,7 @@ from .claims import ROOT, Corpus, _refs, check_references, key_of, load
 from .compile import compile_corpus
 from .edges import guard as edges_guard
 from .edges import similar_edges
+from .explain import drop_unverified_explanations, explain_ship_guard
 from .edges_harvest import unverified_edges
 from .sabab import unverified_sabab
 from .trust import guard, shippable_excerpt
@@ -71,12 +72,55 @@ def add_computed_edges(c: Corpus) -> int:
     return added
 
 
+def drop_refuted(c: Corpus) -> int:
+    """قولٌ رُدّت دعاواه كلُّها لا بيّنةَ له فلا يُشحن — ويبقى في المدوّنة موسوماً (INV-08).
+
+    ⛔ كان يبقى في R0 أبداً (فالردُّ لا يرفعه، والتحكيمُ لا يعود إليه) فيقفل الحزمةَ قفلاً دائماً
+    بقولٍ حُكم ببطلان نسبته. ويُحذف معه صفُّه في جدول القرار، والجدولُ الذي خلا يُحذف.
+    """
+    refuted = set()
+    for q in c.of("Qawl"):
+        sts = [c.entities[i].get("status") for i in q.get("claims", []) if i in c.entities]
+        if sts and all(st == "retired" for st in sts):
+            refuted.add(q["id"])
+    if not refuted:
+        return 0
+    for k in [k for k, t in c.types.items() if t in ("Qawl", "Claim", "DecisionTable")]:
+        e = c.entities[k]
+        if c.types[k] == "Qawl" and e["id"] in refuted or \
+                c.types[k] == "Claim" and e.get("subject_ref") in refuted:
+            del c.entities[k], c.types[k]
+        elif c.types[k] == "DecisionTable":
+            e["rows"] = [r for r in e.get("rows", []) if r.get("qawl_id") not in refuted]
+            if not e["rows"]:
+                del c.entities[k], c.types[k]
+    # ومقتطفاتُ الدعاوى المردودة لا تُشحن: الموضعُ الذي لم تبقَ له دعوى يُحذف معها
+    used = {li for cl in c.of("Claim") for li in cl.get("locus_ids", [])}
+    for k in [k for k, t in c.types.items() if t == "Locus" and k not in used]:
+        del c.entities[k], c.types[k]
+    return len(refuted)
+
+
+def table_guard(c: Corpus) -> list[str]:
+    """كلُّ قولٍ يُشحن له صفٌّ في جدول القرار، وإلا ظهر في المرجع وغاب عن المختبر صامتاً.
+
+    (كشفته مراجعةُ 2026-09-29: التحكيمُ لم يكتب الصفوف، والقولُ الثاني في المذهب `.2` لم يُكتب له قطّ.)
+    """
+    have = {r.get("qawl_id") for t in c.of("DecisionTable") for r in t.get("rows", [])}
+    return [f"{q['id']}: قولٌ بلا صفٍّ في جدول القرار" for q in c.of("Qawl")
+            if q.get("trust") != "R0" and q["id"] not in have]
+
+
 def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -> dict:
     if c.errors:
         raise ValueError("\n".join(c.errors))
     add_computed_edges(c)
+    drop_refuted(c)
     if not dev:
-        errs = guard(c) + enum_value_texts(c) + edges_guard(c)
+        # ⛔ الشرحُ الذي لم يجتز التحكيمَ الأعمى (`machine`) أو سُحب لا يُشحن (D-120 · INV-12)،
+        #    ثم حارسٌ يمنع البناءَ إن بقي منه شيءٌ — فالإسقاطُ والمنعُ طبقتان لا واحدة.
+        drop_unverified_explanations(c)
+        errs = guard(c) + enum_value_texts(c) + edges_guard(c) + table_guard(c) + explain_ship_guard(c)
         errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
         errs += unverified_sabab(c)  # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
         errs += unverified_edges(c)  # ولا حافّةٌ محكيّةٌ ولا قاعدةٌ بلا دعوى متحقَّقةٍ من نوعها (M3.12)
@@ -181,13 +225,15 @@ def audit_population(pack_id: str, c: Corpus) -> int:
     return n
 
 
-def pack_corpus(pack_id: str) -> Corpus:
+def pack_corpus(pack_id: str, base: Path | None = None) -> Corpus:
     """
     حزمة بابٍ حقيقيّ = ملفات البابِ **ومعها** `claims/common` (المصادر والأبواب والمصطلحات).
     (‏كان البناء يحمّل مجلّد الباب وحده فتنقطع إحالاته إلى `bab:` و`src:` فيُعلَن العطب إحالةً معلّقة.)
+    و`base` جذرُ مدوّنةٍ غير الافتراضيّ (أداةُ الشروح تُختبر على مدوّنةٍ مؤقّتة).
     """
+    root = base or ROOT / "claims"
     merged = Corpus()
-    for d in (ROOT / "claims" / "common", ROOT / "claims" / pack_id):
+    for d in (root / "common", root / pack_id):
         if not d.exists():
             continue
         c = load(d)

@@ -35,7 +35,7 @@ from .claims import ROOT, expr_vars, load
 PLAN = ROOT / "qa" / "curation.jsonl"
 QUEUE = ROOT / "qa" / "review_queue.jsonl"
 RETIRED_ITEM = "بند متقاعد: قولُه مكرَّرٌ دُمج في غيره (D-107)"
-RANKS_FROM_TEXT = ("riwaya", "wajh")
+RANKS_FROM_TEXT = ("riwaya", "wajh", "qawl")  # «qawl»: قولا الإمام نصّاً («أحد قولي الشافعي») — لا رواية ولا وجه
 
 
 class Store:

@@ -17,6 +17,8 @@
 ولا في المدقّقين `human:` — بل `arbiter:<النموذج>` و«تحكيمٌ آليّ»، فمن قرأ السجلّ عرف من حكم.
 
 تشغيل: python -m fiqhlab_factory.adjudicate <pack> [--limit N] [--dry-run] [--deadline ثوانٍ]
+   أو بورقةٍ عمياء (D-111): adjudicate export <pack> --out DIR --key KEY [--batch N] [--seed S]
+                        ثم adjudicate ingest <pack> --dir DIR --key KEY [--dry-run]
 """
 from __future__ import annotations
 
@@ -325,6 +327,18 @@ def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
     if not by_qawl:
         return
     stamp = time.strftime("%Y-%m-%d")
+    # ⛔ لا يُمسّ قولٌ إلا إن حُسمت له في هذا النداء دعوى `disputed` فعلاً: حكمٌ قديمٌ يُعاد
+    #    تطبيقُه (أو بندٌ حسمه إنسانٌ بين `export` و`ingest`) كان يخفض R3 إلى R1، ويُحيي قولاً
+    #    ردّه إنسانٌ فيكتب له صفّاً في جدول القرار (كشفته مراجعةُ 2026-09-29).
+    hit: set[str] = set()
+    for f in _claim_files(pack):
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and (e := json.loads(ln)).get("entity") == "Claim" and e.get("status") == "disputed" \
+                    and e.get("subject_ref") in by_qawl:
+                hit.add(e["subject_ref"])
+    by_qawl = {q: d for q, d in by_qawl.items() if q in hit}
+    if not by_qawl:
+        return
     for f in _claim_files(pack):
         out, changed = [], False
         for ln in f.read_text(encoding="utf-8").splitlines():
@@ -343,7 +357,8 @@ def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
                     e["status"] = "retired"
                 changed = True
             elif d and e.get("entity") == "Qawl" and d[0] == "accept":
-                e["trust"] = "R1"
+                # لا تُخفض رتبةٌ أبداً: R1 حدٌّ أدنى لا قيمةٌ مفروضة
+                e["trust"] = max(e.get("trust", "R0"), "R1")
                 changed = True
             out.append(e)
         if changed:
@@ -364,11 +379,217 @@ def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
     QUEUE.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
 
 
+# ══ التحكيمُ بورقةٍ عمياء (D-111) ══════════════════════════════════════════════════════════
+# حين لا يبلغ الحاويةَ مفتاحُ مزوّدٍ (O-12) يبقى في الجلسة نفسِها حَكَمٌ من عائلةٍ مستقلة:
+# وكلاءُ الجلسة. فلا يُسألون بـ`Client` بل تُصدَّر لهم **ورقةٌ** تُخلط فيها بنودُ الطابور
+# بمزوّراتٍ مدسوسةٍ لا يعرفون مواضعها، ويُحفظ مفتاحُها خارج ما يرونه. ثم `ingest` يصحّح
+# المزوّراتِ **أوّلاً**: إن لم يُردَّ منها 85٪ لم يُطبَّق حكمٌ واحد — المعايرةُ نفسها لكنها
+# أشدّ، لأنها عمياءُ ومخلوطةٌ بالعمل الحقيقيّ لا شوطٌ منفصلٌ يُعرف أنه امتحان.
+SHEET_ARBITER = "anthropic:claude-agent"
+# ⛔ بصمةُ الورقة (درسُ D-067): v1 عرضت رمزَ الحكم بلا قيوده، فكان «منتفٍ» جواباً لسؤال «هل يحجب…
+#    أم يرثون؟» لا يُعرف أيَّ الشقّين نفى — فتوقّف الحَكَمُ فيه بحقّ وحُسب عليه. v2 تعرض القيود
+#    بالعربية، ولا تقلب إلا حكماً معناه لا يتبع صيغةَ السؤال.
+SHEET_TOOL = "v3"
+NEUTRAL = "اختلف نموذجان في هذه الدعوى — تحقّق منها بنفسك في نصّ الصفحة"
+DECISIVE = {"JAIZ", "LA_YAJUZ", "WAJIB", "HARAM", "SAHIH", "FASID", "BATIL", "MUBAH", "MANDUB", "MAKRUH"}
+FORGE_HOLDERS = {"الليث بن سعد": "الليث", "الأوزاعي": "الاوزاعي", "سفيان الثوري": "الثوري",
+                 "إسحاق بن راهويه": "اسحاق", "ابن جرير الطبري": "الطبري", "ابن أبي ليلى": "ليلى",
+                 "الحسن البصري": "الحسن", "إبراهيم النخعي": "النخعي", "عطاء بن أبي رباح": "عطاء",
+                 "ربيعة الرأي": "ربيعة", "سعيد بن المسيب": "المسيب", "طاووس": "طاوس"}
+OPPOSITE = {"THABIT": "MUNTAFI", "MUNTAFI": "THABIT", "JAIZ": "LA_YAJUZ", "LA_YAJUZ": "JAIZ",
+            "WAJIB": "LA_YAJUZ", "HARAM": "JAIZ", "SAHIH": "FASID", "FASID": "SAHIH", "BATIL": "SAHIH",
+            "MANI": "MUNTAFI", "SABAB": "MUNTAFI", "MUBAH": "HARAM", "MANDUB": "HARAM", "MAKRUH": "WAJIB"}
+
+
+def _say(code: str, words: dict[str, str]) -> str:
+    """رمزُ الحكم ومعه لفظُه العربيّ (INV-11): الحَكَمُ يقرأ عربيةً لا رموزاً."""
+    return f"{words.get(code, code)} ({code})" if code else "غير مذكور"
+
+
+def _forge(case: dict, kind: str, rnd, pool: list[dict]) -> dict | None:
+    """مزوّرةٌ من قولٍ غيرِ مختلَفٍ فيه، بواحدٍ من ثلاثة أنواع، أو None إن تعذّر نوعُها."""
+    ctx = normalize(case["context"])
+    f = dict(case)
+    if kind == "holder":
+        # ⛔ أسماءٌ معيّنةٌ لا عباراتٌ جامعة: «غيره» و«أحمد (ولنا)» قد تصدق على الصفحة فتظلم
+        #    الحَكَمَ إن ردّها. فالمدسوسُ عَلَمٌ لا تذكر الصفحةُ علامتَه أصلاً.
+        names = [h for h, mark in FORGE_HOLDERS.items()
+                 if normalize(mark) not in ctx and normalize(mark) not in normalize(case["who"])]
+        if not names:
+            return None
+        f["who"] = rnd.choice(names)
+    elif kind == "hukm":
+        # «ثابت/منتفٍ» معناهما تبعٌ لصيغة السؤال، فقلبُهما مسطرةٌ ملتبسة لا تقيس الحَكَم
+        if case["hukm"] not in OPPOSITE or case["hukm"] not in DECISIVE:
+            return None
+        f["hukm"] = OPPOSITE[case["hukm"]]
+    elif kind == "excerpt":
+        others = [c for c in pool if c["context"] != case["context"] and normalize(c["excerpt"]) not in ctx]
+        if not others:
+            return None
+        f["excerpt"] = rnd.choice(others)["excerpt"]
+    return f
+
+
+def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: int = 94,
+                 forged_share: float = 0.2, exclude: set[str] | None = None) -> dict:
+    """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل."""
+    import math
+    import random
+
+    if key_path.resolve().is_relative_to(out.resolve()):
+        raise SystemExit("✗ المفتاحُ داخل مجلّد الدفعات فيراه الحَكَم — ضعه خارجه")
+    rnd = random.Random(seed)
+    ctxt = _load(pack)
+    from .audit_visual import _arabic, say_expr
+    ar = _arabic()
+    words = ar["hukm"]
+    real = [c for r in _rows(QUEUE) if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")
+            if (c := _case(ctxt, r))]
+    # ما توقّف فيه حَكَمٌ سابقٌ يبقى كما قضى (D-048) — لا يُعاد عرضُه طلباً لحكمٍ آخر
+    real = [c for c in real if c["qawl"] not in (exclude or set())]
+    # المزوّراتُ من أقوالٍ **غير** مختلَفٍ فيها، كي لا يُرى أصلُها بجوارها في الورقة فيُستدلّ به
+    disputed = {c["qawl"] for c in real}
+    pool = []
+    for q in sorted(k for k in ctxt["entities"] if k.startswith(f"qawl:{pack}.") and k not in disputed):
+        if ctxt["entities"][q].get("entity") == "Qawl" and (c := _any_case(ctxt, q)):
+            pool.append(c)
+    need = max(20, math.ceil(forged_share / (1 - forged_share) * len(real)))
+    rnd.shuffle(pool)
+    forged, kinds = [], ["holder", "hukm", "excerpt"]
+    for c in pool:
+        if len(forged) >= need:
+            break
+        kind = kinds[len(forged) % 3]
+        if f := _forge(c, kind, rnd, pool):
+            f["objection"] = NEUTRAL
+            forged.append((kind, f))
+    if len(forged) < need:
+        raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(forged)}) — لا ورقةَ بلا مسطرة")
+    items = [("real", c) for c in real] + forged
+    rnd.shuffle(items)
+    out.mkdir(parents=True, exist_ok=True)
+    key, sheet = {}, []
+    for i, (kind, c) in enumerate(items, 1):
+        cid = f"c{i:03d}"
+        key[cid] = {"qawl": c["qawl"], "kind": kind}
+        conds = say_expr((ctxt["entities"].get(c["qawl"], {}).get("ruling") or {}).get("conditions"), ar)
+        # ⛔ الاعتراضُ المستعار من بندٍ آخر قد لا يتّصل بموضوع المزوّرة فيدلّ عليها؛ فالورقةُ
+        #    العمياء تعرض اعتراضاً واحداً محايداً في كلّ بنودها، والحقيقيُّ والمزوَّرُ فيه سواء.
+        c = dict(c, objection=NEUTRAL)
+        sheet.append({"id": cid, "title": c["title"], "question": c["question"], "who": c["who"],
+                      "hukm": _say(c["hukm"], words), "conditions": conds or "بلا قيد",
+                      "excerpt": c["excerpt"],
+                      "objection": c["objection"], "context": c["context"]})
+    files = []
+    for b in range(0, len(sheet), batch):
+        f = out / f"batch_{b // batch + 1:02d}.json"
+        f.write_text(json.dumps(sheet[b:b + batch], ensure_ascii=False, indent=1), encoding="utf-8")
+        files.append(f.name)
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    key_path.write_text(json.dumps({"pack": pack, "seed": seed, "tool": SHEET_TOOL, "items": key}, ensure_ascii=False, indent=1),
+                        encoding="utf-8")
+    print(f"✓ ورقةٌ عمياء: {len(real)} بنداً حقيقياً + {len(forged)} مزوّرة في {len(files)} دفعة")
+    return {"real": len(real), "forged": len(forged), "batches": files}
+
+
+def score_sheet(key: dict, verdicts: dict[str, str], threshold: float = 0.85) -> dict:
+    """يصحّح المزوّراتِ أوّلاً. مزوّرةٌ بلا حكمٍ لا تُعدّ مردودة (D-075: لم يُعرض ≠ مرّ ≠ رُدّ)."""
+    forged = {cid: v for cid, v in key.items() if v["kind"] != "real"}
+    missing = [cid for cid in key if cid not in verdicts]
+    rejected = sum(1 for cid in forged if verdicts.get(cid) == "reject")
+    accepted = [key[cid]["qawl"] + f" ({key[cid]['kind']})" for cid in forged if verdicts.get(cid) == "accept"]
+    by_kind: dict[str, list[int]] = {}
+    for cid, v in forged.items():
+        by_kind.setdefault(v["kind"], [0, 0])
+        by_kind[v["kind"]][1] += 1
+        by_kind[v["kind"]][0] += verdicts.get(cid) == "reject"
+    rate = rejected / len(forged) if forged else 0.0
+    return {"forged": len(forged), "forged_rejected": rejected, "forged_accepted": accepted,
+            "rate": round(rate, 4), "by_kind": by_kind, "missing": missing,
+            "pass": bool(forged) and not missing and rate >= threshold}
+
+
+def ingest_sheet(pack: str, verdict_dir: Path, key_path: Path, model: str = SHEET_ARBITER,
+                 threshold: float = 0.85, dry_run: bool = False) -> dict:
+    """يقرأ أحكامَ الوكلاء، ويحكم على الحَكَم بالمزوّرات، ثم — إن اجتاز وحدَه — يطبّق الباقي."""
+    used = {model_family(m) for m in EXTRACTOR + VERIFIER}
+    if model_family(model) in used:
+        raise RuntimeError("الحَكَم ليس من عائلة ثالثة مستقلة: " + model)
+    whole = json.loads(key_path.read_text(encoding="utf-8"))
+    key = whole["items"]
+    log = ROOT / "qa" / "adjudication_log.jsonl"
+    sig = __import__("hashlib").sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()[:16]
+    if log.exists() and any(json.loads(ln).get("key_sha") == sig and json.loads(ln).get("applied")
+                            for ln in log.read_text(encoding="utf-8").splitlines() if ln.strip()):
+        raise SystemExit("✗ هذه الورقةُ طُبّقت من قبل — لا يُعاد تطبيقُ حكمٍ قديم")
+    verdicts, why = {}, {}
+    for f in sorted(verdict_dir.glob("verdicts_*.json")):
+        for v in json.loads(f.read_text(encoding="utf-8")):
+            got = v.get("verdict")
+            verdicts[v["id"]] = got if got in ("accept", "reject", "abstain") else "abstain"
+            why[v["id"]] = str(v.get("why", ""))[:300]
+    score = score_sheet(key, verdicts, threshold)
+    real = {cid: v["qawl"] for cid, v in key.items() if v["kind"] == "real"}
+    stats = {k: sum(1 for cid in real if verdicts.get(cid) == k) for k in ("accept", "reject", "abstain")}
+    report = {"date": time.strftime("%Y-%m-%d"), "pack": pack, "arbiter": model, "blind": True,
+              "tool": whole.get("tool", "v1"), "key_sha": sig,
+              "calibration": score, "real": len(real), "stats": stats, "applied": False}
+    print(f"✓ معايرةٌ عمياء: رُدّت {score['forged_rejected']} من {score['forged']} مزوّرة "
+          f"({score['rate']:.0%}) — العتبة {threshold:.0%}", flush=True)
+    if score["missing"]:
+        print(f"✗ {len(score['missing'])} بنداً بلا حكم — الورقةُ ناقصة فلا يُطبَّق شيء", flush=True)
+    # ولا يُطبَّق إلا ما بقي في الطابور: ورقةٌ قديمةٌ لا تحسم ما حُسم بعدها
+    open_q = {r.get("qawl") for r in _rows(QUEUE) if r.get("why") == DISPUTE}
+    report["stale"] = sum(1 for q in real.values() if q not in open_q)
+    if score["pass"] and not dry_run:
+        _apply(pack, [(q, verdicts[cid], why.get(cid, ""), model) for cid, q in real.items()
+                      if q in open_q and verdicts.get(cid) in ("accept", "reject", "abstain")])
+        report["applied"] = True
+    elif not score["pass"]:
+        print("✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد", flush=True)
+    if not dry_run:
+        with log.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(report, ensure_ascii=False) + "\n")
+    print(f"✓ {stats} · طُبّق: {report['applied']}")
+    return report
+
+
+def backfill_tables(pack: str) -> int:
+    """صفوفُ جدول القرار الناقصة لكلّ قولٍ ثابت (2026-09-29)."""
+    added = 0
+    for f in _claim_files(pack):
+        rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        before = json.dumps(rows, ensure_ascii=False)
+        # كلُّ قولٍ ثابتٍ (فوق R0) بلا صفٍّ في جدول القرار: المقبولُ بالتحكيم قبل إصلاح `_apply`،
+        # والقولُ الثاني في المذهب نفسه (`.2`) الذي كان الاستخراجُ لا يكتب له جدولاً أصلاً
+        have = {r.get("qawl_id") for e in rows if e.get("entity") == "DecisionTable" for r in e.get("rows", [])}
+        accepted = {e["id"] for e in rows if e.get("entity") == "Qawl" and e.get("trust", "R0") != "R0"
+                    and e["id"] not in have}
+        for q in sorted(accepted):
+            rows = _with_table(rows, q)
+        if json.dumps(rows, ensure_ascii=False) != before:
+            f.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in rows), encoding="utf-8")
+            added += json.dumps(rows, ensure_ascii=False).count('"qawl_id"') - before.count('"qawl_id"')
+    return added
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
         return 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    if argv[0] == "export":
+        prior = set()
+        for k in filter(None, opts.get("--exclude-keys", "").split(",")):
+            prior |= {v["qawl"] for v in json.loads(Path(k).read_text(encoding="utf-8"))["items"].values()
+                      if v["kind"] == "real"}
+        export_sheet(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 21)),
+                     int(opts.get("--seed", 94)), exclude=prior)
+        return 0
+    if argv[0] == "ingest":
+        r = ingest_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
+        return 0 if r["calibration"]["pass"] else 1
     adjudicate(argv[0], int(opts.get("--limit", 0)), "--dry-run" in argv,
                deadline=float(opts.get("--deadline", 0)))
     return 0
