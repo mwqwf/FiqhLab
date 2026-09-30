@@ -5,3 +5,5 @@ gradlew text eol=lf
 *.jar binary
 *.jsonl text eol=lf
 packs/**/manifest.json text eol=lf
+# INV-14: مرجعُ القرآن يُحفظ بايتاً ببايت (بصمتُه مثبّتة في quran_guard)
+factory/data/quran/*.jz binary

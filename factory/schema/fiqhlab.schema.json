@@ -255,9 +255,107 @@
     "verified_at": {
      "type": "string",
      "minLength": 1
+    },
+    "quran_spans": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/QuranSpan"
+     },
+     "description": "INV-14: يكتبه quran_guard.apply في نسخة الحزمة وحدها — ⛔ لا يُكتب في claims/"
     }
    },
    "additionalProperties": false
+  },
+  "QuranSpan": {
+   "type": "object",
+   "required": [
+    "field",
+    "start",
+    "end",
+    "status",
+    "ref_sha256"
+   ],
+   "properties": {
+    "field": {
+     "enum": [
+      "excerpt",
+      "body"
+     ]
+    },
+    "start": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "end": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "status": {
+     "enum": [
+      "replaced",
+      "withheld"
+     ]
+    },
+    "refs": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "surah",
+       "ayat",
+       "chars"
+      ],
+      "properties": {
+       "surah": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "ayat": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+         "type": "integer",
+         "minimum": 1
+        }
+       },
+       "chars": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "ratio": {
+     "type": "number",
+     "minimum": 0
+    },
+    "fuzzy": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "spacing_modified": {
+     "const": true
+    },
+    "why": {
+     "enum": [
+      "ambiguous",
+      "below_threshold",
+      "cue_unresolved"
+     ]
+    },
+    "ref_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   },
+   "additionalProperties": false,
+   "description": "INV-14 (MD.0): مقطعٌ قرآنيٌّ في نصٍّ معروض يكتبه حارسُ نصّ القرآن في نسخة الحزمة وحدها (لا في claims/). [start,end) حدّا العلامة ﴿…﴾ في الحقل؛ replaced: نصُّ المرجع حرفاً من refs (السورة، الآيتان، وحدّا المقطع في نصّ الآية) ببصمة المرجع، withheld: «﴿…﴾» بلا نصٍّ ولا رقم"
   },
   "Bab": {
    "type": "object",
@@ -1105,6 +1203,13 @@
       }
      },
      "description": "للشروح وحدها (INV-12): معرّفاتُ الدعاوى التي تحملها كلُّ جملةٍ من body بترتيبها، وعددُها عددُ الجمل (D-120)"
+    },
+    "quran_spans": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/QuranSpan"
+     },
+     "description": "INV-14: يكتبه quran_guard.apply في نسخة الحزمة وحدها — ⛔ لا يُكتب في claims/"
     }
    },
    "additionalProperties": false,

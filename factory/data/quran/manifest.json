@@ -1,0 +1,74 @@
+{
+ "what": "مرجعُ حارس نصّ القرآن (INV-14 · MD.0): نسخةٌ بايتاً ببايت من نصّ حفص الذي يشحنه «مصحفك»، وجدولُ السور مشتقٌّ من فهرسه. لا يُشحن في الحزمة؛ الحزمةُ تحمل ما استُشهد به وحده، مقطوعاً من هذا الملفّ حرفاً.",
+ "copied": "2026-09-30",
+ "source": {
+  "repository": "quranrafiq (مصحفك | Mushafak)",
+  "path": "core/quran/src/main/assets/quran/text_hafs.jz",
+  "pinned_in": "tools/tasmi_phoneme/g2p_hafs.lock.json",
+  "index_path": "core/quran/src/main/assets/quran/index.jz",
+  "index_sha256": "412a309a3f9309e66fd0bf167051bcc20ef92c837fb26971a1b55776a10973ea"
+ },
+ "provenance_as_recorded_in_mushafak": {
+  "tools/README-QURAN-DATA.md": "المصدر: Tanzil — Quran Uthmani عبر واجهة alquran.cloud (https://api.alquran.cloud/v1/quran/quran-uthmani). الرسم: العثماني (Tanzil Uthmani text). الترخيص: Tanzil Quran Text — Creative Commons Attribution 3.0 (https://tanzil.net/docs/quran_text_license). النصّ غير محرَّف ويُنسب لمصدره هنا. معالجة: الواجهة تُلحق البسملة بأوّل آية من كل سورة عدا الفاتحة والتوبة، فتُفصل آلياً.",
+  "docs/DATA_LICENSE_REGISTRY.md row 1": "نصوص حفص/ورش/قالون المدققة | مصحف منبر (مبني على بيانات مجمع الملك فهد qurancomplex.gov.sa/quran-dev) | شرط المجمع: بلا تحريف + نسبة | البديل: Tanzil(حفص)+QUL(ورش)",
+  "docs/DATA_LICENSE_REGISTRY.md (D-711)": "نصُّ Tanzil العثمانيّ (شروطُ tanzil.net: النقلُ الحرفيّ مسموح)",
+  "conflict": "الوصفان متعارضان (Tanzil أم بيانات المجمع عبر مصحف منبر) — يُسجَّل كما هو ولا يُختار أحدهما صامتاً (docs/SOURCES_REGISTRY.md DS-003)."
+ },
+ "license": {
+  "name": "Tanzil Quran Text — Creative Commons Attribution 3.0",
+  "url": "https://tanzil.net/docs/quran_text_license",
+  "terms_as_recorded_in_mushafak": [
+   "النسبة إلى المصدر مع الرابط",
+   "النقلُ حرفيٌّ بلا تعديلٍ للنصّ",
+   "الاستعمال التجاريّ غير ممنوع في ما سُجّل للنصّ العربيّ (خلافاً لترجمات Tanzil: غير تجارية، ⛔ لا تُستعمل)"
+  ],
+  "archived_text": false,
+  "note": "نصُّ الرخصة الكامل غيرُ مؤرشفٍ في مستودع مصحفك (assets-archive/licenses/ بلا Tanzil)، وصفحةُ tanzil.net ردّت 403 من الحاوية في 2026-09-30 — فالشروطُ أعلاه كما لخّصها مصحفك، لا من نصّ الرخصة."
+ },
+ "files": {
+  "text_hafs.jz": {
+   "sha256": "42f545583e15aa806375df9cfb5894c87749c706178789ac8ba0971969663a2b",
+   "bytes": 268011,
+   "ayat": 6236,
+   "format": "gzip · JSON مصفوفةُ 6236 نصّاً بعدّ حفص (الفهرسُ المسطّح 0..6235)"
+  },
+  "surahs.json": {
+   "sha256": "b1a6df601286bb199b4dc5afd27e7cf3b05b3d9030648dcb683d97ad0fb28965",
+   "bytes": 6231,
+   "fields": [
+    "n",
+    "name",
+    "ayahs",
+    "start"
+   ],
+   "derived_from": "index.jz (surahs) — الحقولُ الأربعة وحدها بلا القرّاء"
+  }
+ },
+ "spacing_modified": [
+  [
+   2,
+   181
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   13,
+   37
+  ],
+  [
+   15,
+   7
+  ],
+  [
+   27,
+   20
+  ],
+  [
+   36,
+   22
+  ]
+ ],
+ "spacing_modified_note": "وحّد «مصحفك» مسافاتِ هذه المواضع الستّ على تقطيع حزمة حفص الرسمية من المجمع (D-043 §٢ في مستودعه؛ tools/quraat/farsh/out/SEGMENTATION_REVIEW.md): «بَعْدَ مَا» ×3 مفصولة، و«لَّوْمَا» و«مَالِىَ» و«وَمَالِىَ» موصولة. سيلُ الحروف مطابقٌ، والمسافاتُ تخالف Tanzil الأصل ⇒ ما عُرض منها يُوسَم spacing_modified ولا يُنسب إلى Tanzil كما هو."
+}

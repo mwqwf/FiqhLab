@@ -50,16 +50,21 @@ MIN_CHARS = 12        # أدنى طولٍ للمفتاح الهيكليّ (بل�
 MIN_TOKENS = 3        # وأدنى عددٍ لكلمات النصّ في المقطع (يُعايَر على المخزن: انظر تقرير MD.0)
 SEED_CHARS = 8        # نواةُ الامتداد فوق العطب: مطابقةٌ حرفيّةٌ لا تقلّ عن هذا…
 SEED_TOKENS = 2       # …ولا عن كلمتين
-TOKEN_RATIO = 0.6     # أدنى تشابهٍ لكلمةٍ معطوبةٍ يُمتدّ فوقها
+TOKEN_RATIO = 0.65    # أدنى تشابهٍ لكلمةٍ معطوبةٍ يُمتدّ فوقها (1 − مسافة التحرير ÷ الطول)
 MAX_FUZZY = 2         # وأقصى عدد الكلمات المعطوبة في المقطع الواحد
 DETECT_RATIO = 0.75   # ما دونه ليس قرآناً عند الكاشف
 REPLACE_RATIO = 0.85  # وما دونه (مع الكشف) «﴿…﴾» لا إبدال
 MARGIN = 0.10         # الفارقُ الواضحُ عن المرشّح الثاني
 K = 6                 # طولُ مفتاح الفهرس
+# داخل تنصيص المؤلف الصريح (بعد «قوله تعالى» بين قوسين، أو بين ﴿ ﴾) القرآنُ معلومٌ والمطلوبُ تعيينُه:
+# فيكفي أربعُ كلماتٍ أو اثنا عشر حرفاً (وثمانيةٌ على الأقلّ)، ويُمتدّ فوق عطب الكلمة من ثلاثة أحرف
+EXPLICIT_MIN_CHARS, EXPLICIT_MIN_TOKENS, EXPLICIT_WORD_LEN, EXPLICIT_MAX_FUZZY = 8, 4, 3, 3
 PROCLITIC_TEXT = "وفبلك"   # حرفُ عطفٍ أو جرٍّ ملتصقٌ بأوّل كلمةٍ في النصّ يبقى خارج العلامة
 PROCLITIC_QURAN = "وف"     # وحرفُ عطفٍ في أوّل كلمةٍ من المصحف أسقطه المقتبِس
 
 OPEN, CLOSE, GAP = "﴿", "﴾", "…"
+ALEF_LIKE = "اأإآٱ\u0670"   # ألفٌ مكتوبةٌ أو خنجريّة أو وصل: حيث يحذف المفتاحُ الألف
+ALEF_WRITTEN = "اأإآ"        # ألفٌ مكتوبة في آخر الكلمة (علامةُ التثنية والنصب والفصل)
 BRACKETS = {"(": ")", "«": "»", "﴿": "﴾", "\"": "\"", "“": "”"}
 MARKER = re.compile(r"﴿([^﴿﴾]*)﴾(?: \[([^\[\]]*)\])?")
 
@@ -67,7 +72,12 @@ MARKER = re.compile(r"﴿([^﴿﴾]*)﴾(?: \[([^\[\]]*)\])?")
 # ───────────────────────────── المفتاح الهيكليّ ─────────────────────────────
 
 def _char_key(ch: str) -> str:
-    """مفتاحُ حرفٍ واحد: حرفٌ عربيٌّ مطبَّع، أو لا شيء (تشكيل · وقف · ألف · همزة · ترقيم)."""
+    """مفتاحُ حرفٍ واحد: حرفٌ عربيٌّ مطبَّع، أو لا شيء (تشكيل · وقف · ألف · همزة · ترقيم).
+
+    والهمزةُ على نبرةٍ أو واو (ئ ؤ) تسقط كالهمزة المفردة: الإملاءُ «آبائي · رؤوف» والرسمُ «ءَابَآءِىٓ · رَءُوفٌ».
+    """
+    if ch in "ئؤ":
+        return ""
     k = normalize(ch).translate({ord("ی"): "ي", ord("ک"): "ك"})
     return k if len(k) == 1 and "ء" <= k <= "ي" and k not in "اء" else ""
 
@@ -91,6 +101,11 @@ def keyed(text: str) -> list[tuple[str, int]]:
         if k:
             out.append((k, i))
     return out
+
+
+def _gaps(text: str, end: int, src: list[int]) -> list[str]:
+    """ما بين كلّ حرفٍ من المفتاح والذي يليه داخل الكلمة، وللأخير ما بعده إلى آخر الكلمة."""
+    return [text[src[j] + 1:(src[j + 1] if j + 1 < len(src) else end)] for j in range(len(src))]
 
 
 def skeleton(text: str) -> str:
@@ -130,6 +145,10 @@ class Reference:
         self.words: list[_Word] = []
         self.wstart: set[int] = set()
         self.wend: set[int] = set()
+        # حذفُ الألف من المفتاح يسوّي «منهم» بـ«منهما» و«وال» بـ«ولا»، فيُحفظ ما حُذف في موضعه:
+        # qgap: في الفجوة بعد الحرف ألفٌ ما داخل الكلمة · qfa: آخرُ الكلمة ألفٌ مكتوبة
+        self.qgap: set[int] = set()
+        self.qfa: set[int] = set()
         for s in surahs:
             for g in range(s["start"], s["start"] + s["ayahs"]):
                 for m in re.finditer(r"\S+", ayat[g]):
@@ -137,6 +156,13 @@ class Reference:
                     if not ks:
                         continue       # علامةُ وقفٍ أو «۞» كلمةٌ بلا مفتاح: شفّافة
                     w = _Word(g, m.start(), m.end(), len(chars), [m.start() + i for _, i in ks])
+                    gaps = _gaps(ayat[g], m.end(), w.src)
+                    for j, gp in enumerate(gaps):
+                        if any(ch in ALEF_LIKE for ch in gp):
+                            self.qgap.add(len(chars) + j)
+                    if any(ch in ALEF_WRITTEN for ch in gaps[-1].replace("ا\u06df", "")):
+                        # ⛔ والألفُ الصامتة («ٱمْرُؤٌا۟» · «كَفَرُوا۟») يُسقطها الإملاءُ أحياناً: لا يُطالَب بها النصّ
+                        self.qfa.add(len(chars) + len(gaps) - 1)
                     self.wstart.add(len(chars))
                     for k, _ in ks:
                         chars.append(k)
@@ -241,6 +267,15 @@ class _Text:
             chars += [k for k, _ in ks]
             self.toks.append(t)
         self.stream = "".join(chars)
+        self.agap: set[int] = set()
+        self.afa: set[int] = set()
+        for t in self.toks:
+            gaps = _gaps(text, t.end, t.src)
+            for j, gp in enumerate(gaps):
+                if any(ch in ALEF_LIKE for ch in gp):
+                    self.agap.add(t.kpos + j)
+            if any(ch in ALEF_WRITTEN for ch in gaps[-1]):
+                self.afa.add(t.kpos + len(gaps) - 1)
         self.tok_at: list[int] = [i for i, t in enumerate(self.toks) for _ in t.key]
         self.tstart = {t.kpos for t in self.toks}
         self.tend = {t.kpos + len(t.key) for t in self.toks}
@@ -288,17 +323,27 @@ class _Cand:
         return self.pe - self.ps
 
 
+def _agree(tx: _Text, ref: Reference, p: int, q: int) -> bool:
+    """هل الألفُ التي حذفها المفتاحُ بعد هذا الحرف متّفقةٌ في الجانبين؟ (آخرُ الكلمة خاصّةً: التثنيةُ والجمع)."""
+    return not ((q in ref.qfa and p not in tx.agap) or (p in tx.afa and q not in ref.qgap))
+
+
 def _cores(tx: _Text, ref: Reference) -> list[_Cand]:
-    """المطابقاتُ الحرفيّة القصوى، مقصوصةً إلى حدود الكلمات في الطرفين."""
+    """المطابقاتُ الحرفيّة القصوى (والألفُ المحذوفة متّفقة)، مقصوصةً إلى حدود الكلمات في الطرفين."""
     A, Q = tx.stream, ref.stream
     out: dict[tuple, _Cand] = {}
     for i in range(len(A) - K + 1):
         for q in ref.index.get(A[i:i + K], ()):
-            if i and q and A[i - 1] == Q[q - 1]:
+            if i and q and A[i - 1] == Q[q - 1] and _agree(tx, ref, i - 1, q - 1):
                 continue                      # ليست قصوى من اليمين: تُلتقط من بدايتها
-            n = K
-            while i + n < len(A) and Q[q + n] == A[i + n]:
+            n = 0
+            while i + n < len(A) and Q[q + n] == A[i + n] and _agree(tx, ref, i + n, q + n):
                 n += 1
+            if i + n < len(A) and Q[q + n] == A[i + n]:
+                # ⛔ الحرفُ نفسُه والألفُ مختلفة («منهم»/«منهما»): تسقط الكلمةُ كلُّها من المطابقة
+                n = tx.toks[tx.tok_at[i + n]].kpos - i
+            if n < SEED_CHARS:
+                continue
             d = q - i
             s = next((s for s in range(i, i + n) if _start_ok(tx, s) and _qstart_ok(ref, s + d)), None)
             if s is None:
@@ -308,8 +353,7 @@ def _cores(tx: _Text, ref: Reference) -> list[_Cand]:
                 continue
             t0, t1 = tx.tok_at[s], tx.tok_at[e - 1] + 1
             a_off = s - tx.toks[t0].kpos
-            key = (t0, t1, a_off, s + d)
-            out.setdefault(key, _Cand(t0, t1, a_off, s + d, e + d, 1.0, 0))
+            out.setdefault((t0, t1, a_off, s + d), _Cand(t0, t1, a_off, s + d, e + d, 1.0, 0))
     return list(out.values())
 
 
@@ -324,43 +368,36 @@ def _qstart_ok(ref: Reference, p: int) -> bool:
     return p in ref.wstart or ((p - 1) in ref.wstart and ref.stream[p - 1] in PROCLITIC_QURAN)
 
 
-def _grow(tx: _Text, ref: Reference, c: _Cand) -> _Cand:
-    """يمدّ النواةَ كلمةً كلمة فوق العطب (كلمةٌ شُطرت، أو حرفٌ أُبدل أو سقط) بتشابهٍ مقيس."""
+def _grow(tx: _Text, ref: Reference, c: _Cand, explicit: bool = False) -> _Cand:
+    """يمدّ النواةَ كلمةً كلمة فوق عطب القراءة (كلمةٌ شُطرت، أو حرفٌ أُبدل أو سقط أو قُدّم) بتشابهٍ مقيس."""
     toks, words = tx.toks, ref.words
     t0, t1, ps, pe, fz = c.t0, c.t1, c.ps, c.pe, 0
     w0, w1 = ref.word_at[ps], ref.word_at[pe - 1] + 1
+    sura = ref.sura_of[words[w0].ayah][0]
+    max_fz = EXPLICIT_MAX_FUZZY if explicit else MAX_FUZZY
 
-    def same_sura(a: int, b: int) -> bool:
-        return 0 <= a < len(words) and 0 <= b < len(words) and \
-            ref.sura_of[words[a].ayah][0] == ref.sura_of[words[b].ayah][0]
+    def fuzzy_ok() -> bool:   # لا امتدادَ فوق عطبٍ إلا من مقطعٍ ثابتٍ بنفسه: ثلاثُ كلماتٍ وعشرةُ أحرف
+        return explicit or (t1 - t0 >= 3 and len("".join(t.key for t in toks[t0:t1])) - c.a_off >= 10)
 
-    # ← إلى اليمين (آخر المقطع)
-    while t1 < len(toks) and w1 < len(words) and same_sura(w1, w0):
-        best = _step(tx, ref, t1, w1, +1)
-        if not best:
+    # ← إلى آخر المقطع
+    while t1 < len(toks) and w1 < len(words):
+        best = _step(tx, ref, t1, w1, +1, sura, fuzzy_ok(), explicit)
+        if not best or (best[0] < 1.0 and fz >= max_fz):
             break
-        r, na, nq = best
-        if r < 1.0:
-            if fz >= MAX_FUZZY:
-                break
-            fz += 1
-        t1, w1 = t1 + na, w1 + nq
+        fz += best[0] < 1.0
+        t1, w1 = t1 + best[1], w1 + best[2]
         pe = words[w1 - 1].kpos + len(words[w1 - 1].src)
-    # → إلى اليسار (أوّله) — إلا إن بدأ بحرف عطفٍ خارج العلامة أو بعد حرف عطفٍ مُسقَطٍ من المصحف
+    # → إلى أوّله — إلا إن بدأ بحرف عطفٍ خارج العلامة أو بعد حرف عطفٍ أسقطه المقتبِس
     if c.a_off == 0 and ps == words[w0].kpos:
-        while t0 > 0 and w0 > 0 and same_sura(w0 - 1, w0):
-            best = _step(tx, ref, t0 - 1, w0 - 1, -1)
-            if not best:
+        while t0 > 0 and w0 > 0:
+            best = _step(tx, ref, t0 - 1, w0 - 1, -1, sura, fuzzy_ok(), explicit)
+            if not best or (best[0] < 1.0 and fz >= max_fz):
                 break
-            r, na, nq = best
-            if r < 1.0:
-                if fz >= MAX_FUZZY:
-                    break
-                fz += 1
-            t0, w0 = t0 - na, w0 - nq
+            fz += best[0] < 1.0
+            t0, w0 = t0 - best[1], w0 - best[2]
             ps = words[w0].kpos
     a_key = "".join(t.key for t in toks[t0:t1])[c.a_off:]
-    return _Cand(t0, t1, c.a_off, ps, pe, _ratio(a_key, ref.stream[ps:pe]), fz)
+    return _Cand(t0, t1, c.a_off, ps, pe, round(_ratio(a_key, ref.stream[ps:pe]), 3), fz)
 
 
 def _wkey(ref: Reference, w: int) -> str:
@@ -368,31 +405,52 @@ def _wkey(ref: Reference, w: int) -> str:
     return ref.stream[x.kpos:x.kpos + len(x.src)]
 
 
-def _step(tx: _Text, ref: Reference, t: int, w: int, d: int) -> tuple[float, int, int] | None:
-    """أفضلُ خطوةٍ من ثلاث: كلمةٌ بكلمة، أو كلمتان من النصّ بكلمة (شطرٌ)، أو كلمةٌ بكلمتين (وصل)."""
-    toks = tx.toks
-    nw = len(ref.words)
+def _osa(a: str, b: str) -> int:
+    """مسافةُ التحرير مع تبادل حرفين متجاورين (عطبُ القراءة الشائع: «الاثنين» ↔ «الانثيين»)."""
+    d = [[i + j if not i * j else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[len(a)][len(b)]
 
-    def tk(a: int, n: int) -> str | None:
-        idx = [a + d * j for j in range(n)]
-        if any(i < 0 or i >= len(toks) for i in idx):
-            return None
-        return "".join(toks[i].key for i in sorted(idx))
 
-    def wk(a: int, n: int) -> str | None:
-        idx = [a + d * j for j in range(n)]
-        if any(i < 0 or i >= nw for i in idx):
-            return None
-        if len({ref.sura_of[ref.words[i].ayah][0] for i in idx}) != 1:
-            return None
-        return "".join(_wkey(ref, i) for i in sorted(idx))
+def _damaged(a: str, b: str, min_len: int = 4) -> float:
+    """تشابهُ كلمةٍ معطوبة بأصلها، أو 0 إن لم يكن الفرقُ عطباً.
 
+    ⛔ الفرقُ في طرف الكلمة وحده (زيادةُ حرفٍ أو نقصُه أوّلاً أو آخراً: «واحدة»/«واحد»، «ويعقوب»/«يعقوب»)
+    صيغةٌ أخرى كتبها المؤلف لا عطبُ قراءة — فلا تُبدَل بلفظ الآية.
+    """
+    if min(len(a), len(b)) < min_len or a.startswith(b) or b.startswith(a) or a.endswith(b) or b.endswith(a):
+        return 0.0
+    return 1 - _osa(a, b) / max(len(a), len(b))
+
+
+def _step(tx: _Text, ref: Reference, t: int, w: int, d: int, sura: int,
+          fuzzy_ok: bool, explicit: bool = False) -> tuple[float, int, int] | None:
+    """أفضلُ خطوةٍ من ثلاث: كلمةٌ بكلمة، أو كلمتان من النصّ بكلمة (شطرٌ)، أو كلمةٌ بكلمتين (وصل).
+
+    ⛔ والعطبُ لا يُقبل إلا كلمةً بكلمة أو شطراً: وصلُ كلمتين من المصحف بكلمةٍ معطوبة يطابق كلاماً
+    آخر («مولى» ≈ «مَا عَلَى»، «منهم» ≈ «مِنْ أَهْلِ») — قيس على المخزن.
+    """
+    toks, nw = tx.toks, len(ref.words)
     best = None
     for na, nq in ((1, 1), (2, 1), (1, 2)):
-        a, b = tk(t, na), wk(w, nq)
-        if a is None or b is None:
+        ti = sorted(t + d * j for j in range(na))
+        wi = sorted(w + d * j for j in range(nq))
+        if ti[0] < 0 or ti[-1] >= len(toks) or wi[0] < 0 or wi[-1] >= nw:
             continue
-        r = 1.0 if a == b else (_ratio(a, b) if min(len(a), len(b)) >= 3 else 0.0)
+        if any(ref.sura_of[ref.words[i].ayah][0] != sura for i in wi):
+            continue
+        a = "".join(toks[i].key for i in ti)
+        b = "".join(_wkey(ref, i) for i in wi)
+        last_a = toks[ti[-1]].kpos + len(toks[ti[-1]].key) - 1
+        last_q = ref.words[wi[-1]].kpos + len(ref.words[wi[-1]].src) - 1
+        if not _agree(tx, ref, last_a, last_q):
+            continue
+        r = 1.0 if a == b else (_damaged(a, b, EXPLICIT_WORD_LEN if explicit else 4)
+                                if fuzzy_ok and nq == 1 else 0.0)
         if r >= TOKEN_RATIO and (best is None or r > best[0]):
             best = (r, na, nq)
     return best
@@ -422,15 +480,31 @@ def find(text: str, ref: Reference | None = None) -> list[Span]:
     """كلُّ مقطعٍ قرآنيٍّ في `text` بقراره — قراءةٌ فقط، لا يغيّر شيئاً."""
     ref = ref or reference()
     tx = _Text(text)
-    cands = [_grow(tx, ref, c) for c in _cores(tx, ref) if c.t1 - c.t0 >= SEED_TOKENS]
-    ok = [c for c in cands if c.chars >= MIN_CHARS and c.t1 - c.t0 >= MIN_TOKENS and c.ratio >= DETECT_RATIO]
-    ok.sort(key=lambda c: (-(c.t1 - c.t0), -c.ratio, c.t0, c.ps))
+    explicit = _explicit(text)
+
+    def inside(c: _Cand) -> bool:
+        a, b = tx.toks[c.t0].start, tx.toks[c.t1 - 1].end
+        return any(o <= a and b <= e for o, e in explicit)
+
+    cores = [c for c in _cores(tx, ref) if c.t1 - c.t0 >= SEED_TOKENS]
+    cands = [_grow(tx, ref, c, inside(c)) for c in cores]
+
+    def detected(c: _Cand) -> bool:
+        n, a_len = c.t1 - c.t0, len("".join(t.key for t in tx.toks[c.t0:c.t1])) - c.a_off
+        chars = min(c.chars, a_len)
+        if c.ratio < DETECT_RATIO:
+            return False
+        if inside(c):
+            return chars >= EXPLICIT_MIN_CHARS and (n >= EXPLICIT_MIN_TOKENS or chars >= MIN_CHARS)
+        return chars >= MIN_CHARS and n >= MIN_TOKENS
+
+    ok = sorted((c for c in cands if detected(c)), key=lambda c: (-(c.t1 - c.t0), -c.ratio, c.t0, c.ps))
     chosen: list[_Cand] = []
     for c in ok:
         if all(c.t1 <= x.t0 or c.t0 >= x.t1 for x in chosen):
             chosen.append(c)
     spans = [_decide(tx, ref, c, cands) for c in chosen]
-    return _with_explicit(text, tx, spans)
+    return _with_explicit(text, tx, spans, explicit, cores)
 
 
 def _decide(tx: _Text, ref: Reference, c: _Cand, cands: list[_Cand]) -> Span:
@@ -461,7 +535,9 @@ def _decide(tx: _Text, ref: Reference, c: _Cand, cands: list[_Cand]) -> Span:
     sp = Span(a, b, "replaced", refs, best_text, round(best, 3), fz, found=tx.text[a:b])
     if best < REPLACE_RATIO:
         sp.status, sp.why = "withheld", "below_threshold"
-    elif best - second < MARGIN:
+    elif second >= 1.0 or (best < 1.0 and best - second < MARGIN):
+        # المطابقةُ الحرفيّةُ التامّةُ وحيدةٌ بنفسها ما لم تشاركها أخرى تامّة بنصٍّ آخر؛
+        # والمعطوبةُ لا تُبدَل إلا بفارقٍ واضحٍ عن الثانية
         sp.status, sp.why = "withheld", "ambiguous"
     if sp.status == "withheld":
         sp.refs, sp.text = [], ""
@@ -482,28 +558,44 @@ def _bounds(tx: _Text, c: _Cand) -> tuple[int, int]:
     return a, b
 
 
-def _with_explicit(text: str, tx: _Text, spans: list[Span]) -> list[Span]:
-    """يضمّ قوسَي المؤلف حول مقطعٍ ملأهما، ويحجب ما نصّ المؤلفُ أنه قرآنٌ ولم يُردّ كلُّه إلى مرجعه."""
+def _with_explicit(text: str, tx: _Text, spans: list[Span], explicit: list[tuple[int, int]],
+                   cores: list[_Cand]) -> list[Span]:
+    """يضمّ قوسَي المؤلف حول مقطعٍ ملأهما، ويحجب ما نصّ المؤلفُ أنه قرآنٌ ولم يُردّ إلى مرجعه.
+
+    داخل التنصيص الصريح: ما بقي بلا مقطعٍ من كلماتٍ يُحجب «﴿…﴾» إن كان قصيراً (ثلاثُ كلماتٍ فأقلّ) أو
+    غطّت نصفَه نوىً قرآنيةٌ (إلى اثنتي عشرة كلمة)؛ وما سواه كلامُ المؤلف دخل القوسَ لخطأ القراءة في موضع
+    إغلاقه، فيبقى كما هو.
+    """
     out: list[Span] = []
-    explicit = _explicit(text)
     for sp in spans:
-        a = sp.start
+        a, b = sp.start, sp.end
         while a > 0 and text[a - 1].isspace():
             a -= 1
-        b = sp.end
         while b < len(text) and text[b].isspace():
             b += 1
         if a > 0 and b < len(text) and text[a - 1] in BRACKETS and text[b] == BRACKETS[text[a - 1]]:
             sp.start, sp.end = a - 1, b + 1
         out.append(sp)
     for o, e in explicit:
-        inner = skeleton(text[o + 1:e - 1])
-        covered = [sp for sp in out if sp.start <= o and e <= sp.end]
-        if covered or len(inner) < 2:
+        if any(sp.start <= o and e <= sp.end for sp in out):
             continue
-        # ⛔ تنصيصٌ صريحٌ لم يُغطَّ كلُّه بمقطعٍ واحد: يُحجب كلُّه (ويسقط ما وقع داخله)
-        out = [sp for sp in out if sp.end <= o or sp.start >= e]
-        out.append(Span(o, e, "withheld", why="cue_unresolved", found=text[o:e]))
+        toks = [i for i, t in enumerate(tx.toks) if o < t.start and t.end <= e or o <= t.start < e]
+        free = [i for i in toks if not any(sp.start <= tx.toks[i].src[-1] < sp.end for sp in out)]
+        pieces: list[list[int]] = []
+        for i in free:
+            if pieces and pieces[-1][-1] == i - 1:
+                pieces[-1].append(i)
+            else:
+                pieces.append([i])
+        for pc in pieces:
+            a, _ = tx.letters(pc[0])
+            _, b = tx.letters(pc[-1])
+            covered = {i for c in cores for i in range(max(c.t0, pc[0]), min(c.t1, pc[-1] + 1))}
+            if len(pc) > 3 and (len(pc) > 12 or 2 * len(covered) < len(pc)):
+                continue                       # كلامُ المؤلف في قوسٍ أُغلق متأخّراً
+            if len(pieces) == 1 and len(pc) == len(toks):
+                a, b = o, e                    # التنصيصُ كلُّه بلا مرجع: يُحجب بقوسيه
+            out.append(Span(a, b, "withheld", why="cue_unresolved", found=text[a:b]))
     return sorted(out, key=lambda s: s.start)
 
 

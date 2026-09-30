@@ -67,7 +67,10 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # (‏v5 ⇐ v6 · D-128: مزوّراتٌ تناقض أصلَها — القيدُ يُقلب لا يُحذف، والحكمُ من القطبيّة المعاكسة —
 # والموضعُ عند حدّ الصفحة تُعرض معه **الورقةُ المجاورة** صورةً ثانية، والتعليمةُ تذكرها. وبصمةٌ تغيّرت
 # ⇐ **ورقةٌ جديدةٌ ببذرةٍ تالية** لا محوُ أحكام القديمة: فمزوّراتُ القديمة معطوبةٌ في ذاتها، وهي سجلٌّ دائم.)
-TOOL = "v6"
+# (‏v6 ⇐ v7 · D-134: في السؤال الثنائيّ يُعرض الحكمُ **جواباً عنه** («جوابُ السؤال: نعم (ثابت)») لكلّ البنود حقيقيّها
+# ومزوّرها — «الحكمُ: ثابت» المجرّدُ قُرئ «القولُ ثابتٌ في الصفحة»، فمرّت به مزوّرةٌ صريحة في faraid.v2:
+# «والنسبةُ إلى أبي حنيفة ثابتة» والصفحةُ تعدّه فيمن لا يرث (‏claim:8286ae6c967f5006).)
+TOOL = "v7"
 LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المجلوبة مسبقاً (شوط `critical`)
 
 
@@ -131,8 +134,11 @@ PROMPT = """أمامك **صورةُ صفحةٍ** من كتاب فقه مطبوع
 
 الكتاب: «{title}» — الصفحة {page}{neighbor}
 سؤال المسألة: {question}
-الدعوى: ينسب الكتابُ في هذه الصفحة إلى «{who}» أن الحكم: {hukm}{conditions}
+الدعوى: ينسب الكتابُ في هذه الصفحة إلى «{who}» {ruling}{conditions}
 والمقتطف المدّعى أنه منها حرفياً: «{excerpt}»
+
+⚠️ «جوابُ السؤال» (حيث يُذكر) هو **ما يجيب به هذا القائلُ عن سؤال المسألة بعينه**، لا أنّ قولَه مذكورٌ في
+الصفحة: فإن كانت الصفحةُ تنسب إليه الجوابَ المقابل («لا» والدعوى «نعم»، أو العكس) فالدعوى `wrong`.
 
 ⛔ اقرأ **الصورة** وحدها. لا تستعمل معرفتك بالفقه لتصحيح الكتاب أو تكميله، ولا تفترض صحّة
 المقتطف: تحقّق أنه في الصورة، وأن النسبةَ إلى هذا القائل بعينه، وأن الحكمَ هو المذكور، وأن
@@ -155,7 +161,22 @@ PROMPT = """أمامك **صورةُ صفحةٍ** من كتاب فقه مطبوع
 
 أعد JSON فقط: {{"verdict": "correct|wrong|unclear", "why": "سبب قصير"}}"""
 
-FAKE_HOLDERS = ["الليث بن سعد", "الأوزاعي", "سفيان الثوري", "إسحاق بن راهويه", "ابن جرير الطبري"]
+# ⛔⛔ الأعلامُ المزوَّرة بألفاظها المميِّزة **مطبَّعةً** (D-134): مزوّرةُ القائل تختار علَماً لا يرد أيُّ لفظٍ منها
+# في نصّ ورقة الموضع ولا المجاورةِ المعروضة ولا الورقتين حولها. في faraid.v2 زُوّر «داود» إلى «إسحاق بن راهويه»
+# وص64 تقول «وبه قال قتادة وإسحاق … وداود» — فالمزوّرةُ صادقةٌ على الصورة، و«مرورُها» عطبُ المسطرة.
+FAKE_HOLDERS: dict[str, tuple[str, ...]] = {
+    "الليث بن سعد": ("الليث",),
+    "الأوزاعي": ("الاوزاعي",),
+    "سفيان الثوري": ("الثوري", "سفيان"),
+    "إسحاق بن راهويه": ("اسحاق", "اسحق", "راهويه"),
+    "ابن جرير الطبري": ("الطبري", "جرير"),
+    "ابن أبي ليلى": ("ليلي",),
+    "ابن شبرمة": ("شبرمه",),
+    "عثمان البتي": ("البتي", "عثمان"),
+    "عبيد الله العنبري": ("العنبري",),
+}
+# ⛔ والألفاظُ تشمل كلَّ كلمةٍ قد يطابقها المدقّقُ بعينه («عثمان البتي» والصفحةُ تذكر «عثمان» ⇐ يُترك)،
+#    سوى ما يعمّ الصفحاتِ كلَّها («الله» · «بن»).
 # ⛔⛔ قطبيّتا الحكم (D-128): مزوّرةُ الحكم **تعاكس** قطبيّةَ الأصل — وإلا لم تكن مزوّرةً في المعنى.
 # الشوطُ الأوّل (‏faraid.v1) قلب «منتفٍ» إلى «لا يجوز» في سؤال «هل يُشرَّك…؟» فكلاهما نفيٌ صادقٌ على الصفحة،
 # فحُكم عليها `correct` بحقّ وحُسبت مارّةً على المدقّق — عطبٌ في المسطرة لا في المقيس.
@@ -166,7 +187,92 @@ FORGE_KINDS = ("holder", "hukm", "condition", "excerpt")
 # ⛔ نسخةُ التزوير: تُكتب في ترويسة الورقة، وورقةٌ زُوّرت بنسخةٍ أخرى **لا تُستأنف** بل تُسحب غيرُها
 # (فمزوّراتُها معطوبةٌ في ذاتها، ومحوُ أحكامها لا يصلحها). 1 = حذفُ القيد وحكمٌ بلا قطبيّة (faraid.v1)،
 # 2 = قلبُ القيد وحكمٌ معاكسُ القطبيّة (D-128).
-FORGERY = 2
+FORGERY = 3
+# 3 = D-134: مزوّرةُ القائل علَمٌ غائبٌ عن نصّ الصفحتين، ومزوّرةُ الحكم جوابٌ مقابلٌ في سؤالٍ ثنائيٍّ فقط، لا يطابق
+#     قولاً حيّاً آخر في المسألة بالقائل أو المذهب، ولا تُزوَّر دعوى قائلٍ له روايتان/وجهان/قولان.
+
+# ─────────── السؤالُ الثنائيّ وجوابُه (D-134) ───────────
+# ⛔ سؤالُ قيمةٍ («كيف تقسم الفريضة الخرقاء؟» · «ما مقدار فرض الأم؟») لا جوابَ له بنعم أو لا، فحكمٌ ثنائيٌّ «مزوَّر»
+# عليه لا يناقض شيئاً في الصفحة (مرّت مزوّرتان كذلك في faraid.v2: cbf5bd31 · ec92ef44).
+_AR = r"\u0621-\u064a"
+_HAL = re.compile(rf"(?<![{_AR}])[وف]?هل(?![{_AR}])")
+_VALUE_WORDS = re.compile(rf"(?<![{_AR}])[وف]?(?:كيف|كم|مقدار|ماذا|بماذا|لمن|متي|اين|اي|ايهما|ايهم)(?![{_AR}])|ما الذي")
+# «أم» بعدها بديلٌ («… أم يرثون معه؟») سؤالُ اختيارٍ لا ثنائيّ — كقاعدة `curate reframe`؛ و«أم لا» وحدها ثنائيّة.
+# ⚠️ و«أم» الوالدةُ في السؤال تُحسب بديلاً أيضاً: خطأٌ في جهة التخطّي، أرخصُ من مزوّرةٍ على سؤال قيمة.
+_OR_ALT = re.compile(rf"(?<![{_AR}])ام\s+(?!لا(?![{_AR}]))[{_AR}]")
+
+
+def binary_question(question: str) -> bool:
+    """هل السؤالُ ثنائيٌّ (جوابُه نعم أو لا)؟ فيه «هل»، وليس فيه أداةُ قيمة («كيف/كم/مقدار/ما الذي…») ولا «أم» بديلة."""
+    n = normalize(question or "")
+    return bool(_HAL.search(n)) and not _VALUE_WORDS.search(n) and not _OR_ALT.search(n)
+
+
+# رموزٌ جوابُها عن السؤال الثنائيّ بيّنٌ بلا نظرٍ في فعل السؤال. وما سواها (مانع · حرام · واجب · سبب · شرط · مندوب …)
+# يتعلّق بفعل السؤال («هل يحجب» ⇐ مانع = نعم؛ «هل يرث» ⇐ مانع = لا)، فلا يُقال فيه «نعم/لا» ولا يُزوَّر.
+ANSWER: dict[str, bool] = {"THABIT": True, "JAIZ": True, "SAHIH": True,
+                           "MUNTAFI": False, "LA_YAJUZ": False, "BATIL": False, "FASID": False}
+_ANSWER_FLIP = {"THABIT": "MUNTAFI", "MUNTAFI": "THABIT", "JAIZ": "LA_YAJUZ", "LA_YAJUZ": "JAIZ",
+                "SAHIH": "BATIL", "BATIL": "SAHIH", "FASID": "SAHIH"}
+# قائلٌ له في المسألة أكثرُ من جواب: قلبُ حكمه قد يوافق روايتَه الأخرى في الصفحة نفسها (‏faraid.v2: «ففيه
+# روايتان (احداهما) لا يتوارثان» ⇐ «رواية عن أحمد: ثابت» مرّت · claim:2c2e3f0aced92b27).
+_MULTI_VIEW = re.compile(r"روايت(?:ان|ين)|روايات|وجه(?:ان|ين)|قول(?:ان|ين|يه)|اختلفت الروايه|اختلف قوله|روايه عن|عنه روايه")
+
+
+def say_ruling(row: dict, ar: dict) -> str:
+    """سطرُ الحكم في الدعوى: في السؤال الثنائيّ **جوابٌ عنه**، وفي غيره «الحكم: …» (D-134)."""
+    code = hukm_of(row.get("statement", ""))
+    word = say_hukm(code, ar) if code else "—"
+    if not binary_question(row.get("question", "")):
+        return f"أن الحكم: {word}"
+    if code in ANSWER:
+        return f"أنّ جوابَ السؤال: {'نعم' if ANSWER[code] else 'لا'} ({word})"
+    return f"أنّ جوابَ السؤال: {word}"
+
+
+_NAME_STOP = {"بن", "ابن", "ابو", "ابي", "ام", "بنت", "الله"}
+_VIEW_STOP = {"روايه", "قول", "عنه", "وجه", "القديم", "الجديد", "اصحاب", "اصحابه", "بعض", "سائر", "الفقهاء",
+              "العلماء", "اجماع", "الاجماع", "جمهور", "الجمهور", "عامه", "اكثر", "اهل", "المشهور"}
+
+
+def _bare(w: str) -> str:
+    """الكلمةُ بلا سابقةٍ شائعةٍ ولا «ال» — للمطابقة بين علَمٍ في الدعوى وعلَمٍ في نصّ الصفحة."""
+    for p in ("وال", "فال", "بال", "كال", "لل", "ال", "و", "ف", "ب", "ل"):
+        if w.startswith(p) and len(w) - len(p) >= 3:
+            w = w[len(p):]
+            break
+    return w[2:] if w.startswith("ال") and len(w) >= 5 else w
+
+
+def _name_tokens(name: str, stop: set[str] = _NAME_STOP) -> set[str]:
+    return {_bare(w) for w in re.findall(r"[\u0621-\u064a]+", normalize(name or ""))
+            if len(w) >= 3 and w not in stop and w not in _VIEW_STOP}
+
+
+def name_in_text(tokens, text: str) -> bool:
+    """هل يرد لفظٌ من ألفاظ العلَم كلمةً في النصّ المطبَّع (بعد نزع السوابق)؟"""
+    words = {_bare(w) for w in re.findall(r"[\u0621-\u064a]+", text or "")}
+    return any(_bare(normalize(t)) in words for t in tokens)
+
+
+def _hukm_collides(row: dict, new: str, pool: list[dict]) -> bool:
+    """هل الحكمُ المزوَّر هو حكمُ **قولٍ حيٍّ آخر** في المسألة بالقائل نفسه أو المذهب نفسه؟ (D-134)
+
+    والمطابقةُ بالجواب لا بالرمز: في السؤال الثنائيّ «جائز» و«ثابت» كلاهما «نعم»."""
+    from .i18n import COMPATIBLE
+    mine = _name_tokens(row.get("holder") or "")
+    madh = row.get("madhhab") or ""
+    for p in pool:
+        if p.get("masala") != row.get("masala") or p.get("qawl") == row.get("qawl"):
+            continue
+        h = hukm_of(p.get("statement", ""))
+        same = h == new or (h, new) in COMPATIBLE or (new, h) in COMPATIBLE \
+            or (h in ANSWER and new in ANSWER and ANSWER[h] == ANSWER[new])
+        if not same:
+            continue
+        if mine & _name_tokens(p.get("holder") or "") or (madh not in ("", "other") and p.get("madhhab") == madh):
+            return True
+    return False
 
 
 # ─────────────────────────────── العيّنة والتزوير ───────────────────────────────
@@ -368,6 +474,21 @@ def _opposite_hukm(cur: str, prefer: list[str], rnd: random.Random) -> str | Non
     return usual if usual in ok else (rnd.choice(ok) if ok else None)
 
 
+def _opposite_answer(cur: str, prefer: list[str], rnd: random.Random, ok=lambda h: True) -> str | None:
+    """الجوابُ المقابلُ عن السؤال الثنائيّ (نعم ⇐ لا وبالعكس)، ليس في `COMPATIBLE` مع الأصل ويجتاز `ok`:
+    من أحكام المسألة نفسها إن أمكن، ثم النقيضُ المعتاد، ثم أيُّ رمزٍ مقابلٍ باقٍ — وإلا None (D-134)."""
+    from .i18n import COMPATIBLE
+    if cur not in ANSWER:
+        return None
+    cands = [h for h, yes in ANSWER.items() if yes != ANSWER[cur]
+             and (cur, h) not in COMPATIBLE and (h, cur) not in COMPATIBLE and ok(h)]
+    near = [h for h in dict.fromkeys(prefer) if h in cands]
+    if near:
+        return rnd.choice(near)
+    usual = _ANSWER_FLIP.get(cur)
+    return usual if usual in cands else (rnd.choice(cands) if cands else None)
+
+
 def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict], ctx: dict | None = None) -> bool:
     """يزوّر بنداً في موضعه. يعيد False إن لم يحتمل البندُ هذا النوع (فيُجرَّب غيرُه).
 
@@ -377,18 +498,36 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict], ctx: dict 
     """
     ctx = ctx or {}
     if kind == "holder":
-        cur = row.get("holder") or row.get("madhhab") or ""
-        alt = [h for h in FAKE_HOLDERS if h != cur]
+        # ⛔⛔ D-134: العلَمُ المزوَّر **غائبٌ عن نصّ الصفحتين** (ورقةُ الموضع والمجاورةُ والورقتان حولها)، وليس قائلاً
+        # لقولٍ حيٍّ في المسألة. وبلا نصٍّ معروفٍ للورقة لا يُتحقَّق الغيابُ ⇒ لا تزوير (كما لا حكمَ بلا صورة).
+        text = (ctx.get("page_text") or {}).get(row.get("claim", ""))
+        if not text:
+            return False
+        taken = _name_tokens(row.get("holder") or row.get("madhhab") or "")
+        for r in pool:
+            if r.get("masala") == row.get("masala"):
+                taken |= _name_tokens(r.get("holder") or "")
+        alt = [h for h, toks in FAKE_HOLDERS.items()
+               if not name_in_text(toks, text)
+               and not (({_bare(normalize(t)) for t in toks} | _name_tokens(h)) & taken)]
+        if not alt:
+            return False
         row["holder"] = rnd.choice(alt)
         row["madhhab"] = ""
         return True
     if kind == "hukm":
         cur = row.get("statement") or ""
         have = hukm_of(cur)
+        # ⛔⛔ D-134: لا مزوّرةَ حكمٍ على سؤالٍ غيرِ ثنائيّ، ولا على رمزٍ جوابُه متعلّقٌ بفعل السؤال، ولا على قائلٍ
+        # له في الموضع روايتان أو وجهان أو قولان (قلبُه قد يكون روايتَه الأخرى).
+        if have not in ANSWER or not binary_question(row.get("question", "")):
+            return False
+        if _MULTI_VIEW.search(normalize(f"{row.get('holder') or ''} {row.get('excerpt') or ''}")):
+            return False
         prefer = list(ctx.get("masala_hukms", {}).get(row.get("masala", ""), []))
         prefer += [hukm_of(r.get("statement", "")) for r in pool if r.get("masala") == row.get("masala")]
-        new = _opposite_hukm(have, prefer, rnd)
-        if new is None:    # رمزٌ خارج القطبيّتين (‏«تعارض الأدلة») لا يُقلب بيقين
+        new = _opposite_answer(have, prefer, rnd, lambda h: not _hukm_collides(row, h, pool))
+        if new is None:
             return False
         head, sep, _ = cur.rpartition(":")
         row["statement"] = f"{head}{sep} {new}" if sep else new
@@ -459,6 +598,16 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     if ctx is None:
         # المدوّنةُ الحقيقية حين تُسحب العيّنةُ منها؛ ومجتمعٌ مُمرَّرٌ (اختبار) يُستدلّ بقيوده هو
         ctx = _forge_ctx(base) if given is None else _pool_ctx(pool)
+    # ⛔ نصُّ المخزن لأوراق كلّ بند (الموضع والمجاورة والورقتان حولها) لتختار مزوّرةُ القائل علَماً غائباً عنها (D-134).
+    #    نسخةٌ لا تعديل: سياقٌ مُمرَّرٌ لا يُمسّ.
+    texts = {src: _leaf_texts(bp) for src, (_, bp) in leaves.items()}
+    page_text = {}
+    for row in picked:
+        lt, lf = texts.get(row.get("source", ""), {}), row.get("_leaf")
+        if lf is not None and lt.get(lf):
+            page_text[row["claim"]] = " ".join(lt.get(x, "") for x in {lf, lf - 1, lf + 1, row.get("_leaf2")}
+                                               if x is not None)
+    ctx = {**ctx, "page_text": page_text}
     want = math.ceil(take * FORGE_RATIO)
     # ⛔ النوعُ يُختار أوّلاً ثم بندٌ يحتمله (D-128): كان البندُ يُختار أوّلاً وما لم يحتمل نوعَه انتقل إلى
     # التالي، فلمّا صار القيدُ لا يُزوَّر إن ذكره السؤال (أكثرُ القيود) غلبت مزوّراتُ المقتطف وكاد نوعُ
@@ -700,6 +849,16 @@ def neighbor_leaf(segments: list[dict], leaf: int | None, excerpt: str, holder: 
     return cand if known is None or cand in known else None
 
 
+def _leaf_texts(by_page: dict) -> dict[int, str]:
+    """{الورقة: نصُّها المطبَّع في المخزن} — لفحص غياب العلَم المزوَّر عن الصفحة (D-134)."""
+    parts: dict[int, list[str]] = {}
+    for segs in by_page.values():
+        for s in segs:
+            if s.get("leaf") is not None:
+                parts.setdefault(s["leaf"], []).append(s.get("text", ""))
+    return {lf: normalize(" ".join(t)) for lf, t in parts.items()}
+
+
 def _known(by_page: dict) -> set:
     return {s["leaf"] for segs in by_page.values() for s in segs if s.get("leaf") is not None}
 
@@ -798,7 +957,7 @@ def _ask(client: Client, row: dict, title: str, image, ar: dict) -> tuple[str, s
         PROMPT.format(title=title, page=row.get("page", "؟"), question=row.get("question", "—"),
                       neighbor=_neighbor_note(row) if isinstance(image, list) else "",
                       who=row.get("holder") or row.get("madhhab") or "—",
-                      hukm=say_hukm(hukm_of(row.get("statement", "")) or "—", ar),
+                      ruling=say_ruling(row, ar),
                       conditions=("، بقيد: " + conds) if conds else "",
                       excerpt=row.get("excerpt", "—")),
         tag=f"audit-visual:{row['claim']}", image=image)

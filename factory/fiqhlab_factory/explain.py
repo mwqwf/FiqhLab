@@ -12,7 +12,8 @@
    (د) لفظُ ترجيحٍ في الميسَّر (وألفاظُ «المعتمد/المشهور…» في أيّ عدسة — INV-03)؛
    (هـ) في الإنجليزية مصطلحٌ بغير ترجمته في المعجم، أو لفظُ حكمٍ لا يطابق حكمَ الدعوى المُحال إليها؛
    (و) نصٌّ فارغ، أو أطولُ من الحدّ، أو عربيٌّ فيه حروفٌ لاتينية؛
-   (ز) حقائقُ تغيّرت بعد التصدير (بصمةُ `facts_sha`).
+   (ز) حقائقُ تغيّرت بعد التصدير (بصمةُ `facts_sha`)؛
+   (ح) نصٌّ قرآنيٌّ في جسم الشرح (INV-14 · MD.0): الشرحُ يحيل بالدعوى ولا يقتبس — والكشفُ بكاشف `quran_guard`.
    و`ingest` يكتب كيانات `Text` بوسم `machine` (⛔ لا `machine+verified` قبل التحكيم الأعمى، ولا
    `human`)، ويربطها بالمسألة بـ`explain_simple_key`/`explain_expert_key`، ويقفل المعرّفات.
 3. `verify-export DIR2 --key KEY` و`verify-ingest --dir DIR2 --key KEY` — ورقةٌ عمياء بنسق
@@ -37,6 +38,7 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT, Corpus, load, write_lock
 from .i18n import COMPATIBLE, HUKM_WORDS, _WORD
+from .quran_guard import hits as quran_hits
 from .i18n import _has as _word_in
 from .translate import locked_terms_in
 from .trust import RANKS, TARJIH_WORDS
@@ -334,6 +336,9 @@ def check_text(facts: dict, level: str, lang: str, raw: str) -> tuple[list[str],
         e = hukm_mismatch(s, ids, facts)
         if e:
             errs.append(f"(هـ) {e}")
+    # ⛔ INV-14: لفظُ القرآن لا يُعرض إلا من المرجع المثبَّت، والشرحُ نصٌّ مولَّد — فلا اقتباسَ فيه أصلاً
+    for q in quran_hits(body):
+        errs.append(f"(ح) لا نصَّ قرآنيّ في جسم الشرح — الشرح يحيل بالدعوى ولا يقتبس: «{_short(q)}» (INV-14)")
     return errs, {"body": body, "sentence_claims": [ids for _, ids in sents]}
 
 

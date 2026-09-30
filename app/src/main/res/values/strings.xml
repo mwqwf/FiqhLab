@@ -112,6 +112,7 @@
     <string name="audit_machine">دُقّق آلياً ولم يراجعه بشر</string>
     <string name="audit_none">لم تُدقَّق عيّنتُه بعد</string>
     <string name="reports_label">بلاغات محفوظة: %1$d</string>
+    <string name="quran_attribution">نصُّ القرآن الكريم المعروض بين ﴿ ﴾ منقولٌ حرفياً من «Tanzil Quran Text» (الرسم العثماني، رواية حفص) — tanzil.net — برخصة المشاع الإبداعي CC BY 3.0، عن النسخة المثبّتة البصمة في تطبيق «مصحفك»؛ ووُحّدت مسافاتُ الكلمات في ستة مواضع منه على تقطيع مصحف المجمع دون تغيير حرف.</string>
     <string name="daily_quota">تمارين اليوم: %1$d من %2$d</string>
     <string name="start_session">ابدأ جلسة</string>
     <string name="practice_mistakes">تمرّن على خطئك</string>

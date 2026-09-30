@@ -135,6 +135,10 @@ S = [
     ("audit_machine", "دُقّق آلياً ولم يراجعه بشر", "Machine-audited; no human has reviewed it"),
     ("audit_none", "لم تُدقَّق عيّنتُه بعد", "No sample has been audited yet"),
     ("reports_label", "بلاغات محفوظة: %1$d", "Saved reports: %1$d"),
+    # INV-14 · MD.0: إسنادُ نصّ القرآن كما تشترطه رخصتُه (النسبةُ والرابط، ولا تعديل) — في «عن التطبيق» وتذييل الموقع
+    ("quran_attribution",
+     "نصُّ القرآن الكريم المعروض بين ﴿ ﴾ منقولٌ حرفياً من «Tanzil Quran Text» (الرسم العثماني، رواية حفص) — tanzil.net — برخصة المشاع الإبداعي CC BY 3.0، عن النسخة المثبّتة البصمة في تطبيق «مصحفك»؛ ووُحّدت مسافاتُ الكلمات في ستة مواضع منه على تقطيع مصحف المجمع دون تغيير حرف.",
+     "The Qur’an text shown between ﴿ ﴾ is copied verbatim from the Tanzil Quran Text (Uthmani script, Hafs reading) — tanzil.net — under the Creative Commons Attribution 3.0 licence, from the checksum-pinned copy in the Mushafak app; in six places its word spacing follows the King Fahd Complex print, with no letter changed."),
     ("daily_quota", "تمارين اليوم: %1$d من %2$d", "Today’s exercises: %1$d of %2$d"),
     ("start_session", "ابدأ جلسة", "Start a session"), ("practice_mistakes", "تمرّن على خطئك", "Practise your mistakes"),
     ("no_exercises", "لا تمارين متاحة هنا بعد", "No exercises available here yet"),
