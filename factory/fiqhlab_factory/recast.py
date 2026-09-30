@@ -457,6 +457,23 @@ def _find_segment(excerpt: str, pages: dict[int, list[dict]], window: list[int],
     return None
 
 
+def _signature(madhhab: str, holder: str, hukm: str, cond: dict) -> tuple:
+    """بصمةُ القول للمقارنة: المذهب، والقائلُ مطبَّعاً (بلا تشكيلٍ ولا همزاتٍ ولا فراغاتٍ زائدة)، والحكم، والقيد."""
+    return (madhhab, " ".join(normalize(holder or "").split()), hukm, json.dumps(cond, ensure_ascii=False, sort_keys=True))
+
+
+def _active_signatures(ix: dict, masala_id: str, skip: str = "") -> list[tuple[str, tuple]]:
+    """بصماتُ الأقوال النشطة في المسألة (قولٌ له دعوى غيرُ متقاعدة)، عدا القولَ الذي يُعاد صياغتُه."""
+    out = []
+    for _, r in ix.values():
+        if r.get("entity") != "Qawl" or r.get("masala_id") != masala_id or r["id"] == skip:
+            continue
+        if any(ix.get(c, (None, {}))[1].get("status") not in (None, "retired") for c in r.get("claims", [])):
+            out.append((r["id"], _signature(r["madhhab"], r.get("holder", ""), r["ruling"]["hukm"],
+                                            r["ruling"]["conditions"])))
+    return out
+
+
 def fresh_id(base_id: str, taken: set[str]) -> str:
     """معرّفٌ **بعد أعلى لاحقةٍ** استُعملت لهذا الأساس في المدوّنة والقفل — لا أوّلُ فراغ (INV-08)."""
     n = 0
@@ -538,6 +555,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
     skipped: list[str] = []
     stores: dict[str, list[dict]] = {}
     seen: set[str] = set()
+    born_here: list[tuple[tuple[str, str], tuple]] = []   # الأقوالُ المولودةُ في هذا الشوط نفسه: لا يتكرّر اثنان منها
     for af in sorted(answers.glob("out_*.json")):
         try:
             ans = json.loads(af.read_text(encoding="utf-8"))
@@ -611,6 +629,16 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
                 bad.append(f"{tag}: المقتطف ليس حرفياً في مقطعٍ واحدٍ من متن المؤلف في الصفحات {window} (INV-01)")
             if bad:
                 continue
+            # ⛔ ولا قولٌ جديدٌ هو قولٌ نشطٌ في المسألة نفسها (المذهب، والقائل بعد التطبيع، والحكم، والقيد):
+            #    قِيس 2026-09-30 — «أهل العراق» في b174 وُلد مكرَّراً من recast فظهر في المسألة مرّتين
+            sig = _signature(madhhab, who, hukm, cond)
+            twin = next((x for x, sg in _active_signatures(ix, q["masala_id"], skip=qid) if sg == sig), None) \
+                or next((x for x, sg in born_here if sg == sig and x[1] == q["masala_id"]), None)
+            if twin:
+                bad.append(f"{tag}: يطابق قولاً نشطاً في المسألة نفسها ({twin if isinstance(twin, str) else twin[0]}) — "
+                           "مكرَّرٌ لا صياغةٌ جديدة")
+                continue
+            born_here.append(((f"{qid} القول {i}", q["masala_id"]), sig))
             pg, seg = hit
             nq = fresh_id(f"qawl:{q['masala_id'][len('masala:'):]}.{madhhab}", taken)
             new = claim_rows(qid=nq, mid=q["masala_id"], madhhab=madhhab, holder=who, hukm=hukm, cond=cond,

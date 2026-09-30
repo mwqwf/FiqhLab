@@ -12,8 +12,8 @@ import json
 import sys
 from pathlib import Path
 
-from .claims import ROOT, Corpus, _refs, check_references, key_of, load
-from .curate import HELD
+from .claims import ROOT, Corpus, _refs, check_references, expr_vars, key_of, load
+from .curate import DROPPED_VAR, HELD
 from .compile import compile_corpus
 from .edges import guard as edges_guard
 from .edges import similar_edges
@@ -275,10 +275,42 @@ def pack_corpus(pack_id: str, base: Path | None = None) -> Corpus:
         # ولا تُنقل أخطاء كل مجلّد على حدة: الإحالة إلى `bab:` تُحلّ بعد الضمّ لا قبله
         merged.errors += [e for e in c.errors if "إحالة معلّقة" not in e and "مفتاح نص بلا" not in e]
     drop_rejected(merged)
+    drop_opinion_vars(merged)
     merged.held = held_masail(merged)
     drop_unshippable_masail(merged)
     merged.errors += check_references(merged)
     return merged
+
+
+def drop_opinion_vars(c: Corpus) -> list[str]:
+    """متغيّرُ الرأي الذي حذفه `curate reframe` من قيود الأقوال الحيّة (وسمُ `dropped_var:` على المسألة) يخرج من
+    متغيّرات المسألة في الحزمة — وإلا عرضه المختبرُ «واقعةً» وهو اختيارُ المذهب — ثم كيانُه ونصوصُه إن لم
+    يقرأه غيرُها. ⛔ يبقى في `claims/`: الأقوالُ المتقاعدةُ تقرؤه للتاريخ (INV-08)."""
+    gone: list[str] = []
+    for k, t in list(c.types.items()):
+        if t != "Masala":
+            continue
+        m = c.entities[k]
+        drop = {x[len(DROPPED_VAR):] for x in (m.get("tags") or []) if str(x).startswith(DROPPED_VAR)}
+        drop &= set(m.get("variables", []))
+        if not drop:
+            continue
+        read = {v for q in c.of("Qawl") if q.get("masala_id") == k for v in expr_vars(q["ruling"]["conditions"])}
+        read |= {v for tb in c.of("DecisionTable") if tb.get("masala_id") == k
+                 for r in tb.get("rows", []) for v in expr_vars(r["when"])}
+        drop -= read   # ⛔ ولا يُخرج متغيّرٌ ما زال قولٌ مشحونٌ يقرؤه (فيفسد المرجع)
+        if drop:
+            c.entities[k] = dict(m, variables=[v for v in m["variables"] if v not in drop])
+            gone += sorted(drop)
+    still = {v for m in c.of("Masala") for v in m.get("variables", [])}
+    dead = {v for v in gone if v not in still}
+    names = {c.entities[v].get("name_key") for v in dead if v in c.entities}
+    for k in [k for k, t in c.types.items() if k in dead or (t == "Text" and (
+            c.entities[k].get("owner_ref") in dead or c.entities[k].get("key") in names
+            or any(str(c.entities[k].get("key", "")).startswith(f"{n}.value.") for n in names if n)))]:
+        c.entities.pop(k, None)
+        c.types.pop(k, None)
+    return gone
 
 
 def held_masail(c: Corpus) -> list[str]:

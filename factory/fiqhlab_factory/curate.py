@@ -58,6 +58,7 @@ REFRAME_WRITER = "anthropic:claude-agent"   # كاتبُ خطّة الترميز
 REFRAME_VERSION = "curate.reframe.v1"
 REFRAME_MARK = "أُعيد ترميزه"       # علامةُ التقاعد في `history`
 EXPLAIN_FIELDS = ("explain_simple_key", "explain_expert_key")
+DROPPED_VAR = "dropped_var:"        # متغيّرُ رأيٍ حُذف من قيود الأقوال الحيّة بـ`reframe`؛ لا يُشحن مع المسألة
 
 
 class Store:
@@ -358,8 +359,12 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
     if var and var in m.get("variables", []) and not any(
             var in expr_vars(q["ruling"]["conditions"]) for q in store.all("Qawl")
             if q["masala_id"] == m["id"] and _live(store, q)):
-        m["variables"] = [v for v in m["variables"] if v != var]
-        out["vars"] = [var]
+        # ⛔ لا يُحذف من `variables` في المدوّنة: الأقوالُ المتقاعدة تقرؤه وتبقى للتاريخ (INV-08)، والمحمّلُ
+        #    يرفض قيداً على متغيّرٍ ليس من مسألته. فيُوسم، و`pack.drop_opinion_vars` يُخرجه من الحزمة.
+        tag = f"{DROPPED_VAR}{var}"
+        if tag not in m.get("tags", []):
+            m["tags"] = sorted(set(m.get("tags", [])) | {tag})
+            out["vars"] = [var]
     # ٤) الشرحُ بُني على الحقائق القديمة: يُفكّ ربطُه (ويبقى نصُّه للتاريخ)
     if out["recoded"] or out["dropped"]:
         for f in EXPLAIN_FIELDS:
@@ -548,7 +553,7 @@ def _say(stats: dict) -> None:
     for m, f in stats["unlinked"]:
         print(f"  فُكّ ربطُ {f} عن {m}")
     for v in stats["vars"]:
-        print(f"  حُذف متغيّرُ الرأي {v} من قيود مسألته ومتغيّراتها")
+        print(f"  حُذف متغيّرُ الرأي {v} من قيود الأقوال الحيّة (ووُسمت مسألتُه {DROPPED_VAR})")
     print(f"✓ سؤالُ القيمة: {stats['questions']} نصَّ سؤالٍ أُعيد · {len(stats['recoded'])} قولاً أُعيد ترميزه · "
           f"{len(stats['dropped'])} أُسقط · {stats['held']} مسألةً حُجبت ({HELD})")
     for q, r in stats["ranks_now"].items():

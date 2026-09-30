@@ -1,0 +1,18 @@
+[
+ {"masala": "masala:faraid.b289.al_masalah_al_mushtarakah", "qawl": "qawl:faraid.b289.al_masalah_al_mushtarakah.maliki",
+  "why": "وسمٌ مؤقّت: التشريكُ عند مالكٍ والشافعيّ ثابتٌ في النصّ (بداية المجتهد ص289←290 «وبالتشريك قال | من فقهاء الأمصار مالك والشافعي والثوري») لكنه يعبر حدّ الصفحة فرفضه reextract مرّتين؛ يُرفع الوسمُ إذا صيغ المعسكر"},
+ {"masala": "masala:faraid.b289.al_masalah_al_mushtarakah", "qawl": "qawl:faraid.b289.al_masalah_al_mushtarakah.shafii",
+  "why": "وسمٌ مؤقّت: كما في قول مالك في المسألة نفسها (ص289←290)"},
+ {"masala": "masala:faraid.b46.radd_ala_ahl_al_furood", "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.maliki",
+  "why": "وسمٌ مؤقّت: منعُ الردّ ثابتٌ في متن المغني ص47 في مقطعٍ واحد («ابن ثابت إلى أن الفاضل عن ذوي الفروض لبيت المال … وبه قال مالك والأوزاعي والشافعي») والمسودّةُ قالت ص46؛ يُرفع إذا صيغ"},
+ {"masala": "masala:faraid.b46.radd_ala_ahl_al_furood", "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.shafii",
+  "why": "وسمٌ مؤقّت: كما في قول مالك في المسألة نفسها (المغني ص47)"},
+ {"masala": "masala:faraid.b46.radd_ala_ahl_al_furood", "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.other",
+  "why": "وسمٌ مؤقّت: زيد بن ثابت والأوزاعي في النصّ نفسه (المغني ص47)"},
+ {"masala": "masala:faraid.b166.inheritance_different_kufr_religions", "qawl": "qawl:faraid.b166.inheritance_different_kufr_religions.hanbali",
+  "why": "وسمٌ مؤقّت: «وروي عن أحمد أن الكفر ملل مختلفة لا يرث بعضهم بعضاً اختاره أبو بكر وهو قول كثير من أهل العلم» (المغني ص167) ثابت؛ ردّه الحَكَمُ لأسماءٍ زائدة في القائل (الزهري وإسحاق وعلي) لا لغياب المعسكر"},
+ {"masala": "masala:faraid.b182.inheritance_with_two_kinships", "qawl": "qawl:faraid.b182.inheritance_with_two_kinships.other",
+  "why": "وسمٌ مؤقّت: التوريثُ بأقوى القرابتين ثابتٌ بأصحابه في المغني ص180 (زيد في روايةٍ والحسن والزهري والأوزاعي ومالك والليث وحماد والصحيح عن الشافعي)؛ ردّه الحَكَمُ لقائلٍ خاطئ «أكثر أهل العلم»"},
+ {"masala": "masala:faraid.b34.hajb_bil_walad_almamnu_min_alirth", "qawl": "qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other.2",
+  "why": "وسمٌ مؤقّت: قولُ عامة أهل العلم «لا يحجب» صريحٌ في المغني ص192 وبداية المجتهد ص297، والمستخرَجُ من ص36 (باب العول) لم يحمل إلا قول ابن مسعود؛ والشرحان المربوطان يعرضان قول ابن مسعود وحده فيُفكّان"}
+]

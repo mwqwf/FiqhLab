@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fiqhlab_factory import curate, pack, trust
+from fiqhlab_factory import curate, pack, trust, value_questions
 from fiqhlab_factory.claims import load
 from fiqhlab_factory.review import DISPUTE
 from tests.test_audit import pack_dir
@@ -230,3 +230,128 @@ class Hold(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _opinion_fixture(root: Path) -> Path:
+    """مسألةٌ فيها متغيّرُ رأي (قاعدةُ القسمة: تفاضل/تسوية) بحكمٍ واحد لروايتين، ومشروحة، وتقرأ واقعةً حقيقيّة معه."""
+    base = pack_dir(root / "claims", n=3)
+    part = base / "faraid" / "part.jsonl"
+    rows = _jsonl(part)
+    rule, fact = "var:faraid.rule", "var:faraid.v01"
+    exc2 = "والرواية الاخرى هو بينهما على التسوية في هذه المسالة"
+    key = "text:m01.explain_simple.v1"
+    for r in rows:
+        if r.get("id") == M:
+            r.update(variables=sorted([fact, rule]), explain_simple_key=key)
+        if r.get("id") == JUMHUR:
+            r.update(madhhab="hanbali", holder="أحمد (رواية)", ruling={"hukm": "JAIZ", "conditions": {"all": [
+                {"var": fact, "op": "eq", "value": True}, {"var": rule, "op": "eq", "value": "tafdil"}]}})
+    rows += [
+        {"entity": "Variable", "id": rule, "name_key": "text:rule.name", "type": "enum", "values": ["tafdil", "taswiya"]},
+        {"entity": "Text", "id": "text:m01.q.en", "key": "text:m01.q", "owner_ref": M, "kind": "question",
+         "lang": "en", "level": "student", "body": "Preference or equality?", "provenance": "machine", "source_lang": "ar"},
+        *[{"entity": "Text", "id": f"text:rule.name{s}.ar", "key": f"text:rule.name{s}", "owner_ref": rule, "kind": "name",
+           "lang": "ar", "level": "student", "body": b, "provenance": "human", "source_lang": "ar"}
+          for s, b in (("", "قاعدة القسمة"), (".value.tafdil", "التفاضل"), (".value.taswiya", "التسوية"))],
+        {"entity": "Locus", "id": "loc:t2", "source_id": "src:bidayat-al-mujtahid", "path": ["كتاب الفرائض"],
+         "page": 50, "excerpt": exc2, "excerpt_hash": trust.excerpt_hash(exc2)},
+        {"entity": "Claim", "id": "claim:t2", "kind": "attribution", "subject_ref": "qawl:faraid.m01.hanbali",
+         "statement": "أحمد: JAIZ", "locus_ids": ["loc:t2"], "extractor": {"model": "m", "version": "m3.v1", "run": "t"},
+         "verifier": {"models": ["v"], "agree": True}, "trust": "R1", "status": "active"},
+        {"entity": "Qawl", "id": "qawl:faraid.m01.hanbali", "masala_id": M, "madhhab": "hanbali",
+         "holder": "أحمد (الرواية الأخرى)", "rank_in_madhhab": "unknown", "trust": "R1", "claims": ["claim:t2"],
+         "ruling": {"hukm": "JAIZ", "conditions": {"all": [{"var": fact, "op": "eq", "value": True},
+                                                           {"var": rule, "op": "eq", "value": "taswiya"}]}}},
+        *[{"entity": "Text", "id": f"{key}.{lang}", "key": key, "owner_ref": M, "kind": "explain_simple",
+           "lang": lang, "level": "simple", "body": "روايتان." if lang == "ar" else "Two narrations.",
+           "provenance": "machine+verified", "source_lang": "ar", "sentence_claims": [["claim:l01", "claim:t2"]]}
+          for lang in ("ar", "en")],
+    ]
+    _write(part, rows)
+    return base
+
+
+class OpinionVariable(unittest.TestCase):
+    """«المتغيّرُ هو الرأي نفسه»: الكاشفُ والقاعدةُ الواحدة (معسكران ⇐ reframe بـ`drop_var`، وإلا hold) والحزمة."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = _opinion_fixture(Path(tmp.name))
+        self.part = self.root / "faraid" / "part.jsonl"
+        self.queue = self.root.parent / "queue.jsonl"
+        _write(self.queue, [])
+
+    def apply(self, ops):
+        with mock.patch.object(trust, "verified_loci", lambda c, store=None: {k: None for k in c.entities
+                                                                               if k.startswith("loc:")}):
+            return curate.apply(ops, base=self.root, queue_path=self.queue, stamp="2026-09-30")
+
+    def ent(self):
+        return {r.get("id") or f"table:{r['masala_id']}@{r['source_scope']}": r
+                for f in (self.root / "faraid").glob("*.jsonl") for r in _jsonl(f)}
+
+    def test_detector_finds_the_opinion_variable_and_only_it(self):
+        (f,) = value_questions.scan(load(self.root))
+        self.assertEqual((M, "var:faraid.rule", "JAIZ", True), (f["masala"], f["var"], f["hukm"], f["explained"]))
+        self.assertEqual(2, len(f["camps"]))
+        self.assertEqual(1, len(value_questions.guard(load(self.root))))
+
+    def test_a_real_fact_that_changes_nothing_is_not_an_opinion_but_ge2_ge3_is_fine(self):
+        """«اثنان من الإخوة أم ثلاثة» (ge 2 / ge 3) قيدٌ على واقعةٍ تتداخل قيمُها: ليس متغيّرَ رأي."""
+        c = load(self.root)
+        m = c.entities[M]
+        fact_int = {"entity": "Variable", "id": "var:faraid.n", "name_key": "text:n", "type": "int"}
+        c.entities["var:faraid.n"], c.types["var:faraid.n"] = {k: v for k, v in fact_int.items() if k != "entity"}, "Variable"
+        c.entities[M] = dict(m, variables=["var:faraid.n"])
+        for qid, n in (("qawl:faraid.m01.hanbali", 3), (JUMHUR, 2)):
+            q = c.entities[qid]
+            c.entities[qid] = dict(q, ruling={"hukm": "THABIT", "conditions": {"var": "var:faraid.n", "op": "ge", "value": n}})
+        self.assertEqual([], value_questions.scan(c))
+
+    def test_reframe_with_drop_var_rewrites_every_reader_as_a_new_opinion(self):
+        op = {"op": "reframe", "masala": M, "question_ar": "هل يُقسم المال بالتسوية؟",
+              "question_en": "Is the estate divided equally?", "drop_var": "var:faraid.rule", "why": "متغيّر رأي",
+              "recode": {"qawl:faraid.m01.hanbali": {"hukm": "THABIT", "rank": "riwaya"},
+                         JUMHUR: {"hukm": "MUNTAFI", "rank": "riwaya"}}}
+        s = self.apply([op])
+        e = self.ent()
+        new = dict(s["recoded"])
+        yes, no = e[new["qawl:faraid.m01.hanbali"]], e[new[JUMHUR]]
+        fact = {"var": "var:faraid.v01", "op": "eq", "value": True}
+        self.assertEqual(("THABIT", fact, "R0"), (yes["ruling"]["hukm"], yes["ruling"]["conditions"], yes["trust"]))
+        self.assertEqual(("MUNTAFI", fact), (no["ruling"]["hukm"], no["ruling"]["conditions"]))
+        # ⛔ يبقى في `variables` (المتقاعدُ يقرؤه للتاريخ) ويُوسم؛ والشرحُ يُفكّ
+        m = e[M]
+        self.assertIn("var:faraid.rule", m["variables"])
+        self.assertIn(f"{curate.DROPPED_VAR}var:faraid.rule", m["tags"])
+        self.assertNotIn("explain_simple_key", m)
+        c = load(self.root)
+        self.assertEqual([], c.errors)
+        self.assertEqual([], value_questions.scan(c))
+        # الحزمة: المتغيّرُ خارجٌ من المسألة، وكيانُه ونصوصُه خارجة، والمختبرُ لا يعرضه واقعة
+        with mock.patch.object(trust, "verified_loci", lambda c, store=None: {}):
+            p = pack.pack_corpus("faraid", base=self.root)
+        self.assertEqual(["var:faraid.v01"], p.entities[M]["variables"])
+        self.assertNotIn("var:faraid.rule", p.entities)
+        self.assertFalse([k for k in p.entities if k.startswith("text:rule.")])
+        self.assertEqual([], p.errors)
+        # ومعادُ التطبيق بلا أثر
+        self.assertEqual([], self.apply([op])["recoded"])
+
+    def test_drop_var_refuses_an_unlisted_reader(self):
+        op = {"op": "reframe", "masala": M, "question_ar": "هل يُقسم المال بالتسوية؟", "question_en": "Equally?",
+              "drop_var": "var:faraid.rule", "why": "متغيّر رأي", "recode": {JUMHUR: {"hukm": "MUNTAFI"}}}
+        with self.assertRaises(SystemExit) as cm:
+            self.apply([op])
+        self.assertIn("qawl:faraid.m01.hanbali", str(cm.exception))
+
+    def test_held_explained_masala_leaves_the_pack_with_its_explanation(self):
+        s = self.apply([{"op": "hold", "masala": M, "why": "ثلاثة معسكرات — P-012"}])
+        self.assertEqual([(M, "explain_simple_key")], s["unlinked"])
+        self.assertNotIn("explain_simple_key", self.ent()[M])
+        p = pack.pack_corpus("faraid", base=self.root)
+        self.assertEqual([M], p.held)
+        self.assertFalse([k for k in p.entities if k.startswith("text:m01.")], "نصوصُ المسألة وشرحُها خارج الحزمة")
+        self.assertNotIn(JUMHUR, p.entities)
+        self.assertEqual([], value_questions.guard(p) + pack.held_guard(p))

@@ -378,6 +378,7 @@ def corpus_guard(c: Corpus) -> list[str]:
     mine = _claims_by_masala(c)
     # شرحُ مسألةٍ متقاعدة (دُمجت في غيرها، D-107) تاريخٌ لا يُشحن: دعاواها سُحبت معها فلا تُطلب نشطة
     retired = {m["id"] for m in c.of("Masala") if m.get("status") == "retired"}
+    linked = {m[FIELD[lv]] for m in c.of("Masala") for lv in LEVELS if m.get(FIELD[lv])}
     by_key: dict[str, list[dict]] = {}
     for t in c.of("Text"):
         if t["kind"] not in LEVEL_OF:
@@ -400,7 +401,8 @@ def corpus_guard(c: Corpus) -> list[str]:
         if "claim:" in t["body"]:
             errs.append(f"{t['id']}: معرّفُ دعوى داخل النصّ المعروض")
         stray = sorted({i for ids in sc for i in ids} - mine.get(t["owner_ref"], set()))
-        if stray and t["owner_ref"] not in retired:
+        # والشرحُ الذي فُكّ ربطُه (سُحب، أو سقطت دعاواه فأُعيد وسمُ مقتطفها — D-014) تاريخٌ لا يُشحن كذلك
+        if stray and t["owner_ref"] not in retired and t["key"] in linked:
             errs.append(f"{t['id']}: يحيل إلى دعاوى ليست نشطةً في مسألته: {', '.join(stray[:3])}")
     for m in c.of("Masala"):
         for level in LEVELS:

@@ -36,6 +36,8 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT
 
+EXPLAIN_FIELDS = ("explain_simple_key", "explain_expert_key")
+
 STORE = Path(__file__).resolve().parents[1] / "store"
 SPEC = ROOT / "qa" / "store_retag.jsonl"
 LOG = ROOT / "qa" / "store_retag_log.jsonl"
@@ -245,9 +247,10 @@ def affected(base: Path, store_after: Path, spec: list[dict]) -> list[dict]:
 
 
 def retire(hits: list[dict], base: Path, pack: str = "faraid", log: Path | None = LOG,
-           stamp: str | None = None) -> dict:
+           stamp: str | None = None, store_dir: Path = STORE) -> dict:
     """يقاعد الدعاوى بسببها (سطرٌ في `history`، ولا حذف — INV-08)، ويحذف صفَّ جدول القرار لقولٍ لم يبقَ له
-    دعوى حيّة. الرتبُ بعده بـ`trust --reindex` وحده (D-025). معادٌ بلا أثر: المتقاعدُ لا يُمسّ."""
+    دعوى حيّة، ويكتب للأقوال الملموسة رتبتَها **المحسوبة** بـ`trust.compute_rank` على `store_dir` (D-025،
+    كما يفعل `curate`). معادٌ بلا أثر: المتقاعدُ لا يُمسّ."""
     from .claims import load
     from .curate import Store, _retire
     stamp = stamp or time.strftime("%Y-%m-%d")
@@ -267,20 +270,55 @@ def retire(hits: list[dict], base: Path, pack: str = "faraid", log: Path | None 
         if all(k.get("status") == "retired" for k in live):
             store.drop_table_rows(q)
             emptied.append(q)
-    for f, rows in store.files.items():
-        f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    c = load(base)
-    if c.errors:
+    # الشرحُ المربوطُ الذي تُسند جملُه إلى دعوى تقاعدت بُني على حقائقَ سقطت: يُفكّ ربطُه ويبقى نصُّه للتاريخ
+    # (كما يفعل `curate reframe`)، فلا يُشحن (‏`explain.drop_unverified_explanations`) ولا يمسكه `drift_guard`.
+    gone = {h["claim"] for h in done}
+    texts: dict[str, list[dict]] = {}
+    for t in store.all("Text"):
+        texts.setdefault(t.get("key"), []).append(t)
+    unlinked = []
+    for m in store.all("Masala"):
+        keys = [m[f] for f in EXPLAIN_FIELDS if m.get(f)]
+        if any(i in gone for k in keys for t in texts.get(k, []) for ids in t.get("sentence_claims") or [] for i in ids):
+            for f in EXPLAIN_FIELDS:
+                if m.pop(f, None):
+                    unlinked.append((m["id"], f))
+    def write():
+        for f, rows in store.files.items():
+            f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+    def restore(why: list[str]):
         for f, text in before.items():
             f.write_text(text, encoding="utf-8")
-        raise SystemExit("✗ فسدت المدوّنة فرُدّت الملفّات:\n" + "\n".join(c.errors[:10]))
+        raise SystemExit("✗ فسدت المدوّنة فرُدّت الملفّات:\n" + "\n".join(why[:10]))
+
+    write()
+    c = load(base)
+    if c.errors:
+        restore(c.errors)
+    touched = {h["qawl"] for h in done}
+    if touched:
+        from .trust import compute_rank, verified_loci
+        ok = verified_loci(c, store_dir)
+        for rows in store.files.values():
+            for r in rows:
+                if r.get("entity") == "Qawl" and r.get("id") in touched:
+                    r["trust"] = compute_rank(c, c.entities[r["id"]], ok)
+        write()
+        c = load(base)
+        if c.errors:
+            restore(c.errors)
     if log is not None and done:
         log.parent.mkdir(parents=True, exist_ok=True)
         with log.open("a", encoding="utf-8") as fh:
             for h in done:
                 fh.write(json.dumps({"date": stamp, "op": "retire_claim", **{k: h[k] for k in
                                      ("claim", "qawl", "locus", "page", "why")}}, ensure_ascii=False) + "\n")
-    return {"retired": len(done), "qawls_emptied": sorted(emptied)}
+        with log.open("a", encoding="utf-8") as fh:
+            for m, f in unlinked:
+                fh.write(json.dumps({"date": stamp, "op": "unlink_explain", "masala": m, "field": f,
+                                     "why": "شرحٌ يُسند إلى دعوى تقاعدت (D-014)"}, ensure_ascii=False) + "\n")
+    return {"retired": len(done), "qawls_emptied": sorted(emptied), "unlinked": unlinked}
 
 
 def main(argv: list[str]) -> int:
@@ -317,13 +355,15 @@ def main(argv: list[str]) -> int:
             if dry:
                 base = Path(tmp) / "claims"
                 shutil.copytree(ROOT / "claims", base)
-                stats = retire(hits, base, log=None)
+                stats = retire(hits, base, log=None, store_dir=after)
             else:
-                stats = retire(hits, ROOT / "claims")
+                stats = retire(hits, ROOT / "claims", store_dir=after)
         for h in hits:
             print(f"  {h['claim']} ({h['status']}) ص{h['page']} {h['qawl']}: {h['why']}")
+        for m, f in stats["unlinked"]:
+            print(f"  فُكّ ربطُ {f} عن {m}")
         print(f"✓ {'(تجربة) ' if dry else ''}الأثر: {stats['retired']} دعوى تقاعدت، و{len(stats['qawls_emptied'])} قولاً "
-              "لم تبقَ له دعوى حيّة — ثم: python -m fiqhlab_factory.trust --reindex")
+              f"لم تبقَ له دعوى حيّة، و{len(stats['unlinked'])} ربطَ شرحٍ فُكّ — ثم: python -m fiqhlab_factory.trust --reindex")
         return 0
     print(__doc__)
     return 2
