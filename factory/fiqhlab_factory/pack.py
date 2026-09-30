@@ -494,10 +494,10 @@ def dev_corpus() -> Corpus:
 
 def main(argv: list[str]) -> int:
     if argv[:1] == ["dev"]:
-        m = build("dev", dev_corpus(), PACKS / "dev", dev=True)
+        m = build("dev", dev_corpus(), ROOT / "packs_dev" / "dev", dev=True)   # أصلٌ لبناء debug وحده
     elif argv[:1] == ["preview"]:                 # معاينةٌ داخلية: مسائلُ R2+ وحدها، dev فلا تُشحن
         name = f"{argv[1]}_preview"
-        m = build(name, preview_corpus(argv[1]), PACKS / name, dev=True)
+        m = build(name, preview_corpus(argv[1]), ROOT / "packs_dev" / name, dev=True)
     else:
         m = build(argv[0], pack_corpus(argv[0]), PACKS / argv[0], dev=False)
     print(f"✓ حزمة {m['id']}: {sum(m['counts'].values())} كياناً · sha256 {m['sha256'][:12]}")

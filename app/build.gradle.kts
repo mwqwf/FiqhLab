@@ -59,6 +59,9 @@ android {
 
     // الحزم المُصرَّفة تُضمَّن أصولاً (manifest.json + graph.jsonl)، وgraph.sqlite لأدوات المكتب فقط.
     sourceSets["main"].assets.directories.add(rootDir.resolve("packs").path)
+    // ⛔ حزمةُ التطوير (dev والمعاينات) أصلٌ لـdebug وحده: كانت في packs/ فيُسقط الحارسُ كلَّ بناء إصدار
+    //    ولو بُنيت الحزمة الحقيقية بجوارها (تدقيق Play 2026-09-30). الاختباراتُ واللقطاتُ تبقى عليها.
+    sourceSets["debug"].assets.directories.add(rootDir.resolve("packs_dev").path)
     androidResources { ignoreAssetsPattern = "!graph.sqlite:!.gitignore" }
 
     compileOptions {

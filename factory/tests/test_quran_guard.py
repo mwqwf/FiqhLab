@@ -136,6 +136,18 @@ class ApplyGuardTest(unittest.TestCase):
         self.assertEqual([], validate("Locus", loc))
         self.assertEqual({"entities": 0, "replaced": 0, "withheld": 0}, qg.apply(c))   # ثابتٌ إن أُعيد
 
+    def test_locus_path_heading_is_covered_too(self):
+        # عنوانُ المسار يُعرض فوق المقتطف (Screens.kt والموقع)، ومقروءٌ آلياً من الطبعة كالمقتطف
+        c = corpus_with("نص لا قرآن فيه البتة")
+        c.entities["loc:tt.1"]["path"] = ["كتاب الفرائض", "فيما بقي للذكر مثل حظ الانتيين"]
+        self.assertTrue(qg.guard(c))
+        qg.apply(c)
+        loc = c.entities["loc:tt.1"]
+        self.assertEqual(f"فيما بقي ﴿{AYAH_4_11}﴾ [النساء: 11، 176]", loc["path"][1])
+        self.assertEqual(["path.1"], [r["field"] for r in loc["quran_spans"]])
+        self.assertEqual([], qg.guard(c))
+        self.assertEqual([], validate("Locus", loc))
+
     def test_withheld_marker_has_no_text_and_no_number(self):
         c = corpus_with("وقد قال إن الله غفور رحيم في مواضع")
         qg.apply(c)

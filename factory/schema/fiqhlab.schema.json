@@ -277,10 +277,8 @@
    ],
    "properties": {
     "field": {
-     "enum": [
-      "excerpt",
-      "body"
-     ]
+     "type": "string",
+     "pattern": "^(excerpt|body|path\\.[0-9]+|def\\.[a-z]{2,3}\\.[a-z]+)$"
     },
     "start": {
      "type": "integer",
@@ -1103,6 +1101,13 @@
     "locked": {
      "type": "boolean",
      "description": "هل يُلزم هذا المصطلحُ الترجماتِ بقفله (D-026)؟ الافتراض نعم؛ وfalse لمصطلحٍ أُدخل معجمه قبل مراجعة ترجمات نصوصه."
+    },
+    "quran_spans": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/QuranSpan"
+     },
+     "description": "INV-14: يكتبه quran_guard.apply في نسخة الحزمة وحدها — ⛔ لا يُكتب في claims/"
     }
    },
    "additionalProperties": false

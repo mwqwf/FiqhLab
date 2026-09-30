@@ -1,6 +1,5 @@
 package app.fiqhlab
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Column
@@ -63,7 +62,7 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
             available == false -> Text(stringResource(R.string.pro_unavailable))
             offers.isEmpty() -> Text(stringResource(R.string.pro_no_products))
             else -> offers.forEach { o ->
-                Button({ (ctx as? Activity)?.let { billing.buy(it, o) } }, Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
+                Button({ ctx.findActivity()?.let { billing.buy(it, o) } }, Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
                     Text(codeText("offer", if (o.lifetime) "lifetime" else o.id) + " — " + o.price +
                         (if (o.trial) " · " + stringResource(R.string.pro_trial) else ""))
                 }
@@ -72,7 +71,7 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
         // سياسة اشتراكات Play: ما يحدث بعد التجربة يُقال بجوار زرّ الشراء لا في صفحةٍ بعيدة
         if (offers.any { it.trial }) Text(stringResource(R.string.pro_trial_terms), style = MaterialTheme.typography.bodySmall)
         if (plan == Plan.PRO) {
-            OutlinedButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(ctx)))) }, Modifier.fillMaxWidth()) {
+            OutlinedButton({ runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(ctx)))) } }, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.pro_manage))
             }
         }

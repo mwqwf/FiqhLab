@@ -652,14 +652,48 @@ def transform(value: str, fld: str, recs: list[dict] | None = None,
 
 
 def _fields(c: Corpus):
-    """الحقولُ التي يراها المستخدم: مقتطفُ كلّ موضعٍ يُشحن نصُّه (INV-09)، وجسمُ كلّ نصّ (شروحٌ وأسئلةٌ وعللٌ…)."""
+    """الحقولُ التي يراها المستخدم أو تُشحن ليراها — (المعرّف، اسمُ الحقل المنقَّط، مسارُه في الكيان):
+
+    - مقتطفُ كلّ موضعٍ يُشحن نصُّه (INV-09)، **وعناوينُ مساره** (تُعرض فوق المقتطف في التطبيق والموقع،
+      وهي مقروءةٌ آلياً من الطبعة كالمقتطف: «فيما بقي للذكر مثل حظ الانتيين» قيس في الحزمة)؛
+    - جسمُ كلّ نصّ (شروحٌ وأسئلةٌ وعللٌ وعناوين)؛ وتعريفاتُ المصطلحات (تُشحن وإن لم تُعرض اليوم).
+    ⛔ وخارجها عمداً: ‏`Claim.statement` و`history` (سجلٌّ داخليٌّ لا يُعرض — Screens.kt).
+    """
     from .trust import shippable_excerpt
     for k, t in sorted(c.types.items()):
         e = c.entities[k]
-        if t == "Locus" and e.get("excerpt") and shippable_excerpt(c, e):
-            yield k, "excerpt"
+        if t == "Locus":
+            if e.get("excerpt") and shippable_excerpt(c, e):
+                yield k, "excerpt", ("excerpt",)
+            for i, x in enumerate(e.get("path") or []):
+                if isinstance(x, str) and x:
+                    yield k, f"path.{i}", ("path", i)
         elif t == "Text" and e.get("body"):
-            yield k, "body"
+            yield k, "body", ("body",)
+        elif t == "Term":
+            for lang, by in sorted((e.get("def") or {}).items()):
+                for lv, x in sorted((by or {}).items()):
+                    if isinstance(x, str) and x:
+                        yield k, f"def.{lang}.{lv}", ("def", lang, lv)
+
+
+def _get(e: dict, where: tuple):
+    for p in where:
+        e = e[p]
+    return e
+
+
+def _set(e: dict, where: tuple, value: str) -> dict:
+    """نسخةٌ من الكيان بالقيمة الجديدة في مسارها — ⛔ لا يُمسّ الكيانُ الأصليّ ولا ما يشاركه (لقطة المدوّنة)."""
+    out = dict(e)
+    if len(where) == 1:
+        out[where[0]] = value
+    elif where[0] == "path":
+        out["path"] = [value if i == where[1] else x for i, x in enumerate(e["path"])]
+    else:
+        out["def"] = {lg: ({lv: (value if (lg, lv) == where[1:] else x) for lv, x in by.items()})
+                      for lg, by in e["def"].items()}
+    return out
 
 
 def apply(c: Corpus) -> dict:
@@ -669,17 +703,19 @@ def apply(c: Corpus) -> dict:
     """
     ref = reference()
     stats = {"entities": 0, "replaced": 0, "withheld": 0}
-    for k, fld in list(_fields(c)):
+    touched = set()
+    for k, fld, where in list(_fields(c)):
         e = c.entities[k]
         old = [r for r in e.get("quran_spans", []) if r.get("field") == fld]
-        value, recs, seen = transform(e[fld], fld, old, ref)
+        value, recs, seen = transform(_get(e, where), fld, old, ref)
         if not seen:
             continue
         others = [r for r in e.get("quran_spans", []) if r.get("field") != fld]
-        c.entities[k] = dict(e, **{fld: value, "quran_spans": others + recs})
-        stats["entities"] += 1
+        c.entities[k] = dict(_set(e, where, value), quran_spans=others + recs)
+        touched.add(k)
         for sp in seen:
             stats[sp.status] += 1
+    stats["entities"] = len(touched)
     return stats
 
 
@@ -731,10 +767,10 @@ def guard(c: Corpus) -> list[str]:
     """حارسُ البناء (INV-14): يسقط على أيّ لفظٍ قرآنيٍّ لا يساوي أصلَه، أو غيرِ معلَّم، أو سجلٍّ معلّق."""
     ref = reference()
     errs: list[str] = []
-    for k, fld in _fields(c):
+    for k, fld, where in _fields(c):
         e = c.entities[k]
         recs = [r for r in e.get("quran_spans", []) if r.get("field") == fld]
-        errs += [f"{k}: {x} (INV-14)" for x in check_value(e[fld], recs, ref)]
+        errs += [f"{k} [{fld}]: {x} (INV-14)" for x in check_value(_get(e, where), recs, ref)]
     return errs
 
 
@@ -748,8 +784,8 @@ def hits(text: str) -> list[str]:
 def scan(c: Corpus) -> list[dict]:
     """كشفٌ بلا تحويل على كلّ حقلٍ يراه المستخدم — للقياس والتقرير."""
     out = []
-    for k, fld in _fields(c):
-        for sp in find(c.entities[k][fld]):
+    for k, fld, where in _fields(c):
+        for sp in find(_get(c.entities[k], where)):
             out.append({"id": k, "field": fld, "status": sp.status, "why": sp.why, "ratio": sp.ratio,
                         "fuzzy": sp.fuzzy, "refs": [f"{r['surah']}:{r['ayat'][0]}" + (f"-{r['ayat'][1]}" if r['ayat'][1] != r['ayat'][0] else "")
                                                      for r in sp.refs], "found": sp.found, "text": sp.text})

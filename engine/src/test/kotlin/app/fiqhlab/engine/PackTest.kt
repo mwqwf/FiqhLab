@@ -17,8 +17,8 @@ class PackTest {
 
     @Test
     fun devPackLoadsAndTamperingIsRejected() {
-        val manifest = File("../packs/dev/manifest.json").readText()
-        val bytes = File("../packs/dev/graph.jsonl").readBytes()
+        val manifest = File("../packs_dev/dev/manifest.json").readText()
+        val bytes = File("../packs_dev/dev/graph.jsonl").readBytes()
         val (m, g) = PackLoader.load(manifest, bytes)
         assertTrue(m.dev)
         assertEquals(16, g.of("Masala").size)

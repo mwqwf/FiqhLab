@@ -1,7 +1,10 @@
 package app.fiqhlab
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -85,12 +88,25 @@ class UiState(val prefs: Prefs) {
     }
 }
 
-/** سياق مترجم للغة التطبيق (L5)، مستقل عن لغة الجهاز. */
+/**
+ * سياق مترجم للغة التطبيق (L5)، مستقل عن لغة الجهاز.
+ * ⛔ غلافٌ حول السياق الأصليّ يستبدل الموارد وحدها، لا `createConfigurationContext` مباشرةً:
+ * ذاك يعيد `ContextImpl` ليس نشاطاً، فكان زرّ الشراء لا يعمل، و`startActivity` (التصدير، وإدارة
+ * الاشتراك، ورابط الخصوصية) يُسقط التطبيق أو يفشل بصمت (تدقيق Play 2026-09-30).
+ * والغلافُ يمرّر `startActivity` إلى النشاط نفسه، و[findActivity] يصل إليه لـ`launchBillingFlow`.
+ */
 fun Context.localized(lang: String): Context {
     val conf = Configuration(resources.configuration)
     conf.setLocale(Locale.forLanguageTag(lang))
-    return createConfigurationContext(conf)
+    val res = createConfigurationContext(conf).resources
+    return object : ContextWrapper(this) {
+        override fun getResources(): Resources = res
+    }
 }
+
+/** النشاطُ تحت أغلفة السياق (أو null خارج نشاطٍ، كما في لقطات Robolectric). */
+fun Context.findActivity(): Activity? =
+    generateSequence(this) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
 
 sealed interface Screen {
     data object Tabs : Screen

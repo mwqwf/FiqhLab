@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- النسخةُ الداكنة من Theme.FiqhLab: خلفيةُ الوضع الداكن في FiqhTheme (Theme.kt) فلا وميضَ أبيض. -->
+<resources>
+    <style name="Theme.FiqhLab" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0F1614</item>
+    </style>
+</resources>

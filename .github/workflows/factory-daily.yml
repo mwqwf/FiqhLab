@@ -128,7 +128,7 @@ jobs:
           # ⛔ القفلُ هنا لا في آخر الخطّ وحده: إن قُطع الشوطُ عند السقف أُودعت دعاوى بلا قفل فاحمرّ `main`
           #    (وقع 2026-09-30). والقفلُ إلحاقيٌّ لا يمحو شيئاً (INV-08)، وإن فسدت المدوّنة رفض ولم يُقفل.
           (cd factory && python -m fiqhlab_factory.claims --lock) || echo '⚠️ تعذّر قفلُ المعرّفات — راجع الخلاصة'
-          git add -A claims qa factory/books.json factory/store ops/out packs
+          git add -A claims qa factory/books.json factory/store ops/out packs packs_dev
           if git diff --cached --quiet; then
             echo 'لا جديد اليوم'
           else

@@ -280,6 +280,8 @@ def _footer(L: L10n, lang: str, manifest: dict) -> str:
         f'<p class="notice">{esc(L.w("not_fatwa_site", lang))}</p>',
         f"<p>{esc(L.a('audit_label', lang, L.a(audit_key, lang)))}</p>",
         f"<p>{esc(L.w('trust_note', lang))}</p>",
+        # INV-14 · MD.0: إسنادُ نصّ القرآن الذي تشترطه رخصتُه (النسبةُ والرابط) — من جدول نصوص التطبيق نفسه
+        f"<p>{esc(L.a('quran_attribution', lang))}</p>",
         f"<p>{esc(L.w('footer_pack', lang, id=manifest['id'], version=manifest.get('version', ''), sha=manifest['sha256'][:12]))}</p>",
         "</footer>",
     ])
