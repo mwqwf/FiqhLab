@@ -542,7 +542,13 @@ def privacy_url(cfg: dict | None = None) -> str:
 
 
 def missing_fields(cfg: dict) -> list[str]:
-    return [k for k in PLACEHOLDERS if not cfg.get(k)]
+    """ما يمنع صفحةَ النشر. ⭐ البريدُ **أو** صفحةُ البلاغات العامّة تكفي وسيلةَ تواصل (O-13 · D-108):
+    سياسةُ بيانات المستخدم في Play تشترط «نقطةَ اتصالٍ أو آليةً للاستفسار» لا بريداً بعينه، فلا يُنشر
+    بريدُ المالك من عندنا. ⛔ أمّا اسمُ المطوّر فلا بديلَ عنه: يطابق حسابَ Play حرفاً ولا يُخترع."""
+    miss = [k for k in ("developer_name", "effective_date") if not cfg.get(k)]
+    if not (cfg.get("contact_email") or cfg.get("issues_url")):
+        miss.append("contact_email|issues_url")
+    return miss
 
 
 def _fill(md: str, cfg: dict) -> str:
@@ -551,6 +557,10 @@ def _fill(md: str, cfg: dict) -> str:
         vals["issues_url"] = f"[{cfg['issues_url']}]({cfg['issues_url']})"
     if cfg.get("contact_email"):
         vals["contact_email"] = f"[{cfg['contact_email']}](mailto:{cfg['contact_email']})"
+    elif cfg.get("issues_url"):
+        # بلا بريد: تُحذف جملةُ البريد وتبقى صفحةُ البلاغات وحدها وسيلةَ التواصل
+        md = md.replace("راسلنا على **{contact_email}**، أو اكتب لنا", "اكتب لنا")
+        md = md.replace("email **{contact_email}**, or write to us", "write to us")
     for k, v in vals.items():
         md = md.replace("{" + k + "}", v)
     return md

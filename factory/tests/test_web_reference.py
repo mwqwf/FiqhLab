@@ -260,6 +260,21 @@ class Mc8PagesTest(unittest.TestCase):
         self.assertNotIn("⟨", text)
         self.assertNotIn("مسوّدة", text)
         self.assertIn('href="mailto:privacy@example.org"', text)
+
+    def test_issues_page_is_enough_contact_but_developer_name_is_not_optional(self):
+        # O-13 · D-108: صفحةُ البلاغات العامّة تكفي وسيلةَ تواصل بلا نشر بريد المالك؛ والاسمُ لا بديلَ عنه
+        cfg = dict(W.site_config(), contact_email=None, issues_url="https://github.com/x/y/issues")
+        self.assertEqual(["developer_name"], W.missing_fields(dict(cfg, developer_name=None)))
+        named = dict(cfg, developer_name="مطوّر تجريبي")
+        self.assertEqual([], W.missing_fields(named))
+        with mock.patch.object(W, "site_config", return_value=named):
+            W.render_pages(self.out, release=True)
+        text = (self.out / "privacy.html").read_text(encoding="utf-8")
+        self.assertNotIn("mailto:", text)
+        self.assertNotIn("⟨", text)
+        self.assertIn("https://github.com/x/y/issues", text)
+        self.assertIn("contact_email|issues_url",
+                      W.missing_fields(dict(named, issues_url=None)))
         self.assertIn("مطوّر تجريبي", text)
 
     def test_privacy_policy_covers_what_google_play_requires(self):
