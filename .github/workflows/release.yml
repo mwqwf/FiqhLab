@@ -1,6 +1,9 @@
-# ☁️ بناءُ حزمة الإصدار وتوقيعُها سحابياً (MC.10 · D-049)
-# يُطلَق بيدٍ فقط. ولا يرفع إلى Play: الرفعُ ينتظر حسابَ المالك (O-04)، والأثرُ جاهزٌ قبله.
-# حارسُ الإصدار في `app/build.gradle.kts` يرفض حزمةَ `dev` تلقائياً (D-033).
+# ☁️ بناءُ حزمة الإصدار وتوقيعُها ورفعُها إلى Play سحابياً (MC.10 · D-049) — على نمط «مصحفك»
+# يُطلَق يدوياً، أو من جلسةٍ سحابية بـ`repository_dispatch` (نوع `fiqhlab-release`، والحمولة
+# {"track": "internal", "status": "draft"}). ولا محفّز push ولا PR، فلا يُنفِق وحده.
+# حارسُ الإصدار في `app/build.gradle.kts` يرفض حزمةَ `dev` تلقائياً (D-033) ⛔ ولا يُتخطّى.
+# الأسرار: مفتاحُ الرفع الأربعة (وُلِّدت 2026-09-30، والأصلُ في `secure-keys` على جهاز المالك)
+# و`PLAY_SERVICE_ACCOUNT_JSON` (حسابُ خدمة Play). وبغياب الأخير تُبنى الحزمة الموقّعة أثراً بلا رفع.
 #
 # ⛔ بوّابةُ الإنفاق: انظر رأسَ `factory-daily.yml`.
 name: release
@@ -8,18 +11,43 @@ name: release
 on:
   workflow_dispatch:
     inputs:
-      version_name:
-        description: 'اسمُ الإصدار (مثل 0.1.0) — يُترك فارغاً ليُؤخذ من build.gradle.kts'
-        required: false
+      track:
+        description: 'مسارُ Google Play'
+        required: true
+        default: internal
+        type: choice
+        options: [internal, alpha, beta, production]
+      status:
+        description: 'حالةُ الإصدار: draft لأوّل رفعٍ لتطبيقٍ جديد، وcompleted بعده'
+        required: true
+        default: draft
+        type: choice
+        options: [draft, completed]
+      upload:
+        description: 'ارفع إلى Play (وإلا فبناءٌ وتوقيعٌ وتحقّقٌ فقط)'
+        required: true
+        default: true
+        type: boolean
+  repository_dispatch:
+    types: [fiqhlab-release]
 
 permissions:
   contents: read
+
+concurrency:
+  group: fiqhlab-release
+  cancel-in-progress: false
 
 jobs:
   bundle:
     if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      TRACK: ${{ inputs.track || github.event.client_payload.track || 'internal' }}
+      RELEASE_STATUS: ${{ inputs.status || github.event.client_payload.status || 'draft' }}
+      UPLOAD: ${{ github.event_name == 'repository_dispatch' || inputs.upload }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -33,25 +61,24 @@ jobs:
           java-version: '17'
 
       # ⛔ لا `android-actions/setup-android`: يطلب حزمة `tools` المهجورة فيسقط بـexit 1
-      #    (قيس 2026-09-20، الشوط 35513258733). ومشغّلُ ubuntu فيه SDK مثبَّتٌ مرخَّصٌ أصلاً
-      #    في `/usr/local/lib/android/sdk` و`ANDROID_HOME` مضبوط، و`check.sh` يكتشفه تلقائياً.
+      #    (قيس 2026-09-20، الشوط 35513258733). ومشغّلُ ubuntu فيه SDK مثبَّتٌ مرخَّصٌ أصلاً.
       - name: التحقّق من SDK أندرويد المثبَّت مسبقاً
         run: |
           echo "ANDROID_HOME=${ANDROID_HOME:-<فارغ>}"
-          ls "${ANDROID_HOME}/platforms" 2>/dev/null | head -5 || true
           test -n "${ANDROID_HOME:-}" || { echo '⛔ لا SDK على المشغّل'; exit 1; }
 
       - uses: gradle/actions/setup-gradle@v4
 
       - name: مفتاحُ الرفع من السرّ
-        id: key
         env:
           KS_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
         run: |
+          set -euo pipefail
           if [ -z "$KS_B64" ]; then
             echo "⚠️ لا سرّ UPLOAD_KEYSTORE_B64 — تُبنى حزمةٌ غيرُ موقّعة (لا تُرفع إلى Play)"
             exit 0
           fi
+          umask 077
           printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "FIQHLAB_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
@@ -60,22 +87,59 @@ jobs:
           FIQHLAB_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           FIQHLAB_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           FIQHLAB_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: ./gradlew :app:bundleRelease
+        run: ./gradlew :app:bundleRelease --no-daemon --console=plain
 
       - name: التحقّقُ من التوقيع
+        id: verify
         run: |
+          set -euo pipefail
           aab=$(ls app/build/outputs/bundle/release/*.aab)
-          echo "الحزمة: $aab ($(du -h "$aab" | cut -f1))"
-          # keytool لا aapt2 (درسُ «مصحفك»/منبر): يُقرأ التوقيع من الحزمة نفسها
-          if unzip -l "$aab" | grep -q 'META-INF/.*\.RSA\|META-INF/.*\.EC'; then
-            echo '✓ الحزمة موقّعة'
+          echo "الحزمة: $aab ($(du -h "$aab" | cut -f1))" | tee -a "$GITHUB_STEP_SUMMARY"
+          # jarsigner يتحقّق من التوقيع نفسه لا من وجود ملفّه فقط (درسُ «مصحفك»)
+          if jarsigner -verify "$aab" 2>&1 | grep -q 'jar verified'; then
+            echo '✓ الحزمة موقّعة' | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
           else
-            echo '⚠️ الحزمة غير موقّعة — لن يقبلها Play'
+            echo '⚠️ الحزمة غير موقّعة — لن يقبلها Play' | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
-          sha256sum "$aab"
+          sha256sum "$aab" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: محوُ مفتاح الرفع
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
 
       - uses: actions/upload-artifact@v4
         with:
           name: fiqhlab-release-aab
           path: app/build/outputs/bundle/release/*.aab
           retention-days: 30
+
+      - name: اعتمادُ Play المؤقّت
+        if: env.UPLOAD == 'true' && env.HAS_PLAY == 'true' && steps.verify.outputs.signed == 'true'
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          umask 077
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d.get('type')=='service_account'" "$RUNNER_TEMP/play.json"
+
+      - name: الرفعُ إلى Google Play
+        if: env.UPLOAD == 'true' && env.HAS_PLAY == 'true' && steps.verify.outputs.signed == 'true'
+        uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb
+        with:
+          serviceAccountJson: ${{ runner.temp }}/play.json
+          packageName: com.ali.fiqhlab
+          releaseFiles: app/build/outputs/bundle/release/*.aab
+          track: ${{ env.TRACK }}
+          status: ${{ env.RELEASE_STATUS }}
+
+      - name: سببُ عدم الرفع
+        if: env.UPLOAD == 'true' && (env.HAS_PLAY != 'true' || steps.verify.outputs.signed != 'true')
+        run: |
+          echo "⚠️ لم يُرفع: حسابُ خدمة Play موجود=$HAS_PLAY · الحزمة موقّعة=${{ steps.verify.outputs.signed }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "الحزمةُ الموقّعة محفوظةٌ أثراً (fiqhlab-release-aab) لرفعها بيدٍ من Play Console." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: محوُ اعتماد Play
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play.json"

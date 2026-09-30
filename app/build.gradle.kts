@@ -9,8 +9,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // ⚠️ معرّف المتجر دائم بعد النشر؛ يُثبَّت بقرار قبل M7.
-        applicationId = "app.fiqhlab"
+        // ⚠️ معرّف المتجر دائم بعد النشر. ثُبِّت 2026-09-30 على com.ali.fiqhlab لأن app.fiqhlab محجوز في Play، ويبقى namespace كما هو.
+        applicationId = "com.ali.fiqhlab"
         minSdk = 23
         targetSdk = 36
         versionCode = 1

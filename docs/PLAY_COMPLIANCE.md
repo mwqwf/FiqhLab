@@ -34,7 +34,7 @@
   ```
   aapt2 dump permissions app/build/outputs/apk/release/*.apk      # أو: bundletool dump manifest --bundle=…aab
   ```
-  المقبول: `INTERNET` · `com.android.vending.BILLING` · `app.fiqhlab.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. وأيُّ إذنٍ غيرها (خاصّةً `AD_ID` أو `ACCESS_NETWORK_STATE` إن ظهر) يُسجَّل بقرارٍ ويُحدَّث إفصاح أمان البيانات معه.
+  المقبول: `INTERNET` · `com.android.vending.BILLING` · `com.ali.fiqhlab.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. وأيُّ إذنٍ غيرها (خاصّةً `AD_ID` أو `ACCESS_NETWORK_STATE` إن ظهر) يُسجَّل بقرارٍ ويُحدَّث إفصاح أمان البيانات معه.
 - `android:exported="true"` صريحٌ على نشاط الإقلاع (شرط targetSdk ≥ 31). ✅
 - لا `usesCleartextTraffic` ولا `requestLegacyExternalStorage`، والاتصالُ الوحيد `https://github.com/…`. ✅
 - لا تحميلَ لشيفرةٍ تنفيذيّة من خارج Play (سياسة إساءة الجهاز والشبكة): الحزمُ المنزَّلة **بيانات JSONL** يتحقّق المحركُ من بصمتها، والإضافةُ الحسابية (`:plugins:faraid`) مُترجمةٌ داخل التطبيق. والحارسُ يرفض `DexClassLoader` و`System.load`. ✅ — ⛔ ولا تُضاف «إضافةٌ اختيارية» منزَّلة إلى صيغة `.flpack` (ARCHITECTURE) إلا بياناتٍ لا شيفرة.
