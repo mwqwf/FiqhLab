@@ -12,6 +12,12 @@ on:
   # schedule:
   # - cron: '0 3 * * 0'   # الأحد فجراً: شبكةُ أمانٍ لا بوّابةُ دفعة
   workflow_dispatch:
+    inputs:
+      record:
+        description: 'إعادةُ تسجيل اللقطات المرجعية بعلمٍ وإيداعُها (بعد تغييرٍ مقصود في الواجهة)'
+        required: false
+        default: false
+        type: boolean
   # ⚡ زنادُ الجلسة السحابية (D-065) بملفٍّ **خاصٍّ بهذا المسار** لا بزناد المصنع: فلو شاركاه
   # لبُني التطبيقُ مع كل خطوةِ نماذج بلا حاجة. ⛔ ومقيَّدٌ بـ`main` كأخيه (D-065).
 # ⛔ أُوقف بأمر المالك 2026-09-20 («أي شيء متعلق بمختبر الفقه عطّله»): لا زنادَ تلقائيّاً.
@@ -20,7 +26,7 @@ on:
   # paths: ['ops/kick-app.txt']
 
 permissions:
-  contents: read
+  contents: write   # لإيداع اللقطات المُعاد تسجيلُها وحدها حين `record` (وإلا لا يُكتب شيء)
 
 concurrency:
   group: app-build-${{ github.ref }}
@@ -57,7 +63,24 @@ jobs:
       - name: الفحصُ الكامل (الحرّاس · المصنع · المحرك · التطبيق)
         env:
           FIQHLAB_ANDROID: 'on'
+          # ⛔ التسجيلُ بعلمٍ وحده: يُفعَّل بمُدخَل `record` في الشوط اليدويّ، ولا يكون افتراضاً
+          FIQHLAB_RECORD: ${{ inputs.record && '1' || '' }}
         run: bash scripts/check.sh
+
+      - name: إيداعُ اللقطات المُعاد تسجيلُها
+        if: success() && inputs.record
+        run: |
+          git config user.name  'FiqhLab Factory'
+          git config user.email '199390446+mwqwf@users.noreply.github.com'
+          git add qa/screenshots store_assets
+          if git diff --cached --quiet; then
+            echo 'لا لقطةَ تغيّرت'
+          else
+            git diff --cached --stat
+            git commit -m "إعادة تسجيل اللقطات المرجعية بعلم (شوط app-build ${GITHUB_RUN_ID})"
+            git pull --rebase --autostash origin main || true
+            git push origin HEAD:main
+          fi
 
       - name: APK أثراً
         uses: actions/upload-artifact@v4

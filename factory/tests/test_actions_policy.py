@@ -102,5 +102,16 @@ class FactoryRunSafetyTest(unittest.TestCase):
         self.assertIn("claims --lock", step, "شوطٌ مقطوعٌ عند السقف أودع دعاوى بلا قفل فاحمرّ main")
 
 
+
+class ScreenshotRecordIsExplicitTest(unittest.TestCase):
+    """إعادةُ تسجيل اللقطات تُطمس الحارس لو كانت افتراضاً — فهي بمُدخَلٍ يدويٍّ صريح وحده."""
+
+    def test_record_only_by_explicit_input(self):
+        wf = (ROOT / ".github" / "workflows" / "app-build.yml").read_text(encoding="utf-8")
+        self.assertIn("FIQHLAB_RECORD: ${{ inputs.record && '1' || '' }}", wf)
+        self.assertRegex(wf, r"record:\n(?:.*\n){0,3}\s+default: false")
+        self.assertIn("if: success() && inputs.record", wf, "لا يُودَع شيءٌ إلا في شوط التسجيل")
+
+
 if __name__ == "__main__":
     unittest.main()
