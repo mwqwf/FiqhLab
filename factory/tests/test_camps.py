@@ -149,3 +149,111 @@ class LostCamp(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _q(mid: str, qid: str, madhhab: str, holder: str, hukm: str, excerpt: str, status: str = "active") -> list[dict]:
+    """قولٌ بدعوى وموضعٍ صحيحي المخطط؛ و`status=retired` يجعله ساقطاً (R0 كلُّ دعاواه متقاعدة)."""
+    from fiqhlab_factory.trust import excerpt_hash
+    tail = qid.split("faraid.", 1)[1]
+    lid, cid = f"loc:{tail}", f"claim:{tail}"
+    retired = status == "retired"
+    return [
+        {"entity": "Locus", "id": lid, "source_id": "src:bidayat-al-mujtahid", "path": ["كتاب الفرائض"], "page": 9,
+         "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)},
+        {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid, "statement": f"{holder}: {hukm}",
+         "locus_ids": [lid], "extractor": {"model": "m", "version": "m3.v1", "run": "t"},
+         "verifier": {"models": ["v"], "agree": not retired}, "trust": "R0" if retired else "R1", "status": status,
+         **({"history": ["2026-09-30 تحكيمٌ آليّ (arbiter:x): reject — طفرة"]} if retired else {})},
+        {"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab, "holder": holder,
+         "rank_in_madhhab": "unknown", "ruling": {"hukm": hukm, "conditions": {"const": True}},
+         "trust": "R0" if retired else "R1", "claims": [cid]},
+    ]
+
+
+JUMHUR = "وذهب الجمهور الى ان فرض البنتين الثلثان في هذه المسالة"
+SHADH = "وروي عن ابن عباس رواية شاذة ان فرضهما النصف في هذه المسالة"
+
+
+class HoldOrMerge(unittest.TestCase):
+    """المعيارُ الحتميّ (أ/ب/ج) وحارسُ البناء والحجبُ والدمج — بطفرةٍ على مسألةٍ سليمة."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.base = pack_dir(self.tmp / "claims", n=4)
+        self.part = self.base / "faraid" / "part.jsonl"
+        self.p = camps.Paths(base=self.base, queue=self.tmp / "queue.jsonl", adjudication=self.tmp / "adj",
+                             log=self.tmp / "log.jsonl")
+        self.pristine = _jsonl(self.part)
+
+    def corpus(self, jumhur: str = "active"):
+        """m02: الجمهور «ثابت» وابن عباس «منتفٍ» بروايةٍ شاذّة؛ وm03 شقيقتُها تحمل المعسكرين."""
+        rows = [r for r in self.pristine if r.get("subject_ref") != "qawl:faraid.m02.maliki"
+                and r.get("id") not in ("qawl:faraid.m02.maliki", "loc:l02")]
+        rows = [dict(r, variables=[]) if r.get("id") == "masala:faraid.m02" else r for r in rows]
+        rows += _q("masala:faraid.m02", "qawl:faraid.m02.other", "other", "الجمهور", "THABIT", JUMHUR, jumhur)
+        rows += _q("masala:faraid.m02", "qawl:faraid.m02.other.2", "other", "ابن عباس", "MUNTAFI", SHADH)
+        rows += _q("masala:faraid.m03", "qawl:faraid.m03.other", "other", "ابن عباس", "MUNTAFI", SHADH + " ايضا")
+        rows += _q("masala:faraid.m03", "qawl:faraid.m03.other.2", "other", "الجمهور", "THABIT", JUMHUR + " ايضا")
+        _write(self.part, rows)
+        from fiqhlab_factory.pack import drop_refuted, pack_corpus
+        c = pack_corpus("faraid", base=self.base)
+        drop_refuted(c)
+        return c
+
+    def test_clauses(self):
+        rem = [{"madhhab": "hanafi", "holder": "", "excerpts": [SHADH]}]
+        self.assertEqual(["a", "b", "c"], camps.hold_clauses(rem, [{"madhhab": "maliki", "holder": "", "excerpt": JUMHUR}]))
+        self.assertEqual([], camps.hold_clauses([{"madhhab": "other", "holder": "مالك", "excerpts": ["قال"]}],
+                                                [{"madhhab": "maliki", "holder": "", "excerpt": "قال مالك"}]),
+                         "مذهبٌ باقٍ باسم إمامه في القائل ليس غائباً")
+        self.assertEqual(["c"], camps.hold_clauses([{"madhhab": "other", "holder": "داود", "excerpts": ["قال"]}],
+                                                   [{"madhhab": "other", "holder": "مالك والشافعي", "excerpt": "قالا"}]))
+
+    def test_mutation_dropping_the_jumhur_breaks_the_build(self):
+        """⛔ طفرة: يسقط قولُ الجمهور من مسألةٍ سليمة ⇒ يبقى الشاذّ وحده ⇒ يسقط البناء بحارس المعسكر."""
+        import fiqhlab_factory.pack as pack
+        self.assertEqual([], camps.guard(self.corpus()))
+        mutant = self.corpus(jumhur="retired")
+        self.assertEqual(1, len(camps.guard(mutant)))
+        self.assertIn("masala:faraid.m02", camps.guard(mutant)[0])
+        with tempfile.TemporaryDirectory() as out:
+            for c, bad in ((self.corpus(), False), (self.corpus(jumhur="retired"), True)):
+                with self.assertRaises(ValueError) as e:     # حرّاسٌ أخرى تفشل على المثبّتة؛ الشاهدُ حارسُنا
+                    pack.build("faraid", c, Path(out), dev=False)
+                self.assertEqual(bad, "masala:faraid.m02: بقي فيها حكمٌ واحد" in str(e.exception))
+        f = {x["masala"]: x for x in camps.findings(mutant)}["masala:faraid.m02"]
+        self.assertEqual(["a", "b"], f["hold"])
+
+    def test_hold_leaves_the_pack_is_counted_and_rerun_is_a_noop(self):
+        self.corpus(jumhur="retired")
+        plan = [{"action": "hold", "masala": "masala:faraid.m02", "why": "يبقى الشاذّ وحده"}]
+        with self.assertRaises(SystemExit):   # ولا حجبَ حيث لا يتحقّق المعيار (الوسمُ يكفيها)
+            camps.tag("faraid", [{"action": "hold", "masala": "masala:faraid.m03", "why": "س"}], self.p)
+        got = camps.tag("faraid", plan, self.p, dry_run=True, stamp="2026-09-30")
+        self.assertEqual(([], [], 1), (got["after_untagged"], got["after_guard"], got["after_held"]))
+        self.assertFalse(self.p.log.exists(), "التجربةُ كتبت")
+        camps.tag("faraid", plan, self.p, stamp="2026-09-30")
+        from fiqhlab_factory.pack import pack_corpus
+        c = pack_corpus("faraid", base=self.base)
+        self.assertEqual((["masala:faraid.m02"], False), (c.camp_held, "masala:faraid.m02" in c.entities))
+        c0, l0 = self.part.read_bytes(), self.p.log.read_bytes()
+        camps.tag("faraid", plan, self.p, stamp="2026-09-30")
+        self.assertEqual((c0, l0), (self.part.read_bytes(), self.p.log.read_bytes()), "الإعادةُ تركت أثراً")
+
+    def test_merge_goes_through_curate_only_into_a_sibling_carrying_both_camps(self):
+        self.corpus(jumhur="retired")
+        good = [{"action": "merge", "masala": "masala:faraid.m02", "into": "masala:faraid.m03", "why": "المسألةُ نفسُها",
+                 "duplicates": {"qawl:faraid.m02.other.2": "qawl:faraid.m03.other"}}]
+        with self.assertRaises(SystemExit):   # شقيقةٌ لا تحمل معسكر الجمهور
+            camps.tag("faraid", [dict(good[0], into="masala:faraid.m01", duplicates={
+                "qawl:faraid.m02.other.2": "qawl:faraid.m01.maliki"})], self.p)
+        camps.tag("faraid", good, self.p, stamp="2026-09-30")
+        m = next(r for r in _jsonl(self.part) if r.get("id") == "masala:faraid.m02")
+        self.assertEqual(("retired", ["merged_into:masala:faraid.m03"]), (m["status"], m["tags"]))
+        k = next(r for r in _jsonl(self.part) if r.get("id") == "claim:m02.other.2")
+        self.assertEqual("retired", k["status"])
+        self.assertIn("مكرَّرٌ لـqawl:faraid.m03.other", k["history"][-1])
+        l0 = self.p.log.read_bytes()
+        got = camps.tag("faraid", good, self.p, stamp="2026-09-30")
+        self.assertEqual((0, 1, 0), (got["merged"], got["already"], got["logged"]))
+        self.assertEqual(l0, self.p.log.read_bytes())

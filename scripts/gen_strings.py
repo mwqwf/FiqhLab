@@ -30,7 +30,7 @@ S = [
     ("khilaf", "في المسألة خلاف:", "The question is disputed:"),
     # INV-12: مسألةٌ أُسقط منها قولٌ لم يُصَغ بحكمٍ واحد (وسمُ `unformulated:`) — لا يُقال فيها «الأقوال المدخلة كلها»
     ("khilaf_unformulated", "في المسألة أقوالٌ أخرى لم تُصَغ عندنا بحكمٍ واحد، فليس ما هنا حصراً.",
-     "Other opinions on this question could not be stated here as a single ruling; this list is not exhaustive."),
+     "Other opinions on this question have not yet been stated here as a single ruling; this list is not exhaustive."),
     ("opinions", "الأقوال", "Opinions"), ("rationale", "العلّة: %1$s", "Rationale: %1$s"),
     ("sabab", "سبب الخلاف: %1$s", "Cause of disagreement: %1$s"),
     ("compare", "المقارنة", "Comparison"), ("loci", "المواضع والمقتطفات", "Sources and excerpts"),

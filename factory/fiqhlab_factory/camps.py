@@ -23,9 +23,20 @@
 ⛔ السجلُّ `qa/unformulated_log.jsonl` إلحاقيّ، والإعادةُ بلا أثر (وسمٌ قائمٌ مسجَّلٌ يُتخطّى، وقائمٌ بلا
 سطرٍ يُكتب سطرُه وحده)، والمدوّنةُ تُحمَّل قبل الكتابة وبعدها فإن ظهر خطأٌ جديدٌ رُدّت الملفّات.
 
+**المعيارُ الحتميّ للحجب أو الدمج (D-132):** مسألةٌ بقي فيها **حكمٌ واحد** بعد السقوط وتحقّق فيها واحدٌ من:
+(أ) نصُّ قولٍ باقٍ يصفه بالشذوذ (شذّت/شاذّة/شذوذ)؛ (ب) مقتطفُ المعسكر الساقط يحكي إجماعاً أو جمهوراً
+(أجمع/الإجماع/الجمهور/أكثر أهل العلم/عامّة أهل العلم)؛ (ج) المعسكرُ الساقط يضمّ مذهباً من الأربعة (بحقله أو
+باسم إمامه في `holder`) غائباً عمّا بقي ⇒ **تُدمج في شقيقةٍ تحمل المعسكرين، وإلّا تُحجب** (‏`camp_lost:held`)؛
+وإلّا فالوسمُ `unformulated:` يكفي. ⛔ ومعه **حارسُ بناءٍ دائم** (‏`guard`، في `pack.build` لغير dev): مسألةٌ
+تحقّق المعيار وهي في الحزمة تمنعها — والوسمُ لا يُعفيها: ملاحظةٌ لا تكفي حين يبقى الشاذّ وحده، أو يسقط
+الإجماع، أو يغيب مذهبٌ من الأربعة.
+
 تشغيل: python -m fiqhlab_factory.camps scan <pack> [--json OUT]
         python -m fiqhlab_factory.camps tag <pack> --plan FILE [--unlink-explanations] [--dry-run]
-خطّةُ الوسم: [{"masala": "<مسألة>", "qawl": "<القول الساقط>", "why": "لماذا لا يحمله النصّ"}]
+الخطّة: [{"action": "tag", "masala": …, "qawl": "<القول الساقط>", "why": …},
+         {"action": "hold", "masala": …, "why": …},
+         {"action": "merge", "masala": …, "into": "<الشقيقة>", "duplicates": {"<قولٌ حيّ فيها>": "<مكرَّرُه في الشقيقة>"},
+          "why": …}]   — الدمجُ بأداة `curate` (‏`duplicate` ثم `retire_masala`، سابقة D-107)، ثم الحجب، ثم الوسم.
 """
 from __future__ import annotations
 
@@ -35,9 +46,15 @@ import sys
 import time
 from pathlib import Path
 
-from .claims import ROOT, load
+from .claims import ROOT, Corpus, load
 
 UNFORMULATED = "unformulated:"   # الوسمُ نفسُه في `recast` و`explain` والواجهة
+CAMP_HELD = "camp_lost:held"     # حجبُ مسألةٍ فقدت معسكراً (المعيار أ/ب/ج) — على نسق `value_question:held`
+FOUR = ("hanafi", "maliki", "shafii", "hanbali")
+SHADH = re.compile("شا?ذ")      # شذّت · شذوذ · شاذّة (بعد التطبيع: «شذ» و«شاذ»)
+CONSENSUS = ("اجمع", "الاجماع", "الجمهور", "اكثر اهل العلم", "عامه اهل العلم")   # مطبَّعةً
+CLAUSES = {"a": "(أ) الباقي موصوفٌ بالشذوذ", "b": "(ب) الساقطُ يحكي إجماعاً أو جمهوراً",
+           "c": "(ج) غاب مذهبٌ من الأربعة"}
 EXPLAIN_FIELDS = ("explain_simple_key", "explain_expert_key")   # = `explain.FIELD`
 DRAFT_WHYS = ("مقتطف غير موجود في النص (INV-01)", "مقتطف يعبر عنواناً",
               "الصفحة لا تدلّ على الدعوى (يحسمه الإنسان)", "شرط يقرأ متغيّراً ليس من المسألة")
@@ -121,26 +138,50 @@ def _masala_of(qid: str, masail: set[str]) -> str:
     return ""
 
 
-def scan(pack: str, p: Paths | None = None) -> list[dict]:
-    """المسائلُ المشحونة التي سقط منها معسكرٌ كامل — مرتّبةً: ما يوهم الاتفاقَ أوّلاً."""
-    from .pack import drop_refuted, pack_corpus
+def _excerpts(ents: dict, claims: list[dict]) -> list[str]:
+    return [ents[li].get("excerpt", "") for c in claims for li in c.get("locus_ids", []) if li in ents]
 
-    p = p or Paths()
-    raw = load(p.base / pack)
-    shipped = pack_corpus(pack, base=p.base)
-    drop_refuted(shipped)
-    ents = raw.entities
-    masail = {k for k, t in raw.types.items() if t == "Masala"}
-    live = {m for m in shipped.entities if shipped.types.get(m) == "Masala"}
+
+def madhhabs_of(madhhab: str | None, holder: str | None) -> set[str]:
+    """المذاهبُ الأربعة في القول: بحقل `madhhab`، أو باسم الإمام أو أصحابه في `holder` (‏`review.IMAMS`)."""
+    from .arabic import normalize
+    from .review import IMAMS
+    h = normalize(holder or "")
+    return ({madhhab} & set(FOUR)) | {m for m in FOUR if any(normalize(n) in h for n in IMAMS[m])}
+
+
+def hold_clauses(remaining: list[dict], lost: list[dict]) -> list[str]:
+    """المعيارُ الحتميّ للحجب أو الدمج (D-132) في مسألةٍ **بقي فيها حكمٌ واحد** بعد السقوط:
+    (أ) نصُّ قولٍ باقٍ يصفه بالشذوذ · (ب) مقتطفُ المعسكر الساقط يحكي إجماعاً أو جمهوراً ·
+    (ج) المعسكرُ الساقط يضمّ مذهباً من الأربعة غائباً عمّا بقي. وإلّا فالوسمُ يكفي."""
+    from .arabic import normalize
+    out = []
+    if any(SHADH.search(normalize(ex)) for r in remaining for ex in r.get("excerpts", [])):
+        out.append("a")
+    if any(w in normalize(ex) for f in lost for ex in f.get("excerpts", [f.get("excerpt") or ""]) for w in CONSENSUS):
+        out.append("b")
+    left = set().union(*(madhhabs_of(r.get("madhhab"), r.get("holder")) for r in remaining))
+    gone = set().union(*(madhhabs_of(f.get("madhhab"), f.get("holder")) for f in lost))
+    if gone - left:
+        out.append("c")
+    return out
+
+
+def findings(c: Corpus, drafts: list[dict] = (), verdicts: dict | None = None, pack: str = "") -> list[dict]:
+    """المسائلُ المشحونة في `c` (مدوّنةُ حزمةٍ بعد إسقاطاتها) التي سقط منها معسكرٌ كامل — ممّا في
+    `c.origin` (المدوّنة قبل الإسقاط) ومسودّاتِ الطابور المرفوضة. مرتّبةً: ما يوهم الاتفاقَ أوّلاً."""
+    origin = c.origin or c
+    ents, verdicts = origin.entities, verdicts or {}
+    masail = {k for k, t in origin.types.items() if t == "Masala"}
+    live = {k for k, t in c.types.items() if t == "Masala"}
     remaining: dict[str, list[dict]] = {}
-    for q in shipped.of("Qawl"):
+    for q in c.of("Qawl"):
         remaining.setdefault(q["masala_id"], []).append(q)
-    texts = {t.get("key"): t.get("body", "") for t in raw.of("Text") if t.get("lang") == "ar"}
-    verdicts = verdicts_by_qawl(p.adjudication)
+    texts = {t.get("key"): t.get("body", "") for t in origin.of("Text") if t.get("lang") == "ar"}
 
     fallen: dict[str, list[dict]] = {}
     kept = {q["id"] for qs in remaining.values() for q in qs}
-    for k, t in raw.types.items():
+    for k, t in origin.types.items():
         if t != "Qawl" or k in kept:
             continue
         q = ents[k]
@@ -152,24 +193,25 @@ def scan(pack: str, p: Paths | None = None) -> list[dict]:
         after = successors(kind, line)
         if any(s in kept and ents.get(s, {}).get("masala_id") == q["masala_id"] for s in after):
             continue
-        loci = [ents[li] for c in claims for li in c.get("locus_ids", []) if li in ents]
+        loci = [ents[li] for cl in claims for li in cl.get("locus_ids", []) if li in ents]
         fallen.setdefault(q["masala_id"], []).append({
             "qawl": k, "source": "corpus", "madhhab": q.get("madhhab"), "holder": q.get("holder", ""),
             "hukm": (q.get("ruling") or {}).get("hukm"), "conditions": (q.get("ruling") or {}).get("conditions"),
             "cause": kind, "detail": line, "successors": after,
-            "excerpt": loci[0].get("excerpt", "") if loci else "",
+            "excerpt": loci[0].get("excerpt", "") if loci else "", "excerpts": _excerpts(ents, claims),
             "page": loci[0].get("page") if loci else None, "verdicts": verdicts.get(k, [])})
-    for r in _rows(p.queue):
+    for r in drafts:
         qid = r.get("qawl", "")
-        if r.get("why") not in DRAFT_WHYS or not qid.startswith(f"qawl:{pack}.") or qid in ents:
+        if r.get("why") not in DRAFT_WHYS or (pack and not qid.startswith(f"qawl:{pack}.")) or qid in ents:
             continue
         d = r.get("draft") or {}
         mid = _masala_of(qid, masail)
         if mid:
+            ex = d.get("excerpt") or r.get("excerpt", "")
             fallen.setdefault(mid, []).append({
                 "qawl": qid, "source": "queue", "madhhab": d.get("madhhab"), "holder": d.get("holder", ""),
                 "hukm": d.get("hukm"), "conditions": d.get("conditions"), "cause": "extract_rejected",
-                "detail": r.get("why"), "excerpt": d.get("excerpt") or r.get("excerpt", ""), "page": d.get("page"),
+                "detail": r.get("why"), "excerpt": ex, "excerpts": [ex], "page": d.get("page"),
                 "tries": r.get("reextract_tries", 0), "verdicts": []})
 
     out = []
@@ -181,26 +223,51 @@ def scan(pack: str, p: Paths | None = None) -> list[dict]:
         lost = [f for f in fallen[mid] if f["hukm"] and f["hukm"] not in hukms]
         if not lost:
             continue
-        m = ents.get(mid, {})
+        m = c.entities.get(mid, {})
         tags = [t for t in m.get("tags", []) if str(t).startswith(UNFORMULATED)]
+        rem = [{"qawl": q["id"], "holder": q.get("holder", ""), "madhhab": q.get("madhhab"),
+                "hukm": (q.get("ruling") or {}).get("hukm"), "trust": q.get("trust"),
+                "excerpts": _excerpts(c.entities, [c.entities[i] for i in q.get("claims", []) if i in c.entities])}
+               for q in sorted(left, key=lambda q: q["id"])]
         out.append({
             "masala": mid, "question": texts.get(m.get("question_key", ""), ""),
-            "consensus": len(hukms) == 1, "remaining_hukms": hukms,
-            "remaining": [{"qawl": q["id"], "holder": q.get("holder", ""), "hukm": (q.get("ruling") or {}).get("hukm"),
-                           "trust": q.get("trust")} for q in sorted(left, key=lambda q: q["id"])],
+            "consensus": len(hukms) == 1, "remaining_hukms": hukms, "remaining": rem,
             "lost": sorted(lost, key=lambda f: f["qawl"]), "tagged": tags,
+            "hold": hold_clauses(rem, lost) if len(hukms) == 1 else [],
             "explained": [f for f in EXPLAIN_FIELDS if m.get(f)]})
     out.sort(key=lambda x: (not x["consensus"], bool(x["tagged"]), x["masala"]))
     return out
 
 
+def scan(pack: str, p: Paths | None = None) -> list[dict]:
+    """الكشفُ على مدوّنة الباب كما يبنيها `pack` (بإسقاطاتها)، ومعه الطابورُ وأحكامُ الأوراق العمياء."""
+    from .pack import drop_refuted, pack_corpus
+
+    p = p or Paths()
+    shipped = pack_corpus(pack, base=p.base)
+    drop_refuted(shipped)
+    return findings(shipped, _rows(p.queue), verdicts_by_qawl(p.adjudication), pack)
+
+
+def guard(c: Corpus, drafts: list[dict] = ()) -> list[str]:
+    """⛔ حارسُ البناء (غير dev): مسألةٌ تحقّق المعيار (أ/ب/ج) ولم تُحجب (‏`camp_lost:held`) ولم تُدمج
+    (‏`merged_into:`) تمنع الحزمة — والوسمُ `unformulated:` لا يُعفيها: ملاحظةٌ لا تكفي حين يبقى الشاذّ وحده،
+    أو يسقط الإجماع، أو يغيب مذهبٌ من الأربعة. (المحجوبةُ والمدموجةُ أخرجهما `pack_corpus` قبل هذا.)"""
+    return [f"{x['masala']}: بقي فيها حكمٌ واحد ({x['remaining_hukms'][0]}) وسقط معسكرٌ "
+            f"({'، '.join(CLAUSES[k] for k in x['hold'])}: {'، '.join(f['qawl'] for f in x['lost'])}) — "
+            f"احجبها ({CAMP_HELD}) أو ادمجها في شقيقتها (INV-12)"
+            for x in findings(c, drafts) if x["hold"]]
+
+
 def report(found: list[dict]) -> None:
     n = sum(1 for x in found if x["consensus"] and not x["tagged"])
-    print(f"— المعسكرُ الساقط: {len(found)} مسألةً مشحونة، منها {n} توهم الاتفاق بلا وسم —")
+    h = sum(1 for x in found if x["hold"])
+    print(f"— المعسكرُ الساقط: {len(found)} مسألةً مشحونة، منها {n} توهم الاتفاق بلا وسم، و{h} يُحجب أو يُدمج —")
     for x in found:
         mark = "⚠ توهم الاتفاق" if x["consensus"] else "خلافٌ ظاهرٌ ناقص"
         mark += f" · موسومة {len(x['tagged'])}" if x["tagged"] else ""
         mark += f" · يربطها شرح ({len(x['explained'])})" if x["explained"] else ""
+        mark += f" · ⛔ يُحجب أو يُدمج {' '.join(CLAUSES[k] for k in x['hold'])}" if x["hold"] else ""
         print(f"\n{x['masala']} [{mark}]\n  السؤال: {x['question'][:140]}")
         print("  الباقي: " + " · ".join(f"{q['holder'] or q['qawl'].rsplit('.', 1)[-1]} {q['hukm']}" for q in x["remaining"]))
         for f in x["lost"]:
@@ -212,73 +279,184 @@ def report(found: list[dict]) -> None:
                 print(f"      [{v['sheet']}] {v['verdict']}: {v['why'][:200]}")
 
 
+def _validate(plan: list[dict], found: dict[str, dict], shipped: Corpus, origin: dict, unlink: bool) -> list[str]:
+    """كلُّ بندٍ يُمتحن قبل أيّ كتابة (الكلُّ أو لا شيء). والمطبَّقُ من قبلُ يُقبل كما هو (الإعادةُ بلا أثر)."""
+    errs = []
+    live_q = {q["id"]: q for q in shipped.of("Qawl")}
+    for it in plan:
+        act, m, why = it.get("action", "tag"), it.get("masala", ""), str(it.get("why") or "").strip()
+        x, tags = found.get(m), (origin.get(m) or {}).get("tags", [])
+        where = f"{m} ({act})"
+        if not why:
+            errs.append(f"{where}: لا بندَ بلا سببٍ مكتوب")
+        elif act == "tag":
+            q = it.get("qawl", "")
+            if f"{UNFORMULATED}{q}" in tags:
+                continue
+            if x is None or q not in {f["qawl"] for f in x["lost"]}:
+                errs.append(f"{where} ⇐ {q}: ليس معسكراً ساقطاً في كشف اليوم — لا يُوسم")
+            elif x["explained"] and not unlink:
+                errs.append(f"{m}: يربطها شرحٌ ({'، '.join(x['explained'])}) والموسومةُ لا تحمل شرحاً — "
+                            "أعد بـ--unlink-explanations بعد مراجعته")
+        elif act == "hold":
+            if CAMP_HELD in tags:
+                continue
+            if x is None or not x["hold"]:
+                errs.append(f"{where}: لا يحقّق المعيار (أ/ب/ج) في كشف اليوم — الوسمُ يكفيها، فلا تُحجب")
+        elif act == "merge":
+            into = it.get("into", "")
+            if f"merged_into:{into}" in tags:
+                continue
+            if x is None or not x["hold"]:
+                errs.append(f"{where}: لا يحقّق المعيار (أ/ب/ج) في كشف اليوم — لا دمج")
+                continue
+            if shipped.types.get(into) != "Masala":
+                errs.append(f"{where}: الشقيقة {into} ليست مسألةً مشحونة")
+                continue
+            dup = it.get("duplicates") or {}
+            here = {r["qawl"] for r in x["remaining"]}
+            if set(dup) != here:
+                errs.append(f"{where}: كلُّ قولٍ حيٍّ فيها يُسمّى مكرَّرُه في الشقيقة ({sorted(here)})")
+            for a, b in dup.items():
+                if (live_q.get(b) or {}).get("masala_id") != into or \
+                        live_q[b]["ruling"]["hukm"] != (live_q.get(a) or {}).get("ruling", {}).get("hukm"):
+                    errs.append(f"{where}: {b} ليس قولاً حيّاً في الشقيقة بحكم {a}")
+            there = {q["ruling"]["hukm"] for q in live_q.values() if q.get("masala_id") == into}
+            need = set(x["remaining_hukms"]) | {f["hukm"] for f in x["lost"]}
+            if not need <= there:
+                errs.append(f"{where}: الشقيقة لا تحمل المعسكرين ({sorted(need - there)} غائب) — احجب بدل الدمج")
+        else:
+            errs.append(f"{where}: عمليةٌ مجهولة (tag | hold | merge)")
+    return errs
+
+
 def tag(pack: str, plan: list[dict], p: Paths | None = None, dry_run: bool = False,
         unlink_explanations: bool = False, stamp: str | None = None) -> dict:
-    """يَسِم المسائلَ المصنَّفة «النصُّ لا يحمل المعسكر الساقط». الكلُّ أو لا شيء: بندٌ واحدٌ باطلٌ يوقف الشوط."""
+    """يطبّق خطّة المعسكر الساقط: `merge` (عبر `curate`: تقاعدُ المكرَّر ثم `retire_masala` بـ`merged_into:`)،
+    ثم `hold` (وسمُ `camp_lost:held` يُخرجها من الحزمة ويُعدّ في البيان)، ثم `tag` (‏`unformulated:`).
+    الكلُّ أو لا شيء، والسجلُّ إلحاقيّ، والإعادةُ بلا أثر. و`dry_run` يطبّق على نسخةٍ مؤقّتة ويقول ما بعدها."""
     p = p or Paths()
+    if dry_run:
+        return _dry(pack, plan, p, unlink_explanations, stamp)
+    from .pack import drop_refuted, pack_corpus
+
     stamp = stamp or time.strftime("%Y-%m-%d")
-    found = {x["masala"]: x for x in scan(pack, p)}
-    errs = []
-    for it in plan:
-        m, q, why = it.get("masala", ""), it.get("qawl", ""), str(it.get("why") or "").strip()
-        x = found.get(m)
-        if not why:
-            errs.append(f"{m} ⇐ {q}: لا وسمَ بلا سببٍ مكتوب")
-        # ⛔ الموسومُ من قبلُ لا يعود في الكشف معسكراً ساقطاً إلا إن بقي كذلك: فالقائمُ يُقبل كما هو
-        elif x is None or q not in {f["qawl"] for f in x["lost"]}:
-            errs.append(f"{m} ⇐ {q}: ليس معسكراً ساقطاً في كشف اليوم — لا يُوسم")
-        elif x["explained"] and not unlink_explanations and f"{UNFORMULATED}{q}" not in x["tagged"]:
-            errs.append(f"{m}: يربطها شرحٌ ({'، '.join(x['explained'])}) والموسومةُ لا تحمل شرحاً — "
-                        "أعد بـ--unlink-explanations بعد مراجعته")
+    shipped = pack_corpus(pack, base=p.base)
+    drop_refuted(shipped)
+    found = {x["masala"]: x for x in findings(shipped, _rows(p.queue), verdicts_by_qawl(p.adjudication), pack)}
+    origin = (shipped.origin or shipped).entities
+    errs = _validate(plan, found, shipped, origin, unlink_explanations)
     if errs:
         raise SystemExit("✗ الخطّةُ مرفوضة ولم يُكتب شيء:\n  " + "\n  ".join(errs))
 
+    files0 = sorted((p.base / pack).glob("*.jsonl"))
+    snap = {f: f.read_text(encoding="utf-8") for f in files0}
+    q_snap = p.queue.read_text(encoding="utf-8") if p.queue.exists() else None
+    before = load(p.base / pack).errors
+    logged = {(r.get("masala"), r.get("tag")) for r in _rows(p.log)}
+    stats = {"merged": 0, "held": 0, "tagged": 0, "already": 0, "unlinked": 0, "logged": 0}
+    lines: list[dict] = []
+
+    def restore(why: list[str]):
+        for f, text in snap.items():
+            f.write_text(text, encoding="utf-8")
+        if q_snap is not None:
+            p.queue.write_text(q_snap, encoding="utf-8")
+        raise SystemExit("✗ فسدت المدوّنة فرُدّت الملفّات:\n  " + "\n  ".join(why[:10]))
+
+    def line(it: dict, t: str, **extra):
+        if (it["masala"], t) in logged and not extra.get("unlinked"):
+            return
+        logged.add((it["masala"], t))
+        x = found.get(it["masala"]) or {}
+        lines.append({"date": stamp, "pack": pack, "action": it.get("action", "tag"), "masala": it["masala"], "tag": t,
+                      "why": it["why"].strip(), "remaining_hukms": x.get("remaining_hukms"),
+                      "clauses": x.get("hold"), **extra, "by": "camps", "machine": True})
+
+    # ١. الدمجُ أوّلاً (الدمجُ قبل الحجب): أدواتُ `curate` نفسُها وبسابقة D-107
+    ops = []
+    for it in plan:
+        if it.get("action") != "merge":
+            continue
+        if f"merged_into:{it['into']}" in (origin.get(it["masala"]) or {}).get("tags", []):
+            stats["already"] += 1
+        else:
+            ops += [{"op": "duplicate", "qawl": a, "of": b, "why": f"دمجُ {it['masala']} في {it['into']} — {it['why']}"}
+                    for a, b in sorted(it["duplicates"].items())]
+            ops.append({"op": "retire_masala", "masala": it["masala"], "into": it["into"], "why": it["why"]})
+            stats["merged"] += 1
+        line(it, f"merged_into:{it['into']}", into=it["into"], duplicates=it["duplicates"])
+    try:
+        if ops:
+            from .curate import apply as curate_apply
+            curate_apply(ops, pack, base=p.base, queue_path=p.queue, stamp=stamp)
+    except SystemExit as e:
+        restore([str(e)])
+
+    # ٢. الحجبُ ثم الوسم — على الملفّات بعد الدمج
     files = {f: _rows(f) for f in sorted((p.base / pack).glob("*.jsonl"))}
     where = {r["id"]: (f, r) for f, rows in files.items() for r in rows if r.get("id")}
-    logged = {(r.get("masala"), r.get("tag")) for r in _rows(p.log)}
-    stats = {"tagged": 0, "already": 0, "unlinked": 0, "logged": 0}
-    lines, touched = [], set()
+    touched = set()
     for it in plan:
+        act = it.get("action", "tag")
+        if act == "merge":
+            continue
         f, m = where[it["masala"]]
-        t = f"{UNFORMULATED}{it['qawl']}"
-        # المفتاحُ المفكوك يُحفظ في السجلّ بقيمته: فكٌّ يُعرف ما فُكّ به، ويُعاد ربطُه إن رُفع الوسم
-        unlinked = {k: m[k] for k in EXPLAIN_FIELDS if m.get(k)} if unlink_explanations else {}
+        t = CAMP_HELD if act == "hold" else f"{UNFORMULATED}{it['qawl']}"
+        # المفتاحُ المفكوك يُحفظ في السجلّ بقيمته: فكٌّ يُعرف ما فُكّ به، ويُعاد ربطُه إن رُفع الوسم أو الحجب
+        unlinked = {k: m[k] for k in EXPLAIN_FIELDS if m.get(k)} if (act == "hold" or unlink_explanations) else {}
         if t in m.get("tags", []):
             stats["already"] += 1
         else:
             m["tags"] = sorted(set(m.get("tags", [])) | {t})
-            stats["tagged"] += 1
+            stats["held" if act == "hold" else "tagged"] += 1
             touched.add(f)
         for k in unlinked:
             m.pop(k)
             touched.add(f)
         stats["unlinked"] += len(unlinked)
-        if (it["masala"], t) not in logged or unlinked:   # الفكُّ حدثٌ جديدٌ يُسجَّل ولو سبق الوسم
-            logged.add((it["masala"], t))
-            lost = next(x for x in found[it["masala"]]["lost"] if x["qawl"] == it["qawl"])
-            lines.append({"date": stamp, "pack": pack, "masala": it["masala"], "tag": t, "qawl": it["qawl"],
-                          "hukm": lost["hukm"], "cause": lost["cause"], "why": it["why"].strip(),
-                          "remaining_hukms": found[it["masala"]]["remaining_hukms"],
-                          **({"unlinked": unlinked} if unlinked else {}),
-                          "by": "camps", "machine": True})
-    stats["logged"] = len(lines)
-    if dry_run:
-        print(f"✓ (تجربة — لم يُكتب شيء) {stats}")
-        return stats
-    before = load(p.base / pack).errors
-    snap = {f: f.read_text(encoding="utf-8") for f in touched}
+        extra = {"unlinked": unlinked} if unlinked else {}
+        if act == "tag":
+            lost = next((y for y in (found.get(it["masala"]) or {}).get("lost", []) if y["qawl"] == it["qawl"]), {})
+            extra.update(qawl=it["qawl"], hukm=lost.get("hukm"), cause=lost.get("cause"))
+        line(it, t, **extra)
     for f in touched:
         f.write_text(_dump(files[f]), encoding="utf-8")
     fresh = [e for e in load(p.base / pack).errors if e not in before]
     if fresh:
-        for f, text in snap.items():
-            f.write_text(text, encoding="utf-8")
-        raise SystemExit("✗ ظهر في المدوّنة خطأٌ جديد فرُدّت الملفّات:\n  " + "\n  ".join(fresh[:10]))
+        restore(fresh)
+    stats["logged"] = len(lines)
     if lines:
         p.log.parent.mkdir(parents=True, exist_ok=True)
         with p.log.open("a", encoding="utf-8") as fh:
             fh.write(_dump(lines))
-    print(f"✓ وسمُ المعسكر الساقط: {stats}")
+    print(f"✓ خطّةُ المعسكر الساقط: {stats}")
+    return stats
+
+
+def _dry(pack: str, plan: list[dict], p: Paths, unlink: bool, stamp: str | None) -> dict:
+    """التجربة: نسخةٌ مؤقّتة من `claims/` والطابور والسجلّ، يُطبَّق عليها، ويُقال ما يبقى بعدها — ولا يُمسّ الأصل."""
+    import shutil
+    import tempfile
+    from .pack import drop_refuted, pack_corpus
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Paths(base=Path(tmp) / "claims", queue=Path(tmp) / "queue.jsonl", adjudication=p.adjudication,
+                  log=Path(tmp) / "log.jsonl")
+        shutil.copytree(p.base, t.base)
+        for a, b in ((p.queue, t.queue), (p.log, t.log)):
+            if a.exists():
+                shutil.copy(a, b)
+        stats = tag(pack, plan, t, unlink_explanations=unlink, stamp=stamp)
+        shipped = pack_corpus(pack, base=t.base)
+        drop_refuted(shipped)
+        after = findings(shipped, _rows(t.queue), {}, pack)
+        stats["after_untagged"] = [x["masala"] for x in after if x["consensus"] and not x["tagged"]]
+        stats["after_guard"] = guard(shipped, _rows(t.queue))
+        stats["after_held"] = len(shipped.camp_held)
+    print(f"✓ (تجربة على نسخةٍ مؤقّتة — لم يُكتب في claims/ ولا qa/ شيء) بعد الخطّة: "
+          f"وهمٌ بلا وسم {len(stats['after_untagged'])} {stats['after_untagged']} · "
+          f"حارسُ البناء {len(stats['after_guard'])} · محجوبةٌ {stats['after_held']}")
     return stats
 
 

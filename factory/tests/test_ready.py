@@ -14,7 +14,7 @@ class Corpus:
 
 
 class ReadyTest(unittest.TestCase):
-    def blockers(self, qawls, errors=(), trust=(), values=(), edges=(), gate=(), queue=0, tables=(), held=0):
+    def blockers(self, qawls, errors=(), trust=(), values=(), edges=(), gate=(), queue=0, tables=(), held=0, camp=0):
         with mock.patch("fiqhlab_factory.pack.pack_corpus", lambda p: Corpus(qawls, errors)), \
              mock.patch("fiqhlab_factory.pack.add_computed_edges", lambda c: 0), \
              mock.patch("fiqhlab_factory.pack.audit_gate", lambda p, c: list(gate)), \
@@ -25,7 +25,8 @@ class ReadyTest(unittest.TestCase):
              mock.patch("fiqhlab_factory.review._rows", lambda q: [
                  {"why": "النموذج الثاني لم يوافق", "qawl": f"qawl:faraid.m{i}.x"} for i in range(queue)]), \
              mock.patch("fiqhlab_factory.review.DISPUTE", "النموذج الثاني لم يوافق"), \
-             mock.patch("fiqhlab_factory.recast.held", lambda p: [{"qawl": "x"}] * held):
+             mock.patch("fiqhlab_factory.recast.held", lambda p: [{"qawl": "x"}] * held), \
+             mock.patch("fiqhlab_factory.camps.guard", lambda c, d=(): ["m: معسكر"] * camp):
             return ready.blockers("faraid")
 
     def test_a_clean_corpus_with_a_passing_audit_is_ready(self):
@@ -61,6 +62,13 @@ class ReadyTest(unittest.TestCase):
         self.assertFalse(r["ready"])
         self.assertEqual(2, r["held"])
         self.assertTrue(any("كشف المسحُ خطأه" in x for x in r["reasons"]), r["reasons"])
+
+    def test_a_masala_that_lost_a_camp_blocks_as_in_the_build(self):
+        """⛔ ما يمنعه `pack.build` (حارسُ المعسكر الساقط، D-132) يُعدّ هنا مانعاً — لا يُسكت عنه."""
+        r = self.blockers([{"id": "qawl:a", "trust": "R1"}], camp=3)
+        self.assertFalse(r["ready"])
+        self.assertEqual(3, r["camp_guard"])
+        self.assertTrue(any("فقدت معسكراً" in x for x in r["reasons"]), r["reasons"])
 
 
 if __name__ == "__main__":
