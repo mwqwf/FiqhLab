@@ -41,7 +41,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import app.fiqhlab.engine.Entity
 import app.fiqhlab.engine.Feature
+import app.fiqhlab.engine.Graph
 import app.fiqhlab.engine.Texts
 import app.fiqhlab.engine.str
 import app.fiqhlab.engine.strOrNull
@@ -82,6 +84,34 @@ fun locusRef(vol: Any?, page: Any?): String {
     val v = num(vol)?.takeIf { it != "0" }
     val p = num(page)
     return listOfNotNull(v, p).joinToString("/")
+}
+
+/**
+ * دعاوى سبب الخلاف **المتحقَّقة** وحدها — مرآةُ حارس الإصدار `unverified_sabab` في المصنع (D-094):
+ * نشطةٌ، ووافق عليها محقّقٌ (`verifier.agree`)، ولها موضعٌ قائم. وسببٌ لا دعوى له بهذه الصفة
+ * **لا يُعرض أصلاً** — ولو في حزمة التطوير، فنوعُ السبب بلا شاهدٍ دعوى بلا بيّنة.
+ */
+fun verifiedSababClaims(g: Graph, sabab: Entity): List<Entity> =
+    sabab.strs("claims").mapNotNull { g[it] }.filter { c ->
+        c.strOrNull("status") == "active" &&
+            (c["verifier"] as? Map<*, *>)?.get("agree") == true &&
+            c.strs("locus_ids").any { g[it] != null }
+    }
+
+/** ما يُعرض من الشروح: ما كتبه إنسانٌ، أو ما كتبته الآلة ثم اجتاز التحكيمَ الأعمى (D-120). */
+private val SHOWN_EXPLAIN = setOf("human", "machine+verified")
+
+/**
+ * نصُّ الشرح بمفتاحه **بلغة العرض نفسها** (D-120 · INV-12). ⛔ لا رجوعَ إلى العربية ولا إلى مستوًى
+ * آخر كما يفعل `Texts.text`: الشرحُ جملٌ مربوطةٌ بدعاواها في لغتها، وبديلُه بلغةٍ أخرى زيادةٌ لم
+ * تُطابَق في هذه اللغة. ولا يُعرض شرحٌ آليٌّ لم يُتحقَّق منه ولو حملته حزمةُ التطوير.
+ */
+fun explanation(g: Graph, key: String?, lang: String): Entity? {
+    if (key.isNullOrBlank()) return null
+    return g.of("Text").firstOrNull {
+        it.strOrNull("key") == key && it.strOrNull("lang") == lang &&
+            it.strOrNull("provenance") in SHOWN_EXPLAIN && !it.strOrNull("body").isNullOrBlank()
+    }
 }
 
 /** نص واجهة بمعرّف ديناميكي (رموز L0 ← موارد L5)، ويرجع إلى الرمز إن غاب. */
@@ -231,6 +261,11 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
         }
         if (qawls.any { cond(it).isNotEmpty() } && depth == 0) Text(stringResource(R.string.khilaf_note), style = MaterialTheme.typography.bodySmall)
 
+        // D-120 · INV-12: الشرحُ الميسَّر طبقةُ الخلاصة فيبقى في كلّ عدسة («أرني أعمق» يزيد ولا يُبدّل)،
+        // وشرحُ المتخصّص يُضاف في عدسته وحدها (أدناه). بلغة العرض وحدها، ولا ترجيحَ فيه ولا زيادة.
+        val simple = remember(id, ui.lang) { explanation(data.graph, m.strOrNull("explain_simple_key"), ui.lang) }
+        simple?.let { Explanation(stringResource(R.string.explain_simple), it) }
+
         if (depth >= 1) {
             Section(stringResource(R.string.opinions))
             qawls.forEach { q ->
@@ -245,8 +280,20 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                     }
                 }
             }
-            data.graph.of("Sabab").filter { it.str("masala_id") == id }.forEach {
-                Text(stringResource(R.string.sabab, codeText("sabab", it.str("type"))))
+            data.graph.of("Sabab").filter { it.str("masala_id") == id }.forEach { s ->
+                val proof = verifiedSababClaims(data.graph, s)
+                if (proof.isEmpty()) return@forEach   // لا يُعرض سببٌ بلا دعوى متحقَّقة (D-094)
+                Text(stringResource(R.string.sabab, codeText("sabab", s.str("type"))), Modifier.padding(top = 8.dp))
+                // مقتطفُ ابن رشد بنصّه الحرفيّ من موضعه (INV-01) — عربيّاً في كلّ لغة (INV-11)
+                proof.flatMap { it.strs("locus_ids") }.distinct().mapNotNull { data.graph[it] }.forEach { l ->
+                    l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»", style = MaterialTheme.typography.bodyMedium) }
+                    val src = l.strOrNull("source_id")?.let { data.graph[it] }
+                    if (src != null) {
+                        Text(stringResource(R.string.sabab_source, bidi(src.strOrNull("title").orEmpty()),
+                            bidi(src.strOrNull("author").orEmpty()), locusRef(l["vol"], l["page"])),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
             // M5.9 · D-051: «مسائل مشابهة» محسوبةٌ عندنا لا محكيّةٌ عن كتاب — فيُقال وجهُ الشبه
             // صراحةً، ولا تُلبَس ثوبَ الدعوى. وبها يتمّ تنقّلُ P1: مسألة ← وجهُ شبهٍ ← نظيرتُها.
@@ -273,6 +320,8 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             }
         }
         if (depth >= 3) {
+            val expert = remember(id, ui.lang) { explanation(data.graph, m.strOrNull("explain_expert_key"), ui.lang) }
+            expert?.let { Explanation(stringResource(R.string.explain_expert), it) }
             Section(stringResource(R.string.loci))
             val withClaims = qawls.map { q -> q to q.strs("claims").mapNotNull { data.graph[it] } }
             if (withClaims.all { it.second.isEmpty() }) Text(t.hukm("UNKNOWN", ui.lang)) // INV-06: لا يُستنتج بالسكوت
@@ -314,6 +363,20 @@ fun ReportDialog(ui: UiState, ref: String, close: () -> Unit) {
             Button({ ui.prefs.addReport(ref, note); close() }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(close) { Text(stringResource(R.string.cancel)) } })
+}
+
+/**
+ * شرحٌ بعنوانه، ومعه وسمُ أصله إن كتبته الآلة (D-050: الصدقُ في الوسم). ⛔ `sentence_claims`
+ * لا يُعرض: معرّفاتٌ لاتينيةٌ للحارس لا للقارئ (INV-11).
+ */
+@Composable
+private fun Explanation(title: String, text: Entity) {
+    Section(title)
+    Text(text.str("body"))
+    if (text.strOrNull("provenance")?.startsWith("machine") == true) {
+        Text(stringResource(R.string.explain_machine_note), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(top = 4.dp))
+    }
 }
 
 // ── خريطة المستوى (M6.4): المستوى الأول مجاني، والتفصيل في Pro ──

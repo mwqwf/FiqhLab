@@ -368,4 +368,16 @@
     <string name="update_offline">تعذّر الاتصال، والتطبيق يعمل بلا إنترنت</string>
     <string name="update_rejected">رُفض التحديث</string>
     <string name="faraid_pick_heirs">اختر الورثة وعددهم</string>
+    <string name="faraid_group_spouses">الزوجان</string>
+    <string name="faraid_group_furu">الفروع (الأولاد وأولاد الابن)</string>
+    <string name="faraid_group_usul">الأصول (الآباء والأجداد والجدّات)</string>
+    <string name="faraid_group_hawashi">الحواشي (الإخوة والأعمام وأبناؤهم)</string>
+    <string name="faraid_group_arham">ذوو الأرحام</string>
+    <string name="faraid_group_special">حالات خاصّة (حمل · مفقود · خنثى)</string>
+    <string name="faraid_group_show">اعرضهم</string>
+    <string name="faraid_group_hide">اطوِهم</string>
+    <string name="sabab_source">المصدر: %1$s — %2$s · %3$s</string>
+    <string name="explain_simple">شرحٌ ميسَّر</string>
+    <string name="explain_expert">شرحُ المتخصّص</string>
+    <string name="explain_machine_note">كتبه نموذجٌ آليّ وطوبق بأقوال المسألة ومواضعها في تحكيمٍ أعمى؛ لا ترجيح فيه ولا فتوى.</string>
 </resources>

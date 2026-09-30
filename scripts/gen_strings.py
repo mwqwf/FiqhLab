@@ -347,6 +347,22 @@ S += FARAID + [
     ("update_offline", "تعذّر الاتصال، والتطبيق يعمل بلا إنترنت", "No connection; the app works offline"),
     ("update_rejected", "رُفض التحديث", "Update rejected"),
     ("faraid_pick_heirs", "اختر الورثة وعددهم", "Choose the heirs and their number"),
+    # INV-10: أقسامُ الورثة في شاشة الحلّال بدل قائمةٍ واحدةٍ من ستّةٍ وثلاثين صنفاً
+    ("faraid_group_spouses", "الزوجان", "Spouses"),
+    ("faraid_group_furu", "الفروع (الأولاد وأولاد الابن)", "Descendants (children and son's children)"),
+    ("faraid_group_usul", "الأصول (الآباء والأجداد والجدّات)", "Ascendants (parents and grandparents)"),
+    ("faraid_group_hawashi", "الحواشي (الإخوة والأعمام وأبناؤهم)", "Collaterals (siblings, paternal uncles and their sons)"),
+    ("faraid_group_arham", "ذوو الأرحام", "Relatives through a female line (dhawu al-arham)"),
+    ("faraid_group_special", "حالات خاصّة (حمل · مفقود · خنثى)", "Special cases (unborn · missing · indeterminate sex)"),
+    ("faraid_group_show", "اعرضهم", "Show"),
+    ("faraid_group_hide", "اطوِهم", "Hide"),
+    # سببُ الخلاف بمقتطفه الحرفيّ ومصدره (لا يُعرض سببٌ بلا دعوى متحقَّقة)
+    ("sabab_source", "المصدر: %1$s — %2$s · %3$s", "Source: %1$s — %2$s · %3$s"),
+    # شرحا العدستين (D-120 · D-121 · INV-12): الميسَّر لكلّ العدسات، والمتخصّص لعدسة المتخصّص
+    ("explain_simple", "شرحٌ ميسَّر", "Plain explanation"),
+    ("explain_expert", "شرحُ المتخصّص", "Specialist explanation"),
+    ("explain_machine_note", "كتبه نموذجٌ آليّ وطوبق بأقوال المسألة ومواضعها في تحكيمٍ أعمى؛ لا ترجيح فيه ولا فتوى.",
+     "Written by a machine model and checked against this question's opinions and sources in a blind review; it prefers no opinion and is not a fatwa."),
 ]
 
 

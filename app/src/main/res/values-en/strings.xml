@@ -368,4 +368,16 @@
     <string name="update_offline">No connection; the app works offline</string>
     <string name="update_rejected">Update rejected</string>
     <string name="faraid_pick_heirs">Choose the heirs and their number</string>
+    <string name="faraid_group_spouses">Spouses</string>
+    <string name="faraid_group_furu">Descendants (children and son\'s children)</string>
+    <string name="faraid_group_usul">Ascendants (parents and grandparents)</string>
+    <string name="faraid_group_hawashi">Collaterals (siblings, paternal uncles and their sons)</string>
+    <string name="faraid_group_arham">Relatives through a female line (dhawu al-arham)</string>
+    <string name="faraid_group_special">Special cases (unborn · missing · indeterminate sex)</string>
+    <string name="faraid_group_show">Show</string>
+    <string name="faraid_group_hide">Hide</string>
+    <string name="sabab_source">Source: %1$s — %2$s · %3$s</string>
+    <string name="explain_simple">Plain explanation</string>
+    <string name="explain_expert">Specialist explanation</string>
+    <string name="explain_machine_note">Written by a machine model and checked against this question\'s opinions and sources in a blind review; it prefers no opinion and is not a fatwa.</string>
 </resources>

@@ -65,6 +65,35 @@ enum class Heir(val male: Boolean, val order: Int = -1) {
     val isRahm get() = this in DhawuAlArham.ALL
 }
 
+/**
+ * أقسامُ الورثة في شاشة الحلّال (INV-10): ستّةٌ وثلاثون صنفاً في قائمةٍ واحدةٍ لا يُهتدى فيها.
+ * بترتيب العرض: الزوجان · الفروع · الأصول · الحواشي · ذوو الأرحام (مطويّةٌ افتراضاً) · الحالات الخاصّة.
+ * ⛔ والزوجان قسمٌ مستقلّ: ليسا فرعاً ولا أصلاً ولا حاشية، وإرثُهما بالنكاح لا بالنسب.
+ */
+enum class HeirGroup { SPOUSES, FURU, USUL, HAWASHI, ARHAM, SPECIAL }
+
+/**
+ * قسمُ الوارث. `when` شاملةٌ بلا `else` عمداً: صنفٌ جديدٌ في `Heir` لا يُترجَم حتى يُسمّى قسمُه،
+ * فلا يسقط من الشاشة صامتاً ولا يُلقى في قسمٍ بالافتراض.
+ */
+val Heir.group: HeirGroup
+    get() = when (this) {
+        Heir.HUSBAND, Heir.WIFE -> HeirGroup.SPOUSES
+        Heir.SON, Heir.DAUGHTER, Heir.SON_SON, Heir.SON_DAUGHTER, Heir.SON_SON_LOWER -> HeirGroup.FURU
+        Heir.FATHER, Heir.MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT -> HeirGroup.USUL
+        Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.PAT_BROTHER, Heir.PAT_SISTER, Heir.MAT_SIBLING,
+        Heir.FULL_NEPHEW, Heir.PAT_NEPHEW, Heir.FULL_UNCLE, Heir.PAT_UNCLE, Heir.FULL_COUSIN, Heir.PAT_COUSIN,
+        -> HeirGroup.HAWASHI
+        Heir.DHU_RAHM, Heir.DAUGHTER_SON, Heir.DAUGHTER_DAUGHTER, Heir.SISTER_SON, Heir.SISTER_DAUGHTER,
+        Heir.BROTHER_DAUGHTER, Heir.MAT_UNCLE, Heir.MAT_AUNT, Heir.PAT_AUNT, Heir.MAT_GRANDFATHER,
+        -> HeirGroup.ARHAM
+        Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA -> HeirGroup.SPECIAL
+    }
+
+/** الورثة مقسومين بترتيب العرض، وكلُّ قسمٍ بترتيب `Heir` نفسه. */
+fun heirsByGroup(): List<Pair<HeirGroup, List<Heir>>> =
+    HeirGroup.entries.map { g -> g to Heir.entries.filter { it.group == g } }
+
 /** التركة: الوارث ← عدده. العدد صفرٌ أو أقلّ كالغياب. */
 typealias Estate = Map<Heir, Int>
 

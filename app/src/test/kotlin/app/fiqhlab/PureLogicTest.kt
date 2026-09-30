@@ -3,6 +3,9 @@ package app.fiqhlab
 import app.fiqhlab.packs.faraid.Explained
 import app.fiqhlab.packs.faraid.Fraction
 import app.fiqhlab.packs.faraid.Khilaf
+import app.fiqhlab.engine.str
+import app.fiqhlab.engine.strOrNull
+import app.fiqhlab.engine.strs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -90,5 +93,54 @@ class PureLogicTest {
         val out = lensSteps("student", steps)
         assertTrue(out.none { it.textKey == "faraid_step_tashih" })
         assertTrue(out.any { it.textKey == "faraid_step_asl" })
+    }
+
+    // ── سببُ الخلاف والشروح (D-094 · D-120) على مثبّتةٍ مستخرجةٍ من مدوّنة الفرائض ──
+    private val fixture by lazy {
+        app.fiqhlab.engine.Graph.fromJsonl(
+            javaClass.classLoader!!.getResource("fixtures/faraid_ui.jsonl")!!.readText())
+    }
+
+    private fun graph(vararg lines: String) = app.fiqhlab.engine.Graph.fromJsonl(lines.joinToString("\n"))
+
+    @Test fun `سبب الخلاف المتحقق يُعرض بموضعه`() {
+        val s = fixture.of("Sabab").single()
+        val proof = verifiedSababClaims(fixture, s)
+        assertEquals(1, proof.size)
+        val locus = fixture[proof[0].strs("locus_ids").single()]!!
+        assertTrue("المقتطف غائب", !locus.strOrNull("excerpt").isNullOrBlank())
+        assertEquals("ابن رشد الحفيد", fixture[locus.str("source_id")]!!.str("author"))
+    }
+
+    @Test fun `سبب الخلاف بلا دعوى متحققة لا يُعرض`() {
+        val loc = """{"entity": "Locus", "id": "loc:1", "source_id": "src:x", "page": 1, "excerpt": "نص"}"""
+        fun sabab(claim: String) = graph(loc, claim,
+            """{"entity": "Sabab", "id": "sabab:x", "masala_id": "masala:x", "type": "naskh", "claims": ["claim:1"]}""")
+        fun claim(status: String, agree: Boolean?, loci: String) =
+            """{"entity": "Claim", "id": "claim:1", "status": "$status", "locus_ids": $loci""" +
+                (agree?.let { """, "verifier": {"agree": $it}""" } ?: "") + "}"
+        val ok = sabab(claim("active", true, "[\"loc:1\"]"))
+        assertEquals(1, verifiedSababClaims(ok, ok.of("Sabab").single()).size)
+        for (bad in listOf(claim("active", false, "[\"loc:1\"]"), claim("active", null, "[\"loc:1\"]"),
+                           claim("retired", true, "[\"loc:1\"]"), claim("active", true, "[]"),
+                           claim("active", true, "[\"loc:missing\"]"))) {
+            val g = sabab(bad)
+            assertTrue("عُرض سببٌ غير متحقَّق: $bad", verifiedSababClaims(g, g.of("Sabab").single()).isEmpty())
+        }
+        // وسببُ حزمة التطوير بلا دعوى أصلاً لا يُعرض
+        val bare = graph("""{"entity": "Sabab", "id": "sabab:y", "masala_id": "masala:y", "type": "naskh", "claims": []}""")
+        assertTrue(verifiedSababClaims(bare, bare.of("Sabab").single()).isEmpty())
+    }
+
+    @Test fun `الشرح بلغة العرض وحدها ولا يُعرض غير المتحقق`() {
+        val m = fixture["masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"]!!
+        for (k in listOf("explain_simple_key", "explain_expert_key")) for (lang in listOf("ar", "en")) {
+            val t = explanation(fixture, m.str(k), lang)
+            assertEquals("$k/$lang", lang, t?.str("lang"))
+        }
+        assertNull("لا رجوع إلى العربية بلغةٍ لا شرح بها", explanation(fixture, m.str("explain_simple_key"), "fr"))
+        assertNull(explanation(fixture, null, "ar"))
+        val machine = graph("""{"entity": "Text", "id": "text:e.ar", "key": "text:e", "lang": "ar", "level": "simple", "body": "شرح", "provenance": "machine"}""")
+        assertNull("شرحٌ آليٌّ لم يجتز التحكيم عُرض", explanation(machine, "text:e", "ar"))
     }
 }

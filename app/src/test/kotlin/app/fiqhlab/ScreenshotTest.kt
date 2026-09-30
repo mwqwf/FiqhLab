@@ -1,16 +1,22 @@
 package app.fiqhlab
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import app.fiqhlab.packs.faraid.Heir
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -106,5 +112,61 @@ class ScreenshotTest {
     private fun both(name: String, body: @Composable (Loaded, UiState) -> Unit) {
         capture(name, "ar", body)
         capture(name, "en", body)
+    }
+
+    // ── شاشةُ الحلّال أقساماً، وسببُ الخلاف بمقتطفه، وشرحا العدستين ──
+    // ⛔ بطولٍ أكبر من الشاشة: المقصودُ في هذه اللقطات تحت أوّل شاشة (أقسامُ الورثة الستّة،
+    //    وسببُ الخلاف بعد بطاقات الأقوال، وشرحُ المتخصّص قبل المواضع)، ولقطةٌ مقصوصةٌ حارسٌ أعمى.
+
+    /**
+     * مسائلُ حقيقيةٌ من مدوّنة الفرائض **مجمّدةً في مثبّتة** (`fixtures/faraid_ui.jsonl`): حزمةُ التطوير
+     * المضمّنة لا تحمل سبباً متحقَّقاً ولا شرحاً، والمدوّنةُ الحيّة تتغيّر فتتقلّب اللقطة معها.
+     * فالمثبّتةُ لا تتغيّر إلا بقصد، والنصوصُ فيها بحروفها كما في `claims/faraid/`.
+     */
+    private val fixture: Loaded by lazy {
+        val manifest = """{"id": "faraid_ui", "version": 1, "engine_min": 1, "dev": true, "sha256": "fixture"}"""
+        val graph = javaClass.classLoader!!.getResource("fixtures/faraid_ui.jsonl")!!.readText()
+        Loaded(app.fiqhlab.engine.PackManifest.parse(manifest), app.fiqhlab.engine.Graph.fromJsonl(graph))
+    }
+
+    private fun fixtureMasala(name: String, masala: String, lens: String, lang: String) {
+        captureRoboImage(file("${name}_$lang")) {
+            Screen(lang) { _, u ->
+                u.lens = lens
+                u.plan = app.fiqhlab.engine.Plan.PRO
+                MasalaScreen(fixture, u, masala, {}, {})
+            }
+        }
+    }
+
+    /** INV-10: الورثة ستّةُ أقسام، وذوو الأرحام مطويّون افتراضاً. */
+    @Config(qualifiers = "w411dp-h2000dp-xhdpi")
+    @Test fun faraidHeirs() = both("faraid_heirs") { _, u -> FaraidScreen(u) {} }
+
+    /** وقسمُ ذوي الأرحام يُنشَر بنفسه إن كان فيه وارثٌ مُدخَل: الطيُّ لا يُخفي ما في التركة. */
+    @Config(qualifiers = "w411dp-h1400dp-xhdpi")
+    @Test fun faraidHeirsArhamEntered() = capture("faraid_heirs_arham_entered", "ar") { _, _ ->
+        val counts = remember { mutableStateMapOf(Heir.MAT_UNCLE to 1) }
+        Column(Modifier.padding(16.dp)) { HeirSections(counts) }
+    }
+
+    /** سببُ الخلاف بمقتطف ابن رشد الحرفيّ ومصدره (عدسة الطالب). */
+    @Config(qualifiers = "w411dp-h2000dp-xhdpi")
+    @Test fun masalaSabab() {
+        for (lang in listOf("ar", "en")) fixtureMasala("masala_sabab", SABAB_MASALA, "student", lang)
+    }
+
+    /** الشرحُ الميسَّر في الميسَّرة، وشرحُ المتخصّص يُضاف في عدسته — كلٌّ بلغة العرض. */
+    @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    @Test fun masalaExplain() {
+        for (lang in listOf("ar", "en")) {
+            fixtureMasala("masala_explain_simple", EXPLAIN_MASALA, "simple", lang)
+            fixtureMasala("masala_explain_expert", EXPLAIN_MASALA, "expert", lang)
+        }
+    }
+
+    private companion object {
+        const val SABAB_MASALA = "masala:faraid.b301.mirath_al_qatil"
+        const val EXPLAIN_MASALA = "masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"
     }
 }

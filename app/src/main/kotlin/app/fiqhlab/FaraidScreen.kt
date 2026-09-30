@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -39,6 +40,8 @@ import app.fiqhlab.packs.faraid.FaraidSkills
 import app.fiqhlab.packs.faraid.Faraid
 import app.fiqhlab.packs.faraid.Fraction
 import app.fiqhlab.packs.faraid.Heir
+import app.fiqhlab.packs.faraid.HeirGroup
+import app.fiqhlab.packs.faraid.heirsByGroup
 import app.fiqhlab.packs.faraid.Madhhab
 
 /**
@@ -148,7 +151,32 @@ private fun FaraidCalcPane(ui: UiState) {
     }
     Text(stringResource(R.string.faraid_pick_heirs), style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(top = 12.dp))
-    Heir.entries.forEach { h -> HeirCounter(h, counts[h] ?: 0) { counts[h] = it } }
+    HeirSections(counts)
+}
+
+/**
+ * الورثة أقساماً لا قائمةً واحدةً من ستّةٍ وثلاثين صنفاً (INV-10): الزوجان · الفروع · الأصول ·
+ * الحواشي · ذوو الأرحام · الحالات الخاصّة. وذوو الأرحام **مطويّون افتراضاً** لأنهم لا يرثون إلا
+ * حين لا صاحبَ فرضٍ ولا عصبة — ويُنشَرون بأنفسهم إن كان فيهم وارثٌ مُدخَل، فلا يُخفى ما في التركة.
+ */
+@Composable
+fun HeirSections(counts: MutableMap<Heir, Int>, arhamOpen: Boolean = false) {
+    var open by remember { mutableStateOf(arhamOpen) }
+    heirsByGroup().forEach { (group, heirs) ->
+        val foldable = group == HeirGroup.ARHAM
+        val entered = heirs.any { (counts[it] ?: 0) > 0 }
+        val shown = !foldable || open || entered
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(keyText("faraid_group_${group.name.lowercase()}"), Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            // لا يُطوى قسمٌ فيه وارثٌ مُدخَل: الطيُّ يُخفي ما في التركة
+            if (foldable && !entered) TextButton({ open = !open }) {
+                Text(stringResource(if (open) R.string.faraid_group_hide else R.string.faraid_group_show) + " (${heirs.size})")
+            }
+        }
+        HorizontalDivider()
+        if (shown) heirs.forEach { h -> HeirCounter(h, counts[h] ?: 0) { counts[h] = it } }
+    }
 }
 
 @Composable

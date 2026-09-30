@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Plan
 import app.fiqhlab.engine.str
+import com.github.takahirom.roborazzi.RoborazziOptions
+import com.github.takahirom.roborazzi.RoborazziTaskType
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -69,7 +71,10 @@ class LensDepthTest {
     fun everyLensShowsSomethingDifferentFromTheOneBeforeIt() {
         val shots = Capabilities.LENSES.map { lens ->
             val f = File(out, "$lens.png")
-            captureRoboImage(f.path) { Masala(lens) }
+            // ⛔ تسجيلٌ دائماً لا تحقّق: هذه اللقطاتُ مقياسٌ مؤقّتٌ تُقارَن فيما بينها، لا مرجعيّةٌ
+            //    محفوظة. وفي وضع التحقّق الافتراضيّ (بلا `FIQHLAB_RECORD`) كان Roborazzi يبحث عن
+            //    «الأصل» في المجلّد المؤقّت فلا يجده فيسقط الاختبارُ في كلّ بيئةٍ نظيفة.
+            captureRoboImage(f.path, RoborazziOptions(taskType = RoborazziTaskType.Record)) { Masala(lens) }
             assertTrue("لم تُلتقط لقطةُ $lens", f.exists() && f.length() > 0)
             lens to f.readBytes()
         }
