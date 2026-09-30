@@ -127,7 +127,7 @@ class Recast(unittest.TestCase):
              "conditions": {"var": "freedom", "op": "eq", "value": "partial"},
              "excerpt": "فقال الشافعي في الجديد ما كسبه بجزيه الحر لورثته"},
             {"who": "الشافعي في الجديد", "madhhab": "shafii", "hukm": "LA_YAJUZ",
-             "conditions": {"var": "freedom", "op": "eq", "value": "partial"},
+             "conditions": {"var": "freedom", "op": "eq", "value": "none"},
              "excerpt": "ولا يرث هو ممن مات شيا وبه قال ابو ثور"}]})
 
     def snapshot(self):
@@ -245,6 +245,7 @@ class Recast(unittest.TestCase):
         self.assertIn("ما كسبه بجزيه الحر", cases[0]["excerpt"])
         (log,) = _r(self.paths.log)[:1]
         self.assertEqual((STUCK, False, True), (log["old"], log["drop"], log["machine"]))
+        self.assertEqual(16, len(log["answer_sha"]))
 
     def test_repeat_has_no_effect(self):
         self.split_answer()
@@ -261,6 +262,19 @@ class Recast(unittest.TestCase):
         c = load(self.base)
         self.assertIn(STUCK, pack.rejected_qawls(c))
         self.assertIn("حكمٌ مركّب", c.entities[c.entities[STUCK]["claims"][0]]["history"][-1])
+
+    def test_split_into_contradiction_is_rejected_before_acceptance(self):
+        # قسمةٌ لمذهبٍ واحدٍ بقيدٍ واحدٍ وحكمين: تمرّ R0 ثم يحمرّ حارسُ الاتّساق بعد التحكيم — فتُرفض الآن
+        before = self.snapshot()
+        self.answer({"qawl": STUCK, "aqwal": [
+            {"who": "الشافعي في الجديد", "madhhab": "shafii", "hukm": h,
+             "conditions": {"var": "freedom", "op": "eq", "value": "partial"}, "excerpt": exc}
+            for h, exc in (("JAIZ", "فقال الشافعي في الجديد ما كسبه بجزيه الحر لورثته"),
+                           ("LA_YAJUZ", "ولا يرث هو ممن مات شيا وبه قال ابو ثور"))]})
+        s = self.ingest()
+        self.assertFalse(s["applied"])
+        self.assertTrue(any("حكمان متناقضان" in e for e in s["errors"]), s["errors"])
+        self.assertEqual(before, self.snapshot())
 
     def test_dry_run_writes_nothing(self):
         before = self.snapshot()

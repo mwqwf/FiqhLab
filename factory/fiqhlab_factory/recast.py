@@ -177,6 +177,8 @@ README = """تعليماتُ الكاتب — إعادةُ صياغة الأقو
 - `hukm` جوابُ **سؤال المسألة كما صيغ** في `masala.question`. فإن كان موقفُ القائل لا يُقال برمزٍ واحد
   (مثل: «لا يثبت النسبُ ويجب الميراث» لسؤالٍ يجمعهما) ولم يمكن فصلُه بقيدٍ من متغيّرات المسألة،
   فالجوابُ `drop` بسببه — لا رمزٌ يُفرض فيتوقّف فيه الحكّامُ مرّةً أخرى.
+- ⛔ قولان لمذهبٍ واحدٍ **بقيدٍ واحد** وحكمين مختلفين تناقضٌ يرفضه الحارس: افصلهما بقيدٍ من متغيّرات
+  المسألة إن كان النصُّ يفصلهما، وإلا فـ`drop` بسببه.
 - `conditions`: `{"const": true}` بلا قيد، أو `{"var": "<key من masala.variables>", "op": "eq", "value": …}`
   وقيمتُه من قيم المتغيّر، ويُجمع بـ`{"all": [...]}` و`{"any": [...]}` و`{"not": {...}}`.
   ⛔ ولا متغيّرَ من خارج `masala.variables`.
@@ -304,6 +306,23 @@ def fresh_id(base_id: str, taken: set[str]) -> str:
     return new
 
 
+def _contradictions(p: Paths, plan: list[dict]) -> list[str]:
+    """تناقضٌ لا يظهر إلا بعد القبول: حارسُ الاتّساق يتخطّى R0، فقولان جديدان لمذهبٍ واحدٍ بقيدٍ واحدٍ
+    وحكمين مختلفين (قسمةُ قولٍ مخلوطٍ كـb134) يمرّان الآن، ثم يرفعهما التحكيمُ R1 فيحمرّ الحارس ولا رادّ.
+    فيُمتحن الجديدُ هنا **كأنه قُبل**، ويُرفض الشوطُ إن ظهر تناقضٌ لم يكن."""
+    from .trust import consistency
+    c = load(p.base)
+    now = set(consistency(c))
+    for x in plan:
+        for r in x["rows"]:
+            r = dict(r)
+            t = r.pop("entity")
+            if t == "Qawl":
+                r["trust"] = "R1"
+            c.entities[r["id"]], c.types[r["id"]] = r, t
+    return [f"{x} — افصلهما بقيدٍ من متغيّرات المسألة أو أسقطه (drop)" for x in consistency(c) if x not in now]
+
+
 def _guard_errors(p: Paths, with_lock: bool = False) -> list[str]:
     """ما يقوله فحصُ المدوّنة (‏`claims`): أخطاءُ التحميل والإحالات، وحارسُ الثقة، وقفلُ المعرّفات."""
     from .claims import check_id_lock
@@ -335,6 +354,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             errors.append(f"{af.name}: JSON معطوب ({e})")
             continue
         qid = ans.get("qawl", "") if isinstance(ans, dict) else ""
+        sha = hashlib.sha256(af.read_bytes()).hexdigest()[:16]   # بصمةُ الجواب كما كتبه الكاتب، للمراجعة
         where = f"{af.name} ({qid or '؟'})"
         if qid in seen:
             errors.append(f"{where}: جوابان للقول نفسه")
@@ -352,7 +372,8 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             if not why:
                 errors.append(f"{where}: `drop` بلا سبب — لا يُقاعَد قولٌ بلا سببٍ صريح")
                 continue
-            plan.append({"old": qid, "drop": True, "why": why, "rows": [], "new": [], "items": [], "file": ix[qid][0]})
+            plan.append({"old": qid, "drop": True, "why": why, "rows": [], "new": [], "items": [], "file": ix[qid][0],
+                         "sha": sha})
             continue
         aqwal = ans.get("aqwal")
         if not isinstance(aqwal, list) or not aqwal:
@@ -418,8 +439,10 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             errors += bad
             continue
         plan.append({"old": qid, "drop": False, "why": "", "rows": rows, "new": new_ids, "items": items,
-                     "file": ix[qid][0]})
+                     "file": ix[qid][0], "sha": sha})
 
+    if not errors and plan:
+        errors += _contradictions(p, plan)
     stats = {"recast": [(x["old"], x["new"]) for x in plan if not x["drop"]],
              "dropped": [x["old"] for x in plan if x["drop"]], "skipped": skipped, "errors": errors,
              "pending": sorted(set(todo) - seen), "applied": False}
@@ -476,8 +499,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
         for x in plan:
             fh.write(json.dumps({"date": stamp, "pack": pack, "old": x["old"], "new": x["new"], "drop": x["drop"],
                                  "why": x["why"], "by": WRITER, "version": VERSION, "machine": True,
-                                 "answers_sha": hashlib.sha256(json.dumps(x["new"] or x["why"], ensure_ascii=False)
-                                                               .encode()).hexdigest()[:16]},
+                                 "answer_sha": x["sha"]},
                                 ensure_ascii=False) + "\n")
     stats["applied"] = True
     print(f"✓ {_say(stats)}")
