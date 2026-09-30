@@ -76,7 +76,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     // مثبّتة كما في «مصحفك» لتُحلّ من الكاش بلا شبكة
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
+    // ⛔ أُزيلت lifecycle-viewmodel-compose (2026-09-30): لا `viewModel()` في الشيفرة، ولا تسحبها مكتبةٌ أخرى.
+    //    وتبقى runtime-compose مثبّتةً: تسحبها material3 وactivity بإصدارٍ أقدم، فرفعُها يغيّر المحلول.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation("junit:junit:4.13.2")   // اختبارات JVM لدوالّ التطبيق الخالصة
     // MC.6 · لقطاتُ الشاشة على JVM بلا محاكٍ ولا جهاز (‏`testDebugUnitTest` لا `androidTest`)

@@ -471,6 +471,10 @@ def _contradictions(p: Paths, plan: list[dict]) -> list[str]:
     c = load(p.base)
     now = set(consistency(c))
     for x in plan:
+        # القديمُ المُعادُ الذي سيخرج بحسمه (دعواه المسمّاةُ وحدها نشطة) لا يُعدّ خصماً لبديله: البديلُ
+        # المعاكسُ له هو الإصلاحُ نفسُه (‏«ولا ميراث لهن» ثابتاً ⇐ منتفياً)، لا تناقضٌ في المذهب
+        if x.get("claim") and x["old"] in c.entities and _leaves(c.entities, c.entities[x["old"]], x["claim"]):
+            c.entities[x["old"]] = dict(c.entities[x["old"]], trust="R0")
         for r in x["rows"]:
             r = dict(r)
             t = r.pop("entity")
@@ -478,6 +482,27 @@ def _contradictions(p: Paths, plan: list[dict]) -> list[str]:
                 r["trust"] = "R1"
             c.entities[r["id"]], c.types[r["id"]] = r, t
     return [f"{x} — افصلهما بقيدٍ من متغيّرات المسألة أو أسقطه (drop)" for x in consistency(c) if x not in now]
+
+
+def _leaves(ents: dict, q: dict, claim_id: str) -> bool:
+    """أيخرج القولُ بتقاعد هذه الدعوى؟ (لا دعوى أخرى له نشطةٌ أو مختلفٌ فيها). `ents`: معرّف ← كيان."""
+    return not [c for c in q.get("claims", []) if c != claim_id
+                and (ents.get(c) or {}).get("status") in ("active", "disputed")]
+
+
+def _rerank(p: Paths, qids: set[str]) -> dict[str, str]:
+    """رتبةُ القول المستحقّةُ بعد تقاعد دعوى منه (‏`trust.compute_rank`)، ولا تُرفع فوق المعلنة أبداً.
+    ⛔ بلا هذا يقول حارسُ الثقة «الرتبة المعلنة R1 أعلى من المستحقة R0» فيُردّ الشوطُ كلُّه؛ وR0 هو ما
+    يُخرج به `pack.drop_rejected` القولَ من الحزمة ويُبقيه في `claims/` للتاريخ (INV-08)."""
+    from .trust import RANKS, compute_rank, verified_loci
+    c = load(p.base)
+    ok = verified_loci(c, p.store)
+    out = {}
+    for q in qids:
+        e = c.entities[q]
+        got = compute_rank(c, e, ok)
+        out[q] = got if RANKS.index(got) < RANKS.index(e.get("trust", "R0")) else e.get("trust", "R0")
+    return out
 
 
 def _guard_errors(p: Paths, with_lock: bool = False) -> list[str]:
@@ -497,6 +522,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
     ix = _index(files)
     todo = eligible(p, pack, files)
     kids = born(p)
+    pending, _ = _requeue_log(p)
     lock = p.base / "ids.lock"
     taken = set(lock.read_text(encoding="utf-8").split()) if lock.exists() else set()
     taken |= set(ix)
@@ -521,20 +547,26 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
         if qid in ix and ix[qid][1].get("entity") == "Qawl" and _recast_done(ix, ix[qid][1]):
             skipped.append(qid)            # طُبّق من قبل: التكرارُ بلا أثر
             continue
+        if qid in pending:
+            skipped.append(qid)            # مُعادٌ كُتب بديلُه وينتظر تحكيمَه: التكرارُ بلا أثر
+            continue
         if qid in kids:
             errors.append(f"{where}: وُلد من إعادة صياغةٍ سابقة فلا يُعاد صياغتُه ثانيةً — مسارُه `recast finalize`")
             continue
         if qid not in todo:
-            errors.append(f"{where}: ليس قولاً R0 متوقَّفاً فيه (بندُ نزاع + دعوى مختلفٌ فيها + آخرُ حكمٍ توقّف) — لا يُمسّ")
+            errors.append(f"{where}: ليس قولاً R0 متوقَّفاً فيه (بندُ نزاع + دعوى مختلفٌ فيها + آخرُ حكمٍ توقّف)"
+                          " ولا قولاً أُعيد بسببٍ مسجَّل (‏`recast requeue`) — لا يُمسّ")
             continue
         t = todo[qid]
+        # المُعادُ بمسح: القديمُ يبقى حتى يُحكَّم البديل (‏`keep_old`)، ولا يُقاعَد منه إلا دعواه المسمّاة
+        req = {"requeue": t["requeue"], "claim": t["claim"]["id"]} if t.get("requeue") else {}
         if ans.get("drop") is True:
             why = str(ans.get("why") or "").strip()
             if not why:
                 errors.append(f"{where}: `drop` بلا سبب — لا يُقاعَد قولٌ بلا سببٍ صريح")
                 continue
             plan.append({"old": qid, "drop": True, "why": why, "rows": [], "new": [], "items": [], "file": ix[qid][0],
-                         "sha": sha})
+                         "sha": sha, **req})
             continue
         aqwal = ans.get("aqwal")
         if not isinstance(aqwal, list) or not aqwal:
@@ -595,12 +627,12 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             items.append({"why": DISPUTE, "qawl": nq, "excerpt": loc["excerpt"], "recast_from": qid,
                           "verifier": {"agree": False,
                                        "why": "أُعيدت صياغتُه من نصّ المخزن ولم يُدقَّق بعد — يُحكَّم بورقةٍ عمياء"},
-                          "model": WRITER})
+                          "model": WRITER, **({"requeue": True} if req else {})})
         if bad:
             errors += bad
             continue
         plan.append({"old": qid, "drop": False, "why": "", "rows": rows, "new": new_ids, "items": items,
-                     "file": ix[qid][0], "sha": sha})
+                     "file": ix[qid][0], "sha": sha, **req, **({"keep_old": True} if req else {})})
 
     if not errors and plan:
         errors += _contradictions(p, plan)
@@ -629,18 +661,26 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
     before = set(_guard_errors(p, with_lock=True))
     queue = _rows(p.queue)
     olds = {x["old"] for x in plan}
+    rerank: set[str] = set()
     for x in plan:
         rows = files[x["file"]]
-        reason = (f"{MARK}: {'، '.join(x['new'])}" if not x["drop"]
+        scan = f" — {x['requeue']['why']}" if x.get("requeue") else ""
+        reason = (f"{MARK}: {'، '.join(x.get('accepted') or x['new'])}{scan}" if not x["drop"]
                   else f"{MARK} ثم أُسقط نهائياً: {x['why']}" if x.get("final")
-                  else f"{MARK}: لا قولَ ثابتاً في النصّ — {x['why']}")
+                  else f"{MARK}: لا قولَ ثابتاً في النصّ — {x['why']}{scan}")
         old = next(r for r in rows if r.get("id") == x["old"])
+        # المُعادُ بمسح: تُقاعَد دعواه المسمّاةُ وحدها، ولا شيءَ منه قبل حسم بديله (‏`keep_old`)
+        targets = set() if x.get("keep_old") else {x["claim"]} if x.get("claim") else set(old["claims"])
         for r in rows:
-            if r.get("entity") == "Claim" and r.get("id") in old["claims"] and r.get("status") != "retired":
+            if r.get("entity") == "Claim" and r.get("id") in targets and r.get("status") != "retired":
                 r["status"] = "retired"
                 r["history"] = r.get("history", []) + [f"{stamp} تقاعد: {reason}"]
+        if x.get("claim") and targets:
+            rerank.add(x["old"])
         rows += x["rows"]
-        if x["drop"]:
+        ents = {r["id"]: r for rs in files.values() for r in rs if r.get("id")}
+        # ⛔ الوسمُ حين يخرج القولُ من مسألته بلا بديلٍ مقبول؛ أمّا فكُّ موضع تعاضدٍ عن قولٍ باقٍ فلا يُسقط قولاً
+        if x["drop"] and (not x.get("claim") or _leaves(ents, old, x["claim"])):
             # ⛔ INV-12: إسقاطُ قولٍ من مسألةٍ خلافية يوهم الاتفاق — فتُوسَم المسألةُ بأنّ فيها قولاً لم يُصَغ
             mid = old["masala_id"]
             m = next(r for rs in files.values() for r in rs if r.get("id") == mid and r.get("entity") == "Masala")
@@ -661,9 +701,18 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
                 path.write_text(text, encoding="utf-8")
         raise SystemExit("✗ ظهر في المدوّنة خطأٌ جديد فرُدّت الملفّات:\n  " + "\n  ".join(why[:10]))
 
-    for f in files:   # الملفّاتُ كلُّها: المسألةُ الموسومة قد تكون في غير ملفّ القول
-        if _dump(files[f]) != snap_files[f]:
-            f.write_text(_dump(files[f]), encoding="utf-8")
+    def flush():
+        for f in files:   # الملفّاتُ كلُّها: المسألةُ الموسومة قد تكون في غير ملفّ القول
+            if _dump(files[f]) != snap_files[f]:
+                f.write_text(_dump(files[f]), encoding="utf-8")
+    flush()
+    if rerank:
+        ranks = _rerank(p, rerank)
+        for rs in files.values():
+            for r in rs:
+                if r.get("id") in ranks:
+                    r["trust"] = ranks[r["id"]]
+        flush()
     p.queue.parent.mkdir(parents=True, exist_ok=True)
     p.queue.write_text(_dump(queue), encoding="utf-8")
     fresh = [e for e in _guard_errors(p) if e not in before]
@@ -679,7 +728,10 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
             fh.write(json.dumps({"date": stamp, "pack": pack, "old": x["old"], "new": x["new"], "drop": x["drop"],
                                  "why": x["why"], "by": x.get("by", WRITER), "version": VERSION, "machine": True,
                                  "answer_sha": x.get("sha", ""),
-                                 **({"masala": x["masala"], "tag": x["tag"]} if x["drop"] else {}),
+                                 **({"masala": x["masala"], "tag": x["tag"]} if x.get("tag") else {}),
+                                 **({"requeue": True, "claim": x["claim"], "scan_why": x["requeue"]["why"]}
+                                    if x.get("requeue") else {}),
+                                 **({"settled": True, "accepted": x.get("accepted", [])} if x.get("settle") else {}),
                                  **({"final": True} if x.get("final") else {})},
                                 ensure_ascii=False) + "\n")
 
