@@ -246,13 +246,19 @@ def affected(base: Path, store_after: Path, spec: list[dict]) -> list[dict]:
     return out
 
 
+def _retire(k: dict, stamp: str, reason: str) -> None:
+    """كما في `curate._retire` (منسوخٌ هنا عمداً: لا اعتمادَ على دالّةٍ خاصّة في وحدةٍ أخرى)."""
+    k["status"] = "retired"
+    k["history"] = k.get("history", []) + [f"{stamp} تقاعد: {reason}"]
+
+
 def retire(hits: list[dict], base: Path, pack: str = "faraid", log: Path | None = LOG,
            stamp: str | None = None, store_dir: Path = STORE) -> dict:
     """يقاعد الدعاوى بسببها (سطرٌ في `history`، ولا حذف — INV-08)، ويحذف صفَّ جدول القرار لقولٍ لم يبقَ له
     دعوى حيّة، ويكتب للأقوال الملموسة رتبتَها **المحسوبة** بـ`trust.compute_rank` على `store_dir` (D-025،
     كما يفعل `curate`). معادٌ بلا أثر: المتقاعدُ لا يُمسّ."""
     from .claims import load
-    from .curate import Store, _retire
+    from .curate import Store
     stamp = stamp or time.strftime("%Y-%m-%d")
     store = Store(base, pack)
     before = {f: f.read_text(encoding="utf-8") for f in store.files}

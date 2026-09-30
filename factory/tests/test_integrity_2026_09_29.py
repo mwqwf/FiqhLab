@@ -476,8 +476,12 @@ class RealCorpusIntegrity(unittest.TestCase):
     def test_every_excerpt_is_written_as_printed(self):
         from fiqhlab_factory.trust import literal_excerpt, load_store
         stores, bad = {}, []
+        # الموضعُ الذي تقاعدت كلُّ دعاواه تاريخٌ لا يُشحن، فلا يُطلب مطابقتُه لمتن المؤلف:
+        # مواضعُ «الشرح الكبير» بعد إعادة الوسم (D-131) صارت في مقطعٍ غير `author` عمداً — كحارس trust
+        live = {li for r in self.rows if r["entity"] == "Claim" and r["status"] != "retired"
+                for li in r.get("locus_ids", [])}
         for r in self.rows:
-            if r["entity"] == "Locus":
+            if r["entity"] == "Locus" and r["id"] in live:
                 segs = stores.setdefault(r["source_id"], load_store(r["source_id"]))
                 if literal_excerpt(r, segs) != r["excerpt"]:
                     bad.append(r["id"])
