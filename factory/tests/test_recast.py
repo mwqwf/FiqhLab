@@ -4,6 +4,9 @@
 - المعرّفُ الجديدُ بعد أعلى لاحقةٍ في المدوّنة والقفل (INV-08).
 - القديمُ يخرج من الحزمة (‏`drop_rejected`) والجديدُ يدخل الطابور ويلتقطه `adjudicate._case`.
 - التكرارُ بلا أثر، والقولُ غيرُ المتوقَّف فيه لا يُمسّ، ولا تقاعُدَ بلا بديلٍ أو سبب.
+- المولودُ من `curate reframe` مولودٌ بعلامته المسجّلة (لا باسمه)، فيُسقطه `finalize` كالمولود من recast.
+- المُعادُ الذي زال عيبُه بإصلاحٍ آخر يُحسم بسطر سجلٍّ وحده بلا مسٍّ للمدوّنة ولا وسم.
+- كلُّ دعوى تتقاعد بـrecast تفكّ ربطَ الشرح الذي تُسند جملُه إليها، ويُسجَّل السببُ في سجلّ الشروح.
 """
 import json
 import tempfile
@@ -12,8 +15,9 @@ from pathlib import Path
 from unittest import mock
 
 from fiqhlab_factory import adjudicate as adj
-from fiqhlab_factory import pack, recast
+from fiqhlab_factory import curate, pack, recast
 from fiqhlab_factory.claims import load
+from fiqhlab_factory.explain import corpus_guard
 from fiqhlab_factory.review import DISPUTE
 from fiqhlab_factory.trust import excerpt_hash, load_store
 
@@ -118,6 +122,7 @@ class _Base(unittest.TestCase):
                                   adjudication=self.tmp / "qa" / "adjudication", store=store)
         self.answers = self.tmp / "answers"
         self.answers.mkdir()
+        self.explain_file = base / "faraid" / "explain.jsonl"
 
     # ── أدوات ──
     def answer(self, body: dict, name: str = "out_a.json"):
@@ -133,7 +138,8 @@ class _Base(unittest.TestCase):
              "excerpt": "ولا يرث هو ممن مات شيا وبه قال ابو ثور"}]})
 
     def snapshot(self):
-        files = [self.part, self.queue, self.base / "ids.lock", self.paths.log]
+        files = [self.part, self.queue, self.base / "ids.lock", self.paths.log, self.explain_file,
+                 self.paths.explain_log]
         return {f: (f.read_bytes() if f.exists() else None) for f in files}
 
     def ingest(self, dry=False):
@@ -141,6 +147,45 @@ class _Base(unittest.TestCase):
 
     def ent(self):
         return {r["id"]: r for r in _r(self.part) if r.get("id")}
+
+    def abstain_on(self, qid, sheet="2026-10-01_v5"):
+        d = self.tmp / "qa" / "adjudication" / sheet
+        d.mkdir(parents=True)
+        (d / "key.json").write_text(json.dumps({"items": {"c001": {"qawl": qid, "kind": "real"}}}), encoding="utf-8")
+        (d / "verdicts.json").write_text(json.dumps([{"id": "c001", "verdict": "abstain", "why": "مبهم"}]),
+                                         encoding="utf-8")
+
+    def claim_of(self, qid):
+        return self.ent()[qid]["claims"][0]
+
+    def add_explanation(self, cites: list[str]):
+        """شرحا المسألة (ميسَّرٌ ومتخصّص، بلغتين) متحقَّقان مربوطان، وجملتُهما الوحيدة تُسند إلى `cites`."""
+        rows = []
+        for level in ("simple", "expert"):
+            key = f"text:faraid.b10.muba.explain_{level}.v1"
+            for lang, body in (("ar", "في المسألة خلاف."), ("en", "The question is disputed.")):
+                rows.append({"entity": "Text", "id": f"{key}.{lang}", "key": key, "owner_ref": M,
+                             "kind": f"explain_{level}", "lang": lang, "level": level, "body": body,
+                             "provenance": "machine+verified", "source_lang": "ar", "sentence_claims": [cites]})
+        _w(self.explain_file, rows)
+        part = _r(self.part)
+        for r in part:
+            if r.get("id") == M:
+                r["explain_simple_key"] = "text:faraid.b10.muba.explain_simple.v1"
+                r["explain_expert_key"] = "text:faraid.b10.muba.explain_expert.v1"
+        _w(self.part, part)
+        self.assertEqual([], load(self.base).errors)
+
+    def retire_elsewhere(self, cid: str, reason: str):
+        """ما يفعله إصلاحٌ آخر (‏`retag` أو `curate reframe`) بدعوى: يقاعدها بسببه، ويُنزل قولَها R0 إن لم تبقَ له دعوى."""
+        rows = _r(self.part)
+        e = {r["id"]: r for r in rows if r.get("id")}
+        k = e[cid]
+        k["status"], k["history"] = "retired", k.get("history", []) + [f"2026-09-30 تقاعد: {reason}"]
+        q = e[k["subject_ref"]]
+        if all(e[c]["status"] == "retired" for c in q["claims"]):
+            q["trust"] = "R0"
+        _w(self.part, rows)
 
 
 class Recast(_Base):
@@ -279,13 +324,6 @@ class Recast(_Base):
         self.assertTrue(any("حكمان متناقضان" in e for e in s["errors"]), s["errors"])
         self.assertEqual(before, self.snapshot())
 
-    def abstain_on(self, qid, sheet="2026-10-01_v5"):
-        d = self.tmp / "qa" / "adjudication" / sheet
-        d.mkdir(parents=True)
-        (d / "key.json").write_text(json.dumps({"items": {"c001": {"qawl": qid, "kind": "real"}}}), encoding="utf-8")
-        (d / "verdicts.json").write_text(json.dumps([{"id": "c001", "verdict": "abstain", "why": "مبهم"}]),
-                                         encoding="utf-8")
-
     def test_drop_tags_the_masala_so_the_pack_does_not_feign_consensus(self):
         self.answer({"qawl": STUCK, "drop": True, "why": "حكمٌ مركّب"})
         self.ingest()
@@ -354,9 +392,121 @@ class Recast(_Base):
         self.assertEqual(before, self.snapshot())
 
 
+# ══ المولودُ من `curate reframe`: مولودٌ بعلامته، ويُسقطه finalize ════════════════════════════════
+RF = "qawl:faraid.b10.muba.hanafi"          # وُلد من reframe (علامتُه في دعواه لا في اسمه)
+RF_OLD = "qawl:faraid.b10.muba.hanafi.9"    # القديمُ الذي أُعيد ترميزه: دعواه متقاعدةٌ بعلامة التقاعد
+
+
+class Reframed(_Base):
+    def add_reframed(self):
+        rows = _r(self.part)
+        old = _qawl(RF_OLD, "hanafi", "THABIT", P10[0], 10, "retired", "R0", "أبو حنيفة")
+        old[1]["history"] = [f"2026-09-30 تقاعد: {curate.REFRAME_MARK}: {RF} (THABIT←JAIZ) — س"]
+        new = _qawl(RF, "hanafi", "JAIZ", P10[0], 10, "disputed", "R0", "أبو حنيفة")
+        new[1]["verifier"] = {"models": [], "agree": False}
+        new[1]["extractor"] = {"model": curate.REFRAME_WRITER, "version": curate.REFRAME_VERSION,
+                               "run": "curate:2026-09-30"}
+        new[1]["history"] = [f"2026-09-30 {curate.REFRAME_MARK} من {RF_OLD} (THABIT←JAIZ) بعد صياغة السؤال "
+                             "ثنائياً: س — ينتظر تحكيماً أعمى"]
+        _w(self.part, rows + old + new)
+        _w(self.queue, _r(self.queue) + [{"why": DISPUTE, "qawl": RF, "excerpt": P10[0], "recoded_from": RF_OLD,
+                                          "model": curate.REFRAME_WRITER, "verifier": {"agree": False, "why": "س"}}])
+        self.assertEqual([], load(self.base).errors)
+
+    def test_the_mark_not_the_name_makes_it_born(self):
+        mark = f"2026-09-30 {curate.REFRAME_MARK} من qawl:x — ينتظر تحكيماً أعمى"
+        for k, want in (({"extractor": {"version": curate.REFRAME_VERSION}}, True),
+                        ({"history": [mark]}, True),
+                        ({"history": [f"2026-09-30 تقاعد: {curate.REFRAME_MARK}: qawl:y (JAIZ←THABIT)"]}, False),
+                        ({"extractor": {"version": "v"}, "history": ["2026-09-30 تحكيمٌ آليّ"]}, False)):
+            self.assertEqual(want, recast._reframe_born(k), k)
+        self.add_reframed()
+        kids = recast.born(self.paths)
+        self.assertIn(RF, kids)
+        self.assertEqual(set(), {RF_OLD, STUCK, FRESH, GOOD} & kids)          # القديمُ والمعتادُ ليسا مولودين
+        self.assertEqual(kids, recast.born(self.paths, recast._pack_rows(self.paths, "faraid")))
+
+    def test_reframe_born_stuck_opinion_is_dropped_for_good_with_the_tag(self):
+        self.add_reframed()
+        self.assertEqual([], recast.finalize("faraid", self.paths, stamp="2026-10-01")["dropped"])  # لم يُحكَّم بعد
+        self.abstain_on(RF)
+        self.assertIn(RF, recast.eligible(self.paths, "faraid"))
+        # ⛔ لا يُصدَّر لإعادة الصياغة ولا يُقبل له جواب: مسارُه finalize
+        self.assertEqual([], [f for f in recast.export("faraid", self.tmp / "facts", self.paths) if "hanafi" in f.name])
+        before = self.snapshot()
+        self.answer({"qawl": RF, "drop": True, "why": "تجربة"}, name="out_rf.json")
+        self.assertTrue(any("لا يُعاد صياغتُه ثانيةً" in e for e in self.ingest()["errors"]))
+        self.assertEqual(before, self.snapshot())
+        dry = recast.finalize("faraid", self.paths, dry_run=True, stamp="2026-10-01")
+        self.assertEqual(([RF], False), (dry["dropped"], dry["applied"]))
+        self.assertEqual(before, self.snapshot())
+        s = recast.finalize("faraid", self.paths, stamp="2026-10-01")
+        self.assertEqual([RF], s["dropped"])                                  # والمتوقَّفُ فيه غيرُ المولود لا يُمسّ
+        e = self.ent()
+        k = e[e[RF]["claims"][0]]
+        self.assertEqual("retired", k["status"])
+        self.assertIn(f"{curate.REFRAME_MARK} ثم أُسقط نهائياً: {recast.FINAL_WHY_REFRAME}", k["history"][-1])
+        self.assertEqual([f"unformulated:{RF}"], e[M]["tags"])
+        self.assertEqual("disputed", e[e[STUCK]["claims"][0]]["status"])
+        self.assertIn(RF, pack.rejected_qawls(load(self.base)))
+        self.assertNotIn(RF, [r["qawl"] for r in _r(self.queue)])
+        last = _r(self.paths.log)[-1]
+        self.assertEqual((RF, True, True, "recast-finalize"), (last["old"], last["drop"], last["final"], last["by"]))
+        after = self.snapshot()
+        self.assertFalse(recast.finalize("faraid", self.paths, stamp="2026-10-01")["applied"])
+        self.assertEqual(after, self.snapshot())
+
+
+# ══ الشرحُ المربوطُ الذي يُسند إلى دعوى تقاعدت ═══════════════════════════════════════════════════
+KEYS = (f"{M}:explain_expert_key", f"{M}:explain_simple_key")
+
+
+class Explanations(_Base):
+    def test_retiring_a_cited_claim_unlinks_the_explanation_and_logs_why(self):
+        stuck = self.claim_of(STUCK)
+        self.add_explanation([stuck, self.claim_of(GOOD)])
+        self.answer({"qawl": STUCK, "drop": True, "why": "حكمٌ مركّب"})
+        self.assertEqual([STUCK], self.ingest()["dropped"])
+        e = self.ent()
+        self.assertEqual(set(), set(recast.EXPLAIN_FIELDS) & set(e[M]))       # المفتاحان رُفعا عن المسألة…
+        self.assertEqual(4, len(_r(self.explain_file)))                       # …والنصُّ باقٍ تاريخاً
+        logs = _r(self.paths.explain_log)
+        self.assertEqual(({"unlink_explain"}, {"recast"}, [[stuck]] * 2),
+                         ({x["op"] for x in logs}, {x["by"] for x in logs}, [x["claims"] for x in logs]))
+        self.assertEqual(sorted(KEYS), sorted(_r(self.paths.log)[-1]["unlinked"]))
+        self.assertEqual([], [x for x in corpus_guard(load(self.base)) if "ليست نشطةً" in x])
+
+    def test_explanation_citing_no_retired_claim_stays_linked(self):
+        self.add_explanation([self.claim_of(GOOD)])
+        self.answer({"qawl": STUCK, "drop": True, "why": "حكمٌ مركّب"})
+        self.ingest()
+        self.assertEqual("text:faraid.b10.muba.explain_expert.v1", self.ent()[M]["explain_expert_key"])
+        self.assertFalse(self.paths.explain_log.exists())
+        self.assertNotIn("unlinked", _r(self.paths.log)[-1])
+
+    def test_unlink_stale_repairs_what_an_earlier_settle_left_linked(self):
+        good = self.claim_of(GOOD)
+        self.add_explanation([good])
+        self.retire_elsewhere(good, "أُعيدت صياغته: qawl:x — كشفه مسحُ D-128: س")   # حسمٌ قديمٌ لم يفكّ الشرح
+        self.assertTrue(any("ليست نشطةً" in x for x in corpus_guard(load(self.base))))
+        before = self.snapshot()
+        self.assertEqual(2, len(recast.unlink_stale("faraid", self.paths, dry_run=True, stamp="2026-10-01")))
+        self.assertEqual(before, self.snapshot())
+        got = recast.unlink_stale("faraid", self.paths, stamp="2026-10-01")
+        self.assertEqual(sorted(KEYS), sorted(f"{u['masala']}:{u['field']}" for u in got))
+        after = self.snapshot()
+        for f in (self.queue, self.base / "ids.lock", self.paths.log, self.explain_file):   # لا أثرَ آخر
+            self.assertEqual(before[f], after[f])
+        self.assertEqual([], [x for x in corpus_guard(load(self.base)) if "ليست نشطةً" in x])
+        self.assertEqual({"recast-unlink-explain"}, {x["by"] for x in _r(self.paths.explain_log)})
+        self.assertEqual([], recast.unlink_stale("faraid", self.paths, stamp="2026-10-01"))  # التكرارُ بلا أثر
+        self.assertEqual(after, self.snapshot())
+
+
 # ══ الإعادةُ المسبَّبة (‏requeue): قولٌ مقبولٌ كشف مسحٌ خطأه ═══════════════════════════════════════
 GOOD_WHY = "قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض"
 CORR = "qawl:faraid.b10.muba.other"                  # قولٌ بدعويين: أصلٌ وموضعُ تعاضدٍ أوسعُ قائلاً
+RETAG_WHY = "المقتطف من الشرح الكبير لا من متن المغني — D-014 (ص10، `retag`)"
 
 
 class Requeue(_Base):
@@ -558,6 +708,81 @@ class Requeue(_Base):
         self.assertNotIn("tags", e[M])                                       # القولُ باقٍ: لا إيهامَ اتفاق
         self.assertIn(CORR, pack.pack_corpus("faraid", self.base).entities)
         self.assertEqual([], recast.held("faraid", self.paths))
+
+    # ── زال العيبُ بإصلاحٍ آخر قبل الحسم ──
+    def cured_why(self, rest=""):
+        return f"زال العيب بإصلاحٍ آخر: الدعوى المسمّاة تقاعدت ({RETAG_WHY}){rest}"
+
+    def test_named_claim_retired_by_another_fix_settles_by_a_log_line_alone(self):
+        self.requeue()
+        self.retire_elsewhere(self.good_claim, RETAG_WHY)
+        self.assertEqual([GOOD], [r["qawl"] for r in recast.held("faraid", self.paths)])   # كان عالقاً أبداً
+        before = self.snapshot()
+        dry = recast.finalize("faraid", self.paths, dry_run=True, stamp="2026-10-01")
+        why = self.cured_why("؛ ولم تبقَ للقول دعوى حيّة")
+        self.assertEqual(([(GOOD, why)], False), (dry["cured"], dry["applied"]))
+        self.assertEqual(before, self.snapshot())                            # التجربةُ لا تكتب
+        s = recast.finalize("faraid", self.paths, stamp="2026-10-01")
+        self.assertEqual(([(GOOD, why)], [], [], True), (s["cured"], s["settled"], s["dropped"], s["applied"]))
+        after = self.snapshot()
+        for f, b in before.items():                                          # ⛔ بلا مسٍّ للمدوّنة ولا الطابور ولا القفل
+            if f != self.paths.log:
+                self.assertEqual(b, after[f], f)
+        (line,) = _r(self.paths.log)
+        self.assertEqual((GOOD, self.good_claim, True, True, True, False, why, "recast-finalize"),
+                         (line["old"], line["claim"], line["requeue"], line["settled"], line["cured"], line["drop"],
+                          line["why"], line["by"]))
+        self.assertEqual([], recast.held("faraid", self.paths))
+        self.assertNotIn("tags", self.ent()[M])                              # لا وسمَ: الإصلاحُ الآخرُ صاحبُ القرار
+        self.assertFalse(recast.finalize("faraid", self.paths, stamp="2026-10-01")["applied"])   # التكرارُ بلا أثر
+        self.assertEqual(after, self.snapshot())
+
+    def test_cured_corroboration_locus_keeps_the_opinion_with_its_other_claim(self):
+        self.add_corroborated()
+        self.requeue(("3",))
+        self.retire_elsewhere("claim:corr2", RETAG_WHY)
+        part = self.part.read_bytes()
+        s = recast.finalize("faraid", self.paths, stamp="2026-10-01")
+        self.assertEqual([(CORR, self.cured_why())], s["cured"])             # بقيت له دعوى حيّة
+        self.assertEqual(part, self.part.read_bytes())
+        e = self.ent()
+        self.assertEqual(("active", "R1"), (e["claim:corr1"]["status"], e[CORR]["trust"]))
+        self.assertNotIn("tags", e[M])
+        self.assertEqual([], recast.held("faraid", self.paths))
+
+    def test_cure_precedes_a_replacement_still_awaiting_its_sheet(self):
+        self.requeue()
+        self.opposite_answer()
+        self.ingest()
+        new = "qawl:faraid.b10.muba.maliki.2"
+        self.retire_elsewhere(self.good_claim, RETAG_WHY)
+        s = recast.finalize("faraid", self.paths, stamp="2026-10-01")
+        self.assertEqual(([GOOD], [], []), ([o for o, _ in s["cured"]], s["pending"], s["settled"]))
+        e = self.ent()
+        self.assertEqual("disputed", e[e[new]["claims"][0]]["status"])      # البديلُ يُحكَّم لذاته
+        self.assertIn(new, [r["qawl"] for r in _r(self.queue)])
+        self.assertEqual([], recast.held("faraid", self.paths))
+        self.accept(new)
+        again = recast.finalize("faraid", self.paths, stamp="2026-10-02")
+        self.assertEqual(([], [], False), (again["settled"], again["cured"], again["applied"]))   # لا حسمَ ثانٍ
+
+    def test_settle_unlinks_the_explanation_that_cites_the_retired_claim(self):
+        # حالةُ b283: حُسم القديمُ ببديله فتقاعدت دعواه المسمّاة، وشرحا المسألة يحيلان إليها
+        self.requeue()
+        self.opposite_answer()
+        self.ingest()
+        new = "qawl:faraid.b10.muba.maliki.2"
+        self.accept(new)
+        self.add_explanation([self.good_claim, self.claim_of(FRESH)])
+        before = self.snapshot()
+        dry = recast.finalize("faraid", self.paths, dry_run=True, stamp="2026-10-01")
+        self.assertEqual(sorted(KEYS), dry["unlinked"])
+        self.assertEqual(before, self.snapshot())
+        s = recast.finalize("faraid", self.paths, stamp="2026-10-01")
+        self.assertEqual(([(GOOD, [new])], sorted(KEYS)), (s["settled"], s["unlinked"]))
+        self.assertEqual(set(), set(recast.EXPLAIN_FIELDS) & set(self.ent()[M]))
+        self.assertEqual([[self.good_claim]] * 2, [x["claims"] for x in _r(self.paths.explain_log)])
+        self.assertEqual([], [x for x in corpus_guard(load(self.base)) if "ليست نشطةً" in x])
 
     def test_pack_build_refuses_while_an_opinion_is_held(self):
         self.requeue()

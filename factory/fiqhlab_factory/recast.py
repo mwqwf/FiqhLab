@@ -28,9 +28,13 @@
         python -m fiqhlab_factory.recast export <pack> --out DIR
         python -m fiqhlab_factory.recast ingest <pack> --dir DIR [--dry-run]
         python -m fiqhlab_factory.recast finalize <pack> [--dry-run]   # المولودُ المتوقَّفُ فيه ثانيةً ⇐ إسقاطٌ نهائيّ
+        python -m fiqhlab_factory.recast unlink-explain <pack> [--dry-run]   # فكُّ شرحٍ يُسند إلى دعوى متقاعدة
 
 ⛔ `drop` يَسِم المسألةَ `unformulated:<القول القديم>` في `tags` (كـ`merged_into:` في `curate`): إسقاطُ قولٍ
-   من مسألةٍ خلافية يوهم الاتفاق (INV-12). ⛔ وحارسُ الحلقة: المولودُ من recast (سجلُّه) لا يُعاد صياغتُه.
+   من مسألةٍ خلافية يوهم الاتفاق (INV-12). ⛔ وحارسُ الحلقة: المولودُ من إعادة صياغةٍ أو ترميز لا يُعاد صياغتُه —
+   المولودُ من recast بسجلّه، والمولودُ من `curate reframe` (D-128) بعلامته المسجّلة في دعواه (‏`born`).
+⛔ وكلُّ دعوى يقاعدها `_write` تفكّ ربطَ شرحِ مسألتها المربوطِ الذي تُسند جملُه إليها (‏`_unlink_explain`،
+   كما في `retag cascade`): يُرفع المفتاحان عن المسألة ويبقى النصُّ تاريخاً، والسببُ في `qa/explain_log.jsonl`.
 
 **الإعادةُ المسبَّبة (‏`requeue`، بعد مسح D-128):** قولٌ **مقبول** (R1+) كشف مسحٌ خطأه يُسجَّل في
 `qa/recast_requeue.jsonl` بسببه («كشفه مسحُ D-128: …») فيصير مؤهّلاً لـ`export`/`ingest` — ولا تُمسّ رتبتُه
@@ -38,6 +42,8 @@
 دعوى القديم المسمّاةُ وحدها (موضعُ التعاضد يُفكّ ويبقى القولُ بدعاواه الأخرى)؛ ورُدّت البدائلُ كلُّها ⇐
 يُسقط بسببه ويُوسَم؛ و`drop` من الكاتب ⇐ يُسقط فوراً بسببه ويُوسَم. ⛔ وما دام فيه مُعادٌ لم يُحسم
 فالحزمةُ محجوزة (‏`held` في `ready` و`pack.build`): لا يُشحن ما ثبت خطؤه، ولا يُقاعَد قبل بديله.
+وإن زال العيبُ بإصلاحٍ آخر قبل الحسم (تقاعدت الدعوى المسمّاةُ بـ`retag` أو `curate reframe`…، أو لم تبقَ
+للقول دعوى حيّة) حسمه `finalize` **بسطر سجلٍّ وحده بلا مسٍّ للمدوّنة ولا وسم**: «زال العيب بإصلاحٍ آخر: …».
 """
 from __future__ import annotations
 
@@ -49,6 +55,7 @@ from pathlib import Path
 
 from .arabic import normalize
 from .claims import ROOT, expr_vars, load, write_lock
+from .curate import REFRAME_MARK, REFRAME_VERSION
 from .extract import HUKMS, MADHHABS, bind, bind_to_masala, claim_rows, slug
 from .reextract import pages_of
 from .review import DISPUTE, _rows
@@ -59,6 +66,10 @@ VERSION = "recast.v1"
 MARK = "أُعيدت صياغته"          # علامةُ التقاعد في `history`: بها يُعرف المطبَّق فيُتخطّى
 UNFORMULATED = "unformulated:"  # وسمُ المسألة التي أُسقط منها قولٌ لم يُصَغ (INV-12: لا يُوهم الاتفاق)
 FINAL_WHY = "توقّف فيه الحكّام بعد إعادة الصياغة"
+FINAL_WHY_REFRAME = "توقّف فيه الحكّام بعد إعادة الترميز (‏`curate reframe`)"
+CURED = "زال العيب بإصلاحٍ آخر"    # حسمُ المُعاد الذي تقاعدت دعواه المسمّاةُ بغير recast (سطرُ سجلٍّ وحده)
+EXPLAIN_FIELDS = ("explain_simple_key", "explain_expert_key")   # كما في `retag` و`curate`
+EXPLAIN_KINDS = ("explain_simple", "explain_expert")
 EDGE = 300                       # قربُ المقتطف من حدّ الصفحة (بأحرف النصّ المطبَّع) الذي تُضمّ له المجاورة
 OPS = ("eq", "ne", "in", "lt", "le", "gt", "ge", "has")
 
@@ -67,7 +78,8 @@ class Paths:
     """مواضعُ القراءة والكتابة — افتراضُها المدوّنةُ الحقيقية، وتُمرَّر غيرَها في الاختبار."""
 
     def __init__(self, base: Path | None = None, queue: Path | None = None, log: Path | None = None,
-                 adjudication: Path | None = None, store: Path | None = None, requeue: Path | None = None):
+                 adjudication: Path | None = None, store: Path | None = None, requeue: Path | None = None,
+                 explain_log: Path | None = None):
         self.base = base or ROOT / "claims"
         self.queue = queue or ROOT / "qa" / "review_queue.jsonl"
         self.log = log or ROOT / "qa" / "recast_log.jsonl"
@@ -77,6 +89,9 @@ class Paths:
         # فلا يعدّه `adjudicate` ولا `reconcile_rows` بنداً للحَكَم (فلا حكمَ أعمى على ما لم يُكتب بديلُه)
         self.requeue = requeue or (self.log.parent / "recast_requeue.jsonl" if log else
                                    ROOT / "qa" / "recast_requeue.jsonl")
+        # سجلُّ الشروح (‏`explain`): فيه سببُ كلِّ شرحٍ فُكّ ربطُه لأنّ دعوى يُسند إليها تقاعدت هنا
+        self.explain_log = explain_log or (self.log.parent / "explain_log.jsonl" if log else
+                                           ROOT / "qa" / "explain_log.jsonl")
 
 
 def _dump(rows: list[dict]) -> str:
@@ -106,9 +121,27 @@ def last_verdicts(p: Paths) -> dict[str, tuple[str, str, str]]:
     return out
 
 
-def born(p: Paths) -> set[str]:
-    """الأقوالُ المولودةُ من إعادة صياغة (من `qa/recast_log.jsonl`): لا تُعاد صياغتُها ثانيةً — حارسُ الحلقة."""
-    return {n for r in _rows(p.log) for n in r.get("new", [])}
+def _reframe_born(k: dict) -> bool:
+    """أهذه دعوى كتبها `curate reframe` لقولٍ جديد؟ بعلامتيه المسجّلتين لا بمعرّف القول: نسخةُ الكاتب في
+    `extractor.version`، أو سطرُ التاريخ «<التاريخ> أُعيد ترميزه من <القديم> …» (أمّا دعوى القديم المتقاعدة
+    فسطرُها «تقاعد: أُعيد ترميزه: …» فلا تُعدّ)."""
+    return (k.get("extractor") or {}).get("version") == REFRAME_VERSION or any(
+        str(h).split(" ", 1)[-1].startswith(f"{REFRAME_MARK} من ") for h in k.get("history", []))
+
+
+def born(p: Paths, files: dict[Path, list[dict]] | None = None) -> set[str]:
+    """الأقوالُ المولودةُ من إعادة صياغةٍ أو ترميز: لا تُعاد صياغتُها ثانيةً — حارسُ الحلقة.
+
+    - المولودُ من recast: من سجلّه (‏`qa/recast_log.jsonl`، حقل `new`).
+    - المولودُ من `curate reframe` (إعادة صوغ أسئلة القيمة، D-128): من علامته في دعاواه (‏`_reframe_born`).
+      ⛔ بلا هذا كان المولودُ من reframe إن توقّف فيه الحكّامُ يبقى R0 أبداً: لا يُسقطه `finalize`.
+    `files` صفوفُ الحزمة (‏`_pack_rows`)؛ وإن غابت قُرئت الحزمُ كلُّها من `p.base`."""
+    out = {n for r in _rows(p.log) for n in r.get("new", [])}
+    if files is None:
+        files = {f: _rows(f) for f in sorted(p.base.glob("*/*.jsonl"))}
+    out |= {r["subject_ref"] for rows in files.values() for r in rows
+            if r.get("entity") == "Claim" and r.get("subject_ref") and _reframe_born(r)}
+    return out
 
 
 def _requeue_log(p: Paths) -> tuple[dict[str, dict], set[str]]:
@@ -187,7 +220,7 @@ def requeue(pack: str, src: Path, tiers: list[str], p: Paths | None = None, dry_
     files = _pack_rows(p, pack)
     ix = _index(files)
     claims = sorted(k for k, (_, r) in ix.items() if r.get("entity") == "Claim")
-    kids = born(p)
+    kids = born(p, files)
     have = {r.get("qawl") for r in _rows(p.requeue)}
     errors, recs, skipped, seen = [], [], [], set()
     for tier in tiers:
@@ -214,7 +247,7 @@ def requeue(pack: str, src: Path, tiers: list[str], p: Paths | None = None, dry_
                 if q.get("entity") != "Qawl":
                     errors.append(f"{where}: ليست دعوى قول")
                 elif qid in kids:
-                    errors.append(f"{where}: وُلد من إعادة صياغةٍ سابقة فلا يُعاد صياغتُه ثانيةً")
+                    errors.append(f"{where}: وُلد من إعادة صياغةٍ أو ترميزٍ سابق فلا يُعاد صياغتُه ثانيةً")
                 elif qid in have and (k.get("status") != "active" or _recast_done(ix, q)):
                     skipped.append(qid)            # أُعيد ثم حُسم: التكرارُ بلا أثر
                 elif q.get("trust") == "R0" or k.get("status") == "disputed":
@@ -340,7 +373,7 @@ def export(pack: str, out: Path, p: Paths | None = None, kitab: str | None = Non
     p = p or Paths()
     files = _pack_rows(p, pack)
     ix = _index(files)
-    kids = born(p)
+    kids = born(p, files)
     # المولودُ مسارُه finalize، والمُعادُ الذي كُتب بديلُه ينتظر تحكيمَه فلا يُصدَّر ثانيةً
     todo = {q: t for q, t in eligible(p, pack, files).items() if q not in kids and not t.get("pending")}
     sources = _sources(p)
@@ -545,7 +578,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
     files = _pack_rows(p, pack)
     ix = _index(files)
     todo = eligible(p, pack, files)
-    kids = born(p)
+    kids = born(p, files)
     pending, _ = _requeue_log(p)
     lock = p.base / "ids.lock"
     taken = set(lock.read_text(encoding="utf-8").split()) if lock.exists() else set()
@@ -576,7 +609,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             skipped.append(qid)            # مُعادٌ كُتب بديلُه وينتظر تحكيمَه: التكرارُ بلا أثر
             continue
         if qid in kids:
-            errors.append(f"{where}: وُلد من إعادة صياغةٍ سابقة فلا يُعاد صياغتُه ثانيةً — مسارُه `recast finalize`")
+            errors.append(f"{where}: وُلد من إعادة صياغةٍ أو ترميزٍ سابق فلا يُعاد صياغتُه ثانيةً — مسارُه `recast finalize`")
             continue
         if qid not in todo:
             errors.append(f"{where}: ليس قولاً R0 متوقَّفاً فيه (بندُ نزاع + دعوى مختلفٌ فيها + آخرُ حكمٍ توقّف)"
@@ -687,8 +720,77 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
     return stats
 
 
-def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict], stamp: str) -> None:
-    """الكتابة: لقطةٌ، ففحصٌ قبل، فكتابة، ففحصٌ بعد، فردٌّ عند خطأٍ جديد، فقفلٌ، فسطرُ سجلّ."""
+def _targets(x: dict, old: dict) -> set[str]:
+    """الدعاوى التي يقاعدها بندُ الخطّة: المُعادُ بمسح تُقاعَد دعواه المسمّاةُ وحدها، ولا شيءَ منه قبل حسم
+    بديله (‏`keep_old`)؛ وغيرُه كلُّ دعاواه."""
+    return set() if x.get("keep_old") else {x["claim"]} if x.get("claim") else set(old["claims"])
+
+
+def _unlink_explain(files: dict[Path, list[dict]], gone: set[str]) -> list[dict]:
+    """شرحٌ مربوطٌ تُسند جملُه (‏`sentence_claims`) إلى دعوى من `gone` بُني على حقائقَ سقطت: يُرفع مفتاحا
+    الشرح عن مسألته ويبقى نصُّه تاريخاً (كما في `retag cascade` و`curate reframe`)، فلا يُشحن
+    (‏`explain.drop_unverified_explanations`) ولا يُحمِّر `corpus_guard` ولا `drift_guard`.
+    يعدّل صفوفَ المسائل في `files` مكانها، ويعيد لكلّ مفتاحٍ فُكّ `{masala, field, key, claims}`.
+    ⛔ المسألةُ المتقاعدة لا تُمسّ: شرحُها تاريخٌ لا يُشحن أصلاً (‏`corpus_guard` يتخطّاها)."""
+    if not gone:
+        return []
+    refs: dict[str, set[str]] = {}
+    for rows in files.values():
+        for t in rows:
+            if t.get("entity") == "Text" and t.get("kind") in EXPLAIN_KINDS:
+                hit = {i for ids in t.get("sentence_claims") or [] for i in ids} & gone
+                if hit:
+                    refs.setdefault(t["key"], set()).update(hit)
+    out = []
+    for rows in files.values():
+        for m in rows:
+            if m.get("entity") != "Masala" or m.get("status") == "retired":
+                continue
+            hit = sorted({i for f in EXPLAIN_FIELDS if m.get(f) for i in refs.get(m[f], ())})
+            if not hit:
+                continue
+            for f in EXPLAIN_FIELDS:   # المفتاحان معاً: الشرحان كُتبا وحُكّما على حقائقَ واحدة
+                if m.get(f):
+                    out.append({"masala": m["id"], "field": f, "key": m.pop(f), "claims": hit})
+    return out
+
+
+def _log(p: Paths, pack: str, plan: list[dict], stamp: str) -> None:
+    """سطرُ سجلّ recast لكلّ بندٍ من الخطّة (إلحاقيّ)."""
+    p.log.parent.mkdir(parents=True, exist_ok=True)
+    with p.log.open("a", encoding="utf-8") as fh:
+        for x in plan:
+            fh.write(json.dumps({"date": stamp, "pack": pack, "old": x["old"], "new": x["new"], "drop": x["drop"],
+                                 "why": x["why"], "by": x.get("by", WRITER), "version": VERSION, "machine": True,
+                                 "answer_sha": x.get("sha", ""),
+                                 **({"masala": x["masala"], "tag": x["tag"]} if x.get("tag") else {}),
+                                 **({"requeue": True, "claim": x["claim"], "scan_why": x["requeue"]["why"]}
+                                    if x.get("requeue") else {}),
+                                 **({"settled": True, "accepted": x.get("accepted", [])} if x.get("settle") else {}),
+                                 **({"cured": True} if x.get("cured") else {}),
+                                 **({"final": True} if x.get("final") else {}),
+                                 **({"unlinked": x["unlinked"]} if x.get("unlinked") else {})},
+                                ensure_ascii=False) + "\n")
+
+
+def _explain_log(p: Paths, unlinked: list[dict], stamp: str, why: str, by: str) -> None:
+    """سببُ كلِّ شرحٍ فُكّ ربطُه في `qa/explain_log.jsonl` (إلحاقيّ؛ سطرٌ بـ`op` لا بـ`key_sha`)."""
+    if not unlinked:
+        return
+    p.explain_log.parent.mkdir(parents=True, exist_ok=True)
+    with p.explain_log.open("a", encoding="utf-8") as fh:
+        for u in unlinked:
+            fh.write(json.dumps({"date": stamp, "op": "unlink_explain", "masala": u["masala"], "field": u["field"],
+                                 "key": u["key"], "claims": u["claims"],
+                                 "why": f"{why} ({'، '.join(u['claims'])})", "by": by}, ensure_ascii=False) + "\n")
+
+
+UNLINK_WHY = "شرحٌ يُسند إلى دعوى تقاعدت بـ`recast` — بُني على حقائقَ سقطت، ويبقى نصُّه تاريخاً"
+
+
+def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict], stamp: str) -> list[dict]:
+    """الكتابة: لقطةٌ، ففحصٌ قبل، فكتابة، ففحصٌ بعد، فردٌّ عند خطأٍ جديد، فقفلٌ، فسطرُ سجلّ.
+    يعيد ما فُكّ من ربط الشروح (‏`_unlink_explain`)."""
     lock = p.base / "ids.lock"
     snap_files = {f: f.read_text(encoding="utf-8") for f in files}
     q_before = p.queue.read_text(encoding="utf-8") if p.queue.exists() else None
@@ -697,19 +799,20 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
     queue = _rows(p.queue)
     olds = {x["old"] for x in plan}
     rerank: set[str] = set()
+    retired_now: dict[str, str] = {}   # دعوى تقاعدت في هذا الشوط ← قولُها القديم
     for x in plan:
         rows = files[x["file"]]
         scan = f" — {x['requeue']['why']}" if x.get("requeue") else ""
         reason = (f"{MARK}: {'، '.join(x.get('accepted') or x['new'])}{scan}" if not x["drop"]
-                  else f"{MARK} ثم أُسقط نهائياً: {x['why']}" if x.get("final")
+                  else f"{x.get('mark', MARK)} ثم أُسقط نهائياً: {x['why']}" if x.get("final")
                   else f"{MARK}: لا قولَ ثابتاً في النصّ — {x['why']}{scan}")
         old = next(r for r in rows if r.get("id") == x["old"])
-        # المُعادُ بمسح: تُقاعَد دعواه المسمّاةُ وحدها، ولا شيءَ منه قبل حسم بديله (‏`keep_old`)
-        targets = set() if x.get("keep_old") else {x["claim"]} if x.get("claim") else set(old["claims"])
+        targets = _targets(x, old)
         for r in rows:
             if r.get("entity") == "Claim" and r.get("id") in targets and r.get("status") != "retired":
                 r["status"] = "retired"
                 r["history"] = r.get("history", []) + [f"{stamp} تقاعد: {reason}"]
+                retired_now[r["id"]] = x["old"]
         if x.get("claim") and targets:
             rerank.add(x["old"])
         rows += x["rows"]
@@ -723,6 +826,12 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
             if tag not in m.get("tags", []):
                 m["tags"] = sorted(set(m.get("tags", [])) | {tag})
             x["masala"], x["tag"] = mid, tag
+    # ⛔ والشرحُ المربوطُ الذي تُسند جملُه إلى دعوى تقاعدت الآن: يُفكّ ربطُه (وإلا احمرّ `corpus_guard`
+    #    و`drift_guard` بإحالةٍ إلى دعوى ليست نشطة — قِيس 2026-09-30 في b283 بعد حسم other.2)
+    unlinked = _unlink_explain(files, set(retired_now))
+    for x in plan:
+        mine = {c for c, o in retired_now.items() if o == x["old"]}
+        x["unlinked"] = [f"{u['masala']}:{u['field']}" for u in unlinked if mine & set(u["claims"])]
     queue = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") in olds)]
     queue += [it for x in plan for it in x["items"]]   # يلتقطها `adjudicate export` في ورقةٍ عمياء عادية
 
@@ -757,23 +866,36 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
     fresh = [e for e in _guard_errors(p, with_lock=True) if e not in before]
     if fresh:
         restore(fresh)
-    p.log.parent.mkdir(parents=True, exist_ok=True)
-    with p.log.open("a", encoding="utf-8") as fh:
-        for x in plan:
-            fh.write(json.dumps({"date": stamp, "pack": pack, "old": x["old"], "new": x["new"], "drop": x["drop"],
-                                 "why": x["why"], "by": x.get("by", WRITER), "version": VERSION, "machine": True,
-                                 "answer_sha": x.get("sha", ""),
-                                 **({"masala": x["masala"], "tag": x["tag"]} if x.get("tag") else {}),
-                                 **({"requeue": True, "claim": x["claim"], "scan_why": x["requeue"]["why"]}
-                                    if x.get("requeue") else {}),
-                                 **({"settled": True, "accepted": x.get("accepted", [])} if x.get("settle") else {}),
-                                 **({"final": True} if x.get("final") else {})},
-                                ensure_ascii=False) + "\n")
+    _log(p, pack, plan, stamp)
+    _explain_log(p, unlinked, stamp, UNLINK_WHY, "recast")
+    return unlinked
+
+
+def _cured(ix: dict, rec: dict) -> str:
+    """سببُ زوال العيب المسمّى في بند الإعادة بإصلاحٍ آخر، أو "" إن بقي.
+
+    زال إن تقاعدت الدعوى المسمّاة (‏`retag` أو `curate reframe`…) أو لم تبقَ للقول دعوى حيّة (نشطةٌ أو
+    مختلفٌ فيها). والسببُ من آخر سطر «تقاعد:» في تاريخ الدعوى المسمّاة. ⛔ ولا يُحكم بالزوال على غائب:
+    قولٌ أو دعوى ليسا في المدوّنة يبقيان محجوزين."""
+    q = ix.get(rec.get("qawl"), (None, {}))[1]
+    k = ix.get(rec.get("claim"), (None, {}))[1]
+    if q.get("entity") != "Qawl" or k.get("entity") != "Claim":
+        return ""
+    live = [c for c in q.get("claims", []) if ix.get(c, (None, {}))[1].get("status") in ("active", "disputed")]
+    if k.get("status") == "retired":
+        last = next((h.split("تقاعد:", 1)[1].strip() for h in reversed(k.get("history", []))
+                     if "تقاعد:" in str(h)), "") or "بلا سببٍ مسجَّلٍ في تاريخها"
+        return (f"{CURED}: الدعوى المسمّاة تقاعدت ({last})"
+                + ("" if live else "؛ ولم تبقَ للقول دعوى حيّة"))
+    return "" if live else f"{CURED}: لم تبقَ للقول دعوى حيّة"
 
 
 def settle_plan(p: Paths, pack: str, files: dict, gone: set[str] = frozenset()) -> tuple[list[dict], list[str]]:
-    """حسمُ القديم المُعاد بعد تحكيم بدائله: (الخطّة، المنتظَر).
+    """حسمُ القديم المُعاد: (الخطّة، المنتظَر).
 
+    - ⭐ زال العيبُ بإصلاحٍ آخر (‏`_cured`: تقاعدت الدعوى المسمّاةُ بغير recast، أو لم تبقَ للقول دعوى حيّة)
+      ⇐ يُحسم **بسطر سجلٍّ وحده** (‏`cured`)، بلا مسٍّ للمدوّنة ولا وسم؛ ويسبق ما بعده ولو كُتب له بديلٌ
+      ينتظر (فذاك قولٌ R0 يُحكَّم لذاته، وإن توقّف فيه أسقطه `finalize` كسائر المولود).
     - بديلٌ واحدٌ على الأقلّ قُبل (رتبةٌ فوق R0 ودعوى نشطة) وحُسم الباقي ⇐ تُقاعَد دعوى القديم المسمّاةُ
       «أُعيدت صياغته: <المقبول>» (ويخرج القولُ إن لم تبقَ له دعوى، أو تُحسب رتبتُه من الباقي).
     - رُدّت البدائلُ كلُّها أو أُسقطت (‏`gone`) ⇐ ثبت خطأ القديم ولا بديل: يُسقط بسبب المسح **ويُوسَم**
@@ -783,8 +905,15 @@ def settle_plan(p: Paths, pack: str, files: dict, gone: set[str] = frozenset()) 
     pending, _ = _requeue_log(p)
     open_ = {r["qawl"]: r for r in held(pack, p)}
     plan, waiting = [], []
+    for old, rec in sorted(open_.items()):
+        why = _cured(ix, rec)
+        if why:
+            plan.append({"old": old, "claim": rec["claim"], "requeue": rec, "settle": True, "cured": True,
+                         "drop": False, "accepted": [], "new": [], "rows": [], "items": [],
+                         "file": ix[old][0], "why": why, "by": "recast-finalize"})
+    cured = {x["old"] for x in plan}
     for old, line in sorted(pending.items()):
-        if old not in open_ or old not in ix:
+        if old not in open_ or old not in ix or old in cured:
             continue
         acc, wait = [], False
         for n in line["new"]:
@@ -807,37 +936,106 @@ def settle_plan(p: Paths, pack: str, files: dict, gone: set[str] = frozenset()) 
     return plan, waiting
 
 
+def _would_unlink(files: dict[Path, list[dict]], plan: list[dict]) -> list[dict]:
+    """للتجربة: ما يفكّه `_write` من ربط الشروح لو طُبّقت الخطّة — على نسخةٍ من الصفوف، بلا كتابة."""
+    import copy
+    files = copy.deepcopy(files)
+    ix = _index(files)
+    gone = {c for x in plan if not x.get("cured") for c in _targets(x, ix[x["old"]][1])
+            if ix.get(c, (None, {}))[1].get("status") != "retired"}
+    return _unlink_explain(files, gone)
+
+
+def _short(s: str, n: int = 220) -> str:
+    return s if len(s) <= n else s[:n] + "…"
+
+
 def finalize(pack: str, p: Paths | None = None, dry_run: bool = False, stamp: str | None = None) -> dict:
-    """حارسُ الحلقة: قولٌ وُلد من إعادة صياغة ثم توقّف فيه الحكّام **يُسقط نهائياً بوسم مسألته**،
-    فلا يُعاد صياغتُه أبداً ولا يبقى R0 يحجب التدقيق. ثم **يُحسم القديمُ المُعاد** بحسب تحكيم بدائله
-    (‏`settle_plan`). حتميٌّ بلا جواب كاتب، وتكرارُه بلا أثر. يُشغَّل بعد كلّ ورقة تحكيم."""
+    """حارسُ الحلقة: قولٌ وُلد من إعادة صياغةٍ أو ترميز (‏`born`) ثم توقّف فيه الحكّام **يُسقط نهائياً بوسم
+    مسألته**، فلا يُعاد صياغتُه أبداً ولا يبقى R0 يحجب التدقيق. ثم **يُحسم القديمُ المُعاد** (‏`settle_plan`):
+    بزوال عيبه بإصلاحٍ آخر (سطرُ سجلٍّ وحده)، أو بحسب تحكيم بدائله. حتميٌّ بلا جواب كاتب، وتكرارُه بلا
+    أثر. يُشغَّل بعد كلّ ورقة تحكيم."""
     p = p or Paths()
     stamp = stamp or time.strftime("%Y-%m-%d")
     files = _pack_rows(p, pack)
     ix = _index(files)
     todo = eligible(p, pack, files)
-    plan = [{"old": q, "drop": True, "why": FINAL_WHY, "rows": [], "new": [], "items": [], "file": ix[q][0],
-             "final": True, "by": "recast-finalize"} for q in sorted(set(todo) & born(p))]
+    kids = born(p, files)
+    reframed = {k[1]["subject_ref"] for k in ix.values() if k[1].get("entity") == "Claim" and _reframe_born(k[1])}
+    plan = [{"old": q, "drop": True, "rows": [], "new": [], "items": [], "file": ix[q][0], "final": True,
+             "by": "recast-finalize",
+             **({"why": FINAL_WHY_REFRAME, "mark": REFRAME_MARK} if q in reframed else {"why": FINAL_WHY})}
+            for q in sorted(set(todo) & kids)]
     stats = {"recast": [], "dropped": [x["old"] for x in plan], "skipped": [], "errors": [], "pending": [],
-             "settled": [], "applied": False}
+             "settled": [], "cured": [], "unlinked": [], "applied": False}
+    unlinked = _would_unlink(files, plan) if dry_run else []
     if plan and not dry_run:
-        _write(p, pack, files, plan, stamp)
+        unlinked += _write(p, pack, files, plan, stamp)
         stats["applied"] = True
         files = _pack_rows(p, pack)
     settle, waiting = settle_plan(p, pack, files, gone=set() if stats["applied"] else set(stats["dropped"]))
+    cured = [x for x in settle if x.get("cured")]
+    settle = [x for x in settle if not x.get("cured")]
     stats["settled"] = [(x["old"], x["accepted"]) for x in settle]
+    stats["cured"] = [(x["old"], x["why"]) for x in cured]
     stats["pending"] = waiting
-    say = (f"إسقاطٌ نهائيّ: {len(plan)}" + "".join(f"\n  {x['old']}" for x in plan)
-           + f"\nحسمُ المُعاد: {len(settle)} · ينتظر تحكيمَ بديله {len(waiting)}"
-           + "".join(f"\n  {x['old']} ⇐ " + ("، ".join(x["accepted"]) if x["accepted"]
-                                              else f"أُسقط ويُوسَم {UNFORMULATED}{x['old']} إن خرج") for x in settle))
-    if dry_run or not settle:
-        print(f"✓ ({'تجربة' if dry_run else 'تمّ' if stats['applied'] else 'لا جديد'}) {say}")
+    if dry_run:
+        unlinked += _would_unlink(files, settle)
+
+    def say() -> str:
+        un = sorted({f"{u['masala']}:{u['field']}" for u in unlinked})
+        return (f"إسقاطٌ نهائيّ: {len(plan)}" + "".join(f"\n  {x['old']}" for x in plan)
+                + f"\nحسمُ المُعاد بتحكيم بديله: {len(settle)} · ينتظر تحكيمَ بديله {len(waiting)}"
+                + "".join(f"\n  {x['old']} ⇐ " + ("، ".join(x["accepted"]) if x["accepted"]
+                                                   else f"أُسقط ويُوسَم {UNFORMULATED}{x['old']} إن خرج") for x in settle)
+                + f"\nحسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): {len(cured)}"
+                + "".join(f"\n  {x['old']} ⇐ {_short(x['why'])}" for x in cured)
+                + f"\nفكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: {len(un)}" + "".join(f"\n  {u}" for u in un))
+    if dry_run:
+        stats["unlinked"] = sorted({f"{u['masala']}:{u['field']}" for u in unlinked})
+        print(f"✓ (تجربة) {say()}")
         return stats
-    _write(p, pack, files, settle, stamp)
-    stats["applied"] = True
-    print(f"✓ {say}")
+    if cured:
+        _log(p, pack, cured, stamp)       # ⛔ لا `_write`: لا مسَّ للمدوّنة ولا للطابور ولا للقفل
+        stats["applied"] = True
+    if settle:
+        unlinked += _write(p, pack, files, settle, stamp)
+        stats["applied"] = True
+    stats["unlinked"] = sorted({f"{u['masala']}:{u['field']}" for u in unlinked})
+    print(f"✓ ({'تمّ' if stats['applied'] else 'لا جديد'}) {say()}")
     return stats
+
+
+def unlink_stale(pack: str, p: Paths | None = None, dry_run: bool = False, stamp: str | None = None) -> list[dict]:
+    """إصلاحُ ما فات قبل `_unlink_explain`: كلُّ شرحٍ مربوطٍ في الحزمة تُسند جملُه إلى دعوى **متقاعدة** يُفكّ
+    ربطُه (المفتاحان عن المسألة، والنصُّ باقٍ تاريخاً، والسببُ في `qa/explain_log.jsonl`).
+    ⛔ لا يمسّ غيرَ مفاتيح الشرح في صفوف المسائل: لا دعوى ولا طابور ولا قفل. ويُفحص قبل الكتابة وبعدها،
+    فإن ظهر خطأٌ جديد رُدّت الملفّات. وتكرارُه بلا أثر."""
+    p = p or Paths()
+    stamp = stamp or time.strftime("%Y-%m-%d")
+    files = _pack_rows(p, pack)
+    snap = {f: f.read_text(encoding="utf-8") for f in files}
+    gone = {r["id"] for rows in files.values() for r in rows
+            if r.get("entity") == "Claim" and r.get("status") == "retired"}
+    unlinked = _unlink_explain(files, gone)
+    say = "".join(f"\n  {u['masala']}: {u['field']} = {u['key']} ⇐ يُسند إلى {'، '.join(u['claims'])}"
+                  for u in unlinked)
+    if dry_run or not unlinked:
+        print(f"✓ ({'تجربة' if dry_run else 'لا جديد'}) فكُّ ربط شرحٍ يُسند إلى دعوى متقاعدة: {len(unlinked)}{say}")
+        return unlinked
+    before = set(_guard_errors(p, with_lock=True))
+    changed = [f for f in files if _dump(files[f]) != snap[f]]
+    for f in changed:
+        f.write_text(_dump(files[f]), encoding="utf-8")
+    fresh = [e for e in _guard_errors(p, with_lock=True) if e not in before]
+    if fresh:
+        for f in changed:
+            f.write_text(snap[f], encoding="utf-8")
+        raise SystemExit("✗ ظهر في المدوّنة خطأٌ جديد فرُدّت الملفّات:\n  " + "\n  ".join(fresh[:10]))
+    _explain_log(p, unlinked, stamp, "شرحٌ يُسند إلى دعوى تقاعدت — بُني على حقائقَ سقطت، ويبقى نصُّه تاريخاً",
+                 "recast-unlink-explain")
+    print(f"✓ فُكّ ربطُ {len(unlinked)} شرحاً يُسند إلى دعوى متقاعدة{say}")
+    return unlinked
 
 
 def _say(s: dict) -> str:
@@ -849,12 +1047,13 @@ def _say(s: dict) -> str:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("export", "ingest", "finalize", "requeue"):
+    if len(argv) < 2 or argv[0] not in ("export", "ingest", "finalize", "requeue", "unlink-explain"):
         print(__doc__)
         return 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
-    # مواضعُ بديلة (نسخةٌ مؤقّتة للتجربة): الطابور وسجلُّ الإعادة وسجلُّ recast
-    p = Paths(**{k: Path(opts[f"--{k}"]) for k in ("queue", "requeue", "log") if f"--{k}" in opts})
+    # مواضعُ بديلة (نسخةٌ مؤقّتة للتجربة): الطابور وسجلُّ الإعادة وسجلُّ recast وسجلُّ الشروح
+    p = Paths(**{k.replace("-", "_"): Path(opts[f"--{k}"]) for k in ("queue", "requeue", "log", "explain-log")
+                 if f"--{k}" in opts})
     if argv[0] == "requeue":
         if "--from" not in opts:
             print("✗ requeue يحتاج --from FILE [--tier 1,3] [--decision D-128]")
@@ -870,6 +1069,9 @@ def main(argv: list[str]) -> int:
         return 0
     if argv[0] == "finalize":
         finalize(argv[1], p, dry_run="--dry-run" in argv)
+        return 0
+    if argv[0] == "unlink-explain":
+        unlink_stale(argv[1], p, dry_run="--dry-run" in argv)
         return 0
     if "--dir" not in opts:
         print("✗ ingest يحتاج --dir DIR")
