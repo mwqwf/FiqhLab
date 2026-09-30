@@ -2,18 +2,21 @@ pluginManagement {
     val agp = "9.3.1"
     val kotlinVer = "2.2.20"
     repositories {
-        google {
-            // ⛔ مستودعُ Google لمجموعات أندرويد وحدها: كان يُسأل أوّلاً عن كلّ شيء، فإذا ردّ
-            //    `dl.google.com` بـ403 (حاويةٌ محجوبٌ عنها — قيس 2026-09-29) سقط حلُّ
-            //    `kotlinx-coroutines` وغيرِه وهو في Maven Central؛ فـ403 عند Gradle فشلٌ لا «غياب».
+        mavenCentral {
+            // ⛔ Maven Central أوّلاً ومجموعاتُ أندرويد مستثناةٌ منه، وGoogle ثانياً بلا قيد (D-110).
+            //    كان قيدُ Google بقائمة مجموعاتٍ (D-095) يُسقط بناء `:app` لأن Play Billing يجرّ
+            //    `com.google.firebase:firebase-encoders` وهو في Google وحده (الشوط 36688378348)؛
+            //    وبهذا الترتيب لا تُسأل Google عن اعتماديات Central أصلاً فلا يُسقطها 403 الحاوية،
+            //    ولا تُنسى مجموعةٌ يحتاجها التطبيق، ولا تُحلّ مجموعاتُ أندرويد من Central.
             content {
-                includeGroupByRegex("com\\.android.*")
-                includeGroupByRegex("androidx.*")
-                includeGroupByRegex("com\\.google\\.android.*")
-                includeGroup("com.google.testing.platform")
+                excludeGroupByRegex("com\\.android.*")
+                excludeGroupByRegex("androidx.*")
+                excludeGroupByRegex("com\\.google\\.android.*")
+                excludeGroupByRegex("com\\.google\\.firebase.*")
+                excludeGroup("com.google.testing.platform")
             }
         }
-        mavenCentral()
+        google()
         gradlePluginPortal()
     }
     // إصدارات الإضافات هنا لا في build.gradle.kts، فلا يُحلّ AGP إلا إذا طلبه مشروع فعلاً
@@ -45,18 +48,21 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google {
-            // ⛔ مستودعُ Google لمجموعات أندرويد وحدها: كان يُسأل أوّلاً عن كلّ شيء، فإذا ردّ
-            //    `dl.google.com` بـ403 (حاويةٌ محجوبٌ عنها — قيس 2026-09-29) سقط حلُّ
-            //    `kotlinx-coroutines` وغيرِه وهو في Maven Central؛ فـ403 عند Gradle فشلٌ لا «غياب».
+        mavenCentral {
+            // ⛔ Maven Central أوّلاً ومجموعاتُ أندرويد مستثناةٌ منه، وGoogle ثانياً بلا قيد (D-110).
+            //    كان قيدُ Google بقائمة مجموعاتٍ (D-095) يُسقط بناء `:app` لأن Play Billing يجرّ
+            //    `com.google.firebase:firebase-encoders` وهو في Google وحده (الشوط 36688378348)؛
+            //    وبهذا الترتيب لا تُسأل Google عن اعتماديات Central أصلاً فلا يُسقطها 403 الحاوية،
+            //    ولا تُنسى مجموعةٌ يحتاجها التطبيق، ولا تُحلّ مجموعاتُ أندرويد من Central.
             content {
-                includeGroupByRegex("com\\.android.*")
-                includeGroupByRegex("androidx.*")
-                includeGroupByRegex("com\\.google\\.android.*")
-                includeGroup("com.google.testing.platform")
+                excludeGroupByRegex("com\\.android.*")
+                excludeGroupByRegex("androidx.*")
+                excludeGroupByRegex("com\\.google\\.android.*")
+                excludeGroupByRegex("com\\.google\\.firebase.*")
+                excludeGroup("com.google.testing.platform")
             }
         }
-        mavenCentral()
+        google()
     }
 }
 
