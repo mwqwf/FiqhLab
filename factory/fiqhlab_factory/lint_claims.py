@@ -301,8 +301,8 @@ def _active_attributions(c: Corpus, pack: str | None):
     for k in c.of("Claim"):
         if k.get("status") != "active":
             continue
-        q = c.entities.get(k["subject_ref"])
-        if c.types.get(k["subject_ref"]) != "Qawl" or not q:
+        q = c.entities.get(k.get("subject_ref"))
+        if c.types.get(k.get("subject_ref")) != "Qawl" or not q:
             continue
         if pack and not q["id"].startswith(f"qawl:{pack}."):
             continue
@@ -369,6 +369,8 @@ def guard(c: Corpus, store: dict | None = None, exempt: set[tuple[str, str]] | N
     exempt = exemptions() if exempt is None else exempt
     out = []
     for h in holders(c, store):
+        if h["source"] and not _pages(store, h["source"].split(":", 1)[-1], h["page"]).strip():
+            continue   # لا نصَّ للورقة في المخزن فلا حكم؛ والقولُ المشحون لا يكون كذلك لأنّ مقتطفه يُتحقَّق حرفياً من المخزن (INV-01)
         miss = [n for n in h["missing"] if (h["claim"], normalize(n)) not in exempt]
         if miss:
             out.append(f"{h['qawl']}: القائلُ «{'، '.join(miss)}» لا يرد في ص{h['page']} ولا المجاورة لها "

@@ -58,6 +58,10 @@ def blockers(pack: str = "faraid") -> dict:
     out["camp_guard"] = len(camp_guard(c, _rows(QUEUE)))
     if out["camp_guard"]:
         reasons.append(f"{out['camp_guard']} مسألةً فقدت معسكراً فيوهم باقيها الاتفاق — تُحجب أو تُدمج (‏`camps`)")
+    from .lint_claims import guard as holder_guard
+    out["holder_guard"] = len(holder_guard(c))
+    if out["holder_guard"]:
+        reasons.append(f"{out['holder_guard']} قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)")
     reasons += list(out["audit_gate"])
     out["reasons"] = reasons
     out["ready"] = not reasons

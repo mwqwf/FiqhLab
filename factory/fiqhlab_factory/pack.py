@@ -142,8 +142,16 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         from .camps import guard as camp_guard
         from .review import QUEUE, _rows
         errs += camp_guard(c, _rows(QUEUE))
+        # ⛔ ولا قائلَ لا تُثبته صفحتُه (D-134 · كاشف إثبات القائل، والإعفاءُ في qa/lint/holder_exempt.jsonl)
+        from .lint_claims import guard as holder_guard
+        errs += holder_guard(c)
         if errs:
             raise ValueError("\n".join(errs))
+    # ⛔ INV-14 (MD.0): لا لفظَ قرآنيٍّ إلا من المرجع المثبَّت البصمة — آخرُ تحويلٍ على نسخة الحزمة، ويسري على dev أيضاً
+    from .quran_guard import apply as quran_apply, guard as quran_guard
+    quran_apply(c)
+    if qerrs := quran_guard(c):
+        raise ValueError("\n".join(qerrs))
     out_dir.mkdir(parents=True, exist_ok=True)
     body = _lines(c)
     (out_dir / "graph.jsonl").write_text(body, encoding="utf-8", newline="\n")
