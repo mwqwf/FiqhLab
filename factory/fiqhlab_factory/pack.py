@@ -128,6 +128,9 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ لا تحمل شرحاً، وكلُّ شرحٍ مشحونٍ يُعاد فحصُه على حقائق
         #    مسألته الآن: كيانُ `Text` بلا `facts_sha` فلا يمسك انحرافَه إلا هذا (INV-12)
         errs += unformulated_guard(c) + drift_guard(c)
+        # ⛔ ولا قولٌ مقبولٌ كشف مسحٌ خطأه ولم يُحسم بديلُه (‏`recast requeue` ← `finalize`)
+        from .recast import held
+        errs += [f"{r['qawl']}: {r['why']} — ينتظر بديلاً محكَّماً (‏recast)" for r in held(pack_id)]
         if errs:
             raise ValueError("\n".join(errs))
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -14,7 +14,7 @@ class Corpus:
 
 
 class ReadyTest(unittest.TestCase):
-    def blockers(self, qawls, errors=(), trust=(), values=(), edges=(), gate=(), queue=0, tables=()):
+    def blockers(self, qawls, errors=(), trust=(), values=(), edges=(), gate=(), queue=0, tables=(), held=0):
         with mock.patch("fiqhlab_factory.pack.pack_corpus", lambda p: Corpus(qawls, errors)), \
              mock.patch("fiqhlab_factory.pack.add_computed_edges", lambda c: 0), \
              mock.patch("fiqhlab_factory.pack.audit_gate", lambda p, c: list(gate)), \
@@ -24,7 +24,8 @@ class ReadyTest(unittest.TestCase):
              mock.patch("fiqhlab_factory.pack.table_guard", lambda c: list(tables)), \
              mock.patch("fiqhlab_factory.review._rows", lambda q: [
                  {"why": "النموذج الثاني لم يوافق", "qawl": f"qawl:faraid.m{i}.x"} for i in range(queue)]), \
-             mock.patch("fiqhlab_factory.review.DISPUTE", "النموذج الثاني لم يوافق"):
+             mock.patch("fiqhlab_factory.review.DISPUTE", "النموذج الثاني لم يوافق"), \
+             mock.patch("fiqhlab_factory.recast.held", lambda p: [{"qawl": "x"}] * held):
             return ready.blockers("faraid")
 
     def test_a_clean_corpus_with_a_passing_audit_is_ready(self):
@@ -54,6 +55,12 @@ class ReadyTest(unittest.TestCase):
                           errors=["مدوّنة"])
         for word in ("الثقة", "القيم", "الحوافّ", "معطوبة"):
             self.assertTrue(any(word in x for x in r["reasons"]), f"سُكت عن {word}")
+
+    def test_an_accepted_opinion_requeued_by_a_scan_blocks_until_settled(self):
+        r = self.blockers([{"id": "qawl:a", "trust": "R1"}], held=2)
+        self.assertFalse(r["ready"])
+        self.assertEqual(2, r["held"])
+        self.assertTrue(any("كشف المسحُ خطأه" in x for x in r["reasons"]), r["reasons"])
 
 
 if __name__ == "__main__":

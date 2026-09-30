@@ -24,12 +24,20 @@
 ⚠️ **إفصاح (D-123):** كاتبُ الصياغة الجديدة وحكّامُ الورقة العمياء بعدها من عائلةٍ واحدة (`claude`)؛
    يُسجَّل الكاتبُ في `extractor.model` صراحةً، والمعايرةُ بالمزوّرات وعتبتُها لا تُمسّان.
 
-تشغيل: python -m fiqhlab_factory.recast export <pack> --out DIR
+تشغيل: python -m fiqhlab_factory.recast requeue <pack> --from qa/scan/…/requeue_ranked.json --tier 1,3 [--dry-run]
+        python -m fiqhlab_factory.recast export <pack> --out DIR
         python -m fiqhlab_factory.recast ingest <pack> --dir DIR [--dry-run]
         python -m fiqhlab_factory.recast finalize <pack> [--dry-run]   # المولودُ المتوقَّفُ فيه ثانيةً ⇐ إسقاطٌ نهائيّ
 
 ⛔ `drop` يَسِم المسألةَ `unformulated:<القول القديم>` في `tags` (كـ`merged_into:` في `curate`): إسقاطُ قولٍ
    من مسألةٍ خلافية يوهم الاتفاق (INV-12). ⛔ وحارسُ الحلقة: المولودُ من recast (سجلُّه) لا يُعاد صياغتُه.
+
+**الإعادةُ المسبَّبة (‏`requeue`، بعد مسح D-128):** قولٌ **مقبول** (R1+) كشف مسحٌ خطأه يُسجَّل في
+`qa/recast_requeue.jsonl` بسببه («كشفه مسحُ D-128: …») فيصير مؤهّلاً لـ`export`/`ingest` — ولا تُمسّ رتبتُه
+ولا دعواه. بديلُه يُكتب R0 ويُحكَّم أعمى، والقديمُ **باقٍ** حتى يحسمه `finalize`: بديلٌ قُبل ⇐ تُقاعَد
+دعوى القديم المسمّاةُ وحدها (موضعُ التعاضد يُفكّ ويبقى القولُ بدعاواه الأخرى)؛ ورُدّت البدائلُ كلُّها ⇐
+يُسقط بسببه ويُوسَم؛ و`drop` من الكاتب ⇐ يُسقط فوراً بسببه ويُوسَم. ⛔ وما دام فيه مُعادٌ لم يُحسم
+فالحزمةُ محجوزة (‏`held` في `ready` و`pack.build`): لا يُشحن ما ثبت خطؤه، ولا يُقاعَد قبل بديله.
 """
 from __future__ import annotations
 
@@ -207,13 +215,12 @@ def requeue(pack: str, src: Path, tiers: list[str], p: Paths | None = None, dry_
                     errors.append(f"{where}: ليست دعوى قول")
                 elif qid in kids:
                     errors.append(f"{where}: وُلد من إعادة صياغةٍ سابقة فلا يُعاد صياغتُه ثانيةً")
-                elif k.get("status") != "active" or _recast_done(ix, q):
-                    if qid in have:
-                        skipped.append(qid)
-                    else:
-                        errors.append(f"{where}: الدعوى ليست نشطة ({k.get('status')}) — لا يُعاد ما تقاعد")
-                elif q.get("trust") == "R0":
+                elif qid in have and (k.get("status") != "active" or _recast_done(ix, q)):
+                    skipped.append(qid)            # أُعيد ثم حُسم: التكرارُ بلا أثر
+                elif q.get("trust") == "R0" or k.get("status") == "disputed":
                     errors.append(f"{where}: R0 مسارُه التحكيمُ المعتاد لا الإعادة")
+                elif k.get("status") != "active" or _recast_done(ix, q):
+                    errors.append(f"{where}: الدعوى ليست نشطة ({k.get('status')}) — لا يُعاد ما تقاعد")
                 elif qid in have:
                     skipped.append(qid)
                 elif qid in seen:
@@ -736,9 +743,46 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
                                 ensure_ascii=False) + "\n")
 
 
+def settle_plan(p: Paths, pack: str, files: dict, gone: set[str] = frozenset()) -> tuple[list[dict], list[str]]:
+    """حسمُ القديم المُعاد بعد تحكيم بدائله: (الخطّة، المنتظَر).
+
+    - بديلٌ واحدٌ على الأقلّ قُبل (رتبةٌ فوق R0 ودعوى نشطة) وحُسم الباقي ⇐ تُقاعَد دعوى القديم المسمّاةُ
+      «أُعيدت صياغته: <المقبول>» (ويخرج القولُ إن لم تبقَ له دعوى، أو تُحسب رتبتُه من الباقي).
+    - رُدّت البدائلُ كلُّها أو أُسقطت (‏`gone`) ⇐ ثبت خطأ القديم ولا بديل: يُسقط بسبب المسح **ويُوسَم**
+      مسألتُه `unformulated:` إن خرج — فلا يُشحن ما ثبت خطؤه ولا يُوهم الاتفاق (INV-12).
+    - بديلٌ ما زال مختلفاً فيه ⇐ ينتظر، والقديمُ باقٍ برتبته والحزمةُ محجوزة (‏`held`)."""
+    ix = _index(files)
+    pending, _ = _requeue_log(p)
+    open_ = {r["qawl"]: r for r in held(pack, p)}
+    plan, waiting = [], []
+    for old, line in sorted(pending.items()):
+        if old not in open_ or old not in ix:
+            continue
+        acc, wait = [], False
+        for n in line["new"]:
+            q = ix.get(n, (None, {}))[1]
+            sts = [ix.get(c, (None, {}))[1].get("status") for c in q.get("claims", [])]
+            if n in gone or not sts or all(x == "retired" for x in sts):
+                continue
+            if "disputed" in sts or q.get("trust", "R0") == "R0":
+                wait = True
+            else:
+                acc.append(n)
+        if wait:
+            waiting.append(old)
+            continue
+        rec = open_[old]
+        plan.append({"old": old, "claim": line.get("claim") or rec["claim"], "requeue": rec, "settle": True,
+                     "drop": not acc, "accepted": acc, "new": [], "rows": [], "items": [], "file": ix[old][0],
+                     "why": "" if acc else f"ردّ الحكّامُ بدائلَه كلَّها ({'، '.join(line['new'])})",
+                     "by": "recast-finalize"})
+    return plan, waiting
+
+
 def finalize(pack: str, p: Paths | None = None, dry_run: bool = False, stamp: str | None = None) -> dict:
     """حارسُ الحلقة: قولٌ وُلد من إعادة صياغة ثم توقّف فيه الحكّام **يُسقط نهائياً بوسم مسألته**،
-    فلا يُعاد صياغتُه أبداً ولا يبقى R0 يحجب التدقيق. حتميٌّ بلا جواب كاتب، وتكرارُه بلا أثر."""
+    فلا يُعاد صياغتُه أبداً ولا يبقى R0 يحجب التدقيق. ثم **يُحسم القديمُ المُعاد** بحسب تحكيم بدائله
+    (‏`settle_plan`). حتميٌّ بلا جواب كاتب، وتكرارُه بلا أثر. يُشغَّل بعد كلّ ورقة تحكيم."""
     p = p or Paths()
     stamp = stamp or time.strftime("%Y-%m-%d")
     files = _pack_rows(p, pack)
@@ -747,14 +791,24 @@ def finalize(pack: str, p: Paths | None = None, dry_run: bool = False, stamp: st
     plan = [{"old": q, "drop": True, "why": FINAL_WHY, "rows": [], "new": [], "items": [], "file": ix[q][0],
              "final": True, "by": "recast-finalize"} for q in sorted(set(todo) & born(p))]
     stats = {"recast": [], "dropped": [x["old"] for x in plan], "skipped": [], "errors": [], "pending": [],
-             "applied": False}
-    if dry_run or not plan:
-        print(f"✓ ({'تجربة' if dry_run else 'لا جديد'}) إسقاطٌ نهائيّ: {len(plan)}"
-              + "".join(f"\n  {x['old']}" for x in plan))
+             "settled": [], "applied": False}
+    if plan and not dry_run:
+        _write(p, pack, files, plan, stamp)
+        stats["applied"] = True
+        files = _pack_rows(p, pack)
+    settle, waiting = settle_plan(p, pack, files, gone=set() if stats["applied"] else set(stats["dropped"]))
+    stats["settled"] = [(x["old"], x["accepted"]) for x in settle]
+    stats["pending"] = waiting
+    say = (f"إسقاطٌ نهائيّ: {len(plan)}" + "".join(f"\n  {x['old']}" for x in plan)
+           + f"\nحسمُ المُعاد: {len(settle)} · ينتظر تحكيمَ بديله {len(waiting)}"
+           + "".join(f"\n  {x['old']} ⇐ " + ("، ".join(x["accepted"]) if x["accepted"]
+                                              else f"أُسقط ويُوسَم {UNFORMULATED}{x['old']} إن خرج") for x in settle))
+    if dry_run or not settle:
+        print(f"✓ ({'تجربة' if dry_run else 'تمّ' if stats['applied'] else 'لا جديد'}) {say}")
         return stats
-    _write(p, pack, files, plan, stamp)
+    _write(p, pack, files, settle, stamp)
     stats["applied"] = True
-    print(f"✓ إسقاطٌ نهائيّ لـ{len(plan)} قولاً وُلد من إعادة الصياغة وتوقّف فيه الحكّام")
+    print(f"✓ {say}")
     return stats
 
 
@@ -767,23 +821,32 @@ def _say(s: dict) -> str:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("export", "ingest", "finalize"):
+    if len(argv) < 2 or argv[0] not in ("export", "ingest", "finalize", "requeue"):
         print(__doc__)
         return 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    # مواضعُ بديلة (نسخةٌ مؤقّتة للتجربة): الطابور وسجلُّ الإعادة وسجلُّ recast
+    p = Paths(**{k: Path(opts[f"--{k}"]) for k in ("queue", "requeue", "log") if f"--{k}" in opts})
+    if argv[0] == "requeue":
+        if "--from" not in opts:
+            print("✗ requeue يحتاج --from FILE [--tier 1,3] [--decision D-128]")
+            return 2
+        s = requeue(argv[1], Path(opts["--from"]), [t.strip() for t in opts.get("--tier", "1").split(",") if t.strip()],
+                    p, dry_run="--dry-run" in argv, decision=opts.get("--decision", "D-128"))
+        return 1 if s["errors"] else 0
     if argv[0] == "export":
         if "--out" not in opts:
             print("✗ export يحتاج --out DIR")
             return 2
-        export(argv[1], Path(opts["--out"]))
+        export(argv[1], Path(opts["--out"]), p)
         return 0
     if argv[0] == "finalize":
-        finalize(argv[1], dry_run="--dry-run" in argv)
+        finalize(argv[1], p, dry_run="--dry-run" in argv)
         return 0
     if "--dir" not in opts:
         print("✗ ingest يحتاج --dir DIR")
         return 2
-    s = ingest(argv[1], Path(opts["--dir"]), dry_run="--dry-run" in argv)
+    s = ingest(argv[1], Path(opts["--dir"]), p, dry_run="--dry-run" in argv)
     if s["applied"]:
         print("  ثم: python -m fiqhlab_factory.adjudicate export", argv[1], "--out <DIR> --key <KEY خارجه>")
     return 1 if s["errors"] else 0

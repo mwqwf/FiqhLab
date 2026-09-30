@@ -47,6 +47,12 @@ def blockers(pack: str = "faraid") -> dict:
                       ("حرّاس الحوافّ", "edges_guard"), ("جداول القرار", "tables")):
         if out[key]:
             reasons.append(f"{name}: {out[key]} خطأً")
+    # ⛔ قولٌ مقبولٌ كشف مسحٌ خطأه وأُعيد إلى recast (‏`recast requeue`) ولم يُحسم: باقٍ برتبته حتى يُحكَّم
+    #    بديلُه، فلا تُشحن حزمةٌ فيها ما ثبت خطؤه
+    from .recast import held
+    out["held"] = len(held(pack))
+    if out["held"]:
+        reasons.append(f"{out['held']} قولاً مقبولاً كشف المسحُ خطأه ينتظر بديلاً محكَّماً أو إسقاطاً (‏`recast`)")
     reasons += list(out["audit_gate"])
     out["reasons"] = reasons
     out["ready"] = not reasons

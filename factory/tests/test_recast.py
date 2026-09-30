@@ -60,7 +60,9 @@ FRESH = "qawl:faraid.b10.muba.hanbali"       # R0 مختلفٌ فيه لم يُ�
 GOOD = "qawl:faraid.b10.muba.maliki"         # R1 ثابت
 
 
-class Recast(unittest.TestCase):
+class _Base(unittest.TestCase):
+    """مدوّنةٌ ومخزنٌ وطابورٌ مؤقّتة، وأدواتُ الأجوبة واللقطات."""
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -140,7 +142,8 @@ class Recast(unittest.TestCase):
     def ent(self):
         return {r["id"]: r for r in _r(self.part) if r.get("id")}
 
-    # ── الاختبارات ──
+
+class Recast(_Base):
     def test_export_only_the_stuck_opinion_with_full_page_and_variables(self):
         out = self.tmp / "facts"
         files = recast.export("faraid", out, self.paths)
@@ -349,6 +352,220 @@ class Recast(unittest.TestCase):
         with mock.patch.object(recast, "_guard_errors", guard), self.assertRaises(SystemExit):
             self.ingest()
         self.assertEqual(before, self.snapshot())
+
+
+# ══ الإعادةُ المسبَّبة (‏requeue): قولٌ مقبولٌ كشف مسحٌ خطأه ═══════════════════════════════════════
+GOOD_WHY = "قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض"
+CORR = "qawl:faraid.b10.muba.other"                  # قولٌ بدعويين: أصلٌ وموضعُ تعاضدٍ أوسعُ قائلاً
+
+
+class Requeue(_Base):
+    def setUp(self):
+        super().setUp()
+        e = {r["id"]: r for r in _r(self.part) if r.get("id")}
+        self.good_claim = e[GOOD]["claims"][0]
+        self.scan = self.tmp / "qa" / "scan" / "requeue_ranked.json"
+        self.scan.parent.mkdir(parents=True)
+        self.write_scan({"tier1_requeue_high": [{"claim": self.good_claim[:14], "why": GOOD_WHY}],
+                         "tier1b_other": "لا يُقرأ", "tier2_recast_masala": ["نصٌّ بلا دعوى"]})
+
+    def write_scan(self, body):
+        self.scan.write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
+
+    def requeue(self, tiers=("1",), dry=False):
+        return recast.requeue("faraid", self.scan, list(tiers), self.paths, dry_run=dry, stamp="2026-09-30")
+
+    def snapshot(self):
+        d = super().snapshot()
+        d[self.paths.requeue] = self.paths.requeue.read_bytes() if self.paths.requeue.exists() else None
+        return d
+
+    def accept(self, qid, verdict="accept"):
+        """ما يفعله `adjudicate._apply` بحكم الورقة العمياء على بديلٍ R0."""
+        rows = _r(self.part)
+        for r in rows:
+            if r.get("entity") == "Claim" and r.get("subject_ref") == qid and r["status"] == "disputed":
+                r["status"] = "active" if verdict == "accept" else "retired"
+                if verdict == "accept":
+                    r["verifier"], r["trust"] = {"models": ["arbiter:x"], "agree": True}, "R1"
+            if r.get("id") == qid and verdict == "accept":
+                r["trust"] = "R1"
+        _w(self.part, rows)
+
+    def opposite_answer(self):
+        # البديلُ يعاكس القديمَ للمذهب نفسه بالقيد نفسه: هو الإصلاحُ لا تناقضٌ
+        self.answer({"qawl": GOOD, "aqwal": [{"who": "مالك", "madhhab": "maliki", "hukm": "JAIZ",
+                                              "conditions": {"const": True},
+                                              "excerpt": "وقال مالك لا يرث ولا يورث"}]}, name="out_good.json")
+
+    def test_requeue_records_the_reason_and_touches_neither_rank_nor_claim(self):
+        before = self.snapshot()
+        self.assertFalse(self.requeue(dry=True)["applied"])                  # التجربةُ لا تكتب
+        self.assertEqual(before, self.snapshot())
+        s = self.requeue()
+        self.assertEqual(([GOOD], [], True), (s["requeued"], s["errors"], s["applied"]))
+        (rec,) = _r(self.paths.requeue)
+        self.assertEqual((GOOD, self.good_claim, "R1"), (rec["qawl"], rec["claim"], rec["trust"]))
+        self.assertEqual(f"كشفه مسحُ D-128: {GOOD_WHY}", rec["why"])
+        self.assertEqual(16, len(rec["scan_sha"]))
+        after = self.snapshot()
+        for f in (self.part, self.queue, self.base / "ids.lock"):          # المدوّنةُ والطابورُ والقفلُ كما هي
+            self.assertEqual(before[f], after[f])
+        self.assertEqual([GOOD], [r["qawl"] for r in recast.held("faraid", self.paths)])
+        t = recast.eligible(self.paths, "faraid")[GOOD]
+        self.assertEqual(("requeue", self.good_claim), (t["verdict"][1], t["claim"]["id"]))
+        self.assertEqual([GOOD], self.requeue()["skipped"])                  # التكرارُ بلا أثر
+        self.assertEqual(after, self.snapshot())
+
+    def test_requeue_refuses_unknown_ambiguous_r0_textless_and_born_all_or_nothing(self):
+        fresh_claim = self.ent()[FRESH]["claims"][0]
+        self.write_scan({"tier1_a": [{"claim": self.good_claim, "why": "س"},
+                                     {"claim": "claim:ffffffff", "why": "س"},
+                                     {"claim": "claim:", "why": "س"},
+                                     {"claim": fresh_claim, "why": "س"},
+                                     {"claim": self.good_claim, "why": ""}],
+                         "tier2_b": ["مسألةٌ بلا دعوى"]})
+        before = self.snapshot()
+        errs = " | ".join(self.requeue(("1", "2", "9"))["errors"])
+        for needle in ("لا دعوى بها", "بادئةٌ غامضة", "R0 مسارُه", "بلا سبب", "بندٌ بلا دعوى", "لا مفتاحَ"):
+            self.assertIn(needle, errs)
+        self.assertEqual(before, self.snapshot())
+        # والمولودُ من recast لا يُعاد
+        self.split_answer()
+        self.ingest()
+        kid = "qawl:faraid.b10.muba.shafii.6"
+        self.accept(kid)
+        self.write_scan({"tier3_x": [{"claim": self.ent()[kid]["claims"][0], "why": "س"}]})
+        self.assertTrue(any("لا يُعاد صياغتُه ثانيةً" in e for e in self.requeue(("3",))["errors"]))
+
+    def test_export_carries_the_scan_reason_and_the_adjacent_page(self):
+        self.requeue()
+        files = recast.export("faraid", self.tmp / "facts", self.paths)
+        self.assertEqual(2, len(files))                                      # المتوقَّفُ فيه والمُعاد
+        f = next(json.loads(x.read_text(encoding="utf-8")) for x in files if "maliki" in x.name)
+        self.assertEqual(GOOD, f["qawl"])
+        self.assertEqual(f"كشفه مسحُ D-128: {GOOD_WHY}", f["scan_why"])
+        self.assertEqual(f["scan_why"], f["stuck_why"][0])
+        self.assertEqual((self.good_claim, "R1", []),
+                         (f["requeue"]["claim"], f["current"]["trust"], f["requeue"]["other_claims"]))
+        self.assertIn("11", f["pages"])                                      # المقتطفُ في آخر الصفحة
+        self.assertIn("scan_why", (self.tmp / "facts" / "README.txt").read_text(encoding="utf-8"))
+
+    def test_ingest_keeps_the_old_until_its_replacement_is_judged(self):
+        self.requeue()
+        self.opposite_answer()
+        s = self.ingest()
+        self.assertTrue(s["applied"], s["errors"])                           # لا «حكمان متناقضان» كاذب
+        new = "qawl:faraid.b10.muba.maliki.2"
+        self.assertEqual([(GOOD, [new])], s["recast"])
+        e = self.ent()
+        self.assertEqual(("R1", "active"), (e[GOOD]["trust"], e[self.good_claim]["status"]))
+        self.assertIn(GOOD, pack.pack_corpus("faraid", self.base).entities)  # القديمُ باقٍ في الحزمة…
+        self.assertEqual([GOOD], [r["qawl"] for r in recast.held("faraid", self.paths)])   # …والحزمةُ محجوزة
+        self.assertEqual("R0", e[new]["trust"])
+        (item,) = [r for r in _r(self.queue) if r.get("recast_from") == GOOD]
+        self.assertEqual((new, DISPUTE, True), (item["qawl"], item["why"], item["requeue"]))
+        log = _r(self.paths.log)[-1]
+        self.assertEqual((GOOD, [new], True, self.good_claim), (log["old"], log["new"], log["requeue"], log["claim"]))
+        self.assertEqual([], [x for x in recast.export("faraid", self.tmp / "f2", self.paths) if "maliki" in x.name])
+        after = self.snapshot()
+        self.assertEqual([GOOD], self.ingest()["skipped"])                  # التكرارُ بلا أثر
+        self.assertEqual(after, self.snapshot())
+        self.assertEqual([GOOD], recast.finalize("faraid", self.paths, stamp="2026-10-01")["pending"])
+        self.assertEqual(after, self.snapshot())                             # البديلُ لم يُحكَّم: لا حسم
+
+    def test_accepted_replacement_retires_the_old_and_releases_the_hold(self):
+        self.requeue()
+        self.opposite_answer()
+        self.ingest()
+        new = "qawl:faraid.b10.muba.maliki.2"
+        self.accept(new)
+        before = set(recast._guard_errors(self.paths))
+        s = recast.finalize("faraid", self.paths, stamp="2026-10-01")
+        self.assertEqual([(GOOD, [new])], s["settled"])
+        e = self.ent()
+        self.assertEqual(("retired", "R0"), (e[self.good_claim]["status"], e[GOOD]["trust"]))
+        self.assertIn(f"{recast.MARK}: {new} — كشفه مسحُ D-128", e[self.good_claim]["history"][-1])
+        self.assertNotIn("tags", e[M])                                       # له بديلٌ مقبول: لا وسم
+        c = pack.pack_corpus("faraid", self.base)
+        self.assertNotIn(GOOD, c.entities)
+        self.assertIn(new, c.entities)
+        self.assertEqual([], recast.held("faraid", self.paths))
+        self.assertEqual(set(), set(recast._guard_errors(self.paths)) - before)
+        after = self.snapshot()
+        self.assertFalse(recast.finalize("faraid", self.paths, stamp="2026-10-01")["applied"])
+        self.assertEqual(after, self.snapshot())
+
+    def test_rejected_replacements_drop_the_old_with_the_tag(self):
+        self.requeue()
+        self.opposite_answer()
+        self.ingest()
+        self.accept("qawl:faraid.b10.muba.maliki.2", verdict="reject")
+        s = recast.finalize("faraid", self.paths, stamp="2026-10-01")
+        self.assertEqual([(GOOD, [])], s["settled"])
+        e = self.ent()
+        self.assertEqual(("retired", "R0"), (e[self.good_claim]["status"], e[GOOD]["trust"]))
+        self.assertEqual([f"unformulated:{GOOD}"], e[M]["tags"])
+        self.assertIn("ردّ الحكّامُ بدائلَه", e[self.good_claim]["history"][-1])
+        self.assertIn(GOOD, pack.rejected_qawls(load(self.base)))
+        self.assertEqual([], recast.held("faraid", self.paths))
+
+    def test_writer_drop_retires_at_once_with_the_tag(self):
+        self.requeue()
+        self.answer({"qawl": GOOD, "drop": True, "why": "سؤالٌ ذو شقّين لا يسعه رمز"}, name="out_good.json")
+        s = self.ingest()
+        self.assertEqual([GOOD], s["dropped"], s["errors"])
+        e = self.ent()
+        self.assertEqual(("retired", "R0"), (e[self.good_claim]["status"], e[GOOD]["trust"]))
+        self.assertEqual([f"unformulated:{GOOD}"], e[M]["tags"])
+        self.assertIn("كشفه مسحُ D-128", e[self.good_claim]["history"][-1])
+        self.assertEqual([], recast.held("faraid", self.paths))
+        self.assertTrue(_r(self.paths.log)[-1]["requeue"])
+
+    def add_corroborated(self):
+        """قولٌ بدعويين من المصدر نفسه: الأولى صحيحة، والثانيةُ موضعُ تعاضدٍ يسمّي أقلَّ من القائل."""
+        rows = _r(self.part)
+        loc1, loc2 = "loc:corr1", "loc:corr2"
+        rows += [
+            {"entity": "Locus", "id": loc1, "source_id": "src:kitab", "path": [KITAB], "page": 10,
+             "excerpt": P10[2], "excerpt_hash": excerpt_hash(P10[2])},
+            {"entity": "Locus", "id": loc2, "source_id": "src:kitab", "path": [KITAB], "page": 10,
+             "excerpt": P10[0], "excerpt_hash": excerpt_hash(P10[0])}]
+        for cid, lid in (("claim:corr1", loc1), ("claim:corr2", loc2)):
+            rows.append({"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": CORR,
+                         "statement": "other: LA_YAJUZ", "locus_ids": [lid],
+                         "extractor": {"model": "m", "version": "v", "run": "t"},
+                         "verifier": {"models": ["v"], "agree": True}, "trust": "R1", "status": "active"})
+        rows.append({"entity": "Qawl", "id": CORR, "masala_id": M, "madhhab": "other", "holder": "مالك وأهل المدينة",
+                     "rank_in_madhhab": "unknown", "ruling": {"hukm": "LA_YAJUZ", "conditions": {"const": True}},
+                     "trust": "R1", "claims": ["claim:corr1", "claim:corr2"]})
+        _w(self.part, rows)
+        self.write_scan({"tier3_holder_overreach": [{"claim": "claim:corr2", "why": "القائلُ أوسعُ من المقتطف"}]})
+
+    def test_corroboration_locus_is_detached_and_the_opinion_stays(self):
+        self.add_corroborated()
+        self.requeue(("3",))
+        f = json.loads(next(x for x in recast.export("faraid", self.tmp / "facts", self.paths)
+                            if "other" in x.name).read_text(encoding="utf-8"))
+        self.assertEqual(["claim:corr1"], [c["claim"] for c in f["requeue"]["other_claims"]])
+        self.assertEqual(P10[0], f["current"]["excerpt"])                   # موضعُ الدعوى المسمّاة لا الأولى
+        self.answer({"qawl": CORR, "drop": True, "why": "الموضعُ لا يسمّي القائل"}, name="out_corr.json")
+        s = self.ingest()
+        self.assertEqual([CORR], s["dropped"], s["errors"])
+        e = self.ent()
+        self.assertEqual(("retired", "active", "R1"),
+                         (e["claim:corr2"]["status"], e["claim:corr1"]["status"], e[CORR]["trust"]))
+        self.assertNotIn("tags", e[M])                                       # القولُ باقٍ: لا إيهامَ اتفاق
+        self.assertIn(CORR, pack.pack_corpus("faraid", self.base).entities)
+        self.assertEqual([], recast.held("faraid", self.paths))
+
+    def test_pack_build_refuses_while_an_opinion_is_held(self):
+        self.requeue()
+        c = pack.pack_corpus("faraid", self.base)
+        with mock.patch.object(recast, "held", lambda p: [{"qawl": GOOD, "why": "كشفه مسحُ D-128: س"}]), \
+                self.assertRaises(ValueError) as cm:
+            pack.build("faraid", c, self.tmp / "out", dev=False)
+        self.assertIn(f"{GOOD}: كشفه مسحُ D-128", str(cm.exception))
 
 
 if __name__ == "__main__":
