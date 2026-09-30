@@ -119,6 +119,20 @@ fun agreesInHukmAndCondition(qawls: List<Entity>): Boolean =
 fun sameHukmSplitCondition(qawls: List<Entity>): Boolean =
     qawls.size > 1 && qawls.map { ExerciseGen.rulingOf(it) }.distinct().size == 1 && !agreesInHukmAndCondition(qawls)
 
+/**
+ * مجموعاتُ الخلاصة (أمر المالك: التبسيط): الأقوالُ مجموعةً بحسب **الحكم والقيد معاً**، فحكمٌ واحدٌ
+ * بقيدين مجموعتان لا مجموعة (شبكةُ D-128: لا يُجمع اختلافُ القيد كأنه اتفاق).
+ * ⛔ لا ترتيبَ قيميّ (INV-12): المجموعاتُ وأسماؤها بترتيب أوّل ظهورٍ في المسألة، فلا يوحي السبقُ بالأرجح.
+ */
+fun khilafGroups(qawls: List<Entity>): List<List<Entity>> =
+    qawls.groupBy { ExerciseGen.rulingOf(it) to rawCondition(it) }.values.toList()
+
+/** عطفُ الأسماء بقالبَي اللغة: `more` لما قبل الأخير و`last` للأخير («أ وب وج» / «A, B and C»). */
+fun joinNames(names: List<String>, more: String, last: String): String =
+    names.drop(1).foldIndexed(names.firstOrNull().orEmpty()) { i, acc, n ->
+        (if (i == names.size - 2) last else more).format(acc, n)
+    }
+
 /** ما يُعرض من الشروح: ما كتبه إنسانٌ، أو ما كتبته الآلة ثم اجتاز التحكيمَ الأعمى (D-120). */
 private val SHOWN_EXPLAIN = setOf("human", "machine+verified")
 
@@ -273,6 +287,9 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
         // الحكم لا يُعرض مجرّداً من قيده (INV-12)
         val cond: (app.fiqhlab.engine.Entity) -> String = { q -> t.conditions(t.conditionOf(q), ui.lang, words, shared) }
         val withCond = stringResource(R.string.when_cond, "%s")
+        val hukmAt = stringResource(R.string.hukm_at)
+        val namesMore = stringResource(R.string.names_more)
+        val namesLast = stringResource(R.string.names_last)
         ui.madhhab?.let { mine ->
             qawls.firstOrNull { it.str("madhhab") == mine }?.let {
                 Text(stringResource(R.string.your_madhhab, t.madhhab(mine, ui.lang), t.hukm(ExerciseGen.rulingOf(it), ui.lang)) +
@@ -295,7 +312,17 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             })
             // وما بقي يُعرض منسوباً إلى قائله لا مجمَلاً، فلا يُفهم منه اتفاق
             hukms.size == 1 -> Text(attributed)
-            else -> Text(stringResource(R.string.khilaf) + " " + attributed)
+            // الخلافُ مجموعاً بالحكم: «حرام عند أ وب · جائز عند ج» بترتيب أوّل ظهور؛ وحكمٌ تكرّر في
+            // مجموعتين (اختلف قيدُه) يُذكر معه قيدُه، فلا تتكرّر «جائز» مرّتين بلا فارقٍ ظاهر
+            else -> {
+                val groups = khilafGroups(qawls)
+                val splitHukm = groups.groupingBy { ExerciseGen.rulingOf(it[0]) }.eachCount().filterValues { it > 1 }.keys
+                Text(stringResource(R.string.khilaf) + " " + groups.joinToString(" · ") { grp ->
+                    val h = ExerciseGen.rulingOf(grp[0])
+                    hukmAt.format(t.hukm(h, ui.lang), joinNames(grp.map { bidi(t.label(it.str("id"), ui.lang)) }, namesMore, namesLast)) +
+                        (if (h in splitHukm) cond(grp[0]).takeIf { it.isNotEmpty() }?.let { " — " + withCond.format(it) } else null).orEmpty()
+                })
+            }
         }
         if (unformulated) Text(stringResource(R.string.khilaf_unformulated))
         if (qawls.any { cond(it).isNotEmpty() } && depth == 0) Text(stringResource(R.string.khilaf_note), style = MaterialTheme.typography.bodySmall)

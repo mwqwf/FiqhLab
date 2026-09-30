@@ -195,4 +195,27 @@ class PureLogicTest {
         val two = graph(qawl("qawl:a", "THABIT", """{"const": true}"""), qawl("qawl:b", "MUNTAFI", """{"const": true}"""))
         assertTrue(hukmExerciseAllowed(two, "masala:m"))
     }
+    // ── الخلاصة مجموعةً بالحكم (التبسيط): ترتيبُ أوّل ظهور، والقيدُ المختلف لا يُجمع كأنه اتفاق ──
+    @Test fun `الخلاف يجمع بالحكم والقيد بترتيب أول ظهور`() {
+        val g = graph(
+            qawl("qawl:h", "HARAM", """{"const": true}"""), qawl("qawl:z", "JAIZ", """{"const": true}"""),
+            qawl("qawl:m", "HARAM", """{"const": true}"""), qawl("qawl:s", "JAIZ", """{"var": "x"}"""),
+        )
+        val groups = khilafGroups(g.qawlsOf("masala:m")).map { grp -> grp.map { it.str("id") } }
+        // حرامٌ مجموعةٌ واحدة بقائلَيها بترتيبهما، والجائزان بقيدين مختلفين مجموعتان لا مجموعة
+        assertEquals(listOf(listOf("qawl:h", "qawl:m"), listOf("qawl:z"), listOf("qawl:s")), groups)
+        // روايتا أحمد (حكمٌ واحد بقيدين) لا تُجمعان
+        assertEquals(2, khilafGroups(fixture.qawlsOf(opinionVar)).size)
+        assertTrue(khilafGroups(emptyList()).isEmpty())
+    }
+
+    @Test fun `عطف الأسماء بحسب اللغة`() {
+        val ar = listOf("%1\$s و%2\$s", "%1\$s و%2\$s")
+        val en = listOf("%1\$s, %2\$s", "%1\$s and %2\$s")
+        assertEquals("الحنفية والحنابلة والمالكية", joinNames(listOf("الحنفية", "الحنابلة", "المالكية"), ar[0], ar[1]))
+        assertEquals("A, B and C", joinNames(listOf("A", "B", "C"), en[0], en[1]))
+        assertEquals("A and B", joinNames(listOf("A", "B"), en[0], en[1]))
+        assertEquals("الظاهرية", joinNames(listOf("الظاهرية"), ar[0], ar[1]))
+        assertEquals("", joinNames(emptyList(), ar[0], ar[1]))
+    }
 }

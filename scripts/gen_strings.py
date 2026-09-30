@@ -28,6 +28,10 @@ S = [
     ("your_madhhab", "بحسب مذهبك (%1$s): %2$s", "According to your school (%1$s): %2$s"),
     ("all_entered", "الأقوال المدخلة كلها: %1$s", "All entered opinions: %1$s"),
     ("khilaf", "في المسألة خلاف:", "The question is disputed:"),
+    # الخلاصة مجموعةً بالحكم (أمر المالك: التبسيط): «حرام عند الحنفية والحنابلة · جائز عند الظاهرية»؛
+    # والأسماء تُعطف بحسب اللغة: «أ وب وج» / «A, B and C» — عرضٌ لا ترجيح فيه
+    ("hukm_at", "%1$s عند %2$s", "%1$s according to %2$s"),
+    ("names_more", "%1$s و%2$s", "%1$s, %2$s"), ("names_last", "%1$s و%2$s", "%1$s and %2$s"),
     # INV-12: مسألةٌ أُسقط منها قولٌ لم يُصَغ بحكمٍ واحد (وسمُ `unformulated:`) — لا يُقال فيها «الأقوال المدخلة كلها»
     ("khilaf_unformulated", "في المسألة أقوالٌ أخرى لم تُصَغ عندنا بحكمٍ واحد، فليس ما هنا حصراً.",
      "Other opinions on this question have not yet been stated here as a single ruling; this list is not exhaustive."),
