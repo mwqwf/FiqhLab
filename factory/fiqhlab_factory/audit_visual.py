@@ -295,6 +295,34 @@ def _leaves_of(node, under_any: bool = False, out: list | None = None) -> list[t
 _NEG_OP = {"gt": "le", "le": "gt", "lt": "ge", "ge": "lt"}
 
 
+# ⛔⛔ استثناءٌ يدويٌّ صريح (D-128): قيودٌ ذكرها السؤالُ **بمعناها لا بلفظها**، فلا تلتقطها مطابقةُ
+# الكلمات في `_in_question`، وقلبُها يناقض السؤالَ نفسَه لا الصورة — فتُكشف المزوّرةُ بلا قراءة الصفحة.
+# (مسألةٌ، متغيّر) ⇐ السبب. ولا يُضاف هنا إلا ما قُرئ بعينه في المدوّنة.
+NO_FLIP: dict[tuple[str, str], str] = {
+    ("masala:faraid.b18.umariyatan_mother_share", "var:faraid.b18.has_children_or_siblings"):
+        "السؤال «انحصر الورثة في أحد الزوجين مع الأبوين فقط» ينفي الولدَ والإخوةَ بلفظ «فقط»",
+    ("masala:faraid.b134.mubaddad_inheritance", "var:faraid.b134.freedom_degree"):
+        "السؤال «هل يرث العبد المبعض» يعيّن الحريةَ الجزئية بلفظ «المبعض»",
+}
+
+# ⛔ قيمُ enum الجامعة: قيمةٌ تشمل غيرَها (‏«اثنان مطلقاً» ⊃ «رجلان» و«رجل وامرأتان»). القلبُ إليها أو منها
+# **تضييقٌ أو توسيعٌ لا نقيض**: التضييقُ «قيدٌ زائد» أضعفُ تناقضاً، والتوسيعُ هو حذفُ القيد بعينه (عطبُ
+# faraid.v1). فلا يُختار بديلٌ بينه وبين الأصل شمول، وإن لم تبقَ قيمةٌ متنافيةٌ مع الأصل تُخطّي البند.
+# {متغيّر: {القيمة الجامعة: القيم التي تشملها}} — وقيمةٌ في مفتاحها `any` جامعةٌ لأخواتها وإن لم تُسجَّل هنا.
+ENUM_SUBSUMES: dict[str, dict[str, set[str]]] = {
+    "var:faraid.b198.acknowledgers_composition": {"two_any_gender": {"two_men", "man_and_two_women"}},
+}
+
+
+def _nested(var: str, a, b, values: list) -> bool:
+    """هل بين القيمتين شمولٌ (إحداهما أعمُّ من الأخرى) لا تنافٍ؟"""
+    table = dict(ENUM_SUBSUMES.get(var, {}))
+    for v in values:
+        if isinstance(v, str) and re.search(r"(^|_)any(_|$)", v) and v not in table:
+            table[v] = {x for x in values if x != v}
+    return b in table.get(a, ()) or a in table.get(b, ())
+
+
 def _flip_leaf(leaf: dict, meta: dict, seen: list, rnd: random.Random) -> dict | None:
     """نقيضُ القيد (لا حذفُه): bool ⇐ نقيضُه، enum ⇐ قيمةٌ أخرى من قيم المتغيّر، عددٌ ⇐ قيمةٌ أخرى
     مذكورةٌ للمتغيّر. وما لا نقيضَ له بيقينٍ ⇐ None (فيُجرَّب غيرُه)."""
@@ -312,8 +340,8 @@ def _flip_leaf(leaf: dict, meta: dict, seen: list, rnd: random.Random) -> dict |
     pool = list((meta or {}).get("values") or []) if typ == "enum" else []
     if typ != "enum":
         pool = [v for v in seen if not isinstance(v, bool) and isinstance(v, type(val))]
-    alt = [v for v in pool if v != val]
-    if not alt:
+    alt = [v for v in pool if v != val and not _nested(leaf["var"], val, v, pool)]
+    if not alt:        # لا قيمةَ متنافيةً مع الأصل ⇐ لا نقيضَ بيقين
         return None
     return {**leaf, "value": rnd.choice(alt)}
 
@@ -376,7 +404,8 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict], ctx: dict 
         ar = ctx.get("ar") or {}
         # ⛔ وفرعٌ من «أو» لا يُقلب: «أ أو ب» ⇐ «ليس أ أو ب» لا تناقض الأصلَ بيقين
         firm = [lf for lf, weak in _leaves_of(conds)
-                if not weak and not _in_question(lf, row.get("question", ""), ar)]
+                if not weak and (row.get("masala", ""), lf["var"]) not in NO_FLIP
+                and not _in_question(lf, row.get("question", ""), ar)]
         if not firm:
             return False
         for leaf in rnd.sample(firm, len(firm)):

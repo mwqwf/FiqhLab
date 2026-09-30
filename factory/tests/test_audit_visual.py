@@ -121,6 +121,48 @@ class SampleTest(unittest.TestCase):
             self.assertEqual([True, False], [k["value"] for k in two["conditions"]["all"]],
                              "يُقلب غيرُ المذكور في السؤال وحده")
 
+    def test_constraints_the_question_states_by_meaning_are_excepted(self):
+        """⛔ D-128: «الأبوين فقط» و«المبعض» يذكران القيدَ بمعناه، فلا يُقلب قيدُهما بحال."""
+        import random
+        for (masala, var) in av.NO_FLIP:
+            for value in (True, "partial"):
+                row = {"masala": masala, "question": "سؤالٌ بلا لفظٍ مشترك",
+                       "conditions": {"var": var, "op": "eq", "value": value}}
+                ctx = {"vars": {var: {"type": "enum", "values": ["none", "partial", "full"]}},
+                       "seen": {}, "ar": {}, "masala_hukms": {}}
+                self.assertFalse(av.forge(row, "condition", random.Random(1), [], ctx), (masala, var))
+                self.assertEqual(value, row["conditions"]["value"])
+        # والقيدُ نفسُه في مسألةٍ أخرى يُقلب (الاستثناءُ بالمسألة لا بالمتغيّر وحده)
+        masala, var = next(iter(av.NO_FLIP))
+        other = {"masala": "masala:x", "question": "", "conditions": {"var": var, "op": "eq", "value": False}}
+        self.assertTrue(av.forge(other, "condition", random.Random(1), []))
+        # وفي المسألة نفسها قيدٌ آخرُ غيرُ مستثنى يُقلب وحده
+        row = {"masala": "masala:faraid.b18.umariyatan_mother_share", "question": "",
+               "conditions": {"all": [{"var": "var:faraid.b18.has_children_or_siblings", "op": "eq", "value": False},
+                                      {"var": "var:faraid.b18.spouse_type", "op": "eq", "value": "husband"}]}}
+        ctx = {"vars": {"var:faraid.b18.spouse_type": {"type": "enum", "values": ["husband", "wife"]}},
+               "seen": {}, "ar": {}, "masala_hukms": {}}
+        self.assertTrue(av.forge(row, "condition", random.Random(1), [], ctx))
+        self.assertEqual([False, "wife"], [k["value"] for k in row["conditions"]["all"]])
+
+    def test_an_enum_flip_is_disjoint_never_a_narrowing_or_widening(self):
+        """⛔ «اثنان مطلقاً ⇐ رجلان» تضييقٌ لا نقيض، و«رجلان ⇐ اثنان مطلقاً» توسيعٌ هو حذفُ القيد بعينه."""
+        import random
+        var = "var:faraid.b198.acknowledgers_composition"
+        ctx = {"vars": {var: {"type": "enum", "values": ["two_men", "man_and_two_women", "two_any_gender"]}},
+               "seen": {}, "ar": {}, "masala_hukms": {}}
+        wide = {"conditions": {"var": var, "op": "eq", "value": "two_any_gender"}}
+        self.assertFalse(av.forge(wide, "condition", random.Random(1), [], ctx), "لا قيمةَ متنافيةً مع الجامعة")
+        for seed in range(12):
+            narrow = {"conditions": {"var": var, "op": "eq", "value": "two_men"}}
+            self.assertTrue(av.forge(narrow, "condition", random.Random(seed), [], ctx))
+            self.assertEqual("man_and_two_women", narrow["conditions"]["value"], "المتنافيةُ لا الجامعة")
+        # وقيمةٌ مفتاحُها `any` جامعةٌ وإن لم تُسجَّل
+        g = {"conditions": {"var": "v:g", "op": "eq", "value": "any_heir"}}
+        ctx2 = {"vars": {"v:g": {"type": "enum", "values": ["any_heir", "son", "daughter"]}},
+                "seen": {}, "ar": {}, "masala_hukms": {}}
+        self.assertFalse(av.forge(g, "condition", random.Random(1), [], ctx2))
+
     def test_the_question_match_survives_arabic_inflection(self):
         """مطابقةُ السؤال بالقيد تتجاوز «ال» والتنوين والتصريف — وإلا زُوّر قيدٌ ذكره السؤال."""
         for a, b in (("الحائز", "حائزاً"), ("اتحاد", "اتحدت"), ("الأم", "وأم"), ("الفروض", "فرض"),
