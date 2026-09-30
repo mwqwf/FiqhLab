@@ -52,7 +52,8 @@ if [ "$dry" = "--dry-run" ]; then ls -1 "$stage"; exit 0; fi
 API="https://api.github.com/repos/$REPO"
 TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 
-if command -v gh >/dev/null 2>&1; then
+# `FIQHLAB_PUBLISH_VIA=rest` يفرض الطريقَ بلا `gh` (للاختبار، ولبيئةٍ فيها `gh` بلا اعتماد)
+if [ "${FIQHLAB_PUBLISH_VIA:-}" != rest ] && command -v gh >/dev/null 2>&1; then
   gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 ||
     gh release create "$TAG" --repo "$REPO" --title "حزم FiqhLab" \
        --notes "أحدثُ الحزم المتحقَّقة. يُحرَّك هذا الوسم مع كل نشرة."

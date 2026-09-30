@@ -1,0 +1,252 @@
+"""المزوّدُ الملفّيّ (D-108): حَكَمٌ بلا شبكةٍ ولا مفتاح — **وكلاءُ الجلسة** يحكمون من ملفّات.
+
+**لماذا:** المدقّقُ البصريّ (D-050) يشترط عائلةً لم تستخرج ولم تتحقّق ولم تحكم، ويشترط أن يرى
+صورةَ الورقة. وعائلةُ `claude` متاحةٌ في الجلسة نفسها بلا سرٍّ ولا حصّة — لكنها لا تُنادى من
+الشيفرة. فصار النداءُ **ملفّاً**: الشيفرةُ تكتب الحالة، والوكيلُ يحكم، والشيفرةُ تقرأ الحكم.
+
+الدورة (والتفصيلُ ونصُّ تكليف الوكيل حرفياً في `docs/FILE_PROVIDER.md`):
+  1. `FIQHLAB_FILE_PROVIDER=<مجلد> python -m fiqhlab_factory.audit_visual cycle faraid`
+     ⇐ كلُّ بندٍ بلا حكمٍ يُكتب في `<مجلد>/cases.jsonl` (وصورتُه في `img/`) ويبقى «ينتظر».
+  2. `python -m fiqhlab_factory.file_provider export <مجلد>` ⇐ دفعاتٌ في `<مجلد>/batches/`.
+  3. وكيلٌ لكلّ دفعة يعيد JSON؛ ثم `import <مجلد> <ملف>...` يتحقّق ويكتب `verdicts.jsonl`.
+  4. يُعاد الأمرُ (1) فتُقرأ الأحكام، ثم `report`.
+
+⛔ **الضماناتُ في البنية لا في النيّة:**
+  - `cases.jsonl` لا يحمل إلا `id` و`prompt` و`image` و`allowed` و`kind` — **لا `_forge` ولا
+    معرّفَ دعوى**؛ فالوكيلُ والجلسةُ الأمّ لا يعرفان أيَّ الحالات مزوّرة.
+  - الحالةُ المنتظرة **ليست حكماً**: `Pending` يُرفع فلا يُكتب شيءٌ في الورقة ولا في الدعاوى.
+  - كلُّ ملفّ أحكامٍ يُستورد تُسجَّل بصمتُه (sha256) في `imports.jsonl`، وما لم يُتحقَّق منه يُرفض.
+
+الاستعمال:
+  python -m fiqhlab_factory.file_provider status <مجلد>
+  python -m fiqhlab_factory.file_provider export <مجلد> [--image-batch 5] [--text-batch 11]
+  python -m fiqhlab_factory.file_provider import <مجلد> <ملف_أحكام.json> [...]
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import re
+import shutil
+import sys
+import threading
+import time
+from pathlib import Path
+
+from .llm import Pending, parse_json
+
+MODEL = "file:claude-session"   # ⛔ اسمُ عائلةٍ عامّ لا معرّفُ نموذجٍ محدّد (لا يُكتب في المستودع)
+DEFAULT_ALLOWED = ("correct", "wrong", "unclear")
+IMAGE_BATCH = 5    # 4–6 حالاتٍ للصورة: الصورةُ ثقيلةٌ على سياق الوكيل
+TEXT_BATCH = 11    # 10–12 للنصّ
+_LOCK = threading.Lock()   # `audit_visual.run` يسأل من أربعة خيوط
+
+
+def case_id(prompt: str, image: bytes | None = None) -> str:
+    """معرّفُ الحالة: بصمةُ التعليمة **وبصمةُ الصورة** — فصورةٌ أخرى بالتعليمة نفسها حالةٌ أخرى."""
+    fp = hashlib.sha256(image).hexdigest() if image is not None else ""
+    return hashlib.sha256((prompt + fp).encode("utf-8")).hexdigest()[:16]
+
+
+def allowed_verdicts(prompt: str) -> list[str]:
+    """القيمُ المسموحة تُقرأ من التعليمة نفسها (`"verdict": "a|b|c"`) فلا تفترق عنها."""
+    hits = re.findall(r'"verdict"\s*:\s*"([a-z_|]+)"', prompt)
+    return hits[-1].split("|") if hits else list(DEFAULT_ALLOWED)
+
+
+def _rows(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    out = []
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        if ln.strip():
+            try:
+                out.append(json.loads(ln))
+            except json.JSONDecodeError:
+                continue
+    return out
+
+
+def verdicts(d: Path) -> dict[str, dict]:
+    """{المعرّف: الحكم} — وأوّلُ حكمٍ لمعرّفٍ هو الحَكَم (لا يُكتب فوقه)."""
+    out: dict[str, dict] = {}
+    for r in _rows(d / "verdicts.jsonl"):
+        out.setdefault(r.get("id", ""), r)
+    return out
+
+
+def cases(d: Path) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for r in _rows(d / "cases.jsonl"):
+        out.setdefault(r.get("id", ""), r)
+    return out
+
+
+def _split(parts: list[dict]) -> tuple[str, bytes | None]:
+    prompt = "".join(p.get("text", "") for p in parts if "text" in p)
+    image = next((base64.b64decode(p["inline_data"]["data"]) for p in parts if p.get("inline_data")), None)
+    return prompt, image
+
+
+def answer(d: Path, parts: list[dict]) -> str:
+    """حكمٌ مسجَّلٌ لهذه الحالة (نصَّ JSON)، أو تُكتب الحالةُ ويُرفع `Pending`.
+
+    ⛔ لا يُخترع هنا حكمٌ بحال: غيابُ الحكم انتظارٌ لا «unclear» ولا «correct».
+    """
+    prompt, image = _split(parts)
+    cid = case_id(prompt, image)
+    with _LOCK:
+        got = verdicts(d).get(cid)
+        if got:
+            return json.dumps({"verdict": got["verdict"], "why": got.get("why", "")}, ensure_ascii=False)
+        d.mkdir(parents=True, exist_ok=True)
+        if cid not in cases(d):
+            row = {"id": cid, "kind": "image" if image is not None else "text",
+                   "allowed": allowed_verdicts(prompt), "prompt": prompt}
+            if image is not None:
+                (d / "img").mkdir(exist_ok=True)
+                (d / "img" / f"{cid}.jpg").write_bytes(image)
+                row["image"] = f"img/{cid}.jpg"
+            with (d / "cases.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    raise Pending(f"الحالة {cid} تنتظر حكمَ الملف في {d}")
+
+
+# ─────────────────────────────── التصدير والاستيراد ───────────────────────────────
+
+def export(d: Path, image_batch: int = IMAGE_BATCH, text_batch: int = TEXT_BATCH) -> list[Path]:
+    """يقسم الحالاتِ التي بلا حكمٍ إلى دفعات: `batches/bNNN/cases.json` وصورُها بجوارها.
+
+    ⛔ الدفعةُ مجلّدٌ مستقلّ: الوكيلُ يقرأ مجلّدَ دفعته وحده، ولا يحتاج شيئاً خارجه.
+    """
+    done = verdicts(d)
+    todo = [c for c in cases(d).values() if c.get("id") not in done]
+    out = d / "batches"
+    if out.exists():
+        shutil.rmtree(out)   # الدفعاتُ مشتقّةٌ تُعاد كاملةً (لا تُخلط بدفعاتِ تصديرٍ سابق)
+    made: list[Path] = []
+    for kind, size in (("image", image_batch), ("text", text_batch)):
+        group = [c for c in todo if c.get("kind", "text") == kind]
+        for i in range(0, len(group), size):
+            b = out / f"b{len(made) + 1:03d}"
+            b.mkdir(parents=True)
+            items = []
+            for c in group[i:i + size]:
+                item = {"id": c["id"], "allowed": c.get("allowed") or list(DEFAULT_ALLOWED),
+                        "prompt": c["prompt"]}
+                if c.get("image"):
+                    src = d / c["image"]
+                    if not src.exists():
+                        continue   # حالةٌ بلا صورتها لا تُعرض (لا حكمَ على صورةٍ غائبة)
+                    shutil.copyfile(src, b / f"{c['id']}.jpg")
+                    item["image"] = f"{c['id']}.jpg"
+                items.append(item)
+            if not items:
+                shutil.rmtree(b)
+                continue
+            (b / "cases.json").write_text(json.dumps({"batch": b.name, "cases": items},
+                                                     ensure_ascii=False, indent=1), encoding="utf-8")
+            made.append(b)
+    print(f"✓ {len(made)} دفعة في {out} — {len(todo)} حالة بلا حكم ({len(done)} محكومة)")
+    return made
+
+
+def _answers(raw: str) -> list:
+    got = parse_json(raw)
+    if isinstance(got, dict):
+        got = got.get("verdicts") or got.get("answers") or [got]
+    return got if isinstance(got, list) else []
+
+
+def import_(d: Path, files: list[Path]) -> dict:
+    """يستورد أحكامَ الوكلاء بعد التحقّق: معرّفٌ معروف، وحكمٌ من المسموح لحالته، وسببٌ غيرُ فارغ.
+
+    وما سوى ذلك **يُرفض ويُطبع سببُه** ولا يُكتب — والحالةُ تبقى منتظرةً تُعاد في تصديرٍ قادم.
+    """
+    known, done = cases(d), verdicts(d)
+    stats = {"accepted": 0, "rejected": 0, "duplicate": 0}
+    rejected: list[str] = []
+    new: list[dict] = []
+    log: list[dict] = []
+    for f in files:
+        raw = f.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        try:
+            rows = _answers(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError) as e:
+            rows = []
+            rejected.append(f"{f.name}: لا JSON ({e})")
+        acc = rej = 0
+        for r in rows:
+            cid = (r or {}).get("id") if isinstance(r, dict) else None
+            v = (r or {}).get("verdict") if isinstance(r, dict) else None
+            why = str((r or {}).get("why") or "").strip() if isinstance(r, dict) else ""
+            if not isinstance(cid, str) or cid not in known:
+                rejected.append(f"{f.name}: معرّفٌ غيرُ معروف {cid!r}")
+            elif v not in (known[cid].get("allowed") or DEFAULT_ALLOWED):
+                rejected.append(f"{f.name}: {cid} حكمٌ غيرُ مسموح {v!r}")
+            elif not why:
+                rejected.append(f"{f.name}: {cid} بلا سبب")
+            elif cid in done:
+                stats["duplicate"] += 1
+                continue
+            else:
+                row = {"id": cid, "verdict": v, "why": why, "by": MODEL, "file_sha256": digest,
+                       "t": int(time.time())}
+                done[cid] = row
+                new.append(row)
+                acc += 1
+                continue
+            rej += 1
+        stats["accepted"] += acc
+        stats["rejected"] += rej
+        log.append({"file": f.name, "sha256": digest, "accepted": acc, "rejected": rej,
+                    "t": int(time.time())})
+    with _LOCK:
+        d.mkdir(parents=True, exist_ok=True)
+        if new:
+            with (d / "verdicts.jsonl").open("a", encoding="utf-8") as fh:
+                for r in new:
+                    fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        with (d / "imports.jsonl").open("a", encoding="utf-8") as fh:
+            for r in log:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+    for msg in rejected[:30]:
+        print(f"  ✗ {msg}")
+    print(f"✓ استيراد: {stats}")
+    stats["reasons"] = rejected
+    return stats
+
+
+def status(d: Path) -> dict:
+    c, v = cases(d), verdicts(d)
+    res = {"cases": len(c), "judged": sum(1 for k in c if k in v), "pending": sum(1 for k in c if k not in v)}
+    print(f"المزوّد الملفّيّ {d}: {res}")
+    return res
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 2:
+        print(__doc__)
+        return 2
+    cmd, d, rest = argv[0], Path(argv[1]), argv[2:]
+    opts = {a: b for a, b in zip(rest, rest[1:]) if a.startswith("--")}
+    if cmd == "status":
+        status(d)
+    elif cmd == "export":
+        export(d, int(opts.get("--image-batch", IMAGE_BATCH)), int(opts.get("--text-batch", TEXT_BATCH)))
+    elif cmd == "import":
+        files = [Path(a) for a in rest if not a.startswith("--")]
+        if not files:
+            print("⛔ أعطِ ملفَّ أحكامٍ واحداً على الأقلّ")
+            return 2
+        return 0 if import_(d, files)["rejected"] == 0 else 1
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

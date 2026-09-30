@@ -29,6 +29,8 @@ def snapshot(pack: str = "faraid") -> dict:
     ready = blockers(pack)
     audits = [r for r in _jsonl(ROOT / "qa" / "audits" / "log.jsonl")
               if r.get("pack") == pack and not r.get("void")]
+    cands = [r for r in _rows(ROOT / "qa" / "edge_candidates.jsonl")
+             if not isinstance(r.get("masala_id"), str) or r["masala_id"].startswith(f"masala:{pack}.")]
     queue = [r for r in _rows(QUEUE) if r.get("qawl", "").startswith(f"qawl:{pack}.")]
     return {
         "pack": pack,
@@ -37,6 +39,17 @@ def snapshot(pack: str = "faraid") -> dict:
         "qawl_trust": dict(sorted(Counter(q.get("trust", "?") for q in qawls).items())),
         "claims": len(claims),
         "claim_status": dict(sorted(Counter(c.get("status", "?") for c in claims).items())),
+        # سببُ الخلاف (D-094): المتحقَّقُ في الدعاوى، والمرشَّحُ المحصود المربوط بمسألةٍ ينتظر المحقّق
+        "sabab": sum(e.get("entity") == "Sabab" for e in entities),
+        "sabab_candidates": sum(bool(r.get("masala_id", "").startswith(f"masala:{pack}."))
+                                for r in _rows(ROOT / "qa" / "sabab_candidates.jsonl")
+                                if isinstance(r.get("masala_id"), str)),
+        # الحوافُّ المحكيّة (M3.12): المتحقَّقُ في الدعاوى بأنواعه، والمرشَّحُ المحصود بأنواعه (الكلّ · المربوط)
+        "edges": dict(sorted(Counter(e.get("type") for e in entities
+                                     if e.get("entity") == "Edge" and e.get("origin") != "computed").items())),
+        "edge_candidates": {k: {"all": sum(r.get("kind") == k for r in cands),
+                                "linked": sum(r.get("kind") == k and r.get("scope") == "masala" for r in cands)}
+                            for k in ("qaida", "asl", "exception")},
         "queue": len(queue),
         "queue_disputed": sum(r.get("why") == DISPUTE for r in queue),
         "latest_audit": audits[-1] if audits else None,
@@ -50,6 +63,10 @@ def report(pack: str = "faraid") -> dict:
     print(f"## تقرير مرحلة — {pack}")
     print(f"- الكيانات: {s['entities']} · الأقوال: {s['qawls']} · الدعاوى: {s['claims']}")
     print("- رتب الأقوال: " + " · ".join(f"{k}={v}" for k, v in s["qawl_trust"].items()))
+    print(f"- أسباب الخلاف: متحقَّقة {s['sabab']} · مرشّحة مربوطة {s['sabab_candidates']}")
+    ec = s["edge_candidates"]
+    print("- الحوافّ المحكيّة: متحقَّقة " + (" · ".join(f"{k}={v}" for k, v in s["edges"].items()) or "0")
+          + " · مرشّحة " + " · ".join(f"{k}={v['all']} (مربوط {v['linked']})" for k, v in ec.items()))
     print(f"- الطابور: {s['queue']} · المختلف عليه: {s['queue_disputed']}")
     if s["latest_audit"]:
         a = s["latest_audit"]

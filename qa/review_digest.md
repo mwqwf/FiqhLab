@@ -1,6 +1,6 @@
-# طابور المراجعة — ملخّص الحسم (2026-09-20)
+# طابور المراجعة — ملخّص الحسم (2026-09-29)
 
-يحسمه الإنسان: **213** — منها 124 يذكر مقتطفُها صاحبَ القول، و**89** بلا اسمٍ فيه (مرشَّحةٌ للرفض، وهي في آخر الملف).
+يحسمه الإنسان: **212** — منها 130 يذكر مقتطفُها صاحبَ القول، و**82** بلا اسمٍ فيه (مرشَّحةٌ للرفض، وهي في آخر الملف).
 ولكلّ بندٍ أمرٌ جاهز: انسخه وبدّل الاسم.
 
 ## 1. `qawl:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn.other`
@@ -1467,31 +1467,103 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b178.irth_bi_jami_al_qaraba
 python -m fiqhlab_factory.review resolve qawl:faraid.b178.irth_bi_jami_al_qarabat.shafii.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 123. `qawl:faraid.b210.ishtibah_al_nikah_al_sahih_bi_al_fasid.hanafi`
-- **المسألة:** كيف يقسم الميراث والمهر بين الزوجات عند اشتباه العقد الصحيح بالعقد الفاسد؟
-- **القول:** أبو حنيفة وأصحابه ⇐ JAIZ
-- **قرينة:** المقتطف يذكر «أبي حنيفة»
-- **المقتطف:** «وعن النخعي والشعبي ما يدل علي ان المهر والميراث يقسم بينهن علي حسب الدعاوي والتنزيل كمیراث الخنثي وهو قول ابي حنيفه واصحابه»
-- **اعتراض المدقّق:** المقتطف يحدد طريقة معينة للقسمة (حسب الدعاوي والتنزيل) ولا يذكر لفظ 'JAIZ'، كما أن هذا التحديد يمثل قيداً/تفصيلاً في الحكم، مما ينفي صحة دعوى 'لا قيد'.
+## 123. `qawl:faraid.b134.mubaddad_inheritance.shafii.2`
+- **المسألة:** هل يرث العبد المبعض ويورث أم لا؟ وكيف يكون ذلك؟
+- **القول:** الشافعي في الجديد وطاوس وعمرو بن دينار وأبو ثور ⇐ JAIZ
+- **قرينة:** المقتطف يذكر «الشافعي»
+- **المقتطف:** «وقال الشافعي في الجديد ما كسبه بجرثه الحر لورثته، ولا يرث هو ممن مات شييا و به قال طاروس وعمرو بن دينار و ابو ثور»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
 
 ```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b210.ishtibah_al_nikah_al_sahih_bi_al_fasid.hanafi accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b210.ishtibah_al_nikah_al_sahih_bi_al_fasid.hanafi reject --by <اسمك>   # لا يدلّ
+python -m fiqhlab_factory.review resolve qawl:faraid.b134.mubaddad_inheritance.shafii.2 accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b134.mubaddad_inheritance.shafii.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 124. `qawl:faraid.b210.ishtibah_al_nikah_al_sahih_bi_al_fasid.shafii`
-- **المسألة:** كيف يقسم الميراث والمهر بين الزوجات عند اشتباه العقد الصحيح بالعقد الفاسد؟
-- **القول:** الشافعي ⇐ JAIZ
-- **قرينة:** المقتطف يذكر «الشافعي» صراحةً
-- **المقتطف:** «وقال الشافعي رضي الله عنه يوقف المشكوك فيه من ذلك حتي يصطلحن عليه او يتبين الامر»
-- **اعتراض المدقّق:** المقتطف ينص على 'الوقف' وليس 'الجواز'، كما أنه يذكر قيوداً (حتى يصطلحن أو يتبين الأمر) بينما تدعي الدعوى عدم وجود قيد.
+## 124. `qawl:faraid.b134.mubaddad_inheritance.zahiri`
+- **المسألة:** هل يرث العبد المبعض ويورث أم لا؟ وكيف يكون ذلك؟
+- **القول:** أهل الظاهر ⇐ JAIZ
+- **قرينة:** المقتطف يذكر «أهل الظاهر» صراحةً
+- **المقتطف:** «وهذا قول علي وابن مسعود رضي الله عنهما وبه قال عثمان التمي وحمزه الزيات وابن المبارك والمزني واهل الظاهر»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
 
 ```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b210.ishtibah_al_nikah_al_sahih_bi_al_fasid.shafii accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b210.ishtibah_al_nikah_al_sahih_bi_al_fasid.shafii reject --by <اسمك>   # لا يدلّ
+python -m fiqhlab_factory.review resolve qawl:faraid.b134.mubaddad_inheritance.zahiri accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b134.mubaddad_inheritance.zahiri reject --by <اسمك>   # لا يدلّ
 ```
 
-## 125. `qawl:faraid.b292.malik_vs_zaid_special_case.other`
+## 125. `qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other.2`
+- **المسألة:** إذا كان مع ابني العم (اللذين أحدهما أخ لأم) بنت، فكيف يقسم الباقي بعد فرض البنت؟
+- **القول:** ابن مسعود ⇐ THABIT
+- **قرينة:** المقتطف يذكر «ابن مسعود» صراحةً
+- **المقتطف:** «وعلي قول ابن مسعود الباقي للاخ في المسيلتين بدليل ان الاخ من الابوين يتقدم علي الاخ من الاب»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other.2 accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other.2 reject --by <اسمك>   # لا يدلّ
+```
+
+## 126. `qawl:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.hanafi`
+- **المسألة:** إذا فرق الحاكم بين الزوجين قبل أن يكتمل اللعان منهما، فهل تقع الفرقة وينقطع التوارث؟
+- **القول:** أبو حنيفة وصاحباه ⇐ THABIT
+- **قرينة:** المقتطف يذكر «أبو حنيفة وصاحباه» صراحةً
+- **المقتطف:** «وقال ابو حنيفه وصاحباه ان فرق بينهما بعد ان تلاعنا ثلاثا وقعت الفرقه وانقطع التوارث لانه وجد منها مظلم اللعان»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.hanafi accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.hanafi reject --by <اسمك>   # لا يدلّ
+```
+
+## 127. `qawl:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.maliki`
+- **المسألة:** إذا ترك الميت ابناً واحداً حائزاً للميراث فأقر بأخ له، فهل يثبت النسب والميراث بذلك؟
+- **القول:** مالك وأبو حنيفة ⇐ JAIZ
+- **قرينة:** المقتطف يذكر «مالك»
+- **المقتطف:** «وكذلك الحكم عند مالك وابي حنيفه فيمن ترك ابنا واحد اقر باخ له خر اعني انه لا يثبت النسب ويجب الميراث»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.maliki accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.maliki reject --by <اسمك>   # لا يدلّ
+```
+
+## 128. `qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.other.2`
+- **المسألة:** هل يُسَوّى بين الذكور والإناث من ذوي الأرحام إذا كان أصلهم واحداً (كخال وخالة أو ولد أم) أم يُفضّل الذكر على الأنثى؟
+- **القول:** أهل العراق وعامة المنزلين ⇐ JAIZ
+- **قرينة:** المقتطف يذكر «أهل العراق وعامة المنزلين» صراحةً
+- **المقتطف:** «فظاهر هذا التفضيل وهو قول اهل العراق وعامه المنزلين لان ميراثهم معتبر بغيرهم»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.other.2 accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.other.2 reject --by <اسمك>   # لا يدلّ
+```
+
+## 129. `qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.2`
+- **المسألة:** كيف يقسم المال بين أولاد ذوي الأرحام (كابن أخت وبنت أخت أو ابن بنت وبنت بنت)؟
+- **القول:** أهل القرابة وسائر المنزلين ⇐ JAIZ
+- **قرينة:** المقتطف يذكر «أهل القرابة وسائر المنزلين» صراحةً
+- **المقتطف:** «وعند اهل القرابه وساير المنزلين المال بينهما علي ثلاثه»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.2 accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.2 reject --by <اسمك>   # لا يدلّ
+```
+
+## 130. `qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.3`
+- **المسألة:** كيف يقسم المال بين أولاد ذوي الأرحام (كابن أخت وبنت أخت أو ابن بنت وبنت بنت)؟
+- **القول:** أبو يوسف ⇐ JAIZ
+- **قرينة:** المقتطف يذكر «أبو يوسف» صراحةً
+- **المقتطف:** «فذهب ابو يوسف الي قسم المال بينهم علي عددهم دون مراعاه امهاتهن اذا استو واورمهن يدلون به من الاباء، والامهات الي بنات الميت للذكر مثل حظ الا ثيين»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.3 accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.3 reject --by <اسمك>   # لا يدلّ
+```
+
+## 131. `qawl:faraid.b292.malik_vs_zaid_special_case.other`
 - **المسألة:** كيف تقسم فريضة: زوج وأم وإخوة لأم وإخوة لأب وأم وجد؟
 - **القول:** زيد بن ثابت ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1503,7 +1575,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b292.malik_vs_zaid_special_
 python -m fiqhlab_factory.review resolve qawl:faraid.b292.malik_vs_zaid_special_case.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 126. `qawl:faraid.b301.mirath_al_qatil.other.2`
+## 132. `qawl:faraid.b301.mirath_al_qatil.other.2`
 - **المسألة:** هل يرث القاتل من مال مقتوله؟
 - **القول:** آخرون وهم الأقل ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1515,7 +1587,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b301.mirath_al_qatil.other.
 python -m fiqhlab_factory.review resolve qawl:faraid.b301.mirath_al_qatil.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 127. `qawl:faraid.b2.hajb_ikwah_al_um.other.2`
+## 133. `qawl:faraid.b2.hajb_ikwah_al_um.other.2`
 - **المسألة:** هل يسقط ولد الأم (الإخوة والأخوات لأم) بالولد وولد الابن والأب والجد؟
 - **القول:** ابن عباس (رواية شاذة) ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1527,7 +1599,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b2.hajb_ikwah_al_um.other.2
 python -m fiqhlab_factory.review resolve qawl:faraid.b2.hajb_ikwah_al_um.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 128. `qawl:faraid.b6.ahwal_irth_al_ab.other`
+## 134. `qawl:faraid.b6.ahwal_irth_al_ab.other`
 - **المسألة:** ما هي حالات إرث الأب بين الفرض المجرد، والتعصيب المجرد، والجمع بينهما؟
 - **القول:** أهل العلم ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1539,7 +1611,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b6.ahwal_irth_al_ab.other a
 python -m fiqhlab_factory.review resolve qawl:faraid.b6.ahwal_irth_al_ab.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 129. `qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other`
+## 135. `qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other`
 - **المسألة:** هل يعصب ابن الابن من في درجته من الإناث (كأخواته وبنات عمه) في الباقي من التركة؟
 - **القول:** الصحابة والجمهور ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1551,7 +1623,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b10.tasib_ibn_alibn_li_dara
 python -m fiqhlab_factory.review resolve qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 130. `qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other.2`
+## 136. `qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other.2`
 - **المسألة:** هل يعصب ابن الابن من في درجته من الإناث (كأخواته وبنات عمه) في الباقي من التركة؟
 - **القول:** ابن مسعود وأبو ثور ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1563,7 +1635,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b10.tasib_ibn_alibn_li_dara
 python -m fiqhlab_factory.review resolve qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 131. `qawl:faraid.b304.bay_wala_al_saibah_wa_hibatuh.other`
+## 137. `qawl:faraid.b304.bay_wala_al_saibah_wa_hibatuh.other`
 - **المسألة:** هل يجوز بيع ولاء السائبة وهبته؟
 - **القول:** إبراهيم النخعي والشعبي ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1575,7 +1647,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b304.bay_wala_al_saibah_wa_
 python -m fiqhlab_factory.review resolve qawl:faraid.b304.bay_wala_al_saibah_wa_hibatuh.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 132. `qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other`
+## 138. `qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other`
 - **المسألة:** كيف يورث بنات الابن مع وجود أخيهن (ابن الابن) وبنت الصلب الواحدة؟
 - **القول:** جمهور الفقهاء من الصحابة ومن بعدهم ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1587,7 +1659,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b10.tasib_ibn_alibn_ma_bint
 python -m fiqhlab_factory.review resolve qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 133. `qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other.2`
+## 139. `qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other.2`
 - **المسألة:** كيف يورث بنات الابن مع وجود أخيهن (ابن الابن) وبنت الصلب الواحدة؟
 - **القول:** ابن مسعود ومن تابعه ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1599,7 +1671,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b10.tasib_ibn_alibn_ma_bint
 python -m fiqhlab_factory.review resolve qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 134. `qawl:faraid.b304.masalat_al_wala_lil_kibr.other`
+## 140. `qawl:faraid.b304.masalat_al_wala_lil_kibr.other`
 - **المسألة:** إذا مات المعتق وترك ابنين أو أخوين ثم مات أحدهما وترك ابناً، لمن يكون حظ الأخ/الابن الميت من الولاء؟
 - **القول:** الجمهور (عمر، علي، عثمان، ابن مسعود، زيد بن ثابت) ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1611,7 +1683,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b304.masalat_al_wala_lil_ki
 python -m fiqhlab_factory.review resolve qawl:faraid.b304.masalat_al_wala_lil_kibr.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 135. `qawl:faraid.b22.al_masala_al_himariyya.maliki`
+## 141. `qawl:faraid.b22.al_masala_al_himariyya.maliki`
 - **المسألة:** هل يشارك الإخوة الأشقاء (لأب وأم) الإخوة لأم في فرض الثلث إذا استغرقت الفروض التركة؟
 - **القول:** مالك ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1623,7 +1695,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b22.al_masala_al_himariyya.
 python -m fiqhlab_factory.review resolve qawl:faraid.b22.al_masala_al_himariyya.maliki reject --by <اسمك>   # لا يدلّ
 ```
 
-## 136. `qawl:faraid.b304.intiqal_wala_walad_al_mara.other.2`
+## 142. `qawl:faraid.b304.intiqal_wala_walad_al_mara.other.2`
 - **المسألة:** إذا ماتت امرأة ولها ولاء ولد وعصبة، لمن ينتقل ولاء ولدها؟
 - **القول:** عمر بن الخطاب وفقهاء الأمصار ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1635,7 +1707,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b304.intiqal_wala_walad_al_
 python -m fiqhlab_factory.review resolve qawl:faraid.b304.intiqal_wala_walad_al_mara.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 137. `qawl:faraid.b46.radd_ala_ahl_al_furood.hanbali`
+## 143. `qawl:faraid.b46.radd_ala_ahl_al_furood.hanbali`
 - **المسألة:** إذا لم يستوعب ذوو الفروض التركة ولم توجد عصبة، فهل يُرد الفاضل عن الفروض على أصحاب الفروض أم يوضع في بيت المال؟
 - **القول:** الخرقي وأحمد في أظهر الروايتين ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1647,7 +1719,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b46.radd_ala_ahl_al_furood.
 python -m fiqhlab_factory.review resolve qawl:faraid.b46.radd_ala_ahl_al_furood.hanbali reject --by <اسمك>   # لا يدلّ
 ```
 
-## 138. `qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other.2`
+## 144. `qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other.2`
 - **المسألة:** هل يحجب الولد الممنوع من الميراث (كالكافر أو القاتل أو الرقيق) الزوجين والأم حجب نقصان؟
 - **القول:** other ⇐ MUNTAFI
 - **قرينة:** ⚠️ قولٌ بلا صاحبٍ مسمّى في النسبة
@@ -1659,7 +1731,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b34.hajb_bil_walad_almamnu_
 python -m fiqhlab_factory.review resolve qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 139. `qawl:faraid.b50.uterine_siblings_equality.other`
+## 145. `qawl:faraid.b50.uterine_siblings_equality.other`
 - **المسألة:** هل يُسوى بين الذكر والأنثى من ولد الأم عند المراسمة في الثلث؟
 - **القول:** أهل العلم ⇐ WAJIB
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1671,7 +1743,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b50.uterine_siblings_equali
 python -m fiqhlab_factory.review resolve qawl:faraid.b50.uterine_siblings_equality.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 140. `qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other`
+## 146. `qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other`
 - **المسألة:** إذا مات شخص عن ابن ابن عم هو أخ لأم، وعن ابن ابن عم آخر، فكيف يقسم المال بينهما؟
 - **القول:** الجمهور / عامة الفقهاء ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1683,7 +1755,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.
 python -m fiqhlab_factory.review resolve qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 141. `qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.other.2`
+## 147. `qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.other.2`
 - **المسألة:** كيف يورث الجد إذا اجتمع مع الإخوة والأخوات في الميراث؟
 - **القول:** عبد الله بن مسعود ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1695,7 +1767,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b66.tawrith_aljadd_ma_alikh
 python -m fiqhlab_factory.review resolve qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 142. `qawl:faraid.b70.mualada_in_grandfather_and_siblings.other`
+## 148. `qawl:faraid.b70.mualada_in_grandfather_and_siblings.other`
 - **المسألة:** هل يُعد ولد الأب على الجد في المقاسمة مع وجود ولد الأبوين ثم يأخذ ولد الأبوين نصيب ولد الأب؟
 - **القول:** زيد ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1707,7 +1779,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b70.mualada_in_grandfather_
 python -m fiqhlab_factory.review resolve qawl:faraid.b70.mualada_in_grandfather_and_siblings.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 143. `qawl:faraid.b74.akdariyya_case_division.other`
+## 149. `qawl:faraid.b74.akdariyya_case_division.other`
 - **المسألة:** كيف تُقسم التركة إذا توفيت امرأة عن زوج وأم وأخت وجد؟
 - **القول:** أبو بكر الصديق وموافقوه ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1719,7 +1791,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b74.akdariyya_case_division
 python -m fiqhlab_factory.review resolve qawl:faraid.b74.akdariyya_case_division.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 144. `qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other.2`
+## 150. `qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other.2`
 - **المسألة:** إذا مات شخص عن ابن ابن عم هو أخ لأم، وعن ابن ابن عم آخر، فكيف يقسم المال بينهما؟
 - **القول:** عبد الله بن مسعود ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1731,7 +1803,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.
 python -m fiqhlab_factory.review resolve qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 145. `qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other`
+## 151. `qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other`
 - **المسألة:** كيف يُقسم الميراث إذا مات الميت عن: أم، وأخت، وجد؟
 - **القول:** الصديق وموافقوه ⇐ WAJIB
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1743,7 +1815,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b78.qisma_al_kharqa_umm_ukh
 python -m fiqhlab_factory.review resolve qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 146. `qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.2`
+## 152. `qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.2`
 - **المسألة:** كيف يُقسم الميراث إذا مات الميت عن: أم، وأخت، وجد؟
 - **القول:** زيد وموافقوه ⇐ WAJIB
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1755,7 +1827,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b78.qisma_al_kharqa_umm_ukh
 python -m fiqhlab_factory.review resolve qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 147. `qawl:faraid.b82.mirath_dhawi_al_arham.other.3`
+## 153. `qawl:faraid.b82.mirath_dhawi_al_arham.other.3`
 - **المسألة:** هل يرث ذوو الأرحام إذا لم يوجد ذو فرض ولا عصبة؟
 - **القول:** الأوزاعي وأبو ثور وابن جرير ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1767,31 +1839,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b82.mirath_dhawi_al_arham.o
 python -m fiqhlab_factory.review resolve qawl:faraid.b82.mirath_dhawi_al_arham.other.3 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 148. `qawl:faraid.b98.ibn_ukht_wa_bint_ukht_ukhra.other`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «فلا خلاف فيها بين المنزلين لان كل واحد منهما له ميراث من ادلي به وهو قول محمد بن الحسن ايضا»
-- **اعتراض المدقّق:** المقتطف يذكر 'المنزلين' بشكل عام ولا يحدد صراحةً أن المقصود بهما 'ابن أخت وبنت أخت أخرى' كما ورد في الدعوى.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b98.ibn_ukht_wa_bint_ukht_ukhra.other accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b98.ibn_ukht_wa_bint_ukht_ukhra.other reject --by <اسمك>   # لا يدلّ
-```
-
-## 149. `qawl:faraid.b90.taqdim_alradd_ala_dhawi_alarham.other.2`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «الا ماروي عن سعيد بن المسيب وعمر ابن عبد العزيز انها ورثا الخال مع البنت فيحتمل انهما ورثاه لكونه عصبه او مولي ليلا يخالف الاجماع»
-- **اعتراض المدقّق:** المقتطف يناقش صفة الخال (هل هو عصبة أم من ذوي الأرحام) لتبرير توريثه، ولا يتناول مسألة 'الرد' على ذوي الفروض.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b90.taqdim_alradd_ala_dhawi_alarham.other.2 accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b90.taqdim_alradd_ala_dhawi_alarham.other.2 reject --by <اسمك>   # لا يدلّ
-```
-
-## 150. `qawl:faraid.b94.ijma_taswiya_awlad_al_umm.other`
+## 154. `qawl:faraid.b94.ijma_taswiya_awlad_al_umm.other`
 - **المسألة:** هل التسوية بين ذكور وإناث أولاد الأم محل اتفاق وإجماع؟
 - **القول:** اتفاق الجميع ⇐ WAJIB
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1803,7 +1851,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b94.ijma_taswiya_awlad_al_u
 python -m fiqhlab_factory.review resolve qawl:faraid.b94.ijma_taswiya_awlad_al_umm.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 151. `qawl:faraid.b110.mirth_dhi_alraham_bi_qarabatayn.other.2`
+## 155. `qawl:faraid.b110.mirth_dhi_alraham_bi_qarabatayn.other.2`
 - **المسألة:** هل يرث ذو الرحم الذي أدلى إلى الميت بقرابتين بجهتيه معاً؟
 - **القول:** أبو يوسف ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1815,7 +1863,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b110.mirth_dhi_alraham_bi_q
 python -m fiqhlab_factory.review resolve qawl:faraid.b110.mirth_dhi_alraham_bi_qarabatayn.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 152. `qawl:faraid.b126.lihaq_nasab_ibn_mulaanah_ikdhab_nafsahi_after_death.other`
+## 156. `qawl:faraid.b126.lihaq_nasab_ibn_mulaanah_ikdhab_nafsahi_after_death.other`
 - **المسألة:** هل يلحق نسب ابن الملاعنة وتنقض قسمة التركة إذا أكذب الملاعن نفسه بعد موت الولد وقسمة ميراثه؟
 - **القول:** other ⇐ THABIT
 - **قرينة:** ⚠️ قولٌ بلا صاحبٍ مسمّى في النسبة
@@ -1827,7 +1875,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b126.lihaq_nasab_ibn_mulaan
 python -m fiqhlab_factory.review resolve qawl:faraid.b126.lihaq_nasab_ibn_mulaanah_ikdhab_nafsahi_after_death.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 153. `qawl:faraid.b126.aql_wa_wilayat_asabat_om_ibn_mulaanah.other.2`
+## 157. `qawl:faraid.b126.aql_wa_wilayat_asabat_om_ibn_mulaanah.other.2`
 - **المسألة:** هل يعقل عصبة الأم عن ولد الملاعنة وتثبت لهم ولاية التزويج عليه؟
 - **القول:** علي وعبد الله وإبراهيم ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1839,7 +1887,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b126.aql_wa_wilayat_asabat_
 python -m fiqhlab_factory.review resolve qawl:faraid.b126.aql_wa_wilayat_asabat_om_ibn_mulaanah.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 154. `qawl:faraid.b126.lihaq_walad_zina_bi_zani.other.4`
+## 158. `qawl:faraid.b126.lihaq_walad_zina_bi_zani.other.4`
 - **المسألة:** هل يلحق ولد الزنا بنسب الزاني إذا أقر به واستلحقه؟
 - **القول:** إسحاق وعروة وسليمان بن يسار ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1851,91 +1899,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b126.lihaq_walad_zina_bi_za
 python -m fiqhlab_factory.review resolve qawl:faraid.b126.lihaq_walad_zina_bi_zani.other.4 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 155. `qawl:faraid.b142.iqrar_bad_al_waratha_bi_warith.zahiri`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «وقل الشافعي رضي الله عنه وداود لا يلزمه في الظاهر دفع شيء اليه»
-- **اعتراض المدقّق:** المقتطف يذكر الحكم (عدم لزوم الدفع) المنسوب لداود، لكنه لا يذكر المسألة الفقهية المحددة (إقرار بعض الورثة بوارث لم يثبت نسبه) التي تربط الحكم بهذا السياق.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.iqrar_bad_al_waratha_bi_warith.zahiri accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.iqrar_bad_al_waratha_bi_warith.zahiri reject --by <اسمك>   # لا يدلّ
-```
-
-## 156. `qawl:faraid.b142.iqrar_bad_al_waratha_bi_warith.other`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «وهذا قول مالك والاوزاعي والثوري وابن ابي ليلي والحسن بن صالح وشريك ويحيي بن ادم ووكيع واسحاق وابي عبيد وابي ثور واهل البصره»
-- **اعتراض المدقّق:** المقتطف يقتصر على ذكر أسماء العلماء فقط، ولا يتضمن نص المسألة الفقهية أو الحكم (واجب) المذكور في الدعوى.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.iqrar_bad_al_waratha_bi_warith.other accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.iqrar_bad_al_waratha_bi_warith.other reject --by <اسمك>   # لا يدلّ
-```
-
-## 157. `qawl:faraid.b142.iqrar_bad_al_waratha_bi_warith.other.2`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «وقال النخعي وحماد وابو حنيفه واصحابه يقاسمه ما في يده»
-- **اعتراض المدقّق:** المقتطف يذكر القائلين والحكم فقط، بينما تتضمن الدعوى تفاصيل المسألة (السيناريو) وشروطاً منطقية محددة لم ترد في النص المقتطف.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.iqrar_bad_al_waratha_bi_warith.other.2 accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.iqrar_bad_al_waratha_bi_warith.other.2 reject --by <اسمك>   # لا يدلّ
-```
-
-## 158. `qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.other`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «وبهذا قال النخعي والشافعي رضي الله عنه»
-- **اعتراض المدقّق:** المقتطف يقتصر على نسبة القول للنخعي والشافعي دون ذكر المسألة الفقهية أو الحكم أو الشروط المذكورة في الدعوى.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.other accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.other reject --by <اسمك>   # لا يدلّ
-```
-
-## 159. `qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.hanafi`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «وقال ابو حنيفه ومالك وابن ابي ليلي والحسن بن صالح لا يثبت نسبه»
-- **اعتراض المدقّق:** المقتطف يذكر رأي أبي حنيفة بعدم ثبوت النسب، لكنه لا يذكر صراحةً المسألة أو الشرط المتعلق بـ (إقرار جميع الورثة) المذكور في الدعوى.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.hanafi accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.hanafi reject --by <اسمك>   # لا يدلّ
-```
-
-## 160. `qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.maliki`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «وقال ابو حنيفه ومالك وابن ابي ليلي والحسن بن صالح لا يثبت نسبه»
-- **اعتراض المدقّق:** المقتطف يذكر رأي مالك بعدم ثبوت النسب، لكنه لا يذكر المسألة المحددة (إقرار جميع الورثة) التي تدعيها الدعوى صراحة.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.maliki accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.maliki reject --by <اسمك>   # لا يدلّ
-```
-
-## 161. `qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.other.3`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «والمشهور عن ابي يوسف انه لا يثبت النسب الا باقرار ابنين ذكرين كانا او انثيين عدلين او غير عدلين»
-- **اعتراض المدقّق:** المقتطف يذكر شرط إثبات النسب (إقرار شخصين)، لكنه لا ينص صراحة على حكم إقرار 'جميع الورثة' ولا يتضمن الشرط التقني المذكور في الدعوى.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.other.3 accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b142.ithbat_al_nasab_bi_iqrar_jami_al_waratha.other.3 reject --by <اسمك>   # لا يدلّ
-```
-
-## 162. `qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other`
+## 159. `qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other`
 - **المسألة:** هل تحجب الأم من الثلث بنقصان الحرية إذا لم يكتمل في الإخوة حران كاملان (كأخت حرة وأخرى نصفها حر، أو ثلاث أخوات نصف كل واحدة حر)؟
 - **القول:** الشعبي ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1947,7 +1911,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b142.hajb_al_umm_bil_ikhwa_
 python -m fiqhlab_factory.review resolve qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 163. `qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other.2`
+## 160. `qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other.2`
 - **المسألة:** هل تحجب الأم من الثلث بنقصان الحرية إذا لم يكتمل في الإخوة حران كاملان (كأخت حرة وأخرى نصفها حر، أو ثلاث أخوات نصف كل واحدة حر)؟
 - **القول:** الخبري وابن اللبان ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1959,7 +1923,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b142.hajb_al_umm_bil_ikhwa_
 python -m fiqhlab_factory.review resolve qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 164. `qawl:faraid.b142.thubut_nasab_bi_iqrar_jami_al_waratha.other`
+## 161. `qawl:faraid.b142.thubut_nasab_bi_iqrar_jami_al_waratha.other`
 - **المسألة:** هل يثبت نسب الوارث إذا أقر به جميع الورثة سواء كانوا واحداً أو جماعة؟
 - **القول:** أبو يوسف ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1971,7 +1935,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b142.thubut_nasab_bi_iqrar_
 python -m fiqhlab_factory.review resolve qawl:faraid.b142.thubut_nasab_bi_iqrar_jami_al_waratha.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 165. `qawl:faraid.b158.islam_al_warith_qabla_al_qismah.hanbali`
+## 162. `qawl:faraid.b158.islam_al_warith_qabla_al_qismah.hanbali`
 - **المسألة:** هل يرث من أسلم بعد موت المورث إذا كان إسلامه قبل قسمة التركة؟
 - **القول:** hanbali ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1983,7 +1947,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b158.islam_al_warith_qabla_
 python -m fiqhlab_factory.review resolve qawl:faraid.b158.islam_al_warith_qabla_al_qismah.hanbali reject --by <اسمك>   # لا يدلّ
 ```
 
-## 166. `qawl:faraid.b158.islam_al_warith_qabla_al_qismah.other.2`
+## 163. `qawl:faraid.b158.islam_al_warith_qabla_al_qismah.other.2`
 - **المسألة:** هل يرث من أسلم بعد موت المورث إذا كان إسلامه قبل قسمة التركة؟
 - **القول:** علي بن أبي طالب وسعيد بن المسيب وعطاء وطاوس والزهري وسليمان بن يسار والنخعي والحكم وأبو الزناد وأكثر أهل العلم ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -1995,7 +1959,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b158.islam_al_warith_qabla_
 python -m fiqhlab_factory.review resolve qawl:faraid.b158.islam_al_warith_qabla_al_qismah.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 167. `qawl:faraid.b174.maseer_mal_al_murtad.other`
+## 164. `qawl:faraid.b174.maseer_mal_al_murtad.other`
 - **المسألة:** ما مصير مال المرتد إذا مات أو قتل على ردته؟
 - **القول:** ابن عباس وربيعة وابن أبي ليلى وأبو ثور وابن المنذر ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2007,7 +1971,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b174.maseer_mal_al_murtad.o
 python -m fiqhlab_factory.review resolve qawl:faraid.b174.maseer_mal_al_murtad.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 168. `qawl:faraid.b174.maseer_mal_al_murtad.hanafi`
+## 165. `qawl:faraid.b174.maseer_mal_al_murtad.hanafi`
 - **المسألة:** ما مصير مال المرتد إذا مات أو قتل على ردته؟
 - **القول:** أبو حنيفة وأهل العراق ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2019,7 +1983,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b174.maseer_mal_al_murtad.h
 python -m fiqhlab_factory.review resolve qawl:faraid.b174.maseer_mal_al_murtad.hanafi reject --by <اسمك>   # لا يدلّ
 ```
 
-## 169. `qawl:faraid.b174.awlad_al_murtaddayn_al_sighar.hanbali`
+## 166. `qawl:faraid.b174.awlad_al_murtaddayn_al_sighar.hanbali`
 - **المسألة:** هل يتبع الأولاد الصغار أبويهم المرتدين في الردة وتجوز سبايتهم واسترقاقهم؟
 - **القول:** hanbali ⇐ LA_YAJUZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2031,7 +1995,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b174.awlad_al_murtaddayn_al
 python -m fiqhlab_factory.review resolve qawl:faraid.b174.awlad_al_murtaddayn_al_sighar.hanbali reject --by <اسمك>   # لا يدلّ
 ```
 
-## 170. `qawl:faraid.b190.hajb_man_la_yarith_bi_mani.other.3`
+## 167. `qawl:faraid.b190.hajb_man_la_yarith_bi_mani.other.3`
 - **المسألة:** هل يحجب من منع من الميراث لمانع (كالقاتل والكافر والرقيق) غيره من الورثة حجب نقصان كالأم والزوجين؟
 - **القول:** الحسن البصري ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2043,7 +2007,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b190.hajb_man_la_yarith_bi_
 python -m fiqhlab_factory.review resolve qawl:faraid.b190.hajb_man_la_yarith_bi_mani.other.3 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 171. `qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other`
+## 168. `qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other`
 - **المسألة:** إذا اجتمع أقرب وأبعد من ذوي الأرحام وكانت جهتهما واحدة، هل يسقط الأبعد بالأسبق أم يشاركه في الميراث؟
 - **القول:** عامة العلماء وأصحابنا ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2055,7 +2019,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b90.tardid_baid_qarib_dawi_
 python -m fiqhlab_factory.review resolve qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 172. `qawl:faraid.b86.tanzil_al_ammah.other`
+## 169. `qawl:faraid.b86.tanzil_al_ammah.other`
 - **المسألة:** بمن تنزل العمة من الورثة عند توريث ذوي الأرحام بالتنزيل؟
 - **القول:** عمر وعلي وعبد الله ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2067,7 +2031,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b86.tanzil_al_ammah.other a
 python -m fiqhlab_factory.review resolve qawl:faraid.b86.tanzil_al_ammah.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 173. `qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other`
+## 170. `qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other`
 - **المسألة:** هل يُقدَّم الرد على أصحاب الفروض النسبية عند عدم وجود العصبة على توريث ذوي الأرحام؟
 - **القول:** عامة من ورث ذوي الأرحام ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2079,7 +2043,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b90.taqdim_rad_ala_dawi_al_
 python -m fiqhlab_factory.review resolve qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 174. `qawl:faraid.b190.talaq_ihda_zawjatayn_thumma_mowt_ihdahuma.shafii`
+## 171. `qawl:faraid.b190.talaq_ihda_zawjatayn_thumma_mowt_ihdahuma.shafii`
 - **المسألة:** إذا طلق إحدى امرأتيه مبهمة، ثم ماتت إحداهما، ثم مات الزوج، فما حكم التوارث بينهما؟
 - **القول:** الشافعي (القول الأول) ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2091,7 +2055,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b190.talaq_ihda_zawjatayn_t
 python -m fiqhlab_factory.review resolve qawl:faraid.b190.talaq_ihda_zawjatayn_thumma_mowt_ihdahuma.shafii reject --by <اسمك>   # لا يدلّ
 ```
 
-## 175. `qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other.2`
+## 172. `qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other.2`
 - **المسألة:** هل يُقدَّم الرد على أصحاب الفروض النسبية عند عدم وجود العصبة على توريث ذوي الأرحام؟
 - **القول:** سعيد بن المسيب وعمر بن عبد العزيز ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2103,7 +2067,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b90.taqdim_rad_ala_dawi_al_
 python -m fiqhlab_factory.review resolve qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 176. `qawl:faraid.b190.talaq_ihda_zawjatayn_thumma_mowt_ihdahuma.shafii.2`
+## 173. `qawl:faraid.b190.talaq_ihda_zawjatayn_thumma_mowt_ihdahuma.shafii.2`
 - **المسألة:** إذا طلق إحدى امرأتيه مبهمة، ثم ماتت إحداهما، ثم مات الزوج، فما حكم التوارث بينهما؟
 - **القول:** الشافعي (القول الثاني) ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2115,7 +2079,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b190.talaq_ihda_zawjatayn_t
 python -m fiqhlab_factory.review resolve qawl:faraid.b190.talaq_ihda_zawjatayn_thumma_mowt_ihdahuma.shafii.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 177. `qawl:faraid.b86.tanzil_al_khalah.other`
+## 174. `qawl:faraid.b86.tanzil_al_khalah.other`
 - **المسألة:** بمن تنزل الخالة من الورثة في طريقة التنزيل؟
 - **القول:** عمر وعلي وعبد الله ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2127,7 +2091,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b86.tanzil_al_khalah.other 
 python -m fiqhlab_factory.review resolve qawl:faraid.b86.tanzil_al_khalah.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 178. `qawl:faraid.b90.taqdim_mawla_ala_dawi_al_arham.other.2`
+## 175. `qawl:faraid.b90.taqdim_mawla_ala_dawi_al_arham.other.2`
 - **المسألة:** أيهما أحق بالميراث عند الاجتماع: المولى المعتق وعصبته أم ذوو الأرحام؟
 - **القول:** عبد الله بن مسعود وأبو عبيدة وعبيد الله بن عبد الله وعلقمة والأسود والنخعي والشعبي وآخرون ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2139,7 +2103,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b90.taqdim_mawla_ala_dawi_a
 python -m fiqhlab_factory.review resolve qawl:faraid.b90.taqdim_mawla_ala_dawi_al_arham.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 179. `qawl:faraid.b206.mafqud_non_hazardous_waiting_period.hanbali`
+## 176. `qawl:faraid.b206.mafqud_non_hazardous_waiting_period.hanbali`
 - **المسألة:** ما مدة انتظار المفقود الذي لا يغلب عليه الهلاك كالمسافر لتجارة أو طلب علم لقسمة ماله وتزويج زوجته؟
 - **القول:** أحمد (في إحدى الروايتين) ⇐ LA_YAJUZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2151,7 +2115,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b206.mafqud_non_hazardous_w
 python -m fiqhlab_factory.review resolve qawl:faraid.b206.mafqud_non_hazardous_waiting_period.hanbali reject --by <اسمك>   # لا يدلّ
 ```
 
-## 180. `qawl:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.hanbali`
+## 177. `qawl:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.hanbali`
 - **المسألة:** كيف يُقسم المال بين ثلاث بنات لثلاثة إخوة متفرقين (أخ لأبوين، أخ لأب، أخ لأم)؟
 - **القول:** جميع المنزلين ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2163,7 +2127,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b102.mirth_banat_thalatha_i
 python -m fiqhlab_factory.review resolve qawl:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.hanbali reject --by <اسمك>   # لا يدلّ
 ```
 
-## 181. `qawl:faraid.b106.khala_wa_bint_am.other`
+## 178. `qawl:faraid.b106.khala_wa_bint_am.other`
 - **المسألة:** كيف يقسم المال بين خالة وبنت عم؟
 - **القول:** أهل التنزيل ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2175,7 +2139,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b106.khala_wa_bint_am.other
 python -m fiqhlab_factory.review resolve qawl:faraid.b106.khala_wa_bint_am.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 182. `qawl:faraid.b118.khuntha_multiple_inheritance_method.other`
+## 179. `qawl:faraid.b118.khuntha_multiple_inheritance_method.other`
 - **المسألة:** كيف يُحسب ميراث الخنثيين فصاعداً عند تعدد الأحوال والمشكلين؟
 - **القول:** ابن أبي ليلى وضرار ويحيى بن آدم ومحمد بن الحسن ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2187,7 +2151,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b118.khuntha_multiple_inher
 python -m fiqhlab_factory.review resolve qawl:faraid.b118.khuntha_multiple_inheritance_method.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 183. `qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanbali`
+## 180. `qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other.2`
 - **المسألة:** من يستحق الباقي من مال ابن الملاعنة إذا ترك أمه وخاله فقط؟
 - **القول:** الخرقي ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2195,11 +2159,11 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b118.khuntha_multiple_inher
 - **اعتراض المدقّق:** المقتطف يذكر الحكم الفقهي لتوزيع الميراث، لكنه لا ينسبه صراحةً إلى «الخرقي» ولا يستخدم مصطلح «JAIZ».
 
 ```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanbali accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanbali reject --by <اسمك>   # لا يدلّ
+python -m fiqhlab_factory.review resolve qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other.2 accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 184. `qawl:faraid.b118.khuntha_multiple_inheritance_method.other.2`
+## 181. `qawl:faraid.b118.khuntha_multiple_inheritance_method.other.2`
 - **المسألة:** كيف يُحسب ميراث الخنثيين فصاعداً عند تعدد الأحوال والمشكلين؟
 - **القول:** أبو يوسف ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2211,7 +2175,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b118.khuntha_multiple_inher
 python -m fiqhlab_factory.review resolve qawl:faraid.b118.khuntha_multiple_inheritance_method.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 185. `qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other`
+## 182. `qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other`
 - **المسألة:** من يستحق الباقي من مال ابن الملاعنة إذا ترك أمه وخاله فقط؟
 - **القول:** زيد بن ثابت ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2223,43 +2187,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b122.miraath_ibn_mulaana_am
 python -m fiqhlab_factory.review resolve qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 186. `qawl:faraid.b98.ibn_ukht_wa_bint_ukht_ukhra.other`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «اعطي ابن الاخت حق امه النصف وبنت الاخت الاخري حق امها النصف»
-- **اعتراض المدقّق:** المقتطف يذكر طريقة التقسيم فقط، ولا يذكر نسبة القول لـ «أهل التنزيل ومحمد بن الحسن» ولا يذكر وصف الحكم بأنه JAIZ.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b98.ibn_ukht_wa_bint_ukht_ukhra.other accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b98.ibn_ukht_wa_bint_ukht_ukhra.other reject --by <اسمك>   # لا يدلّ
-```
-
-## 187. `qawl:faraid.b98.ibn_ukht_wa_bint_ukht_ukhra.other.2`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «وقال ابو يوسف يعتبرون بانفسهم فيكون لابن الاخت الثلثان ولبنت الاخت الثلث»
-- **اعتراض المدقّق:** المقتطف يحدد أنصبة إرثية (الثلثان والثلث) ولا يذكر حكماً بصيغة 'JAIZ' أو الشرط المذكور في الدعوى.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b98.ibn_ukht_wa_bint_ukht_ukhra.other.2 accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b98.ibn_ukht_wa_bint_ukht_ukhra.other.2 reject --by <اسمك>   # لا يدلّ
-```
-
-## 188. `qawl:faraid.b98.ibn_wa_bint_ukht_wa_bint_ukht_ukhra.other`
-- **المسألة:** —
-- **القول:** — ⇐ —
-- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
-- **المقتطف:** «ومن سوي جعل النصف بين ابن الاخت واخته نصفين والنصف الاخر لبنت الاخت الاخري»
-- **اعتراض المدقّق:** المقتطف يصف طريقة تقسيم معينة يتبعها من 'سوى'، لكنه لا ينص صراحة على أن الحكم 'جائز' ولا يذكر أي شرط.
-
-```bash
-python -m fiqhlab_factory.review resolve qawl:faraid.b98.ibn_wa_bint_ukht_wa_bint_ukht_ukhra.other accept --by <اسمك>   # المقتطف يدلّ على النسبة
-python -m fiqhlab_factory.review resolve qawl:faraid.b98.ibn_wa_bint_ukht_wa_bint_ukht_ukhra.other reject --by <اسمك>   # لا يدلّ
-```
-
-## 189. `qawl:faraid.b150.iqrar_akhowayn_tasdeeq_wahid.other`
+## 183. `qawl:faraid.b150.iqrar_akhowayn_tasdeeq_wahid.other`
 - **المسألة:** هل يثبت نسب الأخ المقر به الثاني إذا صدقه أحد الأخوين المقر بهما وجحده الآخر؟
 - **القول:** أحد الوجهين ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2271,7 +2199,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b150.iqrar_akhowayn_tasdeeq
 python -m fiqhlab_factory.review resolve qawl:faraid.b150.iqrar_akhowayn_tasdeeq_wahid.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 190. `qawl:faraid.b150.iqrar_akhowayn_tasdeeq_wahid.other.2`
+## 184. `qawl:faraid.b150.iqrar_akhowayn_tasdeeq_wahid.other.2`
 - **المسألة:** هل يثبت نسب الأخ المقر به الثاني إذا صدقه أحد الأخوين المقر بهما وجحده الآخر؟
 - **القول:** الوجه الآخر ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2283,7 +2211,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b150.iqrar_akhowayn_tasdeeq
 python -m fiqhlab_factory.review resolve qawl:faraid.b150.iqrar_akhowayn_tasdeeq_wahid.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 191. `qawl:faraid.b166.inheriting_muslim_from_kafir.hanafi`
+## 185. `qawl:faraid.b166.inheriting_muslim_from_kafir.hanafi`
 - **المسألة:** هل يحق للمسلم أن يرث مورثه الكافر؟
 - **القول:** أبو حنيفة وأصحابه ومالك والشافعي وعامة الفقهاء ⇐ LA_YAJUZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2295,7 +2223,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b166.inheriting_muslim_from
 python -m fiqhlab_factory.review resolve qawl:faraid.b166.inheriting_muslim_from_kafir.hanafi reject --by <اسمك>   # لا يدلّ
 ```
 
-## 192. `qawl:faraid.b166.inheriting_muslim_from_kafir.other`
+## 186. `qawl:faraid.b166.inheriting_muslim_from_kafir.other`
 - **المسألة:** هل يحق للمسلم أن يرث مورثه الكافر؟
 - **القول:** عمر ومعاذ ومعاوية ومحمد بن الحنفية وعلي بن الحسين وسعيد بن المسيب ومسروق وغيرهم ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2307,7 +2235,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b166.inheriting_muslim_from
 python -m fiqhlab_factory.review resolve qawl:faraid.b166.inheriting_muslim_from_kafir.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 193. `qawl:faraid.b166.apostate_estate_destination.hanafi`
+## 187. `qawl:faraid.b166.apostate_estate_destination.hanafi`
 - **المسألة:** ما المصير الشرعي لمال المرتد إذا مات أو قتل على ردته؟
 - **القول:** أبو بكر الصديق وعلي وابن مسعود وسعيد بن المسيب والأوزاعي والثوري وأبو حنيفة وأهل العراق ورواية عن أحمد ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2319,7 +2247,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b166.apostate_estate_destin
 python -m fiqhlab_factory.review resolve qawl:faraid.b166.apostate_estate_destination.hanafi reject --by <اسمك>   # لا يدلّ
 ```
 
-## 194. `qawl:faraid.b170.irth_bi_qarabatayn.other`
+## 188. `qawl:faraid.b170.irth_bi_qarabatayn.other`
 - **المسألة:** إذا اجتمعت قرابتان في وارث واحد فهل يورث بقرابتيه معاً أم بأقوى القرابتين فقط؟
 - **القول:** ابن شريح وطائفة من العلماء ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2331,7 +2259,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b170.irth_bi_qarabatayn.oth
 python -m fiqhlab_factory.review resolve qawl:faraid.b170.irth_bi_qarabatayn.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 195. `qawl:faraid.b182.divorce_three_before_consummation_in_illness.other.3`
+## 189. `qawl:faraid.b182.divorce_three_before_consummation_in_illness.other.3`
 - **المسألة:** ما الذي تجب استحقاقه من ميراث وصداق وعدة للمرأة التي طلقها زوجها ثلاثاً قبل الدخول في مرض موته؟
 - **القول:** جابر بن زيد والنخعي وأكثر أهل العلم ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2343,7 +2271,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b182.divorce_three_before_c
 python -m fiqhlab_factory.review resolve qawl:faraid.b182.divorce_three_before_consummation_in_illness.other.3 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 196. `qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.other`
+## 190. `qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.other`
 - **المسألة:** إذا مات المتوارثان بغرق أو هدم وجُهل أيّهما مات أولاً، فهل يرث بعضهما من بعض؟
 - **القول:** أبو بكر الصديق وزيد وابن عباس ومعاذ والحسن بن علي وعمر بن عبد العزيز وأبو الزناد والزهري والأوزاعي ⇐ LA_YAJUZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2355,7 +2283,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b186.gharaqa_mutawarithan_j
 python -m fiqhlab_factory.review resolve qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 197. `qawl:faraid.b182.inheritance_with_two_kinships.other`
+## 191. `qawl:faraid.b182.inheritance_with_two_kinships.other`
 - **المسألة:** هل يورث الوارث الذي اجتمعت فيه قرابتان يصح الإرث بهما بجهتيه معاً أم بأقوى القرابتين فقط؟
 - **القول:** أكثر أهل العلم ⇐ LA_YAJUZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2367,7 +2295,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b182.inheritance_with_two_k
 python -m fiqhlab_factory.review resolve qawl:faraid.b182.inheritance_with_two_kinships.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 198. `qawl:faraid.b186.talaq_al_marid_mubtatat_mutaqaddim_al_idda.shafii.2`
+## 192. `qawl:faraid.b186.talaq_al_marid_mubtatat_mutaqaddim_al_idda.shafii.2`
 - **المسألة:** إذا طلق الرجل امرأته بائناً في مرض موته ثم تزوج أخرى ومات وهو في عدة الأولى، فكيف يوزع الميراث بينهما؟
 - **القول:** الشافعي (القول الآخر) ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2379,7 +2307,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b186.talaq_al_marid_mubtata
 python -m fiqhlab_factory.review resolve qawl:faraid.b186.talaq_al_marid_mubtatat_mutaqaddim_al_idda.shafii.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 199. `qawl:faraid.b214.inkar_zawjiyya.other`
+## 193. `qawl:faraid.b214.inkar_zawjiyya.other`
 - **المسألة:** إذا قال شخص لآخر: «ماتت زوجتي وأنت أخوها»، فقال الآخر: «لست بزوجها»، فهل يُقبل إنكاره؟
 - **القول:** وجه في المذهب ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2391,7 +2319,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b214.inkar_zawjiyya.other a
 python -m fiqhlab_factory.review resolve qawl:faraid.b214.inkar_zawjiyya.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 200. `qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.other`
+## 194. `qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.other`
 - **المسألة:** هل تقضى الديون وتنفذ الوصايا من دية المقتول كسائر أمواله؟
 - **القول:** الجمهور ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2403,7 +2331,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b202.qada_alduyun_walwasaya
 python -m fiqhlab_factory.review resolve qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 201. `qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other`
+## 195. `qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other`
 - **المسألة:** هل يُسوى بين الذكر والأنثى في القسمة إذا كان الورثة من أولاد الأخوة أو الأخوات لأم؟
 - **القول:** الجميع (الجمهور) ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2415,7 +2343,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b98.taswiyah_walad_al_umm_t
 python -m fiqhlab_factory.review resolve qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 202. `qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali`
+## 196. `qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali`
 - **المسألة:** إذا أوصى بثلث ماله ثم قتل وأخذت ديته، فهل يكون للموصى له ثلث الدية؟
 - **القول:** أحمد (الرواية الأولى عن الخرقي) ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2427,7 +2355,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b202.alwasiyyah_bilthuluth_
 python -m fiqhlab_factory.review resolve qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali reject --by <اسمك>   # لا يدلّ
 ```
 
-## 203. `qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali.2`
+## 197. `qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali.2`
 - **المسألة:** إذا أوصى بثلث ماله ثم قتل وأخذت ديته، فهل يكون للموصى له ثلث الدية؟
 - **القول:** أحمد (الرواية الثانية عن الخرقي) ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2439,7 +2367,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b202.alwasiyyah_bilthuluth_
 python -m fiqhlab_factory.review resolve qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 204. `qawl:faraid.b202.taghrim_almuqir_lilakh_althani_inda_inkar_alawwal.hanbali`
+## 198. `qawl:faraid.b202.taghrim_almuqir_lilakh_althani_inda_inkar_alawwal.hanbali`
 - **المسألة:** إذا أقر ابن بأخ ثم أقر بأخ آخر وأنكر الثاني إقرار الأول، فهل يغرم المقر للثاني نصف التركة؟
 - **القول:** القاضي وشيخنا ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2451,7 +2379,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b202.taghrim_almuqir_lilakh
 python -m fiqhlab_factory.review resolve qawl:faraid.b202.taghrim_almuqir_lilakh_althani_inda_inkar_alawwal.hanbali reject --by <اسمك>   # لا يدلّ
 ```
 
-## 205. `qawl:faraid.b114.khuntha_half_male_female_calculation_method.hanbali`
+## 199. `qawl:faraid.b114.khuntha_half_male_female_calculation_method.hanbali`
 - **المسألة:** ما هي الطريقة الحسابية لتوزيع نصف ميراث ذكر ونصف ميراث أنثى للخنثى المشكل؟
 - **القول:** أصحابنا (طريقة المنزلين) ⇐ THABIT
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2463,7 +2391,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b114.khuntha_half_male_fema
 python -m fiqhlab_factory.review resolve qawl:faraid.b114.khuntha_half_male_female_calculation_method.hanbali reject --by <اسمك>   # لا يدلّ
 ```
 
-## 206. `qawl:faraid.b130.miraath_al_mukatab.maliki`
+## 200. `qawl:faraid.b130.miraath_al_mukatab.maliki`
 - **المسألة:** هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟
 - **القول:** مالك ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2475,7 +2403,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b130.miraath_al_mukatab.mal
 python -m fiqhlab_factory.review resolve qawl:faraid.b130.miraath_al_mukatab.maliki reject --by <اسمك>   # لا يدلّ
 ```
 
-## 207. `qawl:faraid.b130.miraath_al_mukatab.other`
+## 201. `qawl:faraid.b130.miraath_al_mukatab.other`
 - **المسألة:** هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟
 - **القول:** ابن عباس ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2487,7 +2415,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b130.miraath_al_mukatab.oth
 python -m fiqhlab_factory.review resolve qawl:faraid.b130.miraath_al_mukatab.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 208. `qawl:faraid.b162.irth_alqatil_khata.other`
+## 202. `qawl:faraid.b162.irth_alqatil_khata.other`
 - **المسألة:** هل يرث القاتل خطأ من مال المقتول دون الدية؟
 - **القول:** عمر وعلي وزيد وعبد الله بن مسعود وعبد الله بن عباس وأبو بكر وشريح وعروة وطاوس وجابر بن زيد والنخعي والشعبي والثوري وشريك والحسن بن صالح ووكيع ويحيى بن آدم ⇐ LA_YAJUZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2499,7 +2427,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b162.irth_alqatil_khata.oth
 python -m fiqhlab_factory.review resolve qawl:faraid.b162.irth_alqatil_khata.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 209. `qawl:faraid.b162.irth_alqatil_khata.other.2`
+## 203. `qawl:faraid.b162.irth_alqatil_khata.other.2`
 - **المسألة:** هل يرث القاتل خطأ من مال المقتول دون الدية؟
 - **القول:** سعيد بن المسيب وعمرو بن شعيب وعطاء والحسن ومجاهد والزهري ومكحول والأوزاعي وابن أبي ذئب وأبي ثور وابن المنذر وعلي ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2511,7 +2439,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b162.irth_alqatil_khata.oth
 python -m fiqhlab_factory.review resolve qawl:faraid.b162.irth_alqatil_khata.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 210. `qawl:faraid.b162.itq_alabd_bada_mawt_almurith_qabla_alqisma.other.2`
+## 204. `qawl:faraid.b162.itq_alabd_bada_mawt_almurith_qabla_alqisma.other.2`
 - **المسألة:** هل يرث العبد إذا تم عتقه بعد وفاة موروثه وقبل توزيع التركة؟
 - **القول:** ابن مسعود ومكحول وقتادة وأبو الحسن المنجي ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2523,7 +2451,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b162.itq_alabd_bada_mawt_al
 python -m fiqhlab_factory.review resolve qawl:faraid.b162.itq_alabd_bada_mawt_almurith_qabla_alqisma.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
-## 211. `qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.hanbali`
+## 205. `qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.hanbali`
 - **المسألة:** هل يتوارث الكفار رغم اختلاف مللهم بناءً على أن الكفر ملة واحدة؟
 - **القول:** أحمد (في رواية حرب) ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2535,7 +2463,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b162.hal_alkufr_millah_wahi
 python -m fiqhlab_factory.review resolve qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.hanbali reject --by <اسمك>   # لا يدلّ
 ```
 
-## 212. `qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.other`
+## 206. `qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.other`
 - **المسألة:** هل يتوارث الكفار رغم اختلاف مللهم بناءً على أن الكفر ملة واحدة؟
 - **القول:** الخلال وحماد وابن شبرمة ⇐ JAIZ
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2547,7 +2475,7 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b162.hal_alkufr_millah_wahi
 python -m fiqhlab_factory.review resolve qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.other reject --by <اسمك>   # لا يدلّ
 ```
 
-## 213. `qawl:faraid.b210.mirath_al_asir.other.2`
+## 207. `qawl:faraid.b210.mirath_al_asir.other.2`
 - **المسألة:** هل يثبت الميراث للأسير إذا انقطع خبره أو علمت حياته؟
 - **القول:** سعيد بن المسيب والنخعي وقتادة ⇐ MUNTAFI
 - **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
@@ -2559,8 +2487,70 @@ python -m fiqhlab_factory.review resolve qawl:faraid.b210.mirath_al_asir.other.2
 python -m fiqhlab_factory.review resolve qawl:faraid.b210.mirath_al_asir.other.2 reject --by <اسمك>   # لا يدلّ
 ```
 
+## 208. `qawl:faraid.b26.awl_al_faraid.other.2`
+- **المسألة:** إذا ازدحمت الفروض في المسألة وزادت على أصل المال، فهل تعول المسألة وينقص من نصيب كل وارث أم يرد النقص على بعضهم دون بعض؟
+- **القول:** ابن عباس ⇐ LA_YAJUZ
+- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
+- **المقتطف:** «ان المسايل لا تعول، ان الذي احصي رمل عالج عددا اعدل من ان يجعل في مال نصفا ونصفا وثلثا»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b26.awl_al_faraid.other.2 accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b26.awl_al_faraid.other.2 reject --by <اسمك>   # لا يدلّ
+```
+
+## 209. `qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other`
+- **المسألة:** إذا كان مع ابني العم (اللذين أحدهما أخ لأم) بنت، فكيف يقسم الباقي بعد فرض البنت؟
+- **القول:** جمهور الفقهاء ⇐ THABIT
+- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
+- **المقتطف:** «فان كان ابنا عم احدهما اخ من ام وبنت او بنت ابن فلابت ابن البنت النصف والباقي بينهما نصفين وسقطت الاخوه من الام بالبنت»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other reject --by <اسمك>   # لا يدلّ
+```
+
+## 210. `qawl:faraid.b298.miraath_walad_al_mulaana.hanbali`
+- **المسألة:** كيف يورث ولد الملاعنة وهل تكون عصبته عصبة أمه؟
+- **القول:** علي وعمر وابن مسعود والحسن وابن سيرين والثوري وابن حنبل وجماعة ⇐ JAIZ
+- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
+- **المقتطف:** «وذهب علي وعمر وابن مسعود الي ان عصبته عصبه امه اعني الذين يرثونها وروي عن علي وابن مسعود انهم كانوا لا يجعلون عصبته عصبه امه الامع فقد الام وكانوا ينزلون الام بمنزله الاب وبه قال الحسن وابن سيرين والثوري وابن حنبل»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b298.miraath_walad_al_mulaana.hanbali accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b298.miraath_walad_al_mulaana.hanbali reject --by <اسمك>   # لا يدلّ
+```
+
+## 211. `qawl:faraid.b82.mirath_dhawi_al_arham.other`
+- **المسألة:** هل يرث ذوو الأرحام إذا لم يوجد ذو فرض ولا عصبة؟
+- **القول:** عمر وعلي وعبد الله وأبو عبيدة بن الجراح ومعاذ بن جبل وأبو الدرداء وشريح وعمر بن عبد العزيز وعطاء وطاوس وعلقمة ومسروق وأهل الكوفة ⇐ THABIT
+- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
+- **المقتطف:** «روي هذا القول عن عمر وعلي وعبدالله وابي عبيده بن الجراح ومعاذ ابن جبل وابي الدرداء رضي الله عنهم وبه قال شريح وعمر بن عبدالعزيز وعطاء وطاوس وعلقمه ومسروق واهل الكوفه»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b82.mirath_dhawi_al_arham.other accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b82.mirath_dhawi_al_arham.other reject --by <اسمك>   # لا يدلّ
+```
+
+## 212. `qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.4`
+- **المسألة:** كيف يقسم المال بين أولاد ذوي الأرحام (كابن أخت وبنت أخت أو ابن بنت وبنت بنت)؟
+- **القول:** محمد بن الحسن الشيباني ⇐ JAIZ
+- **قرينة:** ⚠️ لا اسمَ لصاحب القول ولا لإمام مذهبه في المقتطف
+- **المقتطف:** «وجعل محمد بن الحسن من ادلي بابن ابنا وان كان انثي ، رمن ادلي بالانثي انثي وان كان ذكرا وجعل المدلي بهم بعد المداين ثم قسم بينهم علي عددهم»
+- **اعتراض المدقّق:** لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)
+
+```bash
+python -m fiqhlab_factory.review resolve qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.4 accept --by <اسمك>   # المقتطف يدلّ على النسبة
+python -m fiqhlab_factory.review resolve qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.4 reject --by <اسمك>   # لا يدلّ
+```
+
 ## ما لا يحسمه الإنسان (إعادة استخراج لا مراجعة)
 
-- 48 · شرط يقرأ متغيّراً ليس من المسألة
-- 28 · مقتطف غير موجود في النص (INV-01)
+- 23 · مقتطف غير موجود في النص (INV-01)
+- 12 · بند يتيم: لا دعوى مختلفٌ فيها لقوله في الدعاوى (أُعيد استخراج قطعته؟)
+- 4 · الصفحة لا تدلّ على الدعوى (يحسمه الإنسان)
 - 3 · مقتطف يعبر عنواناً
+- 3 · بند متقاعد: قولُه مكرَّرٌ دُمج في غيره (D-107)

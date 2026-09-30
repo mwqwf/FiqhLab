@@ -52,5 +52,66 @@ class ActionsCostPolicyTest(unittest.TestCase):
                 self.assertIn(gate, text, f"{name}: لا توجد بوابة الإنفاق")
 
 
+class CriticalStepTest(unittest.TestCase):
+    """خطوةُ `critical` المركّبة (D-108): خيارٌ يدويٌّ لا محفّزٌ جديد، وتعرفها السكربتاتُ الثلاث."""
+
+    def test_critical_is_a_dispatch_option_not_a_trigger(self):
+        text = (ROOT / ".github/workflows/factory-daily.yml").read_text(encoding="utf-8")
+        self.assertEqual({"workflow_dispatch"}, active_events(text))
+        options = re.search(r"options: \[([^\]]+)\]", text).group(1)
+        self.assertIn("critical", [o.strip() for o in options.split(",")])
+        self.assertIn("|critical|", text, "خطوةُ المسار تقبلها في `case`")
+
+    def test_scripts_know_the_critical_step(self):
+        for name in ("scripts/factory_daily.sh", "scripts/cloud_run.sh"):
+            with self.subTest(script=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertRegex(text, r"\|critical\|")
+
+    def test_critical_runs_the_fixed_order(self):
+        text = (ROOT / "scripts/factory_daily.sh").read_text(encoding="utf-8")
+        block = text[text.index('if [ "$STEP" = critical ]'):]
+        block = block[:block.index("\nfi\n")]
+        order = ["fiqhlab_factory.adjudicate faraid", "fiqhlab_factory.trust --reindex",
+                 "fiqhlab_factory.corroborate", "fiqhlab_factory.sabab verify",
+                 "fiqhlab_factory.edges_harvest verify", "fiqhlab_factory.claims --lock",
+                 "audit_visual fetch-leaves"]
+        pos = [block.index(k) for k in order]
+        self.assertEqual(sorted(pos), pos, "الترتيبُ ثابت")
+        self.assertIn("--deadline", block, "مهلةٌ داخليّة دون سقف الوظيفة")
+
+    def test_models_permission_and_token_without_new_secret(self):
+        text = (ROOT / ".github/workflows/factory-daily.yml").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^  models: read$")
+        self.assertIn("GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}", text)
+        self.assertIn("timeout-minutes: 25", text, "⛔ السقفُ لا يُرفع بلا إذن (D-058)")
+
+
+class FactoryRunSafetyTest(unittest.TestCase):
+    """دروسُ الشوط 36683592890 (2026-09-30)."""
+
+    wf = (ROOT / ".github" / "workflows" / "factory-daily.yml").read_text(encoding="utf-8")
+
+    def test_manual_default_is_the_narrow_step_not_the_whole_line(self):
+        self.assertRegex(self.wf, r"default:\s*critical\b",
+                         "ضغطُ «Run workflow» بلا اختيارٍ شغّل الخطّ كلّه فأنفق 25 دقيقة على غير المقصود")
+
+    def test_commit_step_locks_ids_before_committing(self):
+        step = self.wf[self.wf.index("إيداعُ ما أنتجه الخطّ ودفعُه"):]
+        step = step[:step.index("git commit")]
+        self.assertIn("claims --lock", step, "شوطٌ مقطوعٌ عند السقف أودع دعاوى بلا قفل فاحمرّ main")
+
+
+
+class ScreenshotRecordIsExplicitTest(unittest.TestCase):
+    """إعادةُ تسجيل اللقطات تُطمس الحارس لو كانت افتراضاً — فهي بمُدخَلٍ يدويٍّ صريح وحده."""
+
+    def test_record_only_by_explicit_input(self):
+        wf = (ROOT / ".github" / "workflows" / "app-build.yml").read_text(encoding="utf-8")
+        self.assertIn("FIQHLAB_RECORD: ${{ inputs.record && '1' || '' }}", wf)
+        self.assertRegex(wf, r"record:\n(?:.*\n){0,3}\s+default: false")
+        self.assertIn("if: success() && inputs.record", wf, "لا يُودَع شيءٌ إلا في شوط التسجيل")
+
+
 if __name__ == "__main__":
     unittest.main()

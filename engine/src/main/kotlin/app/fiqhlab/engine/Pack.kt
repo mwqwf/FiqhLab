@@ -77,3 +77,21 @@ object PackLoader {
         return m to Graph.fromJsonl(graphBytes.decodeToString())
     }
 }
+
+/**
+ * أيُّ حزمةٍ مضمّنةٍ تُفتح عند الإقلاع (M6.1 · M7). كان التطبيق يرجع إلى `dev` بلا شرط — وحارسُ
+ * الإصدار (`releasePackGuard`) **يمنع** شحن حزمة التطوير، فكان بناءُ الإصدار الأوّل بحزمة الفرائض
+ * وحدها سيفتح على «pack error» لكل مستخدم (يُرفض به التطبيق في Play: «الحدّ الأدنى من الوظيفة»).
+ *
+ * الترتيب: المحفوظة إن كانت مضمّنة · ثم `dev` إن وُجدت (سلوك بناء التطوير كما كان) · ثم أوّل حزمةٍ
+ * بترتيبٍ ثابت · وإلا `null` (لا حزمة أصلاً — يقوله التطبيق ولا يخترع).
+ */
+object PackChoice {
+    const val DEV = "dev"
+
+    fun choose(saved: String?, available: List<String>): String? = when {
+        saved != null && saved in available -> saved
+        DEV in available -> DEV
+        else -> available.sorted().firstOrNull()
+    }
+}

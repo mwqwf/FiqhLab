@@ -310,12 +310,12 @@
     "explain_simple_key": {
      "type": "string",
      "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$",
-     "description": "شرحُ العدسة الميسَّرة (M3.10/M5.7): مفتاحُ نصٍّ kind=explain_simple وlevel=simple، يكتبه explain ingest ويُرفع عند سحب الشرح (D-103)"
+     "description": "شرحُ العدسة الميسَّرة (M3.10/M5.7): مفتاحُ نصٍّ kind=explain_simple وlevel=simple، يكتبه explain ingest ويُرفع عند سحب الشرح (D-120)"
     },
     "explain_expert_key": {
      "type": "string",
      "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$",
-     "description": "شرحُ عدسة المتخصّص: مفتاحُ نصٍّ kind=explain_expert وlevel=expert (D-103)"
+     "description": "شرحُ عدسة المتخصّص: مفتاحُ نصٍّ kind=explain_expert وlevel=expert (D-120)"
     },
     "status": {
      "enum": [
@@ -1104,7 +1104,7 @@
        "pattern": "^claim:[a-z0-9]+([._-][a-z0-9]+)*$"
       }
      },
-     "description": "للشروح وحدها (INV-12): معرّفاتُ الدعاوى التي تحملها كلُّ جملةٍ من body بترتيبها، وعددُها عددُ الجمل (D-103)"
+     "description": "للشروح وحدها (INV-12): معرّفاتُ الدعاوى التي تحملها كلُّ جملةٍ من body بترتيبها، وعددُها عددُ الجمل (D-120)"
     }
    },
    "additionalProperties": false,

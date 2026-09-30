@@ -122,7 +122,7 @@ def check_hukm_words(c: Corpus) -> list[str]:
 
 
 def guard(c: Corpus) -> list[str]:
-    # ومعها حارسُ الشروح (D-103): كلُّ جملةِ شرحٍ مربوطةٌ بدعاوى مسألتها النشطة (INV-12).
+    # ومعها حارسُ الشروح (D-120): كلُّ جملةِ شرحٍ مربوطةٌ بدعاوى مسألتها النشطة (INV-12).
     # استيرادٌ متأخّر: وحدةُ الشروح تستورد ألفاظَ الأحكام من هنا.
     from .explain import corpus_guard
     return check_originals(c) + check_glossary(c) + check_hukm_words(c) + corpus_guard(c)

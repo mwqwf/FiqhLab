@@ -27,10 +27,31 @@ object FaraidSkills {
     const val JADD_IKHWA = "skill:faraid.jadd_ikhwa"
     const val MUSHARRAKA = "skill:faraid.musharraka"
     const val MUNASAKHA = "skill:faraid.munasakha"
-    const val ARHAM = "skill:faraid.dhawu_al_arham"                // D-100: التنزيل والقرابة، أو «لا يرثون»
+    const val ARHAM = "skill:faraid.dhawu_al_arham"                // D-117: التنزيل والقرابة، أو «لا يرثون»
 
     val ALL = listOf(HAJB, ZAWJIYYA, UMM, UMARIYYA, JADDAT, BANAT, TAKMILA, AB_JADD, AKHAWAT, WALAD_UMM,
         TASEEB_NAFS, TASEEB_GHAYR, TASEEB_MAA_GHAYR, ISTIGHRAQ, AWL, RADD, TASHIH, JADD_IKHWA, MUSHARRAKA, MUNASAKHA, ARHAM)
+
+    // ── مهارات التقدير (M5.1): مسألتها تركةٌ **ومجهولٌ بجهته**، فلا يطرحها مولّد التركة الواحدة
+    // ولا شاشة التمرين الحالية؛ ولذلك هي خارج `ALL` (التي يأخذ منها التطبيق مجمّع تمارينه)، ومولّدها
+    // `FaraidDrill.taqdirProblem`. والمعرّفات ثابتة للأبد (INV-08).
+    const val KHUNTHA = "skill:faraid.khuntha"
+    const val HAML = "skill:faraid.haml"
+    const val MAFQUD = "skill:faraid.mafqud"
+    val TAQDIR = listOf(KHUNTHA, HAML, MAFQUD)
+
+    /** مهارات مسألة التقدير: مهارةُ بابها، ومهاراتُ أحوالها كلّها (فكلُّ حالٍ مسألةٌ تامّة تُحلّ). */
+    fun ofTaqdir(t: TaqdirSolution): Set<String> {
+        if (!t.solved) return emptySet()
+        val out = LinkedHashSet<String>()
+        out += when (t.majhul) {
+            is KhunthaMushkil -> KHUNTHA
+            is Haml -> HAML
+            is Mafqud -> MAFQUD
+        }
+        t.ahwal.forEach { out += of(it.solution) }
+        return out
+    }
 
     /** المهارات التي تمتحنها مسألةٌ محلولة (من رموز حلّها لا من نصّ). */
     fun of(s: Solution): Set<String> {
@@ -191,6 +212,33 @@ object FaraidDrill {
             if (Heir.HUSBAND in e && Heir.WIFE in e) e.remove(Heir.WIFE)
             val s = runCatching { Faraid.solve(e, madhhab) }.getOrNull() ?: return@repeat
             if (skill in FaraidSkills.of(s)) return e
+        }
+        return null
+    }
+
+    /**
+     * مسألة تقديرٍ تمتحن مهارةً من `FaraidSkills.TAQDIR`: ورثةٌ معلومون ومجهولٌ بجهته، حتميّةٌ بالبذرة.
+     * ولا يولَّد إلا ما يحلّه `Taqdir.solve` بالمذهب المسؤول عنه (فالحمل بلا مذهبٍ لا يصير تمريناً).
+     */
+    fun taqdirProblem(skill: String, seed: Int, madhhab: Madhhab? = null, maxHeirs: Int = 3): Pair<Estate, Majhul>? {
+        require(skill in FaraidSkills.TAQDIR) { "مهارة تقدير غير معروفة: $skill" }
+        val rnd = Random(seed)
+        val jihat = Jiha.entries
+        val mafqudPool = Heir.entries.filter { it !in BLOCKING }
+        repeat(5_000) {
+            val e = mutableMapOf<Heir, Int>()
+            repeat(rnd.nextInt(1, maxHeirs + 1)) {
+                val h = WEIGHTED[rnd.nextInt(WEIGHTED.size)]
+                e[h] = if (h in SINGLE) 1 else if (h == Heir.WIFE) rnd.nextInt(1, 3) else rnd.nextInt(1, 3)
+            }
+            if (Heir.HUSBAND in e && Heir.WIFE in e) e.remove(Heir.WIFE)
+            val m: Majhul = when (skill) {
+                FaraidSkills.KHUNTHA -> KhunthaMushkil(jihat[rnd.nextInt(jihat.size)], yurjaIttidah = rnd.nextBoolean())
+                FaraidSkills.HAML -> Haml(jihat[rnd.nextInt(jihat.size)])
+                else -> Mafqud(mafqudPool[rnd.nextInt(mafqudPool.size)])
+            }
+            val t = runCatching { Taqdir.solve(e, m, madhhab) }.getOrNull() ?: return@repeat
+            if (skill in FaraidSkills.ofTaqdir(t)) return e to m
         }
         return null
     }

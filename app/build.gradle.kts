@@ -47,6 +47,12 @@ android {
                 it.systemProperty("roborazzi.test.record", record.toString())
                 it.systemProperty("roborazzi.test.verify", (!record).toString())
                 it.systemProperty("roborazzi.output.dir", rootDir.resolve("qa/screenshots").path)
+                // ⛔ اسمُ الاختبار الساقط وسببُه في السجلّ نفسه: كان الشوط 36701214488 يقول «21 tests
+                //    completed, 1 failed» ولا يقول أيّها، والتقريرُ HTML على المشغّل لا يُقرأ من الجلسة.
+                it.testLogging {
+                    events("failed")
+                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                }
             }
         }
     }

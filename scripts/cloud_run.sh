@@ -12,6 +12,9 @@
 #   bash scripts/cloud_run.sh reextract       # إعادةُ استخراج المقتطفات التي لم تُلصق
 #   bash scripts/cloud_run.sh books           # قراءةُ كتب المذاهب من الأرشيف (D-047)
 #   bash scripts/cloud_run.sh audit           # التدقيقُ البصريّ الآليّ — بوّابةُ الشحن (MC.7)
+#   bash scripts/cloud_run.sh sabab           # تحقّقُ أسباب الخلاف المحصودة حتميّاً (D-094)
+#   bash scripts/cloud_run.sh edges           # تحقّقُ حوافّ القاعدة والأصل والاستثناء المحصودة (M3.12)
+#   bash scripts/cloud_run.sh critical        # المسارُ الحرج مركّباً: تحكيمٌ (GitHub Models) ← … ← جلبُ أوراق التدقيق (D-108)
 #   bash scripts/cloud_run.sh corroborate|translate|extract|repair|values|all
 #
 # **ثلاثةُ طرقٍ للإشعال، تُجرَّب بالترتيب ولا يقف العملُ على واحدةٍ منها (D-065):**
@@ -28,7 +31,7 @@ REPO="${FIQHLAB_REPO:-mwqwf/FiqhLab}"
 API="https://api.github.com/repos/$REPO"
 STEP="${1:-all}"
 case "$STEP" in
-  all|extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate|pack) ;;
+  all|critical|extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack) ;;
   *) echo "⛔ خطوةٌ غير معروفة: $STEP"; sed -n '/الاستعمال:/,/^#$/p' "$0"; exit 2 ;;
 esac
 

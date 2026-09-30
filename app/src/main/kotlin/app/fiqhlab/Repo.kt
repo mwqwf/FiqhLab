@@ -1,12 +1,14 @@
 package app.fiqhlab
 
 import android.content.Context
+import app.fiqhlab.engine.Backup
+import app.fiqhlab.engine.ErrorReports
 import app.fiqhlab.engine.Evaluators
 import app.fiqhlab.engine.Graph
 import app.fiqhlab.engine.Json
+import app.fiqhlab.engine.LearnerCodec
 import app.fiqhlab.engine.LearnerState
-import app.fiqhlab.engine.Capabilities
-import app.fiqhlab.engine.Card
+import app.fiqhlab.engine.PackChoice
 import app.fiqhlab.engine.PackLoader
 import app.fiqhlab.engine.PackManifest
 import app.fiqhlab.engine.Plan
@@ -42,7 +44,8 @@ object Packs {
         }.sorted()
 
     fun loadBundled(ctx: Context): Loaded {
-        val id = Prefs(ctx).pack.takeIf { it in available(ctx) } ?: "dev"
+        // ⛔ لا رجوعَ إلى `dev` بلا شرط: الإصدار لا يحملها (PackChoice في المحرك)
+        val id = PackChoice.choose(Prefs(ctx).pack, available(ctx)) ?: "dev"
         val manifest = ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() }
         val graph = ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }
         val (m, g) = PackLoader.load(manifest, graph)
@@ -93,53 +96,34 @@ class Prefs(ctx: Context) {
         p.edit().putLong("day", today).putInt("done", doneToday(today) + 1).apply()
     }
 
-    fun learner(): MutableMap<String, LearnerState> = decode(p.getString("learner", "{}")!!)
+    /** حالةٌ محفوظةٌ فاسدة تُقرأ فارغةً ولا تُسقط الإقلاع (المحرك: `LearnerCodec.decodeOrEmpty`). */
+    fun learner(): MutableMap<String, LearnerState> = LearnerCodec.decodeOrEmpty(p.getString("learner", "{}"))
     fun saveLearner(m: Map<String, LearnerState>) = p.edit().putString("learner", encode(m)).apply()
 
     fun reports(): List<String> = (Json.parse(p.getString("reports", "[]")!!) as List<*>).map { it.toString() }
-    fun addReport(r: String) = p.edit().putString("reports", Json.write(reports() + r)).apply()
+    /** الملاحظة تُطهَّر في المحرك (M6.6): «Tab» فيها كان يشطر السطر فتُقرأ بقيّتُها مرجعاً. */
+    fun addReport(ref: String, note: String) =
+        p.edit().putString("reports", Json.write(reports() + ErrorReports.line(ref, note))).apply()
 
-    /** النسخ الاحتياطي المحلي (M6.7): نصّ JSON واحد يُصدَّر ويُستورد. */
-    fun backup(): String = Json.write(mapOf("v" to 1, "learner" to Json.parse(p.getString("learner", "{}")!!),
-        "lang" to lang, "lens" to lens, "madhhab" to madhhab))
+    /** النسخ الاحتياطي المحلي (M6.7): نصّ JSON واحد يُصدَّر ويُستورد — صيغتُه وتحقّقُه في المحرك (`Backup`). */
+    fun backup(): String = Backup.write(Backup.Snapshot(learner(), lang, lens, madhhab))
 
-    @Suppress("UNCHECKED_CAST")
     /**
-     * الاسترجاع يتحقّق من القيم قبل حفظها: نسخةٌ فيها عدسةٌ غير معروفة كانت تُسقط التطبيق
-     * عند فتح أي مسألة (`LENSES[-1]`)، ولغةٌ غير مدعومة تترك الواجهة بلا نصوص.
+     * الاسترجاع يتحقّق من **كل** القيم قبل حفظ أيٍّ منها (المحرك): نسخةٌ فيها عدسةٌ غير معروفة كانت
+     * تُسقط التطبيق عند فتح أي مسألة (`LENSES[-1]`)، ولغةٌ غير مدعومة تترك الواجهة بلا نصوص.
      */
-    fun restore(json: String): Boolean = runCatching {
-        val m = Json.parse(json) as Map<String, Any?>
-        require(m["v"] == 1L)
-        val l = m["lang"] as String
-        val ln = m["lens"] as String
-        val md = m["madhhab"] as String?
-        require(l in LANGS) { "لغة غير مدعومة" }
-        require(ln in Capabilities.LENSES) { "عدسة غير معروفة" }
-        require(md == null || md in MADHHABS) { "مذهب غير معروف" }
-        saveLearner(decode(Json.write(m["learner"])))
-        lang = l
-        lens = ln
-        madhhab = md
-    }.isSuccess
+    fun restore(json: String): Boolean {
+        val s = Backup.parse(json, LANGS.toSet(), MADHHABS.toSet()) ?: return false
+        saveLearner(s.learner)
+        lang = s.lang
+        lens = s.lens
+        madhhab = s.madhhab
+        return true
+    }
 
     companion object {
-        fun encode(m: Map<String, LearnerState>): String = Json.write(m.mapValues { (_, s) ->
-            mapOf("m" to s.mastery, "a" to s.attempts, "e" to s.errors,
-                "c" to listOf(s.card.stability, s.card.difficulty, s.card.due, s.card.lastReview, s.card.reps, s.card.lapses))
-        })
-
-        @Suppress("UNCHECKED_CAST")
-        fun decode(json: String): MutableMap<String, LearnerState> =
-            (Json.parse(json) as Map<String, Map<String, Any?>>).mapValuesTo(LinkedHashMap()) { (k, v) ->
-                val c = v["c"] as List<Any?>
-                LearnerState(
-                    k, (v["m"] as Number).toDouble(),
-                    Card((c[0] as Number).toDouble(), (c[1] as Number).toDouble(), (c[2] as Number).toLong(),
-                        (c[3] as Number?)?.toLong(), (c[4] as Number).toInt(), (c[5] as Number).toInt()),
-                    (v["e"] as Map<String, Number>).mapValues { it.value.toInt() },
-                    (v["a"] as Number).toInt(),
-                )
-            }
+        // يبقيان هنا بأسمائهما لمن يستدعيهما، والصيغةُ نفسُها في المحرك
+        fun encode(m: Map<String, LearnerState>): String = LearnerCodec.encode(m)
+        fun decode(json: String): MutableMap<String, LearnerState> = LearnerCodec.decode(json)
     }
 }

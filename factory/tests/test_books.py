@@ -1,0 +1,151 @@
+"""خطُّ الكتب لبابٍ غير الفرائض (تحضير M9): الافتراضيُّ لا يتغيّر، والنطاقُ يمنع التصادم، والحرّاسُ تمسك
+ما كان يُفسد الخطَّ بعد إنفاقٍ لا قبله."""
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from fiqhlab_factory import books, ingest
+from fiqhlab_factory.extract import chunk_tag, parse_args, part_name, select_segments
+from fiqhlab_factory.trust import load_store
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def seg(kitab, leaf, page, origin="author"):
+    return {"path": [kitab], "leaf": leaf, "page": page, "origin": origin, "text": "نص"}
+
+
+class ExtractParamsTest(unittest.TestCase):
+    def test_default_names_unchanged(self):
+        # ⛔ استئنافُ الفرائض يقوم على هذه الأسماء بعينها: تغيُّرها يعني إعادةَ استخراجٍ مدفوعة
+        self.assertEqual("b10", chunk_tag(10))
+        self.assertEqual("al_mughni.p10", part_name("src:al-mughni", 10))
+        self.assertEqual({"pack": "faraid", "source_id": "src:al-mughni", "kitab": "كتاب الفرائض",
+                          "per_chunk": 4, "scope": "", "leaves": None},
+                         parse_args(["faraid", "src:al-mughni", "كتاب الفرائض"]))
+
+    def test_scope_and_leaves_flags(self):
+        a = parse_args(["salah", "src:bidayat-al-mujtahid", "كتاب الوضوء", "3", "--scope=wudu", "--leaves=10-38"])
+        self.assertEqual(("salah", 3, "wudu", (10, 38)), (a["pack"], a["per_chunk"], a["scope"], a["leaves"]))
+        self.assertEqual("b5wudu", chunk_tag(5, "wudu"))
+        self.assertEqual("bidayat_al_mujtahid.p5wudu", part_name("src:bidayat-al-mujtahid", 5, "wudu"))
+
+    def test_bad_scope_and_range_rejected(self):
+        for bad in ("Wudu", "1x", "a.b", "a_b"):
+            with self.assertRaises(SystemExit):
+                chunk_tag(5, bad)
+        with self.assertRaises(SystemExit):
+            parse_args(["salah", "src:x", "كتاب الصلاة", "--leaves=9-3"])
+        with self.assertRaises(SystemExit):
+            parse_args(["salah", "src:x"])
+
+    def test_scoped_ids_keep_two_leading_components(self):
+        # repair وreextract يقرآن نطاقَ المسألة من أول مكوّنين: <pack>.b<page>…
+        mid = f"masala:salah.{chunk_tag(5, 'wudu')}.niyya"
+        self.assertEqual("salah.b5wudu", ".".join(mid[len("masala:"):].split(".")[:2]))
+
+    def test_leaves_exclude_toc(self):
+        segs = [seg("كتاب الوضوء", 10, 5), seg("كتاب الوضوء", 38, 33), seg("كتاب الوضوء", 395, 390),
+                seg("كتاب الوضوء", 12, 7, "modern_addition"), seg("كتاب الغسل", 39, 34)]
+        self.assertEqual([10, 38, 395], [s["leaf"] for s in select_segments(segs, "كتاب الوضوء")])
+        self.assertEqual([10, 38], [s["leaf"] for s in select_segments(segs, "كتاب الوضوء", (10, 38))])
+
+
+class BooksConfigTest(unittest.TestCase):
+    def test_repo_books_json_is_clean(self):
+        self.assertEqual([], books.check(books.load(), books.source_ids()))
+
+    def test_store_must_equal_source_suffix(self):
+        cfg = {"books": [{"source_id": "src:hashiyat-al-bajuri-shanshuri", "store": "bajuri-shanshuri",
+                          "archive": "x", "leaves": [0, 1]}]}
+        errs = books.check(cfg)
+        self.assertTrue(any("لاحقة المصدر" in e for e in errs), errs)
+
+    def test_store_names_resolve_for_extract(self):
+        # ما يُدخله الخطُّ باسم store يجب أن يجده load_store باسم المصدر
+        for b in books.load()["books"]:
+            self.assertEqual(b["store"], b["source_id"].split(":", 1)[1])
+
+    def test_candidate_needs_measurement(self):
+        cfg = {"books": [{"source_id": "src:x", "store": "x", "archive": "x", "leaves": [0, 0], "done": True,
+                          "candidates": {"m9": [{"pack": "salah", "kitab": "كتاب الصلاة", "scope": "s",
+                                                 "leaves": [1, 2]}]}}]}
+        self.assertTrue(any("measured" in e for e in books.check(cfg)))
+
+    def test_pending_defaults_are_faraid(self):
+        cfg = {"books": [{"source_id": "src:x", "store": "x", "archive": "a", "leaves": [3, 9]},
+                         {"source_id": "src:y", "store": "y", "archive": "b", "leaves": [0, 0], "done": True}]}
+        [b] = books.pending(cfg)
+        self.assertEqual(("faraid", "كتاب الفرائض", "", "", 3, 9),
+                         (b["pack"], b["kitab"], b["scope"], b["margin"], b["from"], b["to"]))
+
+    def test_bash_reads_empty_columns_without_shifting(self):
+        # نطاقٌ فارغ ثم margin: بالجدولة كان bash يطوي الحقلين فيُقرأ النطاقُ other_work
+        b = books.with_defaults({"store": "s", "archive": "a", "source_id": "src:s", "margin": "other_work"})
+        line = books.SEP.join(str({**b, "from": 0, "to": 1}[k]) for k in books.COLUMNS)
+        out = subprocess.run(
+            ["bash", "-c", "IFS=$'\\x1f' read -r store archive a z layout source_id pack kitab scope margin"
+             " <<<\"$1\"; printf '%s|%s|%s' \"$kitab\" \"$scope\" \"$margin\"", "_", line],
+            capture_output=True, text=True, check=True).stdout
+        self.assertEqual("كتاب الفرائض||other_work", out)
+
+    def test_m9_plan_has_no_part_collisions(self):
+        """المرشّحاتُ المقيسة في مخزن بداية المجتهد: بلا نطاقٍ تتصادم قطعُها، وبالنطاق لا تتصادم."""
+        cfg = books.load()
+        cands = [c for b in cfg["books"] for c in (b.get("candidates") or {}).get("m9", [])]
+        self.assertGreaterEqual(len(cands), 7)
+        self.assertEqual(7, len(books.plan(cfg, "m9")))
+        segs = load_store("src:bidayat-al-mujtahid")
+        if not segs:
+            self.skipTest("مخزن بداية المجتهد غير موجود")
+        scoped, bare = [], []
+        for c in cands:
+            got = select_segments(segs, c["kitab"], tuple(c["leaves"]))
+            self.assertTrue(got, c["kitab"])  # المدى المقيس يحوي نصّاً فعلاً
+            self.assertTrue(all(s["leaf"] < 394 for s in got))  # لا فهرسَ فيه
+            pages = sorted({s["page"] for s in got})
+            firsts = pages[::4]
+            scoped += [part_name("src:bidayat-al-mujtahid", p, c["scope"]) for p in firsts]
+            bare += [part_name("src:bidayat-al-mujtahid", p) for p in firsts]
+        self.assertEqual(len(scoped), len(set(scoped)))
+        self.assertLess(len(set(bare)), len(bare))  # الشاهد: بلا نطاقٍ تتخطّى قطعةٌ أختَها
+
+
+class DailyDefaultsTest(unittest.TestCase):
+    def test_daily_extract_defaults_are_the_old_literal_step(self):
+        # بلا متغيّرات بيئة يبقى الخطُّ اليوميّ: المغني > كتاب الفرائض في faraid، ولا علمَ زائد
+        sh = (ROOT / "scripts" / "factory_daily.sh").read_text(encoding="utf-8")
+        for line in ('X_PACK="${FIQHLAB_PACK:-faraid}"', 'X_SOURCE="${FIQHLAB_SOURCE:-src:al-mughni}"',
+                     'X_KITAB="${FIQHLAB_KITAB:-كتاب الفرائض}"',
+                     '[ -n "${FIQHLAB_SCOPE:-}" ] && x_flags+=("--scope=$FIQHLAB_SCOPE")'):
+            self.assertIn(line, sh)
+        pipe = (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8")
+        self.assertIn("python -m fiqhlab_factory.books pending", pipe)
+        self.assertNotIn("extract faraid", pipe)  # لا بابَ مكتوباً حرفاً في خطّ الكتب
+
+
+class IngestGuardTest(unittest.TestCase):
+    def test_refuses_to_drop_existing_kutub(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            old_store = ingest.STORE
+            ingest.STORE = d
+            try:
+                (d / "x.jsonl").write_text(json.dumps(seg("كتاب الفرائض", 1, 1), ensure_ascii=False) + "\n",
+                                           encoding="utf-8")
+                ocr = d / "ocr.jsonl"
+                ocr.write_text(json.dumps({"leaf": 5, "page_label": "5", "body": "(كتاب الصلاة)\nنص الباب",
+                                           "margin": ""}, ensure_ascii=False) + "\n", encoding="utf-8")
+                self.assertEqual({"كتاب الفرائض"}, ingest.lost_kutub(d / "x.jsonl", [seg("كتاب الصلاة", 5, 5)]))
+                self.assertEqual(2, ingest.main(["x", str(ocr)]))
+                self.assertIn("كتاب الفرائض", (d / "x.jsonl").read_text(encoding="utf-8"))  # لم يُمحَ
+                self.assertEqual(0, ingest.main(["x", str(ocr), "--replace"]))
+                self.assertEqual(0, ingest.main(["y", str(ocr)]))  # مخزنٌ جديد: لا شيء يُمحى
+            finally:
+                ingest.STORE = old_store
+
+
+if __name__ == "__main__":
+    unittest.main()

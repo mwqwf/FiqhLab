@@ -1,31 +1,24 @@
-"""حصدُ «سبب الخلاف» الذي ينصّ عليه ابن رشد — حتميّاً بلا أيّ نموذج (M5.9 · M3.12 · D-051).
+"""سببُ الخلاف (M3.12 · M5.9 · D-051): من نصّ الكتاب إلى كيان `Sabab` متحقَّقٍ بنموذجٍ ثانٍ.
 
-**ما يفعله:** يمرّ على متن المؤلف من الباب في المخزن، فيلتقط كلَّ جملةٍ يقول فيها الكتابُ نفسُه
-«وسبب اختلافهم…» أو «والسبب في اختلافهم…» أو «وسبب الخلاف…»، ويصنع منها:
-  - `Locus` بمقتطفٍ **حرفيّ** من نصّ المخزن (يُفحص بـ`trust.verify_locus` قبل الكتابة، INV-01)،
-  - `Claim` من نوع `sabab` أداتُه `deterministic:sabab` لا نموذج،
-  - `Sabab` مربوطاً بمسألته، ونوعُه من تعداد المخطط بكلماتٍ مفتاحيّةٍ حرفيّةٍ من الجملة نفسها.
+**العطبُ الذي تسدّه هذه الوحدة (D-094):** كان موجّهُ الاستخراج يطلب `sabab` من النموذج — فيدفع
+المصنعُ رموزَ جوابه — ثم **يُهمل `extract.py` الحقلَ كلَّه**: لا كيانَ ولا موضعَ ولا طابور. فبقيت
+المدوّنةُ بـ**صفر** `Sabab` مع أنّ المحرّك (تمرين «نوع سبب الخلاف») والتطبيق (سطرُ «سبب الخلاف»
+في صفحة المسألة وحافّةُ «سببُ الخلاف نفسُه») ينتظرانه. فركنُ «الخريطة» في أول حزمةٍ كان سيخلو منه.
 
-**الربطُ بالمسألة محافظ (لا تخمين):** صفحةُ الجملة وحدها لا تكفي — كلُّ صفحةٍ في فرائض
-«بداية المجتهد» فيها مسألتان فأكثر. فالقاعدةُ الحتميّة هي **موضعُ الجملة من مقطعها**: ابن رشد يسرد
-أقوالَ المسألة ثم يقول «وسبب اختلافهم»، فيُربط السببُ بمسألة **أقرب مقتطفِ قولٍ يسبقه في المقطع نفسه**
-(الصفحة نفسها والعنوان نفسه)، بشرط:
-  ١. أن يكون لذلك المقتطف مسألةٌ واحدة لا أكثر،
-  ٢. ألّا يقع بين آخر ذلك المقتطف والجملة **فاتحُ مسألةٍ جديدة** («واختلفوا»، «وأجمعوا»، «مسألة»…)
-     — فقد تكون بينهما مسألةٌ لم تُستخرج أقوالها فيُنسب إليها سببُ غيرها،
-  ٣. ألّا تكون الجملةُ حكماً عامّاً على الباب («في أكثر مسائل الفرائض»).
-وما خالف شيئاً من ذلك **يُتخطّى ويُعدّ بسببه** ولا يُخمَّن.
+**طريقان إلى السبب، ومحكٌّ واحد:**
+  ١. **مع الاستخراج:** جوابُ النموذج يُلصق مقتطفُه بالمخزن (`snap`) ثم يُعرض على المحقّق.
+  ٢. **حصادٌ حتميّ بلا نموذج استخراج** (‏`harvest`): ابنُ رشد يصرّح بالسبب بصيغٍ ثابتة
+     («وسببُ اختلافهم…»، «فسببُ الخلاف…»)؛ فتُقتنص الجملةُ **حرفيّةً من المخزن**، وتُربط بالمسألة
+     التي يقع آخرُ مقتطفٍ من أقوالها قبلها في الصفحة نفسها، ويُقترح نوعُها بألفاظٍ صريحة.
+     المخرجُ **مرشّحٌ لا حقيقة** (`qa/sabab_candidates.jsonl`)، ولا يدخل الدعاوى إلا بـ`verify`.
+  والمحكُّ في الطريقين: **نموذجٌ ثانٍ يوافق على الأمرين معاً** — أنّ المقتطف يصرّح بسبب الخلاف
+  في هذه المسألة، وأنّ النوعَ المقترح صحيح. ⛔ وما لم يوافق عليه **لا يُكتب في الدعاوى أصلاً**
+  (يذهب إلى الطابور)، فلا يحجز سببٌ مختلفٌ فيه بناءَ الحزمة، ولا يُشحن سببٌ بلا تحقّق.
+  ⛔ ولا يُؤخذ بنوعٍ يقترحه المحقّق بديلاً: المحقّقُ شاهدٌ لا مستخرِج (D-048).
 
-**النوع:** قواعدُ كلماتٍ مفتاحيّة على صدر الجملة (قبل «وذلك/فإن/لأن…»). ولا يُحكم بنوعٍ خاصّ إلا إذا
-انفرد: «تعارض» عامٌّ يسقط أمام نوعٍ أخصّ، فإن بقي نوعان خاصّان فـ`other` — لا يُخترع ترجيحٌ لم يقله الكتاب.
-
-**الرتبة R0 بصدق:** وجودُ النص متحقَّقٌ حتميّاً، لكنّ **دلالتَه** (أيُّ مسألةٍ، وأيُّ نوع) لم يتّفق عليها
-نموذجان (docs/TRUST_MODEL.md: R1 يشترط ذلك)، فلا تُعلَن فوق R0. والحالةُ `active` لأنّ أحداً لم ينازع فيها.
-
-**ثابتٌ عند التكرار:** الناتجُ `claims/<pack>/<source>.sabab.jsonl` مرتّبٌ حتميّاً، والمعرّفاتُ بصماتٌ
-للمضمون؛ فالتشغيلُ الثاني لا يضيف شيئاً. ولا يُمحى معرّفٌ كُتب مرّةً (INV-08) ولو لم يعد يُنتَج.
-
-تشغيل: python -m fiqhlab_factory.sabab faraid [--dry-run]
+تشغيل:
+  python -m fiqhlab_factory.sabab harvest <pack> [<src-slug> …]   # حتميّ، بلا شبكة
+  python -m fiqhlab_factory.sabab verify <pack> [--limit N]        # يحتاج مفتاح المحقّق
 """
 from __future__ import annotations
 
@@ -33,203 +26,247 @@ import hashlib
 import json
 import re
 import sys
-from collections import Counter
 from pathlib import Path
 
-from .arabic import normalize
-from .claims import ROOT, Corpus, load
-from .trust import excerpt_hash, load_store, verify_locus
+from .arabic import literal, normalize
+from .claims import ROOT, load
+from .llm import affirmed
+from .trust import excerpt_hash, load_store
 
-# الباب ← (المصدر، عنوان الكتاب في المخزن)
-PACKS = {"faraid": ("src:bidayat-al-mujtahid", "كتاب الفرائض")}
-EXTRACTOR = {"model": "deterministic:sabab", "version": "m5.9.v1"}
+SABABS = ["thubut_khabar", "umum_khusus", "itlaq_taqyid", "taarud_qiyas_khabar", "ishtirak_lafzi", "mafhum",
+          "haqiqa_majaz", "naskh", "taarud_adilla", "other"]
+SABAB_AR = {"thubut_khabar": "ثبوت الخبر", "umum_khusus": "العموم والخصوص", "itlaq_taqyid": "الإطلاق والتقييد",
+            "taarud_qiyas_khabar": "تعارض القياس والخبر", "ishtirak_lafzi": "الاشتراك اللفظي",
+            "mafhum": "المفهوم", "haqiqa_majaz": "الحقيقة والمجاز", "naskh": "النسخ",
+            "taarud_adilla": "تعارض الأدلة", "other": "غير ذلك"}
+CANDIDATES = ROOT / "qa" / "sabab_candidates.jsonl"
+QUEUE = ROOT / "qa" / "review_queue.jsonl"
+REJECTED = "سبب خلاف لم يوافق عليه النموذج الثاني"
 
-# «وسبب اختلافهم» · «والسبب في اختلافهم» · «فسبب الخلاف» · «وسبب هذا الخلاف» … (بعد التطبيع)
-# ⛔ لا «والسبب في ذلك» ولا «وسبب الاتفاق»: الأولى قد لا تكون عن خلاف، والثانية ضدّه.
-PHRASE = re.compile(r"(?<!\S)[وف]?(?:ال)?سبب (?:في )?(?:هذا )?(?:اختلافهم|الاختلاف|الخلاف|اختلاف)(?!\S)")
-GENERAL = re.compile(r"(?:اكثر|جميع|عامه|ساير|سائر) (?:ال)?مسايل")
-# فاتحُ مسألةٍ جديدة عند ابن رشد («واختلفوا في…»، «وأجمعوا على…»، «ومن مسائلهم…»): وقوعُه بين
-# الأقوال والسبب يجعل النسبةَ ملتبسة. كلمةٌ تامّةٌ بواوها — لا «إلا أنهم اختلفوا» ولا «وقد أجمعوا»
-# في أثناء الحِجاج، فتلك من المسألة نفسها لا فاتحٌ لغيرها.
-OPENER = re.compile(r"(?<!\S)(?:واختلفوا|واجمعوا|واتفقوا|واختلف|واجمع|واتفق|مسيله|ومن مسايلهم|ومن مسايل)(?!\S)")
-END = re.compile(r"[.*؛!؟]")
-MAX_WORDS = 30
-# صدرُ الجملة: ما قبل التعليل والاستطراد هو السبب نفسه
-HEAD_CUT = re.compile(r"\s(?:وذلك|فان|لان|اعني|وهو|وهي|فمن|فاما|اما)\s")
+SABAB_VERIFY_PROMPT = """أنت مدقّق مستقل. أمامك مقتطف حرفيّ من كتاب «{title}»:
+«{excerpt}»
+المسألة: {question}
+الدعوى: هذا المقتطف يصرّح بسبب الخلاف في هذه المسألة بعينها، ونوعُ السبب «{type_ar}».
+أجب عن سؤالين منفصلين:
+1. `agree`: هل يصرّح المقتطف بسبب الخلاف **في هذه المسألة** (لا في مسألةٍ أخرى ولا في الباب عامّةً)؟
+2. `type_ok`: هل النوع «{type_ar}» وصفٌ صحيح لما يقوله المقتطف؟
+أعد JSON فقط: {{"agree": true أو false, "type_ok": true أو false, "why": "سبب قصير"}}"""
 
-# قواعد النوع: كلماتٌ حرفيّة من الجملة، لا دلالةٌ مستنبطة
-_QIYAS = re.compile(r"قياس|القياس|المقاييس|القياسين")
-_KHABAR = re.compile(r"(?:ال|لل)(?:اثر|اثار|حديث|احاديث|خبر|اخبار)")  # «للأثر» = لِـ + الأثر
-RULES: list[tuple[str, re.Pattern]] = [
-    ("taarud_adilla", re.compile(r"تعارض|معارضه")),
-    ("umum_khusus", re.compile(r"العموم|الخصوص|عموم|خصوص|تخصيص")),
-    ("ishtirak_lafzi", re.compile(r"الاشتراك|اشتراك (?:ال)?(?:اسم|لفظ|الفاظ)|(?:الاسم|اللفظ|اسم|لفظ) (?:ال)?مشترك")),
-    ("mafhum", re.compile(r"المفهوم|مفهوم|دليل الخطاب")),
-    ("naskh", re.compile(r"النسخ|منسوخ|ناسخ")),
-    ("thubut_khabar", re.compile(r"(?:صحه|ثبوت|تصحيح) (?:ال)?(?:حديث|خبر|اثر|احاديث|اثار)")),
-    # ⛔ لا «الماء المطلق» ولا «في الحقيقة» (بمعنى «في الواقع»): الصفةُ ليست مسألةَ الإطلاق والتقييد
-    ("itlaq_taqyid", re.compile(r"الاطلاق|التقييد|(?:ال)?مطلق (?:علي |و)(?:ال)?مقيد|(?:ال)?مقيد (?:علي |و)(?:ال)?مطلق")),
-    ("haqiqa_majaz", re.compile(r"مجاز")),
+
+# ── الصفوف ────────────────────────────────────────────────────────────────────────────────
+
+def sabab_rows(*, mid: str, sabab_type: str, excerpt: str, page: int, path: list[str], source_id: str,
+               model: str, version: str, run: str, vmodel: str, n: int = 1) -> list[dict]:
+    """صفوفُ سببٍ **وافق عليه المحقّق**: موضعٌ ودعوى (R1) والكيانُ نفسُه. لا يُنادى لغير الموافَق."""
+    # المعرّفُ من تطبيع المقتطف (كمواضع الأقوال)، والنصُّ المكتوبُ نصُّ الطبعة كما هو
+    lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{normalize(excerpt)}".encode()).hexdigest()[:16]
+    sid = f"sabab:{mid[7:]}" + (f".{n}" if n > 1 else "")
+    cid = "claim:" + hashlib.sha1(f"{lid}|{sid}".encode()).hexdigest()[:16]
+    return [
+        {"entity": "Locus", "id": lid, "source_id": source_id, "path": path, "page": page,
+         "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)},
+        {"entity": "Claim", "id": cid, "kind": "sabab", "subject_ref": sid,
+         "statement": f"سبب الخلاف: {SABAB_AR[sabab_type]}", "locus_ids": [lid],
+         "extractor": {"model": model, "version": version, "run": run},
+         "verifier": {"models": [vmodel], "agree": True}, "trust": "R1", "status": "active"},
+        {"entity": "Sabab", "id": sid, "masala_id": mid, "type": sabab_type, "claims": [cid]},
+    ]
+
+
+def judge(ver, *, title: str, excerpt: str, question: str, sabab_type: str, tag: str) -> tuple[bool, dict, str]:
+    """يسأل المحقّق؛ القبولُ بالأمرين معاً وإلا فلا."""
+    verdict, vmodel = ver.ask(SABAB_VERIFY_PROMPT.format(title=title, excerpt=excerpt, question=question,
+                                                         type_ar=SABAB_AR[sabab_type]), tag=tag)
+    v = verdict if isinstance(verdict, dict) else {}
+    # ⛔ «"false"» نصّاً ليس موافقة (كان `bool` يجعله موافقة)
+    return affirmed(v.get("agree")) and affirmed(v.get("type_ok")), v, vmodel
+
+
+def unverified_sabab(c) -> list[str]:
+    """⛔ حارسُ الإصدار: سببٌ بلا دعوى نشطةٍ وافق عليها محقّقٌ ومواضعُها قائمة لا يُشحن."""
+    errs = []
+    for s in c.of("Sabab"):
+        good = [c.entities[k] for k in s.get("claims", []) if k in c.entities]
+        good = [k for k in good if k.get("status") == "active" and (k.get("verifier") or {}).get("agree")
+                and k.get("locus_ids")]
+        if not good:
+            errs.append(f"{s['id']}: سبب خلاف بلا دعوى متحقَّقة لا يُشحن")
+    return errs
+
+
+# ── الحصاد الحتميّ ────────────────────────────────────────────────────────────────────────
+
+# «وسبب اختلافهم» · «فسبب الخلاف» · «وسبب الاختلاف» — بعد التطبيع (الألف والهمزات موحّدة)
+_OPENER = re.compile(r"[وف]?سبب (?:ال)?(?:خلاف|اختلاف)(?:هم)?")
+_END = re.compile(r"[*.؟?:]")
+MIN_WORDS, MAX_WORDS = 6, 45
+# ما يدلّ على أنّ الجملة عن الباب كلّه لا عن مسألة: لا تُربط بمسألة
+_GENERAL = [normalize(w) for w in ("في اكثر مسائل", "في جميع هذه المسائل")]
+# ⛔ «في هذا الباب» وحدها قرينةٌ ضعيفة: ابنُ رشد يقولها في سياق مسألةٍ بعينها («فسببُ الخلاف تعارضُ
+#    القياس في هذا الباب… قياسُ من ساوى بين الأب والجدّ»، ص290 — عن الجدّ مع الإخوة، وكانت تُصنَّف عامّةً).
+#    فلا تجعل الجملةَ عامّةً إلا إن لم يسبقها في صفحتها قولٌ مستخرج، أو سبقتها أقوالُ أكثر من مسألة.
+_GENERAL_WEAK = [normalize(w) for w in ("في هذا الباب",)]
+# اقتراحُ النوع بألفاظٍ صريحة — بالترتيب، والأوّلُ يغلب. ⛔ اقتراحٌ يمتحنه المحقّق لا حكم.
+_TYPE_SIGNALS: list[tuple[str, list[str]]] = [
+    ("taarud_qiyas_khabar", ["القياس للاثر", "القياس للخبر", "القياس للحديث", "القياس والاثر", "القياس والخبر",
+                             "القياس للظاهر", "الاثر للقياس", "الخبر للقياس"]),
+    ("naskh", ["النسخ", "منسوخ", "ناسخ"]),
+    ("thubut_khabar", ["صحه الحديث", "صحه الاثر", "ثبوت", "هل يصح"]),
+    ("ishtirak_lafzi", ["اشتراك", "الاشتراك", "المشترك"]),
+    ("itlaq_taqyid", ["المطلق", "المقيد", "الاطلاق", "التقييد"]),
+    ("umum_khusus", ["العموم", "الخصوص", "العام", "الخاص", "خاص"]),
+    ("mafhum", ["المفهوم", "دليل الخطاب"]),
+    ("haqiqa_majaz", ["الحقيقه", "المجاز"]),
+    ("taarud_adilla", ["تعارض", "معارضه", "اختلاف الاثار", "المقاييس"]),
 ]
 
 
-def classify(reason: str) -> str:
-    """نوعُ السبب من صدر جملته. ⛔ ما لم تنصّ عليه كلماتُها ⇐ `other`."""
-    head = HEAD_CUT.split(normalize(reason), 1)[0]
-    found = {t for t, rx in RULES if rx.search(head)}
-    if _QIYAS.search(head) and _KHABAR.search(head):
-        found.add("taarud_qiyas_khabar")
-    if len(found) > 1:
-        found.discard("taarud_adilla")  # «التعارض» عامٌّ يسقط أمام الأخصّ منه
-    return found.pop() if len(found) == 1 else "other"
+def suggest_type(sentence: str) -> tuple[str, list[str]]:
+    # السوابقُ الملتصقة (و ف ب ل ال) لا تُخفي اللفظ: «واشتراك» اشتراك
+    words = {w for x in sentence.split() for w in (x, re.sub(r"^(?:[وفبل]|ال)", "", x))}
+    signals = [t for t, keys in _TYPE_SIGNALS
+               if any((k in words) if " " not in k else (k in sentence) for k in map(normalize, keys))]
+    return (signals[0] if signals else "other"), signals
 
 
-def excerpt_at(text: str, start: int) -> str:
-    """الجملةُ من عبارة السبب إلى أوّل فاصل (أو MAX_WORDS كلمة) — جزءٌ حرفيٌّ من النصّ نفسه."""
-    tail = text[start:]
-    m = END.search(tail)
-    sent = tail[:m.start()] if m else tail
-    return " ".join(sent.split()[:MAX_WORDS]).strip()
-
-
-def attribute(text: str, pos: int, anchors: list[tuple[str, str]]) -> tuple[str | None, str]:
-    """
-    مسألةُ جملة السبب الواقعة في `pos` من نصّ المقطع المطبَّع `text`.
-    `anchors`: (مقتطف قولٍ في هذا المقطع، معرّف مسألته). يُرجع (المسألة، "") أو (None، سبب التخطّي).
-    """
-    owners: dict[tuple[int, int], set[str]] = {}
-    for excerpt, mid in anchors:
-        i = text.find(excerpt)
-        while i >= 0:
-            owners.setdefault((i, i + len(excerpt)), set()).add(mid)
-            i = text.find(excerpt, i + 1)
-    before = [(span, ms) for span, ms in owners.items() if span[1] <= pos]
-    if not before:
-        return None, "لا قولَ مستخرجاً يسبقه في مقطعه"
-    end = max(span[1] for span, _ in before)
-    near = set().union(*(ms for span, ms in before if span[1] == end))
-    if len(near) != 1:
-        return None, "أقربُ مقتطفٍ يسبقه مشتركٌ بين مسألتين"
-    if OPENER.search(text[end:pos]):
-        return None, "بين آخر أقوال المسألة والسبب فاتحُ مسألةٍ أخرى"
-    return next(iter(near)), ""
-
-
-def anchors_of(c: Corpus, pack: str, source_id: str) -> dict[tuple[int, tuple], list[tuple[str, str]]]:
-    """مقتطفاتُ أقوال الباب من هذا المصدر، مفهرسةً بمقطعها (الصفحة، المسار)."""
-    out: dict[tuple[int, tuple], list[tuple[str, str]]] = {}
-    for q in sorted(c.of("Qawl"), key=lambda q: q["id"]):
-        m = c.entities.get(q.get("masala_id", ""), {})
-        if m.get("bab_id") != f"bab:{pack}" or m.get("status") == "retired":
+def sentences(text: str) -> list[tuple[int, str]]:
+    """جملُ التصريح بالسبب في نصٍّ مطبَّع: (موضعُ البدء، الجملة) — حرفيّةٌ منه، وتُقصّ عند حدّها."""
+    out = []
+    for m in _OPENER.finditer(text):
+        tail = text[m.start():]
+        end = _END.search(tail, len(m.group(0)))
+        s = (tail[:end.start()] if end else tail).strip()
+        words = s.split()
+        if len(words) < MIN_WORDS:
             continue
-        for cid in q.get("claims", []):
-            for lid in c.entities.get(cid, {}).get("locus_ids", []):
-                loc = c.entities.get(lid)
-                if loc and loc["source_id"] == source_id and loc.get("page") is not None:
-                    out.setdefault((loc["page"], tuple(loc["path"])), []).append((loc["excerpt"], q["masala_id"]))
+        out.append((m.start(), " ".join(words[:MAX_WORDS])))
     return out
 
 
-def locus_rows(source_id: str, seg: dict, excerpt: str, segments: list[dict]) -> dict | None:
-    """موضعٌ مفحوصٌ بمتحقّق INV-01 نفسه؛ وإلا None (لا يُكتب موضعٌ لا يجتاز الحارس)."""
-    lid = "loc:" + hashlib.sha1(f"{source_id}|{seg['page']}|{excerpt}".encode()).hexdigest()[:16]
-    loc = {"id": lid, "source_id": source_id, "path": seg["path"], "page": seg["page"],
-           "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)}
-    return None if verify_locus(loc, segments) else loc
+def is_general(sentence: str, masail_before: set[str]) -> bool:
+    """أعامّةٌ للباب هذه الجملة؟ القرينةُ القويّة تكفي وحدها، والضعيفةُ لا تكفي مع موضوعٍ واحدٍ سابق."""
+    if any(g in sentence for g in _GENERAL):
+        return True
+    return any(g in sentence for g in _GENERAL_WEAK) and len(masail_before) != 1
 
 
-def harvest(pack: str, c: Corpus, segments: list[dict]) -> tuple[list[dict], dict]:
-    """الصفوفُ المحصودة (مرتّبةً حتميّاً) وإحصاؤها. لا يكتب شيئاً."""
-    source_id, kitab = PACKS[pack]
-    anchors = anchors_of(c, pack, source_id)
-    stats: dict = {"found": 0, "linked": 0, "skipped": Counter(), "types": Counter()}
-    rows: list[dict] = []
-    per_masala: Counter = Counter()
-    slug = source_id.split(":", 1)[1].replace("-", "_")
-    for seg in segments:
-        if not seg.get("path") or seg["path"][0] != kitab or seg.get("origin", "author") != "author":
+def _loci_by_page(c, source_id: str) -> dict[int, list[tuple[str, str]]]:
+    """مواضعُ أقوال المصدر في كلّ صفحة: (المقتطفُ المطبَّع، المسألة)."""
+    masala_of_claim = {}
+    for q in c.of("Qawl"):
+        for k in q.get("claims", []):
+            masala_of_claim[k] = q["masala_id"]
+    out: dict[int, list[tuple[str, str]]] = {}
+    for k in c.of("Claim"):
+        mid = masala_of_claim.get(k["id"])
+        if not mid or c.entities.get(mid, {}).get("status") == "retired":
             continue
-        text = normalize(seg["text"])
-        for m in PHRASE.finditer(text):
-            stats["found"] += 1
-            excerpt = excerpt_at(text, m.start())
-            if GENERAL.search(excerpt):
-                stats["skipped"]["حكمٌ عامٌّ على الباب لا على مسألة"] += 1
+        for lid in k.get("locus_ids", []):
+            loc = c.entities.get(lid)
+            if loc and loc["source_id"] == source_id and loc.get("page") is not None:
+                out.setdefault(loc["page"], []).append((normalize(loc["excerpt"]), mid))
+    return out
+
+
+def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض", claims_dir: Path | None = None,
+            store: Path | None = None) -> list[dict]:
+    """يُخرج مرشّحي السبب حتميّاً مرتّبين: لكلٍّ مقتطفُه وموضعُه ومسألتُه المرجّحة (أو null) ونوعُه المقترح."""
+    c = load(claims_dir or ROOT / "claims")
+    out = []
+    for slug in sources:
+        source_id = f"src:{slug.replace('_', '-')}"
+        by_page = _loci_by_page(c, source_id)
+        segs = load_store(source_id, store) if store else load_store(source_id)
+        for seg in segs:
+            if not seg.get("path") or seg["path"][0] != kitab or seg.get("origin", "author") != "author":
                 continue
-            mid, why = attribute(text, m.start(), anchors.get((seg.get("page"), tuple(seg["path"])), []))
-            if not mid:
-                stats["skipped"][why] += 1
-                continue
-            loc = locus_rows(source_id, seg, excerpt, segments)
-            if loc is None:
-                stats["skipped"]["المقتطف لا يجتاز متحقّق INV-01"] += 1
-                continue
-            per_masala[mid] += 1
-            n = per_masala[mid]
-            sid = f"sabab:{mid[len('masala:'):]}" + (f".{n}" if n > 1 else "")
-            cid = "claim:" + hashlib.sha1(f"{loc['id']}|{sid}".encode()).hexdigest()[:16]
-            type_ = classify(excerpt[m.end() - m.start():])
-            stats["linked"] += 1
-            stats["types"][type_] += 1
-            rows += [
-                {"entity": "Locus", **loc},
-                {"entity": "Claim", "id": cid, "kind": "sabab", "subject_ref": sid,
-                 "statement": f"سبب الخلاف: {type_}", "locus_ids": [loc["id"]],
-                 "extractor": {**EXTRACTOR, "run": f"{slug}.{pack}"},
-                 "trust": "R0", "status": "active"},
-                {"entity": "Sabab", "id": sid, "masala_id": mid, "type": type_, "claims": [cid]},
-            ]
-    return rows, stats
+            text, page = normalize(seg["text"]), seg.get("page")
+            for pos, sent in sentences(text):
+                # المسألةُ التي يقع آخرُ مقتطفٍ من أقوالها قبل الجملة في الصفحة نفسها
+                before = [(text.find(ex), mid) for ex, mid in by_page.get(page, [])
+                          if 0 <= text.find(ex) < pos]
+                general = is_general(sent, {mid for _, mid in before})
+                mid = None if general or not before else max(before)[1]
+                t, signals = suggest_type(sent)
+                # الجملةُ تُقتنص من المطبَّع وتُكتب بنصّ الطبعة (D-021): «وسببُ اختلافهم» لا «وسبب اختلافهم»
+                shown = literal(sent, seg["text"]) or sent
+                out.append({"source_id": source_id, "page": page, "path": seg["path"], "excerpt": shown,
+                            "masala_id": mid, "scope": "bab" if general else "masala" if mid else "unlinked",
+                            "suggested_type": t, "signals": signals})
+    out.sort(key=lambda r: (r["source_id"], r["page"] or 0, r["excerpt"]))
+    return [r for r in out if not r["masala_id"] or r["masala_id"].startswith(f"masala:{pack}.")]
 
 
-_ORDER = {"Locus": 0, "Claim": 1, "Sabab": 2}
+def write_candidates(rows: list[dict], path: Path = CANDIDATES) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
 
 
-def merge(old: list[dict], new: list[dict]) -> tuple[list[dict], int, int]:
-    """يضمّ الجديد إلى القديم بلا محو (INV-08). يُرجع (الصفوف، المضاف، الباقي من القديم بلا تجديد)."""
-    by_id = {(r["entity"], r["id"]): r for r in old}
-    fresh = {(r["entity"], r["id"]) for r in new}
-    added = sum(1 for k in fresh if k not in by_id)
-    stale = sum(1 for k in by_id if k not in fresh)
-    by_id.update({(r["entity"], r["id"]): r for r in new})
-    out = sorted(by_id.values(), key=lambda r: (_ORDER.get(r["entity"], 9), r["id"]))
-    return out, added, stale
+# ── التحقّق (يحتاج مفتاح المحقّق) ─────────────────────────────────────────────────────────
 
-
-def run(pack: str, dry_run: bool = False, root: Path | None = None) -> dict:
-    base = root or ROOT / "claims"
-    source_id, _ = PACKS[pack]
-    c = load(base)
-    if c.errors:
-        raise SystemExit("✗ مدوّنة معطوبة، لا يُحصد قبل إصلاحها:\n" + "\n".join(c.errors[:10]))
-    segments = load_store(source_id)
-    rows, stats = harvest(pack, c, segments)
-    out = base / pack / f"{source_id.split(':', 1)[1].replace('-', '_')}.sabab.jsonl"
-    old = [json.loads(ln) for ln in out.read_text(encoding="utf-8").splitlines() if ln.strip()] if out.exists() else []
-    merged, added, stale = merge(old, rows)
-    body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in merged)
-    changed = not out.exists() or out.read_text(encoding="utf-8") != body
-    if changed and not dry_run:
-        out.write_text(body, encoding="utf-8")
-    stats.update(added=added, stale=stale, changed=changed, file=str(out.relative_to(base.parent)))
-    print(f"— سبب الخلاف في «{pack}» ({source_id}){' [تجربة بلا كتابة]' if dry_run else ''} —")
-    print(f"  عبارات السبب في متن الباب: {stats['found']} · رُبطت: {stats['linked']} · "
-          f"تُخطّيت: {sum(stats['skipped'].values())}")
-    for why, n in sorted(stats["skipped"].items()):
-        print(f"    ✗ {n} — {why}")
-    print("  الأنواع: " + " · ".join(f"{t}={n}" for t, n in sorted(stats["types"].items())))
-    print(f"  صفوفٌ جديدة: {added} · باقيةٌ من قبل بلا تجديد: {stale} · "
-          f"{'تغيّر الملف' if changed else 'لا جديد'}{' (لم يُكتب)' if dry_run and changed else ''}: {stats['file']}")
+def verify(pack: str, limit: int = 40, candidates: Path = CANDIDATES, root: Path = ROOT, ver=None) -> dict:
+    """يعرض المرشّحين المربوطين بمسألة على المحقّق؛ الموافَقُ يُكتب دعوى، والمرفوضُ إلى الطابور."""
+    from .extract import append, dedupe
+    if ver is None:
+        from .llm import VERIFIER, Client
+        ver = Client(VERIFIER)
+    c = load(root / "claims")
+    titles = {s["id"]: s["title"] for s in c.of("Source")}
+    questions = {t["owner_ref"]: t["body"] for t in c.of("Text") if t.get("kind") == "question" and t["lang"] == "ar"}
+    have = {(s["masala_id"]) for s in c.of("Sabab")}
+    queue = root / "qa" / "review_queue.jsonl"
+    judged = {r.get("excerpt") for r in (json.loads(ln) for ln in queue.read_text(encoding="utf-8").splitlines()
+                                         if ln.strip()) if r.get("why") == REJECTED} if queue.exists() else set()
+    rows_of: dict[str, list[dict]] = {}
+    stats = {"asked": 0, "accepted": 0, "rejected": 0, "skipped": 0}
+    todo = [json.loads(ln) for ln in candidates.read_text(encoding="utf-8").splitlines() if ln.strip()] \
+        if candidates.exists() else []
+    for r in todo:
+        mid = r.get("masala_id")
+        # ما سبق حسمُه لا يُعاد (لا نداءَ مكرّرٌ على الحال نفسها)، ولا سببَ لمسألةٍ بلا ربط أو «غير ذلك»
+        if not mid or mid in have or r["excerpt"] in judged or r["suggested_type"] == "other" or mid not in c.entities:
+            stats["skipped"] += 1
+            continue
+        if stats["asked"] >= limit:
+            break
+        stats["asked"] += 1
+        ok, v, vmodel = judge(ver, title=titles.get(r["source_id"], r["source_id"]), excerpt=r["excerpt"],
+                              question=questions.get(mid, mid), sabab_type=r["suggested_type"],
+                              tag=f"sabab:{mid}")
+        if not ok:
+            stats["rejected"] += 1
+            append(queue, {"why": REJECTED, "masala": mid, "excerpt": r["excerpt"], "type": r["suggested_type"],
+                           "verifier": v, "model": vmodel})
+            continue
+        stats["accepted"] += 1
+        have.add(mid)
+        slug = r["source_id"].split(":", 1)[1].replace("-", "_")
+        rows_of.setdefault(slug, []).extend(sabab_rows(
+            mid=mid, sabab_type=r["suggested_type"], excerpt=r["excerpt"], page=r["page"], path=r["path"],
+            source_id=r["source_id"], model="harvest", version="sabab.v1", run=f"sabab.{slug}", vmodel=vmodel))
+    for slug, rows in rows_of.items():
+        f = root / "claims" / pack / f"sabab.{slug}.jsonl"
+        old = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()] if f.exists() else []
+        f.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in dedupe(old + rows)), encoding="utf-8")
     return stats
 
 
 def main(argv: list[str]) -> int:
-    args = [a for a in argv if not a.startswith("--")]
-    pack = args[0] if args else "faraid"
-    if pack not in PACKS:
-        print(f"✗ لا مصدرَ مسجَّلاً لحصد السبب في «{pack}» (المتاح: {', '.join(PACKS)})")
-        return 1
-    run(pack, dry_run="--dry-run" in argv)
+    if len(argv) < 2 or argv[0] not in ("harvest", "verify"):
+        print(__doc__)
+        return 2
+    cmd, pack = argv[0], argv[1]
+    if cmd == "harvest":
+        sources = argv[2:] or ["bidayat-al-mujtahid"]
+        rows = harvest(pack, sources)
+        write_candidates(rows)
+        by = {s: sum(r["scope"] == s for r in rows) for s in ("masala", "bab", "unlinked")}
+        print(f"✓ مرشّحو سبب الخلاف: {len(rows)} — مربوطٌ بمسألة {by['masala']} · عامٌّ للباب {by['bab']}"
+              f" · بلا ربط {by['unlinked']} ⇐ {CANDIDATES.relative_to(ROOT)}")
+        return 0
+    limit = int(argv[argv.index("--limit") + 1]) if "--limit" in argv else 40
+    stats = verify(pack, limit=limit)
+    print(f"✓ تحقّقُ أسباب الخلاف: {stats}")
     return 0
 
 

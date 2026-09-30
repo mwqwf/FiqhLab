@@ -10,19 +10,17 @@ log="store/raw/books.log"
 mkdir -p store/raw
 note() { echo "$(date -u '+%Y-%m-%d %H:%M') $*" | tee -a "$log"; }
 
-# قارئُ books.json يُخرج سطراً لكل كتابٍ غير منجَز: store<TAB>archive<TAB>from<TAB>to<TAB>layout<TAB>source_id
-mapfile -t books < <(python - <<'PY'
-import json
-for b in json.load(open("books.json", encoding="utf-8"))["books"]:
-    if b.get("done"):
-        continue
-    print("\t".join([b["store"], b["archive"], str(b["leaves"][0]), str(b["leaves"][1]),
-                     b.get("layout", "margin"), b["source_id"]]))
-PY
-)
+# قارئُ books.json: `fiqhlab_factory.books pending` يُخرج سطراً لكل كتابٍ غير منجَز بأعمدةٍ مفصولةٍ بـ\x1f
+# (لا بالجدولة: حقلان فارغان متتاليان ينهاران فيها فتنزاح الأعمدة):
+#   store archive from to layout source_id pack kitab scope margin
+# والحقولُ الأربعة الأخيرة اختياريّةٌ في books.json، وافتراضيُّها بابُ الفرائض كما كان الخطُّ حرفاً
+# (‏faraid · «كتاب الفرائض» · بلا نطاق · بلا margin) — فلا يتغيّر شيءٌ في كتب الفرائض.
+# ⛔ ويُفحص الملفُّ أولاً: اسمُ مخزنٍ يخالف لاحقةَ المصدر يُقرأ ثم لا يجده الاستخراج (سطر الباجوري).
+python -m fiqhlab_factory.books check >>"$log" 2>&1 || { note '⛔ books.json فيه خطأ شكل — انظر books.log'; exit 1; }
+mapfile -t books < <(python -m fiqhlab_factory.books pending)
 
 for line in "${books[@]}"; do
-  IFS=$'\t' read -r store archive a z layout source_id <<<"$line"
+  IFS=$'\x1f' read -r store archive a z layout source_id pack kitab scope margin <<<"$line"
   ocr="store/raw/${store}_ocr.jsonl"
   want=$((z - a + 1))
   note "بدء $store: الأوراق $a–$z من $archive"
@@ -35,8 +33,10 @@ for line in "${books[@]}"; do
     note "$store: لم يكتمل (حصة) — يُستأنف غداً، ولا يُدخل المخزن ناقصاً"
     break
   fi
-  python -m fiqhlab_factory.ingest "$store" "$ocr" >>"$log" 2>&1 || { note "⚠️ تعذّر إدخال $store"; break; }
-  python -m fiqhlab_factory.extract faraid "$source_id" 'كتاب الفرائض' >>"$log" 2>&1 || note "⚠️ استخراج $store لم يكتمل"
+  python -m fiqhlab_factory.ingest "$store" "$ocr" ${margin:+--margin=$margin} >>"$log" 2>&1 \
+    || { note "⚠️ تعذّر إدخال $store"; break; }
+  python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab" ${scope:+--scope=$scope} >>"$log" 2>&1 \
+    || note "⚠️ استخراج $store ($pack > $kitab) لم يكتمل"
   note "$store: أُدخل المخزن واستُخرج بابه"
 done
 note '==== انتهى خط الكتب'

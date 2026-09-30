@@ -1,4 +1,4 @@
-"""M3.10 → M5.7 — شروحُ العدستين (ميسَّر · متخصّص) **بلا نداءِ نموذجٍ واحدٍ من هذه الشيفرة** (D-103).
+"""M3.10 → M5.7 — شروحُ العدستين (ميسَّر · متخصّص) **بلا نداءِ نموذجٍ واحدٍ من هذه الشيفرة** (D-120).
 
 الشرحُ يكتبه أسطولٌ خارجيّ، وهذه الأداةُ تحيط به من الجهتين:
 
@@ -374,6 +374,8 @@ def corpus_guard(c: Corpus) -> list[str]:
     """حارسُ المدوّنة للشروح المُدخلة (يجري في `i18n` وفي بناء الحزمة): كلُّ جملةٍ مربوطة بدعواها."""
     errs: list[str] = []
     mine = _claims_by_masala(c)
+    # شرحُ مسألةٍ متقاعدة (دُمجت في غيرها، D-107) تاريخٌ لا يُشحن: دعاواها سُحبت معها فلا تُطلب نشطة
+    retired = {m["id"] for m in c.of("Masala") if m.get("status") == "retired"}
     by_key: dict[str, list[dict]] = {}
     for t in c.of("Text"):
         if t["kind"] not in LEVEL_OF:
@@ -385,7 +387,7 @@ def corpus_guard(c: Corpus) -> list[str]:
         if not t["owner_ref"].startswith("masala:"):
             errs.append(f"{t['id']}: شرحٌ لا تملكه مسألة")
         if t["provenance"] == "human":
-            errs.append(f"{t['id']}: شرحٌ موسومٌ human ولم يكتبه إنسانٌ مسمّى (D-103)")
+            errs.append(f"{t['id']}: شرحٌ موسومٌ human ولم يكتبه إنسانٌ مسمّى (D-120)")
         sc = t.get("sentence_claims")
         if not sc:
             errs.append(f"{t['id']}: شرحٌ بلا ربطٍ بالدعاوى (INV-12)")
@@ -396,7 +398,7 @@ def corpus_guard(c: Corpus) -> list[str]:
         if "claim:" in t["body"]:
             errs.append(f"{t['id']}: معرّفُ دعوى داخل النصّ المعروض")
         stray = sorted({i for ids in sc for i in ids} - mine.get(t["owner_ref"], set()))
-        if stray:
+        if stray and t["owner_ref"] not in retired:
             errs.append(f"{t['id']}: يحيل إلى دعاوى ليست نشطةً في مسألته: {', '.join(stray[:3])}")
     for m in c.of("Masala"):
         for level in LEVELS:
@@ -429,7 +431,7 @@ def drop_unverified_explanations(c: Corpus) -> int:
 
 def explain_ship_guard(c: Corpus) -> list[str]:
     """حارسُ الشحن: ما بقي بعد الإسقاط لا يكون إلا متحقَّقاً بالتحكيم الأعمى، ومربوطاً بدعاواه."""
-    errs = [f"{t['id']}: شرحٌ {t['provenance']} لم يجتز التحكيم الأعمى — لا يُشحن (D-103)"
+    errs = [f"{t['id']}: شرحٌ {t['provenance']} لم يجتز التحكيم الأعمى — لا يُشحن (D-120)"
             for t in c.of("Text") if t["kind"] in LEVEL_OF and t["provenance"] != VERIFIED]
     return errs + corpus_guard(c)
 
@@ -561,7 +563,7 @@ def facts_for(c: Corpus, m: str, qs: list[dict], ctx: dict) -> dict:
     return facts
 
 
-README = """تعليماتُ كتابة شروح العدستين — FiqhLab (M3.10 · M5.7 · D-103)
+README = """تعليماتُ كتابة شروح العدستين — FiqhLab (M3.10 · M5.7 · D-120)
 
 لكلّ مسألةٍ هنا ملفُّ حقائق ‹المسألة›.facts.json. اكتب بجواره ملفّاً واحداً اسمُه في حقل write_to:
 {{
@@ -602,7 +604,7 @@ README = """تعليماتُ كتابة شروح العدستين — FiqhLab (M
    والإدخال بأمرٍ منفصل بعد الفحص، ثم التحكيمُ الأعمى قبل أيّ شحن.
 """
 
-JUDGE_README = """ورقةُ تحكيمٍ عمياء لشروح العدستين — FiqhLab (D-103)
+JUDGE_README = """ورقةُ تحكيمٍ عمياء لشروح العدستين — FiqhLab (D-120)
 
 كلُّ بندٍ فيه: facts (حقائق المسألة: الأقوالُ بقائليها وأحكامها وقيودها ودعاواها ومقتطفاتها)،
 وexplanation (الشرح، وكلُّ جملةٍ فيه تُختم بمعرّفات دعاواها [claim:…])، وlevel (simple ميسَّر ·

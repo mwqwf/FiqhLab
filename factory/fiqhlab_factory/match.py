@@ -152,10 +152,6 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
-
-
 def confirm(mid: str, excerpt: str, by: str, base: Path | None = None, store: Path | None = None,
             queue: Path | None = None) -> dict:
     """يثبّت مرشَّحاً بيد إنسان مسمّى: موضع ودعوى في كتاب المذهب، ثم **رتبة محسوبة** لا معلنة.
@@ -212,3 +208,9 @@ def confirm(mid: str, excerpt: str, by: str, base: Path | None = None, store: Pa
     qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rest), encoding="utf-8")
     print(f"✓ {item['qawl']}: ثبّت {by} موضعه في {item['source_id']} ص{item['page']} ⇐ الرتبة {rank}")
     return {"qawl": item["qawl"], "locus": lid, "claim": cid, "rank": rank}
+
+
+# ⛔ نقطةُ الدخول في آخر الملفّ: كانت قبل `confirm`، فيُنفَّذ `main` ولم يُعرَّف `confirm` بعدُ ⇒
+#    `python -m fiqhlab_factory.match confirm …` كان يموت بـ`NameError`، فطريقُ R3 البشريُّ لم يكن يعمل من سطر الأوامر.
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

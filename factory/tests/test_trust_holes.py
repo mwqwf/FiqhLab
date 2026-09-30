@@ -56,8 +56,13 @@ class TrustHolesTest(unittest.TestCase):
             log = Path(tmp) / "log.jsonl"
             log.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
             c = Corpus()
+            # المجتمعُ دعاوى أقوالٍ في الباب — كما يسحبها `audit.items` نفسُه
+            c.entities["masala:faraid.m"], c.types["masala:faraid.m"] = {"id": "masala:faraid.m",
+                                                                          "bab_id": "bab:faraid"}, "Masala"
+            c.entities["qawl:faraid.m.x"], c.types["qawl:faraid.m.x"] = {"id": "qawl:faraid.m.x",
+                                                                          "masala_id": "masala:faraid.m"}, "Qawl"
             for i in range(population):
-                c.entities[f"claim:c{i}"] = {"id": f"claim:c{i}", "status": "active"}
+                c.entities[f"claim:c{i}"] = {"id": f"claim:c{i}", "status": "active", "subject_ref": "qawl:faraid.m.x"}
                 c.types[f"claim:c{i}"] = "Claim"
             return audit_gate("faraid", c, log=log)
 
@@ -72,6 +77,20 @@ class TrustHolesTest(unittest.TestCase):
     def test_stale_audit_on_a_grown_corpus_is_rejected(self):
         rows = [{"pack": "faraid", "pass": True, "population": 3}]
         self.assertTrue(self._gate(rows, population=9), "عيّنة قديمة على مدوّنة كبرت قُبلت")
+
+    def test_edge_and_sabab_claims_do_not_outgrow_every_possible_sample(self):
+        """⛔ العطبُ: دعوى حافّةٍ أو سببٍ لا تسحبها العيّنة، فعدُّها في المجتمع كان يحجب الشحن أبداً."""
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "log.jsonl"
+            log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 1}) + "\n", encoding="utf-8")
+            c = Corpus()
+            for k, t, e in (("masala:faraid.m", "Masala", {"bab_id": "bab:faraid"}),
+                            ("qawl:faraid.m.x", "Qawl", {"masala_id": "masala:faraid.m"}),
+                            ("claim:q", "Claim", {"status": "active", "subject_ref": "qawl:faraid.m.x"}),
+                            ("claim:e", "Claim", {"status": "active", "subject_ref": "qaida:faraid.q"}),
+                            ("claim:s", "Claim", {"status": "active", "subject_ref": "sabab:faraid.m"})):
+                c.entities[k], c.types[k] = {"id": k, **e}, t
+            self.assertEqual([], audit_gate("faraid", c, log=log))
 
     def test_current_passing_audit_opens_the_gate(self):
         rows = [{"pack": "faraid", "pass": True, "population": 5}]

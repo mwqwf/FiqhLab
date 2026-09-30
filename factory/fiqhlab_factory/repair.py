@@ -17,16 +17,18 @@
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 from pathlib import Path
 
 from .arabic import normalize
 from .claims import ROOT, expr_vars
-from .extract import HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, slug, snap, texts, value_texts
-from .llm import EXTRACTOR, VERIFIER, Client, Exhausted
-from .trust import excerpt_hash, load_store
+from .arabic import literal
+from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, append, arabic_condition, bind, bind_to_masala, claim_rows,
+                      slug, snap, texts, value_texts)
+from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed
+from .reextract import pages_of
+from .trust import load_store
 
 VARS_PROMPT = """أنت مساعد في مصنع بيانات فقهية. عندنا مسألة من كتاب «{title}»، وشرطٌ على قولٍ فيها
 يذكر مفاتيح متغيّرات **لم تُعرَّف**. عرّفها لنا من سياق النص، ولا تضف مسائل ولا أقوالاً ولا أحكاماً.
@@ -84,13 +86,9 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
         """(pages, page_text, title, source_id) لمصدر القطعة، يُحمَّل مرّةً."""
         if stem not in _loaded:
             s = sources[stem]
-            segs = load_store(s["id"])
-            # مخزنُ بعض المصادر بلا وسم كتاب (أُدخل قبل أن يُوسَم)، والتصفيةُ به تُفرغه
-            # فيرسب كلُّ قولٍ منه بحجّة «لا موضع». فالتصفيةُ تتراجع إلى الكتاب كلّه.
-            named = [x for x in segs if x.get("kitab") == kitab]
-            pg: dict[int, list[dict]] = {}
-            for seg in (named or segs):
-                pg.setdefault(seg["page"], []).append(seg)
+            # ⛔ متنُ المؤلف في هذا الكتاب وحدَه (‏`path[0]`)، لا المخزنُ كلُّه: كانت التصفيةُ بحقلٍ
+            #    `kitab` لا وجود له، فيُلصق المقتطف بالشرح الكبير أو بكتابٍ آخر في الصفحة نفسها.
+            pg = pages_of(load_store(s["id"]), kitab)
             _loaded[stem] = {"pages": pg, "title": s["title"], "source_id": s["id"],
                              "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
         return _loaded[stem]
@@ -108,6 +106,7 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
     stats = {"masail": 0, "declared": 0, "fixed": 0, "agreed": 0, "disputed": 0, "failed": 0}
     fixed_qawls: set[str] = set()
     for mid, items in sorted(by_masala.items()):
+        disputes: list[dict] = []
         page = int(mid.split(".b", 1)[1].split(".", 1)[0])
         f = next((p for p in sorted(root.glob("*.jsonl")) if f'"{mid}"' in p.read_text(encoding="utf-8")), None)
         if f is None:
@@ -164,7 +163,7 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
 
         for r in items:
             qid, q = r["qawl"], r["draft"]
-            cond = bind(q.get("conditions") or {"const": True}, scope)
+            cond = bind_to_masala(bind(q.get("conditions") or {"const": True}, scope), masala)
             if cond is None or not expr_vars(cond) <= var_ids:
                 stats["failed"] += 1
                 continue
@@ -185,33 +184,26 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
                 continue
             who = q.get("holder") or madhhab
             cond_ar = arabic_condition(cond, q.get("conditions"), vardefs)
-            verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=excerpt, who=who, question=question,
+            verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=literal(excerpt, seg["text"]) or excerpt,
+                                                           who=who, question=question,
                                                            hukm=hukm, cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar
                                                                             else "ولا قيد مع هذا القول.")),
                                       tag=f"repair-verify:{qid}")
-            agree = bool((verdict or {}).get("agree"))
-            cond_ok = (verdict or {}).get("condition_supported")
+            agree = affirmed((verdict or {}).get("agree"))
             stats["agreed" if agree else "disputed"] += 1
-            lid = "loc:" + hashlib.sha1(f"{source_id}|{pg}|{excerpt}".encode()).hexdigest()[:16]
-            cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]
-            new_rows.append({"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": pg,
-                             "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)})
-            new_rows.append({"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
-                             "statement": f"{who}: {hukm}", "locus_ids": [lid],
-                             "extractor": {"model": "repair", "version": "m3.v1.repair", "run": f.stem},
-                             "verifier": {"models": [vmodel], "agree": agree,
-                                          **({"condition_supported": bool(cond_ok)} if cond_ok is not None else {})},
-                             "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"})
-            new_rows.append({"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab,
-                             **({"holder": q["holder"]} if q.get("holder") else {}), "rank_in_madhhab": "unknown",
-                             "ruling": {"hukm": hukm, "conditions": cond}, "trust": "R1" if agree else "R0",
-                             "claims": [cid]})
-            if agree:
-                new_rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": madhhab,
-                                 "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
-            else:
-                rows.append({"why": "النموذج الثاني لم يوافق", "qawl": qid, "excerpt": excerpt,
-                             "verifier": verdict, "model": vmodel})
+            # الصفوفُ من `claim_rows` (موضعُ الرتبة الواحد): وبها صار نطاقُ جدول القول الثاني
+            # `madhhab.n` لا `madhhab` — وكان يصطدم بجدول الأوّل فيُسقَط صامتاً.
+            new_rows += claim_rows(qid=qid, mid=mid, madhhab=madhhab, holder=q.get("holder") or "", hukm=hukm,
+                                   cond=cond, excerpt=excerpt, page=pg, seg=seg, source_id=source_id,
+                                   model="repair", version="m3.v1.repair", run=f.stem, vmodel=vmodel,
+                                   verdict=verdict)
+            if not agree:
+                # ⛔⛔ كان هذا البندُ يُلحق بقائمةٍ في الذاكرة **لا تُكتب أبداً**، ثم يُمحى بندُ
+                #    «الشرط» من الملفّ ⇒ قولٌ R0 مختلَفٌ فيه **خارجَ الطابور**: لا يراه الحَكَم،
+                #    ولا يرتفع، فيحجز الحزمةَ إلى الأبد (قِيس 2026-09-29: أربعة عشر قولاً).
+                disputes.append({"why": "النموذج الثاني لم يوافق", "qawl": qid,
+                                 "excerpt": literal(excerpt, seg["text"]) or excerpt,
+                                 "verifier": verdict, "model": vmodel})
             fixed_qawls.add(qid)
             stats["fixed"] += 1
 
@@ -225,6 +217,8 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
                 have.add(k)
                 chunk_rows.append(r)
         f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in chunk_rows), encoding="utf-8")
+        for d in disputes:   # النزاعُ بندُ طابورٍ يحسمه الحَكَم (D-048) — يُكتب قبل محو بند «الشرط»
+            append(qpath, d)
         # ⛔ الطابورُ يُكتب **بعد كل مسألة** لا في آخر الشوط: توقّفٌ قبل النهاية كان يترك
         # أقوالاً مكتوبةً في الدعاوى وباقيةً في الطابور معاً، فيكذب الملخّص على قارئه.
         _flush_queue(qpath, fixed_qawls)

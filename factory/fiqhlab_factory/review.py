@@ -14,6 +14,8 @@
   python -m fiqhlab_factory.review show <qawl-id>
   python -m fiqhlab_factory.review digest [<pack>]        # ملخّصٌ واحد للحسم السريع
   python -m fiqhlab_factory.review resolve <qawl-id> accept|reject --by <اسم> [--note "..."]
+  python -m fiqhlab_factory.review reconcile <pack>        # مصالحةُ الطابور مع الدعاوى (حتميّ)
+  python -m fiqhlab_factory.review tables <pack>           # صفُّ جدول القرار لكلّ قولٍ متَّفقٍ عليه بلا صفّ
 """
 from __future__ import annotations
 
@@ -220,6 +222,89 @@ def resolve(qawl: str, verdict: str, by: str, note: str = "",
     return {"qawl": qawl, "verdict": verdict, "claims": touched, "queue": len(rest)}
 
 
+ORPHAN = "بند يتيم: لا دعوى مختلفٌ فيها لقوله في الدعاوى (أُعيد استخراج قطعته؟)"
+
+
+def reconcile_rows(pack: str, entities: dict[str, dict], disputed: dict[str, list[dict]],
+                   rows: list[dict]) -> tuple[list[dict], dict]:
+    """يُصالح طابورَ «النموذج الثاني لم يوافق» مع الدعاوى — حتميّاً بلا نموذج.
+
+    ⛔⛔ **قفلان دائمان كشفهما القياسُ (2026-09-29) يسدّهما هذا:**
+      ١. **قولٌ R0 مختلفٌ فيه خارجَ الطابور** (أربعة عشر قولاً كتبها `repair` ونسي بندها): الحَكَمُ
+         لا يرى إلا الطابور، فلا يُحسم أبداً، ويحجز الحزمةَ بـ«R0 لا يُشحن». ⇐ يُضاف بندُه بمقتطفه.
+      ٢. **بندٌ لا قولَ له في الدعاوى** (اثنا عشر بنداً من قطعٍ أُعيد استخراجها): الحَكَمُ يتخطّاه كلَّ
+         شوطٍ بلا نداء، فيبقى عددُ الطابور فوق الصفر أبداً — **والتدقيقُ البصريّ ينتظر خلوَّه**
+         (‏`audit_visual.cycle`). ⇐ يُعاد تصنيفُه `ORPHAN` ويبقى في الطابور للتاريخ، ولا يُحذف.
+    ⛔ ومدوّنةٌ فارغةٌ لا يُحكم بها: بلا كيانات لا يُعرف يتيمٌ من غيره، فلا يُمسّ شيء.
+    """
+    stats = {"added": 0, "orphaned": 0}
+    if not entities:
+        return rows, stats
+    prefix = f"qawl:{pack}."
+    live = {q for q, cl in disputed.items() if q.startswith(prefix) and q in entities and cl}
+    queued = set()
+    out = []
+    for r in rows:
+        q = r.get("qawl", "")
+        if r.get("why") == DISPUTE and q.startswith(prefix):
+            if q not in live:
+                r = dict(r, why=ORPHAN, was=DISPUTE)
+                stats["orphaned"] += 1
+            else:
+                queued.add(q)
+        out.append(r)
+    for q in sorted(live - queued):
+        claim = disputed[q][0]
+        locus = next((entities[li] for li in claim.get("locus_ids", []) if li in entities), {})
+        out.append({"why": DISPUTE, "qawl": q, "excerpt": locus.get("excerpt", ""),
+                    "verifier": {"agree": False, "why": "لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)"},
+                    "model": (claim.get("verifier") or {}).get("models", [""])[0], "restored": True})
+        stats["added"] += 1
+    return out, stats
+
+
+def reconcile(pack: str, base: Path | None = None, path: Path | None = None) -> dict:
+    """`python -m fiqhlab_factory.review reconcile <pack>` — المصالحةُ نفسُها على الملفّات."""
+    base, qpath = base or ROOT / "claims", path or QUEUE
+    entities: dict[str, dict] = {}
+    disputed: dict[str, list[dict]] = {}
+    for f in _claim_files(base):
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            e = json.loads(ln)
+            if e.get("id"):
+                entities[e["id"]] = e
+            if e.get("entity") == "Claim" and e.get("status") == "disputed":
+                disputed.setdefault(e["subject_ref"], []).append(e)
+    rows, stats = reconcile_rows(pack, entities, disputed, _rows(qpath))
+    if stats["added"] or stats["orphaned"]:
+        qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    print(f"✓ مصالحةُ الطابور ({pack}): أُعيد {stats['added']} قولاً مختلفاً فيه، وصُنّف {stats['orphaned']} بنداً يتيماً")
+    return stats
+
+
+def restore_tables(pack: str, base: Path | None = None) -> int:
+    """`review tables <pack>` — لكلّ قولٍ متَّفقٍ عليه (فوق R0) بلا صفٍّ في جدول القرار صفُّه (حتميّ).
+
+    ⛔ سدٌّ لما أسقطه نطاقُ `madhhab` في `repair`/`reextract` (القولُ الثاني يصطدم بجدول الأوّل)
+    ولما رفعه التحكيمُ R1 بلا جدول. الصفُّ من شرط القول وحكمه كما هما، فلا يُخترع شيء.
+    """
+    base = base or ROOT / "claims"
+    added = 0
+    for f in sorted((base / pack).glob("*.jsonl")):
+        rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        tabled = {r["qawl_id"] for e in rows if e.get("entity") == "DecisionTable" for r in e.get("rows", [])}
+        todo = [e["id"] for e in rows if e.get("entity") == "Qawl" and e.get("trust") != "R0" and e["id"] not in tabled]
+        for q in todo:
+            rows = _with_table(rows, q)
+        if todo:
+            f.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in rows), encoding="utf-8")
+            added += len(todo)
+    print(f"✓ جداول القرار ({pack}): أُضيف صفٌّ لـ{added} قولاً")
+    return added
+
+
 def _with_table(rows: list[dict], qawl: str) -> list[dict]:
     """جدول القرار لا يُكتب إلا للقول المقبول (كما في الاستخراج)، ولا يُكرَّر."""
     q = next((e for e in rows if e.get("entity") == "Qawl" and e.get("id") == qawl), None)
@@ -240,48 +325,6 @@ def _with_table(rows: list[dict], qawl: str) -> list[dict]:
                     "default": "UNKNOWN"}]
 
 
-def reconcile(pack: str, base: Path | None = None, qpath: Path | None = None, log: Path | None = None) -> dict:
-    """الطابورُ والمدوّنةُ يتصالحان: كلُّ دعوى `disputed` لها بندٌ، ولا بندَ لقولٍ غير موجود.
-
-    ⛔ كشفت جلسةُ 2026-09-29 قفلين صامتين: (١) أقوالٌ أصلحها `repair` فصارت دعاواها `disputed`
-    **بلا بندٍ في الطابور** — والتحكيمُ لا يرى إلا الطابور، فتبقى R0 أبداً وتقفل الحزمة؛
-    (٢) بنودٌ لأقوالٍ أُعيد استخراجُها بمعرّفاتٍ أخرى — تُعدّ «مختلفاً فيه» وليس لها ما يُحكم فيه.
-    فالأوّلُ يُضاف بنداً، والثاني يخرج إلى السجلّ موسوماً `stale` (لا يُمحى أثرُه).
-    """
-    qpath = qpath or QUEUE
-    rows = _rows(qpath)
-    qawls, disputed = set(), {}
-    for f in _claim_files(base or ROOT / "claims"):
-        for ln in f.read_text(encoding="utf-8").splitlines():
-            if not ln.strip():
-                continue
-            e = json.loads(ln)
-            if e.get("entity") == "Qawl" and e.get("id", "").startswith(f"qawl:{pack}."):
-                qawls.add(e["id"])
-            if e.get("entity") == "Claim" and e.get("status") == "disputed" \
-                    and e.get("subject_ref", "").startswith(f"qawl:{pack}."):
-                disputed.setdefault(e["subject_ref"], e)
-    mine = [r for r in rows if r.get("qawl", "").startswith(f"qawl:{pack}.")]
-    stale = [r for r in mine if r.get("qawl") not in qawls]
-    queued = {r.get("qawl") for r in mine if r.get("why") == DISPUTE}
-    added = [{"why": DISPUTE, "qawl": q, "excerpt": "", "model": (c.get("extractor") or {}).get("model", ""),
-              "verifier": dict(c.get("verifier") or {}, why=(c.get("verifier") or {}).get("why")
-                               or "لم يُسجَّل اعتراضُ المدقّق (دعوى أُصلحت بعد الاستخراج)")}
-             for q, c in sorted(disputed.items()) if q not in queued]
-    if stale or added:
-        kept = [r for r in rows if r not in stale] + added
-        qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
-        stamp = time.strftime("%Y-%m-%d")
-        (log or LOG).parent.mkdir(parents=True, exist_ok=True)
-        with (log or LOG).open("a", encoding="utf-8") as fh:
-            for r in stale:
-                fh.write(json.dumps({"date": stamp, "qawl": r.get("qawl"), "verdict": "stale", "by": "reconcile",
-                                     "note": "القولُ غير موجود في المدوّنة", "why": r.get("why"),
-                                     "machine": True}, ensure_ascii=False) + "\n")
-    print(f"✓ مصالحة الطابور: أُضيف {len(added)} · خرج {len(stale)} بنداً لأقوالٍ غير موجودة")
-    return {"added": len(added), "stale": len(stale)}
-
-
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
@@ -298,6 +341,8 @@ def main(argv: list[str]) -> int:
         reconcile(args[0])
     elif cmd == "resolve":
         resolve(args[0], args[1], opts.get("--by", ""), opts.get("--note", ""))
+    elif cmd == "tables":
+        restore_tables(args[0] if args else "faraid")
     else:
         print(__doc__)
         return 2

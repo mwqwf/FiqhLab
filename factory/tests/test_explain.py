@@ -1,4 +1,4 @@
-"""شروحُ العدستين (D-103): الحارسُ الحتميّ بكلّ بنوده، والإدخال، والتحكيمُ الأعمى، وحارسُ الشحن.
+"""شروحُ العدستين (D-120): الحارسُ الحتميّ بكلّ بنوده، والإدخال، والتحكيمُ الأعمى، وحارسُ الشحن.
 
 ⛔ تُختبر الدوالُّ الحقيقية على مدوّنةٍ مؤقّتةٍ بصيغة المدوّنة الحقيقية نفسها (D-080): لا تمويه.
 """
@@ -376,6 +376,18 @@ class IngestTest(Base):
         errs = ex.corpus_guard(c)
         self.assertTrue(any("جملة" in e and "ربطاً" in e for e in errs), errs)
         self.assertTrue(any("human" in e for e in errs), errs)
+
+    def test_corpus_guard_spares_retired_masala_history_only(self):
+        """شرحُ مسألةٍ دُمجت في غيرها (D-107) تاريخٌ: سحبُ دعاواها لا يُسقط الحارس، وفي النشطة يُسقطه."""
+        self.write_docs(self.doc())
+        ex.ingest(PACK, self.out, base=self.root)
+        c = self.corpus()
+        for k, t in c.types.items():
+            if t == "Claim" and c.entities[k]["subject_ref"].startswith("qawl:tt.m1."):
+                c.entities[k] = dict(c.entities[k], status="retired")
+        self.assertTrue(any("ليست نشطةً" in e for e in ex.corpus_guard(c)))
+        c.entities["masala:tt.m1"] = dict(c.entities["masala:tt.m1"], status="retired")
+        self.assertFalse(any("ليست نشطةً" in e for e in ex.corpus_guard(c)))
 
 
 class BlindSheetTest(Base):

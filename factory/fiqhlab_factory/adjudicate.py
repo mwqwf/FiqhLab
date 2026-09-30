@@ -16,8 +16,8 @@
 ⛔ **والمتوقَّفُ فيه يبقى للإنسان**: لا يُقبل ولا يُرفض. ولا يُكتب في التاريخ «مراجعة بشرية»
 ولا في المدقّقين `human:` — بل `arbiter:<النموذج>` و«تحكيمٌ آليّ»، فمن قرأ السجلّ عرف من حكم.
 
-تشغيل: python -m fiqhlab_factory.adjudicate <pack> [--limit N] [--dry-run]
-   أو بورقةٍ عمياء (D-094): adjudicate export <pack> --out DIR --key KEY [--batch N] [--seed S]
+تشغيل: python -m fiqhlab_factory.adjudicate <pack> [--limit N] [--dry-run] [--deadline ثوانٍ]
+   أو بورقةٍ عمياء (D-111): adjudicate export <pack> --out DIR --key KEY [--batch N] [--seed S]
                         ثم adjudicate ingest <pack> --dir DIR --key KEY [--dry-run]
 """
 from __future__ import annotations
@@ -31,24 +31,34 @@ from .arabic import normalize
 from .claims import ROOT
 from .extract import MADHHABS
 from .llm import Client, EXTRACTOR, VERIFIER, Exhausted, model_family
-from .review import DISPUTE, LOG, QUEUE, _rows, _with_table
+from .review import DISPUTE, LOG, QUEUE, _rows, _with_table, reconcile_rows
 from .trust import load_store
 
 # عائلةٌ ثالثة غير عائلتي المستخرِج (gemini) والمدقّق (gemma): الاستقلالُ شرطُ التحكيم.
-# هذه نماذجُ ذاتُ حصصٍ مجانية موثقة في Groq/Cloudflare؛ ولا تُعتمد الجودة إلا بعد معايرة العشرين.
+# (D-108) **الأساسُ GitHub Models بـ`GITHUB_TOKEN` داخل شوط Actions** — بلا سرٍّ جديدٍ من المالك —
+# من **ثلاث عائلاتٍ مختلفة** (gpt · mistral · llama) يدور التحكيمُ بينها فتتوزّع حصصُ الدقيقة.
+# ثم مرشّحا Groq/Cloudflare **احتياطاً** لا يُسألان إلا إن ماتت الثلاثةُ في الشوط.
+# ⛔ ولا تُعتمد الجودةُ إلا بعد معايرة العشرين (85٪) قبل لمس الطابور.
 ARBITER = [
+    "github:openai/gpt-4.1-mini",
+    "github:mistral-ai/mistral-small-2503",
+    "github:meta/Llama-4-Scout-17B-16E-Instruct",
+]
+ARBITER_FALLBACK = [
     "groq:openai/gpt-oss-120b",
     "cloudflare:@cf/openai/gpt-oss-120b",
 ]
+# ⛔⛔ عائلةُ `claude` **للمدقّق البصريّ وحده** (D-108): لو حكم Claude ثم دقّق لشهد على نفسه.
+RESERVED_FOR_AUDITOR = {"claude"}
 
 
 def _arbiter_client() -> Client:
-    """يرفض الحسم إن تسلّل نموذجٌ من عائلة المستخرج أو المدقّق إلى قائمة الحَكَم."""
-    used = {model_family(m) for m in EXTRACTOR + VERIFIER}
-    bad = [m for m in ARBITER if model_family(m) in used]
+    """يرفض الحسم إن تسلّل نموذجٌ من عائلة المستخرج أو المدقّق — أو عائلةُ `claude` — إلى الحَكَم."""
+    used = {model_family(m) for m in EXTRACTOR + VERIFIER} | RESERVED_FOR_AUDITOR
+    bad = [m for m in ARBITER + ARBITER_FALLBACK if model_family(m) in used]
     if bad:
         raise RuntimeError("الحَكَم ليس من عائلة ثالثة مستقلة: " + "، ".join(bad))
-    return Client(ARBITER)
+    return Client(ARBITER, fallback=ARBITER_FALLBACK)
 
 PROMPT = """أنت حَكَمٌ مستقلّ. اختلف نموذجان في دعوى نسبةٍ فقهية، وإليك ما يلزم للفصل.
 
@@ -103,6 +113,10 @@ def _load(pack: str) -> dict:
     for sid in sources:
         by_page: dict[int, list[str]] = {}
         for seg in load_store(sid):
+            # ⛔ «نصُّ الصفحة» نصُّ **المؤلف** وحدَه: صفحةُ المغني المطبوعة تحمل الشرحَ الكبير
+            #    (‏`other_work`) وحواشيَ المحقّق، فكان الحَكَمُ يرى كلامَ غيره سياقاً لدعوى على المغني.
+            if seg.get("origin", "author") != "author":
+                continue
             by_page.setdefault(seg["page"], []).append(seg["text"])
         if by_page:
             pages[sid] = {pg: "\n".join(v) for pg, v in by_page.items()}
@@ -215,12 +229,13 @@ def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None
             got, _ = arb.ask(PROMPT.format(title=case["title"], question=case["question"], who=who, hukm=hukm,
                                            excerpt=case["excerpt"], objection="المقتطف لا يذكر هذا القائل",
                                            context=case["context"]), tag="arbiter-calibrate")
-        except Exhausted:
+        except Exhausted as e:
             # ⛔⛔ **تمييزٌ لا يجوز إهمالُه:** «نفدت الحصّة أثناء المعايرة» شيء، و«الحَكَمُ لا
             # يميّز التزوير» شيءٌ آخر. وكانا يخرجان سواءً (خطوةٌ فاشلةٌ صامتة) فيوشك من يقرأ
             # أن يظنّ الحَكَمَ فاسداً **فيخفض العتبة**، وإنما العلّةُ حصّةٌ تتجدّد غداً.
             raise Exhausted(f"نفدت الحصة أثناء المعايرة بعد {asked} من {n} — "
-                            "لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة") from None
+                            "لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة"
+                            + (f" [{str(e).split(' — ', 1)[1]}]" if " — " in str(e) else "")) from None
         asked += 1
         if (got or {}).get("verdict") == "reject":
             rejected += 1
@@ -238,13 +253,23 @@ def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None
 CHECKPOINT_EVERY = 5
 
 
-def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibration: bool = False) -> dict:
+def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibration: bool = False,
+               deadline: float = 0) -> dict:
+    """`deadline` (ثوانٍ، 0 = بلا حدّ): لا يُبدأ سؤالٌ بعد انقضائها — فشوطٌ ذو سقفٍ صلبٍ ينتهي
+    بنقطة حفظٍ نظيفة بدل أن يُقطع في منتصف كتابة. والباقي يبقى في الطابور لشوطٍ قادم."""
+    started = time.monotonic()
     rows = _rows(QUEUE)
+    ctxt = _load(pack)
+    # ⛔ الطابورُ يُصالَح مع الدعاوى قبل أيّ نداء (حتميّ بلا نموذج): قولٌ مختلفٌ فيه غائبٌ عن
+    #    الطابور لا يُحكَّم أبداً فيحجز الحزمة، وبندٌ لا قولَ له يُتخطّى كلَّ شوطٍ فيحجز التدقيق.
+    rows, fixed = reconcile_rows(pack, ctxt.get("entities") or {}, ctxt.get("disputed") or {}, rows)
+    if (fixed["added"] or fixed["orphaned"]) and not dry_run:
+        QUEUE.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        print(f"→ مصالحةُ الطابور: {fixed}", flush=True)
     targets = [r for r in rows if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")]
     if not targets:
         print("✓ لا بند مختلفاً عليه")
         return {}
-    ctxt = _load(pack)
     if not skip_calibration:
         try:
             calibrate(pack, ctxt=ctxt)
@@ -259,6 +284,9 @@ def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibratio
     decisions: list[tuple[str, str, str, str]] = []
     pending: list[tuple[str, str, str, str]] = []
     for r in targets:
+        if deadline and time.monotonic() - started > deadline:
+            print(f"⏱️ انقضت المهلة ({deadline:.0f}ث) بعد {len(decisions)} حكماً — الباقي لشوطٍ قادم", flush=True)
+            break
         case = _case(ctxt, r)
         if case is None:
             stats["skipped"] += 1
@@ -334,9 +362,9 @@ def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
                 changed = True
             out.append(e)
         if changed:
-            # ⛔ القبولُ يكتب صفَّ جدول القرار كما تكتبه المراجعة (`review._with_table`)؛ وكان
-            #    التحكيمُ يرفع الرتبة ولا يكتبه، فيصير القولُ مرجعاً بلا حكمٍ في المختبر.
-            for q, (v, _w, _m) in by_qawl.items():
+            # ⛔ القولُ المقبولُ بالتحكيم يدخل جدولَ القرار كما يدخله المقبولُ في الاستخراج وفي
+            #    المراجعة البشرية (‏`review._with_table`)؛ وكان يُرفع R1 بلا صفٍّ فيغيب عن المختبر.
+            for q, (v, _, _) in by_qawl.items():
                 if v == "accept":
                     out = _with_table(out, q)
             f.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in out), encoding="utf-8")
@@ -351,7 +379,7 @@ def _apply(pack: str, decisions: list[tuple[str, str, str, str]]) -> None:
     QUEUE.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
 
 
-# ══ التحكيمُ بورقةٍ عمياء (D-094) ══════════════════════════════════════════════════════════
+# ══ التحكيمُ بورقةٍ عمياء (D-111) ══════════════════════════════════════════════════════════
 # حين لا يبلغ الحاويةَ مفتاحُ مزوّدٍ (O-12) يبقى في الجلسة نفسِها حَكَمٌ من عائلةٍ مستقلة:
 # وكلاءُ الجلسة. فلا يُسألون بـ`Client` بل تُصدَّر لهم **ورقةٌ** تُخلط فيها بنودُ الطابور
 # بمزوّراتٍ مدسوسةٍ لا يعرفون مواضعها، ويُحفظ مفتاحُها خارج ما يرونه. ثم `ingest` يصحّح
@@ -562,7 +590,8 @@ def main(argv: list[str]) -> int:
     if argv[0] == "ingest":
         r = ingest_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
         return 0 if r["calibration"]["pass"] else 1
-    adjudicate(argv[0], int(opts.get("--limit", 0)), "--dry-run" in argv)
+    adjudicate(argv[0], int(opts.get("--limit", 0)), "--dry-run" in argv,
+               deadline=float(opts.get("--deadline", 0)))
     return 0
 
 

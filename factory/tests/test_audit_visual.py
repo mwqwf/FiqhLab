@@ -219,7 +219,7 @@ class ArabicRenderTest(unittest.TestCase):
         self.assertEqual("قيدٌ غيرُ مقروء", av.say_expr({"غريب": 1}, self.AR))
 
     def test_const_true_is_no_constraint_not_an_unreadable_one(self):
-        # كان «بلا قيد» يُعرض «قيدٌ غيرُ مقروء» فيتوقّف الحَكَمُ بسببه (D-097 ج)
+        # كان «بلا قيد» يُعرض «قيدٌ غيرُ مقروء» فيتوقّف الحَكَمُ بسببه (D-114 ج)
         self.assertEqual("", av.say_expr({"const": True}, self.AR))
 
 
@@ -282,6 +282,8 @@ class ReportTest(unittest.TestCase):
         from fiqhlab_factory.pack import audit_gate
 
         class C:
+            entities: dict = {}   # لا أقوال: المجتمعُ صفرٌ فلا يزيد على العيّنة
+
             def of(self, t):
                 return [{"id": f"claim:{i}", "status": "active"} for i in range(120)]
 

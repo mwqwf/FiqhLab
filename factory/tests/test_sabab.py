@@ -1,159 +1,212 @@
-"""حصدُ سبب الخلاف الحتميّ (M5.9 · D-051): الربطُ المحافظ، والمقتطفُ الحرفيّ، وتصنيفُ النوع، والثبات."""
+"""سببُ الخلاف (D-094): الحصادُ الحتميّ، والمحقّقُ الذي يوافق على الأمرين معاً، وحارسُ الإصدار،
+وأنّ الاستخراج لم يعد يُهمل حقلَ `sabab` الذي يدفع ثمنَه.
+
+النماذجُ مستبدَلةٌ بعملاء زائفين: لا شبكة في الاختبار، ونتحقّق مما سُئل عنه فعلاً.
+"""
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from fiqhlab_factory import sabab
+from fiqhlab_factory import extract, sabab
 from fiqhlab_factory.arabic import normalize
-from fiqhlab_factory.claims import Corpus
-from fiqhlab_factory.trust import excerpt_hash
+from fiqhlab_factory.claims import load
+from fiqhlab_factory.trust import excerpt_hash, verify_locus
 
-SRC = "src:bidayat-al-mujtahid"
-KITAB = "كتاب الفرائض"
-
-
-def corpus(anchors: list[tuple[str, str, int]]) -> Corpus:
-    """مدوّنةٌ صغيرة: لكل (مقتطف، مسألة، صفحة) قولٌ ودعوى وموضع."""
-    c = Corpus()
-
-    def put(t, e):
-        c.entities[e["id"]], c.types[e["id"]] = e, t
-
-    for i, (excerpt, mid, page) in enumerate(anchors):
-        put("Masala", {"id": mid, "bab_id": "bab:faraid", "status": "active", "variables": []})
-        put("Locus", {"id": f"loc:l{i}", "source_id": SRC, "path": [KITAB], "page": page,
-                      "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)})
-        put("Claim", {"id": f"claim:c{i}", "locus_ids": [f"loc:l{i}"]})
-        put("Qawl", {"id": f"qawl:q{i}", "masala_id": mid, "claims": [f"claim:c{i}"]})
-    return c
+PAGE = ("وقال مالك لا ترث بنت الابن مع البنتين شيئا الا ان يكون معها ذكر * "
+        "وسبب اختلافهم تعارض القياس والنظر في الترجيح عند اهل العلم بالفرائض * ثم نذكر الجد")
+KITAB = ["كتاب الفرائض", "ميراث الصلب"]
+QAWL_EX = "لا ترث بنت الابن مع البنتين شيئا"
 
 
-def seg(text: str, page: int = 10) -> dict:
-    return {"path": [KITAB], "page": page, "origin": "author", "text": text}
+def rows_for(root: Path):
+    mid = "masala:p.b1.banat"
+    common = [
+        {"entity": "Bab", "id": "bab:p", "name_key": "text:bab.p"},
+        {"entity": "Text", "id": "text:bab.p.ar", "key": "text:bab.p", "owner_ref": "bab:p", "kind": "name",
+         "lang": "ar", "level": "student", "body": "باب", "provenance": "human", "source_lang": "ar"},
+        {"entity": "Source", "id": "src:bk", "title": "كتاب الاختبار", "author": "مؤلف", "role": ["comparative"],
+         "edition": "طبعة", "text_origin": "author", "license": "public-domain", "shippable_text": True},
+    ]
+    lid = "loc:q1"
+    pack = [
+        {"entity": "Masala", "id": mid, "bab_id": "bab:p", "title_key": "text:p.b1.banat.t",
+         "question_key": "text:p.b1.banat.q", "status": "active", "variables": []},
+        {"entity": "Text", "id": "text:p.b1.banat.t.ar", "key": "text:p.b1.banat.t", "owner_ref": mid,
+         "kind": "title", "lang": "ar", "level": "student", "body": "بنات الابن", "provenance": "machine",
+         "source_lang": "ar"},
+        {"entity": "Text", "id": "text:p.b1.banat.q.ar", "key": "text:p.b1.banat.q", "owner_ref": mid,
+         "kind": "question", "lang": "ar", "level": "student", "body": "هل ترث بنت الابن مع البنتين؟",
+         "provenance": "machine", "source_lang": "ar"},
+        {"entity": "Locus", "id": lid, "source_id": "src:bk", "path": KITAB, "page": 5,
+         "excerpt": QAWL_EX, "excerpt_hash": excerpt_hash(QAWL_EX)},
+        {"entity": "Claim", "id": "claim:q1", "kind": "attribution", "subject_ref": "qawl:p.b1.banat.maliki",
+         "statement": "مالك", "locus_ids": [lid], "trust": "R1", "status": "active",
+         "verifier": {"models": ["m"], "agree": True}},
+        {"entity": "Qawl", "id": "qawl:p.b1.banat.maliki", "masala_id": mid, "madhhab": "maliki",
+         "rank_in_madhhab": "unknown", "ruling": {"hukm": "MUNTAFI", "conditions": {"const": True}},
+         "trust": "R1", "claims": ["claim:q1"]},
+    ]
+    for d, rows in (("common", common), ("p", pack)):
+        (root / "claims" / d).mkdir(parents=True, exist_ok=True)
+        (root / "claims" / d / ("sources.jsonl" if d == "common" else "x.jsonl")).write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    store = root / "store"
+    store.mkdir()
+    (store / "bk.jsonl").write_text(json.dumps(
+        {"path": KITAB, "page": 5, "origin": "author", "text": PAGE}, ensure_ascii=False) + "\n", encoding="utf-8")
+    return mid, store
 
 
-A = "فقال مالك لا يرث القاتل"
-B = "وقال الشافعي يرث الوارث"
-SABAB = "وسبب اختلافهم تعارض الاثار في ذلك"
+class FakeVerifier:
+    def __init__(self, agree=True, type_ok=True):
+        self.asked, self.v = [], {"agree": agree, "type_ok": type_ok, "why": "اختبار"}
+
+    def ask(self, prompt, tag=""):
+        self.asked.append(prompt)
+        return dict(self.v), "fake-verifier"
 
 
-class AttributeTest(unittest.TestCase):
-    def test_page_with_two_masail_is_linked_only_by_position(self):
-        text = normalize(f"{A} {SABAB}. واختلفوا في الجد {B}")
-        mid, why = sabab.attribute(text, text.find("وسبب"), [(A, "masala:a"), (B, "masala:b")])
-        self.assertEqual("masala:a", mid, why)
+class SentencesTest(unittest.TestCase):
+    def test_sentence_is_verbatim_and_stops_at_its_end(self):
+        text = normalize(PAGE)
+        (pos, s), = sabab.sentences(text)
+        self.assertIn(s, text)                         # حرفيّةٌ من المخزن (INV-01)
+        self.assertTrue(s.startswith("وسبب اختلافهم"))
+        self.assertNotIn("الجد", s)                    # تقف عند «*» لا تبتلع ما بعدها
 
-    def test_opener_between_aqwal_and_sabab_is_skipped(self):
-        """صفحةٌ بمسألتين: بين قول الأولى والسبب «واختلفوا» ⇐ قد يكون سببَ مسألةٍ لم تُستخرج."""
-        text = normalize(f"{A} واختلفوا في الجد هل يحجب {SABAB}. {B}")
-        mid, why = sabab.attribute(text, text.find("وسبب"), [(A, "masala:a"), (B, "masala:b")])
-        self.assertIsNone(mid)
-        self.assertIn("فاتح", why)
+    def test_short_mention_is_not_a_sabab(self):
+        self.assertEqual([], sabab.sentences(normalize("وسبب الخلاف ما قدمناه")))
 
-    def test_sabab_before_any_qawl_is_skipped(self):
-        text = normalize(f"{SABAB}. {A} {B}")
-        mid, why = sabab.attribute(text, 0, [(A, "masala:a"), (B, "masala:b")])
-        self.assertIsNone(mid)
-
-    def test_shared_nearest_excerpt_is_ambiguous(self):
-        text = normalize(f"{A} {SABAB}")
-        mid, why = sabab.attribute(text, text.find("وسبب"), [(A, "masala:a"), (A, "masala:b")])
-        self.assertIsNone(mid)
-        self.assertIn("مسألتين", why)
-
-    def test_midargument_ijma_is_not_an_opener(self):
-        """«وقد أجمعوا» في أثناء الحِجاج من المسألة نفسها، لا فاتحٌ لغيرها."""
-        text = normalize(f"{A} وقد اجمعوا علي انه مثل الاب {SABAB}")
-        mid, _ = sabab.attribute(text, text.find("وسبب"), [(A, "masala:a")])
-        self.assertEqual("masala:a", mid)
+    def test_type_suggestion_sees_through_attached_prefixes(self):
+        self.assertEqual("ishtirak_lafzi", sabab.suggest_type(normalize("وسبب الخلاف واشتراك الاسم فيه"))[0])
+        self.assertEqual("taarud_qiyas_khabar",
+                         sabab.suggest_type(normalize("وسبب الخلاف معارضة القياس للاثر في ذلك"))[0])
+        self.assertEqual("other", sabab.suggest_type(normalize("وسبب الخلاف من اقرب نسبا"))[0])
 
 
-class HarvestTest(unittest.TestCase):
-    def test_harvest_links_and_skips_general_statement(self):
-        segs = [seg(f"{A} {SABAB}. واختلفوا في الجد {B} فسبب الاختلاف في اكثر مسايل الفرايض تعارض المقاييس")]
-        rows, st = sabab.harvest("faraid", corpus([(A, "masala:faraid.a", 10), (B, "masala:faraid.b", 10)]), segs)
-        sab = [r for r in rows if r["entity"] == "Sabab"]
-        self.assertEqual(1, len(sab))
-        self.assertEqual({"entity": "Sabab", "id": "sabab:faraid.a", "masala_id": "masala:faraid.a",
-                          "type": "taarud_adilla", "claims": sab[0]["claims"]}, sab[0])
-        self.assertEqual(1, sum(st["skipped"].values()))
-        claim = next(r for r in rows if r["entity"] == "Claim")
-        self.assertEqual("sabab", claim["kind"])
-        self.assertEqual("R0", claim["trust"], "⛔ بلا نموذجين متّفقين لا تُعلَن فوق R0 (TRUST_MODEL)")
-        self.assertTrue(claim["extractor"]["model"].startswith("deterministic:"))
-        loc = next(r for r in rows if r["entity"] == "Locus")
-        self.assertIn(loc["excerpt"], normalize(segs[0]["text"]))
+class HarvestVerifyTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.mid, self.store = rows_for(self.root)
+        (self.root / "qa").mkdir()
+        self.cand = self.root / "qa" / "sabab_candidates.jsonl"
 
-    def test_other_page_is_not_used(self):
-        """مقتطفُ القول في صفحةٍ أخرى لا يُرسي سبباً في هذه."""
-        segs = [seg(f"{A} {SABAB}", page=11)]
-        rows, st = sabab.harvest("faraid", corpus([(A, "masala:faraid.a", 10)]), segs)
-        self.assertEqual([], rows)
+    def tearDown(self):
+        self.tmp.cleanup()
 
-    def test_non_verbatim_excerpt_is_rejected(self):
-        s = seg(f"{A} {SABAB}")
-        self.assertIsNotNone(sabab.locus_rows(SRC, s, normalize(SABAB), [s]))
-        self.assertIsNone(sabab.locus_rows(SRC, s, "وسبب اختلافهم تعارض القياس والاثر", [s]),
-                          "مقتطفٌ ليس في نصّ المخزن حرفياً يُرفض (INV-01)")
-        added = dict(s, origin="modern_addition")
-        self.assertIsNone(sabab.locus_rows(SRC, added, normalize(SABAB), [added]),
-                          "ولا يُقبل من إضافةٍ حديثة (D-014)")
+    def harvest(self):
+        rows = sabab.harvest("p", ["bk"], claims_dir=self.root / "claims", store=self.store)
+        sabab.write_candidates(rows, self.cand)
+        return rows
+
+    def test_links_to_masala_whose_qawl_precedes_it_on_the_page(self):
+        (r,) = self.harvest()
+        self.assertEqual(self.mid, r["masala_id"])
+        self.assertEqual("masala", r["scope"])
+        self.assertEqual("taarud_adilla", r["suggested_type"])
+
+    def test_bab_wide_statement_is_not_pinned_to_a_masala(self):
+        seg = {"path": KITAB, "page": 5, "origin": "author",
+               "text": PAGE.replace("عند اهل العلم", "في اكثر مسائل الفرائض عند اهل العلم")}
+        (self.store / "bk.jsonl").write_text(json.dumps(seg, ensure_ascii=False) + "\n", encoding="utf-8")
+        (r,) = self.harvest()
+        self.assertIsNone(r["masala_id"])
+        self.assertEqual("bab", r["scope"])
+
+    def test_this_bab_after_one_masala_is_that_masala(self):
+        """⛔ ص290: «فسببُ الخلاف تعارضُ القياس في هذا الباب…» بعد أقوال مسألة الجدّ وحدها — عن الجدّ."""
+        seg = {"path": KITAB, "page": 5, "origin": "author",
+               "text": PAGE.replace("عند اهل العلم", "في هذا الباب عند اهل العلم")}
+        (self.store / "bk.jsonl").write_text(json.dumps(seg, ensure_ascii=False) + "\n", encoding="utf-8")
+        (r,) = self.harvest()
+        self.assertEqual((self.mid, "masala"), (r["masala_id"], r["scope"]))
+
+    def test_this_bab_without_a_preceding_masala_stays_general(self):
+        seg = {"path": KITAB, "page": 5, "origin": "author",
+               "text": "وسبب اختلافهم تعارض القياس في هذا الباب عند اهل العلم بالفرائض * " + PAGE}
+        (self.store / "bk.jsonl").write_text(json.dumps(seg, ensure_ascii=False) + "\n", encoding="utf-8")
+        general = [r for r in self.harvest() if "هذا الباب" in normalize(r["excerpt"])]
+        self.assertEqual([(None, "bab")], [(r["masala_id"], r["scope"]) for r in general])
+
+    def test_weak_marker_with_two_topics_before_stays_general(self):
+        self.assertTrue(sabab.is_general(normalize("فسبب الخلاف في هذا الباب"), {"masala:a", "masala:b"}))
+        self.assertFalse(sabab.is_general(normalize("فسبب الخلاف في هذا الباب"), {"masala:a"}))
+        self.assertTrue(sabab.is_general(normalize("فسبب الاختلاف في اكثر مسائل الفرائض"), {"masala:a"}))
+
+    def test_accepted_sabab_is_a_valid_verified_entity(self):
+        self.harvest()
+        ver = FakeVerifier()
+        stats = sabab.verify("p", candidates=self.cand, root=self.root, ver=ver)
+        self.assertEqual(1, stats["accepted"])
+        self.assertIn("تعارض الأدلة", ver.asked[0])      # النوعُ يُعرض بالعربية للمحقّق
+        c = load(self.root / "claims")
+        self.assertEqual([], c.errors)
+        (s,) = c.of("Sabab")
+        self.assertEqual((self.mid, "taarud_adilla"), (s["masala_id"], s["type"]))
+        (claim,) = [k for k in c.of("Claim") if k["kind"] == "sabab"]
+        self.assertEqual(("R1", "active"), (claim["trust"], claim["status"]))
+        loc = c.entities[claim["locus_ids"][0]]
+        segs = [json.loads(ln) for ln in (self.store / "bk.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertIsNone(verify_locus(loc, segs))    # الموضعُ يجتاز متحقّقَ المقتطف كما هو
+        self.assertEqual([], sabab.unverified_sabab(c))
+        # إعادةُ الشوط لا تسأل مرّةً ثانية عن مسألةٍ حُسم سببُها
+        self.assertEqual(0, sabab.verify("p", candidates=self.cand, root=self.root, ver=ver)["asked"])
+
+    def test_wrong_type_is_rejected_to_queue_and_never_written(self):
+        self.harvest()
+        ver = FakeVerifier(agree=True, type_ok=False)
+        stats = sabab.verify("p", candidates=self.cand, root=self.root, ver=ver)
+        self.assertEqual(1, stats["rejected"])
+        self.assertEqual([], load(self.root / "claims").of("Sabab"))
+        queue = (self.root / "qa" / "review_queue.jsonl").read_text(encoding="utf-8")
+        self.assertIn(sabab.REJECTED, queue)
+        # والمردودُ لا يُعاد عرضُه على الحال نفسها
+        self.assertEqual(0, sabab.verify("p", candidates=self.cand, root=self.root, ver=ver)["asked"])
 
 
-class ClassifyTest(unittest.TestCase):
-    def test_types(self):
-        cases = {
-            "تعارض القياس والنظر في الترجيح": "taarud_adilla",
-            "معارضه اصل الشرع في هذا المعني للنظر المصلحي": "taarud_adilla",
-            "معارضه القياس للاثر": "taarud_qiyas_khabar",
-            "تردد المفهوم في قوله تعالي": "mafhum",
-            "معارضه دليل الخطاب": "mafhum",
-            "اشتراك اسم القرء": "ishtirak_lafzi",
-            "الاشتراك الذي في حرف من": "ishtirak_lafzi",
-            "معارضه عموم الكتاب للسنه": "umum_khusus",
-            "اختلافهم في تصحيح الاثر الوارد في ذلك": "thubut_khabar",
-            "هل يحمل المطلق علي المقيد": "itlaq_taqyid",
-            "هل هو ناسخ او منسوخ": "naskh",
-            "هل اللفظ فيه مجاز": "haqiqa_majaz",
-            "من اقرب نسبا واقوي تعصيبا": "other",
-        }
-        for text, want in cases.items():
-            self.assertEqual(want, sabab.classify(text), text)
-
-    def test_two_specific_types_are_not_guessed(self):
-        self.assertEqual("other", sabab.classify("تعارض العموم والمفهوم"))
-
-    def test_adjective_is_not_a_type(self):
-        """«الماء المطلق» و«في الحقيقة» ليسا مسألتي الإطلاق والمجاز."""
-        self.assertEqual("other", sabab.classify("انه لا يتناوله اسم الماء المطلق"))
-        self.assertEqual("other", sabab.classify("هو في الحقيقه راجع الي النظر"))
-
-    def test_type_reads_the_head_not_the_argument(self):
-        self.assertEqual("taarud_adilla", sabab.classify("تعارض الاثار فمن لم ير ذلك احتج بعموم الحديث"))
+class ReleaseGuardTest(unittest.TestCase):
+    def test_sabab_without_verified_claim_does_not_ship(self):
+        from fiqhlab_factory.claims import Corpus
+        c = Corpus()
+        c.entities["sabab:x"], c.types["sabab:x"] = {"id": "sabab:x", "masala_id": "masala:x",
+                                                     "type": "naskh", "claims": ["claim:x"]}, "Sabab"
+        c.entities["claim:x"], c.types["claim:x"] = {"id": "claim:x", "status": "active", "locus_ids": ["loc:x"],
+                                                     "verifier": {"models": ["m"], "agree": False}}, "Claim"
+        self.assertEqual(1, len(sabab.unverified_sabab(c)))
 
 
-class IdempotenceTest(unittest.TestCase):
-    def test_merge_keeps_old_ids_and_adds_nothing_twice(self):
-        row = {"entity": "Sabab", "id": "sabab:x", "masala_id": "masala:x", "type": "other", "claims": []}
-        old = {"entity": "Sabab", "id": "sabab:old", "masala_id": "masala:y", "type": "other", "claims": []}
-        once, added, _ = sabab.merge([], [row])
-        twice, added2, _ = sabab.merge(once, [row])
-        self.assertEqual((1, 0), (added, added2))
-        self.assertEqual(once, twice)
-        kept, _, stale = sabab.merge([old], [row])
-        self.assertIn(old, kept, "⛔ معرّفٌ كُتب لا يُمحى (INV-08)")
-        self.assertEqual(1, stale)
+class ExtractKeepsSababTest(unittest.TestCase):
+    """العطبُ نفسُه: كان `extract.run` يطلب `sabab` ثم يُسقطه."""
 
-    def test_real_corpus_rerun_writes_nothing(self):
-        """على المدوّنة الحقيقية: الملفّ المودَع هو ناتجُ الأداة بايتاً ببايت."""
-        from fiqhlab_factory.claims import ROOT
-        out = ROOT / "claims" / "faraid" / "bidayat_al_mujtahid.sabab.jsonl"
-        if not out.exists():
-            self.skipTest("لم يُحصد بعد")
-        st = sabab.run("faraid", dry_run=True)
-        self.assertFalse(st["changed"])
-        self.assertEqual(0, st["added"])
+    def test_extracted_sabab_is_written_after_verification(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        _, store = rows_for(root)
+        draft = {"masail": [{"key": "banat", "question_ar": "هل ترث بنت الابن مع البنتين؟", "variables": [],
+                             "aqwal": [],
+                             "sabab": {"type": "taarud_adilla", "page": 5,
+                                       "excerpt": "وسبب اختلافهم تعارض القياس والنظر في الترجيح"}}]}
+
+        class Ext:
+            def ask(self, prompt, tag=""):
+                return draft, "fake-extractor"
+
+        ver = FakeVerifier()
+        clients = iter([Ext(), ver])
+        segs = [json.loads(ln) for ln in (store / "bk.jsonl").read_text(encoding="utf-8").splitlines()]
+        with mock.patch.object(extract, "ROOT", root), \
+                mock.patch.object(extract, "load_store", lambda sid: segs), \
+                mock.patch.object(extract, "Client", lambda models: next(clients)):
+            stats = extract.run("q", "src:bk", "كتاب الفرائض")
+        self.assertEqual(1, stats.get("sabab"))
+        out = [json.loads(ln) for f in (root / "claims" / "q").glob("*.jsonl")
+               for ln in f.read_text(encoding="utf-8").splitlines()]
+        (s,) = [r for r in out if r["entity"] == "Sabab"]
+        self.assertEqual(("masala:q.b5.banat", "taarud_adilla"), (s["masala_id"], s["type"]))
 
 
 if __name__ == "__main__":

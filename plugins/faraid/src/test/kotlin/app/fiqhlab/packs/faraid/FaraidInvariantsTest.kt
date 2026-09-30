@@ -59,7 +59,7 @@ class FaraidInvariantsTest {
             assertEquals("$m: مجموع السهام ≠ المصحّ في $e", s.corrected, s.total())
             assertEquals(0, s.corrected % (if (s.awl > 0) s.awl else s.base))
             for (h in s.blocked) assertEquals("$m: محجوب أخذ: ${h.heir} في $e", 0L, s.sharesPerHead[h.heir] ?: 0)
-            // ومَن لا يورّثه المذهبُ أصلاً (ذوو الأرحام عند مالك والشافعي، D-100) مسمّىً في `excluded`
+            // ومَن لا يورّثه المذهبُ أصلاً (ذوو الأرحام عند مالك والشافعي، D-117) مسمّىً في `excluded`
             for (h in e.keys) assertTrue("$m: $h لا وارث ولا ساقط في $e",
                 (s.sharesPerHead[h] ?: 0) > 0 || s.blocked.any { it.heir == h } || h in s.exhausted || h in s.excluded)
             // المذهب لا يغيّر مسألةً متّفقاً عليها، ولا يحسم خلافاً إلا مسمّى برمزه
@@ -115,7 +115,7 @@ class FaraidInvariantsTest {
     @Test fun `زيادة المزاحم لا تزيد نصيب الفرد`() {
         var compared = 0
         // إضافة ابنٍ ثانٍ لا ترفع نصيب الابن الواحد، وإضافة زوجةٍ لا ترفع نصيب الزوجة
-        // ⭐ كشف شرطُ العدد الأدنى نفسُه أنّ إضافةَ تسعةِ أصنافٍ من ذوي الأرحام (D-100) خفّفت بِركةَ
+        // ⭐ كشف شرطُ العدد الأدنى نفسُه أنّ إضافةَ تسعةِ أصنافٍ من ذوي الأرحام (D-117) خفّفت بِركةَ
         //    المولّد فلم تُقارن إلا 89 حالة — فكُبّرت العيّنةُ ولم يُخفَّض الشرط.
         for (e in estates(seed = 37, n = 500)) {
             for (h in listOf(Heir.SON, Heir.DAUGHTER, Heir.WIFE, Heir.FULL_BROTHER)) {
