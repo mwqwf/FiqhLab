@@ -133,6 +133,9 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         from .recast import held
         errs += [f"{r['qawl']}: {r['why']} — ينتظر بديلاً محكَّماً (‏recast)" for r in held(pack_id)]
         errs += held_guard(c)   # ⛔ ولا مسألةُ سؤالِ قيمةٍ محجوبة (‏`value_question:held`، D-128)
+        # ⛔ ولا مسألةٌ متغيّرُها هو الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ ولم يُحجب) — النوعُ لا الحالة
+        from .value_questions import guard as opinion_var_guard
+        errs += opinion_var_guard(c)
         if errs:
             raise ValueError("\n".join(errs))
     out_dir.mkdir(parents=True, exist_ok=True)

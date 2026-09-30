@@ -241,7 +241,7 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
     from .extract import HUKMS
     from .recast import fresh_id
     from .review import DISPUTE
-    out = {"question": 0, "recoded": [], "dropped": [], "unlinked": []}
+    out = {"question": 0, "recoded": [], "dropped": [], "unlinked": [], "vars": []}
     mf, m = store.find(op["masala"], "Masala")
     if m.get("status") == "retired":
         raise SystemExit(f"{m['id']}: مسألةٌ متقاعدة — لا يُعاد ترميزها")
@@ -266,6 +266,29 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
             raise SystemExit(f"{qid}: ليس من أقوال {m['id']}")
     if set(recode) & set(drops):
         raise SystemExit(f"{m['id']}: قولٌ في `recode` و`drop` معاً")
+    # متغيّرُ الرأي (‏`value_questions`): يُحذف من قيود الأقوال ومن متغيّرات المسألة، وكلُّ قولٍ يقرؤه يُذكر
+    # في `recode` بحكمه للسؤال الثنائيّ (ولو بقي الحكمُ نفسَه: تغيّر القيدُ فهو قولٌ جديد)
+    var, new_cond = op.get("drop_var"), {}
+    if var:
+        from .value_questions import admits
+        readers = [q for q in store.all("Qawl") if q["masala_id"] == m["id"] and _live(store, q)
+                   and var in expr_vars(q["ruling"]["conditions"])]
+        if readers and var not in m.get("variables", []):
+            raise SystemExit(f"{m['id']}: لا تقرأ {var}")
+        missing = sorted(q["id"] for q in readers if q["id"] not in recode and q["id"] not in drops)
+        if missing:
+            raise SystemExit(f"{m['id']}: أقوالٌ تقرأ {var} ولم تُذكر في `recode`: {missing}")
+        c = load(store.base)
+        for q in readers:
+            if q["id"] not in recode:
+                continue
+            vals = admits(c, m, q["ruling"]["conditions"], var)
+            if len(vals) != 1:
+                raise SystemExit(f"{q['id']}: يقبل من {var} {vals!r} — لا معسكرَ واحداً له، فلا يُحذف المتغيّر")
+            nc = _without_var(q["ruling"]["conditions"], var, vals[0])
+            if nc == {"const": False}:
+                raise SystemExit(f"{q['id']}: قيدُه بعد حذف {var} لا يصدق أبداً")
+            new_cond[q["id"]] = nc
     # ٢) الترميزُ الجديد: قولٌ جديدٌ بمعرّفٍ جديد، ودعواه الأصليّة `disputed` بلا مدقّق
     for qid, spec in recode.items():
         _, q = store.find(qid, "Qawl")
@@ -275,8 +298,9 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
         hukm, rank = spec.get("hukm"), spec.get("rank")
         if hukm not in HUKMS:
             raise SystemExit(f"{qid}: حكمٌ غيرُ مسموح {hukm!r}")
-        if hukm == q["ruling"]["hukm"]:
-            raise SystemExit(f"{qid}: الرمزُ لم يتغيّر ({hukm}) — القولُ يبقى بمعرّفه ولا يُذكر في `recode`")
+        cond = new_cond.get(qid, q["ruling"]["conditions"])
+        if hukm == q["ruling"]["hukm"] and cond == q["ruling"]["conditions"]:
+            raise SystemExit(f"{qid}: الرمزُ والقيدُ لم يتغيّرا ({hukm}) — القولُ يبقى بمعرّفه ولا يُذكر في `recode`")
         if rank is not None and rank not in RANKS_FROM_TEXT:
             raise SystemExit(f"{qid}: الرتبةُ في المذهب من نصّ المقتطف: {RANKS_FROM_TEXT} وحدها (لا {rank})")
         if q.get("rationale_key"):
@@ -297,12 +321,15 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
                 k, id=ncid, subject_ref=nq, statement=f"{who}: {hukm}", trust="R0", status="disputed",
                 verifier={"models": [], "agree": False},
                 extractor={"model": REFRAME_WRITER, "version": REFRAME_VERSION, "run": f"curate:{stamp}"},
-                history=[f"{stamp} {REFRAME_MARK} من {qid} ({old}←{hukm}) بعد صياغة السؤال ثنائياً: {why}"
+                history=[f"{stamp} {REFRAME_MARK} من {qid} ({old}←{hukm}"
+                         + (f"، وحُذف {var} من قيده" if cond != q["ruling"]["conditions"] else "")
+                         + f") بعد صياغة السؤال ثنائياً: {why}"
                          f" — ينتظر تحكيماً أعمى"]))
         for k in live:
             _retire(k, stamp, f"{REFRAME_MARK}: {nq} ({old}←{hukm}) — "
                               + ("دعوى تعاضدٍ على الرمز القديم، تُعاد في جولة تعاضد" if _is_corroboration(k) else why))
-        nqr = dict(q, id=nq, ruling=dict(q["ruling"], hukm=hukm), claims=[k["id"] for k in new_claims], trust="R0")
+        nqr = dict(q, id=nq, ruling=dict(q["ruling"], hukm=hukm, conditions=cond), claims=[k["id"] for k in new_claims],
+                   trust="R0")
         if rank is not None:
             nqr["rank_in_madhhab"] = rank
         store.files[mf] += new_claims + [nqr]
@@ -328,6 +355,11 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
         queue[:] = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") == qid)]
         m["tags"] = sorted(set(m.get("tags", [])) | {f"{UNFORMULATED}{qid}"})
         out["dropped"].append(qid)
+    if var and var in m.get("variables", []) and not any(
+            var in expr_vars(q["ruling"]["conditions"]) for q in store.all("Qawl")
+            if q["masala_id"] == m["id"] and _live(store, q)):
+        m["variables"] = [v for v in m["variables"] if v != var]
+        out["vars"] = [var]
     # ٤) الشرحُ بُني على الحقائق القديمة: يُفكّ ربطُه (ويبقى نصُّه للتاريخ)
     if out["recoded"] or out["dropped"]:
         for f in EXPLAIN_FIELDS:
@@ -336,14 +368,33 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
     return out
 
 
-def hold(store: Store, op: dict) -> bool:
+def _without_var(e: dict, var: str, value) -> dict:
+    """القيدُ بعد حذف متغيّر الرأي: كلُّ ذرّةٍ عليه تُقيَّم بقيمة معسكر القائل، ثم يُبسَّط."""
+    from .value_questions import holds
+    if "var" in e:
+        return {"const": holds(e, {var: value})} if e["var"] == var else e
+    if "not" in e:
+        x = _without_var(e["not"], var, value)
+        return {"const": not x["const"]} if "const" in x else {"not": x}
+    for k, unit, zero in (("all", True, False), ("any", False, True)):
+        if k in e:
+            xs = [_without_var(x, var, value) for x in e[k]]
+            if any(x.get("const") is zero and len(x) == 1 for x in xs):
+                return {"const": zero}
+            xs = [x for x in xs if not (x.get("const") is unit and len(x) == 1)]
+            return {"const": unit} if not xs else xs[0] if len(xs) == 1 else {k: xs}
+    return e
+
+
+def hold(store: Store, op: dict) -> tuple[bool, list[str]]:
     _, m = store.find(op["masala"], "Masala")
     if not str(op.get("why") or "").strip():
         raise SystemExit(f"{m['id']}: `hold` بلا سببٍ صريح")
     if HELD in m.get("tags", []):
-        return False
+        return False, []
     m["tags"] = sorted(set(m.get("tags", [])) | {HELD})
-    return True
+    # ⛔ والشرحُ بُني على أنّ أقوالها تامّةٌ مصوغة: يُفكّ ربطُه، و`pack` يُسقط نصوصَه مع المسألة
+    return True, [f for f in EXPLAIN_FIELDS if m.pop(f, None)]
 
 
 def _as_accepted(c, fresh: set[str]) -> list[str]:
@@ -373,7 +424,7 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
     before = {f: f.read_text(encoding="utf-8") for f in store.files}
     q_before = qpath.read_text(encoding="utf-8") if qpath.exists() else None
     stats = {"rehomed": [], "duplicates": 0, "retired_masail": 0, "ranks": 0, "split_vars": 0,
-             "questions": 0, "recoded": [], "dropped": [], "unlinked": [], "held": 0}
+             "questions": 0, "recoded": [], "dropped": [], "unlinked": [], "held": 0, "vars": []}
     touched: set[str] = set()
     guarded = False   # إعادةُ الترميز والحجبُ يمرّان بحرّاس الترجمة والثقة والاتّساق قبل أن يُقبلا
     for op in ops:
@@ -401,11 +452,14 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             stats["recoded"] += r["recoded"]
             stats["dropped"] += r["dropped"]
             stats["unlinked"] += [(op["masala"], f) for f in r["unlinked"]]
+            stats["vars"] += r["vars"]
             touched |= {x for pair in r["recoded"] for x in pair} | set(r["dropped"])
         elif kind == "hold":
             if not guarded:
                 guard_before, guarded = _guards(load(base)), True
-            stats["held"] += hold(store, op)
+            changed, unlinked = hold(store, op)
+            stats["held"] += changed
+            stats["unlinked"] += [(op["masala"], f) for f in unlinked]
         else:
             raise SystemExit(f"عمليةٌ مجهولة: {kind}")
 
@@ -471,6 +525,11 @@ def main(argv: list[str]) -> int:
             stats = apply(ops, pack, base=base, queue_path=queue)
             print("(تجربة على نسخةٍ مؤقّتة — لم يُكتب في claims/ ولا qa/ شيء)")
             _say(stats)
+            # وما يبقى بعد الخطّة من «متغيّر الرأي» غيرَ محجوب: يجب أن يكون صفراً قبل التطبيق
+            from .value_questions import scan
+            left = [f for f in scan(load(base), pack) if HELD not in f["tags"]]
+            print(f"  متغيّرُ الرأي بعد الخطّة (غيرُ محجوب): {len(left)}"
+                  + "".join(f"\n    {f['masala']} ({f['var']})" for f in left))
         return 0
     stats = apply(ops, pack)
     _say(stats)
@@ -488,6 +547,8 @@ def _say(stats: dict) -> None:
         print(f"  أُسقط {q} ووُسمت مسألتُه {UNFORMULATED}")
     for m, f in stats["unlinked"]:
         print(f"  فُكّ ربطُ {f} عن {m}")
+    for v in stats["vars"]:
+        print(f"  حُذف متغيّرُ الرأي {v} من قيود مسألته ومتغيّراتها")
     print(f"✓ سؤالُ القيمة: {stats['questions']} نصَّ سؤالٍ أُعيد · {len(stats['recoded'])} قولاً أُعيد ترميزه · "
           f"{len(stats['dropped'])} أُسقط · {stats['held']} مسألةً حُجبت ({HELD})")
     for q, r in stats["ranks_now"].items():
