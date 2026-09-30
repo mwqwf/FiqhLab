@@ -227,12 +227,13 @@ def calibrate(pack: str, n: int = 20, threshold: float = 0.85, ctxt: dict | None
             got, _ = arb.ask(PROMPT.format(title=case["title"], question=case["question"], who=who, hukm=hukm,
                                            excerpt=case["excerpt"], objection="المقتطف لا يذكر هذا القائل",
                                            context=case["context"]), tag="arbiter-calibrate")
-        except Exhausted:
+        except Exhausted as e:
             # ⛔⛔ **تمييزٌ لا يجوز إهمالُه:** «نفدت الحصّة أثناء المعايرة» شيء، و«الحَكَمُ لا
             # يميّز التزوير» شيءٌ آخر. وكانا يخرجان سواءً (خطوةٌ فاشلةٌ صامتة) فيوشك من يقرأ
             # أن يظنّ الحَكَمَ فاسداً **فيخفض العتبة**، وإنما العلّةُ حصّةٌ تتجدّد غداً.
             raise Exhausted(f"نفدت الحصة أثناء المعايرة بعد {asked} من {n} — "
-                            "لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة") from None
+                            "لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة"
+                            + (f" [{str(e).split(' — ', 1)[1]}]" if " — " in str(e) else "")) from None
         asked += 1
         if (got or {}).get("verdict") == "reject":
             rejected += 1

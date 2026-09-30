@@ -215,6 +215,9 @@ class Client:
         # جولةٌ على كل (نموذج، مفتاحِ مزوّده): مفتاحٌ نفد عند مزوّدٍ لا يُميت نماذجَ غيره.
         # والترتيبُ يبدأ من `self.k` فتتوزّع الأسئلةُ على المفاتيح بالتناوب لا تتكدّس على الأول.
         # والطبقاتُ بالترتيب: الاحتياطُ لا يُسأل إلا إذا ماتت الأساسيّاتُ كلُّها.
+        # ⛔ سببُ موت كلّ نموذجٍ يُحفظ ويُذكر في `Exhausted`: كان الشوط 36683592890 يقول «نفدت الحصة»
+        #    بعد صفر نداءٍ ناجح، فلا يُعرف أهي حصّةٌ أم اسمُ نموذجٍ خاطئ أم إذنٌ ناقص.
+        why: dict[str, str] = {}
         for group in (g for g in (self.primary, self.backup) if g):
             attempts = [(m, i) for m in group for i in range(len(self._keys(m)))]
             for step in range(len(attempts) * 2):
@@ -231,13 +234,30 @@ class Client:
                                             "out": usage.get("candidatesTokenCount", 0), "cost_usd": 0}) + "\n")
                     return (parse_json(text) if json_mode else text), model
                 except urllib.error.HTTPError as e:
+                    why[model] = f"HTTP {e.code} {_redact(_body(e), self._keys(model))}"
                     if e.code in (400, 401, 403, 404, 429):
                         self.dead.add((i, model))
                     elif e.code >= 500:
                         time.sleep(3)   # زحامٌ عابر لا يُميت المفتاح
-                except (ValueError, KeyError, OSError):  # ردّ معطوب، أو مهلة، أو انقطاع (URLError من OSError)
-                    pass                # و`step` يتقدّم وحده إلى المحاولة التالية
-        raise Exhausted("نفدت المفاتيح أو النماذج")
+                except (ValueError, KeyError, OSError) as e:  # ردّ معطوب، أو مهلة، أو انقطاع (URLError من OSError)
+                    why[model] = f"{type(e).__name__} {_redact(str(e), self._keys(model))}"  # و`step` يتقدّم وحده
+        detail = " · ".join(f"{m}: {w}" for m, w in sorted(why.items()))
+        raise Exhausted("نفدت المفاتيح أو النماذج" + (f" — {detail}" if detail else ""))
+
+
+def _body(e: urllib.error.HTTPError) -> str:
+    try:
+        return e.read().decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001 — جسمُ الخطأ للتشخيص وحده، وغيابُه لا يغيّر شيئاً
+        return ""
+
+
+def _redact(text: str, keys: list[str]) -> str:
+    """نصُّ خطأٍ قصيرٌ على سطرٍ واحد بلا أيّ مفتاح (قد يُعاد المفتاح في رسالة المزوّد أو عنوانه)."""
+    for k in keys or []:
+        if k:
+            text = text.replace(k, "***")
+    return " ".join(text.split())[:160]
 
 
 def _openai_parts(parts: list[dict]) -> object:
