@@ -338,7 +338,7 @@ def main(argv: list[str]) -> int:
     elif cmd == "show":
         return 0 if show(args[0]) else 1
     elif cmd == "reconcile":
-        reconcile(args[0])
+        reconcile(args[0] if args else "faraid")
     elif cmd == "resolve":
         resolve(args[0], args[1], opts.get("--by", ""), opts.get("--note", ""))
     elif cmd == "tables":

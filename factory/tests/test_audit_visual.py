@@ -84,6 +84,25 @@ class RunTest(unittest.TestCase):
                 av._auditor_client()
         client.assert_not_called()
 
+    def test_same_family_as_recorded_arbiter_needs_owner_and_disclosure(self):
+        """D-123: Claude يدقّق ما حكّمه Claude بإذن المالك المعلن وإفصاح الورقة وحدهما."""
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "faraid").mkdir()
+            (base / "faraid" / "x.jsonl").write_text(json.dumps(
+                {"entity": "Claim", "id": "claim:1", "verifier": {"models": ["arbiter:anthropic:claude-agent"]}},
+                ensure_ascii=False) + "\n", encoding="utf-8")
+            self.assertEqual({"claude"}, av.recorded_families(base))
+            self.assertTrue(av.same_family(base))
+            with mock.patch.object(av, "Client") as client:
+                with self.assertRaisesRegex(RuntimeError, "بلا إفصاح"):
+                    av._auditor_client(base, head={"same_family_as_arbiter": False})
+                av._auditor_client(base, head={"same_family_as_arbiter": True})
+                client.assert_called_once()
+                with mock.patch.object(av, "SAME_FAMILY_BY_OWNER", False), \
+                     self.assertRaisesRegex(RuntimeError, "ليس عائلةً رابعة"):
+                    av._auditor_client(base, head={"same_family_as_arbiter": True})
+
     def sheet(self, tmp, n=120):
         return av.sample("faraid", seed=1, out_dir=Path(tmp), pool=pool(n))
 

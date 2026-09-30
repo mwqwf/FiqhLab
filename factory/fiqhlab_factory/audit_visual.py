@@ -74,9 +74,50 @@ LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المج�
 AUDITOR = ["file:claude-session"]
 
 
-def _auditor_client() -> Client:
-    """يرفض التدقيق إن شاركت عائلتُه في أي دور سابق على الدعوى — **بما فيها كلُّ عائلات الحَكَم**."""
+def recorded_families(base: Path | None = None) -> set[str]:
+    """عائلاتُ الحكّام **المسجّلة فعلاً** على الدعاوى (`arbiter:` في المحقّقين وسطورُ «تحكيمٌ آليّ»).
+
+    ⛔ القوائمُ المضبوطة وحدها لا تكفي (D-123): الورقةُ العمياء (D-111) حكّمت بوكلاء Claude من خارج
+    `ARBITER`، فكان حارسُ القوائم يُجيز Claude مدقّقاً بعد أن حكم — والفحوصُ كلُّها خضراء.
+    """
+    fams: set[str] = set()
+    for f in (base or ROOT / "claims").rglob("*.jsonl"):
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if '"Claim"' not in ln or "arbiter:" not in ln and "تحكيمٌ آليّ" not in ln:
+                continue
+            e = json.loads(ln)
+            names = [m[len("arbiter:"):] for m in (e.get("verifier") or {}).get("models", [])
+                     if str(m).startswith("arbiter:")]
+            names += re.findall(r"تحكيمٌ آليّ \(([^)]+)\)", " ".join(e.get("history", [])))
+            fams |= {model_family(n) for n in names}
+    return fams
+
+
+# ⛔⛔ D-123 — بأمر المالك الصريح (2026-09-30): «لا نماذج خارجية ولا بشري، وكلُّ ما يعتمد عليه في الخطة
+# جِدوا له بديلاً». فيجوز أن يدقّق Claude ما حكّمه Claude **علناً لا صامتاً**: الورقةُ والتقريرُ يحملان
+# `same_family_as_arbiter`، والمعايرةُ بالمزوّرات العمياء وعتبتُها لا تُمسّان. والخطرُ الباقي معلَن:
+# قراءةٌ خاطئةٌ منهجيّةٌ تشترك فيها العائلةُ كلُّها لا تكشفها المزوّرات.
+SAME_FAMILY_BY_OWNER = True
+
+
+def same_family(base: Path | None = None) -> bool:
+    """هل عائلةُ المدقّق بين عائلات الحكّام المسجّلة فعلاً على الدعاوى؟"""
+    rec = recorded_families(base)
+    return any(model_family(m) in rec for m in AUDITOR)
+
+
+def _auditor_client(base: Path | None = None, head: dict | None = None) -> Client:
+    """يرفض التدقيق إن شاركت عائلتُه في دورٍ مضبوطٍ على الدعوى (استخراج · تحقّق · حَكَمٌ واحتياطُه).
+
+    وعائلاتُ الحكّام **المسجّلة فعلاً** (D-123): لا تُجاز إلا بإذن المالك المعلن (`SAME_FAMILY_BY_OWNER`)
+    **وورقةٍ تحمل الإفصاح**؛ فورقةٌ بلا إفصاحٍ تُرفض ولو أُذن.
+    """
     used = {model_family(m) for m in EXTRACTOR + VERIFIER + ARBITER + ARBITER_FALLBACK}
+    if same_family(base):
+        if not SAME_FAMILY_BY_OWNER:
+            used |= recorded_families(base)
+        elif head is not None and not head.get("same_family_as_arbiter"):
+            raise RuntimeError("المدقّقُ من عائلة الحَكَم والورقةُ بلا إفصاح `same_family_as_arbiter` (D-123)")
     bad = [m for m in AUDITOR if model_family(m) in used]
     if bad:
         raise RuntimeError("المدقّق البصري ليس عائلةً رابعة مستقلة: " + "، ".join(bad))
@@ -213,6 +254,7 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     path = out / f"{pack}.v{seed}.jsonl"
     head = {"_audit": pack, "kind": "visual", "seed": seed, "n": take, "population": len(pool),
             "threshold": THRESHOLD, "forged": planted, "auditor": AUDITOR, "tool": TOOL,
+            "same_family_as_arbiter": same_family(base),   # إفصاحٌ لا يُحذف (D-123)
             "created": time.strftime("%Y-%m-%d"),
             "howto": "شغّل run ثم report — ولا تُحرّر الورقة بيدك ولا تقرأ حقل _forge قبل الحكم"}
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [head] + picked),
@@ -486,7 +528,7 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
     ar = ar if ar is not None else _arabic()
     if client is None:
         try:
-            client = _auditor_client()
+            client = _auditor_client(head=head)
         except Exhausted as e:
             # ⛔ بلا مفاتيحَ لا يُحكم — والورقةُ مسحوبةٌ محفوظةٌ تُستأنف متى توفّرت.
             # ولا يُرفع الاستثناءُ فيُسقط خطَّ الإنتاج: خطوةٌ لا تعمل لا تُوقف خطواتٍ تعمل.
@@ -602,6 +644,7 @@ def report(sheet: Path, log: bool = True, out_dir: Path | None = None) -> dict:
 
     res = {"audit": head["_audit"], "pack": head["_audit"], "kind": "visual", "machine": True,
            "audit_tag": "machine", "auditor": head.get("auditor", AUDITOR),
+           "same_family_as_arbiter": head.get("same_family_as_arbiter", False),
            "population": head.get("population"), "seed": head.get("seed"), "sheet": sheet.name,
            "n": len(rows), "forged": len(forged), "forged_shown": len(judged_forged),
            "forged_caught": len(judged_forged) - len(missed),
