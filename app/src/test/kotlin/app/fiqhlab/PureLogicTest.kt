@@ -195,17 +195,18 @@ class PureLogicTest {
         val two = graph(qawl("qawl:a", "THABIT", """{"const": true}"""), qawl("qawl:b", "MUNTAFI", """{"const": true}"""))
         assertTrue(hukmExerciseAllowed(two, "masala:m"))
     }
-    // ── الخلاصة مجموعةً بالحكم (التبسيط): ترتيبُ أوّل ظهور، والقيدُ المختلف لا يُجمع كأنه اتفاق ──
-    @Test fun `الخلاف يجمع بالحكم والقيد بترتيب أول ظهور`() {
+    // ── الخلاصة مجموعةً بالحكم (التبسيط): ترتيبُ أوّل ظهور لا ترتيبٌ قيميّ ──
+    // (وحكمٌ واحدٌ بقيدين لا يبلغ هذا التجميع: يحرسه `sameHukmSplitCondition` وفرعُه في الخلاصة، أعلاه)
+    @Test fun `الخلاف يجمع بالحكم بترتيب أول ظهور`() {
         val g = graph(
             qawl("qawl:h", "HARAM", """{"const": true}"""), qawl("qawl:z", "JAIZ", """{"const": true}"""),
             qawl("qawl:m", "HARAM", """{"const": true}"""), qawl("qawl:s", "JAIZ", """{"var": "x"}"""),
         )
         val groups = khilafGroups(g.qawlsOf("masala:m")).map { grp -> grp.map { it.str("id") } }
-        // حرامٌ مجموعةٌ واحدة بقائلَيها بترتيبهما، والجائزان بقيدين مختلفين مجموعتان لا مجموعة
-        assertEquals(listOf(listOf("qawl:h", "qawl:m"), listOf("qawl:z"), listOf("qawl:s")), groups)
-        // روايتا أحمد (حكمٌ واحد بقيدين) لا تُجمعان
-        assertEquals(2, khilafGroups(fixture.qawlsOf(opinionVar)).size)
+        // المجموعةُ الأولى حكمُ أوّل قولٍ ظهر، والأسماءُ بترتيب ظهورها — لا بالحكم ولا بالأبجدية
+        assertEquals(listOf(listOf("qawl:h", "qawl:m"), listOf("qawl:z", "qawl:s")), groups)
+        val rev = graph(qawl("qawl:z", "JAIZ", """{"const": true}"""), qawl("qawl:h", "HARAM", """{"const": true}"""))
+        assertEquals(listOf(listOf("qawl:z"), listOf("qawl:h")), khilafGroups(rev.qawlsOf("masala:m")).map { g -> g.map { it.str("id") } })
         assertTrue(khilafGroups(emptyList()).isEmpty())
     }
 

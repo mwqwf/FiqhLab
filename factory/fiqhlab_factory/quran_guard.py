@@ -1,0 +1,680 @@
+"""MD.0 · INV-14 — حارسُ نصّ القرآن: لا لفظَ قرآنيٌّ يراه المستخدم إلا من مرجعٍ مثبَّت البصمة.
+
+شرطُ المالك الدائم المطلق: «ألّا نُتَّهم بتحريف القرآن تحت أيّ ظرف». وقِيس (P-013) أنّ في مقتطفات
+الحزمة لفظاً قرآنياً قرأه الحاسوبُ من الورق، وبعضُه محرَّفُ الحرف («حظ الاثنين» مكان «الأنثيين»).
+فهذه الوحدةُ ثلاثُ طبقات:
+
+١. **الكاشف** (`find`): يطابق أيَّ نصٍّ بهيكل حروفه على الآيات الـ6236 — مفتاحٌ يزيل التشكيلَ وعلاماتِ
+   الوقف ويحذف الألفاتِ والهمزةَ المفردة (فروقُ الرسم العثمانيّ والإملائيّ) ويوحّد الياءاتِ والتاءَ
+   المربوطة — بحدٍّ أدنى `MIN_CHARS` حرفاً هيكلياً و`MIN_TOKENS` كلمات، وطرفا المقطع على حدود الكلمات
+   في النصّ وفي المصحف معاً. ويمتدّ فوق كلمةٍ أو كلمتين معطوبتَي القراءة (`MAX_FUZZY`) بنسبة تشابهٍ مقيسة.
+   ويُعدّ قرآناً كذلك كلُّ ما بين قوسين بعد «قوله تعالى» ونحوها، وكلُّ ما بين ﴿ ﴾ (تنصيصُ المؤلف نفسِه).
+٢. **التحويل** (`apply`): على **نسخة الحزمة وحدها** — المقطعُ المطابِقُ لنصٍّ واحدٍ بفارقٍ واضح عن المرشّح
+   الثاني يُبدَل بنصّ المرجع حرفاً ملفوفاً بـ﴿ ﴾ ومعه [السورة: الآية]؛ والملتبسُ أو ما دون حدّ الإبدال
+   يصير «﴿…﴾» بلا نصٍّ ولا رقم. ويُسجَّل في الكيان `quran_spans`.
+٣. **الحارس** (`guard`): كلُّ ﴿نصّ﴾ في الحزمة مسجَّلٌ ويساوي المرجعَ حرفاً (ويُعاد اشتقاقُه من المرجع لا من
+   السجلّ)، ولا لفظَ قرآنيٌّ خارجَ العلامات — وإلا خطأ يمنع البناء.
+
+والمرجعُ نسخةٌ في `factory/data/quran/` من `text_hafs.jz` الذي يشحنه «مصحفك» (بصمتُه مثبّتةٌ هنا وفي
+`manifest.json` بجواره)، ولا يُقرأ مستودعُ مصحفك وقتَ البناء. ⛔ لا يُكتب شيءٌ في `claims/` ولا المخزن.
+
+تشغيل (قراءةٌ فقط): python -m fiqhlab_factory.quran_guard scan <pack>
+"""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import re
+import sys
+import unicodedata
+from dataclasses import dataclass, field
+from difflib import SequenceMatcher
+from functools import lru_cache
+from pathlib import Path
+
+from .arabic import normalize
+from .claims import Corpus
+
+DATA = Path(__file__).resolve().parents[1] / "data" / "quran"
+# ⛔ بصمتا المرجع: إن تغيّر الملفُّ بايتاً واحداً رُفض التحميلُ كلُّه (لا يُطابَق على نصٍّ لم يُثبَّت)
+REF_SHA256 = "42f545583e15aa806375df9cfb5894c87749c706178789ac8ba0971969663a2b"
+SURAHS_SHA256 = "b1a6df601286bb199b4dc5afd27e7cf3b05b3d9030648dcb683d97ad0fb28965"
+AYAT = 6236
+# المواضعُ الستّة التي وحّد «مصحفك» مسافاتِها على تقطيع حزمة المجمع (D-043 §٢ في مستودعه،
+# tools/quraat/farsh/out/SEGMENTATION_REVIEW.md): الحروفُ مطابقة ومسافاتُها تخالف Tanzil الأصل.
+# فالآيةُ منها إن عُرضت تُوسَم «معدَّلة المسافات» ولا تُنسب إلى Tanzil كما هي.
+SPACING_MODIFIED = frozenset({(2, 181), (8, 6), (13, 37), (15, 7), (27, 20), (36, 22)})
+
+MIN_CHARS = 12        # أدنى طولٍ للمفتاح الهيكليّ (بلا ألفٍ ولا همزةٍ ولا مسافة)
+MIN_TOKENS = 3        # وأدنى عددٍ لكلمات النصّ في المقطع (يُعايَر على المخزن: انظر تقرير MD.0)
+SEED_CHARS = 8        # نواةُ الامتداد فوق العطب: مطابقةٌ حرفيّةٌ لا تقلّ عن هذا…
+SEED_TOKENS = 2       # …ولا عن كلمتين
+TOKEN_RATIO = 0.6     # أدنى تشابهٍ لكلمةٍ معطوبةٍ يُمتدّ فوقها
+MAX_FUZZY = 2         # وأقصى عدد الكلمات المعطوبة في المقطع الواحد
+DETECT_RATIO = 0.75   # ما دونه ليس قرآناً عند الكاشف
+REPLACE_RATIO = 0.85  # وما دونه (مع الكشف) «﴿…﴾» لا إبدال
+MARGIN = 0.10         # الفارقُ الواضحُ عن المرشّح الثاني
+K = 6                 # طولُ مفتاح الفهرس
+PROCLITIC_TEXT = "وفبلك"   # حرفُ عطفٍ أو جرٍّ ملتصقٌ بأوّل كلمةٍ في النصّ يبقى خارج العلامة
+PROCLITIC_QURAN = "وف"     # وحرفُ عطفٍ في أوّل كلمةٍ من المصحف أسقطه المقتبِس
+
+OPEN, CLOSE, GAP = "﴿", "﴾", "…"
+BRACKETS = {"(": ")", "«": "»", "﴿": "﴾", "\"": "\"", "“": "”"}
+MARKER = re.compile(r"﴿([^﴿﴾]*)﴾(?: \[([^\[\]]*)\])?")
+
+
+# ───────────────────────────── المفتاح الهيكليّ ─────────────────────────────
+
+def _char_key(ch: str) -> str:
+    """مفتاحُ حرفٍ واحد: حرفٌ عربيٌّ مطبَّع، أو لا شيء (تشكيل · وقف · ألف · همزة · ترقيم)."""
+    k = normalize(ch).translate({ord("ی"): "ي", ord("ک"): "ك"})
+    return k if len(k) == 1 and "ء" <= k <= "ي" and k not in "اء" else ""
+
+
+_KEY_CACHE: dict[str, str] = {}
+
+
+def keyed(text: str) -> list[tuple[str, int]]:
+    """(حرفُ المفتاح، موضعُه في النصّ الأصليّ) لكلّ حرفٍ يدخل المفتاح.
+
+    واوُ الرسم الحاملةُ للألف (‏«ٱلصَّلَوٰةَ»: واوٌ يليها ألفٌ خنجريّة بلا حركة) ألفٌ فتسقط كالألف.
+    """
+    out = []
+    n = len(text)
+    for i, ch in enumerate(text):
+        if ch == "و" and i + 1 < n and text[i + 1] == "ٰ":
+            continue
+        k = _KEY_CACHE.get(ch)
+        if k is None:
+            k = _KEY_CACHE[ch] = _char_key(ch)
+        if k:
+            out.append((k, i))
+    return out
+
+
+def skeleton(text: str) -> str:
+    return "".join(k for k, _ in keyed(text))
+
+
+def _is_letter(ch: str) -> bool:
+    return unicodedata.category(ch) in ("Lo", "Lm", "Mn", "Mc")
+
+
+def _ratio(a: str, b: str) -> float:
+    return SequenceMatcher(None, a, b, autojunk=False).ratio() if a or b else 1.0
+
+
+# ───────────────────────────── المرجع ─────────────────────────────
+
+@dataclass
+class _Word:
+    ayah: int          # فهرسُ الآية المسطّح 0..6235
+    start: int         # حدُّ الكلمة في نصّ الآية
+    end: int
+    kpos: int          # أوّلُ حرفٍ من مفتاحها في السيل
+    src: list[int]     # موضعُ كلّ حرفٍ من مفتاحها في نصّ الآية
+
+
+class Reference:
+    """الآيات الـ6236 وسيلُ مفاتيحها (سورةً سورة، والآياتُ متّصلةٌ داخل السورة) وفهرسُه."""
+
+    def __init__(self, ayat: list[str], surahs: list[dict]) -> None:
+        self.ayat = ayat
+        self.surahs = {s["n"]: s for s in surahs}
+        self.sura_of: list[tuple[int, int]] = []
+        for s in surahs:
+            self.sura_of += [(s["n"], a + 1) for a in range(s["ayahs"])]
+        chars: list[str] = []
+        self.word_at: list[int] = []      # كلمةُ كلّ موضعٍ في السيل (‎-1 للفاصل بين السور)
+        self.words: list[_Word] = []
+        self.wstart: set[int] = set()
+        self.wend: set[int] = set()
+        for s in surahs:
+            for g in range(s["start"], s["start"] + s["ayahs"]):
+                for m in re.finditer(r"\S+", ayat[g]):
+                    ks = keyed(m.group())
+                    if not ks:
+                        continue       # علامةُ وقفٍ أو «۞» كلمةٌ بلا مفتاح: شفّافة
+                    w = _Word(g, m.start(), m.end(), len(chars), [m.start() + i for _, i in ks])
+                    self.wstart.add(len(chars))
+                    for k, _ in ks:
+                        chars.append(k)
+                        self.word_at.append(len(self.words))
+                    self.wend.add(len(chars))
+                    self.words.append(w)
+            chars.append("#")
+            self.word_at.append(-1)
+        self.stream = "".join(chars)
+        self.index: dict[str, list[int]] = {}
+        st = self.stream
+        for i in range(len(st) - K + 1):
+            g = st[i:i + K]
+            if "#" not in g:
+                self.index.setdefault(g, []).append(i)
+
+    # ── التقطيع من السيل إلى نصّ الآيات حرفاً ──
+    def slice_of(self, ps: int, pe: int) -> tuple[list[dict], str]:
+        """نصُّ المرجع للمدى [ps, pe) من السيل: من أوّل الكلمة (أو بعد حرف العطف المُسقَط) إلى آخرها."""
+        w0, w1 = self.words[self.word_at[ps]], self.words[self.word_at[pe - 1]]
+        off = ps - w0.kpos
+        if off == 0:
+            c0 = w0.start
+        else:
+            text = self.ayat[w0.ayah]
+            c0 = w0.src[off - 1] + 1
+            while c0 < len(text) and not text[c0].isspace() and unicodedata.category(text[c0]) in ("Mn", "Mc"):
+                c0 += 1
+        ref = {"surah": self.sura_of[w0.ayah][0], "ayat": [self.sura_of[w0.ayah][1], self.sura_of[w1.ayah][1]],
+               "chars": [c0, w1.end]}
+        return [ref], self.render(ref)
+
+    def render(self, ref: dict) -> str:
+        """نصُّ الإحالة من المرجع نفسه — ⛔ لا يُقرأ من السجلّ ولا من الحزمة."""
+        s = self.surahs[ref["surah"]]
+        a0, a1 = ref["ayat"]
+        c0, c1 = ref["chars"]
+        if not (1 <= a0 <= a1 <= s["ayahs"]):
+            raise ValueError(f"إحالةٌ خارج السورة: {ref}")
+        g0, g1 = s["start"] + a0 - 1, s["start"] + a1 - 1
+        if g0 == g1:
+            return self.ayat[g0][c0:c1]
+        parts = [self.ayat[g0][c0:]] + self.ayat[g0 + 1:g1] + [self.ayat[g1][:c1]]
+        return " ".join(parts)
+
+    def joined(self, ref: dict) -> str:
+        """الآياتُ كاملةً في مدى الإحالة (للتحقّق المستقلّ: النصُّ المعروضُ قطعةٌ منها)."""
+        s = self.surahs[ref["surah"]]
+        return " ".join(self.ayat[s["start"] + ref["ayat"][0] - 1:s["start"] + ref["ayat"][1]])
+
+    def label(self, refs: list[dict]) -> str:
+        """«النساء: 11» · «النساء: 11–12» · «النساء: 11، 176» · «الأنفال: 75؛ الأحزاب: 6»."""
+        by: dict[int, list[str]] = {}
+        for r in refs:
+            a0, a1 = r["ayat"]
+            by.setdefault(r["surah"], []).append(str(a0) if a0 == a1 else f"{a0}–{a1}")
+        return "؛ ".join(f"{self.surahs[n]['name']}: {'، '.join(v)}" for n, v in by.items())
+
+
+def _load(data: Path) -> Reference:
+    raw = (data / "text_hafs.jz").read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    if sha != REF_SHA256:
+        raise RuntimeError(f"مرجعُ القرآن لا يطابق بصمته المثبّتة ({sha[:12]}… ≠ {REF_SHA256[:12]}…) — لا مطابقة (INV-14)")
+    sraw = (data / "surahs.json").read_bytes()
+    if hashlib.sha256(sraw).hexdigest() != SURAHS_SHA256:
+        raise RuntimeError("جدولُ السور لا يطابق بصمته المثبّتة (INV-14)")
+    ayat = json.loads(gzip.decompress(raw).decode("utf-8"))
+    surahs = json.loads(sraw.decode("utf-8"))
+    if len(ayat) != AYAT or sum(s["ayahs"] for s in surahs) != AYAT:
+        raise RuntimeError("مرجعُ القرآن ليس 6236 آية")
+    return Reference(ayat, surahs)
+
+
+@lru_cache(maxsize=1)
+def reference() -> Reference:
+    """يُحمَّل مرّةً عند أوّل حاجة (فلا يدفع ثمنَه من يستورد `explain` ولا يطابق)."""
+    return _load(DATA)
+
+
+# ───────────────────────────── النصّ ─────────────────────────────
+
+@dataclass
+class _Tok:
+    start: int
+    end: int
+    key: str
+    src: list[int]
+    kpos: int = 0      # أوّلُ حرفٍ من مفتاحه في سيل النصّ
+
+
+class _Text:
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.toks: list[_Tok] = []
+        chars: list[str] = []
+        for m in re.finditer(r"\S+", text):
+            ks = keyed(m.group())
+            if not ks:
+                continue
+            t = _Tok(m.start(), m.end(), "".join(k for k, _ in ks), [m.start() + i for _, i in ks], len(chars))
+            chars += [k for k, _ in ks]
+            self.toks.append(t)
+        self.stream = "".join(chars)
+        self.tok_at: list[int] = [i for i, t in enumerate(self.toks) for _ in t.key]
+        self.tstart = {t.kpos for t in self.toks}
+        self.tend = {t.kpos + len(t.key) for t in self.toks}
+
+    def letters(self, ti: int, from_char: int | None = None) -> tuple[int, int]:
+        """حدّا حروف الكلمة في النصّ (بلا ما التصق بها من قوسٍ أو ترقيم)."""
+        t, s = self.toks[ti], self.text
+        a = t.start if from_char is None else from_char
+        b = t.end
+        while a < b and not _is_letter(s[a]):
+            a += 1
+        while b > a and not _is_letter(s[b - 1]):
+            b -= 1
+        return a, b
+
+
+# ───────────────────────────── الكاشف ─────────────────────────────
+
+@dataclass
+class Span:
+    """مقطعٌ قرآنيٌّ في نصّ: حدّاه في النصّ، وقرارُه، ونصُّ المرجع وإحالاتُه إن أُبدل."""
+    start: int
+    end: int
+    status: str                       # replaced · withheld
+    refs: list[dict] = field(default_factory=list)
+    text: str = ""
+    ratio: float = 0.0
+    fuzzy: int = 0                    # عددُ الكلمات المعطوبة التي امتدّ فوقها
+    why: str = ""                     # سببُ «﴿…﴾»: ambiguous · below_threshold · cue_unresolved
+    found: str = ""                   # النصُّ كما كان (للتقرير وحده؛ لا يُشحن)
+
+
+@dataclass
+class _Cand:
+    t0: int            # أوّلُ كلمةٍ في النصّ (فهرس _Text.toks)
+    t1: int            # بعد آخر كلمة
+    a_off: int         # حرفُ العطف الذي بقي خارج العلامة في أوّل كلمةٍ من النصّ (0 أو 1)
+    ps: int            # مدى المرجع في السيل
+    pe: int
+    ratio: float
+    fuzzy: int
+
+    @property
+    def chars(self) -> int:
+        return self.pe - self.ps
+
+
+def _cores(tx: _Text, ref: Reference) -> list[_Cand]:
+    """المطابقاتُ الحرفيّة القصوى، مقصوصةً إلى حدود الكلمات في الطرفين."""
+    A, Q = tx.stream, ref.stream
+    out: dict[tuple, _Cand] = {}
+    for i in range(len(A) - K + 1):
+        for q in ref.index.get(A[i:i + K], ()):
+            if i and q and A[i - 1] == Q[q - 1]:
+                continue                      # ليست قصوى من اليمين: تُلتقط من بدايتها
+            n = K
+            while i + n < len(A) and Q[q + n] == A[i + n]:
+                n += 1
+            d = q - i
+            s = next((s for s in range(i, i + n) if _start_ok(tx, s) and _qstart_ok(ref, s + d)), None)
+            if s is None:
+                continue
+            e = next((e for e in range(i + n, s, -1) if e in tx.tend and (e + d) in ref.wend), None)
+            if e is None or e - s < SEED_CHARS:
+                continue
+            t0, t1 = tx.tok_at[s], tx.tok_at[e - 1] + 1
+            a_off = s - tx.toks[t0].kpos
+            key = (t0, t1, a_off, s + d)
+            out.setdefault(key, _Cand(t0, t1, a_off, s + d, e + d, 1.0, 0))
+    return list(out.values())
+
+
+def _start_ok(tx: _Text, s: int) -> bool:
+    if s in tx.tstart:
+        return True
+    t = tx.toks[tx.tok_at[s]]
+    return s == t.kpos + 1 and t.key[0] in PROCLITIC_TEXT
+
+
+def _qstart_ok(ref: Reference, p: int) -> bool:
+    return p in ref.wstart or ((p - 1) in ref.wstart and ref.stream[p - 1] in PROCLITIC_QURAN)
+
+
+def _grow(tx: _Text, ref: Reference, c: _Cand) -> _Cand:
+    """يمدّ النواةَ كلمةً كلمة فوق العطب (كلمةٌ شُطرت، أو حرفٌ أُبدل أو سقط) بتشابهٍ مقيس."""
+    toks, words = tx.toks, ref.words
+    t0, t1, ps, pe, fz = c.t0, c.t1, c.ps, c.pe, 0
+    w0, w1 = ref.word_at[ps], ref.word_at[pe - 1] + 1
+
+    def same_sura(a: int, b: int) -> bool:
+        return 0 <= a < len(words) and 0 <= b < len(words) and \
+            ref.sura_of[words[a].ayah][0] == ref.sura_of[words[b].ayah][0]
+
+    # ← إلى اليمين (آخر المقطع)
+    while t1 < len(toks) and w1 < len(words) and same_sura(w1, w0):
+        best = _step(tx, ref, t1, w1, +1)
+        if not best:
+            break
+        r, na, nq = best
+        if r < 1.0:
+            if fz >= MAX_FUZZY:
+                break
+            fz += 1
+        t1, w1 = t1 + na, w1 + nq
+        pe = words[w1 - 1].kpos + len(words[w1 - 1].src)
+    # → إلى اليسار (أوّله) — إلا إن بدأ بحرف عطفٍ خارج العلامة أو بعد حرف عطفٍ مُسقَطٍ من المصحف
+    if c.a_off == 0 and ps == words[w0].kpos:
+        while t0 > 0 and w0 > 0 and same_sura(w0 - 1, w0):
+            best = _step(tx, ref, t0 - 1, w0 - 1, -1)
+            if not best:
+                break
+            r, na, nq = best
+            if r < 1.0:
+                if fz >= MAX_FUZZY:
+                    break
+                fz += 1
+            t0, w0 = t0 - na, w0 - nq
+            ps = words[w0].kpos
+    a_key = "".join(t.key for t in toks[t0:t1])[c.a_off:]
+    return _Cand(t0, t1, c.a_off, ps, pe, _ratio(a_key, ref.stream[ps:pe]), fz)
+
+
+def _wkey(ref: Reference, w: int) -> str:
+    x = ref.words[w]
+    return ref.stream[x.kpos:x.kpos + len(x.src)]
+
+
+def _step(tx: _Text, ref: Reference, t: int, w: int, d: int) -> tuple[float, int, int] | None:
+    """أفضلُ خطوةٍ من ثلاث: كلمةٌ بكلمة، أو كلمتان من النصّ بكلمة (شطرٌ)، أو كلمةٌ بكلمتين (وصل)."""
+    toks = tx.toks
+    nw = len(ref.words)
+
+    def tk(a: int, n: int) -> str | None:
+        idx = [a + d * j for j in range(n)]
+        if any(i < 0 or i >= len(toks) for i in idx):
+            return None
+        return "".join(toks[i].key for i in sorted(idx))
+
+    def wk(a: int, n: int) -> str | None:
+        idx = [a + d * j for j in range(n)]
+        if any(i < 0 or i >= nw for i in idx):
+            return None
+        if len({ref.sura_of[ref.words[i].ayah][0] for i in idx}) != 1:
+            return None
+        return "".join(_wkey(ref, i) for i in sorted(idx))
+
+    best = None
+    for na, nq in ((1, 1), (2, 1), (1, 2)):
+        a, b = tk(t, na), wk(w, nq)
+        if a is None or b is None:
+            continue
+        r = 1.0 if a == b else (_ratio(a, b) if min(len(a), len(b)) >= 3 else 0.0)
+        if r >= TOKEN_RATIO and (best is None or r > best[0]):
+            best = (r, na, nq)
+    return best
+
+
+def _explicit(text: str) -> list[tuple[int, int]]:
+    """تنصيصُ المؤلف على القرآن: ما بين ﴿ ﴾، وما بين قوسين بعد «قوله تعالى» ونحوها — (بدايةُ القوس، بعد نهايته)."""
+    out = [(m.start(), m.end()) for m in re.finditer(r"﴿[^﴿﴾]{1,600}﴾", text)]
+    shadow, where = [], []
+    for i, ch in enumerate(text):
+        for c in normalize(ch) if not ch.isspace() else " ":
+            shadow.append(c)
+            where.append(i)
+    sh = "".join(shadow)
+    cue = re.compile(r"(?<!\S)(?:[وفبلك]?قوله|[وف]?قال|[وفل]?قول)\s+(?:الله\s+)?(?:تعالي|سبحانه(?:\s+وتعالي)?|عز\s+وجل)"
+                     r"[\s:،]*([(«\"“])")
+    for m in cue.finditer(sh):
+        o = where[m.start(1)]
+        close = BRACKETS[text[o]]
+        e = text.find(close, o + 1)
+        if 0 < e - o <= 600:
+            out.append((o, e + 1))
+    return sorted(set(out))
+
+
+def find(text: str, ref: Reference | None = None) -> list[Span]:
+    """كلُّ مقطعٍ قرآنيٍّ في `text` بقراره — قراءةٌ فقط، لا يغيّر شيئاً."""
+    ref = ref or reference()
+    tx = _Text(text)
+    cands = [_grow(tx, ref, c) for c in _cores(tx, ref) if c.t1 - c.t0 >= SEED_TOKENS]
+    ok = [c for c in cands if c.chars >= MIN_CHARS and c.t1 - c.t0 >= MIN_TOKENS and c.ratio >= DETECT_RATIO]
+    ok.sort(key=lambda c: (-(c.t1 - c.t0), -c.ratio, c.t0, c.ps))
+    chosen: list[_Cand] = []
+    for c in ok:
+        if all(c.t1 <= x.t0 or c.t0 >= x.t1 for x in chosen):
+            chosen.append(c)
+    spans = [_decide(tx, ref, c, cands) for c in chosen]
+    return _with_explicit(text, tx, spans)
+
+
+def _decide(tx: _Text, ref: Reference, c: _Cand, cands: list[_Cand]) -> Span:
+    """مطابقةٌ وحيدة (بنصّها) بفارقٍ واضح عن الثانية ⇒ إبدال؛ وإلا «﴿…﴾»."""
+    same = [x for x in cands if (x.t0, x.t1, x.a_off) == (c.t0, c.t1, c.a_off)]
+    texts: dict[str, tuple[float, list[dict], int]] = {}
+    for x in same:
+        refs, t = ref.slice_of(x.ps, x.pe)
+        r0, rs, fz = texts.get(t, (0.0, [], 0))
+        if refs[0] not in rs:
+            rs = rs + refs
+        texts[t] = (max(r0, x.ratio), rs, max(fz, x.fuzzy))
+    ranked = sorted(texts.items(), key=lambda kv: -kv[1][0])
+    best_text, (best, refs, fz) = ranked[0]
+    second = ranked[1][1][0] if len(ranked) > 1 else 0.0
+    # ومنافسٌ بمدًى آخر يتداخل معه (آيةٌ أخرى تطابق جزءاً منه): تشابهُه مقيساً على مدى هذا المقطع
+    n_here = len("".join(t.key for t in tx.toks[c.t0:c.t1])) - c.a_off
+    for x in cands:
+        if (x.t0, x.t1, x.a_off) == (c.t0, c.t1, c.a_off) or x.t1 <= c.t0 or x.t0 >= c.t1:
+            continue
+        if any(not (x.pe <= y.ps or x.ps >= y.pe) for y in same):
+            continue                          # الموضعُ نفسُه بمدًى أقصر: ليس منافساً
+        n_x = len("".join(t.key for t in tx.toks[x.t0:x.t1])) - x.a_off
+        matched = x.ratio * (n_x + x.chars) / 2
+        second = max(second, 2 * matched / (n_here + x.chars + max(0, n_here - n_x)))
+    a, b = _bounds(tx, c)
+    refs = sorted(refs, key=lambda r: (r["surah"], r["ayat"][0]))
+    sp = Span(a, b, "replaced", refs, best_text, round(best, 3), fz, found=tx.text[a:b])
+    if best < REPLACE_RATIO:
+        sp.status, sp.why = "withheld", "below_threshold"
+    elif best - second < MARGIN:
+        sp.status, sp.why = "withheld", "ambiguous"
+    if sp.status == "withheld":
+        sp.refs, sp.text = [], ""
+    return sp
+
+
+def _bounds(tx: _Text, c: _Cand) -> tuple[int, int]:
+    """حدّا المقطع في النصّ: من أوّل حرفٍ في أوّل كلمة (أو بعد حرف العطف الملتصق) إلى آخر حرفٍ في آخرها."""
+    t0 = tx.toks[c.t0]
+    if c.a_off:
+        a = t0.src[0] + 1
+        while a < t0.end and unicodedata.category(tx.text[a]) in ("Mn", "Mc"):
+            a += 1
+        a, _ = tx.letters(c.t0, a)
+    else:
+        a, _ = tx.letters(c.t0)
+    _, b = tx.letters(c.t1 - 1)
+    return a, b
+
+
+def _with_explicit(text: str, tx: _Text, spans: list[Span]) -> list[Span]:
+    """يضمّ قوسَي المؤلف حول مقطعٍ ملأهما، ويحجب ما نصّ المؤلفُ أنه قرآنٌ ولم يُردّ كلُّه إلى مرجعه."""
+    out: list[Span] = []
+    explicit = _explicit(text)
+    for sp in spans:
+        a = sp.start
+        while a > 0 and text[a - 1].isspace():
+            a -= 1
+        b = sp.end
+        while b < len(text) and text[b].isspace():
+            b += 1
+        if a > 0 and b < len(text) and text[a - 1] in BRACKETS and text[b] == BRACKETS[text[a - 1]]:
+            sp.start, sp.end = a - 1, b + 1
+        out.append(sp)
+    for o, e in explicit:
+        inner = skeleton(text[o + 1:e - 1])
+        covered = [sp for sp in out if sp.start <= o and e <= sp.end]
+        if covered or len(inner) < 2:
+            continue
+        # ⛔ تنصيصٌ صريحٌ لم يُغطَّ كلُّه بمقطعٍ واحد: يُحجب كلُّه (ويسقط ما وقع داخله)
+        out = [sp for sp in out if sp.end <= o or sp.start >= e]
+        out.append(Span(o, e, "withheld", why="cue_unresolved", found=text[o:e]))
+    return sorted(out, key=lambda s: s.start)
+
+
+# ───────────────────────────── التحويل ─────────────────────────────
+
+def _marker(sp: Span, ref: Reference) -> str:
+    return f"{OPEN}{GAP}{CLOSE}" if sp.status == "withheld" else f"{OPEN}{sp.text}{CLOSE} [{ref.label(sp.refs)}]"
+
+
+def _record(sp: Span, start: int, end: int, fld: str) -> dict:
+    rec = {"field": fld, "start": start, "end": end, "status": sp.status, "ref_sha256": REF_SHA256}
+    if sp.status == "replaced":
+        rec.update(refs=sp.refs, ratio=sp.ratio)
+        if sp.fuzzy:
+            rec["fuzzy"] = sp.fuzzy
+        if any((r["surah"], a) in SPACING_MODIFIED for r in sp.refs for a in range(r["ayat"][0], r["ayat"][1] + 1)):
+            rec["spacing_modified"] = True      # معدَّلةُ المسافات في «مصحفك»: لا تُنسب إلى Tanzil كما هي
+    else:
+        rec["why"] = sp.why
+    return rec
+
+
+def _segments(value: str, recs: list[dict]) -> list[tuple[int, int]]:
+    """ما بين العلامات المسجَّلة: يُكشف كلُّ جزءٍ وحده فلا يمتدّ مقطعٌ عبر علامة."""
+    cuts, pos = [], 0
+    for r in sorted(recs, key=lambda r: r["start"]):
+        cuts.append((pos, r["start"]))
+        pos = r["end"]
+    cuts.append((pos, len(value)))
+    return [(a, b) for a, b in cuts if b > a]
+
+
+def transform(value: str, fld: str, recs: list[dict] | None = None,
+              ref: Reference | None = None) -> tuple[str, list[dict], list[Span]]:
+    """يُبدل كلَّ مقطعٍ قرآنيٍّ في `value` حتى لا يبقى مقطعٌ خارج العلامات (نقطةٌ ثابتة)."""
+    ref = ref or reference()
+    recs = list(recs or [])
+    seen: list[Span] = []
+    for _ in range(4):
+        hits = []
+        for a, b in _segments(value, recs):
+            hits += [(a, sp) for sp in find(value[a:b], ref)]
+        if not hits:
+            break
+        for a, sp in sorted(hits, key=lambda h: -(h[0] + h[1].start)):
+            s, e = a + sp.start, a + sp.end
+            mk = _marker(sp, ref)
+            value = value[:s] + mk + value[e:]
+            delta = len(mk) - (e - s)
+            recs = [dict(r, start=r["start"] + delta, end=r["end"] + delta) if r["start"] >= e else r for r in recs]
+            recs.append(_record(sp, s, s + len(mk), fld))
+            seen.append(sp)
+    return value, sorted(recs, key=lambda r: r["start"]), seen
+
+
+def _fields(c: Corpus):
+    """الحقولُ التي يراها المستخدم: مقتطفُ كلّ موضعٍ يُشحن نصُّه (INV-09)، وجسمُ كلّ نصّ (شروحٌ وأسئلةٌ وعللٌ…)."""
+    from .trust import shippable_excerpt
+    for k, t in sorted(c.types.items()):
+        e = c.entities[k]
+        if t == "Locus" and e.get("excerpt") and shippable_excerpt(c, e):
+            yield k, "excerpt"
+        elif t == "Text" and e.get("body"):
+            yield k, "body"
+
+
+def apply(c: Corpus) -> dict:
+    """يحوّل **نسخة الحزمة** في مكانها: لكلّ كيانٍ فيه لفظٌ قرآنيٌّ `quran_spans` والنصُّ من المرجع.
+
+    ⛔ `excerpt_hash` لا يُمسّ: بصمةُ المقتطف كما في الطبعة (هويّتُه وتحقّقُه من المخزن قبل التحويل).
+    """
+    ref = reference()
+    stats = {"entities": 0, "replaced": 0, "withheld": 0}
+    for k, fld in list(_fields(c)):
+        e = c.entities[k]
+        old = [r for r in e.get("quran_spans", []) if r.get("field") == fld]
+        value, recs, seen = transform(e[fld], fld, old, ref)
+        if not seen:
+            continue
+        others = [r for r in e.get("quran_spans", []) if r.get("field") != fld]
+        c.entities[k] = dict(e, **{fld: value, "quran_spans": others + recs})
+        stats["entities"] += 1
+        for sp in seen:
+            stats[sp.status] += 1
+    return stats
+
+
+# ───────────────────────────── الحارس ─────────────────────────────
+
+def check_value(value: str, recs: list[dict], ref: Reference | None = None) -> list[str]:
+    """(١) كلُّ ﴿…﴾ مسجَّلٌ، ونصُّه يساوي المرجعَ حرفاً ويقع في آياته، وإحالتُه تطابق؛ (٢) لا لفظَ قرآنيٌّ خارجها."""
+    ref = ref or reference()
+    errs: list[str] = []
+    by = {(r["start"], r["end"]): r for r in recs}
+    seen = set()
+    for m in MARKER.finditer(value):
+        r = by.get((m.start(), m.end()))
+        if r is None:
+            errs.append(f"﴿…﴾ غيرُ مسجَّلٍ في quran_spans: «{m.group(0)[:40]}»")
+            continue
+        seen.add((m.start(), m.end()))
+        if r.get("ref_sha256") != REF_SHA256:
+            errs.append(f"بصمةُ المرجع في السجلّ ليست المثبّتة: {r.get('ref_sha256', '')[:12]}")
+        if r["status"] == "withheld":
+            if m.group(1) != GAP or m.group(2) is not None:
+                errs.append(f"مقطعٌ محجوبٌ يحمل نصاً أو إحالة: «{m.group(0)[:40]}»")
+            continue
+        refs = r.get("refs") or []
+        if not refs:
+            errs.append(f"مقطعٌ مُبدَلٌ بلا إحالة: «{m.group(1)[:30]}»")
+            continue
+        try:
+            want = {ref.render(x) for x in refs}
+            inside = all(m.group(1) in ref.joined(x) for x in refs)
+            label = ref.label(refs)
+        except (KeyError, ValueError, IndexError) as ex:
+            errs.append(f"إحالةٌ غير صالحة {refs}: {ex}")
+            continue
+        if want != {m.group(1)} or not inside:
+            errs.append(f"نصٌّ قرآنيٌّ لا يساوي المرجع حرفاً [{label}]: «{m.group(1)[:40]}»")
+        if m.group(2) != label:
+            errs.append(f"الإحالةُ المعروضة «{m.group(2)}» ليست «{label}»")
+    for r in recs:
+        if (r["start"], r["end"]) not in seen:
+            errs.append(f"سجلٌّ في quran_spans بلا علامةٍ في موضعه [{r['start']}:{r['end']}]")
+    for a, b in _segments(value, [r for r in recs if (r["start"], r["end"]) in seen]):
+        for sp in find(value[a:b], ref):
+            errs.append(f"لفظٌ قرآنيٌّ غيرُ معلَّم «{sp.found[:50]}»")
+    return errs
+
+
+def guard(c: Corpus) -> list[str]:
+    """حارسُ البناء (INV-14): يسقط على أيّ لفظٍ قرآنيٍّ لا يساوي أصلَه، أو غيرِ معلَّم، أو سجلٍّ معلّق."""
+    ref = reference()
+    errs: list[str] = []
+    for k, fld in _fields(c):
+        e = c.entities[k]
+        recs = [r for r in e.get("quran_spans", []) if r.get("field") == fld]
+        errs += [f"{k}: {x} (INV-14)" for x in check_value(e[fld], recs, ref)]
+    return errs
+
+
+def hits(text: str) -> list[str]:
+    """للحرّاس الأخرى (الشروح): نصوصُ المقاطع القرآنية في نصٍّ حرّ، بلا قرار."""
+    return [sp.found for sp in find(text)]
+
+
+# ───────────────────────────── تقرير القراءة ─────────────────────────────
+
+def scan(c: Corpus) -> list[dict]:
+    """كشفٌ بلا تحويل على كلّ حقلٍ يراه المستخدم — للقياس والتقرير."""
+    out = []
+    for k, fld in _fields(c):
+        for sp in find(c.entities[k][fld]):
+            out.append({"id": k, "field": fld, "status": sp.status, "why": sp.why, "ratio": sp.ratio,
+                        "fuzzy": sp.fuzzy, "refs": [f"{r['surah']}:{r['ayat'][0]}" + (f"-{r['ayat'][1]}" if r['ayat'][1] != r['ayat'][0] else "")
+                                                     for r in sp.refs], "found": sp.found, "text": sp.text})
+    return out
+
+
+def main(argv: list[str]) -> int:
+    if argv[:1] == ["scan"] and len(argv) > 1:
+        from .pack import pack_corpus
+        rows = scan(pack_corpus(argv[1]))
+        for r in rows:
+            print(json.dumps(r, ensure_ascii=False))
+        print(f"✓ {len(rows)} مقطعاً قرآنياً في {len({r['id'] for r in rows})} كياناً", file=sys.stderr)
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
