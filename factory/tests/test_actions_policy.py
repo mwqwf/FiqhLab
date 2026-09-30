@@ -86,5 +86,21 @@ class CriticalStepTest(unittest.TestCase):
         self.assertIn("GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}", text)
         self.assertIn("timeout-minutes: 25", text, "⛔ السقفُ لا يُرفع بلا إذن (D-058)")
 
+
+class FactoryRunSafetyTest(unittest.TestCase):
+    """دروسُ الشوط 36683592890 (2026-09-30)."""
+
+    wf = (ROOT / ".github" / "workflows" / "factory-daily.yml").read_text(encoding="utf-8")
+
+    def test_manual_default_is_the_narrow_step_not_the_whole_line(self):
+        self.assertRegex(self.wf, r"default:\s*critical\b",
+                         "ضغطُ «Run workflow» بلا اختيارٍ شغّل الخطّ كلّه فأنفق 25 دقيقة على غير المقصود")
+
+    def test_commit_step_locks_ids_before_committing(self):
+        step = self.wf[self.wf.index("إيداعُ ما أنتجه الخطّ ودفعُه"):]
+        step = step[:step.index("git commit")]
+        self.assertIn("claims --lock", step, "شوطٌ مقطوعٌ عند السقف أودع دعاوى بلا قفل فاحمرّ main")
+
+
 if __name__ == "__main__":
     unittest.main()

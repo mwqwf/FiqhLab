@@ -18,7 +18,7 @@ on:
       step:
         description: 'خطوةٌ واحدة بدل الخطّ كلِّه (تستعملها الجلسةُ السحابية التي لا تملك مفاتيح)'
         required: false
-        default: all
+        default: critical   # ⛔ الشوطُ اليدويّ بلا اختيارٍ لا يُنفق على الخطّ كلّه (وقع 2026-09-30: الشوط 36683592890)
         type: choice
         options: [all, critical, extract, repair, reextract, values, adjudicate, books, audit, corroborate, sabab, edges, translate, pack]
   # ⚡ زنادُ الجلسة السحابية (D-065): الجلسةُ **تملك الدفعَ ولا تملك `workflow_dispatch`**
@@ -125,6 +125,9 @@ jobs:
         run: |
           git config user.name  'FiqhLab Factory'
           git config user.email '199390446+mwqwf@users.noreply.github.com'
+          # ⛔ القفلُ هنا لا في آخر الخطّ وحده: إن قُطع الشوطُ عند السقف أُودعت دعاوى بلا قفل فاحمرّ `main`
+          #    (وقع 2026-09-30). والقفلُ إلحاقيٌّ لا يمحو شيئاً (INV-08)، وإن فسدت المدوّنة رفض ولم يُقفل.
+          (cd factory && python -m fiqhlab_factory.claims --lock) || echo '⚠️ تعذّر قفلُ المعرّفات — راجع الخلاصة'
           git add -A claims qa factory/books.json factory/store ops/out packs
           if git diff --cached --quiet; then
             echo 'لا جديد اليوم'

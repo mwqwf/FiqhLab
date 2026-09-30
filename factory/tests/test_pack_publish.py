@@ -104,10 +104,15 @@ esac
             bin_dir.mkdir()
             (bin_dir / "curl").write_text(fake, encoding="utf-8")
             (bin_dir / "curl").chmod(0o755)
+            # ⛔ مشغّلُ Actions فيه `gh` حقيقيّ، فكان الاختبارُ يسلك طريقَ `gh` برمزٍ مزيّف فيسقط بـ401
+            #    (الشوط 36684336047) بينما يمرّ في حاويةٍ بلا `gh`. فيُزرع `gh` فاشلٌ ويُفرض الطريقُ صراحةً:
+            #    إن سُلك `gh` سقط الاختبار، فهو يقيس الطريقَ بلا `gh` في كل بيئة.
+            (bin_dir / "gh").write_text("#!/usr/bin/env bash\necho 'gh لا يُستعمل هنا' >&2; exit 97\n", encoding="utf-8")
+            (bin_dir / "gh").chmod(0o755)
             calls = root / "calls.txt"
             env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}",
                    "CALLS": str(calls), "GITHUB_TOKEN": "fake", "GH_TOKEN": "fake",
-                   "FIQHLAB_PACKS_REPO": "mwqwf/fiqhlab-packs"}
+                   "FIQHLAB_PACKS_REPO": "mwqwf/fiqhlab-packs", "FIQHLAB_PUBLISH_VIA": "rest"}
             env.pop("FIQHLAB_REPO", None)
             r = subprocess.run(["bash", str(PUBLISH), str(_pack(root / "pack", dev=False))],
                                capture_output=True, text=True, encoding="utf-8", env=env, timeout=120)

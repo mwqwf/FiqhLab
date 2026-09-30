@@ -180,3 +180,25 @@ class RotationTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExhaustedNamesTheCauseTest(unittest.TestCase):
+    """الشوط 36683592890: «نفدت الحصة» بعد صفر نداءٍ ناجح لا يقول شيئاً — والسببُ يُذكر بلا مفتاح."""
+
+    def test_every_dead_model_names_its_http_cause_without_the_key(self):
+        import io
+        import urllib.error
+
+        def boom(self, model, key, parts, json_mode):
+            body = io.BytesIO(f'{{"error":"unknown model {model}", "key":"{key}"}}'.encode())
+            raise urllib.error.HTTPError("https://x", 404, "nf", {}, body)
+
+        with mock.patch.dict(os.environ, {"GITHUB_MODELS_TOKEN": "SECRET-TOKEN"}, clear=True), \
+             mock.patch.object(llm.Client, "_call", boom):
+            c = llm.Client(["github:openai/gpt-4.1-mini"])
+            with self.assertRaises(llm.Exhausted) as cm:
+                c.ask("س")
+        msg = str(cm.exception)
+        self.assertIn("github:openai/gpt-4.1-mini: HTTP 404", msg)
+        self.assertIn("unknown model", msg)
+        self.assertNotIn("SECRET-TOKEN", msg, "المفتاحُ لا يُطبع في سجلٍّ يُودَع")
