@@ -2,7 +2,7 @@
 
 المدخل: JSONL من ocr_gemini ({leaf, page_label, body, margin}). المخرج: factory/store/<name>.jsonl
 بمقاطع {path, page, leaf, origin, text}: المتن `author`، والهامش `modern_addition` (D-014: لا يُعدّ متن المؤلف).
-تشغيل: python -m fiqhlab_factory.ingest <name> <ocr_glob...>
+تشغيل: python -m fiqhlab_factory.ingest <name> <ocr_glob...> [--margin=other_work] [--replace]
 """
 from __future__ import annotations
 
@@ -80,16 +80,33 @@ def segments(pages: list[dict], margin_origin: str = "modern_addition") -> list[
     return out
 
 
+def lost_kutub(store_file: Path, new_segs: list[dict]) -> set[str]:
+    """كتبُ المخزن القائم التي لا يحملها الإدخالُ الجديد (فيمحوها لو كُتب)."""
+    if not store_file.exists():
+        return set()
+    old = {json.loads(ln)["path"][0] for ln in store_file.read_text(encoding="utf-8").splitlines() if ln.strip()}
+    return old - {s["path"][0] for s in new_segs}
+
+
 def main(argv: list[str]) -> int:
     # --margin=other_work: الهامش كتاب آخر (مثل الشرح الكبير تحت المغني)، لا إضافة محقق؛ ولا يُنسب إلى المصدر في الحالين
     margin_origin = next((a.split("=", 1)[1] for a in argv if a.startswith("--margin=")), "modern_addition")
-    argv = [a for a in argv if not a.startswith("--margin=")]
+    replace = "--replace" in argv
+    argv = [a for a in argv if not a.startswith("--margin=") and a != "--replace"]
     name, patterns = argv[0], argv[1:]
     pages = [json.loads(ln) for pat in patterns for f in glob.glob(pat)
              for ln in Path(f).read_text(encoding="utf-8").splitlines() if ln.strip()]
     pages = [{**p, **shape(p)} for p in pages]  # سطور قديمة قبل توحيد الشكل
     segs = segments(pages, margin_origin)
     out = STORE / f"{name}.jsonl"
+    # ⛔⛔ الإدخالُ يكتب المخزنَ كلَّه من جديد. فإدخالُ مجلَّدٍ آخر من الكتاب نفسه (أبوابُ الصلاة من ج1
+    #    بعد الفرائض من ج6) كان سيمحو الفرائضَ صامتاً وعليها دعاوى مقفلة. فيُرفض ما لم يُطلب `--replace`.
+    lost = sorted(lost_kutub(out, segs))
+    if lost and not replace:
+        print(f"⛔ {out.name}: الإدخالُ يمحو كتباً قائمةً في المخزن ({'، '.join(lost[:5])}"
+              f"{'…' if len(lost) > 5 else ''}) — مجلَّدٌ آخر يحتاج مخزناً آخر، أو `--replace` عن علم",
+              file=sys.stderr)
+        return 2
     out.write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in segs), encoding="utf-8")
     kutub = sorted({s["path"][0] for s in segs})
     print(f"✓ {out.name}: {len(pages)} صفحة ← {len(segs)} مقطعاً · {len(kutub)} كتاباً")

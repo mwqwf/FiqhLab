@@ -5,7 +5,11 @@ M3.1 تقسيم الباب إلى قطع صفحات · M3.2 مسودات بنم�
 M3.5 جداول قرار لكل مذهب · M3.6 طابور مراجعة للمختلف عليه · M3.8 التكلفة في llm_usage.jsonl.
 
 الناتج: claims/<pack>/<source>.<part>.jsonl (مصدر الحقيقة، D-006) و qa/review_queue.jsonl.
-تشغيل: python -m fiqhlab_factory.extract <pack> <source-id> "<كتاب>" [pages_per_chunk]
+تشغيل: python -m fiqhlab_factory.extract <pack> <source-id> "<كتاب>" [pages_per_chunk] [--scope=x] [--leaves=a-b]
+  `--scope`: وسمٌ لاتينيّ يُلحق بوسم القطعة حين يُستخرج أكثرُ من كتابٍ من المصدر نفسه في الحزمة نفسها
+  (الطهارة: الوضوء والغسل والتيمم…) — وإلا تصادمت القطعُ التي تبدأ بالصفحة نفسها فتُخطّي الثانيةُ ظنّاً
+  أنها استئناف. `--leaves`: قصرُ الباب على مدى أوراقٍ، لأن فهرس الطبعة يدخل المخزنَ أحياناً بعناوين
+  الكتب نفسها (فهرست الجزء الأول في بداية المجتهد، الأوراق 394–420). والافتراضيّ بلاهما كما كان حرفاً.
 """
 from __future__ import annotations
 
@@ -17,16 +21,15 @@ import re
 import sys
 from pathlib import Path
 
-from .arabic import normalize
+from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
-from .llm import EXTRACTOR, VERIFIER, Client
+from .llm import EXTRACTOR, VERIFIER, Client, affirmed
 from .trust import excerpt_hash, load_store
+from .sabab import REJECTED as SABAB_REJECTED, SABABS, judge, sabab_rows
 
 MADHHABS = ["hanafi", "maliki", "shafii", "hanbali", "zahiri", "other"]
 HUKMS = ["WAJIB", "MANDUB", "MUBAH", "MAKRUH", "HARAM", "SAHIH", "BATIL", "FASID", "JAIZ", "LA_YAJUZ",
          "SHART", "MANI", "SABAB", "THABIT", "MUNTAFI"]
-SABABS = ["thubut_khabar", "umum_khusus", "itlaq_taqyid", "taarud_qiyas_khabar", "ishtirak_lafzi", "mafhum",
-          "haqiqa_majaz", "naskh", "taarud_adilla", "other"]
 
 EXTRACT_PROMPT = """أنت مساعد في مصنع بيانات فقهية. أمامك نص من كتاب «{title}» مقسوماً بصفحاته.
 استخرج **كل مسألة خلافية أو إجماعية** يذكرها النص، ولا تضف شيئاً ليس في النص (لا من علمك).
@@ -95,6 +98,12 @@ def snap(excerpt: str, pages: dict[int, str], page_hint: int | None) -> tuple[in
     needle = normalize(excerpt)
     if len(needle) < 8:
         return None
+    # ⛔ رقمُ الصفحة من جواب النموذج قد يأتي نصّاً («12») أو معطوباً: كان `abs(int - str)` يُسقط
+    #    القطعةَ كلَّها بعد أن دُفع ثمنُ استخراجها، فيُعاد النداءُ نفسُه في الشوط التالي.
+    try:
+        page_hint = int(page_hint) if page_hint is not None else None
+    except (TypeError, ValueError):
+        page_hint = None
     order = sorted(pages, key=lambda p: (p != page_hint, abs((p or 0) - (page_hint or 0))))
     for p in order:
         if needle in normalize(pages[p]):
@@ -118,10 +127,61 @@ def slug(s: str) -> str:
     return s or "x"
 
 
-def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
-    segs = [s for s in load_store(source_id) if s["path"][0] == kitab and s["origin"] == "author"]
+SCOPE_RE = re.compile(r"^[a-z][a-z0-9]*$")
+
+
+def chunk_tag(first_page: int, scope: str = "") -> str:
+    """وسمُ القطعة في المعرّفات: `b<الصفحة>` كما كان، ويُلحق به النطاقُ إن وُجد (`b5wudu`).
+
+    ⛔ يُلحق بالوسم ولا يُجعل مكوّناً جديداً: `repair` و`reextract` يقرآن نطاقَ المسألة من أول
+    مكوّنين (`<pack>.b<page>`)، ومكوّنٌ ثالثٌ كان سيُفسد ربطَ متغيّراتها. ويبدأ بحرفٍ كي لا يلتبس
+    `b5` + `12` بـ`b512`.
+    """
+    if scope and not SCOPE_RE.match(scope):
+        raise SystemExit(f"نطاقٌ غير صالح «{scope}»: حروفٌ لاتينية صغيرة وأرقام، يبدأ بحرف")
+    return f"b{first_page}{scope}"
+
+
+def part_name(source_id: str, first_page: int, scope: str = "") -> str:
+    """اسمُ ملفّ القطعة؛ وبلا نطاقٍ هو الاسمُ القديمُ نفسه فيبقى استئنافُ الفرائض كما هو."""
+    return f"{slug(source_id.split(':')[1])}.p{first_page}{scope}"
+
+
+def select_segments(segs: list[dict], kitab: str, leaves: tuple[int, int] | None = None) -> list[dict]:
+    """مقاطعُ المتن في الكتاب المطلوب، مقصورةً على مدى أوراقٍ إن أُعطي (يُقصى به الفهرس)."""
+    out = [s for s in segs if s["path"][0] == kitab and s["origin"] == "author"]
+    if leaves is not None:
+        a, z = leaves
+        out = [s for s in out if s.get("leaf") is not None and a <= s["leaf"] <= z]
+    return out
+
+
+def parse_args(argv: list[str]) -> dict:
+    """الموضعيّةُ كما كانت (pack source kitab [per_chunk])، والعلمان اختياريّان."""
+    scope, leaves, pos = "", None, []
+    for x in argv:
+        if x.startswith("--scope="):
+            scope = x.split("=", 1)[1]
+        elif x.startswith("--leaves="):
+            a, _, z = x.split("=", 1)[1].partition("-")
+            leaves = (int(a), int(z))
+            if leaves[0] > leaves[1]:
+                raise SystemExit(f"مدى أوراقٍ مقلوب: {x}")
+        else:
+            pos.append(x)
+    if len(pos) < 3:
+        raise SystemExit("الاستعمال: extract <pack> <source-id> <كتاب> [pages_per_chunk] [--scope=x] [--leaves=a-b]")
+    chunk_tag(0, scope)  # يرفض النطاقَ الفاسدَ قبل أي نداء نموذج
+    return {"pack": pos[0], "source_id": pos[1], "kitab": pos[2],
+            "per_chunk": int(pos[3]) if len(pos) > 3 else 4, "scope": scope, "leaves": leaves}
+
+
+def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = "",
+        leaves: tuple[int, int] | None = None) -> dict:
+    chunk_tag(0, scope)  # يرفض النطاقَ الفاسدَ قبل أي نداء نموذج
+    segs = select_segments(load_store(source_id), kitab, leaves)
     if not segs:
-        raise SystemExit(f"لا نص في المخزن لـ{source_id} > {kitab}")
+        raise SystemExit(f"لا نص في المخزن لـ{source_id} > {kitab}" + (f" في الأوراق {leaves[0]}–{leaves[1]}" if leaves else ""))
     src = next(json.loads(ln) for ln in (ROOT / "claims" / "common" / "sources.jsonl").read_text(encoding="utf-8").splitlines()
                if ln.strip() and json.loads(ln)["id"] == source_id)
     title = src["title"]
@@ -141,7 +201,8 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
         if k % shards != shard:
             continue
         chunk = page_nums[ci:ci + per_chunk]
-        part = f"{slug(source_id.split(':')[1])}.p{chunk[0]}"
+        part = part_name(source_id, chunk[0], scope)
+        tag = chunk_tag(chunk[0], scope)
         out_file = out_dir / f"{part}.jsonl"
         if out_file.exists():  # استئناف
             continue
@@ -151,11 +212,27 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                                                      sababs="|".join(SABABS), text=text), tag=f"extract:{part}")
         rows: list[dict] = []
         masail = draft.get("masail", []) if isinstance(draft, dict) else draft if isinstance(draft, list) else []
+        # ⛔ التصادمُ داخل القطعة (قِيس 2026-09-29): `dedupe` يُبقي أوّلَ الكيانين بالمعرّف نفسه ويُسقط
+        #    الثاني صامتاً. فمتغيّران بمفتاحٍ واحدٍ وتعريفين في مسألتين صار الثاني يقرأ تعريفَ الأوّل
+        #    («الخرقاء» قرأت «اجتماع زوج…» من «الأكدرية» في ص292، وقيمةُ «بنت وأخت وجد» سقطت في ص78).
+        used_mids: set[str] = set()
+        var_sigs: dict[str, str] = {}
         for m in (x for x in masail if isinstance(x, dict)):
-            mid = f"masala:{pack}.b{chunk[0]}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
-            var_ids = []
+            base_mid = f"masala:{pack}.{tag}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
+            mid, dup = base_mid, 1
+            while mid in used_mids:  # مسألتان بمفتاحٍ واحد في القطعة: الثانية لا تُسقط بل تُرقَّم
+                dup += 1
+                mid = f"{base_mid}.{dup}"
+            used_mids.add(mid)
+            var_ids, remap = [], {}
             for v in (x for x in m.get("variables") or [] if isinstance(x, dict)):
-                vid = f"var:{pack}.b{chunk[0]}.{slug(v.get('key', ''))}"  # نطاق القطعة: لا تصادم بين تعريفين
+                vid = f"var:{pack}.{tag}.{slug(v.get('key', ''))}"  # نطاق القطعة
+                sig = variable_signature(v)
+                if var_sigs.setdefault(vid, sig) != sig:
+                    # المفتاحُ نفسُه بتعريفٍ آخر: يُنسب المتغيّرُ إلى مسألته، ويُعاد ربطُ شروطها إليه
+                    own = masala_scoped_var(vid, mid, pack, tag)
+                    remap[vid], vid = own, own
+                    var_sigs.setdefault(vid, sig)
                 var_ids.append(vid)
                 rows.append({"entity": "Variable", "id": vid, "name_key": f"text:{vid[4:]}.name",
                              "type": v.get("type") if v.get("type") in ("bool", "enum", "int") else "bool",
@@ -170,6 +247,25 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
             rows += texts(mid, f"{mid[7:]}.title", "title", m.get("title_ar", ""), m.get("title_en", ""))
             rows += texts(mid, f"{mid[7:]}.q", "question", m.get("question_ar", ""), m.get("question_en", ""))
             stats["masail"] += 1
+            # سببُ الخلاف: كان يُطلب من النموذج ثم يُهمل (D-094)؛ لا يُكتب إلا ما وافق عليه المحقّق
+            sb = m.get("sabab") if isinstance(m.get("sabab"), dict) else None
+            if sb and sb.get("type") in SABABS and sb["type"] != "other":
+                got = snap(sb.get("excerpt", ""), page_text, sb.get("page"))
+                sseg = next((sg for sg in pages[got[0]] if got[1] in normalize(sg["text"])), None) if got else None
+                if not sseg:
+                    append(review, {"why": "مقتطف سبب الخلاف غير موجود في النص (INV-01)", "masala": mid, "draft": sb})
+                else:
+                    shown_sb = literal(got[1], sseg["text"]) or got[1]
+                    ok, sv, svm = judge(ver, title=title, excerpt=shown_sb, question=m.get("question_ar", ""),
+                                        sabab_type=sb["type"], tag=f"verify:sabab:{mid}")
+                    stats["sabab"] = stats.get("sabab", 0) + ok
+                    if ok:
+                        rows += sabab_rows(mid=mid, sabab_type=sb["type"], excerpt=shown_sb, page=got[0],
+                                           path=sseg["path"], source_id=source_id, model=model,
+                                           version="m3.v1", run=part, vmodel=svm)
+                    else:
+                        append(review, {"why": SABAB_REJECTED, "masala": mid, "excerpt": shown_sb,
+                                        "type": sb["type"], "verifier": sv, "model": svm})
             seen: dict[str, int] = {}
             for q in (x for x in m.get("aqwal") or [] if isinstance(x, dict)):
                 madhhab = q.get("madhhab") if q.get("madhhab") in MADHHABS else "other"
@@ -191,9 +287,9 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                     append(review, {"why": "مقتطف يعبر عنواناً", "qawl": qid, "excerpt": excerpt})
                     continue
                 stats["snapped"] += 1
-                lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{excerpt}".encode()).hexdigest()[:16]
+                shown = literal(excerpt, seg["text"]) or excerpt   # المقتطف بنصّ الطبعة لا بتطبيعه
                 who = q.get("holder") or madhhab
-                cond = bind(q.get("conditions") or {"const": True}, f"{pack}.b{chunk[0]}")
+                cond = remap_vars(bind(q.get("conditions") or {"const": True}, f"{pack}.{tag}"), remap)
                 if cond is None or not expr_vars(cond) <= set(var_ids):
                     # يُسمّى المتغيّر الغريب بنصّه: «شرطٌ غريب» بلا اسمٍ لا يُعالَج
                     stray = sorted(expr_vars(cond) - set(var_ids)) if cond is not None else []
@@ -204,34 +300,21 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4) -> dict:
                 # القيد يُعرض بألفاظ المسألة لا بلغة الآلة، ويُسأل عنه **منفصلاً** عن النسبة:
                 # خلطُهما كان يُنتج اعتراضاً على دعوى النسبة لأن المقتطف لم يذكر شرطاً مصاغاً JSON.
                 cond_ar = arabic_condition(cond, q.get("conditions"), m.get("variables") or [])
-                verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=excerpt, who=who,
+                verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=shown, who=who,
                                                                question=m.get("question_ar", ""), hukm=hukm,
                                                                cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar
                                                                      else "ولا قيد مع هذا القول.")),
                                           tag=f"verify:{qid}")
-                agree = bool((verdict or {}).get("agree"))
                 # رأيُ المدقّق في القيد يُسجَّل ولا يُسقط النسبة: قيدٌ لا يذكره المقتطف قد يكون
-                # مأخوذاً من سياق المسألة، وحكمُه إلى الإنسان (M3.6).
-                cond_ok = (verdict or {}).get("condition_supported")
+                # مأخوذاً من سياق المسألة، وحكمُه إلى الإنسان (M3.6). والصفوفُ من `claim_rows`
+                # وحدها — موضعُ الرتبة الواحد لمسارات المصنع كلّها (كانت هنا نسخةٌ ثانيةٌ منه).
+                agree = affirmed((verdict or {}).get("agree"))
                 stats["agreed" if agree else "disputed"] += 1
-                cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]  # دعوى لكل قول ولو اشتركا في المقتطف
-                rows.append({"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
-                             "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)})
-                rows.append({"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
-                             "statement": f"{who}: {hukm}", "locus_ids": [lid],
-                             "extractor": {"model": model, "version": "m3.v1", "run": part},
-                             "verifier": {"models": [vmodel], "agree": agree,
-                                          **({"condition_supported": bool(cond_ok)} if cond_ok is not None else {})},
-                             "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"})
-                rows.append({"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab,
-                             **({"holder": q["holder"]} if q.get("holder") else {}), "rank_in_madhhab": "unknown",
-                             "ruling": {"hukm": hukm, "conditions": cond}, "trust": "R1" if agree else "R0",
-                             "claims": [cid]})
-                if agree:
-                    rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": madhhab + (f".{n}" if n > 1 else ""),
-                                 "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
-                else:
-                    append(review, {"why": "النموذج الثاني لم يوافق", "qawl": qid, "excerpt": excerpt,
+                rows += claim_rows(qid=qid, mid=mid, madhhab=madhhab, holder=q.get("holder") or "", hukm=hukm,
+                                   cond=cond, excerpt=excerpt, page=page, seg=seg, source_id=source_id,
+                                   model=model, run=part, vmodel=vmodel, verdict=verdict)
+                if not agree:
+                    append(review, {"why": "النموذج الثاني لم يوافق", "qawl": qid, "excerpt": shown,
                                     "verifier": verdict, "model": vmodel})
         out_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in dedupe(rows)), encoding="utf-8")
         print(f"✓ {part}: {stats}", flush=True)
@@ -258,6 +341,50 @@ def bind(e, pack: str):
     return None
 
 
+def variable_signature(v: dict) -> str:
+    """ما يجعل متغيّرين «واحداً»: النوعُ والقيمُ والدورُ والاسمان ونصوصُ القيم. تكرارٌ مطابقٌ مشتركٌ مقبول."""
+    keys = ("type", "values", "role", "ar", "en", "values_ar", "values_en")
+    return json.dumps({k: v.get(k) for k in keys}, ensure_ascii=False, sort_keys=True, default=str)
+
+
+def masala_scoped_var(vid: str, mid: str, pack: str, tag: str) -> str:
+    """`var:<pack>.<tag>.<key>` ← `var:<pack>.<tag>.<ذيل المسألة>.<key>` (متغيّرٌ يخصّ مسألته)."""
+    prefix = f"{pack}.{tag}."
+    return f"var:{prefix}{mid[len('masala:') + len(prefix):]}.{vid[len('var:') + len(prefix):]}"
+
+
+def remap_vars(expr, remap: dict[str, str]):
+    """يستبدل معرّفات المتغيّرات في الشرط؛ الشرطُ المعطوب (None) يبقى None."""
+    if not remap or not isinstance(expr, dict):
+        return expr
+    if "var" in expr:
+        return dict(expr, var=remap.get(expr["var"], expr["var"]))
+    for k in ("all", "any"):
+        if k in expr:
+            return {k: [remap_vars(x, remap) for x in expr[k]]}
+    if "not" in expr:
+        return {"not": remap_vars(expr["not"], remap)}
+    return expr
+
+
+def bind_to_masala(cond, masala: dict):
+    """لأدوات الإصلاح: شرطٌ رُبط بنطاق القطعة يُعاد إلى متغيّر المسألة الخاصّ إن كان لها (انظر `run`)."""
+    mine = set(masala.get("variables", []))
+    if not isinstance(cond, dict):
+        return cond
+    tail = masala["id"][len("masala:"):].split(".", 2)
+    if len(tail) < 3:
+        return cond
+    remap = {}
+    for v in expr_vars(cond):
+        if v in mine:
+            continue
+        own = masala_scoped_var(v, masala["id"], tail[0], tail[1])
+        if own in mine:
+            remap[v] = own
+    return remap_vars(cond, remap)
+
+
 def texts(owner: str, key: str, kind: str, ar: str, en: str) -> list[dict]:
     out = []
     for lang, body in (("ar", ar), ("en", en)):
@@ -271,26 +398,34 @@ def texts(owner: str, key: str, kind: str, ar: str, en: str) -> list[dict]:
 def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond: dict,
                excerpt: str, page: int, seg: dict, source_id: str,
                model: str, run: str, vmodel: str, verdict: dict | None,
-               table_scope: str | None = None) -> list[dict]:
+               table_scope: str | None = None, version: str = "m3.v1") -> list[dict]:
     """صفوفُ القول الواحد بعد تحقّقه: موضعٌ ودعوى وقولٌ وجدولُ قرارٍ عند الموافقة.
 
     ⛔ **الرتبة تُكتب هنا وحدها** لكل مسارات المصنع (استخراجٌ وإصلاحٌ وإعادةُ استخراج):
     R1 عند موافقة المدقّق وR0 عند نزاعه، والدعوى `active` أو `disputed`. وكان هذا
     محسوباً في كل مسارٍ على حدة، فكلُّ تشديدٍ للقاعدة يحتاج تعديلَ ثلاثة مواضع.
+
+    ⛔ ونطاقُ جدول القرار من معرّف القول (‏`madhhab.n` للقول الثاني فما بعده): كان الافتراضيّ
+    المذهبَ وحده، فيصطدم جدولُ القول الثاني بجدول الأوّل ويُسقطه الدمجُ صامتاً — قولٌ متَّفقٌ عليه
+    بلا صفٍّ في جدول القرار (قِيس 2026-09-29: خمسةُ أقوالٍ من `repair`).
+    ⛔ والموافقةُ `true` صريحةٌ وحدها (‏`llm.affirmed`)، والمقتطفُ يُكتب بنصّ الطبعة (‏`seg["text"]`)
+    والمعرّفُ من تطبيعه — فلا يتبدّل معرّفُ موضعٍ قائم.
     """
-    agree = bool((verdict or {}).get("agree"))
+    agree = affirmed((verdict or {}).get("agree"))
     cond_ok = (verdict or {}).get("condition_supported")
     who = holder or madhhab
-    lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{excerpt}".encode()).hexdigest()[:16]
+    norm = normalize(excerpt)
+    shown = literal(norm, seg.get("text", "")) or excerpt
+    lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{norm}".encode()).hexdigest()[:16]
     cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]  # دعوى لكل قول ولو اشتركا في المقتطف
     rows = [
         {"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
-         "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)},
+         "excerpt": shown, "excerpt_hash": excerpt_hash(shown)},
         {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
          "statement": f"{who}: {hukm}", "locus_ids": [lid],
-         "extractor": {"model": model, "version": "m3.v1", "run": run},
+         "extractor": {"model": model, "version": version, "run": run},
          "verifier": {"models": [vmodel], "agree": agree,
-                      **({"condition_supported": bool(cond_ok)} if cond_ok is not None else {})},
+                      **({"condition_supported": cond_ok} if isinstance(cond_ok, bool) else {})},
          "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"},
         {"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab,
          **({"holder": holder} if holder else {}), "rank_in_madhhab": "unknown",
@@ -298,9 +433,15 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
          "claims": [cid]},
     ]
     if agree:
-        rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": table_scope or madhhab,
+        rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": table_scope or table_scope_of(qid, madhhab),
                      "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
     return rows
+
+
+def table_scope_of(qid: str, madhhab: str) -> str:
+    """نطاقُ جدول القرار لقول: المذهب، ومعه رقمُ القول إن كان الثانيَ فما بعده (كما في الاستخراج والمراجعة)."""
+    tail = qid.rsplit(".", 1)[-1]
+    return madhhab + (f".{tail}" if tail.isdigit() else "")
 
 
 def value_texts(vid: str, v: dict) -> list[dict]:
@@ -337,5 +478,4 @@ def append(path: Path, row: dict) -> None:
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]
-    print(run(a[0], a[1], a[2], int(a[3]) if len(a) > 3 else 4))
+    print(run(**parse_args(sys.argv[1:])))

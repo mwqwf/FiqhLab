@@ -14,6 +14,9 @@ import java.io.File
  *
  * ⭐ وهذا الحارسُ عمّم درسَ D-083: الحملُ والمفقودُ والخنثى لم تكن تُمثَّل أصلاً فكانت تُقسَم
  * صامتةً، ولم يكن في المشروع ما يكشف ذلك. فصار.
+ *
+ * ⭐⭐ ثم **صارت الثلاثةُ تُحسب بالتقدير** (`Taqdir` · M5.1): بجهتها ومذهبها تُحلّ بالأحوال والجامعة
+ * والإيقاف؛ وتبقى رموزها في `Unsupported` لما لا يُحسم فقط — فيحرس هذا الملفُّ الوجهين معاً.
  */
 class UnsupportedCoverageTest {
 
@@ -41,6 +44,31 @@ class UnsupportedCoverageTest {
             assertTrue("$code: التركةُ المفترضةُ قُسمت ولم تُعلن", s != null && !s.solved)
             assertEquals("$code: أُعلن سببٌ آخر", code, s!!.unsupported)
         }
+    }
+
+    @Test
+    fun `الخنثى والحمل والمفقود صارت تُحسب بجهتها ومذهبها`() {
+        val resolved: Map<Unsupported, Triple<Estate, Majhul, Madhhab?>> = mapOf(
+            Unsupported.KHUNTHA to Triple(mapOf(Heir.SON to 1), KhunthaMushkil(Jiha.WALAD), Madhhab.SHAFII),
+            Unsupported.HAML to Triple(mapOf(Heir.WIFE to 1, Heir.SON to 1), Haml(Jiha.WALAD), Madhhab.HANBALI),
+            Unsupported.MAFQUD to Triple(mapOf(Heir.HUSBAND to 1, Heir.FULL_SISTER to 1), Mafqud(Heir.FULL_BROTHER), null),
+        )
+        for ((code, c) in resolved) {
+            assertEquals(code, c.second.code)
+            val t = Taqdir.solve(c.first, c.second, c.third)
+            assertTrue("$code: لم يُحسب بجهته (${t.unsupported})", t.solved)
+            assertEquals("$code: السهام لا تستوفي الجامعة", t.jamia, t.total(c.first))
+        }
+    }
+
+    @Test
+    fun `وما بقي منها يُعلن برمزه ولا يُقرَّب`() {
+        // الرمزُ المجرّد بلا جهة (سبق في الحارس الأول)، والحملُ بلا مذهب، والخنثى عند الحنابلة بلا بيان رجاء اتضاحه
+        assertEquals(Unsupported.HAML, Taqdir.solve(mapOf(Heir.SON to 1), Haml(Jiha.WALAD)).unsupported)
+        assertEquals(Unsupported.KHUNTHA,
+            Taqdir.solve(mapOf(Heir.SON to 1), KhunthaMushkil(Jiha.WALAD), Madhhab.HANBALI).unsupported)
+        // وخلافٌ في إحدى الأحوال بلا مذهب يُبطل المسألة كلّها برمزه (الأقلّ لا يُعرف قبل الأحوال جميعاً)
+        assertEquals(Unsupported.RADD, Taqdir.solve(mapOf(Heir.DAUGHTER to 1), Mafqud(Heir.SON)).unsupported)
     }
 
     @Test

@@ -12,6 +12,13 @@ if [ -z "${JAVA_HOME:-}" ] && [ -d "/c/Program Files/Android/Android Studio/jbr"
   export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 fi
 
+# ☁️ حاويةُ الجلسة السحابية: وكيلُها في `HTTPS_PROXY` ومنفذُه يتبدّل كلَّ جلسة، وGradle لا يقرؤه
+#    بنفسه (D-089). فيُشتقّ منه مضيفٌ ومنفذ ما لم يُعطَ Gradle وكيلاً صريحاً.
+if [ -n "${HTTPS_PROXY:-}" ] && [[ "${GRADLE_OPTS:-}" != *proxyHost* ]]; then
+  hp="${HTTPS_PROXY#*://}"; hp="${hp##*@}"; hp="${hp%%/*}"
+  export GRADLE_OPTS="${GRADLE_OPTS:-} -Dhttp.proxyHost=${hp%:*} -Dhttp.proxyPort=${hp##*:} -Dhttps.proxyHost=${hp%:*} -Dhttps.proxyPort=${hp##*:}"
+fi
+
 android="${FIQHLAB_ANDROID:-auto}"
 [ "${1:-}" = "--no-android" ] && android=off
 if [ "$android" = auto ]; then
@@ -25,7 +32,7 @@ fi
 echo "== 1/3 حراس الوثائق والدعاوى"
 (cd factory && python -m fiqhlab_factory.guards && python -m fiqhlab_factory.claims \
    && python -m fiqhlab_factory.i18n && python -m fiqhlab_factory.strings_guard \
-   && python -m fiqhlab_factory.trust)
+   && python -m fiqhlab_factory.trust && python -m fiqhlab_factory.books check)
 
 echo "== 2/3 اختبارات المصنع"
 (cd factory && python -m unittest discover -s tests -q)

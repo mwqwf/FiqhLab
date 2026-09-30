@@ -43,6 +43,10 @@ run() {
 # تستعملها **الجلسةُ السحابية** التي لا تملك مفاتيح: تُفوّض العملَ إلى مسار Actions الذي يملكها
 # (‏`gh workflow run factory-daily.yml -f step=adjudicate`). والقيمةُ الافتراضية `all`.
 STEP="${FIQHLAB_STEP:-all}"
+case "$STEP" in
+  all|critical|extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack) ;;
+  *) echo "⛔ خطوةٌ غير معروفة: $STEP"; exit 2 ;;
+esac
 want() { [ "$STEP" = all ] || [ "$STEP" = "$1" ]; }
 
 say "# خلاصةُ شوط $(date -u '+%Y-%m-%d %H:%M')Z — الخطوة: $STEP"
@@ -52,18 +56,56 @@ note "==== بدء خط الإنتاج السحابيّ (الخطوة: $STEP)"
 [ -s "${FIQHLAB_KEYS:-/nonexistent}" ] || [ -n "${FIQHLAB_KEYS:-}" ] \
   || note '⚠️ لا مفاتيح نماذج (FIQHLAB_KEYS) — تجري الخطواتُ الحتميّة وحدها'
 
-# (1) استخراجُ المغني على أربعة أشطارٍ متوازية (تتخطّى القطعَ المنجزة)
+# ⚡ (D-108) **المسارُ الحرج مركّباً في شوطٍ واحد** — `FIQHLAB_STEP=critical`:
+#    تحكيمٌ (GitHub Models بـ`GITHUB_TOKEN`) ← إعادةُ فهرسة الثقة ← تعاضد ← تحقّقُ أسباب الخلاف
+#    ← تحقّقُ الحوافّ ← قفلُ المعرّفات ← جلبُ كلّ أوراق التدقيق إلى `qa/audits/leaves/`.
+#    والإيداعُ والدفعُ في خطوة المسار التالية كما في الخطّ اليوميّ. ⛔ لا يُشغَّل بـ`all` (ليس جزءاً
+#    من الخطّ اليوميّ)، ولا يُدقّق هنا: المدقّقُ وكلاءُ الجلسة عبر المزوّد الملفّيّ بعد جلب الأوراق.
+#    ⏱️ والمهلُ داخليّةٌ دون سقف الوظيفة (25 د): التحكيمُ يقف عند `FIQHLAB_ADJ_DEADLINE` (780ث)
+#    بنقطة حفظٍ نظيفة، وجلبُ الأوراق عند `FIQHLAB_LEAVES_DEADLINE` (300ث).
+if [ "$STEP" = critical ]; then
+  note '(⚡) المسارُ الحرج مركّباً (D-108)'
+  run python -m fiqhlab_factory.adjudicate faraid --deadline "${FIQHLAB_ADJ_DEADLINE:-780}"
+  run python -m fiqhlab_factory.trust --reindex
+  run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni
+  run python -m fiqhlab_factory.sabab verify faraid --limit 40
+  run python -m fiqhlab_factory.edges_harvest verify faraid --limit 40
+  run python -m fiqhlab_factory.claims --lock
+  command -v convert >/dev/null || command -v magick >/dev/null \
+    || note '⚠️ لا ImageMagick على المشغّل — تُحفظ الأوراقُ خاماً بلا إعادة ضغط'
+  run python -m fiqhlab_factory.audit_visual fetch-leaves faraid --workers 4 --timeout 60 \
+      --deadline "${FIQHLAB_LEAVES_DEADLINE:-300}"
+  run python -m fiqhlab_factory.audit_visual leaves faraid
+  rm -f "$root/ops/out/.step"
+  note '==== انتهى المسارُ الحرج — الإيداعُ والدفعُ في خطوة المسار التالية'
+  exit 0
+fi
+
+# (1) استخراجُ الباب على أربعة أشطارٍ متوازية (تتخطّى القطعَ المنجزة)
+#     الافتراضيُّ ما كان الخطُّ عليه حرفاً: المغني > كتاب الفرائض في حزمة faraid. ولبابٍ آخر (M9):
+#     FIQHLAB_STEP=extract FIQHLAB_PACK=salah FIQHLAB_SOURCE=src:bidayat-al-mujtahid \
+#       FIQHLAB_KITAB='كتاب الصلاة' FIQHLAB_SCOPE=salaha FIQHLAB_LEAVES=74-163 bash scripts/factory_daily.sh
+#     (والأوامرُ المقيسةُ كلُّها: `python -m fiqhlab_factory.books plan m9` — docs/M9_SOURCES_PREP.md)
+#     ⛔ والخطواتُ التالية (repair · adjudicate · audit · ready · pack) تبقى على faraid: بابٌ جديدٌ
+#     يُستخرج هنا ثم تُفتح له خطواتُه بقرارٍ حين تصير له حزمةٌ في `plugins/` — لا قبل ذلك.
 if want extract; then
-note '(1) استخراج src:al-mughni على أربعة أشطار'
+X_PACK="${FIQHLAB_PACK:-faraid}"
+X_SOURCE="${FIQHLAB_SOURCE:-src:al-mughni}"
+X_KITAB="${FIQHLAB_KITAB:-كتاب الفرائض}"
+x_flags=()
+[ -n "${FIQHLAB_SCOPE:-}" ] && x_flags+=("--scope=$FIQHLAB_SCOPE")
+[ -n "${FIQHLAB_LEAVES:-}" ] && x_flags+=("--leaves=$FIQHLAB_LEAVES")
+x_slug=$(printf '%s' "${X_SOURCE#src:}" | tr -c 'a-z0-9\n' '_')
+note "(1) استخراج $X_SOURCE > $X_KITAB (حزمة $X_PACK) على أربعة أشطار"
 pids=()
 for i in 0 1 2 3; do
-  ( cd "$root/factory" && EXTRACT_SHARD="$i/4" python -m fiqhlab_factory.extract faraid src:al-mughni 'كتاب الفرائض' \
-      >"$root/factory/store/raw/ext_m$i.log" 2>&1 ) &
+  ( cd "$root/factory" && EXTRACT_SHARD="$i/4" python -m fiqhlab_factory.extract "$X_PACK" "$X_SOURCE" "$X_KITAB" \
+      "${x_flags[@]}" >"$root/factory/store/raw/ext_m$i.log" 2>&1 ) &
   pids+=($!)
 done
 for p in "${pids[@]}"; do wait "$p" || true; done
-parts=$(ls "$root"/claims/faraid/al_mughni.* 2>/dev/null | wc -l)
-note "انتهى الاستخراج — قطع المغني: $parts"
+parts=$(ls "$root"/claims/"$X_PACK"/"$x_slug".* 2>/dev/null | wc -l)
+note "انتهى الاستخراج — قطع $X_SOURCE في $X_PACK: $parts"
 fi
 
 # (1ب) إصلاح «شرطٌ يقرأ متغيّراً ليس من المسألة» (D-045): علّةُ مصنعٍ لا حسمٌ بشريّ
@@ -98,6 +140,18 @@ if want audit; then run python -m fiqhlab_factory.audit_visual cycle faraid --li
 
 # (2) تعاضدُ المصدرين قبل القفل
 if want corroborate; then run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni; fi
+
+# (2ب) أسبابُ الخلاف: حصادٌ حتميّ من نصّ الكتاب ثم محقّقٌ يوافق أو يردّ (D-094)
+if want sabab; then
+  run python -m fiqhlab_factory.sabab harvest faraid bidayat-al-mujtahid al-mughni
+  run python -m fiqhlab_factory.sabab verify faraid --limit 40
+fi
+
+# (2ج) حوافُّ الرسم المحكيّة: قاعدةٌ وأصلٌ واستثناء بحصادٍ حتميّ ثم محقّقٌ يوافق أو يردّ (M3.12)
+if want edges; then
+  run python -m fiqhlab_factory.edges_harvest harvest faraid bidayat-al-mujtahid al-mughni
+  run python -m fiqhlab_factory.edges_harvest verify faraid --limit 40
+fi
 
 # (3) ترجمةُ ما لم يُترجم (M3.9 · D-039)
 if want translate; then run python -m fiqhlab_factory.translate faraid --limit 40; fi

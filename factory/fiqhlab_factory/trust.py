@@ -13,7 +13,7 @@ import json
 import re
 from pathlib import Path
 
-from .arabic import normalize
+from .arabic import literal, normalize
 from .claims import Corpus
 
 STORE = Path(__file__).resolve().parents[1] / "store"
@@ -58,6 +58,54 @@ def verify_locus(locus: dict, segments: list[dict]) -> str | None:
     return None
 
 
+def literal_excerpt(locus: dict, segments: list[dict]) -> str | None:
+    """نصُّ المقتطف **كما هو في الطبعة** (بتشكيله وهمزاته) من مقاطع موضعه — ومتنُ المؤلف أوّلاً.
+
+    ⛔ لا يُحسب إلا لموضعٍ يمرّ على `verify_locus`: المقتطفُ الذي لا يثبت لا يُجمَّل.
+    """
+    if verify_locus(locus, segments) is not None:
+        return None
+    placed = [s for s in segments
+              if s["path"][:len(locus["path"])] == locus["path"]
+              and locus.get("vol") in (None, s.get("vol")) and locus.get("page") in (None, s.get("page"))]
+    placed.sort(key=lambda s: s.get("origin", "author") != "author")
+    return next((x for x in (literal(locus["excerpt"], s["text"]) for s in placed) if x), None)
+
+
+def literalize(base: Path | None = None, store: Path = STORE) -> dict:
+    """يردّ مقتطفاتِ المواضع المكتوبة بصيغتها المطبَّعة إلى نصّها الحرفيّ (D-021 · INV-01).
+
+    ⛔ **حتميٌّ آمن:** البصمةُ تُحسب على التطبيع فلا تتغيّر، والمعرّفاتُ لا تُمسّ، ولا يُكتب إلا
+    ما يطابق تطبيعُه المقتطفَ القائم حرفاً — فما لم يُسترَدّ يبقى كما هو ويُعدّ.
+    """
+    from .claims import ROOT
+    root = base or ROOT / "claims"
+    cache: dict[str, list[dict]] = {}
+    stats = {"changed": 0, "kept": 0, "unrecovered": 0}
+    for f in sorted(root.rglob("*.jsonl")):
+        rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        touched = False
+        for r in rows:
+            if r.get("entity") != "Locus":
+                continue
+            segs = cache.setdefault(r["source_id"], load_store(r["source_id"], store))
+            lit = literal_excerpt(r, segs)
+            if lit is None:
+                stats["unrecovered"] += 1
+            elif lit == r["excerpt"]:
+                stats["kept"] += 1
+            elif excerpt_hash(lit) == r["excerpt_hash"]:
+                r["excerpt"] = lit
+                stats["changed"] += 1
+                touched = True
+            else:
+                stats["unrecovered"] += 1
+        if touched:
+            f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    print(f"✓ المقتطفات الحرفية: {stats}")
+    return stats
+
+
 def verified_loci(c: Corpus, store: Path = STORE) -> dict[str, str | None]:
     cache: dict[str, list[dict]] = {}
     out = {}
@@ -80,8 +128,11 @@ def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     authors = {c.entities[s]["author"] for s in sources}
     in_madhhab = [s for s in sources if "madhhab_text" in c.entities[s]["role"]
                   and c.entities[s].get("madhhab") == qawl["madhhab"]]
+    # ⛔ «كتابُ تصحيحٍ **في المذهب**» (TRUST_MODEL): كتابُ ترجيحٍ من مذهبٍ آخر لا يجعل قولاً
+    #    «المعتمدَ» في غير مذهبه — وكان يكفي أيُّ مصدرٍ دورُه `tarjih` فيُعلن R3+ لغير أهله.
     tarjih = [k for k in good if k["kind"] == "tarjih" and any(
-        "tarjih" in c.entities[c.entities[li]["source_id"]]["role"] for li in k["locus_ids"])]
+        "tarjih" in c.entities[c.entities[li]["source_id"]]["role"]
+        and c.entities[c.entities[li]["source_id"]].get("madhhab") == qawl["madhhab"] for li in k["locus_ids"])]
     if in_madhhab and tarjih:
         return "R3+"
     if in_madhhab:
@@ -100,24 +151,36 @@ def consistency(c: Corpus) -> list[str]:
         by_masala.setdefault(q.get("masala_id", ""), []).append(q)
     for masala, qawls in sorted(by_masala.items()):
         groups: dict[tuple, list[dict]] = {}
+        reported: set[tuple] = set()
         for q in qawls:
             if q.get("status") == "retired":
                 continue
-            sources = tuple(sorted({
+            sources = sorted({
                 c.entities[loc]["source_id"]
                 for cid in q.get("claims", []) if cid in c.entities
                 for loc in c.entities[cid].get("locus_ids", []) if loc in c.entities
-            }))
+            })
             # ⚠️ التناقض يكون عند **اتحاد الشرط**: «لا يرث القاتل عمداً» و«يرث الخاطئ» قولان
             # في حالتين لا قولان متعارضان — والخلط بينهما يُنذر بالباطل.
             cond = json.dumps(q.get("ruling", {}).get("conditions"), ensure_ascii=False, sort_keys=True)
-            groups.setdefault((q.get("madhhab"), q.get("holder", ""), sources, cond), []).append(q)
-        for (madhhab, holder, sources, _cond), same in groups.items():
+            # ⛔⛔ (قِيس 2026-09-29) **صاحبُ القول يفرّق في `other` وحده**: قولا «أحمد (في رواية صالح)»
+            #    و«أحمد (في ظاهر المذهب)» حكمان متناقضان للحنابلة من المغني نفسه، وكان اختلافُ نصّ
+            #    الصاحب يجعلهما مجموعتين فيمرّان صامتَين (ص162 وص206). أما `other` فأصحابُه أعيانٌ شتّى.
+            holder = q.get("holder", "") if q.get("madhhab") == "other" else ""
+            # ⛔ والمصدرُ يُجمع **بكلّ مصدرٍ على حدة** لا بمجموعة المصادر حرفياً: قولٌ من {المغني} وآخرُ
+            #    من {المغني، بداية المجتهد} كانا في مجموعتين وهما من «المصدر نفسه».
+            for src in sources or [""]:
+                groups.setdefault((q.get("madhhab"), holder, src, cond), []).append(q)
+        for (madhhab, holder, _src, _cond), same in groups.items():
             # ولا يُنذَر بقولٍ لم يُحسم بعد (R0/مختلفٌ فيه): المسوّدة ليست دعوى
             same = [q for q in same if q.get("trust") != "R0"]
             hukms = {q["ruling"]["hukm"] for q in same}
             if len(hukms) > 1 and all(q.get("rank_in_madhhab", "unknown") == "unknown" for q in same):
                 who = holder or madhhab
+                ids = tuple(q["id"] for q in same)
+                if ids in reported:   # القولان نفسُهما يشتركان في مصدرين: يُنذر بهما مرّة
+                    continue
+                reported.add(ids)
                 errors.append(f"{masala}: حكمان متناقضان لـ«{who}» من المصدر نفسه بلا وسم رواية/وجه: "
                               f"{' ≠ '.join(sorted(hukms))} ({', '.join(q['id'] for q in same)})")
     return errors
@@ -206,5 +269,8 @@ if __name__ == "__main__":
 
     if "--reindex" in sys.argv:
         reindex()
+        sys.exit(0)
+    if "--literal" in sys.argv:   # ردُّ المقتطفات المطبَّعة إلى نصّها الحرفيّ (حتميّ)
+        literalize()
         sys.exit(0)
     sys.exit(main())

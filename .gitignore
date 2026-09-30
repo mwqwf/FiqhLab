@@ -15,3 +15,7 @@ replay_pid*.log
 # حزمة معاينةٍ داخلية تُولَّد عند الحاجة (dev=true فلا تُشحن)
 packs/faraid_preview/
 ops/out/.step
+# المزوّد الملفّيّ (D-108): الصور والدفعات مشتقّة لا تُودع
+ops/file_provider/img/
+ops/file_provider/batches/
+qa/audits/leaves/**/*.part

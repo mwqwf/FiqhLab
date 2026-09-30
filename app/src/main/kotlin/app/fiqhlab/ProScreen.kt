@@ -29,6 +29,12 @@ import app.fiqhlab.engine.Feature
 import app.fiqhlab.engine.Plan
 
 /**
+ * رابطُ سياسة الخصوصية العامّة (حقلٌ إلزاميّ في Play، وتشترط سياستُه أن تُتاح داخل التطبيق أيضاً).
+ * ⛔ يُولَّد من `site/site.json` (`base_url` + `privacy.html`) ويربطه به `factory/tests/test_web_reference.py`.
+ */
+const val PRIVACY_URL = "https://mwqwf.github.io/fiqhlab-packs/privacy.html"
+
+/**
  * M7.1/M7.3: ما في Pro، وشراؤه، وإدارته، مع الخصوصية والشروط ومبدأ «لسنا جهة إفتاء» في التصميم.
  * والمجاني يبقى مفيداً حقاً: المرجع والبحث لا يُحجبان (INV-13).
  */
@@ -64,6 +70,8 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
                 }
             }
         }
+        // سياسة اشتراكات Play: ما يحدث بعد التجربة يُقال بجوار زرّ الشراء لا في صفحةٍ بعيدة
+        if (offers.any { it.trial }) Text(stringResource(R.string.pro_trial_terms), style = MaterialTheme.typography.bodySmall)
         if (plan == Plan.PRO) {
             OutlinedButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(ctx)))) }, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.pro_manage))
@@ -74,6 +82,9 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
         // M7.3: الخصوصية والشروط ومبدأ «لسنا جهة إفتاء» — مدمجةً في التصميم لا في صفحةٍ بعيدة
         Section(stringResource(R.string.privacy_title))
         Text(stringResource(R.string.privacy_body))
+        TextButton({ runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } }) {
+            Text(stringResource(R.string.privacy_full))
+        }
         Section(stringResource(R.string.terms_title))
         Text(stringResource(R.string.terms_body))
         Spacer(Modifier.height(8.dp))

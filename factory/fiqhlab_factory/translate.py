@@ -25,7 +25,7 @@ from .claims import ROOT, load
 from .extract import append
 from .i18n import Corpus as _I18nCorpus  # noqa: F401  (تحميل الوحدة يضمن ثبات ألفاظ الأحكام)
 from .i18n import check_hukm_words
-from .llm import EXTRACTOR, VERIFIER, Client
+from .llm import EXTRACTOR, VERIFIER, Client, affirmed
 
 QUEUE = ROOT / "qa" / "translate_queue.jsonl"
 
@@ -99,7 +99,8 @@ def translate_one(ar: dict, terms: list[dict], writer: Client, checker: Client) 
     if missing:
         return None, f"مصطلح مقفل لم يظهر بقفله: {', '.join(missing)}"
     back, _ = checker.ask(BACK_PROMPT.format(ar=ar["body"], en=en), tag=f"back:{ar['id']}")
-    if not isinstance(back, dict) or not back.get("same"):
+    # ⛔ «"false"» نصّاً ليس موافقة: `true` صريحةٌ وحدها تُجيز الكتابة (‏`llm.affirmed`)
+    if not isinstance(back, dict) or not affirmed(back.get("same")):
         return None, "الترجمة العكسية لا تؤدّي المعنى: " + str((back or {}).get("why", ""))
     row = dict(ar, id=ar["id"].rsplit(".", 1)[0] + ".en" if ar["id"].endswith(".ar") else ar["id"] + ".en",
                lang="en", body=en, provenance="machine+verified", source_lang=ar.get("source_lang", "ar"))

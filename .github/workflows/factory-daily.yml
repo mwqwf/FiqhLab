@@ -20,7 +20,7 @@ on:
         required: false
         default: all
         type: choice
-        options: [all, extract, repair, reextract, values, adjudicate, books, audit, corroborate, translate, pack]
+        options: [all, critical, extract, repair, reextract, values, adjudicate, books, audit, corroborate, sabab, edges, translate, pack]
   # ⚡ زنادُ الجلسة السحابية (D-065): الجلسةُ **تملك الدفعَ ولا تملك `workflow_dispatch`**
   # (‏`403 Resource not accessible by integration` — جُرّب برمزَي الجلسة كليهما). فصار إلحاقُ سطرٍ
   # بـ`ops/kick.txt` ودفعُه يشعل الشوط. والمسارُ محصورٌ في هذا الملفّ وحدَه فلا يشتعل بدفعةٍ أخرى.
@@ -31,6 +31,8 @@ on:
 
 permissions:
   contents: write
+  # GitHub Models للحَكَم (D-108): رمزُ الشوط نفسُه يكفي بهذا الإذن، فلا سرَّ جديدٌ من المالك
+  models: read
 
 concurrency:
   group: factory-daily
@@ -51,12 +53,15 @@ jobs:
         with:
           python-version: '3.11'
 
+      # ⏱️ شوطُ `critical` لا يبني المحرّك (لا فحصَ Gradle فيه)، فلا تُنفق دقيقتُه على تجهيز Java
       - uses: actions/setup-java@v4
+        if: inputs.step != 'critical'
         with:
           distribution: temurin
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        if: inputs.step != 'critical'
         with:
           cache-read-only: false
 
@@ -66,6 +71,8 @@ jobs:
           GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
           CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # GitHub Models (D-108): رمزُ الشوط ذو `models: read` — يُمرَّر للحَكَم ولا يُطبع
+          GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -n "$KEYS_B64" ]; then
             printf '%s' "$KEYS_B64" | base64 -d > "$RUNNER_TEMP/keys.txt"
@@ -76,6 +83,9 @@ jobs:
           fi
           if [ -n "$GROQ_KEY" ]; then
             echo "GROQ_API_KEY=$GROQ_KEY" >> "$GITHUB_ENV"
+          fi
+          if [ -n "$GITHUB_MODELS_TOKEN" ]; then
+            echo "GITHUB_MODELS_TOKEN=$GITHUB_MODELS_TOKEN" >> "$GITHUB_ENV"
           fi
           if [ -n "$CLOUDFLARE_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT" ]; then
             echo "CLOUDFLARE_API_TOKEN=$CLOUDFLARE_TOKEN" >> "$GITHUB_ENV"
@@ -99,7 +109,7 @@ jobs:
           # فأشعل سطرُ تعليقٍ شوطاً كاملاً بلا حاجة (وقع 2026-09-20). والصوابُ في زنادٍ يُنفق
           # مالاً: **ما لم يُفهم لا يُفعل**. والجدولةُ وحدَها هي التي تعني `all`.
           case "$step" in
-            extract|repair|reextract|values|adjudicate|books|audit|corroborate|translate|pack|all) ;;
+            extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack|critical|all) ;;
             *)
               if [ -n "$from_kick" ]; then
                 echo "لا خطوةَ مفهومةً في آخر ops/kick.txt («$step») — لا يُشغَّل شيء"

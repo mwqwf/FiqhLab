@@ -16,6 +16,8 @@ from .claims import ROOT, Corpus, _refs, check_references, key_of, load
 from .compile import compile_corpus
 from .edges import guard as edges_guard
 from .edges import similar_edges
+from .edges_harvest import unverified_edges
+from .sabab import unverified_sabab
 from .trust import guard, shippable_excerpt
 
 ENGINE_MIN = 1
@@ -76,6 +78,8 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     if not dev:
         errs = guard(c) + enum_value_texts(c) + edges_guard(c)
         errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
+        errs += unverified_sabab(c)  # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
+        errs += unverified_edges(c)  # ولا حافّةٌ محكيّةٌ ولا قاعدةٌ بلا دعوى متحقَّقةٍ من نوعها (M3.12)
         errs += audit_gate(pack_id, c)
         if errs:
             raise ValueError("\n".join(errs))
@@ -156,10 +160,25 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     out = []
     if not last.get("pass"):
         out.append(f"{pack_id}: آخر تدقيق لم يجتز ({' · '.join(last.get('reasons', []))})")
-    population = len([q for q in c.of("Claim") if q.get("status") == "active"])
+    population = audit_population(pack_id, c)
     if last.get("population") and population > last["population"]:
         out.append(f"{pack_id}: التدقيق على {last['population']} دعوى والباب اليوم {population} — أعد السحب")
     return out
+
+
+def audit_population(pack_id: str, c: Corpus) -> int:
+    """مجتمعُ التدقيق **كما يسحبه `audit.items` نفسُه**: دعاوى الأقوال النشطة في الباب.
+
+    ⛔ كان الحارسُ يعدّ كلَّ دعوى نشطة، والعيّنةُ لا تسحب إلا دعاوى الأقوال؛ فأوّلُ دعوى سببِ خلافٍ
+    (D-094) أو حافّةٍ محكيّة (M3.12) كانت تجعل «الباب اليوم» أكبرَ من كلّ عيّنةٍ ممكنة أبداً، فلا تُشحن
+    حزمةٌ ولو أُعيد السحب ألف مرّة. والمقامان صارا واحداً.
+    """
+    n = 0
+    for q in c.of("Claim"):
+        qawl = c.entities.get(q.get("subject_ref", ""), {})
+        masala = c.entities.get(qawl.get("masala_id", ""), {})
+        n += q.get("status") == "active" and masala.get("bab_id") == f"bab:{pack_id}"
+    return n
 
 
 def pack_corpus(pack_id: str) -> Corpus:
@@ -177,8 +196,101 @@ def pack_corpus(pack_id: str) -> Corpus:
             merged.types.setdefault(k, t)
         # ولا تُنقل أخطاء كل مجلّد على حدة: الإحالة إلى `bab:` تُحلّ بعد الضمّ لا قبله
         merged.errors += [e for e in c.errors if "إحالة معلّقة" not in e and "مفتاح نص بلا" not in e]
+    drop_rejected(merged)
+    drop_unshippable_masail(merged)
     merged.errors += check_references(merged)
     return merged
+
+
+def unshippable_masail(c: Corpus) -> set[str]:
+    """المسائلُ التي لا تُشحن: المتقاعدةُ (دُمجت في غيرها، INV-08) والتي **لا قولَ لها** في مدوّنة الحزمة.
+
+    ⛔⛔ **لماذا:** مسألةٌ بلا قولٍ كانت تُشحن فارغةً — سؤالٌ في صفحته بلا جواب ولا موضع (سبعٌ في
+    المغني قِيست 2026-09-29، وتلحقها كلُّ مسألةٍ رُدّت أقوالُها كلُّها فأخرجها `drop_rejected`)؛
+    والمتقاعدةُ كانت تُشحن كأنها حيّة، فتظهر المسألةُ المدموجةُ مرّتين. ⛔ ولا تُمحى من `claims/`.
+    """
+    has_qawl = {q.get("masala_id") for q in c.of("Qawl")}
+    return {m["id"] for m in c.of("Masala") if m.get("status") == "retired" or m["id"] not in has_qawl}
+
+
+def drop_unshippable_masail(c: Corpus) -> list[str]:
+    """يُخرج من مدوّنة الحزمة المسائلَ التي لا تُشحن وما لا يعيش إلا بها: نصوصُها وجداولُها وأسبابُها
+    (بدعاواها ومواضعها المنفردة) وحوافُّها، ومتغيّراتُها التي لا تقرؤها مسألةٌ باقية، وأقوالُ المتقاعدة."""
+    gone = unshippable_masail(c)
+    if not gone:
+        return []
+    drop = set(gone)
+    for k, t in c.types.items():
+        e = c.entities[k]
+        if t in ("Qawl", "Sabab", "DecisionTable") and e.get("masala_id") in gone:
+            drop.add(k)
+        elif t == "Edge" and (e.get("from") in gone or e.get("to") in gone):
+            drop.add(k)
+    claims = {cid for k in drop if c.types.get(k) in ("Qawl", "Sabab") for cid in c.entities[k].get("claims", [])}
+    drop |= claims
+    kept_vars = {v for k, t in c.types.items() if t == "Masala" and k not in drop
+                 for v in c.entities[k].get("variables", [])}
+    drop |= {v for m in gone for v in c.entities[m].get("variables", []) if v not in kept_vars}
+    kept_loci = {li for k, t in c.types.items() if t == "Claim" and k not in drop
+                 for li in c.entities[k].get("locus_ids", [])}
+    drop |= {li for k in claims for li in c.entities.get(k, {}).get("locus_ids", []) if li not in kept_loci}
+    drop |= {k for k, t in c.types.items() if t == "Text" and c.entities[k].get("owner_ref") in drop}
+    for k in drop:
+        c.entities.pop(k, None)
+        c.types.pop(k, None)
+    for k, t in c.types.items():   # ولا تبقى إحالةُ أبٍ أو ابنٍ إلى مسألةٍ خرجت
+        e = c.entities[k]
+        if t == "Masala" and any(x in gone for x in e.get("parents", []) + e.get("children", [])):
+            c.entities[k] = dict(e, **{f: [x for x in e.get(f, []) if x not in gone]
+                                       for f in ("parents", "children") if f in e})
+    return sorted(gone)
+
+
+def rejected_qawls(c: Corpus) -> set[str]:
+    """الأقوالُ التي **حُسم ردُّها**: رتبتُها R0 وكلُّ دعاواها متقاعدةٌ (ردّها الحَكَم أو إنسانٌ مسمّى).
+
+    ⛔⛔ **لماذا:** الردُّ (‏`review.resolve … reject` و`adjudicate`) يُقاعد الدعوى ولا يملك أن يُقاعد
+    القول (لا `status` له في المخطط)، فيبقى القولُ R0 في المدوّنة — وحارسُ البناء يرفض **كلَّ** R0
+    ⇒ **كلُّ ردٍّ واحدٍ يُقفل الحزمةَ قفلاً دائماً**، ولا أداةَ في المصنع ترفعه. والمقصودُ بـ«R0 لا
+    يُشحن» (TRUST_MODEL) ألّا يُشحن هو، لا أن يُحبس البابُ كلُّه به.
+    ⛔ **ولا يُضعف هذا حارساً:** لا يخرج إلا ما انتهى حسمُه بالردّ؛ والقولُ المختلفُ فيه الذي لم
+    يُحسم (دعوى `disputed`) أو الذي لا دعوى له يبقى R0 ويحجز البناء كما كان.
+    """
+    out = set()
+    for q in c.of("Qawl"):
+        if q.get("trust") != "R0":
+            continue
+        claims = [c.entities.get(k) for k in q.get("claims", [])]
+        if claims and all(k is not None and k.get("status") == "retired" for k in claims):
+            out.add(q["id"])
+    return out
+
+
+def drop_rejected(c: Corpus) -> list[str]:
+    """يُخرج من مدوّنة الحزمة الأقوالَ المردودة وما لا يعيش إلا بها (دعاواها ونصوصها وصفوفها ومواضعُها
+    التي لا يحيل إليها غيرها). لا يُمسّ ملفٌّ في `claims/`: المحذوفُ من **الحزمة** لا من التاريخ (INV-08)."""
+    gone = rejected_qawls(c)
+    if not gone:
+        return []
+    claims = {k for q in gone for k in c.entities[q].get("claims", [])}
+    drop = set(gone) | claims
+    drop |= {k for k, t in c.types.items() if t == "Text" and c.entities[k].get("owner_ref") in gone}
+    drop |= {k for k, t in c.types.items() if t == "Edge"
+             and (c.entities[k].get("from") in gone or c.entities[k].get("to") in gone)}
+    kept_loci = {li for k, t in c.types.items() if t == "Claim" and k not in drop
+                 for li in c.entities[k].get("locus_ids", [])}
+    drop |= {li for k in claims for li in c.entities.get(k, {}).get("locus_ids", []) if li not in kept_loci}
+    for k, t in list(c.types.items()):
+        if t == "DecisionTable":
+            rows = [r for r in c.entities[k]["rows"] if r.get("qawl_id") not in gone]
+            if not rows:
+                drop.add(k)
+            elif len(rows) != len(c.entities[k]["rows"]):
+                c.entities[k] = dict(c.entities[k], rows=rows)
+    for k in drop:
+        c.entities.pop(k, None)
+        c.types.pop(k, None)
+    return sorted(gone)
 
 
 def preview_corpus(pack_id: str, limit: int = 3) -> Corpus:

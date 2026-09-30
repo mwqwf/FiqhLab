@@ -36,6 +36,29 @@ class PhaseReportTest(unittest.TestCase):
             self.assertFalse(got["latest_audit"]["pass"])
             self.assertEqual(["مانع"], got["blockers"])
 
+    def test_snapshot_counts_verified_and_candidate_edges(self):
+        """الحوافُّ المحكيّة (M3.12): المتحقَّقُ بأنواعه، والمرشَّحُ بأنواعه كلُّه ومربوطُه — والمحسوبُ لا يُعدّ."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "claims/faraid").mkdir(parents=True)
+            rows = [{"entity": "Edge", "from": "masala:faraid.a", "to": "qaida:faraid.q", "type": "applies_qaida",
+                     "claims": ["claim:x"], "origin": "claim"},
+                    {"entity": "Edge", "from": "masala:faraid.a", "to": "masala:faraid.b", "type": "similar_to",
+                     "claims": [], "origin": "computed"}]
+            (root / "claims/faraid/edges.jsonl").write_text("".join(json.dumps(x) + "\n" for x in rows),
+                                                            encoding="utf-8")
+            cands = [{"kind": "qaida", "scope": "masala", "masala_id": "masala:faraid.a"},
+                     {"kind": "qaida", "scope": "unlinked", "masala_id": None},
+                     {"kind": "exception", "scope": "masala", "masala_id": "masala:other.z"}]
+            with mock.patch.object(phase_report, "ROOT", root), \
+                 mock.patch.object(phase_report, "_rows",
+                                   lambda p: cands if p.name == "edge_candidates.jsonl" else []), \
+                 mock.patch.object(phase_report, "blockers", lambda p: {"ready": False, "reasons": []}):
+                got = phase_report.snapshot()
+            self.assertEqual({"applies_qaida": 1}, got["edges"])
+            self.assertEqual({"all": 2, "linked": 1}, got["edge_candidates"]["qaida"])
+            self.assertEqual({"all": 0, "linked": 0}, got["edge_candidates"]["exception"])  # بابٌ آخر لا يُعدّ
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,154 @@
+"""قارئُ `factory/books.json` وحارسُه — مصدرٌ واحدٌ لما يقرؤه خطُّ الكتب (D-047).
+
+كان `books_pipeline.sh` يقرأ الملفَّ بسطورِ بايثون مضمَّنةٍ فيه، ويفترض بابَ الفرائض حرفاً
+(‏`faraid` و«كتاب الفرائض»)، فلا يقبل باباً آخر. فصار لكلّ كتابٍ حقولٌ اختيارية افتراضيُّها
+ما كان عليه الخطُّ بالضبط، فلا يتغيّر شيءٌ في كتب الفرائض:
+
+- `pack` (افتراضيّاً `faraid`) و`kitab` (افتراضيّاً «كتاب الفرائض») و`scope` (افتراضيّاً فارغ)؛
+- `margin` (افتراضيّاً فارغ ⇐ `modern_addition` في ingest) — `other_work` حين يكون الهامشُ كتاباً
+  آخر لمؤلّفٍ قديم (D-014)؛
+- `candidates`: مدياتٌ **مقيسةٌ** لأبوابٍ قادمة (M9…) تُقرأ ولا تُشغَّل تلقائياً.
+
+⛔⛔ **واسمُ المخزن هو لاحقةُ معرّف المصدر حتماً**: `trust.load_store` يفتح `store/<لاحقة المصدر>.jsonl`،
+والخطُّ يُدخل المخزنَ باسم `store`. فإن اختلفا أُدخل الكتابُ ثم قال الاستخراجُ «لا نصّ في المخزن»
+بعد قراءةٍ مدفوعةٍ كاملة (وقع في سطر الباجوري: `bajuri-shanshuri` ≠ `hashiyat-al-bajuri-shanshuri`).
+
+تشغيل: python -m fiqhlab_factory.books pending   (سطرٌ لكل كتابٍ غير منجَز، أعمدتُه مفصولةٌ بـ\x1f)
+       python -m fiqhlab_factory.books plan <محور>   (أوامرُ الاستخراج للمدى المقيس، للقراءة لا للتنفيذ)
+       python -m fiqhlab_factory.books check
+"""
+from __future__ import annotations
+
+import json
+import re
+import shlex
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+BOOKS = HERE / "books.json"
+SOURCES = HERE.parent / "claims" / "common" / "sources.jsonl"
+
+DEFAULTS = {"pack": "faraid", "kitab": "كتاب الفرائض", "scope": "", "margin": "", "layout": "margin"}
+PACK_RE = re.compile(r"^[a-z0-9]+$")
+SCOPE_RE = re.compile(r"^([a-z][a-z0-9]*)?$")
+MARGINS = ("", "modern_addition", "other_work")
+# ترتيبُ أعمدة `pending` — يقرؤها `books_pipeline.sh` بهذا الترتيب نفسه
+# ⛔ والفاصلُ \x1f لا الجدولة: الجدولةُ مسافةٌ بيضاء في IFS، فحقلان فارغان متتاليان ينهاران في `read`
+#    وتنزاح الأعمدة (نطاقٌ فارغ ثم margin=other_work ⇐ يُقرأ النطاقُ other_work).
+SEP = "\x1f"
+COLUMNS = ("store", "archive", "from", "to", "layout", "source_id", "pack", "kitab", "scope", "margin")
+
+
+def load(path: Path = BOOKS) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def source_ids(path: Path = SOURCES) -> set[str]:
+    if not path.exists():
+        return set()
+    return {json.loads(ln)["id"] for ln in path.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and json.loads(ln).get("entity") == "Source"}
+
+
+def with_defaults(b: dict) -> dict:
+    return {**DEFAULTS, **{k: v for k, v in b.items() if v is not None}}
+
+
+def pending(cfg: dict) -> list[dict]:
+    """الكتبُ غيرُ المنجزة بحقولها كاملةً (الافتراضيُّ مملوء)."""
+    out = []
+    for b in cfg.get("books", []):
+        if b.get("done"):
+            continue
+        b = with_defaults(b)
+        out.append({**b, "from": b["leaves"][0], "to": b["leaves"][1]})
+    return out
+
+
+def _check_range(where: str, r) -> list[str]:
+    if not (isinstance(r, list) and len(r) == 2 and all(isinstance(x, int) and x >= 0 for x in r)):
+        return [f"{where}: المدى يجب أن يكون [أول، آخر] بعددين غير سالبين"]
+    return [f"{where}: مدى مقلوب {r}"] if r[0] > r[1] else []
+
+
+def check(cfg: dict, known_sources: set[str] | None = None) -> list[str]:
+    """أخطاءُ الشكل التي تُفسد الخطَّ بعد إنفاقٍ لا قبله."""
+    errs: list[str] = []
+    seen: set[tuple[str, str]] = set()
+    for i, raw in enumerate(cfg.get("books", [])):
+        b = with_defaults(raw)
+        sid = b.get("source_id", "")
+        where = f"books.json[{i}] {sid or '؟'}"
+        for k in ("source_id", "store", "archive", "leaves"):
+            if k not in raw:
+                errs.append(f"{where}: بلا حقل {k}")
+        if not sid.startswith("src:"):
+            errs.append(f"{where}: معرّف المصدر لا يبدأ بـsrc:")
+            continue
+        if known_sources is not None and sid not in known_sources:
+            errs.append(f"{where}: مصدرٌ غير مسجَّل في claims/common/sources.jsonl")
+        if raw.get("store") != sid.split(":", 1)[1]:
+            errs.append(f"{where}: اسم المخزن «{raw.get('store')}» ≠ لاحقة المصدر «{sid.split(':', 1)[1]}»"
+                        " — فيُدخَل الكتابُ باسمٍ ولا يجده الاستخراجُ باسمه")
+        if "leaves" in raw:
+            errs += _check_range(where, raw["leaves"])
+        if not PACK_RE.match(b["pack"]):
+            errs.append(f"{where}: حزمةٌ غير صالحة «{b['pack']}»")
+        if not SCOPE_RE.match(b["scope"]):
+            errs.append(f"{where}: نطاقٌ غير صالح «{b['scope']}» (حروفٌ لاتينية صغيرة وأرقام، يبدأ بحرف)")
+        if b["margin"] not in MARGINS:
+            errs.append(f"{where}: margin غير معروف «{b['margin']}»")
+        if not b["kitab"].startswith("كتاب"):
+            errs.append(f"{where}: الكتاب «{b['kitab']}» لا يبدأ بـ«كتاب» فلن يطابق عنوانَ المخزن")
+        key = (sid, b["pack"])
+        if not raw.get("done") and key in seen:
+            errs.append(f"{where}: مدخلان غير منجزين للمصدر والحزمة نفسيهما — يُقرأ أحدهما فوق الآخر")
+        seen.add(key)
+        for axis, rows in (raw.get("candidates") or {}).items():
+            for j, c in enumerate(rows):
+                cw = f"{where} candidates.{axis}[{j}]"
+                if not str(c.get("kitab", "")).startswith("كتاب"):
+                    errs.append(f"{cw}: بلا كتابٍ صالح")
+                errs += _check_range(cw, c.get("leaves"))
+                if not SCOPE_RE.match(c.get("scope", "")) or not c.get("scope"):
+                    errs.append(f"{cw}: النطاقُ لازمٌ في المرشّح (كتبٌ عدّةٌ في حزمةٍ واحدة)")
+                if not PACK_RE.match(c.get("pack", "")):
+                    errs.append(f"{cw}: حزمةٌ غير صالحة")
+                if not c.get("measured"):
+                    errs.append(f"{cw}: مرشّحٌ بلا `measured` (كيف قيس؟) — لا يُكتب مدىً مخمَّن")
+    return errs
+
+
+def plan(cfg: dict, axis: str) -> list[str]:
+    """أوامرُ الاستخراج لمرشّحات محورٍ، بالترتيب — تُطبع لتُقرأ، ولا تُنفَّذ هنا."""
+    cmds = []
+    for b in cfg.get("books", []):
+        for c in (b.get("candidates") or {}).get(axis, []):
+            cmds.append(" ".join(["python -m fiqhlab_factory.extract", c["pack"], b["source_id"],
+                                  shlex.quote(c["kitab"]), f"--scope={c['scope']}",
+                                  f"--leaves={c['leaves'][0]}-{c['leaves'][1]}"]))
+    return cmds
+
+
+def main(argv: list[str]) -> int:
+    cmd = argv[0] if argv else "check"
+    cfg = load()
+    if cmd == "pending":
+        for b in pending(cfg):
+            print(SEP.join(str(b[k]) for k in COLUMNS))
+        return 0
+    if cmd == "plan":
+        for c in plan(cfg, argv[1] if len(argv) > 1 else "m9"):
+            print(c)
+        return 0
+    errs = check(cfg, source_ids())
+    for e in errs:
+        print("✗", e)
+    if not errs:
+        print(f"✓ books.json: {len(cfg.get('books', []))} كتاباً بلا خطأ شكل")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

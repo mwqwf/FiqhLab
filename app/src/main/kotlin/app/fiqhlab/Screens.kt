@@ -311,7 +311,7 @@ fun ReportDialog(ui: UiState, ref: String, close: () -> Unit) {
     AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.report_error)) },
         text = { OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.report_hint)) }) },
         confirmButton = {
-            Button({ ui.prefs.addReport("$ref\t$note"); close() }) { Text(stringResource(R.string.save)) }
+            Button({ ui.prefs.addReport(ref, note); close() }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(close) { Text(stringResource(R.string.cancel)) } })
 }
@@ -381,7 +381,8 @@ fun SettingsTab(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
             updating = true
             scope.launch {
                 // الشبكة على خيطٍ خلفيّ، والحزمة الجديدة تظهر بعد إعادة التشغيل (M6.1)
-                val r = withContext(Dispatchers.IO) { Updater.update(ctx) }
+                // الحزمة المحمّلة لا `dev` الافتراضية: وإلا سأل الإصدارُ عن حزمةٍ لا يحملها
+                val r = withContext(Dispatchers.IO) { Updater.update(ctx, data.manifest.id) }
                 val id = ctx.resources.getIdentifier("update_${r.outcome.name.lowercase()}", "string", ctx.packageName)
                 updateMsg = (if (id != 0) ctx.getString(id) else r.outcome.name) + (r.reason?.let { " — $it" } ?: "")
                 updating = false

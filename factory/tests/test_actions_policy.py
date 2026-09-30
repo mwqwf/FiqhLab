@@ -52,5 +52,39 @@ class ActionsCostPolicyTest(unittest.TestCase):
                 self.assertIn(gate, text, f"{name}: لا توجد بوابة الإنفاق")
 
 
+class CriticalStepTest(unittest.TestCase):
+    """خطوةُ `critical` المركّبة (D-108): خيارٌ يدويٌّ لا محفّزٌ جديد، وتعرفها السكربتاتُ الثلاث."""
+
+    def test_critical_is_a_dispatch_option_not_a_trigger(self):
+        text = (ROOT / ".github/workflows/factory-daily.yml").read_text(encoding="utf-8")
+        self.assertEqual({"workflow_dispatch"}, active_events(text))
+        options = re.search(r"options: \[([^\]]+)\]", text).group(1)
+        self.assertIn("critical", [o.strip() for o in options.split(",")])
+        self.assertIn("|critical|", text, "خطوةُ المسار تقبلها في `case`")
+
+    def test_scripts_know_the_critical_step(self):
+        for name in ("scripts/factory_daily.sh", "scripts/cloud_run.sh"):
+            with self.subTest(script=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertRegex(text, r"\|critical\|")
+
+    def test_critical_runs_the_fixed_order(self):
+        text = (ROOT / "scripts/factory_daily.sh").read_text(encoding="utf-8")
+        block = text[text.index('if [ "$STEP" = critical ]'):]
+        block = block[:block.index("\nfi\n")]
+        order = ["fiqhlab_factory.adjudicate faraid", "fiqhlab_factory.trust --reindex",
+                 "fiqhlab_factory.corroborate", "fiqhlab_factory.sabab verify",
+                 "fiqhlab_factory.edges_harvest verify", "fiqhlab_factory.claims --lock",
+                 "audit_visual fetch-leaves"]
+        pos = [block.index(k) for k in order]
+        self.assertEqual(sorted(pos), pos, "الترتيبُ ثابت")
+        self.assertIn("--deadline", block, "مهلةٌ داخليّة دون سقف الوظيفة")
+
+    def test_models_permission_and_token_without_new_secret(self):
+        text = (ROOT / ".github/workflows/factory-daily.yml").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^  models: read$")
+        self.assertIn("GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}", text)
+        self.assertIn("timeout-minutes: 25", text, "⛔ السقفُ لا يُرفع بلا إذن (D-058)")
+
 if __name__ == "__main__":
     unittest.main()
