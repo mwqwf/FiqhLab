@@ -1,0 +1,8 @@
+{"qawl": "qawl:faraid.b174.maseer_mal_al_murtad.hanafi",
+ "aqwal": [
+  {"who": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "THABIT",
+   "conditions": {"var": "death_on_apostasy", "op": "eq", "value": true},
+   "excerpt": "لان الثوري وأبا حنيفة واللؤلؤي واسحاق قالوا ما اكتسبه في ردته يكون فيئاً"}
+ ]}

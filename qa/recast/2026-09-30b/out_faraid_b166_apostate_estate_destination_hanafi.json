@@ -1,0 +1,8 @@
+{"qawl": "qawl:faraid.b166.apostate_estate_destination.hanafi",
+ "aqwal": [
+  {"who": "رواية عن أحمد، وأبو بكر الصديق وعلي وابن مسعود وسعيد بن المسيب",
+   "madhhab": "other",
+   "hukm": "THABIT",
+   "conditions": {"var": "died_on_apostasy", "op": "eq", "value": true},
+   "excerpt": "وعن أحمد ما يدل على أنه لورثته من المسلمين يروى ذلك عن أبي بكر الصديق وعلي وابن مسعود رضي الله عنهم ، وبه قال سعيد بن المسيب"}
+ ]}

@@ -1,0 +1,13 @@
+{"qawl": "qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanbali",
+ "aqwal": [
+  {"who": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "THABIT",
+   "conditions": {"var": "is_khuntha_mushkil", "op": "eq", "value": true},
+   "excerpt": "أو بلغ مشكلا فلم تظهر فيه علامة ورث نصف ميراث ذكر ونصف ميراث انثى نص عليه أحمد"},
+  {"who": "ابن عباس والشعبي",
+   "madhhab": "other",
+   "hukm": "THABIT",
+   "conditions": {"var": "is_khuntha_mushkil", "op": "eq", "value": true},
+   "excerpt": "أو بلغ مشكلا فلم تظهر فيه علامة ورث نصف ميراث ذكر ونصف ميراث انثى نص عليه أحمد وهذا قول ابن عباس والشعبي"}
+ ]}
