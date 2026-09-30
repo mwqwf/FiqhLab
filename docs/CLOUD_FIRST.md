@@ -168,3 +168,9 @@
 - يُولَّد **مرّةً واحدة** بـ`keytool` (‏RSA 2048، صلاحيةُ 10000 يوم، الاسمُ المستعار `upload`)، ويُحفظ **في موضعين**: سرُّ `UPLOAD_KEYSTORE_B64` في المستودع، ونسخةٌ مشفّرة عند المالك.
 - الأسرارُ الثلاثةُ معه: `UPLOAD_KEYSTORE_PASSWORD` · `UPLOAD_KEY_ALIAS` · `UPLOAD_KEY_PASSWORD`. و`release.yml` و`app/build.gradle.kts` يقرآنها أصلاً.
 - ⛔ **درسُ منبر 2026-08-12:** مفتاحُ الرفع يُفقد فيُفقد المسار. و**Play App Signing** يجعل فقدَه قابلاً للاستدراك — فيُفعَّل عند أول رفع (O-04).
+
+## 🔓 فكُّ الموانع نهائياً — خطواتُ المالك مرّةً واحدة (2026-09-30)
+كلُّها في إعدادات بيئة الجلسة السحابية (قائمة البيئة في شريط عنوان الجلسة ← Edit)، وتسري على كلّ جلسةٍ جديدة:
+1. **Network access** ← أضف النطاقات: `dl.google.com` · `archive.org` · `*.archive.org` · `*.wikisource.org` · `api.groq.com` · `huggingface.co` · `*.hf.co` (أو اختر الوصولَ الكامل).
+2. **Environment variables:** `FIQHLAB_KEYS` = مفاتيح Gemini مفصولةً بمسافات، و`GROQ_API_KEY` = مفتاح Groq (عائلةُ المدقّق البصريّ المستقلّة، O-12). ⛔ لا تُلصق المفاتيح في المحادثة.
+3. **Setup script:** `bash scripts/cloud_setup.sh` — يثبّت pytest وأدوات أندرويد (compileSdk 36) ويكتب `local.properties`، ولا يُفشل الجلسة إن كان نطاقٌ محجوباً.
