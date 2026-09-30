@@ -112,6 +112,9 @@ TITLES: list[tuple[str, ...]] = [
     ("معاذ", "معاذ بن جبل"),
     ("الحسن", "الحسن البصري"),
     ("ابن شهاب", "الزهري"),
+    ("ضرار", "ضرار بن صرد"),          # فرضيّو الكوفة كما يسمّيهم المغني في باب ذوي الأرحام
+    ("نعيم", "نعيم بن حماد"),
+    ("يحيي بن ادم", "ابن ادم"),
 ]
 # بعد التطبيع تلتبس بلفظٍ عامّ («على» ← «علي»، «مالك» المالك، «الحكم»…): لا تُثبَت بلا قرينة
 AMBIGUOUS = {"علي", "مالك", "الحكم", "شريك", "عطاء", "الحسن", "صالح", "محمد", "عبد الله", "عبدالله", "زيد",
@@ -160,7 +163,11 @@ def variants(name: str) -> set[str]:
     for v in list(out):
         if " بن " in v:
             head, tail = v.split(" بن ", 1)
-            out |= {head, "ابن " + tail}
+            out.add("ابن " + tail)
+            # الاسمُ المجرّدُ («زيد» من «زيد بن ثابت») صيغةٌ مقبولةٌ حين يكون العلَمُ كلُّه في جدول الأعلام وحده —
+            # وإلا أثبت «والحسن» (البصري) «الحسنَ بن صالح»، و«وعمر» «عمرَ بن عبد العزيز»
+            if any(v in g for g in GROUPS):
+                out.add(head)
         if v.startswith("ابن "):
             out.add("بن " + v[4:])
     # إملاءُ الطبعة: «اسحق»، «ابرهيم»، «عبدالله»، «ابوثور»
@@ -334,14 +341,39 @@ def holders(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
     return out
 
 
-def guard(c: Corpus, store: dict | None = None) -> list[str]:
+EXEMPT = ROOT / "qa" / "lint" / "holder_exempt.jsonl"
+
+
+def exemptions(path: Path | None = None) -> set[tuple[str, str]]:
+    """(الدعوى، العلَم المطبَّع) ممّا صُنّف باليد عطبَ قراءةٍ في المخزن والعلَمُ ظاهرٌ في صورة الورقة.
+    كلُّ سطرٍ `{claim, name, leaf, why}` — ولا إعفاءَ بلا سبب."""
+    path = path or EXEMPT
+    if not path.exists():
+        return set()
+    out = set()
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            if str(r.get("why") or "").strip():
+                out.add((r["claim"], normalize(r["name"])))
+    return out
+
+
+def guard(c: Corpus, store: dict | None = None, exempt: set[tuple[str, str]] | None = None) -> list[str]:
     """حارسُ البناء (D-134): لا يُشحن قولٌ قائلُه علَمٌ غائبٌ عن صفحة موضعه والمجاورة لها.
 
     يُربط في `pack.build` لغير dev بعد التنظيف: ‏`from .lint_claims import guard as holder_guard; errs += holder_guard(c)`.
-    الملتبسُ بلا قرينة (‏`weak`) لا يُسقط البناء — يُعرض في التقرير ويُصنَّف باليد."""
+    الملتبسُ بلا قرينة (‏`weak`) وعطبُ القراءة بحرفٍ (‏`ocr`) لا يُسقطان البناء — يُعرضان في التقرير؛ وعطبُ القراءة
+    الأبعدُ يُعفى باسمه ودعواه في `qa/lint/holder_exempt.jsonl` بعد النظر في صورة الورقة."""
     store = load_store() if store is None else store
-    return [f"{h['qawl']}: القائلُ «{'، '.join(h['missing'])}» لا يرد في ص{h['page']} ولا المجاورة لها "
-            f"({h['claim']}) — ‏`recast requeue` (D-134)" for h in holders(c, store) if h["missing"]]
+    exempt = exemptions() if exempt is None else exempt
+    out = []
+    for h in holders(c, store):
+        miss = [n for n in h["missing"] if (h["claim"], normalize(n)) not in exempt]
+        if miss:
+            out.append(f"{h['qawl']}: القائلُ «{'، '.join(miss)}» لا يرد في ص{h['page']} ولا المجاورة لها "
+                       f"({h['claim']}) — ‏`recast requeue` (D-134)")
+    return out
 
 
 # ─────────────────────────────── ٢. الاستثناءُ المقطوع ───────────────────────────────
@@ -476,7 +508,8 @@ def main(argv: list[str]) -> int:
     h = r["holders"]
     print(f"١ إثباتُ القائل: {sum(bool(x['missing']) for x in h)} دعوى بعلَمٍ غائب · "
           f"{sum(not x['missing'] and bool(x['weak']) for x in h)} بعلَمٍ ملتبسٍ بلا قرينة · "
-          f"{sum(not x['missing'] and not x['weak'] for x in h)} بعطب قراءةٍ وحده")
+          f"{sum(not x['missing'] and not x['weak'] for x in h)} بعطب قراءةٍ وحده · "
+          f"{sum(bool(x['adjacent_only']) for x in h)} منها فيها علَمٌ في الصفحة المجاورة وحدها")
     for x in h:
         print(f"   {x['claim']} ص{x['page']} «{x['holder']}» غائب={x['missing']} ملتبس={x['weak']} قراءة={x['ocr']}")
     ce = r["cut_exceptions"]

@@ -28,6 +28,7 @@ claim:0afc128c939f3b68
 claim:0b782f2f2acc3bda
 claim:0c8083947ea5fefb
 claim:0ca99c5faa3e3561
+claim:0d18fbf55e0aeec1
 claim:0d4d2bed13156d2c
 claim:0d70609add9ff41a
 claim:0d97837b01592ede
@@ -49,6 +50,7 @@ claim:1123419b1c164708
 claim:113d3659d0bc640d
 claim:116b31c6ce14a920
 claim:11ae2de47ac6a576
+claim:11e10cc6543d8bc0
 claim:12dab8dd93619734
 claim:132fe8e9a5874251
 claim:1364b11d04ef787f
@@ -57,6 +59,7 @@ claim:14125b613c21867a
 claim:148cd56071059b37
 claim:148ce11718116206
 claim:14c300a0e39c9722
+claim:153e3ea81a7d7a36
 claim:15549deefb5809f4
 claim:15931330f76aba57
 claim:15a8f68981301f9f
@@ -69,9 +72,12 @@ claim:16b513ce8e691ca7
 claim:16cf33c3ad6d8b2d
 claim:1714519e83ceae3c
 claim:171a509c722f6f50
+claim:17d268a88db9380d
 claim:181aac9f92102f89
 claim:18cc4276e23d81ea
 claim:18d47749f14c0023
+claim:1900187b5cb659d9
+claim:193dc17f82965be2
 claim:195c5662301107ec
 claim:19f3d1bf2cf84637
 claim:1a0df27e3b614508
@@ -123,6 +129,7 @@ claim:280b39c40db6784b
 claim:285e56a18c461cd0
 claim:28a820ba91f403ab
 claim:291183f353d10cae
+claim:29430b36d1ce16fc
 claim:29a48fe5e356e641
 claim:2a23ff4254913533
 claim:2a731c57661ccb48
@@ -134,6 +141,7 @@ claim:2bc944188022cbaf
 claim:2bf5c461d547ed75
 claim:2c2e3f0aced92b27
 claim:2c441fd2d6a26863
+claim:2c4a9d8bd709a4a8
 claim:2c539703fa3f7a2c
 claim:2cb1b3bc533bd8ea
 claim:2cd3d4bafc9aeb05
@@ -319,6 +327,7 @@ claim:673fea02f028116a
 claim:677972555730e2e9
 claim:6796a9385c77743f
 claim:679bc2d6541b1506
+claim:67aeedfcd7d5a0a8
 claim:67cd283948718e14
 claim:67e4737b07d18c1e
 claim:67f4091b7ad63a17
@@ -337,8 +346,10 @@ claim:6c8807529ab80e9d
 claim:6d10eb76927ca6a9
 claim:6d2d9ca5edfc7cd9
 claim:6d8c0eee0ab31b3c
+claim:6e098e3431105489
 claim:6e2138525c2c30d2
 claim:6ea25b3fc5130b19
+claim:6ec01a7b2bc45212
 claim:6f3d430665d7608b
 claim:6f7ec959a7849e4e
 claim:6fef69de29332a04
@@ -364,6 +375,7 @@ claim:75d25f94cb8f68a5
 claim:75d30cfb7d424abc
 claim:761e4b8f2a4bc9f9
 claim:76583f9d42fa1afb
+claim:76d7e57d2e45f22c
 claim:76f1aa8e72f75306
 claim:77c080bb208a10e4
 claim:78d159ac5f676f46
@@ -429,6 +441,7 @@ claim:88492bf12bc663fd
 claim:886cffc7d2e96411
 claim:887b2edc6c6c4a2f
 claim:88816487249c3e70
+claim:88991632a84b1d41
 claim:88b761886c9e8542
 claim:89372d80324f8fe0
 claim:893a6269fc2dd743
@@ -505,6 +518,7 @@ claim:9e5c08a6078cc4dd
 claim:9f88189a89b249c2
 claim:9f8da253ec0885dd
 claim:9fc9f3e292a3d038
+claim:9fd24c7802ae8f5f
 claim:a03a20ffacb1906e
 claim:a1043cd27f406305
 claim:a12537c246e2b879
@@ -514,6 +528,7 @@ claim:a26802e0497835a2
 claim:a2fc426c9638e40e
 claim:a342cc21e527b5fd
 claim:a3593876324326a1
+claim:a361adf41b102704
 claim:a361fff4b0e7d894
 claim:a368121bbb3dfa63
 claim:a376ead023a8578f
@@ -521,9 +536,11 @@ claim:a430e353e9605a3c
 claim:a444fd428734cbe3
 claim:a44dd478ebd93a31
 claim:a4e96348afb967ae
+claim:a55d91dc8ea39948
 claim:a59f6203ee8e1c10
 claim:a6fced740855c996
 claim:a77bddbfbcad25b5
+claim:a77c0ad155cc7895
 claim:a81699878bf23d44
 claim:a8757863a45040e6
 claim:a91be81519b85a77
@@ -549,6 +566,7 @@ claim:acb8d84c2f3c921a
 claim:acceb6f11b06cc4a
 claim:acdfb3789e198d63
 claim:ad21b54e7f0c33fb
+claim:ad2fa95e9ce3ad23
 claim:adf03fda98bfb429
 claim:ae22b06812469e6b
 claim:ae77e3220112c2f6
@@ -602,6 +620,7 @@ claim:b76fb74856e3bf22
 claim:b816b8d3ddae9821
 claim:b8801badb4e9512f
 claim:b89836f3bd44a7fb
+claim:b8c9f55d7a2abc73
 claim:b90ca5264a17f0c0
 claim:b930377f84547207
 claim:b94954041e2e1651
@@ -743,6 +762,7 @@ claim:e2af539a545b9765
 claim:e2b6f13d71a48f99
 claim:e307df7281fb8558
 claim:e360c7d8b746d5b3
+claim:e36881df1f81e8f4
 claim:e370e601ee14c23d
 claim:e398869ff057237b
 claim:e3a846ef176c7436
@@ -769,7 +789,9 @@ claim:e9004035d527d7be
 claim:e9128e7bfb5bf841
 claim:e91ab1b58c1e2acf
 claim:e97dd65da6423a48
+claim:e99c564ffdc1034b
 claim:ea81b21aefbd3fa8
+claim:ea840c32cc95bd97
 claim:ea92a6eacc6e625e
 claim:eac64e5d433942a1
 claim:eac66f95e84c388a
@@ -793,6 +815,8 @@ claim:ef300553777a9f81
 claim:ef3b4880601c24f2
 claim:ef7ad569d9113f29
 claim:ef81cf14c2caee9d
+claim:efa2f78b4bc6a1d4
+claim:efac5a35e5fe7e10
 claim:efba326b2a0562e5
 claim:f04fd2ddbd32f439
 claim:f08502e7ce9489a8
@@ -811,6 +835,7 @@ claim:f27541e6f14bb088
 claim:f281b8c5887cc33c
 claim:f2a30e5a0c78c9b5
 claim:f3d7d6c467b067f5
+claim:f47a21fc461f9480
 claim:f52bc409ff1b60e6
 claim:f545e466452f6798
 claim:f54cf9ace380072b
@@ -846,6 +871,7 @@ claim:fe264bf492b30858
 claim:fed4c1ec55b72339
 claim:ff04daf6c157b1fb
 claim:ff394743d20e29ed
+claim:ff3c59d98ed366da
 loc:0034fe1c820c56f1
 loc:012936be39b92d42
 loc:0155ec3bb75f5253
@@ -1733,8 +1759,10 @@ qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other
 qawl:faraid.b10.tasib_ibn_alibn_ma_bint_wahida.other.2
 qawl:faraid.b102.mirth_banat_akhawat_muftariqat.hanbali
 qawl:faraid.b102.mirth_banat_akhawat_muftariqat.other
+qawl:faraid.b102.mirth_banat_akhawat_muftariqat.other.2
 qawl:faraid.b102.mirth_banat_amumah_muftariqin.other
 qawl:faraid.b102.mirth_banat_amumah_muftariqin.other.2
+qawl:faraid.b102.mirth_banat_amumah_muftariqin.other.3
 qawl:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.hanbali
 qawl:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.other
 qawl:faraid.b102.tawreeth_dhawi_al_arham_tanzil.hanbali
@@ -1745,6 +1773,8 @@ qawl:faraid.b106.bint_am_wa_ibn_ammah.other.3
 qawl:faraid.b106.bint_am_wa_ibn_ammah.other.4
 qawl:faraid.b106.bint_ibn_am_wa_bint_am.other
 qawl:faraid.b106.bint_ibn_am_wa_bint_am.other.2
+qawl:faraid.b106.bint_ibn_am_wa_bint_am.other.3
+qawl:faraid.b106.bint_ibn_am_wa_bint_am.other.4
 qawl:faraid.b106.khala_wa_bint_am.other
 qawl:faraid.b106.khala_wa_bint_am.other.2
 qawl:faraid.b106.khala_wa_bint_am.other.3
@@ -1786,6 +1816,8 @@ qawl:faraid.b114.three_different_maternal_uncles_inheritance.hanbali
 qawl:faraid.b118.ijma_ahkam_ibn_mulaanash.other
 qawl:faraid.b118.khuntha_multiple_inheritance_method.other
 qawl:faraid.b118.khuntha_multiple_inheritance_method.other.2
+qawl:faraid.b118.khuntha_multiple_inheritance_method.other.3
+qawl:faraid.b118.khuntha_multiple_inheritance_method.other.4
 qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.hanbali
 qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.maliki
 qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.other
@@ -1798,7 +1830,9 @@ qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanbali
 qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other
 qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.other.2
 qawl:faraid.b122.miraath_ibn_mulaana_bint_wa_asabah.hanafi
+qawl:faraid.b122.miraath_ibn_mulaana_bint_wa_asabah.hanafi.2
 qawl:faraid.b122.miraath_ibn_mulaana_bint_wa_asabah.other
+qawl:faraid.b122.miraath_ibn_mulaana_bint_wa_asabah.other.2
 qawl:faraid.b122.miraath_ibn_mulaana_mawla_am_vs_radd.other
 qawl:faraid.b122.miraath_ibn_mulaana_mawla_am_vs_radd.other.2
 qawl:faraid.b122.taqdim_radd_wa_dhawi_al_arham_ala_bayt_al_mal.hanafi
@@ -1808,6 +1842,7 @@ qawl:faraid.b126.aql_wa_wilayat_asabat_om_ibn_mulaanah.other
 qawl:faraid.b126.aql_wa_wilayat_asabat_om_ibn_mulaanah.other.2
 qawl:faraid.b126.asabat_walad_zina.other
 qawl:faraid.b126.asabat_walad_zina.other.2
+qawl:faraid.b126.asabat_walad_zina.other.3
 qawl:faraid.b126.irth_man_adla_bi_qarabatayn.hanafi
 qawl:faraid.b126.irth_man_adla_bi_qarabatayn.other
 qawl:faraid.b126.lihaq_nasab_ibn_mulaanah_ikdhab_nafsahi_after_death.hanafi
@@ -1817,10 +1852,13 @@ qawl:faraid.b126.lihaq_walad_zina_bi_zani.other.2
 qawl:faraid.b126.lihaq_walad_zina_bi_zani.other.3
 qawl:faraid.b126.lihaq_walad_zina_bi_zani.other.4
 qawl:faraid.b126.mirath_ibn_mulaanah_no_farad.hanafi
+qawl:faraid.b126.mirath_ibn_mulaanah_no_farad.hanafi.2
 qawl:faraid.b126.mirath_ibn_mulaanah_no_farad.other
 qawl:faraid.b126.mirath_tawam_mulaanah_min_akhihi.maliki
+qawl:faraid.b126.mirath_tawam_mulaanah_min_akhihi.maliki.2
 qawl:faraid.b126.mirath_tawam_mulaanah_min_akhihi.other
 qawl:faraid.b126.mirath_tawam_mulaanah_min_akhihi.shafii
+qawl:faraid.b126.mirath_tawam_mulaanah_min_akhihi.shafii.2
 qawl:faraid.b130.al_qudr_al_mawquf_lil_hamal.hanbali
 qawl:faraid.b130.al_qudr_al_mawquf_lil_hamal.other
 qawl:faraid.b130.al_qudr_al_mawquf_lil_hamal.other.2
@@ -2105,7 +2143,9 @@ qawl:faraid.b202.yithbat_nasab_wal_mirath_biiqrar_yaghtub_almuqir.other
 qawl:faraid.b206.acknowledging_two_brothers_consecutively_by_sole_son.hanbali
 qawl:faraid.b206.acknowledging_two_brothers_consecutively_by_sole_son.hanbali.2
 qawl:faraid.b206.estate_division_with_missing_heir.hanbali
+qawl:faraid.b206.estate_division_with_missing_heir.hanbali.2
 qawl:faraid.b206.estate_division_with_missing_heir.shafii
+qawl:faraid.b206.estate_division_with_missing_heir.shafii.2
 qawl:faraid.b206.inheritance_eligibility_from_missing_person.other
 qawl:faraid.b206.mafqud_non_hazardous_waiting_period.hanafi
 qawl:faraid.b206.mafqud_non_hazardous_waiting_period.hanbali
@@ -2125,6 +2165,7 @@ qawl:faraid.b210.nikah_al_marad_al_makhuf.other
 qawl:faraid.b210.nikah_al_marad_al_makhuf.shafii
 qawl:faraid.b214.inkar_zawjiyya.other
 qawl:faraid.b214.talaq_mubham_khamisa.hanafi
+qawl:faraid.b214.talaq_mubham_khamisa.hanafi.2
 qawl:faraid.b214.talaq_mubham_khamisa.other
 qawl:faraid.b214.wat_taayin.other
 qawl:faraid.b214.wat_taayin.shafii
@@ -2199,6 +2240,7 @@ qawl:faraid.b292.kharqa_case.other.4
 qawl:faraid.b292.kharqa_case.other.5
 qawl:faraid.b292.malik_vs_zaid_special_case.maliki
 qawl:faraid.b292.malik_vs_zaid_special_case.other
+qawl:faraid.b292.malik_vs_zaid_special_case.other.2
 qawl:faraid.b292.muaddah_grandfather_siblings.other
 qawl:faraid.b292.muaddah_grandfather_siblings.other.2
 qawl:faraid.b292.number_of_inheriting_grandmothers.hanafi
@@ -2217,8 +2259,10 @@ qawl:faraid.b295.mirath_al_muslim_min_al_kafir.other.2
 qawl:faraid.b295.mirath_ibnay_amm_ahaduhuma_akh_li_umm.hanafi
 qawl:faraid.b295.mirath_ibnay_amm_ahaduhuma_akh_li_umm.maliki
 qawl:faraid.b295.mirath_ibnay_amm_ahaduhuma_akh_li_umm.other
+qawl:faraid.b295.mirath_ibnay_amm_ahaduhuma_akh_li_umm.other.2
 qawl:faraid.b295.mirath_ibnay_amm_ahaduhuma_akh_li_umm.shafii
 qawl:faraid.b295.mirath_ibnay_amm_ahaduhuma_akh_li_umm.zahiri
+qawl:faraid.b295.mirath_ibnay_amm_ahaduhuma_akh_li_umm.zahiri.2
 qawl:faraid.b295.mirath_mal_al_murtad.hanafi
 qawl:faraid.b295.mirath_mal_al_murtad.maliki
 qawl:faraid.b295.mirath_mal_al_murtad.other
@@ -2286,6 +2330,7 @@ qawl:faraid.b304.bay_al_wala_wa_hibatuh.other
 qawl:faraid.b304.bay_wala_al_saibah_wa_hibatuh.other
 qawl:faraid.b304.intiqal_wala_walad_al_mara.other
 qawl:faraid.b304.intiqal_wala_walad_al_mara.other.2
+qawl:faraid.b304.intiqal_wala_walad_al_mara.other.3
 qawl:faraid.b304.itlaq_wala_al_abd_al_muslim_al_mutaq_min_nasrani.maliki
 qawl:faraid.b304.itlaq_wala_al_abd_al_muslim_al_mutaq_min_nasrani.other
 qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.maliki
@@ -2297,6 +2342,7 @@ qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.other
 qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.shafii
 qawl:faraid.b304.masalat_al_wala_lil_kibr.other
 qawl:faraid.b304.masalat_al_wala_lil_kibr.other.2
+qawl:faraid.b304.masalat_al_wala_lil_kibr.other.3
 qawl:faraid.b304.tartib_al_jadd_wa_al_ikhwah_fi_taasib_al_wala.hanafi
 qawl:faraid.b304.tartib_al_jadd_wa_al_ikhwah_fi_taasib_al_wala.maliki
 qawl:faraid.b304.tartib_al_jadd_wa_al_ikhwah_fi_taasib_al_wala.maliki.2
@@ -2324,6 +2370,7 @@ qawl:faraid.b46.radd_ala_ahl_al_furood.hanafi
 qawl:faraid.b46.radd_ala_ahl_al_furood.hanbali
 qawl:faraid.b50.jaddah_share_without_mother.other
 qawl:faraid.b50.jaddah_share_without_mother.other.2
+qawl:faraid.b50.jaddah_share_without_mother.other.3
 qawl:faraid.b50.mother_blocking_grandmothers.other
 qawl:faraid.b50.multiple_grandmothers_share.other
 qawl:faraid.b50.uterine_siblings_equality.other
@@ -2405,6 +2452,8 @@ qawl:faraid.b74.akdariyya_case_division.other.2
 qawl:faraid.b74.akdariyya_case_division.other.3
 qawl:faraid.b78.mirath_bint_wa_ukht_wa_jadd.other.2
 qawl:faraid.b78.mirath_bint_wa_ukht_wa_jadd.other.3
+qawl:faraid.b78.mirath_bint_wa_ukht_wa_jadd.other.4
+qawl:faraid.b78.mirath_bint_wa_ukht_wa_jadd.other.5
 qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other
 qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.2
 qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.3
@@ -2448,6 +2497,7 @@ qawl:faraid.b86.tanzil_al_khalah.other.4
 qawl:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain.hanbali
 qawl:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain.hanbali.2
 qawl:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain.other
+qawl:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain.other.2
 qawl:faraid.b90.taqdim_mawla_ala_dawi_al_arham.other
 qawl:faraid.b90.taqdim_mawla_ala_dawi_al_arham.other.2
 qawl:faraid.b90.taqdim_mawla_ala_dawi_al_arham.other.3
@@ -2473,6 +2523,8 @@ qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.3
 qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.4
 qawl:faraid.b98.ibn_bint_ibn_wa_bint_ibn_bint.other
 qawl:faraid.b98.ibn_bint_ibn_wa_bint_ibn_bint.other.2
+qawl:faraid.b98.ibn_bint_ibn_wa_bint_ibn_bint.other.3
+qawl:faraid.b98.ibn_bint_ibn_wa_bint_ibn_bint.other.4
 qawl:faraid.b98.ibn_ukht_wa_bint_ukht.other
 qawl:faraid.b98.ibn_ukht_wa_bint_ukht.other.2
 qawl:faraid.b98.ibn_ukht_wa_bint_ukht.other.3
