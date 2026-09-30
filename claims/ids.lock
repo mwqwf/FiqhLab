@@ -2448,6 +2448,10 @@ text:faraid.b102.mirth_banat_amumah_muftariqin.q.ar
 text:faraid.b102.mirth_banat_amumah_muftariqin.q.en
 text:faraid.b102.mirth_banat_amumah_muftariqin.title.ar
 text:faraid.b102.mirth_banat_amumah_muftariqin.title.en
+text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_expert.v1.ar
+text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_expert.v1.en
+text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_simple.v1.ar
+text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.explain_simple.v1.en
 text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.q.ar
 text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.q.en
 text:faraid.b102.mirth_banat_thalatha_ikhwah_muftariqin.title.ar
@@ -3278,6 +3282,10 @@ text:faraid.b2.taarif_al_kalalah.title.ar
 text:faraid.b2.taarif_al_kalalah.title.en
 text:faraid.b202.almuqir_bihi_dakar.name.ar
 text:faraid.b202.almuqir_bihi_dakar.name.en
+text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_expert.v1.ar
+text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_expert.v1.en
+text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_simple.v1.ar
+text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.explain_simple.v1.en
 text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.q.ar
 text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.q.en
 text:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.title.ar
