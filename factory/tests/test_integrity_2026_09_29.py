@@ -236,21 +236,114 @@ class QueueReconciliation(unittest.TestCase):
                                                "verifier": {"models": ["gemma"], "agree": False}}]}
         return ent, disputed
 
-    def test_orphan_r0_is_restored_and_ghost_is_reclassified(self):
+    # بنودٌ من كلّ علّةٍ أخرى — لا يمسّها التصالح ولو كان قولُها غائباً عن المدوّنة (كما في الطابور الحقيقيّ)
+    OTHERS = [
+        {"why": "مقتطف غير موجود في النص (INV-01)", "qawl": "qawl:faraid.gone.shafii", "draft": {"excerpt": "ز"}},
+        {"why": "الصفحة لا تدلّ على الدعوى (يحسمه الإنسان)", "qawl": "qawl:faraid.gone.maliki", "reextract_tries": 2},
+        {"why": "مقتطف يعبر عنواناً", "qawl": "qawl:faraid.gone.other", "excerpt": "ع"},
+        {"why": "بند متقاعد: قولُه مكرَّرٌ دُمج في غيره (D-107)", "qawl": "qawl:faraid.dup.hanafi", "of": "qawl:faraid.a.maliki"},
+        {"why": "سبب خلاف لم يوافق عليه النموذج الثاني", "masala": "masala:faraid.a", "excerpt": "س"},
+    ]
+
+    def decided(self):
+        """قولٌ حاضرٌ حُسمت دعواه (قبولاً) وبقي بندُه — صورةُ الـ195 التي أدخلها الدمج."""
         ent, disputed = self.ctxt()
-        rows = [{"why": review.DISPUTE, "qawl": "qawl:faraid.gone.hanafi", "excerpt": "x"},
-                {"why": review.DISPUTE, "qawl": "qawl:other.z.hanafi"}]       # بابٌ آخر لا يُمسّ
-        out, stats = review.reconcile_rows("faraid", ent, disputed, rows)
-        self.assertEqual({"added": 1, "orphaned": 1}, stats)
-        self.assertEqual(review.ORPHAN, out[0]["why"])
-        self.assertEqual(review.DISPUTE, out[1]["why"])
-        self.assertEqual(("qawl:faraid.a.maliki", "نص"), (out[2]["qawl"], out[2]["excerpt"]))
-        again, stats = review.reconcile_rows("faraid", ent, disputed, out)
-        self.assertEqual({"added": 0, "orphaned": 0}, stats, "المصالحةُ ليست متساويةَ القوى")
+        ent["qawl:faraid.done.hanbali"] = {"entity": "Qawl", "id": "qawl:faraid.done.hanbali"}
+        ent["claim:2"] = {"entity": "Claim", "id": "claim:2", "subject_ref": "qawl:faraid.done.hanbali",
+                          "status": "active"}
+        log = [{"date": "2026-09-29", "qawl": "qawl:faraid.done.hanbali", "verdict": "accept",
+                "by": "arbiter:x", "why": review.DISPUTE}]
+        return ent, disputed, log
+
+    def rows(self):
+        return [{"why": review.DISPUTE, "qawl": "qawl:faraid.gone.hanafi", "excerpt": "x",
+                 "verifier": {"agree": False, "why": "اعتراضٌ يجب ألّا يضيع"}},
+                {"why": review.DISPUTE, "qawl": "qawl:other.z.hanafi"},       # بابٌ آخر لا يُمسّ
+                {"why": review.DISPUTE, "qawl": "qawl:faraid.done.hanbali", "excerpt": "ح"},
+                {"why": review.ORPHAN, "was": review.DISPUTE, "qawl": "qawl:faraid.old.zahiri"},  # وسمُ D-101 القديم
+                *[dict(r) for r in self.OTHERS]]
+
+    def test_orphan_r0_is_restored_and_every_orphan_goes_to_the_log_as_stale(self):
+        ent, disputed, log = self.decided()
+        rows = self.rows()
+        out, stats, entries = review.reconcile_rows("faraid", ent, disputed, rows, log)
+        self.assertEqual({"added": 1, "stale": 3}, stats)
+        # الباقي: بندُ البابِ الآخر وبنودُ العلل الأخرى كما هي حرفاً، ثم القولُ المختلفُ فيه المُعاد
+        self.assertEqual([rows[1], *self.OTHERS], out[:-1], "مُسّ بندٌ ليس يتيماً")
+        self.assertEqual(("qawl:faraid.a.maliki", "نص"), (out[-1]["qawl"], out[-1]["excerpt"]))
+        by = {e["qawl"]: e for e in entries}
+        self.assertEqual({"qawl:faraid.gone.hanafi", "qawl:faraid.done.hanbali", "qawl:faraid.old.zahiri"}, set(by))
+        for e, r in zip(entries, (rows[0], rows[2], rows[3])):
+            self.assertEqual((review.STALE, "reconcile", review.DISPUTE, True), (e["verdict"], e["by"], e["why"], e["machine"]))
+            self.assertEqual(r, e["row"], "البندُ لا يخرج من الطابور إلا بنصّه كاملاً في قيده")
+        self.assertTrue(by["qawl:faraid.gone.hanafi"]["note"].startswith(review.ABSENT))
+        # ⛔ الحاضرُ المحسوم لا يُقال عنه «أُعيد استخراجه»: سببُه دعاواه وآخرُ حكمٍ له
+        done = by["qawl:faraid.done.hanbali"]
+        self.assertIn("active×1", done["note"])
+        self.assertIn("accept بيد arbiter:x", done["note"])
+        self.assertEqual("accept", done["prior"])
+        again, stats, more = review.reconcile_rows("faraid", ent, disputed, out, log + entries)
+        self.assertEqual(({"added": 0, "stale": 0}, [], out), (stats, more, again), "المصالحةُ ليست متساويةَ القوى")
+
+    def test_interrupted_run_does_not_log_twice(self):
+        """انقطع التشغيلُ بعد كتابة السجلّ وقبل الطابور: الإعادةُ تُخرج البنود ولا تكرّر قيودها."""
+        ent, disputed, log = self.decided()
+        _, _, entries = review.reconcile_rows("faraid", ent, disputed, self.rows(), log)
+        out, stats, more = review.reconcile_rows("faraid", ent, disputed, self.rows(), log + entries)
+        self.assertEqual((3, []), (stats["stale"], more))
+        self.assertNotIn(review.ORPHAN, {r.get("why") for r in out})
+
+    def test_old_bare_stale_entry_is_named_and_the_row_still_kept(self):
+        """قيدُ D-112 القديم بلا نصّ البند لا يُغني عنه: يُكتب القيدُ بنصّه ويُذكر السابق."""
+        ent, disputed, log = self.decided()
+        log.append({"qawl": "qawl:faraid.gone.hanafi", "verdict": review.STALE, "by": "reconcile"})
+        _, _, entries = review.reconcile_rows("faraid", ent, disputed, self.rows(), log)
+        gone = next(e for e in entries if e["qawl"] == "qawl:faraid.gone.hanafi")
+        self.assertIn("سُجّل stale من قبلُ", gone["note"])
+        self.assertEqual("اعتراضٌ يجب ألّا يضيع", gone["row"]["verifier"]["why"])
+
+    def test_files_log_is_append_only_dry_run_writes_nothing_and_rerun_is_a_noop(self):
+        ent, disputed, log = self.decided()
+        with tempfile.TemporaryDirectory() as d:
+            base, q, lg = Path(d) / "claims", Path(d) / "queue.jsonl", Path(d) / "log.jsonl"
+            _write(base / "faraid" / "c.jsonl",
+                   [ent["qawl:faraid.done.hanbali"], ent["claim:2"],
+                    {"entity": "Qawl", "id": "qawl:faraid.a.maliki"}, {"id": "loc:1", "excerpt": "نص"},
+                    {"entity": "Claim", "id": "claim:1", "subject_ref": "qawl:faraid.a.maliki", "status": "disputed",
+                     "locus_ids": ["loc:1"], "verifier": {"models": ["gemma"], "agree": False}}])
+            _write(q, self.rows())
+            _write(lg, log)
+            q0, l0 = q.read_bytes(), lg.read_bytes()
+            got = review.reconcile("faraid", base=base, path=q, log=lg, dry_run=True)
+            self.assertEqual((3, 3, 1), (got["stale"], got["logged"], got["added"]))
+            self.assertEqual((q0, l0), (q.read_bytes(), lg.read_bytes()), "التجربةُ كتبت")
+            review.reconcile("faraid", base=base, path=q, log=lg)
+            self.assertTrue(lg.read_bytes().startswith(l0), "السجلُّ إلحاقيّ: لا يُمسّ ما فيه")
+            self.assertEqual([review.STALE] * 3, [e["verdict"] for e in _jsonl(lg)[len(log):]])
+            self.assertEqual([*self.OTHERS], [r for r in _jsonl(q) if r.get("why") != review.DISPUTE])
+            q1, l1 = q.read_bytes(), lg.read_bytes()
+            got = review.reconcile("faraid", base=base, path=q, log=lg)
+            self.assertEqual((0, 0, 0), (got["stale"], got["logged"], got["added"]))
+            self.assertEqual((q1, l1), (q.read_bytes(), lg.read_bytes()), "الإعادةُ تركت أثراً")
+
+    def test_adjudicate_logs_the_orphan_before_dropping_it(self):
+        """⛔ `adjudicate` يُصالح أيضاً: لو أسقط اليتيمَ من الطابور بلا قيدٍ لمُحي أثرُه."""
+        ent, _, log = self.decided()
+        with tempfile.TemporaryDirectory() as d:
+            q, lg = Path(d) / "queue.jsonl", Path(d) / "log.jsonl"
+            _write(q, self.rows()[2:3] + self.OTHERS[:1])
+            _write(lg, log)
+            with mock.patch.object(adj, "QUEUE", q), mock.patch.object(adj, "LOG", lg), \
+                 mock.patch.object(adj, "_load", lambda p: {"entities": ent, "disputed": {}}):
+                adj.adjudicate("faraid", dry_run=True, skip_calibration=True)
+                self.assertEqual(1, len(_jsonl(lg)), "التجربةُ كتبت في السجلّ")
+                adj.adjudicate("faraid", skip_calibration=True)
+            self.assertEqual(["qawl:faraid.done.hanbali"], [e["qawl"] for e in _jsonl(lg)[1:]])
+            self.assertEqual(self.OTHERS[:1], _jsonl(q))
 
     def test_empty_corpus_touches_nothing(self):
         rows = [{"why": review.DISPUTE, "qawl": "qawl:faraid.x.hanafi"}]
-        self.assertEqual((rows, {"added": 0, "orphaned": 0}), review.reconcile_rows("faraid", {}, {}, rows))
+        self.assertEqual((rows, {"added": 0, "stale": 0}, []), review.reconcile_rows("faraid", {}, {}, rows))
 
     def test_adjudicate_sees_the_restored_opinion(self):
         ent, disputed = self.ctxt()
@@ -359,8 +452,21 @@ class RealCorpusIntegrity(unittest.TestCase):
         for r in self.rows:
             if r["entity"] == "Claim" and r["status"] == "disputed":
                 disputed.setdefault(r["subject_ref"], []).append(r)
-        _, stats = review.reconcile_rows("faraid", ent, disputed, [dict(r) for r in self.queue])
-        self.assertEqual({"added": 0, "orphaned": 0}, stats, "الطابور لا يطابق الدعاوى — شغّل: review reconcile faraid")
+        _, stats, entries = review.reconcile_rows("faraid", ent, disputed, [dict(r) for r in self.queue])
+        drifted = [e["qawl"] for e in entries if e["row"].get("why") == review.DISPUTE]
+        self.assertEqual((0, []), (stats["added"], drifted[:5]),
+                         "الطابور لا يطابق الدعاوى — شغّل: review reconcile faraid")
+
+    def test_no_orphan_lingers_in_the_queue(self):
+        """⛔ اليتيمُ يخرج إلى السجلّ بوسم stale (D-112)، فبقاؤه في الطابور عرضٌ لما حُسم «يحتاج إعادة استخراج»."""
+        ent = {r["id"]: r for r in self.rows if r.get("id")}
+        disputed = {}
+        for r in self.rows:
+            if r["entity"] == "Claim" and r["status"] == "disputed":
+                disputed.setdefault(r["subject_ref"], []).append(r)
+        _, stats, _ = review.reconcile_rows("faraid", ent, disputed, [dict(r) for r in self.queue])
+        self.assertEqual(0, stats["stale"], f"{stats['stale']} بنداً يتيماً باقٍ في الطابور — "
+                                            "شغّل: python -m fiqhlab_factory.review reconcile faraid")
 
     def test_every_agreed_opinion_has_a_decision_row(self):
         tabled = {row["qawl_id"] for r in self.rows if r["entity"] == "DecisionTable" for row in r["rows"]}

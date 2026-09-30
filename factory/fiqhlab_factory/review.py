@@ -222,36 +222,88 @@ def resolve(qawl: str, verdict: str, by: str, note: str = "",
     return {"qawl": qawl, "verdict": verdict, "claims": touched, "queue": len(rest)}
 
 
+# وسمٌ قديم (D-101): كانت المصالحةُ تُبقي اليتيمَ في الطابور بهذه العلّة. لم تعد تكتبه، وما بقي منه
+# في طابورٍ قديمٍ يخرج إلى السجلّ كسائر اليتامى (D-112).
 ORPHAN = "بند يتيم: لا دعوى مختلفٌ فيها لقوله في الدعاوى (أُعيد استخراج قطعته؟)"
+STALE = "stale"
+ABSENT = "القولُ غير موجود في المدوّنة (أُعيد استخراج قطعته بمعرّفٍ آخر)"
+
+
+def _sig(row: dict) -> str:
+    """بصمةُ البند نفسِه: بها يُعرف قيدُه في السجلّ فلا يُكتب مرّتين إن انقطع التشغيلُ بين الملفّين."""
+    return json.dumps(row, ensure_ascii=False, sort_keys=True)
 
 
 def reconcile_rows(pack: str, entities: dict[str, dict], disputed: dict[str, list[dict]],
-                   rows: list[dict]) -> tuple[list[dict], dict]:
-    """يُصالح طابورَ «النموذج الثاني لم يوافق» مع الدعاوى — حتميّاً بلا نموذج.
+                   rows: list[dict], log_rows: list[dict] | tuple = ()) -> tuple[list[dict], dict, list[dict]]:
+    """يُصالح طابورَ «النموذج الثاني لم يوافق» مع الدعاوى — حتميّاً بلا نموذج، وبلا كتابة.
+
+    يعيد: (بنودَ الطابور بعد المصالحة، الإحصاء، قيودَ السجلّ الجديدة). والكتابةُ على المستدعي
+    بـ`write_reconciled` (السجلُّ أوّلاً ثم الطابور)، فلا يُخرَج بندٌ من الطابور بلا قيده.
 
     ⛔⛔ **قفلان دائمان كشفهما القياسُ (2026-09-29) يسدّهما هذا:**
       ١. **قولٌ R0 مختلفٌ فيه خارجَ الطابور** (أربعة عشر قولاً كتبها `repair` ونسي بندها): الحَكَمُ
          لا يرى إلا الطابور، فلا يُحسم أبداً، ويحجز الحزمةَ بـ«R0 لا يُشحن». ⇐ يُضاف بندُه بمقتطفه.
-      ٢. **بندٌ لا قولَ له في الدعاوى** (اثنا عشر بنداً من قطعٍ أُعيد استخراجها): الحَكَمُ يتخطّاه كلَّ
-         شوطٍ بلا نداء، فيبقى عددُ الطابور فوق الصفر أبداً — **والتدقيقُ البصريّ ينتظر خلوَّه**
-         (‏`audit_visual.cycle`). ⇐ يُعاد تصنيفُه `ORPHAN` ويبقى في الطابور للتاريخ، ولا يُحذف.
+      ٢. **بندٌ لا دعوى مختلفٌ فيها لقوله** — قولٌ زال (أُعيد استخراجُ قطعته بمعرّفٍ آخر) أو حُسمت
+         دعواه ولم يخرج بندُه: الحَكَمُ يتخطّاه كلَّ شوطٍ بلا نداء، **والتدقيقُ البصريّ ينتظر خلوَّ
+         الطابور** (‏`audit_visual.cycle`). ⇐ يخرج إلى السجلّ موسوماً `stale` بسببه (D-112)، والبندُ
+         بنصّه كاملاً في قيده (المقتطف واعتراضُ المدقّق) فلا يُمحى أثر؛ والسجلُّ إلحاقيّ.
+    ⛔⛔ **وكان الدمجُ (D-122) قد أبقى صيغة D-101** («يُوسم `ORPHAN` ويبقى في الطابور») وأسقط صيغة
+       D-112 صامتاً، فدخل من طابور `main` 195 بنداً **حسمها التحكيمُ قبل الدمج** وحكمُها في السجلّ،
+       فوُسمت «يتيمةً — أُعيد استخراجُ قطعتها؟» وهي ليست كذلك، وعُرضت «تحتاج إعادة استخراج».
+       فصار السببُ يُكتب لكلّ بندٍ بما هو عليه: قولٌ غائب، أو قولٌ حاضرٌ بدعاواه وآخرِ حكمٍ له.
     ⛔ ومدوّنةٌ فارغةٌ لا يُحكم بها: بلا كيانات لا يُعرف يتيمٌ من غيره، فلا يُمسّ شيء.
+    ⛔ ولا يُمسّ بندٌ من علّةٍ أخرى (مقتطفٌ غير موجود، الصفحة لا تدلّ، عنوان، متقاعد، سبب خلاف).
     """
-    stats = {"added": 0, "orphaned": 0}
+    stats = {"added": 0, "stale": 0}
     if not entities:
-        return rows, stats
+        return rows, stats, []
     prefix = f"qawl:{pack}."
     live = {q for q, cl in disputed.items() if q.startswith(prefix) and q in entities and cl}
-    queued = set()
-    out = []
+    statuses: dict[str, dict[str, int]] = {}
+    for e in entities.values():
+        if e.get("entity") == "Claim" and str(e.get("subject_ref", "")).startswith(prefix):
+            s = statuses.setdefault(e["subject_ref"], {})
+            s[e.get("status", "—")] = s.get(e.get("status", "—"), 0) + 1
+    last: dict[str, dict] = {}
+    logged, bare = set(), set()
+    for x in log_rows:
+        if x.get("verdict") == STALE:
+            if "row" in x:
+                logged.add(_sig(x["row"]))
+            else:
+                bare.add(x.get("qawl"))
+        elif x.get("verdict") in ("accept", "reject"):
+            last[x.get("qawl")] = x
+
+    def note(q: str) -> str:
+        if (entities.get(q) or {}).get("entity") != "Qawl":
+            out = ABSENT
+        else:
+            st = " · ".join(f"{k}×{n}" for k, n in sorted(statuses.get(q, {}).items())) or "لا دعوى"
+            d = last.get(q)
+            out = f"لا دعوى مختلفٌ فيها لقوله (دعاواه: {st})؛ " + (
+                f"آخرُ حكمٍ في السجلّ: {d.get('verdict')} بيد {d.get('by')} في {d.get('date')}" if d
+                else "ولا حكمَ له في السجلّ")
+        return out + ("؛ وسُجّل stale من قبلُ بلا نصّ بنده" if q in bare else "")
+
+    stamp = time.strftime("%Y-%m-%d")
+    queued: set[str] = set()
+    out: list[dict] = []
+    entries: list[dict] = []
     for r in rows:
         q = r.get("qawl", "")
+        if r.get("why") in (DISPUTE, ORPHAN) and q.startswith(prefix) and q not in live:
+            stats["stale"] += 1
+            if _sig(r) not in logged:
+                logged.add(_sig(r))
+                d = last.get(q) if (entities.get(q) or {}).get("entity") == "Qawl" else None
+                entries.append({"date": stamp, "qawl": q, "verdict": STALE, "by": "reconcile", "note": note(q),
+                                "why": r.get("was") or r.get("why"), "machine": True,
+                                **({"prior": d.get("verdict")} if d else {}), "row": r})
+            continue
         if r.get("why") == DISPUTE and q.startswith(prefix):
-            if q not in live:
-                r = dict(r, why=ORPHAN, was=DISPUTE)
-                stats["orphaned"] += 1
-            else:
-                queued.add(q)
+            queued.add(q)
         out.append(r)
     for q in sorted(live - queued):
         claim = disputed[q][0]
@@ -260,12 +312,26 @@ def reconcile_rows(pack: str, entities: dict[str, dict], disputed: dict[str, lis
                     "verifier": {"agree": False, "why": "لم يُحفظ سببُ الاعتراض (بندٌ أُعيد إلى الطابور)"},
                     "model": (claim.get("verifier") or {}).get("models", [""])[0], "restored": True})
         stats["added"] += 1
-    return out, stats
+    return out, stats, entries
 
 
-def reconcile(pack: str, base: Path | None = None, path: Path | None = None) -> dict:
-    """`python -m fiqhlab_factory.review reconcile <pack>` — المصالحةُ نفسُها على الملفّات."""
-    base, qpath = base or ROOT / "claims", path or QUEUE
+def write_reconciled(qpath: Path, rows: list[dict], entries: list[dict], log: Path) -> None:
+    """**السجلُّ أوّلاً ثم الطابور:** إن انقطع التشغيلُ بينهما بقي البندُ في الطابور وقيدُه في السجلّ،
+    فتعرفه الإعادةُ ببصمته فلا تكرّره — ولا يضيع أثرٌ في أيّ موضعِ انقطاع (والعكسُ يُضيّعه)."""
+    if entries:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a", encoding="utf-8") as fh:
+            for e in entries:
+                fh.write(json.dumps(e, ensure_ascii=False) + "\n")
+    qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
+def reconcile(pack: str, base: Path | None = None, path: Path | None = None, log: Path | None = None,
+              dry_run: bool = False) -> dict:
+    """`python -m fiqhlab_factory.review reconcile <pack> [--dry-run]` — المصالحةُ نفسُها على الملفّات.
+
+    و`--dry-run` يقول ما سيقع بالأرقام ولا يكتب شيئاً في الطابور ولا في السجلّ."""
+    base, qpath, lpath = base or ROOT / "claims", path or QUEUE, log or LOG
     entities: dict[str, dict] = {}
     disputed: dict[str, list[dict]] = {}
     for f in _claim_files(base):
@@ -277,11 +343,20 @@ def reconcile(pack: str, base: Path | None = None, path: Path | None = None) -> 
                 entities[e["id"]] = e
             if e.get("entity") == "Claim" and e.get("status") == "disputed":
                 disputed.setdefault(e["subject_ref"], []).append(e)
-    rows, stats = reconcile_rows(pack, entities, disputed, _rows(qpath))
-    if stats["added"] or stats["orphaned"]:
-        qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    print(f"✓ مصالحةُ الطابور ({pack}): أُعيد {stats['added']} قولاً مختلفاً فيه، وصُنّف {stats['orphaned']} بنداً يتيماً")
-    return stats
+    before = _rows(qpath)
+    rows, stats, entries = reconcile_rows(pack, entities, disputed, before, _rows(lpath))
+    if not dry_run and (stats["added"] or stats["stale"]):
+        write_reconciled(qpath, rows, entries, lpath)
+    kinds: dict[str, int] = {}
+    for e in entries:
+        k = "قولٌ غائبٌ عن المدوّنة" if e["note"].startswith(ABSENT) else f"حُسم قبلُ ({e.get('prior', 'بلا حكمٍ في السجلّ')})"
+        kinds[k] = kinds.get(k, 0) + 1
+    tag = "(تجربة — لم يُكتب شيء) " if dry_run else ""
+    print(f"✓ {tag}مصالحةُ الطابور ({pack}): أُعيد {stats['added']} قولاً مختلفاً فيه · خرج {stats['stale']} بنداً "
+          f"إلى السجلّ بوسم stale ({len(entries)} قيداً جديداً) · الطابور {len(before)} ⇐ {len(rows)}")
+    for k, n in sorted(kinds.items(), key=lambda kv: -kv[1]):
+        print(f"   {n:4d} · {k}")
+    return dict(stats, logged=len(entries), queue=len(rows))
 
 
 def restore_tables(pack: str, base: Path | None = None) -> int:
@@ -338,7 +413,7 @@ def main(argv: list[str]) -> int:
     elif cmd == "show":
         return 0 if show(args[0]) else 1
     elif cmd == "reconcile":
-        reconcile(args[0] if args else "faraid")
+        reconcile(next((a for a in args if not a.startswith("--")), "faraid"), dry_run="--dry-run" in args)
     elif cmd == "resolve":
         resolve(args[0], args[1], opts.get("--by", ""), opts.get("--note", ""))
     elif cmd == "tables":
