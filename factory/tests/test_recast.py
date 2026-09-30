@@ -276,6 +276,60 @@ class Recast(unittest.TestCase):
         self.assertTrue(any("حكمان متناقضان" in e for e in s["errors"]), s["errors"])
         self.assertEqual(before, self.snapshot())
 
+    def abstain_on(self, qid, sheet="2026-10-01_v5"):
+        d = self.tmp / "qa" / "adjudication" / sheet
+        d.mkdir(parents=True)
+        (d / "key.json").write_text(json.dumps({"items": {"c001": {"qawl": qid, "kind": "real"}}}), encoding="utf-8")
+        (d / "verdicts.json").write_text(json.dumps([{"id": "c001", "verdict": "abstain", "why": "مبهم"}]),
+                                         encoding="utf-8")
+
+    def test_drop_tags_the_masala_so_the_pack_does_not_feign_consensus(self):
+        self.answer({"qawl": STUCK, "drop": True, "why": "حكمٌ مركّب"})
+        self.ingest()
+        tag = f"unformulated:{STUCK}"
+        self.assertEqual([tag], self.ent()[M]["tags"])
+        (log,) = _r(self.paths.log)
+        self.assertEqual((M, tag, True), (log["masala"], log["tag"], log["drop"]))
+        after = self.snapshot()
+        self.ingest()                                                      # التكرارُ لا يكرّر الوسم
+        self.assertEqual(after, self.snapshot())
+
+    def test_born_from_recast_is_never_recast_again(self):
+        self.split_answer()
+        self.ingest()
+        kid = "qawl:faraid.b10.muba.shafii.6"
+        self.abstain_on(kid)
+        self.assertIn(kid, recast.eligible(self.paths, "faraid"))          # متوقَّفٌ فيه فعلاً
+        self.assertEqual([], recast.export("faraid", self.tmp / "facts2", self.paths))
+        before = self.snapshot()
+        self.answer({"qawl": kid, "drop": True, "why": "تجربة"}, name="out_kid.json")
+        s = self.ingest()
+        self.assertTrue(any("لا يُعاد صياغتُه ثانيةً" in e for e in s["errors"]), s["errors"])
+        self.assertEqual(before, self.snapshot())
+
+    def test_finalize_drops_only_reborn_stuck_opinions_with_the_tag(self):
+        self.split_answer()
+        self.ingest()
+        kid, sib = "qawl:faraid.b10.muba.shafii.6", "qawl:faraid.b10.muba.shafii.7"
+        self.assertEqual([], recast.finalize("faraid", self.paths, stamp="2026-10-01")["dropped"])  # لم يُحكَّم بعد
+        self.abstain_on(kid)
+        s = recast.finalize("faraid", self.paths, stamp="2026-10-01")
+        self.assertEqual([kid], s["dropped"])
+        e = self.ent()
+        self.assertEqual("retired", e[e[kid]["claims"][0]]["status"])
+        self.assertIn(recast.FINAL_WHY, e[e[kid]["claims"][0]]["history"][-1])
+        self.assertEqual([f"unformulated:{kid}"], e[M]["tags"])
+        self.assertEqual("disputed", e[e[sib]["claims"][0]]["status"])      # أخوه لم يُتوقَّف فيه
+        self.assertEqual("disputed", e[e[FRESH]["claims"][0]]["status"])    # وغيرُ المولود لا يُمسّ
+        self.assertIn(kid, pack.rejected_qawls(load(self.base)))
+        q = [r["qawl"] for r in _r(self.queue)]
+        self.assertNotIn(kid, q)
+        last = _r(self.paths.log)[-1]
+        self.assertEqual((kid, True, "recast-finalize"), (last["old"], last["final"], last["by"]))
+        after = self.snapshot()
+        self.assertFalse(recast.finalize("faraid", self.paths, stamp="2026-10-01")["applied"])
+        self.assertEqual(after, self.snapshot())
+
     def test_dry_run_writes_nothing(self):
         before = self.snapshot()
         self.split_answer()

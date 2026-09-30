@@ -1,0 +1,9 @@
+{"qawl": "qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.maliki",
+ "aqwal": [
+  {"who": "مالك", "madhhab": "maliki", "hukm": "MUNTAFI",
+   "conditions": {"var": "fleeing_to_dar_harb", "op": "eq", "value": true},
+   "excerpt": "فاذا لحق المرتد بدار الحرب وقف ماله فان اسلم دفع اليه وان مات صار فيئها ، وبهذا قال مالك والشافعي"},
+  {"who": "أهل العراق", "madhhab": "other", "hukm": "THABIT",
+   "conditions": {"var": "fleeing_to_dar_harb", "op": "eq", "value": true},
+   "excerpt": "وجعل أهل العراق لحاقه دار الحرب كونه في زوال ملكه"}
+ ]}

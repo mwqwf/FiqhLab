@@ -26,6 +26,10 @@
 
 تشغيل: python -m fiqhlab_factory.recast export <pack> --out DIR
         python -m fiqhlab_factory.recast ingest <pack> --dir DIR [--dry-run]
+        python -m fiqhlab_factory.recast finalize <pack> [--dry-run]   # المولودُ المتوقَّفُ فيه ثانيةً ⇐ إسقاطٌ نهائيّ
+
+⛔ `drop` يَسِم المسألةَ `unformulated:<القول القديم>` في `tags` (كـ`merged_into:` في `curate`): إسقاطُ قولٍ
+   من مسألةٍ خلافية يوهم الاتفاق (INV-12). ⛔ وحارسُ الحلقة: المولودُ من recast (سجلُّه) لا يُعاد صياغتُه.
 """
 from __future__ import annotations
 
@@ -45,6 +49,8 @@ from .trust import STORE, load_store, verify_locus
 WRITER = "anthropic:claude-agent"
 VERSION = "recast.v1"
 MARK = "أُعيدت صياغته"          # علامةُ التقاعد في `history`: بها يُعرف المطبَّق فيُتخطّى
+UNFORMULATED = "unformulated:"  # وسمُ المسألة التي أُسقط منها قولٌ لم يُصَغ (INV-12: لا يُوهم الاتفاق)
+FINAL_WHY = "توقّف فيه الحكّام بعد إعادة الصياغة"
 EDGE = 300                       # قربُ المقتطف من حدّ الصفحة (بأحرف النصّ المطبَّع) الذي تُضمّ له المجاورة
 OPS = ("eq", "ne", "in", "lt", "le", "gt", "ge", "has")
 
@@ -86,6 +92,11 @@ def last_verdicts(p: Paths) -> dict[str, tuple[str, str, str]]:
             if item.get("kind") == "real" and cid in got:
                 out[item["qawl"]] = (d.name, got[cid].get("verdict", ""), str(got[cid].get("why", "")))
     return out
+
+
+def born(p: Paths) -> set[str]:
+    """الأقوالُ المولودةُ من إعادة صياغة (من `qa/recast_log.jsonl`): لا تُعاد صياغتُها ثانيةً — حارسُ الحلقة."""
+    return {n for r in _rows(p.log) for n in r.get("new", [])}
 
 
 def _recast_done(ix: dict, q: dict) -> bool:
@@ -193,7 +204,8 @@ def export(pack: str, out: Path, p: Paths | None = None, kitab: str | None = Non
     p = p or Paths()
     files = _pack_rows(p, pack)
     ix = _index(files)
-    todo = eligible(p, pack, files)
+    kids = born(p)
+    todo = {q: t for q, t in eligible(p, pack, files).items() if q not in kids}   # المولودُ مسارُه finalize
     sources = _sources(p)
     # ألفاظُ الأحكام العربية من مصطلحات المدوّنة (INV-11): الكاتبُ يقرأ عربيةً لا رموزاً
     hukm_ar = {r["id"].rsplit(".", 1)[1].upper(): r.get("ar", "") for f in sorted((p.base / "common").glob("*.jsonl"))
@@ -339,6 +351,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
     files = _pack_rows(p, pack)
     ix = _index(files)
     todo = eligible(p, pack, files)
+    kids = born(p)
     lock = p.base / "ids.lock"
     taken = set(lock.read_text(encoding="utf-8").split()) if lock.exists() else set()
     taken |= set(ix)
@@ -362,6 +375,9 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
         seen.add(qid)
         if qid in ix and ix[qid][1].get("entity") == "Qawl" and _recast_done(ix, ix[qid][1]):
             skipped.append(qid)            # طُبّق من قبل: التكرارُ بلا أثر
+            continue
+        if qid in kids:
+            errors.append(f"{where}: وُلد من إعادة صياغةٍ سابقة فلا يُعاد صياغتُه ثانيةً — مسارُه `recast finalize`")
             continue
         if qid not in todo:
             errors.append(f"{where}: ليس قولاً R0 متوقَّفاً فيه (بندُ نزاع + دعوى مختلفٌ فيها + آخرُ حكمٍ توقّف) — لا يُمسّ")
@@ -445,7 +461,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
         errors += _contradictions(p, plan)
     stats = {"recast": [(x["old"], x["new"]) for x in plan if not x["drop"]],
              "dropped": [x["old"] for x in plan if x["drop"]], "skipped": skipped, "errors": errors,
-             "pending": sorted(set(todo) - seen), "applied": False}
+             "pending": sorted(set(todo) - seen - kids), "applied": False}
     if errors:
         print("✗ لم يُكتب شيء — أجوبةٌ مرفوضة:\n  " + "\n  ".join(errors))
         return stats
@@ -453,7 +469,15 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
         print(f"✓ ({'تجربة' if dry_run else 'لا جديد'}) {_say(stats)}")
         return stats
 
-    # ── الكتابة: لقطةٌ، ففحصٌ قبل، فكتابة، ففحصٌ بعد، فردٌّ عند خطأٍ جديد ──
+    _write(p, pack, files, plan, stamp)
+    stats["applied"] = True
+    print(f"✓ {_say(stats)}")
+    return stats
+
+
+def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict], stamp: str) -> None:
+    """الكتابة: لقطةٌ، ففحصٌ قبل، فكتابة، ففحصٌ بعد، فردٌّ عند خطأٍ جديد، فقفلٌ، فسطرُ سجلّ."""
+    lock = p.base / "ids.lock"
     snap_files = {f: f.read_text(encoding="utf-8") for f in files}
     q_before = p.queue.read_text(encoding="utf-8") if p.queue.exists() else None
     lock_before = lock.read_text(encoding="utf-8") if lock.exists() else None
@@ -463,6 +487,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
     for x in plan:
         rows = files[x["file"]]
         reason = (f"{MARK}: {'، '.join(x['new'])}" if not x["drop"]
+                  else f"{MARK} ثم أُسقط نهائياً: {x['why']}" if x.get("final")
                   else f"{MARK}: لا قولَ ثابتاً في النصّ — {x['why']}")
         old = next(r for r in rows if r.get("id") == x["old"])
         for r in rows:
@@ -470,6 +495,14 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
                 r["status"] = "retired"
                 r["history"] = r.get("history", []) + [f"{stamp} تقاعد: {reason}"]
         rows += x["rows"]
+        if x["drop"]:
+            # ⛔ INV-12: إسقاطُ قولٍ من مسألةٍ خلافية يوهم الاتفاق — فتُوسَم المسألةُ بأنّ فيها قولاً لم يُصَغ
+            mid = old["masala_id"]
+            m = next(r for rs in files.values() for r in rs if r.get("id") == mid and r.get("entity") == "Masala")
+            tag = f"{UNFORMULATED}{x['old']}"
+            if tag not in m.get("tags", []):
+                m["tags"] = sorted(set(m.get("tags", [])) | {tag})
+            x["masala"], x["tag"] = mid, tag
     queue = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") in olds)]
     queue += [it for x in plan for it in x["items"]]   # يلتقطها `adjudicate export` في ورقةٍ عمياء عادية
 
@@ -483,8 +516,9 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
                 path.write_text(text, encoding="utf-8")
         raise SystemExit("✗ ظهر في المدوّنة خطأٌ جديد فرُدّت الملفّات:\n  " + "\n  ".join(why[:10]))
 
-    for f in {x["file"] for x in plan}:
-        f.write_text(_dump(files[f]), encoding="utf-8")
+    for f in files:   # الملفّاتُ كلُّها: المسألةُ الموسومة قد تكون في غير ملفّ القول
+        if _dump(files[f]) != snap_files[f]:
+            f.write_text(_dump(files[f]), encoding="utf-8")
     p.queue.parent.mkdir(parents=True, exist_ok=True)
     p.queue.write_text(_dump(queue), encoding="utf-8")
     fresh = [e for e in _guard_errors(p) if e not in before]
@@ -498,11 +532,32 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
     with p.log.open("a", encoding="utf-8") as fh:
         for x in plan:
             fh.write(json.dumps({"date": stamp, "pack": pack, "old": x["old"], "new": x["new"], "drop": x["drop"],
-                                 "why": x["why"], "by": WRITER, "version": VERSION, "machine": True,
-                                 "answer_sha": x["sha"]},
+                                 "why": x["why"], "by": x.get("by", WRITER), "version": VERSION, "machine": True,
+                                 "answer_sha": x.get("sha", ""),
+                                 **({"masala": x["masala"], "tag": x["tag"]} if x["drop"] else {}),
+                                 **({"final": True} if x.get("final") else {})},
                                 ensure_ascii=False) + "\n")
+
+
+def finalize(pack: str, p: Paths | None = None, dry_run: bool = False, stamp: str | None = None) -> dict:
+    """حارسُ الحلقة: قولٌ وُلد من إعادة صياغة ثم توقّف فيه الحكّام **يُسقط نهائياً بوسم مسألته**،
+    فلا يُعاد صياغتُه أبداً ولا يبقى R0 يحجب التدقيق. حتميٌّ بلا جواب كاتب، وتكرارُه بلا أثر."""
+    p = p or Paths()
+    stamp = stamp or time.strftime("%Y-%m-%d")
+    files = _pack_rows(p, pack)
+    ix = _index(files)
+    todo = eligible(p, pack, files)
+    plan = [{"old": q, "drop": True, "why": FINAL_WHY, "rows": [], "new": [], "items": [], "file": ix[q][0],
+             "final": True, "by": "recast-finalize"} for q in sorted(set(todo) & born(p))]
+    stats = {"recast": [], "dropped": [x["old"] for x in plan], "skipped": [], "errors": [], "pending": [],
+             "applied": False}
+    if dry_run or not plan:
+        print(f"✓ ({'تجربة' if dry_run else 'لا جديد'}) إسقاطٌ نهائيّ: {len(plan)}"
+              + "".join(f"\n  {x['old']}" for x in plan))
+        return stats
+    _write(p, pack, files, plan, stamp)
     stats["applied"] = True
-    print(f"✓ {_say(stats)}")
+    print(f"✓ إسقاطٌ نهائيّ لـ{len(plan)} قولاً وُلد من إعادة الصياغة وتوقّف فيه الحكّام")
     return stats
 
 
@@ -510,12 +565,12 @@ def _say(s: dict) -> str:
     lines = [f"أُعيدت صياغةُ {len(s['recast'])} · أُسقط {len(s['dropped'])} · طُبّق من قبل {len(s['skipped'])}"
              f" · بلا جواب {len(s['pending'])}"]
     lines += [f"  {old} ⇐ {'، '.join(new)}" for old, new in s["recast"]]
-    lines += [f"  {old} ⇐ أُسقط" for old in s["dropped"]]
+    lines += [f"  {old} ⇐ أُسقط، وتُوسَم مسألتُه {UNFORMULATED}{old}" for old in s["dropped"]]
     return "\n".join(lines)
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("export", "ingest"):
+    if len(argv) < 2 or argv[0] not in ("export", "ingest", "finalize"):
         print(__doc__)
         return 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
@@ -524,6 +579,9 @@ def main(argv: list[str]) -> int:
             print("✗ export يحتاج --out DIR")
             return 2
         export(argv[1], Path(opts["--out"]))
+        return 0
+    if argv[0] == "finalize":
+        finalize(argv[1], dry_run="--dry-run" in argv)
         return 0
     if "--dir" not in opts:
         print("✗ ingest يحتاج --dir DIR")

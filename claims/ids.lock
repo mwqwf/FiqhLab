@@ -419,8 +419,10 @@ claim:8f357f84c0658206
 claim:8f3c68a9206ce2e1
 claim:8f5c4dee50e9fc5e
 claim:8fb3275a98819cf6
+claim:8fcd64e919eca266
 claim:8ffc30e58fb94b4a
 claim:904cf89444db665d
+claim:906dbebd6fd96596
 claim:90e1a6d20d9e04b1
 claim:90f3ee312e6b3806
 claim:9149d68733500114
@@ -632,12 +634,14 @@ claim:ced8dc8947bb86da
 claim:cedfd33e9ef16e57
 claim:cee3aaf376458b77
 claim:cee9ac9c3fe6593e
+claim:cf7ba41696d1d1a9
 claim:cf8a50827e8fbeb7
 claim:cfd8268043252c8e
 claim:d08e7008687304ba
 claim:d09ca8ac1b3b81a6
 claim:d1009e38da6fd5c7
 claim:d11447ba5c686a20
+claim:d177e29cccc4eab9
 claim:d1d248976a3008ff
 claim:d21a0e96b8b27043
 claim:d224062dfa650b10
@@ -1163,6 +1167,7 @@ loc:9bb4479e9d44bff5
 loc:9bdbee7e029f890e
 loc:9c60a3a3dc52407c
 loc:9c8c6952dccb8351
+loc:9d48645823ab9b30
 loc:9d7eb914141dff3b
 loc:9dcd64ad3422d36f
 loc:9e7af946c1d42568
@@ -1191,6 +1196,7 @@ loc:ac49f6cebfb59276
 loc:ac692299783bc89c
 loc:ac987be263986cd2
 loc:acd1c53f82cdd397
+loc:acdc92602e5ea502
 loc:ace3f766f9ab0218
 loc:ae5350cc87cccbe9
 loc:af0b919c6f01cfe8
@@ -1235,6 +1241,7 @@ loc:bee86a30d5c0ef5b
 loc:bf31024d981f758c
 loc:c0dcd697f1767d27
 loc:c18db533ad025dca
+loc:c1ba8ba7c23ab538
 loc:c1baecf69a8d2ebd
 loc:c1f72e2c7319b7b2
 loc:c1ff671c00bd4d1d
@@ -1381,6 +1388,7 @@ loc:f595112adbd074b9
 loc:f60d6b58fbfa8a41
 loc:f6aa2741e0320335
 loc:f6ad29d127253c61
+loc:f70c848f0d5b50d0
 loc:f7771c9faa5b9259
 loc:f7d926b46df2b932
 loc:f8e9e44f65c1abe6
@@ -1885,7 +1893,9 @@ qawl:faraid.b174.ishtibah_al_nikah_al_sahih_bil_fasid_fii_al_mirath.hanbali
 qawl:faraid.b174.ishtibah_al_nikah_al_sahih_bil_fasid_fii_al_mirath.shafii
 qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.hanbali
 qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.maliki
+qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.maliki.2
 qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.other
+qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.other.2
 qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.shafii
 qawl:faraid.b174.maseer_mal_al_murtad.hanafi
 qawl:faraid.b174.maseer_mal_al_murtad.hanbali
@@ -2253,6 +2263,7 @@ qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.hanbali.2
 qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.maliki
 qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.other
 qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.other.2
+qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.other.3
 qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.shafii
 qawl:faraid.b58.jaddah_dhat_qarabatayn.other
 qawl:faraid.b58.jaddah_dhat_qarabatayn.other.2
@@ -2338,6 +2349,7 @@ qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other
 qawl:faraid.b90.taqdim_rad_ala_dawi_al_arham.other.2
 qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other
 qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other.2
+qawl:faraid.b90.tardid_baid_qarib_dawi_arham.other.3
 qawl:faraid.b94.ijma_taswiya_awlad_al_umm.other
 qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.hanbali
 qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.hanbali.2
