@@ -46,6 +46,10 @@ fun today(): Long = java.time.LocalDate.now().toEpochDay()
 fun practicableMasail(g: app.fiqhlab.engine.Graph, ids: List<String>): List<String> =
     ids.filterNot { isUnformulated(g[it]) }
 
+/** أيُولَّد «الحكمُ على متن» لهذه المسألة؟ لا إن اتّحد فيها الحكمُ واختلف القيد (D-128). */
+fun hukmExerciseAllowed(g: app.fiqhlab.engine.Graph, masalaId: String): Boolean =
+    !sameHukmSplitCondition(g.qawlsOf(masalaId))
+
 /**
  * جلسة تدريب (M6.3): تمارين من المحرك العام على مسألة أو على كل المسائل، أو موجّهة لأضعف المهارات
  * («تمرّن على خطئك»، Pro). أعلام القدرات من المحرك لا من الواجهة (M4.10).
@@ -63,8 +67,11 @@ fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean
     for (m in masail) {
         val scope = ui.madhhab?.takeIf { s -> data.graph.table(m, s) != null } ?: data.graph.tables(m).firstOrNull()?.scope ?: continue
         val qawl = data.graph.qawlsOf(m).firstOrNull()?.str("id")
+        // ⛔ حكمٌ واحدٌ بقيودٍ مختلفة (D-128): لا تمرينَ حكم — جوابُه واحدٌ أيّاً كانت «الواقعة»، وقد تكون
+        //    «الواقعةُ» اختيارَ المذهب نفسَه (قاعدةُ القسمة)، فيُعلَّم المتعلّمُ اتفاقاً لا يحمله النصّ
+        val hukmOk = hukmExerciseAllowed(data.graph, m)
         val candidates = listOfNotNull(
-            gen.hukmOnMatn(m, scope), gen.facts(m, scope), gen.attribution(m),
+            gen.hukmOnMatn(m, scope).takeIf { hukmOk }, gen.facts(m, scope), gen.attribution(m),
             qawl?.let { gen.illa(it) }, gen.whatIf(m, scope),
             // ترتيب سلسلة الاستدلال إن كان للمسألة استدلال في الرسم (M6: قالب 6)
             data.graph.of("Istidlal").firstOrNull { i -> i.str("qawl_id") in data.graph.qawlsOf(m).map { it.str("id") } }

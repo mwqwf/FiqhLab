@@ -102,6 +102,23 @@ fun verifiedSababClaims(g: Graph, sabab: Entity): List<Entity> =
  */
 fun isUnformulated(m: Entity?): Boolean = m?.strs("tags").orEmpty().any { it.startsWith("unformulated:") }
 
+/** قيدُ القول كما في الرسم (خريطةُ JSON) — للمقارنة البنيويّة لا للعرض. */
+@Suppress("UNCHECKED_CAST")
+private fun rawCondition(q: Entity): Any? = (q["ruling"] as? Map<String, Any?>)?.get("conditions")
+
+/**
+ * أتتّفق الأقوالُ المدخلة **حكماً وقيداً**؟ وحدها تُقال «الأقوال المدخلة كلها: …» (D-128 · INV-12).
+ * ⛔ حكمٌ واحدٌ بقيودٍ مختلفة ليس اتفاقاً: قد يكون الفرقُ في القيد هو الخلافَ نفسَه (قاعدةُ القسمة
+ * تفاضلٌ عند قائلٍ وتسويةٌ عند آخر، كلاهما «جائز») — فيُعرض كلُّ قولٍ منسوباً بقيده.
+ */
+fun agreesInHukmAndCondition(qawls: List<Entity>): Boolean =
+    qawls.isNotEmpty() && qawls.map { ExerciseGen.rulingOf(it) }.distinct().size == 1 &&
+        qawls.map { rawCondition(it) }.distinct().size == 1
+
+/** حكمٌ واحدٌ وقيودٌ مختلفة: لا تمرينَ «حكمٍ على واقعة» فيها — جوابُه واحدٌ أيّاً كانت «الواقعة» (D-128). */
+fun sameHukmSplitCondition(qawls: List<Entity>): Boolean =
+    qawls.size > 1 && qawls.map { ExerciseGen.rulingOf(it) }.distinct().size == 1 && !agreesInHukmAndCondition(qawls)
+
 /** ما يُعرض من الشروح: ما كتبه إنسانٌ، أو ما كتبته الآلة ثم اجتاز التحكيمَ الأعمى (D-120). */
 private val SHOWN_EXPLAIN = setOf("human", "machine+verified")
 
@@ -268,7 +285,14 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
         val attributed = qawls.joinToString(" · ") { "${bidi(t.label(it.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" }
         when {
             qawls.isEmpty() -> Text(t.hukm("UNKNOWN", ui.lang))
-            hukms.size == 1 && !unformulated -> Text(stringResource(R.string.all_entered, t.hukm(hukms[0], ui.lang)))
+            // ⛔ «الأقوال المدخلة كلها» لا تُقال إلا إذا اتّحد الحكمُ **والقيد** (D-128)؛ وحكمٌ واحدٌ بقيودٍ
+            //    مختلفة يُعرض منسوباً إلى قائله بقيده، فلا يوهم اتفاقاً
+            agreesInHukmAndCondition(qawls) && !unformulated ->
+                Text(stringResource(R.string.all_entered, t.hukm(hukms[0], ui.lang)))
+            hukms.size == 1 && !unformulated -> Text(qawls.joinToString(" · ") { q ->
+                "${bidi(t.label(q.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}" +
+                    cond(q).takeIf { it.isNotEmpty() }?.let { " — " + withCond.format(it) }.orEmpty()
+            })
             // وما بقي يُعرض منسوباً إلى قائله لا مجمَلاً، فلا يُفهم منه اتفاق
             hukms.size == 1 -> Text(attributed)
             else -> Text(stringResource(R.string.khilaf) + " " + attributed)

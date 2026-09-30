@@ -165,4 +165,34 @@ class PureLogicTest {
         assertEquals(ids - unformulated, ok)
         assertTrue("«تمرّن على هذه المسألة» يُخلي الجلسة", practicableMasail(fixture, listOf(unformulated)).isEmpty())
     }
+
+    // ── D-128: «الأقوال المدخلة كلها» لا تُقال إلا إذا اتّحد الحكمُ **والقيد** ──
+    private val opinionVar = "masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"
+
+    private fun qawl(id: String, hukm: String, cond: String) =
+        """{"entity": "Qawl", "id": "$id", "masala_id": "masala:m", "madhhab": "other", "ruling": {"hukm": "$hukm", "conditions": $cond}}"""
+
+    @Test fun `حكم واحد بقيدين مختلفين ليس اتفاقا`() {
+        // روايتا أحمد: التفاضلُ «جائز» والتسويةُ «جائز» — كانت تُعرض «الأقوال المدخلة كلها: جائز»
+        val qs = fixture.qawlsOf(opinionVar)
+        assertEquals(1, qs.map { app.fiqhlab.engine.ExerciseGen.rulingOf(it) }.distinct().size)
+        assertTrue("عُرض اتفاقٌ والقيدُ مختلف", !agreesInHukmAndCondition(qs))
+        assertTrue(sameHukmSplitCondition(qs))
+        val same = graph(qawl("qawl:a", "THABIT", """{"const": true}"""), qawl("qawl:b", "THABIT", """{"const": true}"""))
+        assertTrue(agreesInHukmAndCondition(same.qawlsOf("masala:m")))
+        assertTrue(!sameHukmSplitCondition(same.qawlsOf("masala:m")))
+        val two = graph(qawl("qawl:a", "THABIT", """{"const": true}"""), qawl("qawl:b", "MUNTAFI", """{"const": true}"""))
+        assertTrue("حكمان ليسا اتفاقاً", !agreesInHukmAndCondition(two.qawlsOf("masala:m")))
+        assertTrue("وحكمان خلافٌ ظاهرٌ لا يُمنع تمرينُه", !sameHukmSplitCondition(two.qawlsOf("masala:m")))
+        assertTrue(!agreesInHukmAndCondition(emptyList()))
+    }
+
+    @Test fun `المختبر لا يولد تمرين حكم لمسألة اتحد حكمها واختلف قيدها`() {
+        assertTrue("تمرينُ حكمٍ جوابُه واحدٌ أيّاً كانت الواقعة", !hukmExerciseAllowed(fixture, opinionVar))
+        val gen = app.fiqhlab.engine.ExerciseGen(fixture, app.fiqhlab.engine.Evaluators(), 1)
+        val scope = fixture.tables(opinionVar).first().scope
+        assertTrue("المحرّكُ وحده كان سيولّده — فالمنعُ في الواجهة ليس لغواً", gen.hukmOnMatn(opinionVar, scope) != null)
+        val two = graph(qawl("qawl:a", "THABIT", """{"const": true}"""), qawl("qawl:b", "MUNTAFI", """{"const": true}"""))
+        assertTrue(hukmExerciseAllowed(two, "masala:m"))
+    }
 }
