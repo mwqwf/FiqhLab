@@ -11,6 +11,10 @@
 بسببه · ردُّ إنسان · إسقاطُ `recast` · استبدالُه · تكرارٌ أو نقلٌ في `curate`) أو من بند الطابور الذي
 رُفض به مسودّةً، ومعه مقتطفُه وأحكامُ الحكّام عليه في `qa/adjudication/*`. والمسألةُ «توهم الاتفاق» إن
 بقي فيها حكمٌ واحد. ⛔ ولا يحكم الكاشفُ أيَّ الساقط صادق: ذاك تصنيفٌ يُكتب في الخطّة بسببه.
+⛔ **والقولُ الذي له خَلَفٌ حيٌّ في مسألته ليس ساقطاً** (سطرُ تقاعده «أُعيد ترميزه: <بديل>» أو «أُعيدت
+صياغته: <بديل>» أو «مكرَّرٌ لـ<أصل>» أو «نُقل إلى <أصل>»، والخَلَفُ باقٍ في الحزمة): ترميزُه القديمُ هو
+الذي أُصلح، فعدُّه معسكراً ساقطاً كان يَسِم مسائلَ أسئلة القيمة (D-128) وسماً كاذباً. أمّا ما سقط بالشرح
+الكبير (D-131)، أو بردّ حَكَم، أو بإسقاطٍ مسبَّبٍ بلا بديل، أو سقط خَلَفُه أيضاً، فساقطٌ حقاً.
 
 **`tag`:** يَسِم ما صُنّف «النصُّ لا يحمله» `unformulated:<القول الساقط>` في `tags` (كما يسم `recast drop`)،
 فتعرض الواجهةُ «ليس ما هنا حصراً». ⛔ لا يُوسم إلا ما يراه الكاشفُ الآن معسكراً ساقطاً، وبسببٍ مكتوب.
@@ -46,9 +50,20 @@ CAUSES = (
     ("reframe", re.compile(r"أُعيد ترميزه")),
     ("curate_duplicate", re.compile(r"تقاعد: مكرَّرٌ لـ")),
     ("curate_moved", re.compile(r"تقاعد: نُقل إلى")),
+    ("sharh_kabir", re.compile(r"تقاعد: .*الشرح الكبير")),      # D-131: المقتطفُ من الشرح لا من متن المغني
     ("arbiter_reject", re.compile(r"تحكيمٌ آليّ \([^)]*\): reject")),
     ("human_reject", re.compile(r"مراجعة بشرية \([^)]*\): reject")),
 )
+# الأصنافُ التي يُسمّي سطرُها **خَلَفاً** للقول (بديلٌ أُعيد ترميزه أو صياغته، أو أصلٌ دُمج فيه أو نُقل إليه)
+SUCCEEDED = ("recast_replaced", "reframe", "curate_duplicate", "curate_moved")
+_QID = re.compile(r"qawl:[A-Za-z0-9_.]+")
+
+
+def successors(kind: str, line: str) -> list[str]:
+    """الخَلَفُ المسمّى في سطر التقاعد — قبل أوّل « — » (فما بعدها سببٌ قد يذكر أقوالاً أخرى)."""
+    if kind not in SUCCEEDED:
+        return []
+    return [q.rstrip(".") for q in _QID.findall(line.split(" — ", 1)[0])]
 
 
 class Paths:
@@ -131,11 +146,18 @@ def scan(pack: str, p: Paths | None = None) -> list[dict]:
         q = ents[k]
         claims = [ents[i] for i in q.get("claims", []) if i in ents]
         kind, line = cause_of(claims)
+        # ⛔ قولٌ تقاعد وخَلَفُه حيٌّ في مسألته (أُعيد ترميزه أو صياغته، أو دُمج في مكرَّره) لم يسقط معسكرُه:
+        #    ترميزُه القديمُ هو الخطأ، والخَلَفُ هو القولُ نفسُه مصحَّحاً. أمّا ما سقط بالشرح الكبير (D-131)
+        #    أو بردّ حَكَم أو بإسقاطٍ مسبَّب — أو خَلَفُه ساقطٌ هو أيضاً — فساقطٌ حقاً.
+        after = successors(kind, line)
+        if any(s in kept and ents.get(s, {}).get("masala_id") == q["masala_id"] for s in after):
+            continue
         loci = [ents[li] for c in claims for li in c.get("locus_ids", []) if li in ents]
         fallen.setdefault(q["masala_id"], []).append({
             "qawl": k, "source": "corpus", "madhhab": q.get("madhhab"), "holder": q.get("holder", ""),
             "hukm": (q.get("ruling") or {}).get("hukm"), "conditions": (q.get("ruling") or {}).get("conditions"),
-            "cause": kind, "detail": line, "excerpt": loci[0].get("excerpt", "") if loci else "",
+            "cause": kind, "detail": line, "successors": after,
+            "excerpt": loci[0].get("excerpt", "") if loci else "",
             "page": loci[0].get("page") if loci else None, "verdicts": verdicts.get(k, [])})
     for r in _rows(p.queue):
         qid = r.get("qawl", "")

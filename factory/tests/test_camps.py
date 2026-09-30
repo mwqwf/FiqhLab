@@ -21,7 +21,7 @@ def _write(path: Path, rows: list[dict]) -> None:
 
 def fallen(mid: str, qid: str, hukm: str, history: str) -> list[dict]:
     """قولٌ R0 تقاعدت دعواه — كما يتركه ردُّ الحَكَم أو إسقاطُ recast."""
-    lid, cid = f"loc:{qid[-12:]}", f"claim:{qid[-12:]}"
+    cid = f"claim:{qid.split('faraid.', 1)[1]}"   # معرّفٌ يطابق المخطط (m02.other.2)
     return [
         {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid, "statement": f"x: {hukm}",
          "locus_ids": ["loc:l01"], "extractor": {"model": "m", "version": "m3.v1", "run": "t"},
@@ -75,6 +75,31 @@ class LostCamp(unittest.TestCase):
                          "حكمُ المزوّرة ليس حكماً على القول")
         m03 = found["masala:faraid.m03"]["lost"][0]
         self.assertEqual(("queue", "extract_rejected", "MUBAH"), (m03["source"], m03["cause"], m03["hukm"]))
+
+    def test_a_qawl_with_a_live_successor_is_not_a_lost_camp(self):
+        """⛔ أُعيد ترميزُه أو صياغتُه وخَلَفُه حيٌّ في مسألته ⇒ لم يسقط معسكر. وخَلَفٌ ساقطٌ أو في مسألةٍ
+        أخرى لا يُعفيه، وما سقط بالشرح الكبير (D-131) ساقطٌ حقاً."""
+        rows = _jsonl(self.part)
+        live = "qawl:faraid.m02.maliki"                       # حيٌّ في m02 بحكم WAJIB
+        rows += fallen("masala:faraid.m02", "qawl:faraid.m02.hanbali", "HARAM",
+                       f"2026-09-30 تقاعد: أُعيد ترميزه: {live} (WAJIB←HARAM) — D-128: سؤالُ قيمةٍ بـ«أم» qawl:faraid.m01.maliki")
+        rows += fallen("masala:faraid.m02", "qawl:faraid.m02.zahiri", "MUBAH",
+                       f"2026-09-30 تقاعد: أُعيدت صياغته: {live}، qawl:faraid.m02.other.9")
+        rows += fallen("masala:faraid.m02", "qawl:faraid.m02.hanafi.3", "MAKRUH",   # خَلَفُه ساقطٌ هو أيضاً
+                       "2026-09-30 تقاعد: أُعيد ترميزه: qawl:faraid.m02.shafii (HARAM←MAKRUH) — D-128")
+        rows += fallen("masala:faraid.m02", "qawl:faraid.m02.other", "MANDUB",      # خَلَفُه في مسألةٍ أخرى
+                       "2026-09-30 تقاعد: أُعيد ترميزه: qawl:faraid.m01.maliki (WAJIB←MANDUB) — D-128")
+        rows += fallen("masala:faraid.m02", "qawl:faraid.m02.other.2", "FASID",
+                       "2026-09-30 تقاعد: المقتطف من الشرح الكبير لا من متن المغني — D-014 (ص46، `retag`)")
+        _write(self.part, rows)
+        m02 = {x["masala"]: x for x in camps.scan("faraid", self.p)}["masala:faraid.m02"]
+        got = {f["qawl"].rsplit(".", 2)[-1] if f["qawl"][-1].isdigit() else f["qawl"].rsplit(".", 1)[-1]: f["cause"]
+               for f in m02["lost"]}
+        self.assertNotIn("hanbali", got, "المُعاد ترميزُه وخَلَفُه حيّ عُدّ معسكراً ساقطاً")
+        self.assertNotIn("zahiri", got, "المُعادةُ صياغتُه وأحدُ خَلَفيه حيّ عُدّ معسكراً ساقطاً")
+        self.assertEqual("reframe", got.get("3"), "خَلَفٌ ساقطٌ لا يُعفي")
+        self.assertEqual("reframe", got.get("other"), "خَلَفٌ في مسألةٍ أخرى لا يُعفي")
+        self.assertEqual("sharh_kabir", got.get("2"))
 
     def plan(self):
         return [{"masala": "masala:faraid.m01", "qawl": "qawl:faraid.m01.shafii", "why": "النصّ لا يحمله بحكمٍ واحد"}]
