@@ -718,7 +718,8 @@ class D134ForgeryTest(unittest.TestCase):
         import random
         q = "هل يتوارث الزوجان إذا تم اللعان بينهما؟"
         for holder, excerpt in (("أحمد", "ففيه روايتان ( احداهما ، لا يتوارثان"), ("رواية عن أحمد", "لا يتوارثان"),
-                                ("الشافعي", "وهو أحد قوليه"), ("أحمد", "فيه وجهان")):
+                                ("الشافعي", "وهو أحد قوليه"), ("أحمد", "فيه وجهان"),
+                                ("أحمد بن حنبل (في رواية)", "لا يتوارثان"), ("الشافعي في القديم", "لا يتوارثان")):
             row = {"statement": f"{holder}: MUNTAFI", "masala": "m", "holder": holder, "excerpt": excerpt,
                    "question": q}
             self.assertFalse(av.forge(row, "hukm", random.Random(1), []), (holder, excerpt))

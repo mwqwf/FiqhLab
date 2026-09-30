@@ -219,6 +219,10 @@ _ANSWER_FLIP = {"THABIT": "MUNTAFI", "MUNTAFI": "THABIT", "JAIZ": "LA_YAJUZ", "L
 _MULTI_VIEW = re.compile(r"روايت(?:ان|ين)|روايات|وجه(?:ان|ين)|قول(?:ان|ين|يه)|اختلفت الروايه|اختلف قوله|روايه عن|عنه روايه")
 
 
+# وفي حقل القائل وحده: «أحمد (في رواية)» · «الشافعي في القديم/الجديد» ⇐ قائلٌ له قولٌ آخر
+_HOLDER_VIEW = re.compile(r"(?<![\u0621-\u064a])(?:روايه|القديم|الجديد)(?![\u0621-\u064a])")
+
+
 def say_ruling(row: dict, ar: dict) -> str:
     """سطرُ الحكم في الدعوى: في السؤال الثنائيّ **جوابٌ عنه**، وفي غيره «الحكم: …» (D-134)."""
     code = hukm_of(row.get("statement", ""))
@@ -522,7 +526,8 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict], ctx: dict 
         # له في الموضع روايتان أو وجهان أو قولان (قلبُه قد يكون روايتَه الأخرى).
         if have not in ANSWER or not binary_question(row.get("question", "")):
             return False
-        if _MULTI_VIEW.search(normalize(f"{row.get('holder') or ''} {row.get('excerpt') or ''}")):
+        if _MULTI_VIEW.search(normalize(f"{row.get('holder') or ''} {row.get('excerpt') or ''}")) \
+                or _HOLDER_VIEW.search(normalize(row.get("holder") or "")):
             return False
         prefer = list(ctx.get("masala_hukms", {}).get(row.get("masala", ""), []))
         prefer += [hukm_of(r.get("statement", "")) for r in pool if r.get("masala") == row.get("masala")]
