@@ -126,6 +126,13 @@ class EngineGeneralityTest {
         assertFalse(Capabilities.exerciseAllowed(Plan.FREE, Kind.HUKM_ON_MATN, 10))
         assertFalse(Capabilities.exerciseAllowed(Plan.FREE, Kind.WHAT_IF, 0))
         assertTrue(Capabilities.exerciseAllowed(Plan.PRO, Kind.WHAT_IF, 99))
+        // ⛔ شاشةُ الاشتراك لا تبيع إلا ما في الإصدار ويحجبه فحصُ خطةٍ فعلاً (تدقيق Play 2026-09-30):
+        //    من يشحن ميزةً جديدة يضيفها هنا بعد أن يربطها بـ`Capabilities.allows` أو `lensAllowed`.
+        assertEquals(
+            setOf(Feature.UNLIMITED_EXERCISES, Feature.TARGETED_PRACTICE, Feature.LEVEL_MAP_DETAILED, Feature.DEEP_LENSES),
+            Feature.entries.filter { it.pro && it.shipped }.toSet(),
+        )
+        assertFalse(Feature.SOLVER_SHORT_STEPS.shipped)   // الحلّال مخفيٌّ في الإصدار حتى M5.3
     }
 
     /** إضافة حسابية اختبارية: تثبت أن قالب الخطوات يعمل عبر الواجهة لا عبر فرع في المحرك. */

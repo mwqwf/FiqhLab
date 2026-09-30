@@ -51,9 +51,9 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
         Text(stringResource(R.string.plan_label, codeText("plan", plan.name.lowercase())))
 
         Section(stringResource(R.string.pro_free_forever))
-        Feature.entries.filter { !it.pro }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
+        Feature.entries.filter { !it.pro && it.shipped }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
         Section(stringResource(R.string.pro_included))
-        Feature.entries.filter { it.pro }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
+        Feature.entries.filter { it.pro && it.shipped }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
         Text(stringResource(R.string.free_daily, Capabilities.FREE_DAILY_EXERCISES),
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.xs))
 
