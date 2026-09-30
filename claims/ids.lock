@@ -40,6 +40,7 @@ claim:0e944c678de2b67d
 claim:0ea87f89654fa266
 claim:0ee5e4a9aab1d2a7
 claim:0f2597333b7e096c
+claim:0f9f5920ac5f3257
 claim:103df4b5f2b7a617
 claim:10644c5d8f670921
 claim:10e31449bc040e93
@@ -284,6 +285,7 @@ claim:5d107cc964eac389
 claim:5d1a8641133d1955
 claim:5d3d0e637bbf7900
 claim:5dc8ea6be612b6e6
+claim:5dee3fe9e5f606b7
 claim:5e564a4942bed3c7
 claim:5e9014bfa77b96a1
 claim:5e99a7bfa79a0d44
@@ -452,6 +454,7 @@ claim:8f5c4dee50e9fc5e
 claim:8fb3275a98819cf6
 claim:8fcd64e919eca266
 claim:8ffc30e58fb94b4a
+claim:902a792317fb222d
 claim:904cf89444db665d
 claim:90644283d7ba644d
 claim:906dbebd6fd96596
@@ -491,6 +494,7 @@ claim:99f35f2e88d03698
 claim:9a430cec44b3b08c
 claim:9a580086746c29a9
 claim:9a7529b4a6b8cbbc
+claim:9ae674ea4a67f20c
 claim:9b112b8cccc03df9
 claim:9b51a6f304741c5b
 claim:9c52e49797903826
@@ -581,6 +585,7 @@ claim:b3746814e8f23712
 claim:b37694077e785136
 claim:b377018d53347bcc
 claim:b3819d7678de1413
+claim:b3a4c04fadd26879
 claim:b3cfb3a415539fc1
 claim:b3e951d447a78e09
 claim:b470f642283d6963
@@ -906,6 +911,7 @@ loc:1a17d5b06a90d480
 loc:1a9a0f99f3c2546b
 loc:1b00f49011cfb88d
 loc:1b65d27920ac0a00
+loc:1b8d2c2599f3ea69
 loc:1ba50a067c0968db
 loc:1ba9686e56c8c6e0
 loc:1bb9712a3b2d12b6
@@ -1391,6 +1397,7 @@ loc:e2d02f3853e146f9
 loc:e30390c1f11bb0df
 loc:e350bfe2d5bb8971
 loc:e3a878dae4935df0
+loc:e3bebf8fe639f199
 loc:e41711c0bc416225
 loc:e50d6a4207ba7ede
 loc:e5ee4fdeeaee443c
@@ -1415,6 +1422,7 @@ loc:eca499169b06f957
 loc:ed072e773628bf9f
 loc:ed421dd00d711fc3
 loc:eeb27a39b6379a8b
+loc:eeed34553ceab57f
 loc:efd0f143228e4c7f
 loc:efff5f565541bcfe
 loc:f005cfc80ddfa7ef
@@ -1768,7 +1776,9 @@ qawl:faraid.b114.khuntha_more_urine_preference.other
 qawl:faraid.b114.khuntha_more_urine_preference.other.2
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanafi
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanbali
+qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanbali.2
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.other
+qawl:faraid.b114.khuntha_mushkil_inheritance_rules.other.2
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.shafii
 qawl:faraid.b114.khuntha_urination_outlet_ijma.other
 qawl:faraid.b114.maternal_uncles_blocked_by_maternal_grandfather.hanbali
@@ -1962,6 +1972,7 @@ qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.other.2
 qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.shafii
 qawl:faraid.b174.luhuq_al_murtad_bi_dar_al_harb_wa_zawal_milkih.shafii.2
 qawl:faraid.b174.maseer_mal_al_murtad.hanafi
+qawl:faraid.b174.maseer_mal_al_murtad.hanafi.2
 qawl:faraid.b174.maseer_mal_al_murtad.hanbali
 qawl:faraid.b174.maseer_mal_al_murtad.hanbali.2
 qawl:faraid.b174.maseer_mal_al_murtad.maliki
@@ -2153,6 +2164,7 @@ qawl:faraid.b283.sifat_tawrith_dhawi_al_arham.other.2
 qawl:faraid.b283.tawrith_dhawi_al_arham.maliki
 qawl:faraid.b283.tawrith_dhawi_al_arham.other
 qawl:faraid.b283.tawrith_dhawi_al_arham.other.2
+qawl:faraid.b283.tawrith_dhawi_al_arham.other.3
 qawl:faraid.b283.tawrith_dhawi_al_arham.shafii
 qawl:faraid.b286.hajb_alumm_bilakhawat_almunfaridat.other
 qawl:faraid.b286.hajb_alumm_bilakhawat_almunfaridat.other.2
@@ -2434,6 +2446,7 @@ qawl:faraid.b86.tanzil_al_khalah.other.2
 qawl:faraid.b86.tanzil_al_khalah.other.3
 qawl:faraid.b86.tanzil_al_khalah.other.4
 qawl:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain.hanbali
+qawl:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain.hanbali.2
 qawl:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain.other
 qawl:faraid.b90.taqdim_mawla_ala_dawi_al_arham.other
 qawl:faraid.b90.taqdim_mawla_ala_dawi_al_arham.other.2
