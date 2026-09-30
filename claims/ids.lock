@@ -3715,8 +3715,12 @@ text:faraid.b292.akdariya_case.title.ar
 text:faraid.b292.akdariya_case.title.en
 text:faraid.b292.awl_in_inheritance.explain_expert.v1.ar
 text:faraid.b292.awl_in_inheritance.explain_expert.v1.en
+text:faraid.b292.awl_in_inheritance.explain_expert.v2.ar
+text:faraid.b292.awl_in_inheritance.explain_expert.v2.en
 text:faraid.b292.awl_in_inheritance.explain_simple.v1.ar
 text:faraid.b292.awl_in_inheritance.explain_simple.v1.en
+text:faraid.b292.awl_in_inheritance.explain_simple.v2.ar
+text:faraid.b292.awl_in_inheritance.explain_simple.v2.en
 text:faraid.b292.awl_in_inheritance.q.ar
 text:faraid.b292.awl_in_inheritance.q.en
 text:faraid.b292.awl_in_inheritance.title.ar
@@ -4213,6 +4217,10 @@ text:faraid.b62.siblings_type.name.value.full_or_paternal.ar
 text:faraid.b62.siblings_type.name.value.full_or_paternal.en
 text:faraid.b62.siblings_type.name.value.maternal.ar
 text:faraid.b62.siblings_type.name.value.maternal.en
+text:faraid.b66.awl_almasail.explain_expert.v1.ar
+text:faraid.b66.awl_almasail.explain_expert.v1.en
+text:faraid.b66.awl_almasail.explain_simple.v1.ar
+text:faraid.b66.awl_almasail.explain_simple.v1.en
 text:faraid.b66.awl_almasail.q.ar
 text:faraid.b66.awl_almasail.q.en
 text:faraid.b66.awl_almasail.title.ar
