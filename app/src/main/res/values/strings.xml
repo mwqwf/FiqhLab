@@ -364,8 +364,9 @@
     <string name="every_p1y">سنة</string>
     <string name="pro_manage">إدارة الاشتراك في Play</string>
     <string name="pro_restore">استرجاع المشتريات</string>
-    <string name="pro_unavailable">متجر Play غير متاح على هذا الجهاز</string>
-    <string name="pro_no_products">لم تُفتح المشتريات بعد</string>
+    <string name="pro_unavailable">متجر Play غير متاح على هذا الجهاز، فالاشتراك غير متاح الآن. كلّ المحتوى المجاني متاح كما هو.</string>
+    <string name="pro_no_products">الاشتراك غير متاح حالياً. كلّ المحتوى المجاني متاح كما هو.</string>
+    <string name="pro_retry">أعد المحاولة</string>
     <string name="free_daily">المجاني: %1$d تمارين في اليوم، والمرجع والبحث بلا حدّ</string>
     <string name="offer_monthly">شهري</string>
     <string name="offer_annual">سنوي</string>

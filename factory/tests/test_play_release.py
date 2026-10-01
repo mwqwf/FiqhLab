@@ -462,7 +462,8 @@ class ReleaseWorkflowTest(unittest.TestCase):
     def test_steps_in_order_and_secret_name_unchanged(self):
         order = ["play_release.py preflight", "play_release.py datasafety submit", "./gradlew :app:bundleRelease",
                  "play_release.py upload", "play_release.py verify", "play_release.py products"]
-        pos = [self.wf.index(k) for k in order]
+        # «play_release.py products» مرّتان: خطوةُ products_only قبل البناء، وخطوةُ ما بعد الرفع — والترتيبُ للأخيرة
+        pos = [self.wf.rindex(k) if k.endswith("products") else self.wf.index(k) for k in order]
         self.assertEqual(sorted(pos), pos, "الإقرارُ قبل البناء والرفع، والمنتجاتُ بعد الرفع")
         self.assertNotIn("uses: r0adkll/upload-google-play", self.wf, "الرفعُ وصفحاتُ المتجر في edit واحد بأداتنا")
         self.assertEqual({"PLAY_SERVICE_ACCOUNT_JSON", "UPLOAD_KEYSTORE_B64", "UPLOAD_KEYSTORE_PASSWORD",
@@ -470,7 +471,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
                          "لا سرَّ جديداً")
 
     def test_products_failure_does_not_drop_the_upload(self):
-        step = self.wf[self.wf.index("play_release.py products") - 600:self.wf.index("play_release.py products")]
+        step = self.wf[self.wf.rindex("play_release.py products") - 600:self.wf.rindex("play_release.py products")]
         self.assertIn("continue-on-error: true", step)
 
     def test_runner_and_ceiling_unchanged(self):
@@ -494,3 +495,73 @@ class ReleaseNotesTest(unittest.TestCase):
             (Path(t) / "ar.txt").write_text("x" * 501, encoding="utf-8")
             with self.assertRaises(SystemExit):
                 pr.release_notes(Path(t))
+
+
+class ProductsOnlyTest(unittest.TestCase):
+    """`"products_only": true` في ops/release-request.json: شوطُ دقيقةٍ يشغّل `products` وحده بلا بناءٍ ولا حزمة."""
+
+    wf = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+
+    def test_request_mode_decision(self):
+        self.assertEqual({"PRODUCTS_ONLY": "true", "UPLOAD": "false"},
+                         pr.request_mode({"track": "alpha", "status": "draft", "upload": True, "products_only": True}))
+        self.assertEqual({"PRODUCTS_ONLY": "false"}, pr.request_mode({"track": "alpha", "upload": True}),
+                         "غيابُه = لا شيء يتغيّر، وUPLOAD يبقى لخطوة الحسم")
+        self.assertEqual({"PRODUCTS_ONLY": "false"}, pr.request_mode({"listing_only": True, "products_only": False}))
+        with self.assertRaises(SystemExit):
+            pr.request_mode({"listing_only": True, "products_only": True})
+        with self.assertRaises(SystemExit):
+            pr.request_mode({"products_only": "true"})
+
+    def test_request_cli_prints_env_lines_without_network(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "req.json"
+            f.write_text('{"track": "alpha", "status": "draft", "upload": true, "products_only": true}', encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(0, pr.main(["request", "--file", str(f)]))
+        self.assertEqual(["PRODUCTS_ONLY=true", "UPLOAD=false"], out.getvalue().split())
+
+    def test_committed_request_file_is_valid(self):
+        pr.request_mode(json.loads((ROOT / "ops/release-request.json").read_text(encoding="utf-8")))
+
+    def test_products_command_touches_no_bundle_track_or_commit(self):
+        import os
+        from unittest import mock
+        g = FakeGoogle(ProductsTest().details() + [
+            ("GET", r"^/subscriptions/fiqhlab_pro$", 200, SUB_EXISTING),
+            ("GET", r"/offers/trial-7d$", 200, {"state": "ACTIVE"}),
+            ("GET", r"^/oneTimeProducts/fiqhlab_founders_lifetime$", 200,
+             {"purchaseOptions": [{"purchaseOptionId": "lifetime", "state": "ACTIVE"}]})])
+        with tempfile.TemporaryDirectory() as d:
+            s = Path(d) / "summary.md"
+            with mock.patch.object(pr, "_play", lambda: pr.Play("t", send=g)), \
+                    mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(s)}):
+                rc = pr.main(["products"])
+            text = s.read_text(encoding="utf-8")
+        self.assertEqual(0, rc)
+        self.assertIn("### منتجاتُ Play", text)
+        paths = [p for _, p in g.methods()]
+        self.assertFalse(any("bundles" in p or "tracks" in p or ":commit" in p or "listings" in p for p in paths),
+                         "لا حزمةَ ولا مسارَ ولا صفحةَ متجر ولا commit")
+
+    def test_workflow_runs_products_alone_and_skips_the_build(self):
+        wf = self.wf
+        decide = wf.index("play_release.py request --file ops/release-request.json")
+        self.assertLess(wf.index("- name: حسمُ طلب الإصدار"), decide, "بعد الحسم فيعلو ما كتبه")
+        self.assertLess(decide, wf.index("-p 'test_play_release.py'"))
+        start = wf.index("- name: منتجاتُ الاشتراك وحدها")
+        step = wf[start:wf.index("- name:", start + 10)]
+        self.assertIn("if: env.PRODUCTS_ONLY == 'true'", step)
+        self.assertIn("play_release.py products", step)
+        self.assertNotIn("continue-on-error", step, "غرضُ الشوط الوحيد: فشلُه أحمر")
+        self.assertLess(wf.index("-p 'test_play_release.py'"), start, "اختباراتُ الأداة قبل نداء Google")
+        # كلُّ ما يُبنى أو يُحزم يُتخطّى: ما بوّبه listing_only يبوّبه products_only أيضاً
+        self.assertNotIn("if: env.LISTING_ONLY != 'true'\n", wf)
+        self.assertEqual(7, wf.count("if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'"))
+        for key in ("play_release.py preflight", "play_release.py datasafety submit", "play_release.py upload",
+                    "play_release.py verify"):
+            head = wf[:wf.index(key)]
+            self.assertIn("env.UPLOAD == 'true'", head[head.rindex("- name:"):], f"{key} مبوَّبٌ بـUPLOAD")

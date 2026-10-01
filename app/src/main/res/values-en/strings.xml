@@ -364,8 +364,9 @@
     <string name="every_p1y">year</string>
     <string name="pro_manage">Manage subscription in Play</string>
     <string name="pro_restore">Restore purchases</string>
-    <string name="pro_unavailable">Google Play is not available on this device</string>
-    <string name="pro_no_products">Purchases are not open yet</string>
+    <string name="pro_unavailable">Google Play is not available on this device, so the subscription is unavailable for now. All free content remains available.</string>
+    <string name="pro_no_products">The subscription is not available right now. All free content remains available.</string>
+    <string name="pro_retry">Try again</string>
     <string name="free_daily">Free: %1$d exercises a day; reference and search are unlimited</string>
     <string name="offer_monthly">Monthly</string>
     <string name="offer_annual">Yearly</string>
