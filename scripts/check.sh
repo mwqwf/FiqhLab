@@ -19,6 +19,11 @@ if [ -n "${HTTPS_PROXY:-}" ] && [[ "${GRADLE_OPTS:-}" != *proxyHost* ]]; then
   export GRADLE_OPTS="${GRADLE_OPTS:-} -Dhttp.proxyHost=${hp%:*} -Dhttp.proxyPort=${hp##*:} -Dhttps.proxyHost=${hp%:*} -Dhttps.proxyPort=${hp##*:}"
 fi
 
+# ☁️ وفي الحاوية نفسِها يردّ Central بـ429 (عنوانٌ مشترك) فيسقط قسمُ المحرك: مرآةُ Google الرسميّة
+#    تسبق Central بالاستثناءات نفسِها. لا تمسّ جهازَ المالك ولا CI (لا `HTTPS_PROXY` فيهما).
+gradle_init=()
+[ -n "${HTTPS_PROXY:-}" ] && gradle_init=(--init-script scripts/gradle/central-mirror.init.gradle)
+
 android="${FIQHLAB_ANDROID:-auto}"
 [ "${1:-}" = "--no-android" ] && android=off
 if [ "$android" = auto ]; then
@@ -53,10 +58,10 @@ if [ "$android" = on ]; then
   # ‏`:app:testDebugUnitTest` يحوي **حارسَ اللقطات** (MC.6): يقارن بالمرجعية في `qa/screenshots/`
   # ويسقط عند الفرق. وتحديثُ المرجعية بعلمٍ لا صامتاً:
   #   FIQHLAB_RECORD=1 ./gradlew :app:testDebugUnitTest
-  ./gradlew $offline -q :engine:test :plugins:faraid:test :app:testDebugUnitTest :app:assembleDebug
+  ./gradlew "${gradle_init[@]}" $offline -q :engine:test :plugins:faraid:test :app:testDebugUnitTest :app:assembleDebug
   echo "✓ check أخضر"
 else
   echo "== 3/3 المحرك وحزمة المواريث (لا SDK أندرويد هنا)"
-  ./gradlew -Pfiqhlab.android=off -q :engine:test :plugins:faraid:test
+  ./gradlew "${gradle_init[@]}" -Pfiqhlab.android=off -q :engine:test :plugins:faraid:test
   echo "✓ check أخضر — ⚠️ بلا التطبيق: :app:assembleDebug لم يُبنَ (انظر docs/LOCAL_TASKS.md)"
 fi

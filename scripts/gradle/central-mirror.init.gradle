@@ -1,0 +1,27 @@
+// ☁️ مرآةُ Maven Central لحاوية الجلسة السحابية (2026-10-01).
+//
+// **لماذا؟** Central يردّ الحاويةَ بـ`429 Too Many Requests` (عنوانُ خروجٍ مشترك)، فيسقط
+// `scripts/check.sh` في قسم المحرك وهو أوّلُ ما يأمر به START_HERE — قيس مرّتين متتاليتين
+// على `kotlin-build-tools-impl-2.2.20.jar`. ومرآةُ Google الرسميّة لـCentral تعطي الملفَّ نفسَه بـ200.
+//
+// تُضاف المرآةُ **قبل** مستودعات `settings.gradle.kts` (فـ`beforeSettings` يسبقها) وبالاستثناءات
+// نفسِها (D-110)، فلا يتغيّر ما يُحلّ من أين إلا المضيف. ولا يُستعمل هذا الملفّ إلا في الحاوية:
+// يمرّره `check.sh` بـ`--init-script` حين يكون `HTTPS_PROXY` مضبوطاً، وجهازُ المالك وCI لا يمسّهما.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def addMirror = { handler ->
+    handler.maven {
+        name = 'CentralGoogleMirror'
+        url = mirror
+        content {
+            excludeGroupByRegex('com\\.android.*')
+            excludeGroupByRegex('androidx.*')
+            excludeGroupByRegex('com\\.google\\.android.*')
+            excludeGroupByRegex('com\\.google\\.firebase.*')
+            excludeGroup('com.google.testing.platform')
+        }
+    }
+}
+beforeSettings { settings ->
+    addMirror(settings.pluginManagement.repositories)
+    addMirror(settings.dependencyResolutionManagement.repositories)
+}

@@ -10,17 +10,24 @@
 
 **١) ابدأ بهذا حرفياً:**
 ```
-git pull --rebase origin main
+git fetch origin main && git merge --no-edit origin/main   # لا rebase: قاعدةُ المشروع
 bash scripts/check.sh --no-android      # يجب أن يخرج أخضر قبل أن تلمس شيئاً
 ```
-⚠️ **ولا تبدأ بلا `pull`:** جلساتٌ سحابية أخرى قد تدفع إلى `main`. أمّا مسارات Actions الأربعة فـ**يدوية فقط** الآن؛ لا `push` ولا `schedule`، وكل وظيفة وراء بوابة الميزانية (D-093).
+(في الحاوية يمرّر `check.sh` مرآةَ Google لـMaven Central تلقائياً، لأن Central يردّها بـ429 — 2026-10-01.)
+⚠️ **ولا تبدأ بلا جلب:** جلساتٌ سحابية أخرى قد تدفع إلى `main`. أمّا مسارات Actions الأربعة فـ**يدوية فقط** الآن؛ لا `push` ولا `schedule`، وكل وظيفة وراء بوابة الميزانية (D-093).
 
 **٢) ما يعمل في الحاوية السحابية وما لا يعمل:**
 | يعمل ☁️ | لا يعمل في الحاوية — وبديلُه |
 |---|---|
 | المصنعُ كلُّه بخطواته **الحتميّة** (الحرّاس · `claims` · `trust` · `i18n` · `compile` · `pack`) | **نداءُ النماذج**: لا مفاتيح في الحاوية (السرُّ لـActions وحده) ⇐ للخطوات ذات Gemini: `bash scripts/cloud_run.sh reextract` (أو `books`/`corroborate`/`translate`/`extract`). أمّا `adjudicate` و`audit` فيحتاجان سرّ Groq المستقل O-12؛ سرّ Gemini لا يكفي بعد D-091/D-092، ولا يُطلق Actions ما دام غائباً. |
-| المحرك و`:plugins:faraid` (‏`./gradlew -Pfiqhlab.android=off`) و137 اختبار المصنع | **بناءُ `:app`**: `dl.google.com` محجوب ⇐ مسارُ `app-build.yml` على Actions |
+| المحرك و`:plugins:faraid` (‏`./gradlew -Pfiqhlab.android=off`) و720 اختبارَ المصنع (قيس 2026-10-01) | **بناءُ `:app`**: `dl.google.com` محجوب ⇐ مسارُ `app-build.yml` على Actions |
 | الوثائقُ والأدوات والمواصفات والمراجعات | **`archive.org`** محجوب ⇐ قراءةُ الكتب في الخطّ اليوميّ على Actions |
+
+**٢ب) أبوابُ الإطلاق من الجلسة** (رمزُ الجلسة يدفع ولا يُطلق، ‏`workflow_dispatch` ⇐ 403):
+| الباب | ما يُطلقه | الحال |
+|---|---|---|
+| تعديلُ `ops/release-request.json` في `main` | `release.yml` (بناءٌ وتوقيعٌ ورفعٌ إلى المسار المطلوب) | ✅ يعمل |
+| سطرٌ في `ops/kick.txt` (عبر `scripts/cloud_run.sh`) | خطوةٌ من `factory-daily.yml` | ⛔ معطّلٌ بأمر المالك (2026-09-20)؛ السكربتُ يخرج بـ3 بلا دفع |
 
 **٣) ثلاثة محاذير ثمنُها غالٍ:**
 - ⛔ **بعد أي `claims --lock` أودِع `claims/ids.lock` مع الدعاوى في الإيداع نفسه** — وإلا احمرَّ الفحصُ السحابيّ وأنت تراه أخضر عندك (وقع فعلاً، D-057).
