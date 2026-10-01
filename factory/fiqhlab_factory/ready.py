@@ -79,6 +79,20 @@ def blockers(pack: str = "faraid") -> dict:
     if out["holder_guard"]:
         reasons.append(f"{out['holder_guard']} قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)")
     reasons += list(out["audit_gate"])
+    # ⛔ وكلُّ حارسٍ آخرَ يمنع البناءَ يُعدّ هنا — من مصدره الواحد (‏`pack.release_checks`) لا من نسخةٍ باليد:
+    #    كانت هذه القائمةُ تنقص حارسَ سؤال القيمة فقال الجردُ «لا مانع» وردّ البناءُ b62 (D-142).
+    #    ما عُرض فوقُ باسمه لا يُكرَّر، وما لا اسمَ له يُعرض بمفتاحه — فلا يُسكت عن جديدٍ أبداً.
+    from .pack import RELEASE_CHECK_NAMES, release_checks
+    shown = {"trust", "enum_values", "edges", "tables", "r0", "audit_gate", "recast_held", "camps",
+             "holder", "hukm_class", "split", "compound"}
+    from .quran_guard import apply as quran_apply, guard as quran_guard
+    checks = release_checks(pack, c)
+    quran_apply(c)
+    checks["quran"] = quran_guard(c)   # INV-14: آخرُ ما يفحصه البناء
+    out["release_checks"] = {k: len(v) for k, v in checks.items()}
+    for k, errs in checks.items():
+        if errs and k not in shown:
+            reasons.append(f"{RELEASE_CHECK_NAMES.get(k, k)}: {len(errs)} — أوّلُها: {errs[0]}")
     out["reasons"] = reasons
     out["ready"] = not reasons
     return out

@@ -62,7 +62,9 @@ android {
     // ⛔ حزمةُ التطوير (dev والمعاينات) أصلٌ لـdebug وحده: كانت في packs/ فيُسقط الحارسُ كلَّ بناء إصدار
     //    ولو بُنيت الحزمة الحقيقية بجوارها (تدقيق Play 2026-09-30). الاختباراتُ واللقطاتُ تبقى عليها.
     sourceSets["debug"].assets.directories.add(rootDir.resolve("packs_dev").path)
-    androidResources { ignoreAssetsPattern = "!graph.sqlite:!.gitignore" }
+    // و`chunks/` قطعُ التحديث عن بُعد: يجلبها `PackUpdater` إلى ملفّات التطبيق ولا يقرؤها من الأصول،
+    // فتضمينُها نسخةٌ ثانيةٌ من الرسم (≈1.3MB) بلا قارئ (معيار الخفّة)
+    androidResources { ignoreAssetsPattern = "!graph.sqlite:!.gitignore:!<dir>chunks" }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

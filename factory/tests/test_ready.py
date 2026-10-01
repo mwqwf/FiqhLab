@@ -14,8 +14,15 @@ class Corpus:
 
 
 class ReadyTest(unittest.TestCase):
-    def blockers(self, qawls, errors=(), trust=(), values=(), edges=(), gate=(), queue=0, tables=(), held=0, camp=0):
-        with mock.patch("fiqhlab_factory.pack.pack_corpus", lambda p: Corpus(qawls, errors)), \
+    def blockers(self, qawls, errors=(), trust=(), values=(), edges=(), gate=(), queue=0, tables=(), held=0, camp=0,
+                 others=None):
+        # الحرّاسُ التي لا يسمّيها الجردُ باسمها تُقرأ من `release_checks`؛ وما يسمّيه يُقاس بمحاكاته أعلاه
+        def checks(p, c):
+            return dict(others or {})
+        with mock.patch("fiqhlab_factory.pack.release_checks", checks), \
+             mock.patch("fiqhlab_factory.quran_guard.apply", lambda c: None), \
+             mock.patch("fiqhlab_factory.quran_guard.guard", lambda c: []), \
+             mock.patch("fiqhlab_factory.pack.pack_corpus", lambda p: Corpus(qawls, errors)), \
              mock.patch("fiqhlab_factory.pack.add_computed_edges", lambda c: 0), \
              mock.patch("fiqhlab_factory.pack.audit_gate", lambda p, c: list(gate)), \
              mock.patch("fiqhlab_factory.pack.enum_value_texts", lambda c: list(values)), \
@@ -69,6 +76,24 @@ class ReadyTest(unittest.TestCase):
         self.assertFalse(r["ready"])
         self.assertEqual(3, r["camp_guard"])
         self.assertTrue(any("فقدت معسكراً" in x for x in r["reasons"]), r["reasons"])
+
+    def test_every_build_guard_blocks_here_too(self):
+        """⛔ D-142: حارسُ سؤال القيمة ردّ البناءَ وقال الجردُ «لا مانع» — فكلُّ حارسٍ في البناء مانعٌ هنا."""
+        r = self.blockers([{"id": "qawl:a", "trust": "R1"}], others={"opinion_var": ["masala:b62: سؤال قيمة"]})
+        self.assertFalse(r["ready"])
+        self.assertTrue(any("الرأيُ نفسُه" in x and "b62" in x for x in r["reasons"]), r["reasons"])
+
+    def test_an_unnamed_new_guard_is_reported_by_its_key(self):
+        r = self.blockers([{"id": "qawl:a", "trust": "R1"}], others={"brand_new": ["x"]})
+        self.assertFalse(r["ready"])
+        self.assertTrue(any(x.startswith("brand_new") for x in r["reasons"]), r["reasons"])
+
+    def test_build_and_ready_read_one_list(self):
+        """البناءُ يمنع بما تعيده `release_checks` نفسُها — لا قائمةَ ثانيةً تنقص منها."""
+        import inspect
+        from fiqhlab_factory import pack
+        self.assertIn("release_checks(pack_id, c)", inspect.getsource(pack.build))
+        self.assertIn("release_checks(pack, c)", inspect.getsource(ready.blockers))
 
 
 if __name__ == "__main__":

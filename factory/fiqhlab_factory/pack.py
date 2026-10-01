@@ -119,42 +119,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     add_computed_edges(c)
     drop_refuted(c)
     if not dev:
-        # ⛔ الشرحُ الذي لم يجتز التحكيمَ الأعمى (`machine`) أو سُحب لا يُشحن (D-120 · INV-12)،
-        #    ثم حارسٌ يمنع البناءَ إن بقي منه شيءٌ — فالإسقاطُ والمنعُ طبقتان لا واحدة.
-        drop_unverified_explanations(c)
-        errs = guard(c) + enum_value_texts(c) + hukm_terms(c) + edges_guard(c) + table_guard(c) + explain_ship_guard(c)
-        errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
-        errs += unverified_sabab(c)  # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
-        errs += unverified_edges(c)  # ولا حافّةٌ محكيّةٌ ولا قاعدةٌ بلا دعوى متحقَّقةٍ من نوعها (M3.12)
-        errs += audit_gate(pack_id, c)
-        # ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ لا تحمل شرحاً، وكلُّ شرحٍ مشحونٍ يُعاد فحصُه على حقائق
-        #    مسألته الآن: كيانُ `Text` بلا `facts_sha` فلا يمسك انحرافَه إلا هذا (INV-12)
-        errs += unformulated_guard(c) + drift_guard(c)
-        # ⛔ ولا قولٌ مقبولٌ كشف مسحٌ خطأه ولم يُحسم بديلُه (‏`recast requeue` ← `finalize`)
-        from .recast import held
-        errs += [f"{r['qawl']}: {r['why']} — ينتظر بديلاً محكَّماً (‏recast)" for r in held(pack_id)]
-        errs += held_guard(c)   # ⛔ ولا مسألةُ سؤالِ قيمةٍ محجوبة (‏`value_question:held`، D-128)
-        # ⛔ ولا مسألةٌ متغيّرُها هو الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ ولم يُحجب) — النوعُ لا الحالة
-        from .value_questions import guard as opinion_var_guard
-        errs += opinion_var_guard(c)
-        # ⛔ ولا مسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحد مع شذوذٍ أو إجماعٍ ساقطٍ أو مذهبٍ غائب (D-130 §٤):
-        #    تُحجب أو تُدمج؛ والوسمُ `unformulated:` لا يُعفيها — النوعُ لا الحالة
-        from .camps import guard as camp_guard
-        from .review import QUEUE, _rows
-        errs += camp_guard(c, _rows(QUEUE))
-        # ⛔ ولا قائلَ لا تُثبته صفحتُه (D-134 · كاشف إثبات القائل، والإعفاءُ في qa/lint/holder_exempt.jsonl)
-        from .lint_claims import guard as holder_guard
-        errs += holder_guard(c)
-        # ⛔ ولا رمزَ من غير صنف سؤاله: «هل يمنع؟» لا يُجاب بـ«جائز» (D-137 · الإعفاءُ في qa/lint/hukm_class_exempt.jsonl)
-        from .lint_claims import hukm_class_guard
-        errs += hukm_class_guard(c)
-        # ⛔ ولا حكمَ يفصّله النصُّ بين حالين يُشحن بلا قيدٍ يقرأ التفصيل (D-139 · الإعفاءُ في qa/lint/split_exempt.jsonl)
-        from .lint_claims import split_rulings_guard
-        errs += split_rulings_guard(c)
-        # ⛔ ولا سؤالَ مركّبٍ أو سؤالَ قيمةٍ يُجاب برمزٍ ثنائيٍّ واحد (D-141 · الإعفاءُ في qa/lint/compound_exempt.jsonl)
-        from .lint_claims import compound_questions_guard
-        errs += compound_questions_guard(c)
-        if errs:
+        if errs := [e for group in release_checks(pack_id, c).values() for e in group]:
             raise ValueError("\n".join(errs))
     # ⛔ INV-14 (MD.0): لا لفظَ قرآنيٍّ إلا من المرجع المثبَّت البصمة — آخرُ تحويلٍ على نسخة الحزمة، ويسري على dev أيضاً
     from .quran_guard import apply as quran_apply, guard as quran_guard
@@ -188,6 +153,54 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
                                            encoding="utf-8", newline="\n")
     return manifest
 
+
+
+# أسماءُ حرّاس الإصدار كما يعرضها `ready` — ومفتاحٌ بلا اسمٍ يُعرض بمفتاحه ولا يُسكت عنه
+RELEASE_CHECK_NAMES = {
+    "hukm_terms": "رموزُ أحكامٍ بلا مصطلح", "explain_ship": "شروحٌ لا تُشحن",
+    "sabab": "أسبابُ خلافٍ بلا محقّق (D-094)", "edges_unverified": "حوافُّ بلا دعوى متحقَّقة (M3.12)",
+    "unformulated": "مسائلُ أُسقط منها قولٌ لم يُصَغ وتحمل شرحاً", "drift": "شروحٌ انحرفت عن حقائق مسألتها",
+    "value_held": "مسائلُ سؤالِ قيمةٍ محجوبة (D-128)",
+    "opinion_var": "مسائلُ متغيّرُها الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ) — تُحجب أو تُعاد صياغتُها",
+    "quran": "لفظٌ قرآنيٌّ لا يطابق المرجع (INV-14)",
+}
+
+
+def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
+    """
+    حرّاسُ الإصدار كلُّها بأسمائها — **مصدرٌ واحدٌ** يستدعيه `build` فيمنع، و`ready` فيعرض.
+    كان `ready` ينسخ قائمته بيده فنقص منه حارسُ سؤال القيمة: قال «لا مانع» ثم ردّ البناءُ b62.
+    يُسقط الشروحَ غيرَ المحكَّمة أوّلاً (يُعدّل `c`) كما يفعل البناء.
+    """
+    # ⛔ الشرحُ الذي لم يجتز التحكيمَ الأعمى (`machine`) أو سُحب لا يُشحن (D-120 · INV-12)،
+    #    ثم حارسٌ يمنع البناءَ إن بقي منه شيءٌ — فالإسقاطُ والمنعُ طبقتان لا واحدة.
+    drop_unverified_explanations(c)
+    from .camps import guard as camp_guard
+    from .lint_claims import compound_questions_guard, hukm_class_guard, split_rulings_guard
+    from .lint_claims import guard as holder_guard
+    from .recast import held
+    from .review import QUEUE, _rows
+    from .value_questions import guard as opinion_var_guard
+    return {
+        "trust": guard(c), "enum_values": enum_value_texts(c), "hukm_terms": hukm_terms(c),
+        "edges": edges_guard(c), "tables": table_guard(c), "explain_ship": explain_ship_guard(c),
+        "r0": [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"],
+        "sabab": unverified_sabab(c),    # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
+        "edges_unverified": unverified_edges(c),  # ولا حافّةٌ محكيّةٌ ولا قاعدةٌ بلا دعوى متحقَّقة (M3.12)
+        "audit_gate": audit_gate(pack_id, c),
+        # ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ لا تحمل شرحاً، وكلُّ شرحٍ مشحونٍ يُعاد فحصُه على حقائق مسألته (INV-12)
+        "unformulated": unformulated_guard(c), "drift": drift_guard(c),
+        # ⛔ ولا قولٌ مقبولٌ كشف مسحٌ خطأه ولم يُحسم بديلُه (‏`recast requeue` ← `finalize`)
+        "recast_held": [f"{r['qawl']}: {r['why']} — ينتظر بديلاً محكَّماً (‏recast)" for r in held(pack_id)],
+        "value_held": held_guard(c),     # ⛔ ولا مسألةُ سؤالِ قيمةٍ محجوبة (‏`value_question:held`، D-128)
+        "opinion_var": opinion_var_guard(c),  # ⛔ ولا متغيّرٌ هو الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ ولم يُحجب)
+        # ⛔ ولا مسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحدٌ مع شذوذٍ أو إجماعٍ ساقطٍ أو مذهبٍ غائب (D-130 §٤)
+        "camps": camp_guard(c, _rows(QUEUE)),
+        "holder": holder_guard(c),       # D-134 · الإعفاءُ في qa/lint/holder_exempt.jsonl
+        "hukm_class": hukm_class_guard(c),   # D-137
+        "split": split_rulings_guard(c),     # D-139
+        "compound": compound_questions_guard(c),  # D-141
+    }
 
 def enum_value_texts(c: Corpus) -> list[str]:
     """حارسُ INV-11: لا تُشحن قيمةُ متغيّرٍ معدودٍ بلا نصٍّ عربيّ.
