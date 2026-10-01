@@ -817,3 +817,18 @@ class RealCorpusForgeryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QueueOfHeldMasailTest(unittest.TestCase):
+    """بندُ طابورٍ في مسألةٍ محجوبة لا يؤخّر التدقيق: لا يدخل الحزمة ولا المجتمع (D-137)."""
+
+    def test_only_shippable_disputes_count(self):
+        from types import SimpleNamespace
+        from fiqhlab_factory import review
+        corpus = SimpleNamespace(held=["masala:p.h"], camp_held=[],
+                                 of=lambda t: [{"id": "qawl:p.a.x", "masala_id": "masala:p.a"},
+                                               {"id": "qawl:p.h.x", "masala_id": "masala:p.h"}])
+        rows = [{"why": review.DISPUTE, "qawl": q} for q in ("qawl:p.a.x", "qawl:p.h.x", "qawl:p.gone.x")]
+        with mock.patch("fiqhlab_factory.pack.pack_corpus", lambda pack: corpus), \
+             mock.patch.object(review, "_rows", lambda path: rows):
+            self.assertEqual(1, av._queue_pending("p"))

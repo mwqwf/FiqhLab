@@ -1135,8 +1135,15 @@ def _queue_pending(pack: str) -> int:
     """عددُ بنود الطابور التي يحسمها التحكيمُ الآليّ لهذا الباب (فتصير دعاوى نشطة)."""
     try:
         from .review import DISPUTE, QUEUE, _rows
+        # بنودُ مسألةٍ محجوبة (`value_question:held` · `camp_lost:held`) لا تدخل الحزمة ولا مجتمعَ التدقيق،
+        # فحسمُها لا يُبطل الورقة — فلا تؤخّرها (D-137: مسألةُ المكاتب ذاتُ السؤال المركّب)
+        from .pack import pack_corpus
+        c = pack_corpus(pack)
+        held = set(c.held) | set(c.camp_held)
+        mas = {q["id"]: q.get("masala_id") for q in c.of("Qawl")}
         return sum(1 for r in _rows(QUEUE)
-                   if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}."))
+                   if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")
+                   and r["qawl"] in mas and mas[r["qawl"]] not in held)   # الغائبُ عن مدوّنة الحزمة لا يُشحن
     except Exception:
         return 0
 
