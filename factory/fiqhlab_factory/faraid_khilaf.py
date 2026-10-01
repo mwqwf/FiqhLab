@@ -30,21 +30,29 @@ from pathlib import Path
 from .claims import ROOT, Corpus
 
 MAP = ROOT / "claims" / "faraid" / "khilaf_map.jsonl"
-HEIRS_KT = ROOT / "plugins" / "faraid" / "src" / "main" / "kotlin" / "app" / "fiqhlab" / "packs" / "faraid" / "Heirs.kt"
+_KT_DIR = ROOT / "plugins" / "faraid" / "src" / "main" / "kotlin" / "app" / "fiqhlab" / "packs" / "faraid"
+HEIRS_KT = _KT_DIR / "Heirs.kt"
+# MW.2: رموزُ قسمة التركة (`Tarika.kt`) وموانعِ الإرث (`Mawani.kt`) تدخل الجسرَ أيضاً — فلا يبقى رمزٌ يُخرجه الباب بلا صفّ
+SOLVER_KT = (HEIRS_KT, _KT_DIR / "Tarika.kt", _KT_DIR / "Mawani.kt")
 ENTITY = "KhilafLink"
 MADHAHIB = ("hanafi", "maliki", "shafii", "hanbali")
 RANKS = ["R0", "R1", "R2", "R3", "R3+", "R4"]
 MIN_RANK = "R2"
 
 _KHILAF_RE = re.compile(r'const\s+val\s+\w+\s*=\s*"(khilaf:[a-z0-9_]+)"')
-_ENUM_RE = re.compile(r"enum\s+class\s+Unsupported\s*\{(.*?)\}", re.S)
+_ENUM_RE = re.compile(r"enum\s+class\s+(?:Tarika)?Unsupported\s*\{(.*?)\}", re.S)
+# خطواتٌ ليست موضعَ خلافٍ ولا امتناعاً (‏`tarika:*` · `mani:*`): تُحال إلى مسائلها أو يُسجَّل سببُ غيابها
+_STEP_RE = re.compile(r'const\s+val\s+\w+\s*=\s*"((?:tarika|mani):[a-z0-9_]+)"')
 
 
 def solver_codes(kotlin: str | None = None) -> dict[str, str]:
-    """رموزُ الحلّال من مصدره نفسه (‏`Heirs.kt`): `khilaf:*` من `object Khilaf`، و`unsupported:<NAME>` من التعداد."""
-    text = HEIRS_KT.read_text(encoding="utf-8") if kotlin is None else kotlin
+    """رموزُ الحلّال من مصدره نفسه (‏`Heirs.kt` و`Tarika.kt` و`Mawani.kt`): `khilaf:*` من الثوابت،
+    و`unsupported:<NAME>` من تعدادَي `Unsupported` و`TarikaUnsupported`، و`tarika:*`/`mani:*` خطوات (‏kind=step)."""
+    text = "\n".join(p.read_text(encoding="utf-8") for p in SOLVER_KT if p.exists()) if kotlin is None else kotlin
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     out = {c: "khilaf" for c in _KHILAF_RE.findall(text)}
-    if m := _ENUM_RE.search(text):
+    out |= {c: "step" for c in _STEP_RE.findall(text)}
+    for m in _ENUM_RE.finditer(text):
         body = re.sub(r"//[^\n]*", "", m.group(1))
         out |= {f"unsupported:{n}": "unsupported" for n in re.findall(r"\b([A-Z][A-Z0-9_]*)\b", body)}
     return out
@@ -118,7 +126,7 @@ def check(rows: list[dict], c: Corpus, codes: dict[str, str]) -> dict:
         for mid in r.get("masail", []):
             if e := masala_err(code, mid):
                 errors.append(e)
-        if kind == "unsupported":
+        if kind in ("unsupported", "step"):
             if not r.get("masail") and not (isinstance(r.get("unlinked"), str) and r["unlinked"].strip()):
                 errors.append(f"{code}: بلا مسائلَ ولا سببٍ مسجَّل")
             continue

@@ -20,6 +20,11 @@ enum class Heir(val male: Boolean, val order: Int = -1) {
     GRANDFATHER(true, 4),        // أبو الأب
     GRANDMOTHER_MAT(false),      // أم الأم
     GRANDMOTHER_PAT(false),      // أم الأب
+    // ⛔ **جدّةٌ أبعد** (أمُّ أمِّ الأم، أمُّ أمِّ الأب، أمُّ أبي الأب، فأعلى) وتعدّدُها: كم يرث منهنّ؟
+    // مالكٌ ثنتان (أمُّ الأم وأمُّ الأب وإن علتا)، وأحمدُ ثلاث، وأبو حنيفة والشافعيُّ كلُّ جدّةٍ
+    // تُدلي بوارث، ومحاذاةُ الدرجات وحجبُ القربى البعدى من جهتها أو من غيرها خلافٌ آخر (المغني 7/56–58).
+    // فوجودُها يُعلن `Unsupported.JADDA_BAIDA` ولا يُقسَم (MW.2) — والعددُ هنا يصحّ أكثرَ من واحدة.
+    JADDA_BAIDA(false),          // جدّةٌ أبعد (أو جدّاتٌ)
     FULL_BROTHER(true, 5),
     FULL_SISTER(false),
     PAT_BROTHER(true, 6),        // أخ لأب
@@ -80,7 +85,8 @@ val Heir.group: HeirGroup
     get() = when (this) {
         Heir.HUSBAND, Heir.WIFE -> HeirGroup.SPOUSES
         Heir.SON, Heir.DAUGHTER, Heir.SON_SON, Heir.SON_DAUGHTER, Heir.SON_SON_LOWER -> HeirGroup.FURU
-        Heir.FATHER, Heir.MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT -> HeirGroup.USUL
+        Heir.FATHER, Heir.MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT, Heir.JADDA_BAIDA,
+        -> HeirGroup.USUL
         Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.PAT_BROTHER, Heir.PAT_SISTER, Heir.MAT_SIBLING,
         Heir.FULL_NEPHEW, Heir.PAT_NEPHEW, Heir.FULL_UNCLE, Heir.PAT_UNCLE, Heir.FULL_COUSIN, Heir.PAT_COUSIN,
         -> HeirGroup.HAWASHI
@@ -133,6 +139,13 @@ enum class Unsupported {
     HAML,                  // حملٌ في البطن: يُوقف له، وفي قدر الموقوف وكيفيّته خلافٌ واسع
     MAFQUD,                // مفقودٌ لا يُعلم أحيٌّ هو أم ميّت: يُعامَل بالأحوط ويُنتظر أجلُ التعمير
     KHUNTHA,               // خنثى مشكلٌ لم يتبيّن: في نصيبه أقوالٌ (الأحوط · نصفُ الميراثين · غيرهما)
+
+    // ── MW.2: ما يُعلن ولا يُقرَّب (P-015 · D-144) ──
+    JADDA_BAIDA,           // جدّةٌ أبعد أو جدّاتٌ متعدّدات: عددُ الوارثات منهنّ وحجبُ القربى البعدى خلاف (`Heir.JADDA_BAIDA`)
+    QATL_KHATA,            // قاتلٌ خطأً بلا مذهب، أو عند المالكية (يرث من المال لا من الدية، والديةُ لا تُفصَل هنا) — `Mawani`
+    MUBAAD,                // مبعَّضٌ بعضُه حرّ: يرث بقدر حرّيته عند الحنابلة، ولا يرث عند غيرهم — خلافٌ لا يُحسب هنا بعدُ
+    GHARQA_WA_HADMA,       // الغرقى والهدمى ومن جُهل أسبقُهم موتاً: بلا مذهبٍ أو عند الحنابلة (يتوارثون من تلاد المال) — `Mawani`
+    MUNASAKHAT_MUTAADDIDA, // أكثرُ من ميّتٍ قبل القسمة (مناسخاتٌ متتابعة): الواحدةُ تُحسب، والمتعدّدةُ تُعلن — `MunasakhatMutaaddida`
 }
 
 /**

@@ -233,7 +233,7 @@ object FaraidDrill {
      * ولا تُقسَم (D-083)، فتركةٌ فيها أحدُهم لا يحلّها الحلّالُ فلا تصلح تمريناً. وإدخالُهم في
      * البِركة **أضعف المولّدَ صامتاً** حتى عجز عن توليد مسألةِ المشرّكة (كشفه اختبارٌ قائم).
      */
-    private val BLOCKING = setOf(Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA, Heir.DHU_RAHM)
+    private val BLOCKING = setOf(Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA, Heir.DHU_RAHM, Heir.JADDA_BAIDA)
     private val WEIGHTED = Heir.entries.filter { it !in BLOCKING } +
         listOf(Heir.SON, Heir.DAUGHTER, Heir.MOTHER, Heir.FATHER, Heir.WIFE,
         Heir.HUSBAND, Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.GRANDFATHER, Heir.MAT_SIBLING)
