@@ -115,7 +115,10 @@ object Faraid {
         // المالكية وشبهها: زوجٌ وأمٌّ (أو جدّة) وجدٌّ وولدا أمٍّ فأكثر وإخوةٌ ذكورٌ لأبٍ أو أشقّاء.
         // خالف فيها مالكٌ زيداً: لولا الجدُّ لأخذ ولدُ الأم الثلث ولم يبقَ للإخوة شيء، فالجدُّ
         // حجبهم فأخذ ما كان لهم (مختصر خليل وشرحه للخرشي، «الملقّبات»).
-        val malikiyya = zaydi && madhhab == Madhhab.MALIKI && n(HUSBAND) > 0 &&
+        // ⛔ ولا فرعَ وارث: الفرعُ يحجب ولدَ الأم بنفسه فلا يبقى للجدّ ما «يأخذه عنهم»، وكانت تُطبَّق مع
+        // البنت فينزل الجدُّ عن السدس (زوجٌ وبنتٌ وأمٌّ وجدٌّ وولدا أمٍّ وأخٌ: 1/12 والصواب 2/13 بالعول) —
+        // والجدُّ لا ينقص عن السدس بحال. كشفته المقارنةُ التفاضلية MW.4 (2026-10-01).
+        val malikiyya = zaydi && madhhab == Madhhab.MALIKI && !desc && n(HUSBAND) > 0 &&
             (n(MOTHER) > 0 || n(GRANDMOTHER_MAT) + n(GRANDMOTHER_PAT) > 0) && n(MAT_SIBLING) >= 2 &&
             n(FULL_SISTER) + n(PAT_SISTER) == 0 && n(FULL_BROTHER) + n(PAT_BROTHER) > 0
         val mushtarika = n(HUSBAND) > 0 && (n(MOTHER) > 0 || n(GRANDMOTHER_MAT) + n(GRANDMOTHER_PAT) > 0) &&
