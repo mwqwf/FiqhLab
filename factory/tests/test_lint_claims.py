@@ -464,3 +464,37 @@ class SplitRulings(unittest.TestCase):
         self.assertEqual(L.split_rulings_guard(c, s, exempt={"claim:c0"}), [])
         c.entities["masala:faraid.m1"]["tags"] = ["value_question:held"]
         self.assertEqual(L.split_rulings_guard(c, s, exempt=set()), [])
+
+
+class CompoundQuestions(unittest.TestCase):
+    """الكاشف الثامن (D-141، المعيار qa/audits/D141_criterion.md): السؤالُ المركّب — طفراتُ المعيار ثم الحارس."""
+
+    def test_criterion_must_catch_and_mutations(self):
+        r = L.compound_rules
+        self.assertEqual([x["rule"] for x in r("هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟")], ["verb_pair"])
+        self.assertEqual([x["rule"] for x in r("إذا ترك الميت ابنين فأقر أحدهما بأخ ثالث وأنكره الثاني، فما حكم ثبوت "
+                                                "نسب المقَرّ به وما يجب له من الميراث؟")], ["double_wh"])
+        self.assertEqual([x["rule"] for x in r("فهل يثبت النسب والميراث بذلك؟")], ["aspect_pair"])
+        self.assertEqual([x["rule"] for x in r("هل يرث العبدُ المبعَّض ويُورَث؟")], ["verb_pair"])
+        self.assertEqual(r("هل يرث الأبُ أو الجدّ؟"), [])                 # اسمٌ معطوف: سؤالٌ واحد
+        self.assertEqual(len(r("هل يرث الأب أو يحجب؟")), 1)
+        self.assertEqual(r("إذا مات فأقرّ وأنكر، فهل يرث؟"), [])           # أفعالُ التمهيد ليست محمولات
+        self.assertEqual(r("هل يرث من يدلي بأمه ويحجب؟"), [])              # صلةٌ داخل الشقّ الواحد
+        self.assertEqual(r("هل يرث الجد مع الإخوة؟"), [])
+
+    def test_guard_blocks_exempts_by_masala_and_skips_held(self):
+        q = "هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟"
+        c = corpus([{"holder": "الشافعي", "hukm": "MUNTAFI", "excerpt": "لا يرث ولا يورث"}], question=q)
+        self.assertEqual(len(L.compound_questions(c)["hits"]), 1)
+        self.assertEqual(len(L.compound_questions_guard(c, exempt=set())), 1)
+        self.assertEqual(L.compound_questions_guard(c, exempt={"masala:faraid.m1"}), [])
+        c.entities["masala:faraid.m1"]["tags"] = ["value_question:held"]
+        self.assertEqual(L.compound_questions_guard(c, exempt=set()), [])
+        self.assertTrue(L.compound_questions(c)["hits"][0]["held"])     # يصطادها ولا يُسقط بها
+
+    def test_exemption_needs_a_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.jsonl"
+            p.write_text(json.dumps({"masala": "masala:a", "why": "سبب"}, ensure_ascii=False) + "\n"
+                         + json.dumps({"masala": "masala:b", "why": " "}) + "\n", encoding="utf-8")
+            self.assertEqual(L._masala_exemptions(p), {"masala:a"})
