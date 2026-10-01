@@ -58,6 +58,39 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-critical-assets.cjs\""
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell|mcp__github__actions_run_trigger",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-paid-actions.cjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/state-doc-reminder.cjs\" stop docs/STATE.md"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/skills-drift.cjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/state-doc-reminder.cjs\" start docs/STATE.md"
+          }
+        ]
       }
     ]
   }
