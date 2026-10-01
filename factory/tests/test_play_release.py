@@ -298,6 +298,42 @@ class ProductsMatchTheAppTest(unittest.TestCase):
         self.assertEqual({"currencyCode": "USD", "units": "49", "nanos": 0}, pr._money("49"))
 
 
+class StoreImagesTest(unittest.TestCase):
+    def test_committed_assets_meet_play_rules(self):
+        kinds = [k for k, _ in pr.store_images()]
+        self.assertEqual(["icon", "featureGraphic"], kinds[:2])
+        self.assertTrue(2 <= kinds.count("phoneScreenshots") <= 8)
+
+    def test_alpha_screenshot_is_refused(self):
+        import shutil, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            shutil.copytree(pr.STORE_ASSETS, base, dirs_exist_ok=True)
+            # لقطةٌ بقناة شفافية (نوع اللون 6) يرفضها Play
+            shot = base / "screenshots/01-reference.png"
+            b = bytearray(shot.read_bytes()); b[25] = 6; shot.write_bytes(bytes(b))
+            with self.assertRaises(SystemExit):
+                pr.store_images(base)
+
+    def test_listing_only_touches_no_bundle_or_track(self):
+        p, g = play(EDIT + [
+            ("PUT", r"^/edits/E1/listings/ar$", 200, {}),
+            ("GET", r"^/edits/E1/details$", 200, {"defaultLanguage": "ar"}),
+            ("DELETE", r"^/edits/E1/listings/ar/phoneScreenshots$", 200, {}),
+            ("POST", r"^/edits/E1/listings/ar/(icon|featureGraphic|phoneScreenshots)\?uploadType=media$", 200, {}),
+            ("POST", r"^/edits/E1:commit$", 200, {"id": "E1"}),
+        ])
+        items = pr.store_images()
+        r = pr.listing(p, {"ar": {"language": "ar", "title": "t", "shortDescription": "s", "fullDescription": "f"}}, items)
+        paths = [f"{m} {x}" for m, x in g.methods()]
+        self.assertFalse(any("bundles" in x or "tracks" in x for x in paths), "لا حزمةَ ولا مسار")
+        self.assertLess(paths.index("DELETE /edits/E1/listings/ar/phoneScreenshots"),
+                        paths.index("POST /edits/E1/listings/ar/phoneScreenshots"), "اللقطاتُ تُمحى قبل رفعها")
+        self.assertEqual(len(items), len(r["images"]))
+        self.assertEqual(("ar", "sent"), (r["images_lang"], r["review"]))
+
+
 class UnsupportedListingLangTest(unittest.TestCase):
     def test_play_unsupported_languages_are_skipped_with_reason(self):
         import tempfile
