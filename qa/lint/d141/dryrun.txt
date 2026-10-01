@@ -2,9 +2,18 @@
 (تجربة على نسخةٍ مؤقّتة — لم يُكتب في claims/ ولا qa/ شيء)
 ✓ التصحيح: نُقل 0 قولاً · تقاعد 0 مكرَّراً · 0 مسألةً مدموجة · 0 رتبةً في المذهب · 0 متغيّراً مفكوكاً
   أُعيد ترميزه qawl:faraid.b202.mirath_ghurrat_aljanin.other ⇐ qawl:faraid.b202.mirath_ghurrat_aljanin.other.3 (R0 إلى الطابور)
-✓ سؤالُ القيمة: 16 نصَّ سؤالٍ أُعيد · 1 قولاً أُعيد ترميزه · 0 أُسقط · 1 مسألةً حُجبت (value_question:held)
+  أُعيد ترميزه qawl:faraid.b210.nikah_al_marad_al_makhuf.hanafi ⇐ qawl:faraid.b210.nikah_al_marad_al_makhuf.hanafi.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b210.nikah_al_marad_al_makhuf.shafii ⇐ qawl:faraid.b210.nikah_al_marad_al_makhuf.shafii.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b210.nikah_al_marad_al_makhuf.maliki ⇐ qawl:faraid.b210.nikah_al_marad_al_makhuf.maliki.2 (R0 إلى الطابور)
+✓ سؤالُ القيمة: 22 نصَّ سؤالٍ أُعيد · 4 قولاً أُعيد ترميزه · 0 أُسقط · 2 مسألةً حُجبت (value_question:held)
   R0  qawl:faraid.b202.mirath_ghurrat_aljanin.other
   R0  qawl:faraid.b202.mirath_ghurrat_aljanin.other.3
+  R0  qawl:faraid.b210.nikah_al_marad_al_makhuf.hanafi
+  R0  qawl:faraid.b210.nikah_al_marad_al_makhuf.hanafi.2
+  R0  qawl:faraid.b210.nikah_al_marad_al_makhuf.maliki
+  R0  qawl:faraid.b210.nikah_al_marad_al_makhuf.maliki.2
+  R0  qawl:faraid.b210.nikah_al_marad_al_makhuf.shafii
+  R0  qawl:faraid.b210.nikah_al_marad_al_makhuf.shafii.2
   متغيّرُ الرأي بعد الخطّة (غيرُ محجوب): 0
 
 == python -m fiqhlab_factory.recast requeue faraid --from ../qa/lint/d141/requeue_exempt.json --tier 1 --decision D-141 --dry-run

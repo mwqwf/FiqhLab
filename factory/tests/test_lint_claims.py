@@ -488,7 +488,7 @@ class CompoundQuestions(unittest.TestCase):
         self.assertEqual([x["rule"] for x in r("من يثبت له ولاء العبد إذا أعتقه غيرُ سيّده؟")], ["no_hal"])
         self.assertEqual([x["rule"] for x in r("ما حكم نصيب الأب مع البنت؟")], ["no_hal"])
         self.assertEqual(r("إذا مات رجل وترك أباً وبنتاً، فهل يرث الأب بالتعصيب؟"), [])
-        self.assertEqual([x["rule"] for x in r("هل يرث الأب؟ وكم نصيبه؟")], ["no_hal"])   # «هل» في غير الجملة الأخيرة
+        self.assertEqual([x["rule"] for x in r("هل يرث الأب؟ وكم نصيبه؟")], ["double_wh"])   # يبدأ بـ«هل» فلا no_hal
 
     def test_guard_blocks_exempts_by_masala_and_skips_held(self):
         q = "هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟"
