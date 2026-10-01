@@ -298,6 +298,19 @@ class ProductsMatchTheAppTest(unittest.TestCase):
         self.assertEqual({"currencyCode": "USD", "units": "49", "nanos": 0}, pr._money("49"))
 
 
+class UnsupportedListingLangTest(unittest.TestCase):
+    def test_play_unsupported_languages_are_skipped_with_reason(self):
+        import tempfile
+        from pathlib import Path
+        full = {"title": "t", "shortDescription": "s", "fullDescription": "f"}
+        with tempfile.TemporaryDirectory() as d:
+            for lang in ("ar", "ha", "so", "uz"):
+                (Path(d) / f"{lang}.json").write_text(json.dumps(full), encoding="utf-8")
+            ok, skipped = pr.load_listings(Path(d))
+        self.assertEqual(["ar"], list(ok))
+        self.assertEqual(3, len(skipped))
+
+
 class ServiceAccountTest(unittest.TestCase):
     def test_foreign_token_uri_is_refused_and_secret_never_echoed(self):
         acc = {"client_email": "a@b", "private_key": "SECRET-KEY", "token_uri": "https://evil.example/token"}
