@@ -41,10 +41,17 @@ import app.fiqhlab.packs.faraid.Fraction
 import app.fiqhlab.packs.faraid.Heir
 import app.fiqhlab.packs.faraid.HeirGroup
 import app.fiqhlab.packs.faraid.heirsByGroup
+import app.fiqhlab.packs.faraid.Haml
+import app.fiqhlab.packs.faraid.Jiha
+import app.fiqhlab.packs.faraid.KhunthaMushkil
 import app.fiqhlab.packs.faraid.Madhhab
+import app.fiqhlab.packs.faraid.Mafqud
+import app.fiqhlab.packs.faraid.Majhul
+import app.fiqhlab.packs.faraid.Taqdir
 
 /**
  * مختبر المواريث (M6 فوق M5.2/M5.5/M5.6): حاسبةٌ تشرح خطواتها، وتمرينٌ يشخّص الخطأ بسببه.
+ * والحمل والمفقود والخنثى (M5.1 بالتقدير) يُحسبون بمنتقٍ للجهة يظهر حين يُدخَل أحدهم، ويُمرَّن عليهم.
  * ⛔ يظهر في حزمة التطوير وحدها حتى M5.3 (D-027): لا عرض لحسابٍ بلا دعاوى R2 بمواضعها.
  * والمذهب من اختيار المستخدم؛ وبلا مذهب تُعلن مواضع الخلاف ولا تُحسم.
  */
@@ -113,9 +120,34 @@ private fun HeirCounter(h: Heir, count: Int, onChange: (Int) -> Unit) {
  * الحجب والفروض والأصل، والمتقدّم والمتخصص يريان كل خطوة، والمتخصص معها رمز قاعدتها.
  */
 fun lensSteps(lens: String, steps: List<Explained>): List<Explained> = when (lens) {
-    "simple" -> steps.filter { it.textKey == "faraid_step_sahm" || it.khilaf != null || it.textKey.startsWith("faraid_step_unsupported") }
+    "simple" -> steps.filter { it.textKey in SIMPLE_KEYS || it.khilaf != null || it.textKey.startsWith("faraid_step_unsupported") }
     "student" -> steps.filter { !it.textKey.startsWith("faraid_step_taseeb_ikhwa") && it.textKey != "faraid_step_tashih" }
     else -> steps
+}
+
+/** ما يراه الميسَّر: الأنصبة، وفي التقدير ما يُعطاه كلٌّ الآن وما يوقف، ولماذا امتنع الحساب إن امتنع. */
+private val SIMPLE_KEYS = setOf("faraid_step_sahm", "faraid_step_taqdir_yuta", "faraid_step_mawquf",
+    "faraid_step_taqdir_haml_bila_madhhab", "faraid_step_taqdir_khuntha_raja", "faraid_step_taqdir_khuntha_tasawi")
+
+/** رموز المجهول في أقسام الورثة: كلٌّ منها يُحسب بالتقدير (`Taqdir.solve`) بعد أن تُسمّى جهته. */
+val MAJHUL_HEIRS = listOf(Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA)
+
+/** مَن يُختار مفقوداً: أشهرُ ما في كتب الفرائض، قائمةً قصيرة لا ستّةً وثلاثين صنفاً (INV-10). */
+val MAFQUD_CHOICES = listOf(Heir.SON, Heir.DAUGHTER, Heir.SON_SON, Heir.HUSBAND, Heir.WIFE, Heir.FATHER,
+    Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.PAT_BROTHER, Heir.MAT_SIBLING)
+
+/**
+ * المجهول المسمّى من التركة: رمزٌ واحدٌ من رموز المجهول بعددٍ واحد، بجهته المختارة؛ وإلا `null`
+ * (فيُعلن الحلّالُ امتناعه بسببه كما كان).
+ */
+fun majhulOf(estate: Estate, jiha: Jiha, mafqud: Heir, raja: Boolean?): Majhul? {
+    val m = estate.filterKeys { it in MAJHUL_HEIRS }.filterValues { it > 0 }
+    if (m.size != 1 || m.values.single() != 1) return null
+    return when (m.keys.single()) {
+        Heir.KHUNTHA -> KhunthaMushkil(jiha, raja)
+        Heir.HAML -> Haml(jiha)
+        else -> Mafqud(mafqud)
+    }
 }
 
 @Composable
@@ -134,16 +166,44 @@ private fun Steps(steps: List<Explained>, lens: String) {
 private fun FaraidCalcPane(ui: UiState) {
     val counts = remember { mutableStateMapOf<Heir, Int>() }
     val estate: Estate = counts.filterValues { it > 0 }
+    // منتقي الجهة (M6 فوق M5.1): لا يظهر إلا حين يُدخَل حملٌ أو مفقودٌ أو خنثى
+    var jiha by remember { mutableStateOf(Jiha.WALAD) }
+    var mafqud by remember { mutableStateOf(Heir.SON) }
+    var raja by remember { mutableStateOf<Boolean?>(null) }
+    val majhul = majhulOf(estate, jiha, mafqud, raja)
+    val madhhab = madhhabOf(ui)
     // التركة المحالة تُرفض بسببها ولا تُحسب. والنتيجة والخطأ قيمةٌ واحدة يرجعها الحساب:
     // لا تُكتب حالةٌ داخل `remember` (فتتأخّر الرسالة إطاراً).
-    val result = remember(estate.toMap(), ui.madhhab) {
-        runCatching { Faraid.validate(estate); FaraidExplain.explain(estate, madhhabOf(ui)) }
+    val result = remember(estate.toMap(), ui.madhhab, majhul) {
+        runCatching {
+            Faraid.validate(estate)
+            if (majhul != null) FaraidExplain.explainTaqdir(estate - MAJHUL_HEIRS.toSet(), majhul, madhhab)
+            else FaraidExplain.explain(estate, madhhab)
+        }
     }
     val steps = result.getOrDefault(emptyList())
     val error = result.exceptionOrNull()?.message
     // النتيجة أولاً ثم الورثة: لا يُبحث عنها تحت اثنين وعشرين صفّاً (INV-10)
     if (estate.isNotEmpty()) {
         estate.forEach { (h, n) -> Text("• ${bidi(keyText(heirKey(h)))} × $n") }
+        when {
+            majhul is Mafqud -> {
+                Text(stringResource(R.string.faraid_taqdir_mafqud_who), style = MaterialTheme.typography.labelLarge)
+                Chips(MAFQUD_CHOICES, { it == mafqud }, { keyText(heirKey(it)) }) { mafqud = it }
+            }
+            majhul != null -> {
+                Text(stringResource(R.string.faraid_taqdir_jiha), style = MaterialTheme.typography.labelLarge)
+                Chips(Jiha.entries, { it == jiha }, { keyText(FaraidExplain.jihaKey(it)) }) { jiha = it }
+                // رجاءُ الاتضاح لا يغيّر الحساب إلا عند الحنابلة: فلا يُسأل عنه غيرُهم
+                if (majhul is KhunthaMushkil && madhhab == Madhhab.HANBALI) {
+                    Text(stringResource(R.string.faraid_taqdir_raja), style = MaterialTheme.typography.labelLarge)
+                    Chips(listOf(true, false), { it == raja },
+                        { stringResource(if (it) R.string.faraid_taqdir_raja_yes else R.string.faraid_taqdir_raja_no) }) { raja = it }
+                }
+            }
+            estate.keys.any { it in MAJHUL_HEIRS } ->
+                Text(stringResource(R.string.faraid_taqdir_one_only), style = MaterialTheme.typography.labelMedium)
+        }
         if (error != null) Text(stringResource(R.string.faraid_invalid_estate, error), color = MaterialTheme.colorScheme.error)
         else Steps(steps, ui.lens)
         TextButton({ counts.clear() }) { Text(stringResource(R.string.faraid_clear)) }
@@ -182,47 +242,73 @@ fun HeirSections(counts: MutableMap<Heir, Int>, arhamOpen: Boolean = false) {
 private fun FaraidDrillPane(ui: UiState) {
     val madhhab = madhhabOf(ui)
     var seed by remember { mutableStateOf((System.nanoTime() % 100_000).toInt()) }
-    // أضعف مهارات الباب أولاً («تمرّن على خطئك»)، وإلا مهارةٌ بحسب البذرة
-    val skill = remember(seed) {
+    // أضعف مهارات الباب أولاً («تمرّن على خطئك»)، وإلا مهارةٌ بحسب البذرة. والمجمّع مهاراتُ التركة
+    // الواحدة ومعها مهاراتُ التقدير مجمّعاً منفصلاً (`FaraidDrill.pool`)
+    val pool = FaraidDrill.pool(madhhab)
+    val skill = remember(seed, madhhab) {
         val states = ui.prefs.learner()
-        val weak = LearnerModel.weaknesses(states.values.filter { it.skill in FaraidSkills.ALL }, 3).map { it.first }
-        val pool = (FaraidSkills.ALL - FaraidSkills.MUNASAKHA).filter {
-            madhhab != null || (it != FaraidSkills.JADD_IKHWA && it != FaraidSkills.MUSHARRAKA)
-        }
+        val weak = LearnerModel.weaknesses(states.values.filter { it.skill in pool }, 3).map { it.first }
         weak.firstOrNull { it in pool } ?: pool[Math.floorMod(seed, pool.size)]
     }
-    val estate = remember(seed) { FaraidDrill.problem(skill, seed, madhhab) }
+    // مسألة تقدير: ورثةٌ معلومون ومجهولٌ بجهته؛ وإلا تركةٌ واحدة بلا مجهول
+    val taqdir = remember(seed, madhhab) { if (FaraidDrill.isTaqdir(skill)) FaraidDrill.taqdirProblem(skill, seed, madhhab) else null }
+    val estate = remember(seed, madhhab) { if (FaraidDrill.isTaqdir(skill)) taqdir?.first else FaraidDrill.problem(skill, seed, madhhab) }
     val given = remember(seed) { mutableStateMapOf<Heir, String>() }
     var result by remember(seed) { mutableStateOf<List<String>?>(null) }
     if (estate == null) {
         Text(stringResource(R.string.no_exercises))
         return
     }
+    val majhul = taqdir?.second
     Text(stringResource(R.string.faraid_drill_q), style = MaterialTheme.typography.titleMedium)
     estate.forEach { (h, n) -> Text("• ${bidi(keyText(heirKey(h)))} × $n") }
-    Text(stringResource(R.string.faraid_answer_hint), style = MaterialTheme.typography.labelMedium)
-    estate.keys.forEach { h ->
+    // الخنثى برأسه يُسأل عن نصيبه؛ والحمل والمفقود لا يُعطيان شيئاً قبل البيان فلا يُسأل عنهما
+    val asked = estate.keys.toList() + listOfNotNull(Heir.KHUNTHA.takeIf { majhul is KhunthaMushkil })
+    if (majhul != null) {
+        val (who, what) = when (majhul) {
+            is KhunthaMushkil -> heirKey(Heir.KHUNTHA) to FaraidExplain.jihaKey(majhul.jiha)
+            is Haml -> heirKey(Heir.HAML) to FaraidExplain.jihaKey(majhul.jiha)
+            is Mafqud -> heirKey(Heir.MAFQUD) to heirKey(majhul.heir)
+        }
+        Text("• " + keyText("faraid_drill_majhul", listOf(who, what)))
+        val raja = (majhul as? KhunthaMushkil)?.yurjaIttidah
+        if (madhhab == Madhhab.HANBALI && raja != null) {
+            Text("  " + stringResource(if (raja) R.string.faraid_taqdir_raja_yes else R.string.faraid_taqdir_raja_no))
+        }
+        Text(stringResource(R.string.faraid_drill_q_taqdir), style = MaterialTheme.typography.titleSmall)
+    }
+    Text(stringResource(if (majhul != null) R.string.faraid_answer_hint_taqdir else R.string.faraid_answer_hint),
+        style = MaterialTheme.typography.labelMedium)
+    asked.forEach { h ->
         OutlinedTextField(given[h] ?: "", { given[h] = it }, Modifier.fillMaxWidth().padding(vertical = Spacing.xxs),
             label = { Text(keyText(heirKey(h))) }, singleLine = true, enabled = result == null)
     }
-    val parsed = estate.keys.associateWith { parseFraction(given[it] ?: "") }
+    val parsed = asked.associateWith { parseFraction(given[it] ?: "") }
     val r = result
     if (r == null) {
         Button({
             val answer = parsed.mapValues { it.value!! }
-            val errors = FaraidDiagnosis.diagnose(estate, madhhab, answer)
+            val errors: List<String>
+            val skills: Set<String>
+            if (majhul != null) {
+                errors = FaraidDiagnosis.diagnoseTaqdir(estate, majhul, madhhab, answer)
+                skills = FaraidSkills.ofTaqdir(Taqdir.solve(estate, majhul, madhhab))
+            } else {
+                errors = FaraidDiagnosis.diagnose(estate, madhhab, answer)
+                skills = FaraidSkills.of(Faraid.solve(estate, madhhab))
+            }
             result = errors
-            val solution = Faraid.solve(estate, madhhab)
             val grade = Grade(errors.isEmpty(), if (errors.isEmpty()) 1.0 else 0.0, errors)
             val states = ui.prefs.learner()
-            for (s in FaraidSkills.of(solution)) states[s] = LearnerModel.update(states[s] ?: LearnerState(s), grade, today())
+            for (s in skills) states[s] = LearnerModel.update(states[s] ?: LearnerState(s), grade, today())
             ui.prefs.saveLearner(states)
             ui.prefs.countExercise(today())
         }, Modifier.fillMaxWidth(), enabled = parsed.values.all { it != null }) { Text(stringResource(R.string.check)) }
     } else {
         Text(stringResource(if (r.isEmpty()) R.string.correct else R.string.incorrect), style = MaterialTheme.typography.titleMedium)
         r.forEach { Text("• " + keyText(it.replace(':', '_'))) }
-        if (r.isNotEmpty()) Steps(FaraidExplain.explain(estate, madhhab), ui.lens)
+        if (r.isNotEmpty()) Steps(if (majhul != null) FaraidExplain.explainTaqdir(estate, majhul, madhhab)
+            else FaraidExplain.explain(estate, madhhab), ui.lens)
         Button({ seed++ }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.faraid_new_problem)) }
     }
 }

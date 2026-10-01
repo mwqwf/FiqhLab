@@ -263,4 +263,36 @@ class TaqdirTest {
         }
         assertFalse("مهارات التقدير لا تدخل مجمّع تمارين التركة الواحدة", FaraidSkills.TAQDIR.any { it in FaraidSkills.ALL })
     }
+
+    // ── التمارين (M6): مجمّعٌ منفصلٌ يُضمّ إلى مجمّع التركة الواحدة ولا يدخله ─────────────
+    @Test fun `مجمّع الشاشة يضمّ مهارات التقدير ولكلّ مهارةٍ فيه مسألة بكلّ مذهب`() {
+        for (m in listOf(null) + Madhhab.entries) {
+            val pool = FaraidDrill.pool(m)
+            assertTrue("مهارات التقدير غائبة عن مجمّع $m", FaraidSkills.TAQDIR.any { it in pool })
+            assertEquals("الحمل بلا مذهب يُعلن ولا يُمرَّن عليه", m != null, FaraidSkills.HAML in pool)
+            for (skill in pool.filter { FaraidDrill.isTaqdir(it) }) {
+                val p = FaraidDrill.taqdirProblem(skill, seed = 5, madhhab = m)
+                assertNotNull("لا مسألة لمهارة $skill بمذهب $m", p)
+                val t = Taqdir.solve(p!!.first, p.second, m)
+                // الجواب الصحيح لا يُخطَّأ
+                assertTrue(FaraidDiagnosis.diagnoseTaqdir(p.first, p.second, m, FaraidDiagnosis.answerOfTaqdir(t, p.first)).isEmpty())
+            }
+        }
+        assertFalse(FaraidSkills.TAQDIR.any { it in FaraidSkills.ALL })
+    }
+
+    @Test fun `مشخّص التقدير يسمّي البناء على حالٍ واحدة`() {
+        // ابنٌ وخنثى عند الشافعية: الصحيح للابن 3/6 وللخنثى 2/6؛ ومن أعطاه نصيبه في حال الأنوثة (2/3) بنى على حال
+        val ok = mapOf(SON to Fraction(1, 2), Heir.KHUNTHA to Fraction(1, 3))
+        assertTrue(FaraidDiagnosis.diagnoseTaqdir(ibnWaKhuntha, khunthaWalad, Madhhab.SHAFII, ok).isEmpty())
+        val one = mapOf(SON to Fraction(2, 3), Heir.KHUNTHA to Fraction(1, 3))
+        // (وهو جوابُ الحنفية أيضاً — أسوأ حاليه أنثى — فيُسمّى الخلطُ معه)
+        assertEquals(listOf(FaraidErrors.TAQDIR_HAL_WAHID, FaraidErrors.MIXED_MADHHAB),
+            FaraidDiagnosis.diagnoseTaqdir(ibnWaKhuntha, khunthaWalad, Madhhab.SHAFII, one))
+        // جوابُ المالكية (7/12 و5/12) على سؤالٍ شافعيّ: خلطٌ بين المذاهب
+        val maliki = mapOf(SON to Fraction(7, 12), Heir.KHUNTHA to Fraction(5, 12))
+        assertTrue(FaraidErrors.MIXED_MADHHAB in FaraidDiagnosis.diagnoseTaqdir(ibnWaKhuntha, khunthaWalad, Madhhab.SHAFII, maliki))
+        val bad = mapOf(SON to Fraction(1, 7), Heir.KHUNTHA to Fraction(1, 7))
+        assertEquals(listOf(FaraidErrors.WRONG_SHARE), FaraidDiagnosis.diagnoseTaqdir(ibnWaKhuntha, khunthaWalad, Madhhab.SHAFII, bad))
+    }
 }
