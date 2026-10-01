@@ -148,6 +148,9 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # ⛔ ولا رمزَ من غير صنف سؤاله: «هل يمنع؟» لا يُجاب بـ«جائز» (D-137 · الإعفاءُ في qa/lint/hukm_class_exempt.jsonl)
         from .lint_claims import hukm_class_guard
         errs += hukm_class_guard(c)
+        # ⛔ ولا حكمَ يفصّله النصُّ بين حالين يُشحن بلا قيدٍ يقرأ التفصيل (D-139 · الإعفاءُ في qa/lint/split_exempt.jsonl)
+        from .lint_claims import split_rulings_guard
+        errs += split_rulings_guard(c)
         if errs:
             raise ValueError("\n".join(errs))
     # ⛔ INV-14 (MD.0): لا لفظَ قرآنيٍّ إلا من المرجع المثبَّت البصمة — آخرُ تحويلٍ على نسخة الحزمة، ويسري على dev أيضاً
