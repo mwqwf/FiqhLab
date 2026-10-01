@@ -468,14 +468,15 @@ class ReportTest(unittest.TestCase):
 
         from fiqhlab_factory.claims import Corpus
 
-        # ⛔ المجتمعُ يساوي مجتمعَ الورقة (120) لا «لا يزيد عليه»: ورقةٌ بمجتمعٍ غيرِ ما يُشحن لا يُحتجّ بها (D-139)
+        # ⛔ دعاوى الحزمة هي معرّفاتُ مجتمع الورقة بعينها (`claim:f.000`…): البوّابةُ تحكم باحتوائها
+        #    في مجموعة الورقة المكتوبة في رأسها لا بعددها (D-140)
         c = Corpus()
         for k, t, e in (("masala:faraid.m", "Masala", {"bab_id": "bab:faraid"}),
                         ("qawl:faraid.m.x", "Qawl", {"masala_id": "masala:faraid.m"})):
             c.entities[k], c.types[k] = {"id": k, **e}, t
-        for i in range(120):
-            c.entities[f"claim:{i}"] = {"id": f"claim:{i}", "status": "active", "subject_ref": "qawl:faraid.m.x"}
-            c.types[f"claim:{i}"] = "Claim"
+        for r in pool():
+            c.entities[r["claim"]] = {"id": r["claim"], "status": "active", "subject_ref": "qawl:faraid.m.x"}
+            c.types[r["claim"]] = "Claim"
 
         with tempfile.TemporaryDirectory() as tmp:
             p = self.build(tmp, lambda r: "wrong" if r.get("_forge") else "correct")
@@ -484,7 +485,7 @@ class ReportTest(unittest.TestCase):
 
 
 class CycleTest(unittest.TestCase):
-    """دورةُ الخطّ اليوميّ: **تُستأنف** الورقةُ ما دام المجتمعُ لم يكبر، ولا تُسحب بذرةٌ بالهوى."""
+    """دورةُ الخطّ اليوميّ: **تُستأنف** الورقةُ ما دامت دعاوى اليوم في مجموعتها (D-140)، ولا تُسحب بذرةٌ بالهوى."""
 
     def run_cycle(self, tmp, population, force=False):
         p = pool(population)
@@ -500,6 +501,19 @@ class CycleTest(unittest.TestCase):
             b = self.run_cycle(tmp, 120)
             self.assertEqual(a["sheet"], b["sheet"], "⛔ ورقةٌ جديدةٌ كلَّ يوم لا تكتمل واحدةٌ منها أبداً")
             self.assertEqual(1, len(list(Path(tmp).glob("faraid.v*.jsonl"))))
+
+    def test_the_visual_sheet_records_its_pool_in_its_head(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            head, _ = av.read_sheet(Path(tmp) / self.run_cycle(tmp, 120)["sheet"])
+            self.assertEqual(sorted(r["claim"] for r in pool(120)), head["pool_ids"])
+            self.assertEqual(av.audit.pool_digest(head["pool_ids"]), head["pool_sha256"])
+
+    def test_a_shrunk_population_resumes_and_a_new_claim_draws_afresh(self):
+        """الحذفُ لا يُبطل الورقة فتُستأنف؛ ودعوى ليست في مجموعتها تُسحب لها ورقةٌ ببذرةٍ تالية (D-140)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            a = self.run_cycle(tmp, 120)
+            self.assertEqual(a["sheet"], self.run_cycle(tmp, 110)["sheet"], "إسقاطُ دعاوى أبطل الورقة")
+            self.assertEqual("faraid.v2.jsonl", self.run_cycle(tmp, 121)["sheet"])
 
     def test_the_audit_waits_for_the_queue_so_quota_is_not_spent_twice(self):
         """⛔ التدقيقُ قبل حسم الطابور حصّةٌ تُنفق مرّتين: التحكيمُ يكبّر المجتمعَ فيُبطل الورقة."""

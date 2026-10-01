@@ -643,6 +643,8 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
             "same_family_as_arbiter": same_family(base),   # إفصاحٌ لا يُحذف (D-123)
             "created": time.strftime("%Y-%m-%d"),
             "howto": "شغّل run ثم report — ولا تُحرّر الورقة بيدك ولا تقرأ حقل _forge قبل الحكم"}
+    # ⛔ مجموعةُ المجتمع بعينها لا عددُه وحده (D-140): بها يحكم `pack.audit_gate` بالاحتواء
+    audit.write_pool(path, head, (r["claim"] for r in pool))
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [head] + picked),
                     encoding="utf-8")
     print(f"✓ ورقة تدقيق بصريّ: {path} — {take} من {len(pool)} دعوى، فيها {planted} مزوّرة ({planted/take:.0%})")
@@ -1151,30 +1153,34 @@ def _queue_pending(pack: str) -> int:
 def cycle(pack: str, limit: int = 0, out_dir: Path | None = None, force: bool = False) -> dict:
     """دورةُ التدقيق كاملةً لخطّ الإنتاج اليوميّ: ورقةٌ ← تشغيلٌ ← حكم.
 
-    **ولماذا لا تُسحب ورقةٌ جديدةٌ كلَّ يوم؟** لأن `pack.audit_gate` يشترط أن يكون مجتمعُ
-    التدقيق = عددَ دعاوى الباب اليوم؛ فما دامت المدوّنةُ لم تكبر، **تُستأنف الورقةُ القائمة**
-    (ونفادُ الحصّة أمسِ يُكمَّل اليوم) — ولو سُحبت ورقةٌ كلَّ يوم لما اكتملت واحدةٌ أبداً.
-    وإذا كبرت المدوّنةُ سُحبت ورقةٌ ببذرةٍ جديدة، ⛔ **ولا تُنتقى بذرةٌ بعد رؤية نتيجتها**:
+    **ولماذا لا تُسحب ورقةٌ جديدةٌ كلَّ يوم؟** لأن `pack.audit_gate` يقبل الورقةَ ما دامت دعاوى
+    الباب اليوم **محتواةً في مجموعتها** (D-140)؛ فما لم تدخل الحزمةَ دعوى جديدة، **تُستأنف الورقةُ
+    القائمة** (ونفادُ الحصّة أمسِ يُكمَّل اليوم، والحذفُ لا يُبطلها) — ولو سُحبت ورقةٌ كلَّ يوم لما اكتملت
+    واحدةٌ أبداً. وإذا دخلت دعوى ليست في مجموعتها سُحبت ورقةٌ ببذرةٍ جديدة، ⛔ **ولا تُنتقى بذرةٌ بعد رؤية نتيجتها**:
     الترقيمُ متتابعٌ آليّاً، وآخرُ تدقيقٍ هو الحَكَم ولو سبقه ناجح.
     """
     out = out_dir or AUDITS
     if not force and (waiting := _queue_pending(pack)):
         # ⛔⛔ **ترتيبٌ يوفّر حصّةً ومالاً:** التدقيقُ يُسحب من **الدعاوى النشطة**، والتحكيمُ
         # (‏D-048) يُحيل مئتين وثلاثةَ عشرَ بنداً مختلفاً فيها إلى نشطة — **فيكبر المجتمع**،
-        # و`pack.audit_gate` يشترط أن يكون مجتمعُ التدقيق = عددَ دعاوى الباب اليوم، فتسقط
+        # و`pack.audit_gate` يرفض كلَّ دعوى ليست في مجموعة الورقة (D-140)، فتسقط
         # الورقةُ كلُّها ويُعاد سحبُها. ⇒ **كلُّ بندٍ يُدقَّق قبل حسم الطابور حصّةٌ تُنفق مرّتين.**
         # فالتدقيقُ ينتظر التحكيمَ، ولا يُتجاوز هذا إلا بـ`--force` بعلمٍ لا سهواً.
         print(f"→ لا يُبدأ التدقيقُ بعد: في الطابور {waiting} بنداً يحسمها التحكيم (D-048)، "
               "وحسمُها يكبّر المجتمعَ فيُبطل الورقة. شغّل `adjudicate` أوّلاً "
               "(أو `--force` إن كنتَ تريد قياساً لا شحناً).", flush=True)
         return {"pack": pack, "skipped": "الطابورُ لم يُحسم", "waiting": waiting, "pass": False}
-    population = len(audit.items(pack))
+    today = {r["claim"] for r in audit.items(pack)}
+    population = len(today)
     sheets = sorted(out.glob(f"{pack}.v*.jsonl"))
     sheet, seed, stale = None, 0, []
     for p in sheets:
         head, _ = read_sheet(p)
         seed = max(seed, int(head.get("seed") or 0))
-        if head.get("population") != population:
+        # ⛔ تُستأنف الورقةُ التي تشهد للحزمة اليوم بالقاعدة نفسها التي يحكم بها الحارس (D-140):
+        #    دعاوى اليوم ⊆ مجموعتها. وورقةٌ بلا مجموعةٍ تُقرأ لا تُستأنف
+        pool_ids, _why = audit.read_pool(p, head)
+        if pool_ids is None or not today <= pool_ids:
             continue
         # ⛔⛔ **الورقةُ تُستأنف بآلتها وحدها (D-128).** كانت بصمةٌ مختلفةٌ تمحو أحكامَ الورقة وتعيدها
         # فوق مزوّراتها — ومزوّراتُ faraid.v1 معطوبةٌ في ذاتها (قيدٌ محذوفٌ صادقٌ على الصورة، وحكمٌ من
@@ -1190,7 +1196,7 @@ def cycle(pack: str, limit: int = 0, out_dir: Path | None = None, force: bool = 
                   f"بالآلة {TOOL} ونسخة التزوير {FORGERY}، والقديمةُ تبقى سجلاً كما هي", flush=True)
         sheet = sample(pack, seed=seed + 1, out_dir=out)
     else:
-        print(f"→ استئنافُ الورقة القائمة {sheet.name} (المجتمعُ لم يتغيّر: {population})")
+        print(f"→ استئنافُ الورقة القائمة {sheet.name} (دعاوى اليوم {population} كلُّها في مجموعتها)")
     run(sheet, limit=limit)
     # ⛔ شوطٌ لم يُحكم فيه بندٌ واحد **ليس تدقيقاً فاشلاً بل تدقيقاً لم يقع**، فلا يُكتب في
     # السجلّ: و«آخرُ تدقيقٍ هو الحَكَم» (‏`pack.audit_gate`) فلا يُلوَّث بصفوفٍ تقيس غيابَ مفتاحٍ

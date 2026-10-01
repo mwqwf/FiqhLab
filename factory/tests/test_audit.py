@@ -169,17 +169,130 @@ class ShippablePopulationTest(unittest.TestCase):
         self.assertEqual(head["population"], audit_population("faraid", shippable_corpus("faraid", self.base)))
         self.assertEqual(head["population"], len(audit.items("faraid", base=self.base)))
 
-    def test_an_old_sheet_with_a_larger_population_does_not_pass(self):
-        """⛔ ورقةٌ مجتازةٌ سُحبت من مجتمعٍ أكبر (فيه المحجوب) لا تفتح البوّابة بلا سحبٍ جديد."""
-        from fiqhlab_factory.pack import audit_gate, shippable_corpus
+    def test_a_sampled_sheet_witnesses_its_pool_and_a_superset_sheet_still_holds(self):
+        """`audit.sample` يكتب مجموعةَ المجتمع في الرأس فتقرؤها البوّابة؛ وورقةٌ مجموعتُها أوسعُ ممّا
+        يُشحن اليوم (فيها المحجوب) **تبقى شاهدة** — فالحذفُ لا يُبطل (D-140 نقضاً لشرط التساوي في D-139)."""
+        from fiqhlab_factory.pack import audit_gate, shippable_claims, shippable_corpus
         c = shippable_corpus("faraid", self.base)
         log = self.tmp / "log.jsonl"
-        log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 39}) + "\n", encoding="utf-8")
-        errs = audit_gate("faraid", c, log=log)
-        self.assertTrue(any("أعد السحب" in e for e in errs), f"ورقةٌ قديمةٌ بمجتمعٍ أكبر قُبلت: {errs}")
-        log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 37}) + "\n", encoding="utf-8")
+        p = audit.sample("faraid", n=30, seed=5, base=self.base, out_dir=self.tmp)
+        head, _ = audit.read_sheet(p)
+        self.assertEqual(sorted(q["id"] for q in shippable_claims("faraid", c)), head["pool_ids"])
+        log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 37, "sheet": p.name}) + "\n",
+                       encoding="utf-8")
         self.assertEqual([], audit_gate("faraid", c, log=log))
+        wide = self.tmp / "faraid.s9.jsonl"
+        h = {"_audit": "faraid", "population": 39}
+        audit.write_pool(wide, h, head["pool_ids"] + ["claim:l05", "claim:l06"])
+        wide.write_text(json.dumps(h) + "\n", encoding="utf-8")
+        log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 39, "sheet": wide.name}) + "\n",
+                       encoding="utf-8")
+        self.assertEqual([], audit_gate("faraid", c, log=log), "ورقةٌ تحتوي الحزمةَ رُفضت لأنها أوسع")
 
+
+class PoolContainmentGateTest(unittest.TestCase):
+    """⛔⛔ D-140: الورقةُ تشهد لمجموعة دعاوى بعينها — الحذفُ لا يُبطل، والإضافةُ تُبطل ولو تساوى العدد."""
+
+    POOL = [f"claim:c{i}" for i in range(6)]
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.log = self.tmp / "log.jsonl"
+
+    def corpus(self, ids):
+        from fiqhlab_factory.claims import Corpus
+        c = Corpus()
+        for k, t, e in (("masala:faraid.m", "Masala", {"bab_id": "bab:faraid"}),
+                        ("qawl:faraid.m.x", "Qawl", {"masala_id": "masala:faraid.m"})):
+            c.entities[k], c.types[k] = {"id": k, **e}, t
+        for i in ids:
+            c.entities[i], c.types[i] = {"id": i, "status": "active", "subject_ref": "qawl:faraid.m.x"}, "Claim"
+        return c
+
+    def sheet(self, ids=None, name="faraid.v1.jsonl", with_pool=True, passed=True):
+        ids = self.POOL if ids is None else ids
+        p = self.tmp / name
+        head = {"_audit": "faraid", "population": len(ids)}
+        if with_pool:
+            audit.write_pool(p, head, ids)
+        p.write_text(json.dumps(head) + "\n", encoding="utf-8")
+        self.log.write_text(json.dumps({"pack": "faraid", "pass": passed, "population": len(ids),
+                                        "sheet": p.name, "reasons": [] if passed else ["الدقّة 90%"]},
+                                       ensure_ascii=False) + "\n", encoding="utf-8")
+        return p
+
+    def gate(self, today):
+        from fiqhlab_factory.pack import audit_gate
+        return audit_gate("faraid", self.corpus(today), log=self.log)
+
+    def test_dropping_a_claim_after_a_passing_sheet_does_not_void_it(self):
+        self.sheet()
+        self.assertEqual([], self.gate(self.POOL))
+        self.assertEqual([], self.gate(self.POOL[:4]), "إسقاطُ دعوى بعد ورقةٍ مجتازة أبطلها")
+
+    def test_adding_a_claim_voids_the_sheet_and_names_it(self):
+        self.sheet()
+        errs = self.gate(self.POOL + ["claim:new1", "claim:new2"])
+        self.assertEqual(1, len(errs), errs)
+        self.assertIn("2 دعوى", errs[0])
+        self.assertIn("claim:new1", errs[0], "الرفضُ لا يذكر أوّلَ دعوى جديدة")
+
+    def test_drop_then_add_with_equal_count_voids_the_sheet(self):
+        """العطبُ الذي يفوت العدّ: إسقاطُ دعوى وإضافةُ أخرى يُبقيان العددَ ستّاً."""
+        self.sheet()
+        today = self.POOL[1:] + ["claim:z9"]
+        self.assertEqual(len(self.POOL), len(today))
+        errs = self.gate(today)
+        self.assertTrue(errs and "claim:z9" in errs[0], f"إسقاطٌ ثم إضافةٌ بعددٍ متساوٍ قُبلا: {errs}")
+
+    def test_a_failed_sheet_is_still_rejected_even_when_it_covers(self):
+        self.sheet(passed=False)
+        errs = self.gate(self.POOL)
+        self.assertTrue(any("لم يجتز" in e for e in errs), errs)
+
+    def test_a_sheet_without_pool_or_sidecar_is_rejected(self):
+        self.sheet(with_pool=False)
+        errs = self.gate(self.POOL[:2])
+        self.assertTrue(errs and "بلا مجموعة" in errs[0], f"ورقةٌ بلا مجموعةٍ شهدت: {errs}")
+        self.log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 6}) + "\n", encoding="utf-8")
+        self.assertTrue(self.gate(self.POOL[:2]), "صفٌّ لا يسمّي ورقتَه شهد")
+
+    def test_a_sidecar_is_read_when_the_head_has_no_pool(self):
+        """كورقة faraid.v5 التي سُحبت قبل D-140: رأسُها بلا مجموعة، ومجموعتُها ملفٌّ مجاورٌ ببصمته."""
+        p = self.sheet(with_pool=False)
+        side = audit.pool_path(p)
+        self.assertEqual("faraid.v1.pool.json", side.name)
+        side.write_text(json.dumps({"ids": self.POOL, "sha256": audit.pool_digest(self.POOL)}), encoding="utf-8")
+        self.assertEqual([], self.gate(self.POOL[:3]))
+        self.assertTrue(self.gate(self.POOL + ["claim:x"]))
+
+    def test_a_sidecar_with_a_wrong_fingerprint_is_rejected(self):
+        p = self.sheet(with_pool=False)
+        forged = self.POOL + ["claim:smuggled"]   # دعوى أُقحمت في المجموعة بعد السحب والبصمةُ للأصل
+        audit.pool_path(p).write_text(json.dumps({"ids": forged, "sha256": audit.pool_digest(self.POOL)}),
+                                      encoding="utf-8")
+        errs = self.gate(self.POOL)
+        self.assertTrue(errs and "بصمة" in errs[0], f"ملفٌّ مجاورٌ ببصمةٍ خاطئة قُبل: {errs}")
+
+    def test_a_pool_whose_size_disagrees_with_the_head_is_rejected(self):
+        p = self.sheet(with_pool=False)
+        few = self.POOL[:5]
+        audit.pool_path(p).write_text(json.dumps({"ids": few, "sha256": audit.pool_digest(few)}), encoding="utf-8")
+        self.assertTrue(self.gate(few), "مجموعةٌ لا يطابق عددُها مجتمعَ الرأس قُبلت")
+
+    def test_a_large_pool_goes_to_a_sidecar_with_its_fingerprint_in_the_head(self):
+        ids = [f"claim:b{i:04d}" for i in range(audit.POOL_INLINE_MAX + 1)]
+        p = self.sheet(ids)
+        head, _ = audit.read_sheet(p)
+        self.assertNotIn("pool_ids", head)
+        self.assertEqual(audit.pool_digest(ids), head["pool_sha256"])
+        self.assertTrue(audit.pool_path(p).exists())
+        self.assertEqual([], self.gate(ids[:-1]))
+        # والبصمةُ في الرأس تحرس الملفَّ المجاور أيضاً: ملفٌّ استُبدل كلُّه ببصمته الذاتية لا يمرّ
+        other = ids[:-1] + ["claim:other"]
+        audit.pool_path(p).write_text(json.dumps({"ids": other, "sha256": audit.pool_digest(other)}),
+                                      encoding="utf-8")
+        self.assertTrue(self.gate(ids[:-1]))
 
 if __name__ == "__main__":
     unittest.main()

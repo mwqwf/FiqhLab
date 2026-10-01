@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import sys
@@ -92,6 +93,7 @@ def sample(pack: str, n: int = MIN_SAMPLE, seed: int = 1, include_disputed: bool
     head = {"_audit": pack, "seed": seed, "n": take, "population": len(pool),
             "threshold": THRESHOLD, "created": time.strftime("%Y-%m-%d"),
             "howto": "املأ verdict بأحد: correct | wrong | unclear، وnote عند الخطأ، ثم شغّل report"}
+    write_pool(path, head, (r["claim"] for r in pool))   # ما تشهد له الورقة (D-140)
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [head] + picked), encoding="utf-8")
     print(f"✓ ورقة تدقيق: {path} — {take} من {len(pool)} دعوى (بذرة {seed})")
     return path
@@ -102,6 +104,64 @@ def read_sheet(path: Path) -> tuple[dict, list[dict]]:
     if not rows or "_audit" not in rows[0]:
         raise SystemExit(f"{path}: ليست ورقة تدقيق (لا ترويسة _audit)")
     return rows[0], rows[1:]
+
+
+# ── مجموعةُ المجتمع التي تشهد لها الورقة (D-140: الاحتواءُ لا التساوي) ──
+# الورقةُ تشهد لمجموعة دعاوى **بعينها**، لا لعدد: فحذفُ دعوى بعد ورقةٍ مجتازة لا يُبطلها، وأيُّ دعوى
+# ليست في مجموعتها تُبطلها — ولو عادل الإسقاطُ الإضافةَ في العدد. فتُكتب المجموعةُ مع الورقة ساعةَ السحب.
+# ما لم يزد على `POOL_INLINE_MAX` يُكتب في الرأس (`pool_ids`)، وما زاد يُكتب ملفّاً مجاوراً
+# `<الورقة>.pool.json`، وفي الرأس بصمتُه `pool_sha256` في الحالين.
+POOL_INLINE_MAX = 200
+
+
+def pool_digest(ids) -> str:
+    """بصمةُ المجموعة: sha256 على المعرّفات مرتّبةً سطراً سطراً — دالّةٌ واحدة للكاتب والقارئ."""
+    return hashlib.sha256("\n".join(sorted(ids)).encode("utf-8")).hexdigest()
+
+
+def pool_path(sheet: Path) -> Path:
+    return sheet.with_name(sheet.name.removesuffix(".jsonl") + ".pool.json")
+
+
+def write_pool(sheet: Path, head: dict, ids) -> None:
+    """يضع المجموعةَ في الرأس أو في الملفّ المجاور (ويُعدّل `head` في مكانه) — يُنادى قبل كتابة الورقة."""
+    ids = sorted(ids)
+    head["pool_sha256"] = pool_digest(ids)
+    if len(ids) <= POOL_INLINE_MAX:
+        head["pool_ids"] = ids
+        return
+    head["pool_file"] = pool_path(sheet).name
+    pool_path(sheet).write_text(json.dumps(
+        {"pack": head.get("_audit"), "sheet": sheet.name, "population": len(ids),
+         "sha256": head["pool_sha256"], "ids": ids}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+
+
+def read_pool(sheet: Path, head: dict | None = None) -> tuple[set[str] | None, str]:
+    """مجموعةُ الورقة أو (`None`، والسبب). ⛔ لا مجموعةَ ⇐ لا شهادة: لا يُرجع إلى العدد احتياطاً."""
+    if head is None:
+        if not sheet.exists():
+            return None, f"الورقة {sheet.name} غير موجودة"
+        head, _ = read_sheet(sheet)
+    want = head.get("pool_sha256")
+    if "pool_ids" in head:
+        ids = list(head["pool_ids"])
+        if want and pool_digest(ids) != want:
+            return None, f"بصمة مجموعة {sheet.name} في رأسها لا تطابق معرّفاتها"
+    else:
+        side = pool_path(sheet)
+        if not side.exists():
+            return None, f"الورقة {sheet.name} بلا مجموعة دعاوى (لا pool_ids في رأسها ولا {side.name})"
+        try:
+            doc = json.loads(side.read_text(encoding="utf-8"))
+            ids = list(doc["ids"])
+        except (ValueError, KeyError, TypeError):
+            return None, f"{side.name} معطوب"
+        got = pool_digest(ids)
+        if got != doc.get("sha256") or (want and got != want):
+            return None, f"بصمة {side.name} لا تطابق معرّفاته"
+    if len(set(ids)) != len(ids) or len(ids) != head.get("population"):
+        return None, f"مجموعة {sheet.name} فيها {len(set(ids))} معرّفاً والرأس يقول {head.get('population')}"
+    return set(ids), ""
 
 
 VERDICTS = ("correct", "wrong", "unclear")
