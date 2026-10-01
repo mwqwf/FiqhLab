@@ -26,6 +26,8 @@
 ٤. **صنفُ الرمز ≠ صنفُ السؤال** (‏`hukm_class`): فعلُ السؤال بعد «هل» يحدّد الرموز المسموحة (يمنع/يحجب/يسقط/يبطل ⇐
    THABIT/MUNTAFI/MANI؛ يجوز/يصحّ ⇐ أحكامُ الجواز والصحّة؛ يرث/يعصّب/يستحقّ ⇐ THABIT/MUNTAFI)، وما لا يُصنَّف يُعدّ.
    ويصير **حارسَ بناء** (‏`hukm_class_guard`) — لا يُربط هنا.
+   **ملحقُ D-140** (‏`qa/audits/D140_criterion.md`، بعد `faraid.v5`): SABAB/SHART لا يُجيبان أيَّ سؤال «هل» وMANI لا يُجيب إلا
+   «يمنع/يحجب/يسقط» — يُطلقان بلا شرط صنف (‏`rule: forbidden`)؛ وصنفُ ثبوتٍ جديد (يجرّ/يختصّ/يملك/يثبت/يلحق/يأخذ…).
 ٥. **وصفٌ بلا سند** (‏`unsupported_qualifiers`): كلُّ قيدٍ وصفيٍّ في القائل (بين قوسين، أو ذيلُ «في …») وكلُّ `rank_in_madhhab`
    غيرُ `unknown` يرد سندُه في **جملة المقتطف** (نافذةٌ تقف عند الحدود)، ولا يُعدّ سنداً لفظٌ يتبعه «عن» علَمٍ آخر.
 ٦. **تناقضُ الاستثناء** (‏`exception_conflicts`): «إلا X» في القائل أو المقتطف وX قائلٌ بالرمز نفسه، أو مقتطفٌ يبدأ
@@ -534,17 +536,26 @@ def _hukms() -> set[str]:
 
 
 # الأصنافُ بأفعالها (بعد التطبيع بالحرف) ورموزِها المسموحة — كلُّ رمزٍ من `extract.HUKMS` (اختبار)، لا رمزَ مخترَع.
-# «يحق» و«يثبت» خارج الجدول قصداً (المعيار §٤).
+# «يحق» خارج الجدول قصداً (المعيار §٤)؛ و«يثبت» دخل صنفَ الثبوت بنقضٍ صريحٍ في D-140 (‏`qa/audits/D140_criterion.md` (ب)).
 VERB_CLASSES: dict[str, tuple[frozenset[str], frozenset[str]]] = {
     "mani": (frozenset({"يمنع", "تمنع", "يحجب", "تحجب", "يحجبون", "يسقط", "تسقط", "يسقطون", "يبطل", "تبطل"}),
              frozenset({"THABIT", "MUNTAFI", "MANI"})),
     "jawaz": (frozenset({"يجوز", "تجوز", "يصح", "تصح", "يحل", "تحل"}),
               frozenset({"JAIZ", "LA_YAJUZ", "SAHIH", "BATIL", "FASID", "MUBAH", "HARAM", "MAKRUH", "MANDUB", "WAJIB"})),
     "irth": (frozenset({"يرث", "ترث", "يرثون", "يرثان", "يورث", "تورث", "يتوارث", "يتوارثان", "يعصب", "تعصب", "يعصبهن",
-                        "يعصبون", "يستحق", "تستحق"}),
+                        "يعصبون", "يستحق", "تستحق", "يستحقون"}),
              frozenset({"THABIT", "MUNTAFI"})),
+    # D-140 (ب): أفعالُ الثبوت والاستحقاق — جرُّ الولاء، الاختصاص، الملك، الثبوت، لحوقُ النسب، أخذُ النصيب وحيازتُه، انتقالُ الحقّ
+    "thubut": (frozenset({"يجر", "تجر", "يجرون", "يختص", "تختص", "يختصون", "يملك", "تملك", "يملكون", "يثبت", "تثبت",
+                          "يلحق", "تلحق", "ياخذ", "تاخذ", "ياخذون", "يحوز", "تحوز", "ينتقل", "تنتقل"}),
+               frozenset({"THABIT", "MUNTAFI"})),
 }
-CLASS_AR = {"mani": "مانع (يمنع/يحجب/يسقط/يبطل)", "jawaz": "جواز/صحّة (يجوز/يصحّ)", "irth": "إرث (يرث/يعصّب/يستحقّ)"}
+CLASS_AR = {"mani": "مانع (يمنع/يحجب/يسقط/يبطل)", "jawaz": "جواز/صحّة (يجوز/يصحّ)", "irth": "إرث (يرث/يعصّب/يستحقّ)",
+            "thubut": "ثبوت/استحقاق (يجرّ/يختصّ/يملك/يثبت)"}
+# D-140 (أ): رمزان يصفان علاقةً (سبب/شرط) لا جواباً بنعم/لا — لا يُجيبان أيَّ سؤال «هل» أيّاً كان صنفُه
+NEVER_HAL = frozenset({"SABAB", "SHART"})
+# D-140 (ج): MANI جوابُ «يمنع/يحجب/يسقط» وحدها («يبطل» في صنف المانع لكن بثابت/منتفٍ)
+MANI_VERBS = frozenset({"يمنع", "تمنع", "يحجب", "تحجب", "يحجبون", "يسقط", "تسقط", "يسقطون"})
 _HAL_VERB = re.compile(r"(?:^|[\s،,؛:(])[وف]?هل\s+([^\s،,؛:؟?()]+)")
 
 
@@ -560,25 +571,44 @@ def question_class(question: str) -> tuple[str | None, str]:
     return None, verb
 
 
+def allowed_hukms(cls: str, verb: str) -> frozenset[str]:
+    """الرموزُ المسموحة لفعلٍ مصنَّف: رموزُ صنفه، وMANI لأفعال المنع وحدها (D-140 (ج))."""
+    allowed = VERB_CLASSES[cls][1]
+    return allowed if verb in MANI_VERBS else allowed - {"MANI"}
+
+
+def _has_hal(question: str) -> bool:
+    n = normalize(question or "")
+    return bool(HAL.search(n)) or n.startswith("هل")
+
+
 def hukm_class(c: Corpus, pack: str | None = None) -> dict:
-    """كلُّ قولٍ حيٍّ رمزُه خارج صنف فعل سؤاله، مع إحصاء الأسئلة المصنَّفة وغير المصنَّفة."""
+    """كلُّ قولٍ حيٍّ رمزُه لا يُجيب سؤالَه: (‏`forbidden`، D-140) SABAB/SHART في أيّ سؤال «هل»، وMANI في سؤال «هل» فعلُه
+    ليس من أفعال المنع — بلا شرط صنف؛ أو (‏`class`، D-137) رمزٌ خارج صنف فعلٍ مصنَّف. مع إحصاء الأسئلة."""
     ar = _questions(c)
-    hits, census = [], {"classified": {}, "unclassified": {}}
+    hits, census = [], {"classified": {}, "unclassified": {}, "sabab_shart_no_hal": 0}
     for mid, rows in sorted(_live_by_masala(c, pack).items()):
         qt = ar.get((c.entities.get(mid) or {}).get("question_key", ""), "")
         cls, verb = question_class(qt)
         bucket = census["classified"] if cls else census["unclassified"]
         bucket[verb] = bucket.get(verb, 0) + 1
-        if not cls:
-            continue
-        allowed = VERB_CLASSES[cls][1]
+        hal = _has_hal(qt)
+        allowed = allowed_hukms(cls, verb) if cls else None
         for k, q in rows:
             h = q["ruling"]["hukm"]
-            if h in allowed:
+            if not hal:
+                census["sabab_shart_no_hal"] += h in NEVER_HAL
+                continue
+            if h in NEVER_HAL or (h == "MANI" and verb not in MANI_VERBS):
+                rule = "forbidden"
+            elif cls and h not in allowed:
+                rule = "class"
+            else:
                 continue
             L0 = c.entities.get(k["locus_ids"][0]) if k.get("locus_ids") else {}
             hits.append({"claim": k["id"], "qawl": q["id"], "masala": mid, "question": qt, "verb": verb, "class": cls,
-                         "allowed": sorted(allowed), "holder": q.get("holder"), "hukm": h, "trust": q.get("trust"),
+                         "rule": rule, "allowed": sorted(allowed) if allowed else [],
+                         "holder": q.get("holder"), "hukm": h, "trust": q.get("trust"),
                          "page": (L0 or {}).get("page"), "excerpt": (L0 or {}).get("excerpt")})
     return {"hits": hits, "census": census}
 
@@ -608,9 +638,13 @@ def hukm_class_guard(c: Corpus, exempt: set[str] | None = None) -> list[str]:
 
     def held(mid: str) -> bool:   # مسألةٌ محجوبة (‏`value_question:held` · `camp_lost:held`) لا تُشحن أصلاً
         return any(str(t).endswith(":held") for t in (c.entities.get(mid) or {}).get("tags") or [])
-    return [f"{h['qawl']}: الرمز {h['hukm']} من غير صنف سؤاله «هل {h['verb']}…» ({CLASS_AR[h['class']]}: "
-            f"{'/'.join(h['allowed'])}) ({h['claim']}) — ‏`recast requeue` أو `curate reframe` (D-137)"
-            for h in hukm_class(c)["hits"] if h["claim"] not in exempt and not held(h["masala"])]
+    def line(h: dict) -> str:
+        if h["rule"] == "forbidden":   # D-140: لا صنفَ يُذكر — الرمزُ لا يُجيب «هل» هنا أصلاً
+            return (f"{h['qawl']}: الرمز {h['hukm']} لا يُجيب سؤالَ «هل {h['verb']}…» (لا نعم ولا لا) ({h['claim']}) — "
+                    f"‏`curate reframe` بثابت/منتفٍ (D-140)")
+        return (f"{h['qawl']}: الرمز {h['hukm']} من غير صنف سؤاله «هل {h['verb']}…» ({CLASS_AR[h['class']]}: "
+                f"{'/'.join(h['allowed'])}) ({h['claim']}) — ‏`recast requeue` أو `curate reframe` (D-137)")
+    return [line(h) for h in hukm_class(c)["hits"] if h["claim"] not in exempt and not held(h["masala"])]
 
 
 # ─────────────────────────────── ٥. وصفٌ بلا سند ───────────────────────────────
@@ -1172,10 +1206,12 @@ def main(argv: list[str]) -> int:
     for x in nb:
         print(f"   [{x['tier']}] {x['masala']} {x['hukms']} {x['question'][:70]}")
     hc = r["hukm_class"]
-    print(f"٤ صنفُ الرمز ≠ صنفُ السؤال: {len(hc['hits'])} دعوى · مسائلُ مصنَّفة "
-          f"{sum(hc['census']['classified'].values())} · غيرُ مصنَّفة {sum(hc['census']['unclassified'].values())}")
+    print(f"٤ صنفُ الرمز ≠ صنفُ السؤال: {len(hc['hits'])} دعوى (لا يُجيب «هل» {sum(x['rule'] == 'forbidden' for x in hc['hits'])}"
+          f" · خارج الصنف {sum(x['rule'] == 'class' for x in hc['hits'])}) · مسائلُ مصنَّفة "
+          f"{sum(hc['census']['classified'].values())} · غيرُ مصنَّفة {sum(hc['census']['unclassified'].values())}"
+          f" · SABAB/SHART بلا «هل» {hc['census']['sabab_shart_no_hal']}")
     for x in hc["hits"]:
-        print(f"   {x['claim']} «هل {x['verb']}» {x['hukm']} ∉ {x['allowed']} «{x['holder']}»")
+        print(f"   [{x['rule']}] {x['claim']} «هل {x['verb']}» {x['hukm']} ∉ {x['allowed'] or '«هل»'} «{x['holder']}»")
     uq = r["unsupported_qualifiers"]
     print(f"٥ وصفٌ بلا سند: {len(uq['hits'])} · قيودٌ وصفيّة {uq['census']['descriptive']} · غيرُ وصفيّة "
           f"{uq['census']['non_descriptive']} · غيرُ محدَّدة الموضع {len(uq['census']['unlocated'])} · معفاة {uq['census']['exempt']}")

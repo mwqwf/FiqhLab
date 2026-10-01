@@ -242,6 +242,72 @@ class HukmClass(unittest.TestCase):
         self.assertEqual(L.hukm_class_guard(c, exempt=set()), [])
 
 
+class HukmClassD140(unittest.TestCase):
+    """ملحقُ D-140 (‏`qa/audits/D140_criterion.md`): طفراتُ e606 وb304 وb206 من `faraid.v5`."""
+    JADD = "إذا عتق الجد وكان الأب عبداً، هل يجر الجد ولاء أحفاده لمواليه؟"
+    MAFQUD = "هل يختص الإرث من المفقود بمن كان حياً من ورثته يوم قسمة ماله دون من مات قبل ذلك؟"
+
+    def hits(self, hukm: str, question: str) -> list[dict]:
+        return L.hukm_class(corpus([{"holder": "مالك", "hukm": hukm, "excerpt": "ع"}], question=question))["hits"]
+
+    def test_e606_sabab_on_yajurr_fires_and_guard_blocks(self):
+        """طفرة e606fee7: «مالك: SABAB» على «هل يجرّ الجدّ ولاء أحفاده؟» — ومعها أقوال SABAB الأربعة في b304."""
+        c = corpus([{"holder": "مالك", "hukm": "SABAB",
+                     "excerpt": "وذهب مالك الى أن الجد يجر ولاء حفدته اذا كان أبوهم عبداً الا أن يعتق الاب"}],
+                    question=self.JADD)
+        r = L.hukm_class(c)["hits"]
+        self.assertEqual([(x["rule"], x["verb"], x["class"], x["hukm"]) for x in r],
+                         [("forbidden", "يجر", "thubut", "SABAB")])
+        g = L.hukm_class_guard(c, exempt=set())
+        self.assertEqual(len(g), 1)
+        self.assertIn("SABAB", g[0])
+        self.assertEqual(L.hukm_class_guard(c, exempt={"claim:c0"}), [])
+
+    def test_b304_mani_on_yajurr_fires(self):
+        """قولا MANI في مسألتي b304 («الكوفيون»، «عطاء وجماعة»): MANI جوابُ المنع وحده."""
+        q = "إذا عتق العبد وكان بنوه قد ثبت ولاؤهم لموالي أمهم المعتقة قبله، هل يجر عتق الأب ولاء بنيه إلى مواليه؟"
+        for question in (self.JADD, q):
+            self.assertEqual([(x["rule"], x["hukm"]) for x in self.hits("MANI", question)], [("forbidden", "MANI")])
+
+    def test_b206_shart_on_yakhtass_fires(self):
+        """قولُ SHART في b206 («هل يختصّ الإرث من المفقود…؟»)."""
+        self.assertEqual([(x["rule"], x["verb"], x["hukm"]) for x in self.hits("SHART", self.MAFQUD)],
+                         [("forbidden", "يختص", "SHART")])
+
+    def test_sabab_fires_without_any_class(self):
+        """(أ) بلا شرط صنف: فعلٌ خارج الجدول، أو اسمٌ بعد «هل»، والحارسُ يكتب سطره بلا صنف."""
+        for question in ("هل يقدم الرد على بيت المال؟", "هل لبنت الابن السدس؟"):
+            r = self.hits("SABAB", question)
+            self.assertEqual([(x["rule"], x["class"]) for x in r], [("forbidden", None)], question)
+            c = corpus([{"holder": "مالك", "hukm": "SHART", "excerpt": "ع"}], question=question)
+            self.assertEqual(len(L.hukm_class_guard(c, exempt=set())), 1)
+
+    def test_mani_outside_mani_verbs_fires_but_not_on_hajb(self):
+        """(ج) MANI على «هل يبطل» و«هل يقدم» يطلق، وعلى «هل يحجب/يسقط/يمنع» لا."""
+        self.assertEqual(len(self.hits("MANI", "هل يبطل الإقرار بالوارث؟")), 1)
+        self.assertEqual(len(self.hits("MANI", "هل يقدم الرد على بيت المال؟")), 1)
+        for v in ("يحجب الجد الإخوة", "يسقط الجد بني الإخوة", "يمنع القتل الميراث"):
+            self.assertEqual(self.hits("MANI", f"هل {v}؟"), [], v)
+
+    def test_thabit_muntafi_answer_the_new_verbs(self):
+        """(ب) THABIT/MUNTAFI على أفعال الثبوت صامتان، وJAIZ عليها يطلق بقاعدة الصنف."""
+        for question in (self.JADD, self.MAFQUD, "هل يثبت النسب بإقرار الوارث الواحد؟", "هل يملك العبد؟"):
+            for h in ("THABIT", "MUNTAFI"):
+                self.assertEqual(self.hits(h, question), [], (question, h))
+            self.assertEqual([x["rule"] for x in self.hits("JAIZ", question)], ["class"], question)
+
+    def test_sabab_without_hal_is_counted_not_fired(self):
+        c = corpus([{"holder": "مالك", "hukm": "SABAB", "excerpt": "ع"}], question="ما حكم جر الولاء؟")
+        r = L.hukm_class(c)
+        self.assertEqual((r["hits"], r["census"]["sabab_shart_no_hal"]), ([], 1))
+
+    def test_new_verbs_are_classified(self):
+        for v in ("يجر", "يختص", "يملك", "يثبت", "يلحق", "ياخذ", "ينتقل"):
+            self.assertEqual(L.question_class(f"هل {v} الجد؟"), ("thubut", v))
+        self.assertEqual(L.question_class("هل يستحقون الباقي؟"), ("irth", "يستحقون"))
+        self.assertEqual(L.question_class("هل يشارك ولد الأم الأشقاء؟"), (None, "يشارك"))
+
+
 class UnsupportedQualifiers(unittest.TestCase):
     EX = "ونقل أبو طالب فيمن أسلم بعد الموت لا يرث قد وجبت المواريث لأهلها"
     PAGE = "وبه قال الحسن ، " + EX + " ، وهذا المشهور عن علي رضي الله عنه وبه قال سعيد بن المسيب"
