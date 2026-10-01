@@ -67,6 +67,10 @@ def blockers(pack: str = "faraid") -> dict:
     out["hukm_class_guard"] = len(hukm_class_guard(c))
     if out["hukm_class_guard"]:
         reasons.append(f"{out['hukm_class_guard']} قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)")
+    from .lint_claims import compound_questions_guard
+    out["compound_guard"] = len(compound_questions_guard(c))
+    if out["compound_guard"]:
+        reasons.append(f"{out['compound_guard']} مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)")
     from .lint_claims import split_rulings_guard
     out["split_guard"] = len(split_rulings_guard(c))
     if out["split_guard"]:

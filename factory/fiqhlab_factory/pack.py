@@ -151,6 +151,9 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # ⛔ ولا حكمَ يفصّله النصُّ بين حالين يُشحن بلا قيدٍ يقرأ التفصيل (D-139 · الإعفاءُ في qa/lint/split_exempt.jsonl)
         from .lint_claims import split_rulings_guard
         errs += split_rulings_guard(c)
+        # ⛔ ولا سؤالَ مركّبٍ أو سؤالَ قيمةٍ يُجاب برمزٍ ثنائيٍّ واحد (D-141 · الإعفاءُ في qa/lint/compound_exempt.jsonl)
+        from .lint_claims import compound_questions_guard
+        errs += compound_questions_guard(c)
         if errs:
             raise ValueError("\n".join(errs))
     # ⛔ INV-14 (MD.0): لا لفظَ قرآنيٍّ إلا من المرجع المثبَّت البصمة — آخرُ تحويلٍ على نسخة الحزمة، ويسري على dev أيضاً
