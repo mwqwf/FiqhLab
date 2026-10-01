@@ -136,6 +136,7 @@
     <string name="khilaf_note">ولكلّ قول شروطه؛ افتح عدسة «طالب» لتراها.</string>
     <string name="q_facts">أيّ هذه الوقائع مؤثرة في الحكم عند %1$s؟</string>
     <string name="q_role">ما دور «%1$s» في الحكم؟</string>
+    <string name="scope_other">القائلين في هذا الموضع</string>
     <string name="q_hukm">ما الحكم عند %1$s في هذه الواقعة؟</string>
     <string name="q_illa">ما علّة قول %1$s؟</string>
     <string name="q_what_if">لو صار «%1$s»: %2$s، فما الحكم عند %3$s؟</string>

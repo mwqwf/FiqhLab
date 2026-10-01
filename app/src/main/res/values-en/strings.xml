@@ -136,6 +136,7 @@
     <string name="khilaf_note">Each opinion has its own conditions; open the Student lens to see them.</string>
     <string name="q_facts">Which of these facts affect the ruling for the %1$s?</string>
     <string name="q_role">What role does “%1$s” play in the ruling?</string>
+    <string name="scope_other">the scholars cited here</string>
     <string name="q_hukm">What is the ruling for the %1$s in this case?</string>
     <string name="q_illa">What is the rationale of the %1$s?</string>
     <string name="q_what_if">If “%1$s” became %2$s, what would the %3$s rule?</string>

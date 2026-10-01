@@ -142,7 +142,7 @@ fun LabScreen(
         // الترتيب: النقرة تُلحق العنصر بموضعه التالي، وتظهر رتبته؛ وغيره اختيار
         val ordering = ex.correct is Answer.Order
         Chips(ex.options.map { it.ref }, { it in picked }, { ref ->
-            val label = optionLabel(data, ui, ref)
+            val label = optionLabel(data, ui, ref, ex.masalaId)
             if (ordering && ref in picked) "${picked.indexOf(ref) + 1}. $label" else label
         }) { ref ->
             if (grade != null) return@Chips
@@ -168,8 +168,8 @@ fun LabScreen(
             Text(stringResource(if (g.correct) R.string.correct else R.string.incorrect), style = MaterialTheme.typography.titleMedium)
             if (!g.correct) {
                 val right = when (val c = ex.correct) {
-                    is Answer.Choice -> c.refs.map { optionLabel(data, ui, it) }.joinToString(" · ")
-                    is Answer.Order -> c.refs.mapIndexed { i, r -> "${i + 1}. " + optionLabel(data, ui, r) }.joinToString(" · ")
+                    is Answer.Choice -> c.refs.map { optionLabel(data, ui, it, ex.masalaId) }.joinToString(" · ")
+                    is Answer.Order -> c.refs.mapIndexed { i, r -> "${i + 1}. " + optionLabel(data, ui, r, ex.masalaId) }.joinToString(" · ")
                     // ⛔ لا رمزَ خطوةٍ خاماً (INV-11): نصُّها بمفتاحها إن وُجد، وإلا رقمُها
                     // (مسارٌ لا تبلغه الجلسةُ اليوم: `buildSession` لا يولّد STEPWISE)
                     is Answer.Steps -> c.steps.mapIndexed { i, st -> stepText(st.code, i + 1) }.joinToString(" · ")
@@ -194,7 +194,7 @@ private fun valueText(v: Any?): String = when (v) {
 @Composable
 fun prompt(data: Loaded, ui: UiState, ex: Exercise): String {
     val t = data.texts
-    val scope = ex.scope?.let { t.madhhab(it, ui.lang) } ?: ""
+    val scope = ex.scope?.let { scopeName(data, ui, ex.masalaId, it) } ?: ""
     return when (ex.kind) {
         Kind.FACTS -> stringResource(R.string.q_facts, scope)
         Kind.SHART_MANI_SABAB -> stringResource(R.string.q_role, t.label(ex.focus["variable"] as String, ui.lang))
@@ -211,15 +211,31 @@ fun prompt(data: Loaded, ui: UiState, ex: Exercise): String {
 }
 
 @Composable
-fun optionLabel(data: Loaded, ui: UiState, ref: String): String = when {
+fun optionLabel(data: Loaded, ui: UiState, ref: String, masalaId: String? = null): String = when {
     ref.all { it.isUpperCase() || it == '_' } -> data.texts.hukm(ref, ui.lang)
     ref in MADHHABS -> data.texts.madhhab(ref, ui.lang)
+    ref == OTHER_SCOPE -> scopeName(data, ui, masalaId, ref)
     ref in listOf("shart", "mani", "sabab") -> codeText("role", ref)
     ref in ExerciseGen.SABAB_TYPES -> codeText("sabab", ref)
     ref in ExerciseGen.USUL_TAGS -> codeText("usul", ref)
     // اسمُ القائل كما في مصدره معزولُ الاتجاه: لا تنقلب أقواسُه «(في أحد قوليه)» في الواجهة الأخرى
     ref.startsWith("qawl:") -> bidi(data.texts.label(ref, ui.lang))
     else -> data.texts.label(ref, ui.lang)
+}
+
+/** النطاقُ غيرُ المذهبيّ في الحزمة («other»: إجماعٌ أو صحابيٌّ أو قائلٌ مسمّى) — لا يُعرض رمزُه خاماً (INV-11). */
+const val OTHER_SCOPE = "other"
+
+/**
+ * اسمُ نطاق السؤال: المذهبُ باسمه، وغيرُه بأسماء قائليه في المسألة كما سمّاهم الكتاب
+ * («إجماع علماء المسلمين»، «ابن مسعود»)؛ ولا يبلغ المستخدمَ رمزٌ خام.
+ */
+@Composable
+fun scopeName(data: Loaded, ui: UiState, masalaId: String?, scope: String): String {
+    if (scope in MADHHABS) return data.texts.madhhab(scope, ui.lang)
+    val holders = masalaId?.let { m -> data.graph.qawlsOf(m).filter { it.str("madhhab") == scope } }.orEmpty()
+        .map { bidi(data.texts.label(it.str("id"), ui.lang)) }.distinct()
+    return holders.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: stringResource(R.string.scope_other)
 }
 
 /** نصُّ خطوةٍ برمزها (`faraid:taqdir` ← `faraid_taqdir`) إن كان له مفتاح، وإلا «الخطوة n». */

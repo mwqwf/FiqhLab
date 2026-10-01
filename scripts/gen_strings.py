@@ -156,6 +156,7 @@ S = [
     ("khilaf_note", "ولكلّ قول شروطه؛ افتح عدسة «طالب» لتراها.", "Each opinion has its own conditions; open the Student lens to see them."),
     ("q_facts", "أيّ هذه الوقائع مؤثرة في الحكم عند %1$s؟", "Which of these facts affect the ruling for the %1$s?"),
     ("q_role", "ما دور «%1$s» في الحكم؟", "What role does “%1$s” play in the ruling?"),
+    ("scope_other", "القائلين في هذا الموضع", "the scholars cited here"),
     ("q_hukm", "ما الحكم عند %1$s في هذه الواقعة؟", "What is the ruling for the %1$s in this case?"),
     ("q_illa", "ما علّة قول %1$s؟", "What is the rationale of the %1$s?"),
     ("q_what_if", "لو صار «%1$s»: %2$s، فما الحكم عند %3$s؟", "If “%1$s” became %2$s, what would the %3$s rule?"),
