@@ -46,7 +46,8 @@ def compile_corpus(c: Corpus, out: Path, schema_version: int = 1) -> dict:
         elif t == "DecisionTable":
             db.execute("INSERT INTO decision VALUES(?,?,?)",
                        (e["masala_id"], e["source_scope"], json.dumps(e, ensure_ascii=False, sort_keys=True)))
-        elif t == "Term":
+        elif t == "Term" and not k.startswith("term:camp."):
+            # معجمُ المعسكرات أسماءُ عرضٍ لا تُبحث (D-143، ومثلُه فهرسُ المحرك)
             # المصطلح يُبحث بعربيّه وبكل حروفه اللاتينية وبمعانيه، ويردّ إلى معرّفه
             for form in [e["ar"], *e["translit"]]:
                 db.execute("INSERT INTO search VALUES(?,?,?)", (normalize(form), "*", k))

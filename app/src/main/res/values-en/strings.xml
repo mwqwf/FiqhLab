@@ -134,12 +134,12 @@
     <string name="w_not">not</string>
     <string name="when_cond">provided: %1$s</string>
     <string name="khilaf_note">Each opinion has its own conditions; open the Student lens to see them.</string>
-    <string name="q_facts">Which of these facts affect the ruling for the %1$s?</string>
+    <string name="q_facts">Which of these facts affect the ruling according to %1$s?</string>
     <string name="q_role">What role does “%1$s” play in the ruling?</string>
     <string name="scope_other">the scholars cited here</string>
-    <string name="q_hukm">What is the ruling for the %1$s in this case?</string>
-    <string name="q_illa">What is the rationale of the %1$s?</string>
-    <string name="q_what_if">If “%1$s” became %2$s, what would the %3$s rule?</string>
+    <string name="q_hukm">What is the ruling according to %1$s in this case?</string>
+    <string name="q_illa">What is the rationale given by %1$s?</string>
+    <string name="q_what_if">If “%1$s” became %2$s, what would the ruling be according to %3$s?</string>
     <string name="q_order">Order the reasoning chain from evidence to opinion</string>
     <string name="q_sabab">What type of cause underlies this disagreement?</string>
     <string name="q_attribution">Who held: %1$s?</string>

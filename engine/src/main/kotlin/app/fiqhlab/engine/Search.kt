@@ -45,7 +45,8 @@ class SearchIndex(graph: Graph) {
 
     private val docs = buildList {
         for (t in graph.of("Text")) add(Doc(t.str("owner_ref"), t.str("lang"), Normalizer.tokens(t.str("body")).toSet()))
-        for (t in graph.of("Term")) {
+        // معجمُ المعسكرات أسماءٌ تُعرض بها الأقوال، لا مصطلحاتٌ تُبحث: نتيجتُها صفٌّ لا يفتح شيئاً (D-143)
+        for (t in graph.of("Term").filterNot { it.str("id").startsWith(Texts.CAMP) }) {
             val forms = listOf(t.str("ar")) + t.strs("translit")
             add(Doc(t.str("id"), "*", forms.flatMap(Normalizer::tokens).toSet()))
             @Suppress("UNCHECKED_CAST")
@@ -69,6 +70,11 @@ class SearchIndex(graph: Graph) {
 
 /** نصوص العرض من L0 وL2 وL3 (D-008): الحكم من رمزه، والعربي متاح دائماً. */
 class Texts(private val g: Graph) {
+    companion object {
+        /** بادئةُ معجم المعسكرات: أسماءُ أصحاب الأقوال الثابتة بلغاتها (D-143). */
+        const val CAMP = "term:camp."
+    }
+
     private val byKey = g.of("Text").groupBy { it.str("key") }
 
     fun text(key: String?, lang: String, level: String = "student"): String? {
@@ -86,6 +92,40 @@ class Texts(private val g: Graph) {
 
     fun madhhab(code: String, lang: String) = term("term:madhhab.$code", lang)
 
+    // معجمُ المعسكرات الثابتة (`term:camp.*` في claims/common/terms_camps.jsonl): الاسمُ كما في الكتاب
+    // مطبَّعاً ⇐ مصطلحُه. والمطابقةُ بالمطبِّع لا بالحرف («مالك واصحابه» = «مالك وأصحابه»).
+    private val camps: Map<String, Entity> by lazy {
+        g.of("Term").filter { it.str("id").startsWith(CAMP) }.associateBy { Normalizer.normalize(it.str("ar")) }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun campGloss(holder: String, lang: String): String? =
+        (camps[Normalizer.normalize(holder)]?.get("gloss") as? Map<String, String>)?.get(lang)?.takeIf { it.isNotBlank() }
+
+    /**
+     * صاحبُ القول بلغة العرض (INV-11 · D-021 · D-044 · D-143):
+     * - بالعربية: اسمُه كما سمّاه الكتاب («الخرقي» لا «الحنابلة»)، وإلا اسمُ مذهبه.
+     * - بغيرها: ترجمتُه من معجم المعسكرات إن كان معسكراً ثابتاً («الجمهور»، «الشافعي»)، وإلا اسمُ
+     *   مذهبه إن سمّاه الكتاب. وإلا **null**: لا اسمَ له بهذه اللغة، فيضع العارضُ بديلاً عامّاً من موارد
+     *   الواجهة ويعرض الاسمَ العربيَّ (`holderOriginal`) سطراً مستقلاً مقتبساً.
+     * ⛔ لا يُترجم اسمٌ مقتبسٌ من الكتاب ترجمةً مخترعة (D-039)، ولا يُدمج حرفٌ عربيٌّ في جملةٍ بلغةٍ أخرى.
+     */
+    fun holderName(qawlId: String, lang: String): String? {
+        val q = g[qawlId] ?: return null
+        val holder = q.strOrNull("holder")?.takeIf { it.isNotBlank() }
+        val code = q.str("madhhab")
+        if (lang == "ar") return holder ?: madhhab(code, lang)
+        holder?.let { h -> campGloss(h, lang)?.let { return it } }
+        return if (code != "other" && g["term:madhhab.$code"] != null) madhhab(code, lang) else null
+    }
+
+    /** الاسمُ العربيُّ كما في الكتاب حين لم يُترجم إلى لغة العرض — يُعرض مقتبساً في سطرٍ مستقلّ (INV-11). */
+    fun holderOriginal(qawlId: String, lang: String): String? {
+        if (lang == "ar") return null
+        val holder = g[qawlId]?.strOrNull("holder")?.takeIf { it.isNotBlank() } ?: return null
+        return holder.takeIf { campGloss(it, lang) == null }
+    }
+
     fun hukm(code: String, lang: String) = term("term:hukm.${code.lowercase()}", lang)
 
     /** عنوان أي كيان له مفتاح اسم أو عنوان. */
@@ -98,7 +138,10 @@ class Texts(private val g: Graph) {
             ref.startsWith("term:") -> term(ref, lang)
             // القولُ يُنسب إلى صاحبه المسمّى إن سمّاه الكتاب («الخرقي»، «ابن مسعود»)، وإلا فمذهبُه:
             // «الحكاية قبل الدعوى» (D-021) تقتضي أن يُرى الاسمُ كما هو في المصدر.
-            ref.startsWith("qawl:") -> e.strOrNull("holder")?.takeIf { it.isNotBlank() } ?: madhhab(e.str("madhhab"), lang)
+            // وبغير العربية اسمُه المترجم إن كان له، وإلا الاسمُ العربيُّ كما هو (سطرُ عنوانٍ مستقلّ لا جملة؛
+            // والجملُ تبنيها الواجهةُ من `holderName` ببديلٍ عامّ)
+            ref.startsWith("qawl:") -> holderName(ref, lang) ?: e.strOrNull("holder")?.takeIf { it.isNotBlank() }
+                ?: madhhab(e.str("madhhab"), lang)
             else -> ref
         }
     }
@@ -142,13 +185,14 @@ class Texts(private val g: Graph) {
     @Suppress("UNCHECKED_CAST")
     fun conditionOf(qawl: Entity): Expr = Expr.from((qawl["ruling"] as Map<String, Any?>)["conditions"])
 
-    fun renderQawl(qawlId: String, lang: String, level: String = "student"): String {
+    /** `cited`: البديلُ العامّ بلغة العرض (من موارد الواجهة) لصاحب قولٍ لا اسمَ له بها — انظر `holderName`. */
+    fun renderQawl(qawlId: String, lang: String, level: String = "student", cited: String? = null): String {
         val q = g.require(qawlId)
         val m = g.require(q.str("masala_id"))
         val pattern = g["tpl:qawl.$lang"]?.str("pattern") ?: "{madhhab}: {hukm} — {question}"
         // صاحبُ القول كما سمّاه الكتاب أولى من اسم المذهب: «الخرقي» لا «الحنابلة» (D-021)
         return pattern
-            .replace("{madhhab}", q.strOrNull("holder")?.takeIf { it.isNotBlank() } ?: madhhab(q.str("madhhab"), lang))
+            .replace("{madhhab}", holderName(qawlId, lang) ?: cited ?: label(qawlId, lang))
             .replace("{hukm}", hukm(ExerciseGen.rulingOf(q), lang))
             .replace("{question}", text(m.strOrNull("question_key") ?: m.str("title_key"), lang, level) ?: "")
     }
