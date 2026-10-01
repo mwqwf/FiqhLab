@@ -8,3 +8,5 @@ packs/**/manifest.json text eol=lf
 packs_dev/**/manifest.json text eol=lf
 # INV-14: مرجعُ القرآن يُحفظ بايتاً ببايت (بصمتُه مثبّتة في quran_guard)
 factory/data/quran/*.jz binary
+# أمان البيانات: بايتاتُ قالب Google والإقرار تُحفظ كما هي (CRLF) لأن بصمتها في الإيصال
+ops/play/*.csv -text

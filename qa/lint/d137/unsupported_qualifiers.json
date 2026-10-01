@@ -1,0 +1,168 @@
+{
+ "hits": [
+  {
+   "claim": "claim:704d6e7accc7b357",
+   "qawl": "qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.hanbali.2",
+   "masala": "masala:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth",
+   "holder": "أحمد (في ظاهر المذهب)",
+   "rank": "unknown",
+   "hukm": "JAIZ",
+   "trust": "R3",
+   "source_kind": "paren",
+   "qualifier": "في ظاهر المذهب",
+   "missing": [
+    "zahir"
+   ],
+   "page": 162,
+   "excerpt": "وما ليس بمضمون بشيء. مما ذكرنا لم يمنع الميراث كالقتل قصاصا أو حدا أو دفاعا عن نفسه وقتل العادل الباغي",
+   "window": "العمد والخطا وما جري مجري الخطا كالقتل بالسبب وقتل الصبي والمجنون والنايم وما ليس بمضمون بشيء. مما ذكرنا لم يمنع الميراث كالقتل قصاصا او حدا او دفاعا عن نفسه وقتل العادل الباغي او من قصد مصلحه"
+  },
+  {
+   "claim": "claim:f5b9f64a7013fecd",
+   "qawl": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanbali.2",
+   "masala": "masala:faraid.b170.islam_kafir_qabla_qismat_mirath",
+   "holder": "أبو طالب عن أحمد (المشهور)",
+   "rank": "unknown",
+   "hukm": "MUNTAFI",
+   "trust": "R3",
+   "source_kind": "paren",
+   "qualifier": "المشهور",
+   "missing": [
+    "mashhur"
+   ],
+   "page": 172,
+   "excerpt": "ونقل أبو طالب فيمن أسلم بعد الموت لا يرث قد وجبت المواريث لأهلها",
+   "window": "ونقل ابو طالب فيمن اسلم بعد الموت لا يرث قد وجبت المواريث لاهلها"
+  },
+  {
+   "claim": "claim:6d2d9ca5edfc7cd9",
+   "qawl": "qawl:faraid.b178.irth_bi_jami_al_qarabat.shafii.4",
+   "masala": "masala:faraid.b178.irth_bi_jami_al_qarabat",
+   "holder": "الشافعي في الصحيح عنه",
+   "rank": "qawl",
+   "hukm": "MUNTAFI",
+   "trust": "R1",
+   "source_kind": "rank",
+   "qualifier": "qawl",
+   "missing": [
+    "qawl"
+   ],
+   "page": 180,
+   "excerpt": "وهو الصحيح عن الشافعي",
+   "window": "قال الحسن والزهري والاوزاعي ومالك والليث وحماد وهو الصحيح عن الشافعي،"
+  },
+  {
+   "claim": "claim:920cf346c494c1c2",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.hanbali",
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "holder": "الخرقي وأحمد في أظهر الروايتين",
+   "rank": "unknown",
+   "hukm": "THABIT",
+   "trust": "R3",
+   "source_kind": "tail",
+   "qualifier": "في اظهر الروايتين",
+   "missing": [
+    "riwaya",
+    "zahir"
+   ],
+   "page": 46,
+   "excerpt": "ويرد على كل أهل الفرائض على قدر ميراثهم الا الزوج والزوجة ) وجملة ذلك أن الميت إذا لم يخلف وارثا الا ذوي فروض ولا يستوعب المال كالبنات والاخوات والجدات فان الفاضل عن ذوي الفروض يرد عليهم",
+   "window": "ويرد علي كل اهل الفرايض علي قدر ميراثهم الا الزوج والزوجه ) وجمله ذلك ان الميت اذا لم يخلف وارثا الا ذوي فروض ولا يستوعب المال كالبنات والاخوات والجدات فان الفاضل عن ذوي الفروض يرد عليهم علي قدر فروضهم الا الزوج والزوجه"
+  },
+  {
+   "claim": "claim:1fa76539501daba0",
+   "qawl": "qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.hanbali",
+   "masala": "masala:faraid.b58.jaddah_abawiyyah_hayat_ibn",
+   "holder": "أحمد بن حنبل (ظاهر مذهبه)",
+   "rank": "riwaya",
+   "hukm": "THABIT",
+   "trust": "R3",
+   "source_kind": "paren",
+   "qualifier": "ظاهر مذهبه",
+   "missing": [
+    "zahir"
+   ],
+   "page": 294,
+   "excerpt": "وقال آخرون ترث الجدة مع ابنها وهو مروى عن عمر وابن مسعود وجماعة من الصحابة وبه قال شريح وعطاء وابن سيرين واحمد وهو قول الفقهاء المصريين",
+   "window": "قال مالك والشافعي وابو حنيفه وداود وقال اخرون ترث الجده مع ابنها وهو مروي عن عمر وابن مسعود وجماعه من الصحابه وبه قال شريح وعطاء وابن سيرين واحمد وهو قول الفقهاء المصريين وعمده من حجب الجده بابنها ان"
+  },
+  {
+   "claim": "claim:1fa76539501daba0",
+   "qawl": "qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.hanbali",
+   "masala": "masala:faraid.b58.jaddah_abawiyyah_hayat_ibn",
+   "holder": "أحمد بن حنبل (ظاهر مذهبه)",
+   "rank": "riwaya",
+   "hukm": "THABIT",
+   "trust": "R3",
+   "source_kind": "rank",
+   "qualifier": "riwaya",
+   "missing": [
+    "riwaya"
+   ],
+   "page": 294,
+   "excerpt": "وقال آخرون ترث الجدة مع ابنها وهو مروى عن عمر وابن مسعود وجماعة من الصحابة وبه قال شريح وعطاء وابن سيرين واحمد وهو قول الفقهاء المصريين",
+   "window": "قال مالك والشافعي وابو حنيفه وداود وقال اخرون ترث الجده مع ابنها وهو مروي عن عمر وابن مسعود وجماعه من الصحابه وبه قال شريح وعطاء وابن سيرين واحمد وهو قول الفقهاء المصريين وعمده من حجب الجده بابنها ان"
+  },
+  {
+   "claim": "claim:181aac9f92102f89",
+   "qawl": "qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.hanafi",
+   "masala": "masala:faraid.b295.tawaruth_al_gharqa_wal_hadma",
+   "holder": "أبو حنيفة (رواية الطحاوي)",
+   "rank": "riwaya",
+   "hukm": "MUNTAFI",
+   "trust": "R2",
+   "source_kind": "paren",
+   "qualifier": "روايه الطحاوي",
+   "missing": [
+    "riwaya"
+   ],
+   "page": 186,
+   "excerpt": "وبه قال عمر بن عبد العزيز وأبو الزناد والزهري والاوتاعي وممالك والشافعي رضي الله عنهم وأبو حنيفة وأصحابه",
+   "window": "وبه قال عمر بن عبد العزيز وابو الزناد والزهري والاوتاعي وممالك والشافعي رضي الله عنهم وابو حنيفه واصحابه"
+  },
+  {
+   "claim": "claim:181aac9f92102f89",
+   "qawl": "qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.hanafi",
+   "masala": "masala:faraid.b295.tawaruth_al_gharqa_wal_hadma",
+   "holder": "أبو حنيفة (رواية الطحاوي)",
+   "rank": "riwaya",
+   "hukm": "MUNTAFI",
+   "trust": "R2",
+   "source_kind": "rank",
+   "qualifier": "riwaya",
+   "missing": [
+    "riwaya"
+   ],
+   "page": 186,
+   "excerpt": "وبه قال عمر بن عبد العزيز وأبو الزناد والزهري والاوتاعي وممالك والشافعي رضي الله عنهم وأبو حنيفة وأصحابه",
+   "window": "وبه قال عمر بن عبد العزيز وابو الزناد والزهري والاوتاعي وممالك والشافعي رضي الله عنهم وابو حنيفه واصحابه"
+  },
+  {
+   "claim": "claim:668db0ec0faeaa5b",
+   "qawl": "qawl:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.shafii",
+   "masala": "masala:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh",
+   "holder": "الشافعي (في أحد قوليه غير المشهور)",
+   "rank": "unknown",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "source_kind": "paren",
+   "qualifier": "في احد قوليه غير المشهور",
+   "missing": [
+    "mashhur"
+   ],
+   "page": 298,
+   "excerpt": "وأما الشافعي فعنه في هذه المسئلة قولان أحدهما انه لا يثبت النسب ولا يجب الميراث",
+   "window": "واما الشافعي فعنه في هذه المسيله قولان احدهما انه لا يثبت النسب ولا يجب الميراث"
+  }
+ ],
+ "census": {
+  "descriptive": 64,
+  "non_descriptive": 18,
+  "unlocated": 2,
+  "by_source": {
+   "paren": 38,
+   "rank": 18,
+   "tail": 8
+  }
+ }
+}

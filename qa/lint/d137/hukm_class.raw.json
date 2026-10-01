@@ -1,0 +1,986 @@
+{
+ "hits": [
+  {
+   "claim": "claim:0ee5e4a9aab1d2a7",
+   "qawl": "qawl:faraid.b130.miraath_al_abd.maliki",
+   "masala": "masala:faraid.b130.miraath_al_abd",
+   "question": "هل يرث العبد غيره أو يُورَث عنه؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 131,
+   "excerpt": "وبه قال الثوري ومالك والشافعي وإسحاق رضي الله عنه وأصحاب الرأي"
+  },
+  {
+   "claim": "claim:a91be81519b85a77",
+   "qawl": "qawl:faraid.b130.miraath_al_abd.shafii",
+   "masala": "masala:faraid.b130.miraath_al_abd",
+   "question": "هل يرث العبد غيره أو يُورَث عنه؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 131,
+   "excerpt": "وبه قال الثوري ومالك والشافعي وإسحاق رضي الله عنه وأصحاب الرأي"
+  },
+  {
+   "claim": "claim:3209baae20f22728",
+   "qawl": "qawl:faraid.b130.miraath_al_abd.hanafi",
+   "masala": "masala:faraid.b130.miraath_al_abd",
+   "question": "هل يرث العبد غيره أو يُورَث عنه؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أصحاب الرأي",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 131,
+   "excerpt": "وبه قال الثوري ومالك والشافعي وإسحاق رضي الله عنه وأصحاب الرأي"
+  },
+  {
+   "claim": "claim:b89836f3bd44a7fb",
+   "qawl": "qawl:faraid.b130.miraath_al_abd.other",
+   "masala": "masala:faraid.b130.miraath_al_abd",
+   "question": "هل يرث العبد غيره أو يُورَث عنه؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "ابن مسعود والحسن",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 130,
+   "excerpt": "الا ما روي عن ابن مسعود في رجل مات وترك أبا مملوكا يشترى من ماله ثم يعتق فيرث ، قاله الحسن"
+  },
+  {
+   "claim": "claim:ccecc484964fbe72",
+   "qawl": "qawl:faraid.b130.miraath_al_abd.other.2",
+   "masala": "masala:faraid.b130.miraath_al_abd",
+   "question": "هل يرث العبد غيره أو يُورَث عنه؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "طاوس",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 130,
+   "excerpt": "وحكي عن طاوس أن العبد يرث ويكون ما ورثه لسيده ككسبه"
+  },
+  {
+   "claim": "claim:4dbf5106504c7f3c",
+   "qawl": "qawl:faraid.b130.miraath_al_abd.hanbali.2",
+   "masala": "masala:faraid.b130.miraath_al_abd",
+   "question": "هل يرث العبد غيره أو يُورَث عنه؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "صاحب المغني (ولنا)",
+   "hukm": "LA_YAJUZ",
+   "trust": "R3",
+   "page": 130,
+   "excerpt": "ولنا أن فيه نقصا منم كونه موروثا فمنع كونه وارثا كالمرتد ويفارق الوصية فانها تصح لمولاه"
+  },
+  {
+   "claim": "claim:8749a6b2c1dc03e8",
+   "qawl": "qawl:faraid.b130.miraath_al_aseer.other",
+   "masala": "masala:faraid.b130.miraath_al_aseer",
+   "question": "هل يرث الأسير الذي مع الكفار إذا كانت حياته معلومة؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "عامة الفقهاء",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 131,
+   "excerpt": "ويرث الاسير الذي مع الكفار إذا علمت حياته في قول عامة الفقهاء"
+  },
+  {
+   "claim": "claim:4c04216f5c6d42ba",
+   "qawl": "qawl:faraid.b130.miraath_al_aseer.other.2",
+   "masala": "masala:faraid.b130.miraath_al_aseer",
+   "question": "هل يرث الأسير الذي مع الكفار إذا كانت حياته معلومة؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "سعيد بن المسيب",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 131,
+   "excerpt": "إلا سعيد بن المسيب فانه قال : لا يرث لانه عبد"
+  },
+  {
+   "claim": "claim:dbdbe0da0cd40350",
+   "qawl": "qawl:faraid.b130.miraath_al_mukatab.shafii",
+   "masala": "masala:faraid.b130.miraath_al_mukatab",
+   "question": "هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 131,
+   "excerpt": "انه عبد ما بقي عليه درهم لا يرث ولا يورث يروى ذلك عن عمر وزيد بن ثابت وابن عمر وعائشة وأم سلمة وعمر بن عبد العزيز والشافعي"
+  },
+  {
+   "claim": "claim:a95a67f30ab68796",
+   "qawl": "qawl:faraid.b130.miraath_al_mukatab.maliki",
+   "masala": "masala:faraid.b130.miraath_al_mukatab",
+   "question": "هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 132,
+   "excerpt": "روى الحكم عن علي وابن مسعود وشريح يعطى سيده من تركته ما بقى من كتابته ، فان فضل شيء كان لورثة المكاتب"
+  },
+  {
+   "claim": "claim:b006897e77431347",
+   "qawl": "qawl:faraid.b130.miraath_al_mukatab.hanafi",
+   "masala": "masala:faraid.b130.miraath_al_mukatab",
+   "question": "هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أبو حنيفة",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 132,
+   "excerpt": "وجعله أبو حنيفة عبداً ما دام حيا فاذا مات أدى من تركته باقي كتابته والبقي لورثته"
+  },
+  {
+   "claim": "claim:0f04e90a6d3bb591",
+   "qawl": "qawl:faraid.b130.miraath_al_mukatab.other.2",
+   "masala": "masala:faraid.b130.miraath_al_mukatab",
+   "question": "هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "عمر وزيد بن ثابت وابن عمر وعائشة وأم سلمة وعمر بن عبد العزيز",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 131,
+   "excerpt": "انه عبد ما بقي عليه درهم لا يرث ولا يورث يروى ذلك عن عمر وزيد بن ثابت وابن عمر وعائشة وأم سلمة وعمر بن عبد العزيز"
+  },
+  {
+   "claim": "claim:9e5c08a6078cc4dd",
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.maliki",
+   "masala": "masala:faraid.b134.mubaddad_inheritance",
+   "question": "هل يرث العبد المبعض ويورث أم لا؟ وكيف يكون ذلك؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "زيد بن ثابت ومالك والشافعي في القديم",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 134,
+   "excerpt": "وقال زيد بن ثابت لا يرث ولا يورث وأحكامه أحكام العبد، وبه قال مالك والشافعي رضي الله عنهما في القديم"
+  },
+  {
+   "claim": "claim:2b44f20214b56730",
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.shafii",
+   "masala": "masala:faraid.b134.mubaddad_inheritance",
+   "question": "هل يرث العبد المبعض ويورث أم لا؟ وكيف يكون ذلك؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي في القديم",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 134,
+   "excerpt": "وقال زيد بن ثابت لا يرث ولا يورث وأحكامه أحكام العبد، وبه قال مالك والشافعي رضي الله عنهما في القديم"
+  },
+  {
+   "claim": "claim:963d877f95a4eb30",
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.other.2",
+   "masala": "masala:faraid.b134.mubaddad_inheritance",
+   "question": "هل يرث العبد المبعض ويورث أم لا؟ وكيف يكون ذلك؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "ابن عباس والحسن وجابر بن زيد والشعبي والنخعي والحكم وحماد وابن أبي ليلى والثوري وأبو يوسف ومحمد واللؤلؤي ويحيى بن آدم وداود",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 134,
+   "excerpt": "وقال ابن عباس هو كالحر في جميع أحكامه، في توريثه والارث منه وغيرها وبه قال الحسن وجابر بن زيد والشعبي والنخعي والحكم وحماد وابن أبي ليلى والثوري وأبو يوسف ومحمد واللؤلؤي ومحي بن آدم وداود"
+  },
+  {
+   "claim": "claim:b0f4a9ba9229f581",
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.other",
+   "masala": "masala:faraid.b134.mubaddad_inheritance",
+   "question": "هل يرث العبد المبعض ويورث أم لا؟ وكيف يكون ذلك؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "علي وابن مسعود وعثمان البتي وحمزة الزيات وابن المبارك والمزني",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 134,
+   "excerpt": "وان مات له من يرثه فانه يرث ويورث ويوجب على قدر ما فيه من الحرية وهذا قول علي وابن مسعود رضي الله عنهما وبه قال عثمان التمي وحمزة الزيات وابن المبارك والمزني وأهل الظاهر"
+  },
+  {
+   "claim": "claim:6bce17a03afba72c",
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.zahiri",
+   "masala": "masala:faraid.b134.mubaddad_inheritance",
+   "question": "هل يرث العبد المبعض ويورث أم لا؟ وكيف يكون ذلك؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أهل الظاهر",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 134,
+   "excerpt": "وهذا قول علي وابن مسعود رضي الله عنهما وبه قال عثمان التمي وحمزة الزيات وابن المبارك والمزني وأهل الظاهر"
+  },
+  {
+   "claim": "claim:0b8c05895976efc1",
+   "qawl": "qawl:faraid.b158.mirath_qatil_amd.other.3",
+   "masala": "masala:faraid.b158.mirath_qatil_amd",
+   "question": "هل يرث القاتل عمداً من تركة المقتول شيئاً؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أهل العلم إلا ما حكي عن سعيد بن المسيب وابن جبير",
+   "hukm": "MANI",
+   "trust": "R1",
+   "page": 161,
+   "excerpt": "أجمع أهل العلم على أن قاتل العمد لا يرث من المقتول شيئا إلا ما حكي عن سعيد بن المسيب"
+  },
+  {
+   "claim": "claim:56eeb5872867fcfd",
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.hanbali",
+   "masala": "masala:faraid.b162.irth_alqatil_khata",
+   "question": "هل يرث القاتل خطأ من مال المقتول دون الدية؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أحمد",
+   "hukm": "LA_YAJUZ",
+   "trust": "R3",
+   "page": 162,
+   "excerpt": "فأما القتل خطأ فذهب كثير من أهل العلم إلى أنه لا يرث أيضا نص عليه أحمد ويروى ذلك عن عمر وعلي"
+  },
+  {
+   "claim": "claim:878f04ccb61d004a",
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.shafii",
+   "masala": "masala:faraid.b162.irth_alqatil_khata",
+   "question": "هل يرث القاتل خطأ من مال المقتول دون الدية؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 162,
+   "excerpt": "وبه قال شريح وعروة وطاوس وجابر بن زيد والنخعي والشعبي والثوري وشريك والحسن بن صالح ووكيع والشافعي"
+  },
+  {
+   "claim": "claim:c8c2ef8e413c0494",
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.hanafi",
+   "masala": "masala:faraid.b162.irth_alqatil_khata",
+   "question": "هل يرث القاتل خطأ من مال المقتول دون الدية؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أصحاب الرأي",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 162,
+   "excerpt": "الشافعي ويحيى بن آدم وأصحاب الرأي"
+  },
+  {
+   "claim": "claim:15931330f76aba57",
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.other",
+   "masala": "masala:faraid.b162.irth_alqatil_khata",
+   "question": "هل يرث القاتل خطأ من مال المقتول دون الدية؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "عمر وعلي وزيد وعبد الله بن مسعود وعبد الله بن عباس وأبو بكر وشريح وعروة وطاوس وجابر بن زيد والنخعي والشعبي والثوري وشريك والحسن بن صالح ووكيع ويحيى بن آدم",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 162,
+   "excerpt": "ويروى ذلك عن عمر وعلي وزيد وعبد الله بن مسعود وعبد الله بن عباس وروي نحوه عن أبي بكر رضي الله عنهم وبه قال شريح"
+  },
+  {
+   "claim": "claim:acb8d84c2f3c921a",
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.other.2",
+   "masala": "masala:faraid.b162.irth_alqatil_khata",
+   "question": "هل يرث القاتل خطأ من مال المقتول دون الدية؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "سعيد بن المسيب وعمرو بن شعيب وعطاء والحسن ومجاهد والزهري ومكحول والأوزاعي وابن أبي ذئب وأبي ثور وابن المنذر وعلي",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 162,
+   "excerpt": "وورثه قوم من المال دون الدية وروي ذلك عن سعيد بن المسيب وعمرو بن شعيب وعطاء ، والحسن ومجاهد والزهري ومكحول والأوزاعي وابن أبي ذئب وأبي ثور وابن المنذر"
+  },
+  {
+   "claim": "claim:f6c5262af5d8ad06",
+   "qawl": "qawl:faraid.b162.irth_alqatil_khata.zahiri",
+   "masala": "masala:faraid.b162.irth_alqatil_khata",
+   "question": "هل يرث القاتل خطأ من مال المقتول دون الدية؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "داود",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 162,
+   "excerpt": "وورثه قوم من المال دون الدية وروي ذلك عن سعيد بن المسيب وعمرو بن شعيب وعطاء ، والحسن ومجاهد والزهري ومكحول والأوزاعي وابن أبي ذئب وأبي ثور وابن المنذر وداود"
+  },
+  {
+   "claim": "claim:9964e8426b511753",
+   "qawl": "qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.shafii",
+   "masala": "masala:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth",
+   "question": "هل يمنع القتل الذي لا إثم فيه ولا ضمان (كالقتيل بحاد أو قصاص أو قتل العادل للباغي) من الإرث؟",
+   "verb": "يمنع",
+   "class": "mani",
+   "allowed": [
+    "MANI",
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي",
+   "hukm": "HARAM",
+   "trust": "R1",
+   "page": 163,
+   "excerpt": "وهذا ظاهر مذهب الشافعي أخذاً بظاهر لفظ الحديث ولأنه قاتل فأشبه الصبي والمجنون"
+  },
+  {
+   "claim": "claim:e3a846ef176c7436",
+   "qawl": "qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.hanbali",
+   "masala": "masala:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth",
+   "question": "هل يمنع القتل الذي لا إثم فيه ولا ضمان (كالقتيل بحاد أو قصاص أو قتل العادل للباغي) من الإرث؟",
+   "verb": "يمنع",
+   "class": "mani",
+   "allowed": [
+    "MANI",
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أحمد (في رواية صالح وعبد الله)",
+   "hukm": "HARAM",
+   "trust": "R3",
+   "page": 163,
+   "excerpt": "وعن أحمد رواية أخرى تدل على أن القتل يمنع الميراث بكل حال فإنه قال في رواية ابنه صالح وعبد الله لا يرث العادل الباغي"
+  },
+  {
+   "claim": "claim:f78bc96f32685313",
+   "qawl": "qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.hanafi",
+   "masala": "masala:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth",
+   "question": "هل يمنع القتل الذي لا إثم فيه ولا ضمان (كالقتيل بحاد أو قصاص أو قتل العادل للباغي) من الإرث؟",
+   "verb": "يمنع",
+   "class": "mani",
+   "allowed": [
+    "MANI",
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أبو حنيفة وصاحباه",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 163,
+   "excerpt": "وقال أبو حنيفة وصاحباه كل قتل لامأثم فيه لا يمنع الميراث كقتل الصبي والمجنون والنائم"
+  },
+  {
+   "claim": "claim:704d6e7accc7b357",
+   "qawl": "qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.hanbali.2",
+   "masala": "masala:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth",
+   "question": "هل يمنع القتل الذي لا إثم فيه ولا ضمان (كالقتيل بحاد أو قصاص أو قتل العادل للباغي) من الإرث؟",
+   "verb": "يمنع",
+   "class": "mani",
+   "allowed": [
+    "MANI",
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أحمد (في ظاهر المذهب)",
+   "hukm": "JAIZ",
+   "trust": "R3",
+   "page": 162,
+   "excerpt": "وما ليس بمضمون بشيء. مما ذكرنا لم يمنع الميراث كالقتل قصاصا أو حدا أو دفاعا عن نفسه وقتل العادل الباغي"
+  },
+  {
+   "claim": "claim:51a1e7c4bef24b62",
+   "qawl": "qawl:faraid.b166.inheritance_different_kufr_religions.hanafi",
+   "masala": "masala:faraid.b166.inheritance_different_kufr_religions",
+   "question": "هل يتوارث الكفار إذا اختلفت مللهم وأديانهم؟",
+   "verb": "يتوارث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أبو حنيفة والشافعي وداود وحماد وابن شبرمة ورواية عن أحمد",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 167,
+   "excerpt": "فروي عنه أن الكفر كله ملة واحدة يرث بعضهم بعضا . رواه عنه عن حرب واختاره الخلال ، وبه قال حماد وابن شبرمة وأبو حنيفة والشافعي وداود"
+  },
+  {
+   "claim": "claim:1bb8eb8493090cca",
+   "qawl": "qawl:faraid.b174.mirath_al_zandiq.hanbali",
+   "masala": "masala:faraid.b174.mirath_al_zandiq",
+   "question": "هل يورث الزنديق إذا مات أو قتل على زندقته؟",
+   "verb": "يورث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": null,
+   "hukm": "LA_YAJUZ",
+   "trust": "R3",
+   "page": 176,
+   "excerpt": "والزنديق كالمرتد لا يورث ، وقال مالك في الزنديق الذي يتهم بزني ورثته عند موته"
+  },
+  {
+   "claim": "claim:a98ef84af997467a",
+   "qawl": "qawl:faraid.b174.mirath_al_zandiq.maliki",
+   "masala": "masala:faraid.b174.mirath_al_zandiq",
+   "question": "هل يورث الزنديق إذا مات أو قتل على زندقته؟",
+   "verb": "يورث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 176,
+   "excerpt": "وقال مالك في الزنديق الذي يتهم بزني ورثته عند موته ماله لورثته من المسلمين مثل من يرتد اذا حضره الموت"
+  },
+  {
+   "claim": "claim:761e4b8f2a4bc9f9",
+   "qawl": "qawl:faraid.b182.inheritance_with_two_kinships.shafii",
+   "masala": "masala:faraid.b182.inheritance_with_two_kinships",
+   "question": "هل يورث الوارث الذي اجتمعت فيه قرابتان يصح الإرث بهما بجهتيه معاً أم بأقوى القرابتين فقط؟",
+   "verb": "يورث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي (في احتمال ابن شريح)",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 183,
+   "excerpt": "وقال ابن شريح يحتمل قول الشافعي رضي الله عنه توريثها بالقرابتين في المسئلتين لانه لم يمنع توريث الشخص بفرض وتعصيب"
+  },
+  {
+   "claim": "claim:0147af58c4f262bc",
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.hanbali",
+   "masala": "masala:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq",
+   "question": "إذا مات المتوارثان بغرق أو هدم وجُهل أيّهما مات أولاً، فهل يرث بعضهما من بعض؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أحمد بن حنبل",
+   "hukm": "JAIZ",
+   "trust": "R3",
+   "page": 186,
+   "excerpt": "فجهل أولهما موتا فان أحمد قال أذهب الى قول عمر وعلي وشريح وابراهيم والشعبي يرث بعضهم من بعض يعني من تلاد ماله دون طارفه"
+  },
+  {
+   "claim": "claim:8afc957771c8629f",
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.other",
+   "masala": "masala:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq",
+   "question": "إذا مات المتوارثان بغرق أو هدم وجُهل أيّهما مات أولاً، فهل يرث بعضهما من بعض؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أبو بكر الصديق وزيد وابن عباس ومعاذ والحسن بن علي وعمر بن عبد العزيز وأبو الزناد والزهري والأوزاعي",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 186,
+   "excerpt": "وروي عن أبي بكر الصديق وزيد وابن عباس ومعاذ والحسن بن علي رضي الله عنهم أنهم لم يورثوا بعضهم من بعض وجعلوا مال كل واحد الاحياء من ورثته"
+  },
+  {
+   "claim": "claim:3b662cff529266fd",
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.maliki",
+   "masala": "masala:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq",
+   "question": "إذا مات المتوارثان بغرق أو هدم وجُهل أيّهما مات أولاً، فهل يرث بعضهما من بعض؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك",
+   "hukm": "LA_YAJUZ",
+   "trust": "R2",
+   "page": 186,
+   "excerpt": "وبه قال عمر بن عبد العزيز وأبو الزناد والزهري والاوتاعي وممالك والشافعي رضي الله عنهم وأبو حنيفة وأصحابه"
+  },
+  {
+   "claim": "claim:2b2337f8531a550b",
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.maliki",
+   "masala": "masala:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq",
+   "question": "إذا مات المتوارثان بغرق أو هدم وجُهل أيّهما مات أولاً، فهل يرث بعضهما من بعض؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك",
+   "hukm": "LA_YAJUZ",
+   "trust": "R2",
+   "page": 297,
+   "excerpt": "فذهب مالك وأهل المدينة الى أنهم لا يورث بعضهم من بعضهم وان ميراثهم جميعاً لمن بقى من قرابتهم الوارثين أو لبيت المال"
+  },
+  {
+   "claim": "claim:c45467ba437f86da",
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.shafii",
+   "masala": "masala:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq",
+   "question": "إذا مات المتوارثان بغرق أو هدم وجُهل أيّهما مات أولاً، فهل يرث بعضهما من بعض؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي",
+   "hukm": "LA_YAJUZ",
+   "trust": "R2",
+   "page": 186,
+   "excerpt": "وبه قال عمر بن عبد العزيز وأبو الزناد والزهري والاوتاعي وممالك والشافعي رضي الله عنهم وأبو حنيفة وأصحابه"
+  },
+  {
+   "claim": "claim:fac42b74404ce473",
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.shafii",
+   "masala": "masala:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq",
+   "question": "إذا مات المتوارثان بغرق أو هدم وجُهل أيّهما مات أولاً، فهل يرث بعضهما من بعض؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي",
+   "hukm": "LA_YAJUZ",
+   "trust": "R2",
+   "page": 297,
+   "excerpt": "وبه قال الشافعي وأبو حنيفة وأصحابه فيما حكى عنه الطحاوى"
+  },
+  {
+   "claim": "claim:3b77c91b877cb958",
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.hanafi",
+   "masala": "masala:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq",
+   "question": "إذا مات المتوارثان بغرق أو هدم وجُهل أيّهما مات أولاً، فهل يرث بعضهما من بعض؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أبو حنيفة وأصحابه",
+   "hukm": "LA_YAJUZ",
+   "trust": "R2",
+   "page": 186,
+   "excerpt": "وبه قال عمر بن عبد العزيز وأبو الزناد والزهري والاوتاعي وممالك والشافعي رضي الله عنهم وأبو حنيفة وأصحابه"
+  },
+  {
+   "claim": "claim:389ef1c3bec6c777",
+   "qawl": "qawl:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq.hanafi",
+   "masala": "masala:faraid.b186.gharaqa_mutawarithan_jahl_as_sabiq",
+   "question": "إذا مات المتوارثان بغرق أو هدم وجُهل أيّهما مات أولاً، فهل يرث بعضهما من بعض؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أبو حنيفة وأصحابه",
+   "hukm": "LA_YAJUZ",
+   "trust": "R2",
+   "page": 297,
+   "excerpt": "وبه قال الشافعي وأبو حنيفة وأصحابه فيما حكى عنه الطحاوى"
+  },
+  {
+   "claim": "claim:346a1748cc69cf85",
+   "qawl": "qawl:faraid.b190.hajb_man_la_yarith_bi_mani.other",
+   "masala": "masala:faraid.b190.hajb_man_la_yarith_bi_mani",
+   "question": "هل يحجب من منع من الميراث لمانع (كالقاتل والكافر والرقيق) غيره من الورثة حجب نقصان كالأم والزوجين؟",
+   "verb": "يحجب",
+   "class": "mani",
+   "allowed": [
+    "MANI",
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "عامة أهل العلم من الصحابة والتابعين",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 192,
+   "excerpt": "من لم يرث لمعنى فيه كالمخالف في الدين والرقيق والقاتل فهذا لا يحجب غيره في قول عامة أهل العلم من الصحابة والتابعين"
+  },
+  {
+   "claim": "claim:8d1356fd02da29e5",
+   "qawl": "qawl:faraid.b190.hajb_man_la_yarith_bi_mani.other.2",
+   "masala": "masala:faraid.b190.hajb_man_la_yarith_bi_mani",
+   "question": "هل يحجب من منع من الميراث لمانع (كالقاتل والكافر والرقيق) غيره من الورثة حجب نقصان كالأم والزوجين؟",
+   "verb": "يحجب",
+   "class": "mani",
+   "allowed": [
+    "MANI",
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "ابن مسعود وأبو ثور",
+   "hukm": "JAIZ",
+   "trust": "R2",
+   "page": 192,
+   "excerpt": "إلا ابن مسعود ومن وافقه فانهم يحجبون الام والزوجين بالوالد الكافر والقاتل والرقيق ويحجبون الام بالاخوة الذين هم كذلك ، وبه قال أبو ثور وداود"
+  },
+  {
+   "claim": "claim:1c8708966c391e82",
+   "qawl": "qawl:faraid.b190.hajb_man_la_yarith_bi_mani.other.2",
+   "masala": "masala:faraid.b190.hajb_man_la_yarith_bi_mani",
+   "question": "هل يحجب من منع من الميراث لمانع (كالقاتل والكافر والرقيق) غيره من الورثة حجب نقصان كالأم والزوجين؟",
+   "verb": "يحجب",
+   "class": "mani",
+   "allowed": [
+    "MANI",
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "ابن مسعود وأبو ثور",
+   "hukm": "JAIZ",
+   "trust": "R2",
+   "page": 297,
+   "excerpt": "وكان ابن مسعود يحجب بهؤلاء الثلاثة دون ان يو رثهم أعنى بأهل الكتاب وبأنه عبيد وبالقاتلين عمداً و به قال داود وأبو ثور"
+  },
+  {
+   "claim": "claim:fdb9ce61cdfd67f9",
+   "qawl": "qawl:faraid.b190.hajb_man_la_yarith_bi_mani.zahiri",
+   "masala": "masala:faraid.b190.hajb_man_la_yarith_bi_mani",
+   "question": "هل يحجب من منع من الميراث لمانع (كالقاتل والكافر والرقيق) غيره من الورثة حجب نقصان كالأم والزوجين؟",
+   "verb": "يحجب",
+   "class": "mani",
+   "allowed": [
+    "MANI",
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "داود",
+   "hukm": "JAIZ",
+   "trust": "R2",
+   "page": 192,
+   "excerpt": "إلا ابن مسعود ومن وافقه فانهم يحجبون الام والزوجين بالوالد الكافر والقاتل والرقيق ويحجبون الام بالاخوة الذين هم كذلك ، وبه قال أبو ثور وداود"
+  },
+  {
+   "claim": "claim:7a7773ab195b0626",
+   "qawl": "qawl:faraid.b190.hajb_man_la_yarith_bi_mani.zahiri",
+   "masala": "masala:faraid.b190.hajb_man_la_yarith_bi_mani",
+   "question": "هل يحجب من منع من الميراث لمانع (كالقاتل والكافر والرقيق) غيره من الورثة حجب نقصان كالأم والزوجين؟",
+   "verb": "يحجب",
+   "class": "mani",
+   "allowed": [
+    "MANI",
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "داود",
+   "hukm": "JAIZ",
+   "trust": "R2",
+   "page": 297,
+   "excerpt": "وكان ابن مسعود يحجب بهؤلاء الثلاثة دون ان يو رثهم أعنى بأهل الكتاب وبأنه عبيد وبالقاتلين عمداً و به قال داود وأبو ثور"
+  },
+  {
+   "claim": "claim:959e5343f2645187",
+   "qawl": "qawl:faraid.b301.islam_al_warith_qabl_al_qisma.other",
+   "masala": "masala:faraid.b301.islam_al_warith_qabl_al_qisma",
+   "question": "هل يرث الوارث الكافر إذا أسلم بعد موت المورث المسلم وقبل قسمة الميراث؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الجمهور",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 302,
+   "excerpt": "فقال الجمهور انما يعتبر في ذلك وقت الموت فن كان اليوم الذي مات فيه المسلم وارثه ليس بمسلم لم يرثه أصلا سواء أسلم قبل قسم الميرات أو بعده"
+  },
+  {
+   "claim": "claim:ecc265133d5fb747",
+   "qawl": "qawl:faraid.b301.islam_al_warith_qabl_al_qisma.other.2",
+   "masala": "masala:faraid.b301.islam_al_warith_qabl_al_qisma",
+   "question": "هل يرث الوارث الكافر إذا أسلم بعد موت المورث المسلم وقبل قسمة الميراث؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الحسن وقتادة وجماعة",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 302,
+   "excerpt": "وقالت طائفة منهم الحسن وقتادة وجماعة المعتبر في ذلك يوم القسم"
+  },
+  {
+   "claim": "claim:a03a20ffacb1906e",
+   "qawl": "qawl:faraid.b301.mirath_al_qatil.other",
+   "masala": "masala:faraid.b301.mirath_al_qatil",
+   "question": "هل يرث القاتل من مال مقتوله؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "قوم",
+   "hukm": "HARAM",
+   "trust": "R1",
+   "page": 302,
+   "excerpt": "فقال قوم لا يرث القاتل أصلا من قتله"
+  },
+  {
+   "claim": "claim:e8c8fb9cad30ae19",
+   "qawl": "qawl:faraid.b301.mirath_al_qatil.other.2",
+   "masala": "masala:faraid.b301.mirath_al_qatil",
+   "question": "هل يرث القاتل من مال مقتوله؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "آخرون وهم الأقل",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 302,
+   "excerpt": "وقال آخر ون يرث القاتل وهم الاقل"
+  },
+  {
+   "claim": "claim:5972933c4be52d1c",
+   "qawl": "qawl:faraid.b301.mirath_al_qatil.maliki",
+   "masala": "masala:faraid.b301.mirath_al_qatil",
+   "question": "هل يرث القاتل من مال مقتوله؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك واصحابه",
+   "hukm": "HARAM",
+   "trust": "R1",
+   "page": 302,
+   "excerpt": "وفرق قوم بين الخطأ والعمد فقال والايراث فى العمد شيئاً و يرث في الخطأ الا من الدية وهو قول مالك واصحابه"
+  },
+  {
+   "claim": "claim:82066d94cb0afa3e",
+   "qawl": "qawl:faraid.b301.mirath_al_qatil.maliki.2",
+   "masala": "masala:faraid.b301.mirath_al_qatil",
+   "question": "هل يرث القاتل من مال مقتوله؟",
+   "verb": "يرث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك واصحابه",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 302,
+   "excerpt": "و يرث في الخطأ الا من الدية وهو قول مالك واصحابه"
+  },
+  {
+   "claim": "claim:c56c2b27beb64642",
+   "qawl": "qawl:faraid.b304.wirathat_al_nisa_lil_wala.other",
+   "masala": "masala:faraid.b304.wirathat_al_nisa_lil_wala",
+   "question": "هل ترث المرأة ولاء من لم تباشر عتقه ولا جرّ إليها عتقه (كمُعتَق موروثها)؟",
+   "verb": "ترث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "جمهور العلماء",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 304,
+   "excerpt": "اجمع جمهور العلماء على ان النساء ليس لهن مدخل فى وراثة الولاء الا من باشرن عتقه با نفهن او ماجر اليهن من باشرن عتقه"
+  },
+  {
+   "claim": "claim:6ea25b3fc5130b19",
+   "qawl": "qawl:faraid.b304.wirathat_al_nisa_lil_wala.other.2",
+   "masala": "masala:faraid.b304.wirathat_al_nisa_lil_wala",
+   "question": "هل ترث المرأة ولاء من لم تباشر عتقه ولا جرّ إليها عتقه (كمُعتَق موروثها)؟",
+   "verb": "ترث",
+   "class": "irth",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "شريح",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 305,
+   "excerpt": "وانهن لا يرثن معتق من يرثه الا ما حكى عن شريح وعمده انه لما كان لها ولاء ما اعْتَقْت بنفسها كان لها ولاء ما اعْتَقه موروثها قياساً على الرجل"
+  }
+ ],
+ "census": {
+  "classified": {
+   "يعصب": 3,
+   "يرث": 25,
+   "يورث": 6,
+   "يتوارث": 10,
+   "ترث": 10,
+   "تحجب": 5,
+   "يمنع": 1,
+   "يجوز": 5,
+   "يحجب": 10,
+   "يسقط": 5,
+   "يعصبهن": 1,
+   "تسقط": 1
+  },
+  "unclassified": {
+   "فرض": 5,
+   "لبنت": 3,
+   "يقسم": 3,
+   "المال": 5,
+   "<بلا هل>": 32,
+   "يحسب": 1,
+   "يرجح": 1,
+   "ينقطع": 1,
+   "ينزل": 2,
+   "الباقي": 1,
+   "يقدم": 3,
+   "يعقل": 1,
+   "عصبه": 2,
+   "يلحق": 4,
+   "مال": 1,
+   "ليس": 1,
+   "يثبت": 8,
+   "يلزم": 1,
+   "تضم": 1,
+   "يدفع": 1,
+   "يحق": 1,
+   "يتبع": 1,
+   "يزول": 1,
+   "للام": 1,
+   "يكون": 2,
+   "تجب": 1,
+   "تقضي": 1,
+   "يعطي": 1,
+   "يختص": 1,
+   "يشارك": 1,
+   "تعول": 4,
+   "تقسم": 1,
+   "يشرك": 1,
+   "للجد": 2,
+   "يعاد": 1,
+   "يرد": 2,
+   "ياخذ": 2,
+   "الثلث": 1,
+   "يحكم": 1,
+   "ينتقل": 1,
+   "يعود": 1,
+   "يجر": 2,
+   "يرجع": 1,
+   "يزاد": 1,
+   "تقوم": 1,
+   "يفرض": 1,
+   "ينقص": 1,
+   "يعد": 1,
+   "الميراث": 1,
+   "تنزل": 1,
+   "المولي": 1,
+   "التسويه": 1,
+   "يسوي": 2,
+   "تعتبر": 1
+  }
+ }
+}

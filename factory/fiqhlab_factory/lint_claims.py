@@ -494,6 +494,385 @@ def nonbinary(c: Corpus, pack: str | None = None) -> list[dict]:
     return out
 
 
+# ═══════════════════ D-137: ثلاثةُ كواشف بعد الورقة البصرية الثالثة (المعيار: qa/audits/D137_criterion.md) ═══════════════════
+
+
+def _live_by_masala(c: Corpus, pack: str | None) -> dict[str, list[tuple[dict, dict]]]:
+    """المسألة ← [(الدعوى النشطة، قولها)] في المسائل غير المتقاعدة."""
+    by: dict[str, list[tuple[dict, dict]]] = {}
+    for k, q in _active_attributions(c, pack):
+        if (c.entities.get(q["masala_id"]) or {}).get("status") == "retired":
+            continue
+        by.setdefault(q["masala_id"], []).append((k, q))
+    return by
+
+
+def _questions(c: Corpus) -> dict[str, str]:
+    return {t["key"]: t["body"] for t in c.of("Text") if t.get("lang") == "ar"}
+
+
+# ─────────────────────────────── ٤. صنفُ الرمز ≠ صنفُ السؤال ───────────────────────────────
+
+
+def _hukms() -> set[str]:
+    from .extract import HUKMS
+    return set(HUKMS)
+
+
+# الأصنافُ بأفعالها (بعد التطبيع بالحرف) ورموزِها المسموحة — كلُّ رمزٍ من `extract.HUKMS` (اختبار)، لا رمزَ مخترَع.
+# «يحق» و«يثبت» خارج الجدول قصداً (المعيار §٤).
+VERB_CLASSES: dict[str, tuple[frozenset[str], frozenset[str]]] = {
+    "mani": (frozenset({"يمنع", "تمنع", "يحجب", "تحجب", "يحجبون", "يسقط", "تسقط", "يسقطون", "يبطل", "تبطل"}),
+             frozenset({"THABIT", "MUNTAFI", "MANI"})),
+    "jawaz": (frozenset({"يجوز", "تجوز", "يصح", "تصح", "يحل", "تحل"}),
+              frozenset({"JAIZ", "LA_YAJUZ", "SAHIH", "BATIL", "FASID", "MUBAH", "HARAM", "MAKRUH", "MANDUB", "WAJIB"})),
+    "irth": (frozenset({"يرث", "ترث", "يرثون", "يرثان", "يورث", "تورث", "يتوارث", "يتوارثان", "يعصب", "تعصب", "يعصبهن",
+                        "يعصبون", "يستحق", "تستحق"}),
+             frozenset({"THABIT", "MUNTAFI"})),
+}
+CLASS_AR = {"mani": "مانع (يمنع/يحجب/يسقط/يبطل)", "jawaz": "جواز/صحّة (يجوز/يصحّ)", "irth": "إرث (يرث/يعصّب/يستحقّ)"}
+_HAL_VERB = re.compile(r"(?:^|[\s،,؛:(])[وف]?هل\s+([^\s،,؛:؟?()]+)")
+
+
+def question_class(question: str) -> tuple[str | None, str]:
+    """(الصنف أو None، الفعل) — الفعلُ أوّلُ لفظٍ بعد أوّل «هل»، و«<بلا هل>» إن لم توجد."""
+    m = _HAL_VERB.search(normalize(question or ""))
+    if not m:
+        return None, "<بلا هل>"
+    verb = m.group(1)
+    for cls, (verbs, _allowed) in VERB_CLASSES.items():
+        if verb in verbs:
+            return cls, verb
+    return None, verb
+
+
+def hukm_class(c: Corpus, pack: str | None = None) -> dict:
+    """كلُّ قولٍ حيٍّ رمزُه خارج صنف فعل سؤاله، مع إحصاء الأسئلة المصنَّفة وغير المصنَّفة."""
+    ar = _questions(c)
+    hits, census = [], {"classified": {}, "unclassified": {}}
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        qt = ar.get((c.entities.get(mid) or {}).get("question_key", ""), "")
+        cls, verb = question_class(qt)
+        bucket = census["classified"] if cls else census["unclassified"]
+        bucket[verb] = bucket.get(verb, 0) + 1
+        if not cls:
+            continue
+        allowed = VERB_CLASSES[cls][1]
+        for k, q in rows:
+            h = q["ruling"]["hukm"]
+            if h in allowed:
+                continue
+            L0 = c.entities.get(k["locus_ids"][0]) if k.get("locus_ids") else {}
+            hits.append({"claim": k["id"], "qawl": q["id"], "masala": mid, "question": qt, "verb": verb, "class": cls,
+                         "allowed": sorted(allowed), "holder": q.get("holder"), "hukm": h, "trust": q.get("trust"),
+                         "page": (L0 or {}).get("page"), "excerpt": (L0 or {}).get("excerpt")})
+    return {"hits": hits, "census": census}
+
+
+HUKM_CLASS_EXEMPT = ROOT / "qa" / "lint" / "hukm_class_exempt.jsonl"
+
+
+def _claim_exemptions(path: Path) -> set[str]:
+    """الدعاوى المعفاة باليد بسببٍ مكتوب (`{claim, why}` في كلّ سطر) — ولا إعفاءَ بلا سبب."""
+    if not path.exists():
+        return set()
+    out = set()
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            if str(r.get("why") or "").strip():
+                out.add(r["claim"])
+    return out
+
+
+def hukm_class_guard(c: Corpus, exempt: set[str] | None = None) -> list[str]:
+    """حارسُ البناء (D-137 §١): لا يُشحن قولٌ رمزُه من غير صنف فعل سؤاله («هل يمنع…؟» برمز JAIZ يُقرأ «نعم يمنع»
+    وهو يريد «يجوز أن يرث»). يُربط في `pack.build` لغير dev ككلّ حارس:
+    ‏`from .lint_claims import hukm_class_guard; errs += hukm_class_guard(c)` — ولا يُربط هنا.
+    الإعفاءُ بالدعوى وسببها في `qa/lint/hukm_class_exempt.jsonl`."""
+    exempt = _claim_exemptions(HUKM_CLASS_EXEMPT) if exempt is None else exempt
+    return [f"{h['qawl']}: الرمز {h['hukm']} من غير صنف سؤاله «هل {h['verb']}…» ({CLASS_AR[h['class']]}: "
+            f"{'/'.join(h['allowed'])}) ({h['claim']}) — ‏`recast requeue` أو `curate reframe` (D-137)"
+            for h in hukm_class(c)["hits"] if h["claim"] not in exempt]
+
+
+# ─────────────────────────────── ٥. وصفٌ بلا سند ───────────────────────────────
+
+# صنفُ الوصف: (لفظُه في القيد، سندُه المقبول في النافذة) — مطبَّعان (المعيار §٥)
+_B, _E = r"(?<!\S)", r"(?!\S)"
+QUAL_KINDS: dict[str, tuple[re.Pattern, re.Pattern]] = {
+    "mashhur": (re.compile(r"مشهور"), re.compile(r"مشهور|اشهر|اظهر")),
+    "sahih": (re.compile(rf"صحيح|{_B}اصح{_E}"), re.compile(r"صحيح|اصح|يصح")),
+    "zahir": (re.compile(r"ظاهر|اظهر"), re.compile(r"ظاهر|اظهر")),
+    "mansus": (re.compile(rf"منصوص|{_B}نص{_E}"), re.compile(rf"منصوص|{_B}[وف]?نص(?:ه|\s+عليه)?{_E}")),
+    "riwaya": (re.compile(r"روايه|روايت"),
+               re.compile(rf"روايه|روايت|{_B}(?:احداهما|والاخري|الاخري|[وف]?عنه|[وف]?نقل|نقله|[وف]?حكي|حكاه|[وف]?روي){_E}")),
+    "qadim": (re.compile(rf"{_B}(?:القديم|الجديد){_E}"), re.compile(r"القديم|الجديد")),
+    "ihtimal": (re.compile(r"احتمال|يحتمل"), re.compile(r"احتمال|يحتمل")),
+    "wajh": (re.compile(rf"{_B}(?:وجه|الوجه|الوجهين|وجهين|وجهان|الوجهان){_E}"),
+             re.compile(rf"{_B}[وف]?(?:وجه|الوجه|الوجهين|وجهين|وجهان|الوجهان){_E}")),
+    "qawl": (re.compile(rf"{_B}(?:قوليه|قولي|القولين|قولين|قوله){_E}"),
+             re.compile(rf"{_B}[وف]?(?:قولي|قوليه|قوله|قولان|القولين|القولان|القول){_E}")),
+    "shadh": (re.compile(r"شاذ|شذ"), re.compile(r"شذ|شاذ")),
+    "ijma": (re.compile(r"اجماع|اجمع|لا نعلم فيه خلاف"), re.compile(r"اجمع|اجماع|مجمع|لا نعلم|لا اعلم|خلاف|اتفق")),
+}
+RANK_KINDS = {"riwaya": ("riwaya",), "qawl": ("qawl",), "wajh": ("wajh",), "mashhur": ("mashhur",),
+              "mutamad": ("sahih", "mashhur", "zahir")}
+STARTERS = {"وقال", "قال", "فقال", "وعن", "وروي", "ونقل", "وحكي", "وذهب", "فصل", "مساله", "ولنا", "وهذا", "وهو", "وهي", "وهذه"}
+BEFORE, AFTER = 12, 6
+_ORD = re.compile(r"[(]\s*(احداهما|الثانيه|الاولي|والثانيه)\s*[)]")
+
+
+def qualifiers(q: dict) -> list[tuple[str, str, list[str]]]:
+    """[(المصدر، نصّ القيد، أصنافه)] — المصدر: paren | tail | rank. القيدُ بلا صنفٍ وصفيٍّ يُعاد بأصنافٍ فارغة."""
+    h = normalize(q.get("holder") or "")
+    out = []
+    for inner in re.findall(r"\(([^)]*)\)", h):
+        out.append(("paren", inner, [k for k, (pat, _) in QUAL_KINDS.items() if pat.search(inner)]))
+    bare = re.sub(r"\([^)]*\)", " ", h)
+    for m in re.finditer(r"(?<!\S)في\s+[^،,()]+", bare):
+        tail = m.group(0)
+        out.append(("tail", tail, [k for k, (pat, _) in QUAL_KINDS.items() if pat.search(tail)]))
+    r = q.get("rank_in_madhhab") or "unknown"
+    if r != "unknown":
+        out.append(("rank", r, list(RANK_KINDS.get(r, ()))))
+    return out
+
+
+def _boundary_after(t: str) -> bool:
+    return t in {"،", ",", "(", ")"} or t.endswith((".", "؛", "؟", "،"))
+
+
+def _window(text: str, n: str) -> list[tuple[int, int]]:
+    """[(بدء، نهاية)] بفهارس كلمات النصّ لكلّ موضعٍ للمقتطف: جملتُه (المعيار §٥)."""
+    toks = text.split()
+    starts = [0]
+    for t in toks[:-1]:
+        starts.append(starts[-1] + len(t) + 1)
+    out = []
+    for m in re.finditer(re.escape(n), text):
+        a = len(text[:m.start()].split()) if text[:m.start()].strip() else 0
+        if m.start() and text[m.start() - 1] != " ":
+            a -= 1          # المقتطفُ يبدأ وسطَ كلمة
+        b = len(text[:m.end()].split())
+        lo = a
+        for i in range(a - 1, max(-1, a - 1 - BEFORE), -1):
+            t = toks[i]
+            if t in STARTERS:
+                lo = i
+                break
+            if _boundary_after(t):
+                break
+            lo = i
+        hi = b
+        for i in range(b, min(len(toks), b + AFTER)):
+            t = toks[i]
+            if t in STARTERS or t in {"،", ",", "(", ")"}:
+                break
+            hi = i + 1
+            if _boundary_after(t):
+                break
+        out.append((max(0, lo), hi))
+    return out
+
+
+def _own(holder: str, following: str) -> bool:
+    """هل ما يلي «عن» من أعلام القائل؟"""
+    names = split_holder(holder) or [normalize(holder)]
+    return any(attest(n, following, fuzzy=False) in ("ok", "weak") for n in names if n)
+
+
+def _supported(kind: str, toks: list[str], lo: int, hi: int, holder: str) -> bool:
+    """هل في النافذة سندٌ لهذا الصنف لا يصف علَماً آخر («المشهور عن علي»)؟"""
+    ev = QUAL_KINDS[kind][1]
+    if kind == "riwaya":
+        # تعديل 2 بعد التشغيل: «وعن أحمد ما يدلّ…» و«وعن ابن مسعود أيضاً…» اصطلاحُ المغني للرواية الأخرى — بعلَم القائل نفسه
+        for j in range(lo, hi):
+            if toks[j] in {"وعن", "فعن"} and _own(holder, " ".join(toks[j + 1:j + 5])):
+                return True
+    for j in range(lo, hi):
+        if not (ev.search(toks[j]) or (j + 1 < hi and ev.search(f"{toks[j]} {toks[j + 1]}")
+                                       and not ev.search(toks[j + 1]))):
+            continue
+        nxt = toks[j + 1:j + 3]
+        if "عن" in nxt:
+            at = j + 1 + nxt.index("عن") + 1
+            if not _own(holder, " ".join(toks[at:at + 4])):
+                continue   # «وهذا المشهور عن علي» يصف علياً لا القائل
+        return True
+    return False
+
+
+def unsupported_qualifiers(c: Corpus, store: dict, pack: str | None = None) -> dict:
+    """كلُّ قيدٍ وصفيٍّ في القائل أو رتبةٍ في المذهب لا يرد سندُه في جملة المقتطف نفسها."""
+    hits, census = [], {"descriptive": 0, "non_descriptive": 0, "unlocated": 0, "by_source": {}}
+    for k, q in _active_attributions(c, pack):
+        if (c.entities.get(q["masala_id"]) or {}).get("status") == "retired":
+            continue
+        quals = qualifiers(q)
+        if not quals:
+            continue
+        loci = [c.entities[li] for li in k["locus_ids"] if li in c.entities]
+        texts = []
+        for L in loci:
+            s, p = _src(L), L["page"]
+            t = _ORD.sub(r"\1", _page(store, s, p - 1)[-600:] + " " + _page(store, s, p) + " " + _page(store, s, p + 1))
+            texts.append((L, t, normalize(L["excerpt"])))
+        for src, qual, kinds in quals:
+            if not kinds:
+                census["non_descriptive"] += 1
+                continue
+            census["descriptive"] += 1
+            census["by_source"][src] = census["by_source"].get(src, 0) + 1
+            located, missing = False, set(kinds)
+            for L, t, n in texts:
+                wins = _window(t, n) if n else []
+                if not wins:
+                    continue
+                located = True
+                toks = t.split()
+                for kind in list(missing):
+                    if any(_supported(kind, toks, lo, hi, q.get("holder") or "") for lo, hi in wins):
+                        missing.discard(kind)
+            if not located:
+                census["unlocated"] += 1
+                continue
+            if missing:
+                L, t, n = texts[0]
+                w = _window(t, n)
+                lo, hi = w[0]
+                hits.append({"claim": k["id"], "qawl": q["id"], "masala": q["masala_id"], "holder": q.get("holder"),
+                             "rank": q.get("rank_in_madhhab"), "hukm": q["ruling"]["hukm"], "trust": q.get("trust"),
+                             "source_kind": src, "qualifier": qual, "missing": sorted(missing),
+                             "page": L["page"], "excerpt": L["excerpt"], "window": " ".join(t.split()[lo:hi])})
+    return {"hits": hits, "census": census}
+
+
+# ─────────────────────────────── ٦. تناقضُ الاستثناء ───────────────────────────────
+
+EXC_WORD = re.compile(r"(?<!\S)[وف]?(?:الا|غير|سوي)(?!\S)")
+EXC_PREFIX = re.compile(r"^(?:ما حكي عن|ما روي عن|ماروي عن|ماحكي عن|روايه شذت عن|روايه شاذه عن|علي قول|قول)\s+")
+EXC_SKIP = {"ان", "انه", "انهم", "اذا", "في", "من", "ما"}
+EXC_STOP = {"فانه", "فانهم", "فانهما", "قال", "فقال", "انه", "انهم", "ان", "في", "،", ","}
+
+
+def _excepted(text: str, start_only: bool = False) -> list[tuple[int, str]]:
+    """[(موضع الأداة بالكلمات، X)] لكلّ «إلا/غير/سوى X» بعلَمٍ بعدها (المعيار §٦)."""
+    toks = text.split()
+    out = []
+    for i, t in enumerate(toks):
+        if start_only and i:
+            break
+        if not EXC_WORD.fullmatch(t):
+            continue
+        if t.endswith("غير") and i and toks[i - 1] == "من":
+            continue
+        rest = toks[i + 1:]
+        if not rest:
+            continue
+        if rest[0] in EXC_SKIP and not (rest[0] in {"ما"} and len(rest) > 1 and rest[1] in {"حكي", "روي"}):
+            continue
+        if rest[0].startswith("ب") and rest[0] not in _NAME_TOKENS and len(rest[0]) > 1 and not rest[0].startswith("بن"):
+            continue   # «إلا بقرابةٍ واحدة» حصرٌ لا علَم
+        s = EXC_PREFIX.sub("", " ".join(rest[:12]))
+        x = []
+        for w in s.split():
+            if w in EXC_STOP:
+                break
+            end = w.endswith((".", "،", "؛", ":", ","))
+            x.append(w.rstrip(".،؛:,"))
+            if end or len(x) >= 6:
+                break
+        if x:
+            out.append((i, " ".join(x)))
+    return out
+
+
+def _holder_wo_exception(h: str) -> str:
+    """القائلُ بلا ذيل استثنائه: «الجميع إلا الثوري» ⇐ «الجميع» (المستثنى ليس قائلاً بقوله)."""
+    return EXC_WORD.split(normalize(h or ""), maxsplit=1)[0]
+
+
+def _holds(x: str, holder: str) -> bool:
+    names = split_holder(x)
+    hh = _holder_wo_exception(holder)
+    return bool(names) and any(attest(n, hh, fuzzy=False) in ("ok", "weak") for n in names)
+
+
+def exception_conflicts(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
+    """(أ) «إلا X» في القائل أو المقتطف وX قائلٌ بالرمز نفسه؛ (ب) مقتطفٌ يبدأ «إلا فلان» برمز المستثنى منه."""
+    out, seen = [], set()
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        for k, q in rows:
+            h = q["ruling"]["hukm"]
+            L0 = c.entities.get(k["locus_ids"][0]) if k.get("locus_ids") else None
+            if not L0:
+                continue
+            n = normalize(L0["excerpt"])
+            # (أ)
+            for where, text in (("holder", normalize(q.get("holder") or "")), ("excerpt", n)):
+                for i, x in _excepted(text):
+                    if where == "excerpt" and i == 0:
+                        continue   # يبدأ به: شأنُ (ب)
+                    if _holds(x, q.get("holder") or ""):
+                        continue   # المستثنى هو القائلُ نفسُه
+                    for k2, q2 in rows:
+                        if q2["id"] == q["id"] or q2["ruling"]["hukm"] != h or not _holds(x, q2.get("holder") or ""):
+                            continue
+                        key = ("a", q["id"], q2["id"])
+                        if key in seen:
+                            continue
+                        seen.add(key)
+                        out.append({"rule": "a", "claim": k["id"], "qawl": q["id"], "masala": mid,
+                                    "holder": q.get("holder"), "hukm": h, "where": where, "excepted": x,
+                                    "other_claim": k2["id"], "other_qawl": q2["id"], "other_holder": q2.get("holder"),
+                                    "other_hukm": q2["ruling"]["hukm"], "suspect": q2["id"],
+                                    "page": L0["page"], "excerpt": L0["excerpt"], "strength": "strong"})
+            # (ب)
+            if not _excepted(n, start_only=True):
+                continue
+            s, p = _src(L0), L0["page"]
+            text = _page(store, s, p - 1)[-600:] + " " + _page(store, s, p) + " " + _page(store, s, p + 1)
+            pos = text.find(n)
+            head = " ".join(n.split()[:4])
+            anchored = []
+            for k2, q2 in rows:
+                if q2["id"] == q["id"]:
+                    continue
+                for li in k2["locus_ids"]:
+                    L2 = c.entities.get(li)
+                    if not L2 or _src(L2) != s:
+                        continue
+                    n2 = normalize(L2["excerpt"])
+                    if li in k["locus_ids"] or n2 == n:
+                        continue   # تعديل 1 بعد التشغيل: المقتطفُ نفسُه شاهدٌ لقائلَين معاً — شريكٌ في الاستثناء لا مستثنى منه
+                    if head and head in n2:
+                        anchored.append((k2, q2))
+                        break
+                    j = text.find(n2) if n2 else -1
+                    if pos >= 0 and j >= 0 and j + len(n2) <= pos and pos - (j + len(n2)) <= 300:
+                        anchored.append((k2, q2))
+                        break
+            others = [(k2, q2) for k2, q2 in rows if q2["id"] != q["id"]]
+            if anchored:
+                same = [(k2, q2) for k2, q2 in anchored if q2["ruling"]["hukm"] == h]
+                strength = "strong"
+            else:
+                same = others if others and all(q2["ruling"]["hukm"] == h for _, q2 in others) else []
+                strength = "weak"
+            for k2, q2 in same:
+                key = ("b", q["id"], q2["id"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append({"rule": "b", "claim": k["id"], "qawl": q["id"], "masala": mid, "holder": q.get("holder"),
+                            "hukm": h, "where": "excerpt", "excepted": _excepted(n, True)[0][1],
+                            "other_claim": k2["id"], "other_qawl": q2["id"], "other_holder": q2.get("holder"),
+                            "other_hukm": q2["ruling"]["hukm"], "suspect": q["id"],
+                            "page": L0["page"], "excerpt": L0["excerpt"], "strength": strength})
+    return out
+
+
 # ─────────────────────────────── التشغيل ───────────────────────────────
 
 
@@ -501,7 +880,9 @@ def run(pack: str | None = "faraid", base: Path | None = None, store: dict | Non
     c = load(base or ROOT / "claims")
     store = load_store() if store is None else store
     return {"holders": holders(c, store, pack), "cut_exceptions": cut_exceptions(c, store, pack),
-            "nonbinary": nonbinary(c, pack)}
+            "nonbinary": nonbinary(c, pack), "hukm_class": hukm_class(c, pack),
+            "unsupported_qualifiers": unsupported_qualifiers(c, store, pack),
+            "exception_conflicts": exception_conflicts(c, store, pack)}
 
 
 def main(argv: list[str]) -> int:
