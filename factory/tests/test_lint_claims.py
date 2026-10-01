@@ -192,3 +192,120 @@ class AuthorHolderTest(unittest.TestCase):
         self.assertTrue(AUTHOR.search(normalize("المؤلف")))
         self.assertFalse(AUTHOR.search(normalize("أبو بكر الصديق")))
         self.assertFalse(AUTHOR.search(normalize("صاحب أبي حنيفة")))
+
+
+# ═══════════════════ D-137: الكواشف الثلاثة الجديدة (المعيار: qa/audits/D137_criterion.md) ═══════════════════
+
+
+class HukmClass(unittest.TestCase):
+    Q = "هل يمنع القتل الذي لا إثم فيه ولا ضمان (كالقتل قصاصاً) من الإرث؟"
+
+    def test_classes_use_only_real_hukms(self):
+        """لا رمزَ مخترَع: كلُّ رمزٍ مسموحٍ في الجدول من `extract.HUKMS`."""
+        from fiqhlab_factory.extract import HUKMS
+        for cls, (_verbs, allowed) in L.VERB_CLASSES.items():
+            self.assertLessEqual(set(allowed), set(HUKMS), cls)
+
+    def test_f78bc96_mutation_fires_and_guard_blocks(self):
+        """طفرة f78bc96: «هل يمنع…؟» برمز JAIZ (قصداً لـ«يرث») يُطلق ويُسقط الحارس؛ وTHABIT/MUNTAFI/MANI لا."""
+        c = corpus([{"holder": "أبو حنيفة وصاحباه", "hukm": "JAIZ",
+                     "excerpt": "وقال أبو حنيفة وصاحباه كل قتل لامأثم فيه لا يمنع الميراث"}], question=self.Q)
+        r = L.hukm_class(c)["hits"]
+        self.assertEqual([(x["verb"], x["class"], x["hukm"]) for x in r], [("يمنع", "mani", "JAIZ")])
+        self.assertEqual(len(L.hukm_class_guard(c, exempt=set())), 1)
+        self.assertEqual(L.hukm_class_guard(c, exempt={"claim:c0"}), [])
+        for h in ("THABIT", "MUNTAFI", "MANI"):
+            c = corpus([{"holder": "أبو حنيفة", "hukm": h, "excerpt": "ع"}], question=self.Q)
+            self.assertEqual(L.hukm_class_guard(c, exempt=set()), [], h)
+
+    def test_verb_after_preamble_and_nominal_questions(self):
+        self.assertEqual(L.question_class("إذا مات رجل وترك جداً وإخوة، فهل يرث الجد؟"), ("irth", "يرث"))
+        self.assertEqual(L.question_class("هل يُحجب الأخ بالجد؟"), ("mani", "يحجب"))
+        self.assertEqual(L.question_class("هل لبنت الابن السدس؟"), (None, "لبنت"))
+        self.assertEqual(L.question_class("كيف يقسم المال؟"), (None, "<بلا هل>"))
+
+    def test_mani_on_yarith_fires_and_census_counts_unclassified(self):
+        c = corpus([{"holder": "أهل العلم", "hukm": "MANI", "excerpt": "ع"}], question="هل يرث القاتل عمداً؟")
+        self.assertEqual(len(L.hukm_class(c)["hits"]), 1)
+        c = corpus([{"holder": "مالك", "hukm": "JAIZ", "excerpt": "ع"}], question="هل يقدم الرد على بيت المال؟")
+        r = L.hukm_class(c)
+        self.assertEqual((r["hits"], r["census"]["unclassified"]), ([], {"يقدم": 1}))
+
+    def test_held_masala_does_not_block_the_build(self):
+        c = corpus([{"holder": "أبو حنيفة", "hukm": "JAIZ", "excerpt": "ع"}], question=self.Q)
+        c.entities["masala:faraid.m1"]["tags"] = ["value_question:held"]
+        self.assertEqual(L.hukm_class_guard(c, exempt=set()), [])
+
+
+class UnsupportedQualifiers(unittest.TestCase):
+    EX = "ونقل أبو طالب فيمن أسلم بعد الموت لا يرث قد وجبت المواريث لأهلها"
+    PAGE = "وبه قال الحسن ، " + EX + " ، وهذا المشهور عن علي رضي الله عنه وبه قال سعيد بن المسيب"
+
+    def hits(self, holder, page, excerpt=None, rank="unknown"):
+        c = corpus([{"holder": holder, "excerpt": excerpt or self.EX}])
+        c.entities["qawl:faraid.m1.q0"]["rank_in_madhhab"] = rank
+        return L.unsupported_qualifiers(c, store({10: page}))
+
+    def test_f5b9f64a_mutation_fires(self):
+        """طفرة f5b9f64a: «المشهور» في الصفحة بعد «،» ويصف علياً — لا يسند «أبو طالب عن أحمد (المشهور)»."""
+        r = self.hits("أبو طالب عن أحمد (المشهور)", self.PAGE)["hits"]
+        self.assertEqual([(x["claim"], x["missing"]) for x in r], [("claim:c0", ["mashhur"])])
+
+    def test_attribution_rule_holds_without_the_comma(self):
+        """بلا «،» يقف «وهذا» النافذةَ؛ وإن دخل «المشهور عن علي» المقتطفَ نفسَه فـ«عن علي» يمنعه سنداً."""
+        self.assertEqual(len(self.hits("أبو طالب عن أحمد (المشهور)", self.PAGE.replace(" ، وهذا", " وهذا"))["hits"]), 1)
+        ex = self.EX + " ، وهذا المشهور عن علي"
+        self.assertEqual(len(self.hits("أبو طالب عن أحمد (المشهور)", self.PAGE, excerpt=ex)["hits"]), 1)
+
+    def test_supported_in_the_excerpt_sentence_is_silent(self):
+        ex = "والمشهور عنه أنه لا يرث"
+        self.assertEqual(self.hits("أحمد (المشهور)", "وفيه روايتان . " + ex + " لان المواريث وجبت", excerpt=ex)["hits"], [])
+        ex = "وهو المشهور عن احمد"
+        self.assertEqual(self.hits("أحمد (المشهور)", "لا يرث " + ex, excerpt=ex)["hits"], [])
+
+    def test_riwaya_rank_needs_riwaya_words(self):
+        """«ففيه روايتان ( إحداهما )» قبل المقتطف سندٌ له، و«وعن أحمد ما يدل» اصطلاحُ الرواية الأخرى؛ والإطلاقُ بلا رواية."""
+        ex = "لا يقسم ماله حتى يتيقن موته"
+        self.assertEqual(self.hits("أحمد", "ولم يعلم خبره ففيه روايتان ( احداهما ) " + ex, excerpt=ex, rank="riwaya")["hits"], [])
+        ex = "وعن احمد ما يدل على انه لورثته من المسلمين"
+        self.assertEqual(self.hits("أحمد (في رواية أخرى)", "قال القاضي . " + ex, excerpt=ex)["hits"], [])
+        ex = "وبه قال شريح وعطاء وابن سيرين واحمد"
+        self.assertEqual(len(self.hits("أحمد (ظاهر مذهبه)", ex + " وهو قول الفقهاء", excerpt=ex, rank="riwaya")["hits"]), 2)
+
+    def test_non_descriptive_parens_are_counted_not_checked(self):
+        r = self.hits("مالك (ومعه زيد والشافعي)", self.PAGE)
+        self.assertEqual((r["hits"], r["census"]["non_descriptive"]), ([], 1))
+
+
+class ExceptionConflicts(unittest.TestCase):
+    MAJ = "فاتفق الجميع على التسوية بين ذكرهم وأنثاهم إلا الثوري ومن أمات السبب"
+    EXC = "إلا الثوري فإنه يجعل للذكر من ولد الأم مثل حظ الأنثيين"
+
+    def run_(self, h_maj, h_exc, page=None, exc=None):
+        c = corpus([{"holder": "الجميع إلا الثوري ومن أمات السبب", "hukm": h_maj, "excerpt": self.MAJ},
+                    {"holder": "الثوري ومن أمات السبب", "hukm": h_exc, "excerpt": exc or self.EXC}],
+                   question="هل يُسوّى بين الذكر والأنثى من ولد الأم؟")
+        return L.exception_conflicts(c, store({10: page or (self.MAJ + " ، " + self.EXC + " فتصح عنده من اثني عشر")}))
+
+    def test_05945a76_mutation_fires_both_rules(self):
+        """طفرة 05945a76: المستثنى «الثوري» برمز «الجميع» نفسه — (أ) من القائل، و(ب) من المقتطف، والمشتبه قولُ الثوري."""
+        r = self.run_("JAIZ", "JAIZ")
+        self.assertEqual(sorted(x["rule"] for x in r), ["a", "b"])
+        self.assertEqual({x["suspect"] for x in r}, {"qawl:faraid.m1.q1"})
+
+    def test_opposite_codes_are_silent(self):
+        self.assertEqual(self.run_("JAIZ", "LA_YAJUZ"), [])
+
+    def test_co_cited_excerpt_is_a_partner_not_the_excepted_from(self):
+        """تعديل 1: قائلان على المقتطف نفسه («إلا ابن مسعود ومن وافقه… وبه قال أبو ثور وداود») شريكان في الاستثناء."""
+        ex = "إلا ابن مسعود ومن وافقه فإنهم يحجبون الأم والزوجين وبه قال أبو ثور وداود"
+        c = corpus([{"holder": "عامة أهل العلم", "hukm": "LA_YAJUZ", "excerpt": "فهذا لا يحجب غيره في قول عامة أهل العلم"},
+                    {"holder": "ابن مسعود وأبو ثور", "hukm": "JAIZ", "excerpt": ex},
+                    {"holder": "داود", "hukm": "JAIZ", "excerpt": ex}], question="هل يحجب الممنوع غيره؟")
+        self.assertEqual(L.exception_conflicts(c, store({10: "فهذا لا يحجب غيره في قول عامة أهل العلم " + ex})), [])
+
+    def test_illa_anna_is_contrast_not_exception(self):
+        ex = "إلا أن مذهب أحمد لا يورث أكثر من ثلاث جدات"
+        c = corpus([{"holder": "الخرقي", "hukm": "THABIT", "excerpt": "ويحتمل قول الخرقي توريثهن وإن كثرن"},
+                    {"holder": "أحمد", "hukm": "THABIT", "excerpt": ex}], question="هل يرث أكثر من ثلاث جدات؟")
+        self.assertEqual(L.exception_conflicts(c, store({10: "ويحتمل قول الخرقي توريثهن وإن كثرن " + ex})), [])

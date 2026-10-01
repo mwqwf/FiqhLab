@@ -22,6 +22,15 @@
    الأساسيُّ: THABIT/MUNTAFI/JAIZ/LA_YAJUZ؛ وما سواها من الأحكام يُعدّ ثانوياً ولا يُخفى. و«ما حكم…» في سلّةٍ
    مستقلّة (لفظُ الحكم هو الجواب)، و«أم» من شأن `value_questions`.
 
+**D-137 (بعد الورقة البصرية الثالثة) — ثلاثةُ كواشف أخرى، معيارُها مكتوبٌ قبل تشغيلها في `qa/audits/D137_criterion.md`:**
+٤. **صنفُ الرمز ≠ صنفُ السؤال** (‏`hukm_class`): فعلُ السؤال بعد «هل» يحدّد الرموز المسموحة (يمنع/يحجب/يسقط/يبطل ⇐
+   THABIT/MUNTAFI/MANI؛ يجوز/يصحّ ⇐ أحكامُ الجواز والصحّة؛ يرث/يعصّب/يستحقّ ⇐ THABIT/MUNTAFI)، وما لا يُصنَّف يُعدّ.
+   ويصير **حارسَ بناء** (‏`hukm_class_guard`) — لا يُربط هنا.
+٥. **وصفٌ بلا سند** (‏`unsupported_qualifiers`): كلُّ قيدٍ وصفيٍّ في القائل (بين قوسين، أو ذيلُ «في …») وكلُّ `rank_in_madhhab`
+   غيرُ `unknown` يرد سندُه في **جملة المقتطف** (نافذةٌ تقف عند الحدود)، ولا يُعدّ سنداً لفظٌ يتبعه «عن» علَمٍ آخر.
+٦. **تناقضُ الاستثناء** (‏`exception_conflicts`): «إلا X» في القائل أو المقتطف وX قائلٌ بالرمز نفسه، أو مقتطفٌ يبدأ
+   «إلا فلان…» ورمزُه رمزُ المستثنى منه.
+
 تشغيل: python -m fiqhlab_factory.lint_claims [<pack>] [--json DIR]
 """
 from __future__ import annotations
@@ -591,9 +600,12 @@ def hukm_class_guard(c: Corpus, exempt: set[str] | None = None) -> list[str]:
     ‏`from .lint_claims import hukm_class_guard; errs += hukm_class_guard(c)` — ولا يُربط هنا.
     الإعفاءُ بالدعوى وسببها في `qa/lint/hukm_class_exempt.jsonl`."""
     exempt = _claim_exemptions(HUKM_CLASS_EXEMPT) if exempt is None else exempt
+
+    def held(mid: str) -> bool:   # مسألةٌ محجوبة (‏`value_question:held` · `camp_lost:held`) لا تُشحن أصلاً
+        return any(str(t).endswith(":held") for t in (c.entities.get(mid) or {}).get("tags") or [])
     return [f"{h['qawl']}: الرمز {h['hukm']} من غير صنف سؤاله «هل {h['verb']}…» ({CLASS_AR[h['class']]}: "
             f"{'/'.join(h['allowed'])}) ({h['claim']}) — ‏`recast requeue` أو `curate reframe` (D-137)"
-            for h in hukm_class(c)["hits"] if h["claim"] not in exempt]
+            for h in hukm_class(c)["hits"] if h["claim"] not in exempt and not held(h["masala"])]
 
 
 # ─────────────────────────────── ٥. وصفٌ بلا سند ───────────────────────────────
@@ -906,6 +918,21 @@ def main(argv: list[str]) -> int:
           f"{sum(x['tier'] == 'secondary' for x in nb)} · «ما حكم» {sum(x['tier'] == 'hukm' for x in nb)}")
     for x in nb:
         print(f"   [{x['tier']}] {x['masala']} {x['hukms']} {x['question'][:70]}")
+    hc = r["hukm_class"]
+    print(f"٤ صنفُ الرمز ≠ صنفُ السؤال: {len(hc['hits'])} دعوى · مسائلُ مصنَّفة "
+          f"{sum(hc['census']['classified'].values())} · غيرُ مصنَّفة {sum(hc['census']['unclassified'].values())}")
+    for x in hc["hits"]:
+        print(f"   {x['claim']} «هل {x['verb']}» {x['hukm']} ∉ {x['allowed']} «{x['holder']}»")
+    uq = r["unsupported_qualifiers"]
+    print(f"٥ وصفٌ بلا سند: {len(uq['hits'])} · قيودٌ وصفيّة {uq['census']['descriptive']} · غيرُ وصفيّة "
+          f"{uq['census']['non_descriptive']} · غيرُ محدَّدة الموضع {uq['census']['unlocated']}")
+    for x in uq["hits"]:
+        print(f"   {x['claim']} [{x['source_kind']}] «{x['qualifier']}» بلا سند {x['missing']} ص{x['page']}")
+    ec = r["exception_conflicts"]
+    print(f"٦ تناقضُ الاستثناء: {len(ec)}")
+    for x in ec:
+        print(f"   ({x['rule']}/{x['strength']}) {x['claim']} {x['hukm']} «{x['holder']}» ⟷ {x['other_claim']} "
+              f"{x['other_hukm']} «{x['other_holder']}» — المشتبه {x['suspect']}")
     if "--json" in opts:
         d = Path(opts["--json"])
         d.mkdir(parents=True, exist_ok=True)
