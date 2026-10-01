@@ -64,6 +64,12 @@ val LANGS = listOf("ar", "en")
 fun bidi(s: String): String = "\u2068" + s + "\u2069"
 
 /**
+ * \u0646\u0635\u064c\u0651 \u0639\u0631\u0628\u064a\u064c\u0651 \u0645\u0642\u062a\u0628\u0633\u064c \u00ab\u2026\u00bb \u0648\u0627\u0644\u0639\u0644\u0627\u0645\u062a\u0627\u0646 **\u062f\u0627\u062e\u0644** \u0627\u0644\u0639\u0632\u0644: \u0641\u064a\u0623\u062e\u0630\u0627\u0646 \u0627\u062a\u062c\u0627\u0647\u064e \u0627\u0644\u0646\u0635\u0651 \u0627\u0644\u0639\u0631\u0628\u064a\u0651 \u0641\u064a \u0643\u0644\u0651 \u0648\u0627\u062c\u0647\u0629.
+ * \u0643\u0627\u0646\u062a\u0627 \u062e\u0627\u0631\u062c\u0647\u060c \u0641\u0627\u0646\u0642\u0644\u0628\u062a\u0627 \u0641\u064a \u0627\u0644\u0648\u0627\u062c\u0647\u0629 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629 (\u0627\u0644\u0641\u0627\u062a\u062d\u0629\u064f \u0639\u0646\u062f \u0622\u062e\u0631 \u0643\u0644\u0645\u0629\u060c \u0648\u0627\u0644\u062e\u0627\u062a\u0645\u0629\u064f \u0639\u0646\u062f \u0623\u0648\u0651\u0644\u0647\u0627).
+ */
+fun quoted(s: String): String = bidi("\u00ab$s\u00bb")
+
+/**
  * \u0645\u0641\u062a\u0627\u062d\u064f \u0627\u0644\u0645\u0647\u0627\u0631\u0629 `skill:<\u0646\u0648\u0639>@<\u0645\u0633\u0623\u0644\u0629>` \u064a\u064f\u0641\u0643\u0651 \u0625\u0644\u0649 (\u0627\u0644\u0646\u0648\u0639\u060c \u0645\u0639\u0631\u0651\u0641 \u0627\u0644\u0645\u0633\u0623\u0644\u0629).
  * \u0648\u0645\u0627 \u0644\u0645 \u064a\u0643\u0646 \u0639\u0644\u0649 \u0647\u0630\u0647 \u0627\u0644\u0635\u0648\u0631\u0629 \u0631\u064f\u062f\u0651 \u0643\u0645\u0627 \u0647\u0648 \u0641\u064a \u0645\u0648\u0636\u0639 \u0627\u0644\u0645\u0633\u0623\u0644\u0629\u060c \u0641\u0644\u0627 \u064a\u064f\u0639\u0631\u0636 \u0646\u0635\u0641\u064f \u0645\u0641\u062a\u0627\u062d\u064d \u0645\u0628\u062a\u0648\u0631\u0627\u064b.
  */
@@ -306,8 +312,11 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
         }
         // ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ: لا «الأقوال المدخلة كلها» بل ملاحظةٌ صريحة في كلّ عدسة (INV-12)
         val unformulated = isUnformulated(m)
-        // اسمُ القائل كما في المصدر (عربيٌّ غالباً) معزولُ الاتجاه: لا تنقلب أقواسُه في الواجهة الأخرى
-        val attributed = qawls.joinToString(" · ") { "${bidi(t.label(it.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" }
+        // اسمُ القائل بلغة العرض معزولُ الاتجاه: لا تنقلب أقواسُه في الواجهة الأخرى. وما لا اسمَ له بها
+        // يأخذ البديلَ العامّ واسمُه العربيُّ في سطرٍ مستقلٍّ مقتبس — لا حرفَ عربيّاً وسط جملةٍ إنجليزية (D-143)
+        val cited = stringResource(R.string.scope_other)
+        val name: (app.fiqhlab.engine.Entity) -> String = { q -> qawlName(data, ui.lang, q.str("id"), cited) }
+        val attributed = qawls.joinToString(" · ") { "${bidi(lead(name(it)))}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" }
         when {
             qawls.isEmpty() -> Text(t.hukm("UNKNOWN", ui.lang))
             // ⛔ «الأقوال المدخلة كلها» لا تُقال إلا إذا اتّحد الحكمُ **والقيد** (D-128)؛ وحكمٌ واحدٌ بقيودٍ
@@ -315,7 +324,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             agreesInHukmAndCondition(qawls) && !unformulated ->
                 Text(stringResource(R.string.all_entered, t.hukm(hukms[0], ui.lang)))
             hukms.size == 1 && !unformulated -> Text(qawls.joinToString(" · ") { q ->
-                "${bidi(t.label(q.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}" +
+                "${bidi(lead(name(q)))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}" +
                     cond(q).takeIf { it.isNotEmpty() }?.let { " — " + withCond.format(it) }.orEmpty()
             })
             // وما بقي يُعرض منسوباً إلى قائله لا مجمَلاً، فلا يُفهم منه اتفاق
@@ -323,8 +332,12 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             // الخلافُ مجموعاً بالحكم: «حرام عند أ وب · جائز عند ج» بترتيب أوّل ظهور (لا ترجيح)
             else -> Text(stringResource(R.string.khilaf) + " " + khilafGroups(qawls).joinToString(" · ") { grp ->
                 hukmAt.format(t.hukm(ExerciseGen.rulingOf(grp[0]), ui.lang),
-                    joinNames(grp.map { bidi(t.label(it.str("id"), ui.lang)) }, namesMore, namesLast))
+                    joinNames(grp.map { bidi(name(it)) }.distinct(), namesMore, namesLast))
             })
+        }
+        // الأسماءُ التي لم تُترجم بلغة العرض كما في الكتاب، سطراً مستقلاً تحت الخلاصة حيث سُمّي القائلون
+        if (qawls.isNotEmpty() && !(agreesInHukmAndCondition(qawls) && !unformulated)) {
+            originalsLine(data, ui.lang, qawls.map { it.str("id") })?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
         if (unformulated) Text(stringResource(R.string.khilaf_unformulated))
         if (qawls.any { cond(it).isNotEmpty() } && depth == 0) Text(stringResource(R.string.khilaf_note), style = MaterialTheme.typography.bodySmall)
@@ -341,8 +354,10 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                     Column(Modifier.padding(Spacing.m)) {
                         // القائلُ وحكمُه — بلا تكرار نصّ السؤال المعروض في رأس الصفحة (قالبُ الحزمة
                         // `tpl:qawl` يُلحقه لسياقاتٍ أخرى كالموقع)؛ والاسمُ معزولُ الاتجاه
-                        Text("${bidi(t.label(q.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}",
+                        Text("${bidi(lead(name(q)))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}",
                             style = MaterialTheme.typography.titleSmall)
+                        // واسمُه العربيُّ كما في الكتاب إن لم يُترجم: سطرٌ مستقلٌّ مقتبس (D-143)
+                        t.holderOriginal(q.str("id"), ui.lang)?.let { Text(quoted(it), style = MaterialTheme.typography.bodyMedium) }
                         cond(q).takeIf { it.isNotEmpty() }?.let { Text(withCond.format(it), style = MaterialTheme.typography.bodyMedium) }
                         Text(codeText("trust", q.str("trust").replace("+", "_plus")), style = MaterialTheme.typography.labelSmall)
                         t.text(q.strOrNull("rationale_key"), ui.lang, lens)?.let {
@@ -358,7 +373,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                                 Text("${bidi(l.strs("path").joinToString(" > "))} · ${locusRef(l["vol"], l["page"])}",
                                     Modifier.padding(top = Spacing.xs), style = MaterialTheme.typography.bodySmall)
                                 // المقتطف العربيّ الأصليّ في كلّ لغة (INV-11)
-                                l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»", style = MaterialTheme.typography.bodyMedium) }
+                                l.strOrNull("excerpt")?.let { Text(quoted(it), style = MaterialTheme.typography.bodyMedium) }
                             }
                         }
                     }
@@ -370,7 +385,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                 Text(stringResource(R.string.sabab, codeText("sabab", s.str("type"))), Modifier.padding(top = Spacing.s))
                 // مقتطفُ ابن رشد بنصّه الحرفيّ من موضعه (INV-01) — عربيّاً في كلّ لغة (INV-11)
                 proof.flatMap { it.strs("locus_ids") }.distinct().mapNotNull { data.graph[it] }.forEach { l ->
-                    l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»", style = MaterialTheme.typography.bodyMedium) }
+                    l.strOrNull("excerpt")?.let { Text(quoted(it), style = MaterialTheme.typography.bodyMedium) }
                     val src = l.strOrNull("source_id")?.let { data.graph[it] }
                     if (src != null) {
                         Text(stringResource(R.string.sabab_source, bidi(src.strOrNull("title").orEmpty()),
@@ -397,7 +412,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             Section(stringResource(R.string.compare))
             qawls.forEach { q ->
                 Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xxs)) {
-                    Text(bidi(t.label(q.str("id"), ui.lang)), Modifier.weight(1f))
+                    Text(bidi(lead(name(q))), Modifier.weight(1f))
                     Text(t.hukm(ExerciseGen.rulingOf(q), ui.lang), Modifier.weight(1f))
                     Text(codeText("rank", q.str("rank_in_madhhab")), Modifier.weight(1f))
                     // ⛔ لا رمزَ ثقةٍ خامٍ (R0/R3+) للقارئ (INV-11): اسمُه بلغته كما في بطاقة القول
@@ -415,11 +430,11 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                 claims.forEach { c ->
                     // ⛔ لا يُعرض `statement` الخام: فيه رمزُ الحكم لاتينياً («أحمد: MUNTAFI»)،
                     // والرمزُ لا يُعرض للقارئ (INV-11). يُبنى السطرُ من صاحب القول وحكمه المترجَم.
-                    Text("${bidi(t.label(q.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}")
+                    Text("${bidi(lead(name(q)))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}")
                     c.strs("locus_ids").mapNotNull { data.graph[it] }.forEach { l ->
                         Text("${bidi(l.strs("path").joinToString(" > "))} · ${locusRef(l["vol"], l["page"])}",
                              style = MaterialTheme.typography.bodySmall)
-                        l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»") } // المقتطف العربي الأصلي في كل لغة (INV-11)
+                        l.strOrNull("excerpt")?.let { Text(quoted(it)) } // المقتطف العربي الأصلي في كل لغة (INV-11)
                     }
                 }
             }

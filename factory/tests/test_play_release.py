@@ -560,7 +560,7 @@ class ProductsOnlyTest(unittest.TestCase):
         self.assertLess(wf.index("-p 'test_play_release.py'"), start, "اختباراتُ الأداة قبل نداء Google")
         # كلُّ ما يُبنى أو يُحزم يُتخطّى: ما بوّبه listing_only يبوّبه products_only أيضاً
         self.assertNotIn("if: env.LISTING_ONLY != 'true'\n", wf)
-        self.assertEqual(7, wf.count("if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'"))
+        self.assertEqual(8, wf.count("if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'"))  # السبعُ + فحصُ الحزمة (16 ك.ب والأذونات)
         for key in ("play_release.py preflight", "play_release.py datasafety submit", "play_release.py upload",
                     "play_release.py verify"):
             head = wf[:wf.index(key)]

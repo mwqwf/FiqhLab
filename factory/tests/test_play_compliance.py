@@ -180,5 +180,36 @@ class PlayHonestyTest(unittest.TestCase):
                 self.assertRegex(text.lower(), r"automatically|machine", f.name)
 
 
+class PlayReleaseArtifactTest(unittest.TestCase):
+    """شوطُ الإصدار يفحص الحزمةَ المبنيّة نفسَها (§١ البيان المدموج و§٢ صفحات 16 ك.ب) قبل أيّ رفع."""
+    workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+
+    def steps(self) -> list[tuple[str, str]]:
+        # (الاسم، نصُّ الخطوة كاملاً) بترتيب الملفّ
+        parts = re.split(r"\n      - ", self.workflow.split("\n    steps:\n", 1)[1])
+        out = []
+        for part in parts:
+            m = re.search(r"name: (.+)", part)
+            out.append((m.group(1).strip() if m else part.split("\n", 1)[0], part))
+        return out
+
+    def test_artifact_check_runs_after_signature_verify_and_before_upload(self):
+        names = [n for n, _ in self.steps()]
+        check = next(i for i, n in enumerate(names) if "check_release_artifact" in self.steps()[i][1])
+        verify = names.index("التحقّقُ من التوقيع")
+        upload = next(i for i, n in enumerate(names) if n.startswith("الرفعُ إلى Google Play"))
+        self.assertEqual(verify + 1, check, "الفحصُ يلي التحقّقَ من التوقيع مباشرة")
+        self.assertLess(check, upload)
+        body = self.steps()[check][1]
+        self.assertIn("if: env.LISTING_ONLY != 'true'", body)
+        self.assertNotIn("continue-on-error", body, "فحصُ الحزمة يُسقط الشوطَ لا يُعلَّم فقط")
+        self.assertIn("app/build/outputs/bundle/release/*.aab", body)
+        self.assertTrue((ROOT / "scripts/check_release_artifact.py").is_file())
+
+    def test_artifact_check_is_in_the_same_job(self):
+        jobs = re.findall(r"^  (\w[\w-]*):\s*$", self.workflow.split("\njobs:\n", 1)[1], re.M)
+        self.assertEqual(["bundle"], jobs, "لا شوطَ إضافيّ (D-129)")
+
+
 if __name__ == "__main__":
     unittest.main()

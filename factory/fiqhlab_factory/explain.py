@@ -37,7 +37,7 @@ from pathlib import Path
 
 from .arabic import normalize
 from .claims import ROOT, Corpus, load, write_lock
-from .i18n import COMPATIBLE, HUKM_WORDS, _WORD
+from .i18n import CAMP, COMPATIBLE, HUKM_WORDS, _WORD
 from .quran_guard import hits as quran_hits
 from .i18n import _has as _word_in
 from .translate import locked_terms_in
@@ -292,7 +292,8 @@ def glossary(c: Corpus) -> list[dict]:
     ⚠️ أشدُّ من `i18n.check_glossary` عمداً: هناك يُعفى `locked: false` لئلا يُبطَل نصٌّ قديمٌ لم
     يُراجَع (D-034)، وأمّا الشرحُ فيُكتب جديداً وجدولُ المعجم بين يدي كاتبه في ملفّ الحقائق.
     """
-    return [t for t in c.of("Term") if t.get("gloss", {}).get("en") and not t["id"].startswith("term:hukm.")]
+    return [t for t in c.of("Term") if t.get("gloss", {}).get("en") and not t["id"].startswith("term:hukm.")
+            and not t["id"].startswith(CAMP)]
 
 
 def glossary_errors(ar_body: str, en_body: str, terms: list[dict]) -> list[str]:
@@ -533,7 +534,9 @@ def _context(c: Corpus) -> dict:
     sabab: dict[str, list[dict]] = {}
     for s in c.of("Sabab"):
         sabab.setdefault(s["masala_id"], []).append(s)
-    return {"ar": ar, "hukm_en": hukm_en, "madh": madh, "texts": texts, "sabab": sabab, "terms": c.of("Term")}
+    # معجمُ المعسكرات (D-143) أسماءُ عرضٍ لا مصطلحاتٌ يُلزَم بها الشرح: لا يدخل حقائقَ الشروح فلا يُبطل ما حُكِّم منها
+    terms = [t for t in c.of("Term") if not t["id"].startswith(CAMP)]
+    return {"ar": ar, "hukm_en": hukm_en, "madh": madh, "texts": texts, "sabab": sabab, "terms": terms}
 
 
 def _sha(obj) -> str:

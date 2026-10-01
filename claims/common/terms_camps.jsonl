@@ -1,0 +1,75 @@
+{"entity": "Term", "id": "term:camp.shafii", "ar": "الشافعي", "translit": ["al-shafii"], "gloss": {"en": "al-Shafi'i"}, "locked": false}
+{"entity": "Term", "id": "term:camp.malik", "ar": "مالك", "translit": ["malik"], "gloss": {"en": "Malik"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abu-hanifa", "ar": "أبو حنيفة", "translit": ["abu hanifa"], "gloss": {"en": "Abu Hanifa"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ahmad", "ar": "أحمد", "translit": ["ahmad"], "gloss": {"en": "Ahmad"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ahmad-ibn-hanbal", "ar": "أحمد بن حنبل", "translit": ["ahmad ibn hanbal"], "gloss": {"en": "Ahmad ibn Hanbal"}, "locked": false}
+{"entity": "Term", "id": "term:camp.dawud", "ar": "داود", "translit": ["dawud"], "gloss": {"en": "Dawud"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ibn-abbas", "ar": "ابن عباس", "translit": ["ibn abbas"], "gloss": {"en": "Ibn Abbas"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abdullah-ibn-abbas", "ar": "عبد الله بن عباس", "translit": ["abdullah ibn abbas"], "gloss": {"en": "Abdullah ibn Abbas"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ibn-masud", "ar": "ابن مسعود", "translit": ["ibn masud"], "gloss": {"en": "Ibn Mas'ud"}, "locked": false}
+{"entity": "Term", "id": "term:camp.zayd", "ar": "زيد", "translit": ["zayd"], "gloss": {"en": "Zayd"}, "locked": false}
+{"entity": "Term", "id": "term:camp.zayd-ibn-thabit", "ar": "زيد بن ثابت", "translit": ["zayd ibn thabit"], "gloss": {"en": "Zayd ibn Thabit"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ali", "ar": "علي", "translit": ["ali"], "gloss": {"en": "Ali"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ali-ibn-abi-talib", "ar": "علي بن أبي طالب", "translit": ["ali ibn abi talib"], "gloss": {"en": "Ali ibn Abi Talib"}, "locked": false}
+{"entity": "Term", "id": "term:camp.umar-ibn-al-khattab", "ar": "عمر بن الخطاب", "translit": ["umar ibn al-khattab"], "gloss": {"en": "Umar ibn al-Khattab"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abu-bakr-al-siddiq", "ar": "أبو بكر الصديق", "translit": ["abu bakr al-siddiq"], "gloss": {"en": "Abu Bakr al-Siddiq"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-thawri", "ar": "الثوري", "translit": ["al-thawri"], "gloss": {"en": "al-Thawri"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abu-yusuf", "ar": "أبو يوسف", "translit": ["abu yusuf"], "gloss": {"en": "Abu Yusuf"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abu-thawr", "ar": "أبو ثور", "translit": ["abu thawr"], "gloss": {"en": "Abu Thawr"}, "locked": false}
+{"entity": "Term", "id": "term:camp.zufar", "ar": "زفر", "translit": ["zufar"], "gloss": {"en": "Zufar"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-khiraqi", "ar": "الخرقي", "translit": ["al-khiraqi"], "gloss": {"en": "al-Khiraqi"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-lului", "ar": "اللؤلؤي", "translit": ["al-lului"], "gloss": {"en": "al-Lu'lu'i"}, "locked": false}
+{"entity": "Term", "id": "term:camp.muhammad-ibn-al-hasan", "ar": "محمد بن الحسن", "translit": ["muhammad ibn al-hasan"], "gloss": {"en": "Muhammad ibn al-Hasan"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abu-ubayd", "ar": "أبو عبيد", "translit": ["abu ubayd"], "gloss": {"en": "Abu Ubayd"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-hasan-ibn-salih", "ar": "الحسن بن صالح", "translit": ["al-hasan ibn salih"], "gloss": {"en": "al-Hasan ibn Salih"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-shabi", "ar": "الشعبي", "translit": ["al-shabi"], "gloss": {"en": "al-Sha'bi"}, "locked": false}
+{"entity": "Term", "id": "term:camp.tawus", "ar": "طاوس", "translit": ["tawus"], "gloss": {"en": "Tawus"}, "locked": false}
+{"entity": "Term", "id": "term:camp.said-ibn-al-musayyab", "ar": "سعيد بن المسيب", "translit": ["said ibn al-musayyab"], "gloss": {"en": "Sa'id ibn al-Musayyab"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ibn-abi-layla", "ar": "ابن أبي ليلى", "translit": ["ibn abi layla"], "gloss": {"en": "Ibn Abi Layla"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ibrahim", "ar": "إبراهيم", "translit": ["ibrahim"], "gloss": {"en": "Ibrahim"}, "locked": false}
+{"entity": "Term", "id": "term:camp.mujahid", "ar": "مجاهد", "translit": ["mujahid"], "gloss": {"en": "Mujahid"}, "locked": false}
+{"entity": "Term", "id": "term:camp.shurayh", "ar": "شريح", "translit": ["shurayh"], "gloss": {"en": "Shurayh"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-khabri", "ar": "الخبري", "translit": ["al-khabri"], "gloss": {"en": "al-Khabri"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abd-al-malik-ibn-al-majishun", "ar": "عبد الملك بن الماجشون", "translit": ["abd al-malik ibn al-majishun"], "gloss": {"en": "Abd al-Malik ibn al-Majishun"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ibn-salim", "ar": "ابن سالم", "translit": ["ibn salim"], "gloss": {"en": "Ibn Salim"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abu-abdillah", "ar": "أبو عبد الله", "translit": ["abu abdillah"], "gloss": {"en": "Abu Abdillah"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ali-wa-ibn-masud", "ar": "علي وابن مسعود", "translit": ["ali wa ibn masud"], "gloss": {"en": "Ali and Ibn Mas'ud"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ibn-masud-wa-abu-thawr", "ar": "ابن مسعود وأبو ثور", "translit": ["ibn masud wa abu thawr"], "gloss": {"en": "Ibn Mas'ud and Abu Thawr"}, "locked": false}
+{"entity": "Term", "id": "term:camp.dawud-wa-abu-thawr", "ar": "داود وأبو ثور", "translit": ["dawud wa abu thawr"], "gloss": {"en": "Dawud and Abu Thawr"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ibn-sirin-wa-abu-thawr", "ar": "ابن سيرين وأبو ثور", "translit": ["ibn sirin wa abu thawr"], "gloss": {"en": "Ibn Sirin and Abu Thawr"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-hasan-wa-ibn-sirin", "ar": "الحسن وابن سيرين", "translit": ["al-hasan wa ibn sirin"], "gloss": {"en": "al-Hasan and Ibn Sirin"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ibn-masud-wa-al-hasan", "ar": "ابن مسعود والحسن", "translit": ["ibn masud wa al-hasan"], "gloss": {"en": "Ibn Mas'ud and al-Hasan"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-zuhri-wa-al-qasim", "ar": "الزهري والقاسم بن محمد", "translit": ["al-zuhri wa al-qasim ibn muhammad"], "gloss": {"en": "al-Zuhri and al-Qasim ibn Muhammad"}, "locked": false}
+{"entity": "Term", "id": "term:camp.umar-wa-ali-wa-abdullah", "ar": "عمر وعلي وعبد الله", "translit": ["umar wa ali wa abdullah"], "gloss": {"en": "Umar, Ali and Abdullah"}, "locked": false}
+{"entity": "Term", "id": "term:camp.imran-ibn-husayn-wa-al-shabi", "ar": "عمران بن حصين والشعبي", "translit": ["imran ibn husayn wa al-shabi"], "gloss": {"en": "Imran ibn Husayn and al-Sha'bi"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ibrahim-al-nakhai-wa-al-shabi", "ar": "إبراهيم النخعي والشعبي", "translit": ["ibrahim al-nakhai wa al-shabi"], "gloss": {"en": "Ibrahim al-Nakha'i and al-Sha'bi"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-awzai-wa-sahiba-abi-hanifa", "ar": "الأوزاعي وصاحبا أبي حنيفة", "translit": ["al-awzai wa sahiba abi hanifa"], "gloss": {"en": "al-Awza'i and Abu Hanifa's two companions"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abu-hanifa-wa-ashabuh", "ar": "أبو حنيفة وأصحابه", "translit": ["abu hanifa wa ashabuh"], "gloss": {"en": "Abu Hanifa and his companions"}, "locked": false}
+{"entity": "Term", "id": "term:camp.abu-hanifa-wa-sahibah", "ar": "أبو حنيفة وصاحباه", "translit": ["abu hanifa wa sahibah"], "gloss": {"en": "Abu Hanifa and his two companions"}, "locked": false}
+{"entity": "Term", "id": "term:camp.malik-wa-ashabuh", "ar": "مالك وأصحابه", "translit": ["malik wa ashabuh"], "gloss": {"en": "Malik and his companions"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ashab-al-shafii", "ar": "أصحاب الشافعي", "translit": ["ashab al-shafii"], "gloss": {"en": "al-Shafi'i's companions"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ashab-al-ray", "ar": "أصحاب الرأي", "translit": ["ashab al-ray"], "gloss": {"en": "Ahl al-Ra'y"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ahl-al-zahir", "ar": "أهل الظاهر", "translit": ["ahl al-zahir"], "gloss": {"en": "the Zahiris"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ahl-al-iraq", "ar": "أهل العراق", "translit": ["ahl al-iraq"], "gloss": {"en": "the people of Iraq"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-kufiyyun-wa-abu-thawr", "ar": "الكوفيون وأبو ثور", "translit": ["al-kufiyyun wa abu thawr"], "gloss": {"en": "the Kufans and Abu Thawr"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-abadila", "ar": "العبادلة", "translit": ["al-abadila"], "gloss": {"en": "the Abadila"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ahl-al-tanzil", "ar": "أهل التنزيل", "translit": ["ahl al-tanzil"], "gloss": {"en": "Ahl al-Tanzil"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ahl-al-qaraba", "ar": "أهل القرابة", "translit": ["ahl al-qaraba"], "gloss": {"en": "Ahl al-Qaraba"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-shia", "ar": "الشيعة", "translit": ["al-shia"], "gloss": {"en": "the Shi'a"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-jumhur", "ar": "الجمهور", "translit": ["al-jumhur"], "gloss": {"en": "the majority"}, "locked": false}
+{"entity": "Term", "id": "term:camp.jumhur-al-ulama", "ar": "جمهور العلماء", "translit": ["jumhur al-ulama"], "gloss": {"en": "the majority of scholars"}, "locked": false}
+{"entity": "Term", "id": "term:camp.jumhur-ahl-al-ilm", "ar": "جمهور أهل العلم", "translit": ["jumhur ahl al-ilm"], "gloss": {"en": "the majority of scholars"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-aktharun", "ar": "الأكثرون", "translit": ["al-aktharun"], "gloss": {"en": "the majority"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ahl-al-ilm", "ar": "أهل العلم", "translit": ["ahl al-ilm"], "gloss": {"en": "the scholars"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ammat-ahl-al-ilm", "ar": "عامة أهل العلم", "translit": ["ammat ahl al-ilm"], "gloss": {"en": "most scholars"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ammat-al-ulama", "ar": "عامة العلماء", "translit": ["ammat al-ulama"], "gloss": {"en": "most scholars"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ammat-al-fuqaha", "ar": "عامة الفقهاء", "translit": ["ammat al-fuqaha"], "gloss": {"en": "most jurists"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ijma", "ar": "إجماع", "translit": ["ijma"], "gloss": {"en": "consensus"}, "locked": false}
+{"entity": "Term", "id": "term:camp.al-ijma", "ar": "الإجماع", "translit": ["al-ijma"], "gloss": {"en": "consensus"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ijma-al-ulama", "ar": "إجماع العلماء", "translit": ["ijma al-ulama"], "gloss": {"en": "scholarly consensus"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ijma-ulama-al-muslimin", "ar": "إجماع علماء المسلمين", "translit": ["ijma ulama al-muslimin"], "gloss": {"en": "the consensus of Muslim scholars"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ijma-ahl-al-ilm", "ar": "إجماع أهل العلم", "translit": ["ijma ahl al-ilm"], "gloss": {"en": "the consensus of the scholars"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ijma-al-fuqaha", "ar": "إجماع الفقهاء", "translit": ["ijma al-fuqaha"], "gloss": {"en": "the consensus of the jurists"}, "locked": false}
+{"entity": "Term", "id": "term:camp.ittifaq-al-jami", "ar": "اتفاق الجميع", "translit": ["ittifaq al-jami"], "gloss": {"en": "the agreement of all"}, "locked": false}
+{"entity": "Term", "id": "term:camp.qawm", "ar": "قوم", "translit": ["qawm"], "gloss": {"en": "some scholars"}, "locked": false}
+{"entity": "Term", "id": "term:camp.bad-al-mutaakhkhirin", "ar": "بعض المتأخرين", "translit": ["bad al-mutaakhkhirin"], "gloss": {"en": "some later scholars"}, "locked": false}
