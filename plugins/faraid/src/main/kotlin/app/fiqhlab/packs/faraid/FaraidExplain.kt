@@ -21,6 +21,9 @@ object FaraidExplain {
 
     private fun heirKey(h: Heir) = "faraid_heir_${h.name.lowercase()}"
 
+    /** مفتاح نصّ جهة المجهول (منتقي الجهة في الشاشة · سؤال التمرين). */
+    fun jihaKey(j: Jiha) = "faraid_jiha_${j.name.lowercase()}"
+
     /** قاعدة كل نصيب برمزه. */
     private fun ruleOf(code: String): String = "qaida:faraid." + code.substringBefore('+').replace(':', '.')
 
@@ -141,6 +144,7 @@ object FaraidExplain {
         Unsupported.entries.forEach { keys += "faraid_step_unsupported_${it.name.lowercase()}" }
         PART_CODES.forEach { keys += "faraid_step_${it.replace(':', '_').replace('+', '_')}" }
         Heir.entries.forEach { keys += heirKey(it) }
+        Jiha.entries.forEach { keys += jihaKey(it) }
         Madhhab.entries.forEach { keys += "madhhab_${it.name.lowercase()}" }
         KHILAF_CODES.forEach { keys += "faraid_${it.substringAfter(':')}" }
         return keys
