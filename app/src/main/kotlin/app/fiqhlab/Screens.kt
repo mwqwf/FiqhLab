@@ -44,6 +44,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.fiqhlab.engine.Entity
+import app.fiqhlab.engine.ErrorReports
 import app.fiqhlab.engine.Feature
 import app.fiqhlab.engine.Graph
 import app.fiqhlab.engine.Texts
@@ -347,6 +348,19 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                         t.text(q.strOrNull("rationale_key"), ui.lang, lens)?.let {
                             Text(stringResource(R.string.rationale, it), style = MaterialTheme.typography.bodySmall)
                         }
+                        // MONETIZATION §١: «مقتطفٌ واحدٌ لكلّ قولٍ بموضعه، في كلّ العدسات حتى «طالب»» مجاناً —
+                        // أوّلُ موضعٍ ذي مقتطفٍ من دعاوى القول (وإلا أوّلُ موضع)، وكلُّ المواضع في «متخصص» أدناه
+                        // فلا يتكرّر هناك (تدقيق Play 2026-09-30، الملاحظتان 14 و54). وبلا دعوى لا يُرسم شيء (INV-06).
+                        if (depth < 3) {
+                            val loci = q.strs("claims").mapNotNull { data.graph[it] }
+                                .flatMap { it.strs("locus_ids") }.mapNotNull { data.graph[it] }
+                            (loci.firstOrNull { it.strOrNull("excerpt") != null } ?: loci.firstOrNull())?.let { l ->
+                                Text("${bidi(l.strs("path").joinToString(" > "))} · ${locusRef(l["vol"], l["page"])}",
+                                    Modifier.padding(top = Spacing.xs), style = MaterialTheme.typography.bodySmall)
+                                // المقتطف العربيّ الأصليّ في كلّ لغة (INV-11)
+                                l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»", style = MaterialTheme.typography.bodyMedium) }
+                            }
+                        }
                     }
                 }
             }
@@ -526,7 +540,15 @@ fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (S
         Text(stringResource(R.string.audit_label, codeText("audit", data.manifest.audit)))
         // INV-14 · MD.0: إسنادُ نصّ القرآن شرطُ رخصة Tanzil (CC BY 3.0) — النسبةُ والرابط، ولا تعديل
         Text(stringResource(R.string.quran_attribution), style = MaterialTheme.typography.bodySmall)
-        Text(stringResource(R.string.reports_label, ui.prefs.reports().size))
+        val reports = remember { ui.prefs.reports() }
+        Text(stringResource(R.string.reports_label, reports.size))
+        // كان البلاغ يُحفظ ولا يخرج أبداً (تدقيق Play 2026-09-30، الملاحظات 7 و56 و78): يُرسله المستخدم
+        // بنفسه من ورقة المشاركة بصيغةٍ يقرؤها المصنع، ولا يرسل التطبيقُ شيئاً من تلقاء نفسه
+        if (reports.isNotEmpty()) OutlinedButton({
+            val digest = ErrorReports.digest(reports, data.graph, data.manifest.id, data.manifest.version)
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, digest)
+            ctx.startActivity(Intent.createChooser(send, null))
+        }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.send_reports)) }
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.s))
     }
 }

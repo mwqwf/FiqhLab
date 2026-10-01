@@ -10,10 +10,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -28,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -37,27 +40,40 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Plan
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = Prefs(this)
-        val loaded = runCatching { Packs.loadBundled(this) }
+        val app = applicationContext
         // edge-to-edge إلزاميٌّ مع targetSdk 36 على Android 15+: الخلفيةُ تُرسم تحت الأشرطة،
         // والمحتوى يُزاح عنها بـ`safeDrawingPadding` في `FiqhApp` فلا يقع «رجوع» تحت شريط الحالة.
         enableEdgeToEdge()
         setContent {
+            // تحميلُ الحزمة وتحقّقُ بصمتها وبناءُ الفهرس خارج الخيط الرئيسيّ: كان في onCreate قبل أوّل إطار،
+            // وحزمةُ dev وحدها (98 ك.ب) تأخذ نحو 90 م.ث باردةً على JVM المكتب — أضعافَ إطارٍ واحد، وحزمةُ
+            // الفرائض أكبر بكثير (تدقيق Play 2026-09-30، الملاحظة 45). وبلا شبكة كما كان (INV-07).
+            var loaded by remember { mutableStateOf<Result<Loaded>?>(null) }
+            LaunchedEffect(Unit) {
+                loaded = withContext(Dispatchers.Default) { runCatching { Packs.loadBundled(app) } }
+            }
             FiqhTheme {
                 Surface(Modifier.fillMaxSize()) {
-                    loaded.fold(
-                        onSuccess = { FiqhApp(it, prefs) },
-                        // ⛔ لا رسالة استثناءٍ خام للمستخدم (INV-11): النصّ مفتاحٌ بلغتيه
-                        onFailure = {
-                            Text(stringResource(R.string.pack_load_error),
-                                Modifier.safeDrawingPadding().padding(Spacing.xl))
-                        },
-                    )
+                    when (val r = loaded) {
+                        // حالةُ تحميلٍ خفيفة: مؤشّرٌ وحده بلا نصّ
+                        null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                        else -> r.fold(
+                            onSuccess = { FiqhApp(it, prefs) },
+                            // ⛔ لا رسالة استثناءٍ خام للمستخدم (INV-11): النصّ مفتاحٌ بلغتيه
+                            onFailure = {
+                                Text(stringResource(R.string.pack_load_error),
+                                    Modifier.safeDrawingPadding().padding(Spacing.xl))
+                            },
+                        )
+                    }
                 }
             }
         }

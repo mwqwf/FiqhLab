@@ -48,6 +48,9 @@ object Updater {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
                 requestMethod = "GET"
+                // لا ترويسةَ Dalvik الافتراضية (فيها إصدارُ أندرويد وطرازُ الجهاز): اسمُ التطبيق وحده،
+                // فتصدق السياسة «لا يحمل الطلب أيّ معلومةٍ عنك» (تدقيق Play 2026-09-30، الملاحظة 8)
+                setRequestProperty("User-Agent", "FiqhLab")
             }
             try {
                 if (conn.responseCode != 200) null else conn.inputStream.use { it.readBytes() }

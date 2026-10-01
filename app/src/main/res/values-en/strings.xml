@@ -112,6 +112,7 @@
     <string name="audit_machine">Machine-audited; no human has reviewed it</string>
     <string name="audit_none">No sample has been audited yet</string>
     <string name="reports_label">Saved reports: %1$d</string>
+    <string name="send_reports">Share your reports with the developer</string>
     <string name="quran_attribution">The Qur’an text shown between ﴿ ﴾ is copied verbatim from the Tanzil Quran Text (Uthmani script, Hafs reading) — tanzil.net — under the Creative Commons Attribution 3.0 licence, from the checksum-pinned copy in the Mushafak app; in six places its word spacing follows the King Fahd Complex print, with no letter changed.</string>
     <string name="daily_quota">Today’s exercises: %1$d of %2$d</string>
     <string name="start_session">Start a session</string>
