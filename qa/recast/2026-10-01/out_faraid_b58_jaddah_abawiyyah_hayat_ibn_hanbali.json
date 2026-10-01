@@ -1,0 +1,4 @@
+{"qawl": "qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.hanbali",
+ "aqwal": [{"who": "أحمد", "madhhab": "hanbali", "hukm": "THABIT",
+            "conditions": {"var": "son_alive_and_heir", "op": "eq", "value": true},
+            "excerpt": "وقال آخرون ترث الجدة مع ابنها وهو مروى عن عمر وابن مسعود وجماعة من الصحابة وبه قال شريح وعطاء وابن سيرين واحمد وهو قول الفقهاء المصريين"}]}

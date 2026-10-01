@@ -59,6 +59,10 @@ def blockers(pack: str = "faraid") -> dict:
     if out["camp_guard"]:
         reasons.append(f"{out['camp_guard']} مسألةً فقدت معسكراً فيوهم باقيها الاتفاق — تُحجب أو تُدمج (‏`camps`)")
     from .lint_claims import guard as holder_guard
+    from .lint_claims import hukm_class_guard
+    out["hukm_class_guard"] = len(hukm_class_guard(c))
+    if out["hukm_class_guard"]:
+        reasons.append(f"{out['hukm_class_guard']} قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)")
     out["holder_guard"] = len(holder_guard(c))
     if out["holder_guard"]:
         reasons.append(f"{out['holder_guard']} قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)")

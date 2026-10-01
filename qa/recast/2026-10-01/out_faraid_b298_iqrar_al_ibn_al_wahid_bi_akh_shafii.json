@@ -1,0 +1,5 @@
+{"qawl": "qawl:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.shafii",
+ "aqwal": [{"who": "الشافعي في أحد قوليه", "madhhab": "shafii",
+            "hukm": "LA_YAJUZ",
+            "conditions": {"var": "sole_heir_acknowledgment", "op": "eq", "value": true},
+            "excerpt": "وأما الشافعي فعنه في هذه المسئلة قولان أحدهما انه لا يثبت النسب ولا يجب الميراث"}]}
