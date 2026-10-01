@@ -131,7 +131,7 @@ export FIQHLAB_FILE_PROVIDER=ops/file_provider
 والأداةُ (v7) والتزويرُ (3) والتعليمةُ كما هي؛ والعيّنةُ (D-140) تبقى طريقاً بديلاً للبوّابة لا يُمسّ.
 
 ```bash
-export FIQHLAB_FILE_PROVIDER=ops/file_provider
+export FIQHLAB_FILE_PROVIDER="$PWD/ops/file_provider"   # ⛔ مطلقاً من جذر المستودع: النسبيُّ يُحلّ من factory/
 (cd factory && python -m fiqhlab_factory.audit_visual census faraid --dry-run)   # الأرقامُ بلا كتابة
 (cd factory && python -m fiqhlab_factory.audit_visual census faraid)             # الورقةُ والحالاتُ الموسومة
 (cd factory && python -m fiqhlab_factory.file_provider export ../ops/file_provider)
