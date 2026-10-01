@@ -1240,6 +1240,8 @@ def no_hal(question: str) -> bool:
 def compound_rules(question: str) -> list[dict]:
     """قواعدُ D-141 المنطبقة على سؤالٍ واحد: [{rule, a, b}] — فارغةٌ للسؤال البسيط."""
     n = normalize(question or "")
+    if not n.strip():
+        return []   # مسألةٌ بلا نصّ سؤال (نماذجُ الاختبار) لا يُحكم فيها؛ والمسائلُ الحقيقيّةُ كلُّها لها سؤال
     out0 = [{"rule": "no_hal", "a": (WH.search(n).group(1) if WH.search(n) else "<بلا أداة>"), "b": ""}] if no_hal(question) else []
     m = _Q_HEAD.search(n)
     if not m:

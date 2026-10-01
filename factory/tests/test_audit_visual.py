@@ -828,7 +828,8 @@ class RealCorpusForgeryTest(unittest.TestCase):
                     self.assertNotEqual(h0 in av.POSITIVE, h1 in av.POSITIVE, r["claim"])
                     self.assertNotIn((h0, h1), COMPATIBLE)
                     self.assertNotIn((h1, h0), COMPATIBLE)
-        self.assertGreater(cond, 10, "قيودٌ تُقلب فعلاً — لا تخطٍّ دائم")
+        # كانت عتبةً مطلقة (> 10) ضُبطت على مدوّنةٍ أكبر؛ والحجبُ (D-139…D-141) يُنقص المسائل ذات القيود
+        self.assertGreater(cond, 5, "قيودٌ تُقلب فعلاً — لا تخطٍّ دائم")
         # ⛔ D-134 قصر مزوّرةَ الحكم على السؤال الثنائيّ والرموز البيّنة الجواب وبلا تصادمٍ مع قولٍ حيّ (كانت > 500)
         self.assertGreater(hukm, 200)
         # نسبةً لا عدداً: المجتمعُ صار ما يُشحن وحده (D-139: 573 ⇐ 438)، و«أكثرُ البنود» نسبةٌ لا رقمٌ مطلق
