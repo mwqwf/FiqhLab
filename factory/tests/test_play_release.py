@@ -310,6 +310,24 @@ class ServiceAccountTest(unittest.TestCase):
         acc = {"client_email": "a@b", "private_key": "k", "token_uri": "https://oauth2.googleapis.com/token"}
         self.assertEqual(acc, pr.parse_service_account(base64.b64encode(json.dumps(acc).encode()).decode()))
 
+    def test_standard_and_urlsafe_base64_with_plus_slash_and_wrapping(self):
+        import base64
+        # مفتاحٌ خاصٌّ حقيقيّ يُنتج «+» و«/» في base64 القياسية؛ والقديمُ كان يرفضهما
+        acc = {"client_email": "a@b", "private_key": "-----BEGIN\n>>>???~~~\n", "token_uri": "https://oauth2.googleapis.com/token"}
+        std = base64.b64encode(json.dumps(acc).encode()).decode()
+        self.assertTrue("+" in std or "/" in std)
+        wrapped = "\n".join(std[i:i + 76] for i in range(0, len(std), 76))
+        for raw in (std, base64.urlsafe_b64encode(json.dumps(acc).encode()).decode(), wrapped,
+                    "\ufeff" + json.dumps(acc), '"' + std + '"'):
+            self.assertEqual(acc, pr.parse_service_account(raw))
+
+    def test_invalid_secret_is_diagnosed_without_echo(self):
+        with self.assertRaises(RuntimeError) as cm:
+            pr.parse_service_account(json.dumps({"type": "service_account", "private_key": "SECRET-KEY"}))
+        msg = str(cm.exception)
+        self.assertIn("client_email", msg)
+        self.assertNotIn("SECRET-KEY", msg)
+
 
 class ReleaseWorkflowTest(unittest.TestCase):
     wf = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
