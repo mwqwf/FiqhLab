@@ -506,3 +506,12 @@ class CompoundQuestions(unittest.TestCase):
             p.write_text(json.dumps({"masala": "masala:a", "why": "سبب"}, ensure_ascii=False) + "\n"
                          + json.dumps({"masala": "masala:b", "why": " "}) + "\n", encoding="utf-8")
             self.assertEqual(L._masala_exemptions(p), {"masala:a"})
+
+
+class HikayaHeadTest(unittest.TestCase):
+    """«بحكاية ابن المنذر» قائلُه ابن المنذر: «بحكاية» قيدٌ يُنزع (D-141)."""
+
+    def test_hikaya_prefix_is_stripped(self):
+        from fiqhlab_factory.lint_claims import split_holder
+        from fiqhlab_factory.arabic import normalize
+        self.assertEqual([normalize("ابن المنذر")], split_holder(normalize("بحكاية ابن المنذر")))
