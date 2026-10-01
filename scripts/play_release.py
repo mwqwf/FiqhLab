@@ -10,6 +10,7 @@
                                     ولقطاتُ en-US من store_assets/screenshots_en إن وُجد) ← commit
   products                          الاشتراك وخطّتاه وعرضُ التجربة ومنتجُ المؤسسين: قراءةٌ ثم إنشاءُ الغائب وحده
   verify --track                    edit جديد ← tracks.get ← طباعةُ versionCode والحالة ← حذفُ edit
+  request [--file]                  حسمُ `products_only` من ops/release-request.json سطورَ KEY=VALUE لـ$GITHUB_ENV (بلا شبكة)
 
 المرجعُ الرسميّ للمسارات: وثيقةُ الاكتشاف `https://androidpublisher.googleapis.com/$discovery/rest?version=v3`
 (المراجعة 20260930). ⛔ لا يُطبع رمزٌ ولا مفتاح، ولا تُكتب الأسرارُ إلى قرص إلا مؤقّتاً لتوقيع JWT ثم تُمحى.
@@ -804,6 +805,23 @@ def ensure_products(play: Play, cfg: dict, ready_reasons: list[str]) -> list[str
     return log
 
 
+def request_mode(req: dict) -> dict[str, str]:
+    """`"products_only": true` في `ops/release-request.json`: شوطُ دقيقةٍ يُنشئ المنتجاتِ ويفعّلها وحدها.
+
+    يضبط `PRODUCTS_ONLY` ويُطفئ `UPLOAD` (فلا فحصَ قبل البناء ولا إقرارَ ولا بناءَ ولا حزمةَ ولا مسار)،
+    ويُكتب بعد خطوة «حسمُ طلب الإصدار» فيعلو ما كتبته. ⛔ ومع `listing_only` معاً تناقضٌ يُرفض لا يُخمَّن.
+    """
+    po = req.get("products_only", False)
+    if not isinstance(po, bool):
+        raise SystemExit(f"⛔ products_only يجب أن يكون true أو false لا {po!r}")
+    if po and req.get("listing_only"):
+        raise SystemExit("⛔ listing_only وproducts_only معاً: شوطٌ واحدٌ لغرضٍ واحد")
+    out = {"PRODUCTS_ONLY": "true" if po else "false"}
+    if po:
+        out["UPLOAD"] = "false"
+    return out
+
+
 # ───────────────────────────── سطرُ الأوامر ─────────────────────────────
 
 def _play() -> Play:
@@ -829,7 +847,15 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--config", type=Path, default=PRODUCTS)
     vf = sp.add_parser("verify")
     vf.add_argument("--track", required=True)
+    rq = sp.add_parser("request")
+    rq.add_argument("--file", type=Path, default=ROOT / "ops/release-request.json")
     a = ap.parse_args(argv)
+
+    if a.cmd == "request":
+        # سطورُ KEY=VALUE لـ$GITHUB_ENV (بلا شبكة ولا سرّ)
+        for k, v in request_mode(json.loads(a.file.read_text(encoding="utf-8"))).items():
+            print(f"{k}={v}")
+        return 0
 
     if a.cmd == "datasafety":
         if a.action == "build":
