@@ -592,7 +592,7 @@ def hukm_class(c: Corpus, pack: str | None = None) -> dict:
         cls, verb = question_class(qt)
         bucket = census["classified"] if cls else census["unclassified"]
         bucket[verb] = bucket.get(verb, 0) + 1
-        hal = _has_hal(qt)
+        hal = bool(cls) or _has_hal(qt)   # فعلٌ مصنَّف يقتضي «هل» ولو سبقتها «:» أو «(»
         allowed = allowed_hukms(cls, verb) if cls else None
         for k, q in rows:
             h = q["ruling"]["hukm"]
