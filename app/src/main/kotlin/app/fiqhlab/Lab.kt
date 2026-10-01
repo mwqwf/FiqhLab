@@ -135,6 +135,9 @@ fun LabScreen(
         LinearProgressIndicator(progress = { (index + 1f) / session.size }, modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s))
         Text(codeText("kind", ex.kind.code), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
         Text(prompt(data, ui, ex), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = Spacing.s))
+        // القائلُ الذي لا اسمَ له بلغة العرض: اسمُه العربيُّ كما في الكتاب مقتبساً تحت السؤال لا داخله (D-143)
+        ex.scope?.takeIf { it !in MADHHABS }?.let { originalsLine(data, ui.lang, scopeQawls(data, ex.masalaId, it)) }
+            ?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = Spacing.s)) }
         if (ex.facts.isNotEmpty()) {
             ex.facts.forEach { (v, value) -> Text("• ${data.texts.label(v, ui.lang)}: ${valueText(value)}") }
         }
@@ -218,23 +221,53 @@ fun optionLabel(data: Loaded, ui: UiState, ref: String, masalaId: String? = null
     ref in listOf("shart", "mani", "sabab") -> codeText("role", ref)
     ref in ExerciseGen.SABAB_TYPES -> codeText("sabab", ref)
     ref in ExerciseGen.USUL_TAGS -> codeText("usul", ref)
-    // اسمُ القائل كما في مصدره معزولُ الاتجاه: لا تنقلب أقواسُه «(في أحد قوليه)» في الواجهة الأخرى
-    ref.startsWith("qawl:") -> bidi(data.texts.label(ref, ui.lang))
+    // اسمُ القائل معزولُ الاتجاه: لا تنقلب أقواسُه «(في أحد قوليه)» في الواجهة الأخرى. وخيارٌ لا اسمَ
+    // له بلغة العرض يُعرض باسمه العربيّ مقتبساً (خيارٌ قائمٌ بذاته لا جملة)، لا بالبديل العامّ: خياران
+    // بقائلَين مختلفَين كانا يصيران «the scholars cited here» مرّتين فلا يُفرَّق بينهما (D-143)
+    ref.startsWith("qawl:") -> data.texts.holderOriginal(ref, ui.lang)?.let { quoted(it) }
+        ?: bidi(lead(qawlName(data, ui, ref)))
     else -> data.texts.label(ref, ui.lang)
 }
 
 /**
+ * اسمُ صاحب القول بلغة العرض لجملةٍ أو عنوان (D-143): بالعربية كما سمّاه الكتاب، وبغيرها من معجم
+ * المعسكرات أو اسمِ مذهبه، وإلا `cited` — البديلُ العامّ من موارد الواجهة («the scholars cited here»)،
+ * ويُعرض الاسمُ العربيُّ (`Texts.holderOriginal`) سطراً مستقلاً مقتبساً. ⛔ لا حرفَ عربيّاً وسط جملةٍ إنجليزية.
+ */
+fun qawlName(data: Loaded, lang: String, qawlId: String, cited: String): String =
+    data.texts.holderName(qawlId, lang) ?: cited
+
+@Composable
+fun qawlName(data: Loaded, ui: UiState, qawlId: String): String =
+    qawlName(data, ui.lang, qawlId, stringResource(R.string.scope_other))
+
+/** أوّلُ حرفٍ كبيرٌ في سطرٍ يبدأ باسم القائل («the majority: …» ⇐ «The majority: …»)؛ ولا أثر له في العربية. */
+fun lead(s: String): String = s.replaceFirstChar { it.titlecase() }
+
+/** الأسماءُ العربيةُ التي لم تُترجم إلى لغة العرض، مقتبسةً معزولةً لسطرٍ مستقلّ — أو null إن لم يبقَ منها شيء. */
+fun originalsLine(data: Loaded, lang: String, qawlIds: List<String>): String? =
+    qawlIds.mapNotNull { data.texts.holderOriginal(it, lang) }.distinct().takeIf { it.isNotEmpty() }
+        ?.joinToString(" · ") { quoted(it) }
+
+/** أقوالُ جدول النطاق في مسألته (لكلّ قولٍ خارج المذاهب جدولُه: `other`، `other.2`…). */
+fun scopeQawls(data: Loaded, masalaId: String?, scope: String): List<String> =
+    masalaId?.let { data.graph.table(it, scope) }?.rows.orEmpty().map { it.qawlId }.distinct()
+
+/**
  * اسمُ نطاق السؤال: المذهبُ باسمه، وغيرُه (`other`، `other.2`… — لكلّ قولٍ خارج المذاهب جدولُه)
  * بقائلِ **جدوله نفسِه** كما سمّاه الكتاب («ابن مسعود ومن تابعه»). ⛔ لا يُجمع قائلو `other` كلُّهم:
- * فيهم المختلفون في الحكم، فيُنسب إلى أحدهم حكمُ الآخر. ولا يبلغ المستخدمَ رمزٌ خام (INV-11).
+ * فيهم المختلفون في الحكم، فيُنسب إلى أحدهم حكمُ الآخر. ولا يبلغ المستخدمَ رمزٌ خام (INV-11)،
+ * ولا اسمٌ عربيٌّ وسط سؤالٍ بلغةٍ أخرى (D-143): ما لا اسمَ له بها يأخذ `cited` واسمُه في سطرٍ تحت السؤال.
  */
-@Composable
-fun scopeName(data: Loaded, ui: UiState, masalaId: String?, scope: String): String {
-    if (scope in MADHHABS) return data.texts.madhhab(scope, ui.lang)
-    val holders = masalaId?.let { data.graph.table(it, scope) }?.rows.orEmpty()
-        .map { it.qawlId }.distinct().map { bidi(data.texts.label(it, ui.lang)) }.distinct()
-    return holders.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: stringResource(R.string.scope_other)
+fun scopeNameOf(data: Loaded, lang: String, masalaId: String?, scope: String, cited: String): String {
+    if (scope in MADHHABS) return data.texts.madhhab(scope, lang)
+    val holders = scopeQawls(data, masalaId, scope).map { bidi(qawlName(data, lang, it, cited)) }.distinct()
+    return holders.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: cited
 }
+
+@Composable
+fun scopeName(data: Loaded, ui: UiState, masalaId: String?, scope: String): String =
+    scopeNameOf(data, ui.lang, masalaId, scope, stringResource(R.string.scope_other))
 
 /** نصُّ خطوةٍ برمزها (`faraid:taqdir` ← `faraid_taqdir`) إن كان له مفتاح، وإلا «الخطوة n». */
 @Composable

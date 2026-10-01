@@ -12,19 +12,23 @@
   },
   {
    "path": "chunks/g.002",
-   "sha256": "33875163b685c4a3cbd67904dae958c3377b87707a354931f9f820561d775fb1"
+   "sha256": "55f4ce8b12a3220230db721155699a405b27d44b46a20e98e3b461f276ac3e81"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "4bc7560e7b6c3493c51c216e4ea8c706b3a1c9cd76ed3c985ed4d45b43bd4043"
+   "sha256": "22bdc104e67e99f9187d9664575290fcdbe404251333ed70fe541a3646e557a1"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "5dd119ae952c9fec018d8399e6fb301529f29052fd6f9982fe4504adb090056e"
+   "sha256": "17905d15773048350b6b694289ad2d603963e7e4936c20041cb0eb8e7cdc18e3"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "15fa8908631cb65222e9aa085e75fb3a52db1bb062393d708e6f83bac16822fc"
+   "sha256": "ba8f480a5f3dfb0244b1111c31e0d4108428a5c64abafb26ebc995a8d264008e"
+  },
+  {
+   "path": "chunks/g.006",
+   "sha256": "d880d723d59d664686c0a4ea0220edb0189f58a6afbcd5efc8298c5aa16cd197"
   }
  ],
  "counts": {
@@ -36,8 +40,8 @@
   "Masala": 157,
   "Qawl": 385,
   "Sabab": 1,
-  "Source": 6,
-  "Term": 45,
+  "Source": 16,
+  "Term": 120,
   "Text": 1014,
   "Variable": 157
  },
@@ -45,14 +49,24 @@
  "engine_min": 1,
  "id": "faraid",
  "license_ok": true,
- "sha256": "211da0f2d55157187f19ab53852f08698ebb0efb65e9a49fe455009d56c89e63",
+ "sha256": "3bc4008763a37ef9db15ac36ec3eb5b618b45a0c047b69c1c0db8c51b33c4e2c",
  "sources": [
+  "src:al-ikhtiyarat-al-fiqhiyya",
+  "src:al-insaf",
   "src:al-kharshi",
   "src:al-mughni",
   "src:al-muhadhdhab",
+  "src:al-muhalla",
   "src:bidayat-al-mujtahid",
+  "src:fath-al-bari",
   "src:hashiyat-al-bajuri-shanshuri",
-  "src:tabyin-al-haqaiq"
+  "src:ilam-al-muwaqqiin",
+  "src:maalim-al-sunan",
+  "src:majmuat-fatawa-ibn-taymiyya",
+  "src:nayl-al-awtar",
+  "src:subul-al-salam",
+  "src:tabyin-al-haqaiq",
+  "src:zad-al-maad"
  ],
  "trust_histogram": {
   "R1": 760,

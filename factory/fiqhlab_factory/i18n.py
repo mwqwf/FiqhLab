@@ -24,6 +24,10 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT, Corpus, load
 
+# معجمُ المعسكرات (D-143): أسماءُ أصحاب الأقوال الثابتة («الجمهور»، «الشافعي») بلغاتها — أسماءُ عرضٍ
+# تُطابَق بقائل القول، لا مصطلحاتٌ تُلزم ترجمةَ النصوص (‏`locked: false` دائماً، ويحرسه `camp_lexicon`)
+CAMP = "term:camp."
+
 # ألفاظ كل رمز حكم: ما دلّ على الرمز صراحةً في نص عرض (عربيّها وإنجليزيّها)
 HUKM_WORDS: dict[str, tuple[str, ...]] = {
     "WAJIB": ("واجب", "فرض", "obligatory", "obligation", "mandatory", "required"),
@@ -121,11 +125,35 @@ def check_hukm_words(c: Corpus) -> list[str]:
     return errors
 
 
+_ARABIC = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]")
+
+
+def camp_lexicon(c: Corpus) -> list[str]:
+    """حارسُ معجم المعسكرات (D-143): الاسمُ الإنجليزيّ يُعرض وسط جملةٍ إنجليزية، فلا حرفَ عربيّاً فيه؛
+    ولا اسمان كتابيّان يتطابقان بعد التطبيع (فيُختار أحدُهما صامتاً)؛ ولا قفلَ (اسمُ عرضٍ لا مصطلحٌ يُلزم)."""
+    errors, seen = [], {}
+    for t in c.of("Term"):
+        if not t["id"].startswith(CAMP):
+            continue
+        if t.get("locked") is not False:
+            errors.append(f"{t['id']}: معجمُ المعسكرات لا يُقفل (locked: false)")
+        if not t.get("gloss", {}).get("en"):
+            errors.append(f"{t['id']}: بلا اسمٍ إنجليزيّ")
+        for lang, g in t.get("gloss", {}).items():
+            if lang != "ar" and _ARABIC.search(g):
+                errors.append(f"{t['id']}: الاسمُ بلغة {lang} فيه حرفٌ عربيّ «{g}»")
+        k = normalize(t["ar"])
+        if k in seen:
+            errors.append(f"{t['id']}: «{t['ar']}» يطابق {seen[k]} بعد التطبيع")
+        seen.setdefault(k, t["id"])
+    return errors
+
+
 def guard(c: Corpus) -> list[str]:
     # ومعها حارسُ الشروح (D-120): كلُّ جملةِ شرحٍ مربوطةٌ بدعاوى مسألتها النشطة (INV-12).
     # استيرادٌ متأخّر: وحدةُ الشروح تستورد ألفاظَ الأحكام من هنا.
     from .explain import corpus_guard
-    return check_originals(c) + check_glossary(c) + check_hukm_words(c) + corpus_guard(c)
+    return check_originals(c) + check_glossary(c) + check_hukm_words(c) + camp_lexicon(c) + corpus_guard(c)
 
 
 def main(base: Path | None = None) -> int:
