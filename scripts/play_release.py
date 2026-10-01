@@ -83,10 +83,13 @@ def urllib_send(method: str, url: str, body: bytes | None, headers: dict) -> tup
 
 
 def parse_service_account(raw: str) -> dict:
-    """السرُّ JSON خامٌ أو base64 منه (كما في «مصحفك»)؛ ولا يُقبل عنوانُ رمزٍ غيرُ Google."""
-    raw = (raw or "").strip()
+    """السرُّ JSON خامٌ أو base64 منه (قياسيٌّ أو آمنٌ للروابط)؛ ولا يُقبل عنوانُ رمزٍ غيرُ Google."""
+    raw = (raw or "").strip().lstrip("\ufeff").strip()
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "'\"" and not raw.startswith('{"'):
+        raw = raw[1:-1].strip()  # سرٌّ لُصق بعلامتي اقتباس
     if not raw:
         raise RuntimeError("PLAY_SERVICE_ACCOUNT_JSON فارغ")
+    seen = []
     for cand in (raw, _b64(raw)):
         try:
             acc = json.loads(cand) if cand else None
@@ -96,14 +99,24 @@ def parse_service_account(raw: str) -> dict:
             if acc["token_uri"] != "https://oauth2.googleapis.com/token":
                 raise RuntimeError("عنوانُ الرمز في حساب الخدمة غيرُ عنوان Google")
             return acc
-    raise RuntimeError("PLAY_SERVICE_ACCOUNT_JSON ليس حسابَ خدمةٍ صالحاً")
+        if isinstance(acc, dict):
+            seen = sorted(acc.keys())
+    # تشخيصٌ بلا قيمة: الطولُ وأوّلُ حرفٍ ونجاحُ الفكّ وأسماءُ المفاتيح وحدها
+    why = (f"الطول {len(raw)} · يبدأ بـ«{raw[0]}» · base64 {'يُفكّ' if _b64(raw) else 'لا يُفكّ'}"
+           + (f" · مفاتيحه {seen} (يلزم client_email وprivate_key وtoken_uri)" if seen else " · ليس JSON كائناً"))
+    raise RuntimeError(f"PLAY_SERVICE_ACCOUNT_JSON ليس حسابَ خدمةٍ صالحاً ({why})")
 
 
 def _b64(raw: str) -> str:
-    try:
-        return base64.b64decode(raw + "=" * (-len(raw) % 4), altchars=b"-_", validate=True).decode("utf-8")
-    except (ValueError, UnicodeDecodeError):
-        return ""
+    """يفكّ الأبجديتين: القياسية (+/) كما يُخرجها base64 وConvert، والآمنة للروابط (-_)."""
+    body = "".join(raw.split())
+    body += "=" * (-len(body) % 4)
+    for alt in (None, b"-_"):
+        try:
+            return base64.b64decode(body, altchars=alt, validate=True).decode("utf-8")
+        except (ValueError, UnicodeDecodeError):
+            continue
+    return ""
 
 
 def access_token(env=os.environ) -> str:
