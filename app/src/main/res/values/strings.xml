@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- مولَّد من scripts/gen_strings.py — لا يُعدَّل يدوياً. L5: العربية أصل (D-008). -->
 <resources>
-    <string name="app_name">FiqhLab</string>
+    <string name="app_name">لباب العلم</string>
     <string name="tagline">مرجع فقهي مقارن ومختبر تدريب — كل قول بموضعه</string>
     <string name="dev_banner">حزمة تطوير: محتوى تجريبي غير متحقَّق، لا يُعتمد عليه</string>
     <string name="pick_language">اللغة</string>

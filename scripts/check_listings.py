@@ -6,7 +6,7 @@
 - الحقول: language (يطابق اسم الملف) وtitle وshortDescription وfullDescription، نصوصٌ غير فارغة،
   ولا حقلَ غير معروف.
 - الأطوال: العنوان ≤ 30، والقصير ≤ 80، والكامل ≤ 4000 (بنقاط الترميز كما يعدّها Play).
-- العنوان يبدأ باسم التطبيق («فقه لاب» للعربية و«FiqhLab» لغيرها) ولا رموزَ تعبيريّة فيه ولا في غيره.
+- العنوان يبدأ باسم التطبيق («لباب العلم» بالخطّ العربيّ و«Lubab al-Ilm» باللاتينيّ وبحرف الروسية والهندية والبنغالية، D-145) ولا رموزَ تعبيريّة فيه ولا في غيره.
 - لا كلمات ترتيبٍ أو مبالغة («الأفضل»، «رقم 1»، best، #1…)، ولا ألفاظ إفتاء (فتوى، مفتي، fatwa…)،
   ولا وعدَ بما لم يُشحن (الحلّال، التصدير — انظر Feature.shipped في Capabilities.kt)،
   ولا حرفاً عبريّاً.
@@ -64,6 +64,11 @@ def scan(text, patterns):
     return [p for p in patterns if re.search(p, text, re.I)]
 
 
+# اسم التطبيق بحرف كلّ لغة (D-145): اللاتينيّ اسمُ علمٍ لا يُترجم، وذوات الخطّ الخاص بحرفها.
+NAME_BY_LANG = {"ar": "لباب العلم", "fa": "لباب العلم", "ur": "لباب العلم",
+                "ru-RU": "Лубаб аль-Ильм", "hi-IN": "लुबाब अल-इल्म", "bn-BD": "লুবাব আল-ইলম"}
+
+
 def main():
     errs = []
     if not DIR.is_dir():
@@ -112,7 +117,7 @@ def main():
                 if hit:
                     errs.append(f"{stem}.{field}: كلمة ممنوعة ({name}): {hit}")
         title = doc.get("title") or ""
-        want = "فقه لاب" if stem == "ar" else "FiqhLab"
+        want = NAME_BY_LANG.get(stem, "Lubab al-Ilm")
         if not title.startswith(want):
             errs.append(f"{stem}.title: لا يبدأ باسم التطبيق «{want}»")
     if errs:
