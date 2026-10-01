@@ -55,32 +55,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # TRACK · RELEASE_STATUS · UPLOAD تُحسم هنا لكل الأحداث (لا في env المهمة، فلا تنازعَ أسبقية):
-      # الدفعُ من ops/release-request.json، والباقي من inputs أو client_payload.
+      # TRACK · RELEASE_STATUS · UPLOAD · LISTING_ONLY تُحسم هنا لكل الأحداث (لا في env المهمة، فلا تنازعَ أسبقية):
+      # الدفعُ من ops/release-request.json، والباقي من inputs أو client_payload — في `scripts/release_request.py`
+      # المختبَر (factory/tests/test_release_request.py). ⛔ الإنتاجُ من push أو repository_dispatch لا يُقبل إلا بـ
+      # "confirm": "production:<versionCode>" المطابق، وإلا سقط الشوطُ هنا قبل أيّ بناء.
       - name: حسمُ طلب الإصدار
         env:
           EVENT: ${{ github.event_name }}
           IN_TRACK: ${{ inputs.track || github.event.client_payload.track || 'internal' }}
           IN_STATUS: ${{ inputs.status || github.event.client_payload.status || 'draft' }}
           IN_UPLOAD: ${{ github.event_name == 'repository_dispatch' || inputs.upload }}
+          IN_CONFIRM: ${{ github.event.client_payload.confirm || '' }}
         run: |
           set -euo pipefail
-          python3 - <<'PY' >> "$GITHUB_ENV"
-          import json, os
-          e = os.environ
-          lo = False
-          if e["EVENT"] == "push":
-              r = json.load(open("ops/release-request.json", encoding="utf-8"))
-              t, s, u = r.get("track", "internal"), r.get("status", "draft"), bool(r.get("upload", True))
-              # listing_only: صفحةُ المتجر وصورُها وحدها، بلا بناءٍ ولا حزمةٍ ولا مسار
-              lo = bool(r.get("listing_only", False))
-              u = u and not lo
-          else:
-              t, s, u = e["IN_TRACK"], e["IN_STATUS"], e["IN_UPLOAD"] == "true"
-          assert t in ("internal", "alpha", "beta", "production"), t
-          assert s in ("draft", "completed"), s
-          print(f"TRACK={t}\nRELEASE_STATUS={s}\nUPLOAD={'true' if u else 'false'}\nLISTING_ONLY={'true' if lo else 'false'}")
-          PY
+          python3 scripts/release_request.py >> "$GITHUB_ENV"
           grep -E '^(TRACK|RELEASE_STATUS|UPLOAD|LISTING_ONLY)=' "$GITHUB_ENV" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-python@v7
@@ -106,7 +94,7 @@ jobs:
         run: python3 scripts/play_release.py preflight --track "$TRACK"
 
       # applications.dataSafety بـCSV المودَع (ops/play/data_safety.csv) بعد مطابقة بصمته؛
-      # والإيصالُ (الحزمة · HTTP · وقت UTC · بصمة CSV · versionCode · رابط الشوط) في الخلاصة وفي ops/play/receipts/.
+      # والإيصالُ (الحزمة · HTTP · وقت UTC · بصمة CSV · versionCode · رابط الشوط) في خلاصة الشوط وحدها؛ ونسخةُ ops/play/receipts/ على المشغّل لا تُودَع (contents: read) فتضيع بانتهائه.
       # ردٌّ غيرُ 200/204 يُعلَّم أحمرَ في الخلاصة ولا يُسقط الشوط: الشوطُ المأذونُ واحدٌ (D-129)، ورفضُ
       # الإقرار (تطبيقٌ لم تكتمل إقراراتُ Console فيه) لا يمنع رفعَ الحزمة — والإقرارُ يُعاد من Console بالملفّ نفسه.
       - name: إقرارُ أمان البيانات عبر واجهة Google

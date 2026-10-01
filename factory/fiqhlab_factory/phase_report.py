@@ -61,8 +61,10 @@ def snapshot(pack: str = "faraid") -> dict:
 def report(pack: str = "faraid") -> dict:
     s = snapshot(pack)
     print(f"## تقرير مرحلة — {pack}")
-    print(f"- الكيانات: {s['entities']} · الأقوال: {s['qawls']} · الدعاوى: {s['claims']}")
-    print("- رتب الأقوال: " + " · ".join(f"{k}={v}" for k, v in s["qawl_trust"].items()))
+    # ⚠️ عدُّ المدوّنة كلِّها **يشمل المقاعَدة** (قولٌ رُدّت دعاواه كلُّها — `drop_refuted`)؛
+    #    و`ready` يعدّ الأقوالَ **الحيّة** وحدها بعد إسقاطه، فيختلف الرقمان عمداً.
+    print(f"- الكيانات: {s['entities']} · الأقوال (تشمل المقاعَدة): {s['qawls']} · الدعاوى: {s['claims']}")
+    print("- رتب الأقوال (تشمل المقاعَدة): " + " · ".join(f"{k}={v}" for k, v in s["qawl_trust"].items()))
     print(f"- أسباب الخلاف: متحقَّقة {s['sabab']} · مرشّحة مربوطة {s['sabab_candidates']}")
     ec = s["edge_candidates"]
     print("- الحوافّ المحكيّة: متحقَّقة " + (" · ".join(f"{k}={v}" for k, v in s["edges"].items()) or "0")

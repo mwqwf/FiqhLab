@@ -101,7 +101,9 @@ def blockers(pack: str = "faraid") -> dict:
 def report(pack: str = "faraid") -> dict:
     r = blockers(pack)
     print(f"— ما يمنع حزمةَ «{pack}» (مقيساً من البناء) —")
-    print(f"  أقوال: {r['qawls']} · منها R0: {r['r0']} · طابورٌ يحسمه التحكيم: {r['queue_disputed']}")
+    # الحيّةُ وحدها (بعد إسقاط المقاعَدة كما يفعل البناء)؛ و`phase_report` يعدّ المدوّنةَ كلَّها بالمقاعَدة منها
+    print(f"  أقوالٌ حيّة: {r['qawls']} (سوى {r['refuted']} مقاعَدة) · منها R0: {r['r0']}"
+          f" · طابورٌ يحسمه التحكيم: {r['queue_disputed']}")
     print(f"  حرّاس: ثقةٌ {r['trust_guard']} · قيمٌ {r['enum_values']} · حوافُّ {r['edges_guard']}"
           f" · مدوّنةٌ {r['corpus_errors']}")
     cs = r["census"]

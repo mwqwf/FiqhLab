@@ -8,6 +8,12 @@
   `{"track": "alpha", "status": "draft", "upload": true}` — فيُطلَق الشوط وحده. ولا يُطلقه دفعٌ سواه، والبوّابةُ
   `FIQHLAB_ACTIONS_BUDGET=ok` باقية، و`test_actions_policy.py` يحرس القيد (D-093). ⛔ كلُّ تعديلٍ للملفّ شوطٌ: عدّله مرّةً لكل رفعٍ مقصود.
   وتُتابَع النتيجة بـ`gh run list -w release` (القراءةُ مسموحة).
+- **⛔ حاجزُ الإنتاج على زناد الدفع (2026-10-01):** كان الزنادُ يقبل `"track": "production"` بلا حاجز، فأيُّ جلسةٍ آليّة
+  تنشر إلى الإنتاج بتعديل ملفٍّ واحد. صار الحسمُ في `scripts/release_request.py` (مختبَرٌ في `test_release_request.py`):
+  من `push` (ومن `repository_dispatch`) لا يُقبل `production` إلا بحقل `"confirm": "production:<versionCode>"` المطابق
+  للرقم الحاليّ في `app/build.gradle.kts`، وإلا سقط الشوطُ في أوّل خطوة برسالةٍ عربية قبل أيّ بناء. و`workflow_dispatch`
+  (فعلٌ بشريّ من الواجهة) كما هو، والقيمُ المسموحة لم تتوسّع، و`upload` و`listing_only` كما هما، والزنادُ نفسُه لم يتغيّر (D-093).
+  ⚠️ التأكيدُ قيدٌ على الخطأ لا على النيّة: جلسةٌ تكتب الرقمَ الصحيح تعبره؛ والحاجزُ التامّ بيئةُ `play-production` بمراجعٍ مطلوب (قرارُ المالك).
 - **سرُّ `PLAY_SERVICE_ACCOUNT_JSON` أُعيد ضبطه** JSON خاماً من الأصل (حسابُ منبر `mxqp-8d1e8`، المعتمدُ لكل تطبيقٍ جديد).
 - **Pages مفعّلةٌ** على `mwqwf/fiqhlab-packs` (main · الجذر): https://mwqwf.github.io/fiqhlab-packs/
 
