@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[2]
 # الكيانات بلا id خاص بها تُفهرس بمفتاح مشتق (لا تدخل سجل المعرّفات)
 _DERIVED = {"DecisionTable": lambda e: f"table:{e['masala_id']}@{e['source_scope']}",
             "Edge": lambda e: f"edge:{e['from']}>{e['type']}>{e['to']}"}
+# صفوفُ جسورٍ تسكن مجلّد الدعاوى وليست كياناتِ رسمٍ تُشحن: يحرسها حارسُها لا المخطط
+# (‏`KhilafLink` في `claims/faraid/khilaf_map.jsonl` ← `faraid_khilaf`، MW.0 · D-144)
+BRIDGE_ENTITIES = {"KhilafLink"}
 
 
 @dataclass
@@ -50,6 +53,8 @@ def load(directory: Path) -> Corpus:
                 raw = json.loads(line)
             except json.JSONDecodeError as e:
                 c.errors.append(f"{where}: JSON معطوب ({e})")
+                continue
+            if raw.get("entity") in BRIDGE_ENTITIES:
                 continue
             type_ = raw.pop("entity", None)
             errs = validate(type_, raw) if type_ else ["لا حقل entity"]

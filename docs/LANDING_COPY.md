@@ -7,7 +7,7 @@
 
 ## العنوان والوعد (عربي)
 <!-- publish:ar -->
-**FiqhLab — كلُّ قولٍ بموضعه.**
+**لباب العلم — كلُّ قولٍ بموضعه.**
 مرجعٌ فقهيّ مقارن ومختبرُ تدريب: تقرأ المسألة بأقوالها، وترى **مَن قال** و**من أيّ كتابٍ وصفحة**، ثم تتمرّن على ما فهمته ويُصحَّح لك خطؤك بسببه لا بـ«خطأ» مبهمة.
 
 ### لماذا هو مختلف
@@ -31,7 +31,7 @@
 
 ## النصّ الإنجليزي (مختصراً)
 <!-- publish:en -->
-**FiqhLab — every opinion with its source.**
+**Lubab al-Ilm — every opinion with its source.**
 A comparative fiqh reference and a training lab: read a question with its opinions, see **who held it** and **from which book and page**, then practise and get your mistake named, not just marked wrong.
 - **No ruling without a source location** — verbatim excerpt, named edition, page, and a trust rank (reported · corroborated · stated in the school).
 - **Disagreement is shown, never hidden**, and never decided for you.

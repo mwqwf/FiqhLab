@@ -6,7 +6,7 @@
 > ⛔ **ولا كلمة «فتوى» ولا «حكم الله» في أيّ حقل** — التطبيق يحكي الأقوال بمواضعها ولا يُفتي (INV-04).
 
 > 🌐 **النسخ المرفوعة بـ22 لغة (2026-10-01):** `ops/play/listings/<رمز>.json` بصيغة `edits.listings`، مترجمةً من القسمين أدناه،
-> ويحرسها `scripts/check_listings.py` من `scripts/check.sh`. العنوانُ فيها «فقه لاب: الفقه المقارن» و«FiqhLab: <الفقه المقارن مترجماً>»،
+> ويحرسها `scripts/check_listings.py` من `scripts/check.sh`. العنوانُ فيها «لباب العلم: الفقه المقارن» و«Lubab al-Ilm: <الفقه المقارن مترجماً>» (D-145)،
 > وغيرُ العربية والإنجليزية تصرّح بأنّ الواجهة بالعربية والإنجليزية وحدهما. وكلُّ تعديلٍ هنا يُنقل إليها.
 
 ## الهويّة
@@ -22,7 +22,7 @@
 ## عربي
 **اسم التطبيق** (30 حرفاً كحدٍّ أقصى):
 ```
-FiqhLab — كل قول بموضعه
+لباب العلم: الفقه المقارن
 ```
 
 **الوصف القصير** (80 حرفاً):
@@ -32,7 +32,7 @@ FiqhLab — كل قول بموضعه
 
 **الوصف الكامل** (4000 حرفاً):
 ```
-FiqhLab ليس كتاباً منقولاً إلى شاشة، بل مرجعٌ فقهيٌّ مقارن ومختبرُ تدريبٍ معاً.
+«لباب العلم» ليس كتاباً منقولاً إلى شاشة، بل مرجعٌ فقهيٌّ مقارن ومختبرُ تدريبٍ معاً.
 
 • لا حكم بلا موضع
 كلُّ قولٍ تراه معه اسمُ قائله كما سمّاه الكتاب، ومقتطفٌ حرفيٌّ من طبعةٍ مسمّاة، ورقمُ صفحته. ومعه رتبةٌ تقول لك بأيّ قوّةٍ ثبت: أمحكيٌّ عن مصدرٍ واحد، أم متعاضدٌ من مصدرين، أم منصوصٌ في كتاب المذهب نفسه.
@@ -62,7 +62,7 @@ FiqhLab ليس كتاباً منقولاً إلى شاشة، بل مرجعٌ ف�
 ## English
 **App name** (≤30):
 ```
-FiqhLab — Sourced Fiqh
+Lubab al-Ilm: Comparative Fiqh
 ```
 
 **Short description** (≤80):
@@ -72,7 +72,7 @@ Comparative fiqh reference and training lab. Every view sourced. Works offline.
 
 **Full description** (≤4000):
 ```
-FiqhLab is not a book moved onto a screen. It is a comparative fiqh reference and a training lab in one.
+Lubab al-Ilm is not a book moved onto a screen. It is a comparative fiqh reference and a training lab in one.
 
 • No ruling without a source
 Every view carries the name of whoever held it, as the book names him, plus a verbatim excerpt from a named printed edition and its page number. Each one has a trust rank telling you how firmly it stands: reported by a single source, corroborated by two, or stated in the school's own book.

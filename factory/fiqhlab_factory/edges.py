@@ -86,4 +86,10 @@ def guard(c: Corpus) -> list[str]:
             errs.append(f"edge {e['from']}>{e['to']}: `similar_to` لا تكون إلا محسوبة (origin: computed)")
         if not computed and not e.get("claims"):
             errs.append(f"edge {e['from']}>{e['to']}: حافّةٌ محكيّةٌ بلا دعوى (INV-01)")
+    # ⛔ ووسمُ `computed` وحده لا يكفي: كلُّ `similar_to` في الحزمة يجب أن يُعيد الحسابُ الحتميُّ
+    #    إنتاجَها بوجهِ شبهها نفسه — فلا تُدسّ «مشابهةٌ» بيدٍ ثم تُوسَم محسوبة (M5.9)
+    recomputed = {(e["from"], e["to"], e["why"]) for e in similar_edges(c)}
+    for e in c.of("Edge"):
+        if e.get("type") == "similar_to" and (e.get("from"), e.get("to"), e.get("why")) not in recomputed:
+            errs.append(f"edge {e['from']}>{e['to']}: `similar_to` لا يُعيد الحسابُ إنتاجَها — غيرُ محسوبة")
     return errs

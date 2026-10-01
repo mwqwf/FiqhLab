@@ -169,7 +169,7 @@ class TaqdirTest {
 
     private fun randomCases(n: Int, seed: Int): List<Pair<Estate, Majhul>> {
         val rnd = Random(seed)
-        val pool = Heir.entries.filter { it !in listOf(Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA, Heir.DHU_RAHM) }
+        val pool = Heir.entries.filter { it !in listOf(Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA, Heir.DHU_RAHM, Heir.JADDA_BAIDA) }
         val single = setOf(HUSBAND, Heir.FATHER, MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT)
         return List(n) {
             val e = mutableMapOf<Heir, Int>()

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- مولَّد من scripts/gen_strings.py — لا يُعدَّل يدوياً. L5: العربية أصل (D-008). -->
 <resources>
-    <string name="app_name">FiqhLab</string>
+    <string name="app_name">Lubab al-Ilm</string>
     <string name="tagline">A comparative fiqh reference and training lab — every opinion with its source</string>
     <string name="dev_banner">Development pack: unverified sample content, do not rely on it</string>
     <string name="pick_language">Language</string>
@@ -60,6 +60,7 @@
     <string name="plan_free">Free</string>
     <string name="plan_pro">Full access</string>
     <string name="pack_label">Pack: %1$s (version %2$d)</string>
+    <string name="sabab_peers">Questions sharing this cause</string>
     <string name="similar_masail">Similar questions</string>
     <string name="similar_computed">Linked by computation, not by any book — here is the resemblance.</string>
     <string name="similar_why_sabab">Same cause of disagreement</string>
@@ -69,6 +70,7 @@
     <string name="faraid_heir_mafqud">A missing heir</string>
     <string name="faraid_heir_khuntha">An heir of indeterminate sex</string>
     <string name="faraid_heir_dhu_rahm">Another relative through a female line (not listed)</string>
+    <string name="faraid_heir_jadda_baida">A more distant grandmother (great-grandmother or higher)</string>
     <string name="faraid_heir_daughter_son">daughter\'s son</string>
     <string name="faraid_heir_daughter_daughter">daughter\'s daughter</string>
     <string name="faraid_heir_sister_son">full sister\'s son</string>
@@ -269,6 +271,11 @@
     <string name="faraid_step_unsupported_radd_ala_zawj">Only a spouse inherits: whether the surplus returns to them is disputed and not supported yet</string>
     <string name="faraid_step_unsupported_no_heirs">No heirs</string>
     <string name="faraid_step_unsupported_radd">A surplus remains with no agnate: does it return to the sharers or go to the treasury? Choose a school</string>
+    <string name="faraid_step_unsupported_jadda_baida">A more distant grandmother (e.g. the mother\'s mother\'s mother or the father\'s father\'s mother) or several grandmothers: how many inherit, and does the nearer exclude the farther? The schools differ (two for Malik, three for Ahmad, every one connected through an heir for Abu Hanifa and al-Shafi\'i) — so the case is not divided here.</string>
+    <string name="faraid_step_unsupported_qatl_khata">An heir killed the deceased by mistake: excluded by the Hanafis, Shafi\'is and Hanbalis; the Malikis let him inherit from the estate but not the blood money — choose a school that excludes him; under Malik\'s view the case is not divided here, since blood money is not yet separated from the estate.</string>
+    <string name="faraid_step_unsupported_mubaad">An heir is partly free: the Hanbalis let him inherit and exclude in proportion to his freedom, the others do not — so the case is not divided here.</string>
+    <string name="faraid_step_unsupported_gharqa_wa_hadma">An heir died together with the deceased and it is unknown who died first (as in drowning or collapse): the Hanafis, Malikis and Shafi\'is hold they do not inherit from each other, the Hanbalis that they do from the original property — choose one of the three schools.</string>
+    <string name="faraid_step_unsupported_munasakhat_mutaaddida">More than one heir died before division: a single successive death is computed, but several are not divided here yet — have each case worked out by a scholar of inheritance.</string>
     <string name="faraid_step_bayt_al_mal">No radd in this school: the remaining %1$s of %2$s goes to the public treasury</string>
     <string name="faraid_radd_ala_ahl_al_furud">returning the surplus to the sharers</string>
     <string name="faraid_al_fadil_li_bayt_al_mal">the surplus goes to the treasury</string>

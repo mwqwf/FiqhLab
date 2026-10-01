@@ -163,6 +163,7 @@ RELEASE_CHECK_NAMES = {
     "value_held": "مسائلُ سؤالِ قيمةٍ محجوبة (D-128)",
     "opinion_var": "مسائلُ متغيّرُها الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ) — تُحجب أو تُعاد صياغتُها",
     "quran": "لفظٌ قرآنيٌّ لا يطابق المرجع (INV-14)",
+    "faraid_khilaf_coverage": "جسرُ الخلاف: ربطٌ إلى معرّفٍ غائب أو قولٍ دون R2 (MW.0 · A8)",
 }
 
 
@@ -200,7 +201,16 @@ def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
         "hukm_class": hukm_class_guard(c),   # D-137
         "split": split_rulings_guard(c),     # D-139
         "compound": compound_questions_guard(c),  # D-141
+        # ⛔ جسرُ الخلاف (MW.0 · A8): يمنع **الربطَ الكاذب** (معرّفٌ غائب، قولٌ دون R2، مذهبٌ أو مسألةٌ لا تطابق)؛
+        #    أمّا الرمزُ غيرُ المربوط فتقريرٌ في `ready` لا مانع ما دامت شاشةُ الحلّال في `dev` (D-041)،
+        #    ويصير مانعاً مع MW.7 حين تخرج — «100٪ قبل أيّ عرضٍ خارج dev» (P-015 §ب).
+        "faraid_khilaf_coverage": _khilaf_guard(c) if pack_id == "faraid" else [],
     }
+
+
+def _khilaf_guard(c: Corpus) -> list[str]:
+    from .faraid_khilaf import guard as khilaf_guard
+    return khilaf_guard(c)
 
 def enum_value_texts(c: Corpus) -> list[str]:
     """حارسُ INV-11: لا تُشحن قيمةُ متغيّرٍ معدودٍ بلا نصٍّ عربيّ.

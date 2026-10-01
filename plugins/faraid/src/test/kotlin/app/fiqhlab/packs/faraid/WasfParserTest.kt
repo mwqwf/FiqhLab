@@ -1,0 +1,199 @@
+package app.fiqhlab.packs.faraid
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import java.io.File
+import java.lang.reflect.Modifier
+import java.math.BigInteger
+
+/**
+ * MW.6 · المحلِّلُ الحتميّ للوصف الحرّ على مدوّنته `qa/fixtures/faraid_nlu/corpus.jsonl`.
+ *
+ * **الحقول المقيسة:** جنسُ المتوفّى، وكلُّ وارثٍ بعدده، والتركة، والدَّين، والوصية (مبلغاً
+ * وكسراً)، ومؤنُ التجهيز، والعملة. **الدقّة** = ما مُلئ صحيحاً ÷ كلّ ما مُلئ (شرطُها 100٪: لا
+ * ملءَ خاطئ قطّ)، و**الاسترجاع** = ما مُلئ صحيحاً ÷ حقولِ المتوقَّع (شرطُه ≥90٪ — P-015 §هـ(٢)).
+ * وكلُّ سؤالٍ متوقَّع يجب أن يُسأل (لا يُملأ الغامضُ صامتاً).
+ */
+class WasfParserTest {
+
+    private data class Gold(
+        val id: String, val src: String, val text: String, val deceased: WasfSex?, val heirs: Map<Heir, Int>, val asks: List<WasfAskCode>,
+        val money: Map<String, String?>,
+    )
+
+    private fun root(): File =
+        generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }
+
+    /** قارئ JSONL صغير يكفي هذا الملف (لا اعتمادات في الحزمة). */
+    private fun parse(line: String): Gold {
+        fun raw(key: String): String? {
+            val m = Regex("\"$key\"\\s*:\\s*(null|\"((?:[^\"\\\\]|\\\\.)*)\"|-?\\d+)").find(line) ?: return null
+            return when {
+                m.groupValues[1] == "null" -> null
+                m.groupValues[1].startsWith("\"") -> m.groupValues[2]
+                else -> m.groupValues[1]
+            }
+        }
+        val heirsBody = Regex("\"heirs\"\\s*:\\s*\\{([^}]*)}").find(line)!!.groupValues[1]
+        val heirs = Regex("\"([A-Z_]+)\"\\s*:\\s*(\\d+)").findAll(heirsBody).associate { Heir.valueOf(it.groupValues[1]) to it.groupValues[2].toInt() }
+        val asksBody = Regex("\"asks\"\\s*:\\s*\\[([^]]*)]").find(line)!!.groupValues[1]
+        val asks = Regex("\"([A-Z_]+)\"").findAll(asksBody).map { WasfAskCode.valueOf(it.groupValues[1]) }.toList()
+        return Gold(
+            id = raw("id")!!, src = raw("src")!!, text = raw("text")!!, deceased = raw("deceased")?.let { WasfSex.valueOf(it) }, heirs = heirs, asks = asks,
+            money = listOf("estate", "debt", "bequest", "bequest_share", "funeral", "currency").associateWith { raw(it) },
+        )
+    }
+
+    private fun corpus(): List<Gold> = File(root(), "qa/fixtures/faraid_nlu/corpus.jsonl")
+        .readLines().filter { it.isNotBlank() }.map(::parse)
+
+    /** الحقولُ المملوءة من المسودّة بصيغةٍ تُقارن بالمتوقَّع. */
+    private fun filled(d: WasfDraft): Map<String, String> = buildMap {
+        d.deceased?.let { put("deceased", it.name) }
+        d.heirs.forEach { (h, n) -> put("heir:$h", n.toString()) }
+        d.estate?.let { put("estate", it.units.toString()) }
+        d.debt?.let { put("debt", it.units.toString()) }
+        d.bequest?.let { put("bequest", it.units.toString()) }
+        d.bequestShare?.let { put("bequest_share", "${it.first}/${it.second}") }
+        d.funeral?.let { put("funeral", it.units.toString()) }
+        listOfNotNull(d.estate, d.debt, d.bequest, d.funeral).firstNotNullOfOrNull { it.currency }?.let { put("currency", it.name) }
+    }
+
+    private fun expected(g: Gold): Map<String, String> = buildMap {
+        g.deceased?.let { put("deceased", it.name) }
+        g.heirs.forEach { (h, n) -> put("heir:$h", n.toString()) }
+        g.money.forEach { (k, v) -> if (v != null) put(k, v) }
+    }
+
+    @Test fun `المدوّنة ≥200 صيغة بمعرّفاتٍ فريدة`() {
+        val all = corpus()
+        assertTrue("المدوّنة صغيرة: ${all.size}", all.size >= 200)
+        assertEquals(all.size, all.map { it.id }.toSet().size)
+        assertEquals(all.size, all.map { it.text }.toSet().size)
+    }
+
+    @Test fun `دقّة الملء 100٪ واسترجاع ≥90٪ وكلّ سؤالٍ متوقَّع يُسأل`() {
+        var gold = 0; var made = 0; var right = 0
+        var askGold = 0; var askHit = 0
+        val bySrc = mutableMapOf<String, IntArray>()          // المصدر ⇐ [متوقَّع، صحيح]
+        val wrong = mutableListOf<String>()
+        val missedAsks = mutableListOf<String>()
+        val missedFields = mutableListOf<String>()
+        for (g in corpus()) {
+            val d = WasfParser.parse(g.text)
+            val e = expected(g); val f = filled(d)
+            gold += e.size; made += f.size
+            val acc = bySrc.getOrPut(g.src) { IntArray(2) }
+            acc[0] += e.size; acc[1] += f.count { (k, v) -> e[k] == v }
+            for ((k, v) in f) {
+                if (e[k] == v) right++ else wrong += "${g.id} «${g.text}»: $k=$v والمتوقَّع ${e[k] ?: "لا شيء"}"
+            }
+            e.filter { (k, v) -> f[k] != v }.forEach { (k, v) -> missedFields += "${g.id}: $k=$v" }
+            val produced = d.asks.map { it.code }.groupingBy { it }.eachCount()
+            g.asks.groupingBy { it }.eachCount().forEach { (code, n) ->
+                askGold += n
+                val got = minOf(n, produced[code] ?: 0)
+                askHit += got
+                if (got < n) missedAsks += "${g.id} «${g.text}»: لم يُسأل $code (أُخرج ${d.asks.map { it.code }})"
+            }
+        }
+        val precision = if (made == 0) 1.0 else right.toDouble() / made
+        val recall = right.toDouble() / gold
+        val report = "WASF_METRICS صيغ=${corpus().size} حقول_متوقعة=$gold مملوءة=$made صحيحة=$right " +
+            "دقة=${"%.2f".format(precision * 100)}٪ استرجاع=${"%.2f".format(recall * 100)}٪ أسئلة=$askHit/$askGold"
+        val split = bySrc.entries.joinToString(" ") { (k, v) -> "استرجاع_$k=${v[1]}/${v[0]}" }
+        println("$report $split")
+        if (missedFields.isNotEmpty()) println("حقولٌ لم تُملأ (${missedFields.size}):\n" + missedFields.joinToString("\n"))
+        File(root(), "plugins/faraid/build/wasf_metrics.txt").apply { parentFile.mkdirs() }
+            .writeText("$report $split\n" + missedFields.joinToString("\n") + "\n")
+        assertEquals("ملءٌ خاطئ — الدقّة شرطُها 100٪:\n" + wrong.joinToString("\n"), 0, wrong.size)
+        assertEquals("أسئلةٌ متوقَّعة لم تُسأل:\n" + missedAsks.joinToString("\n"), 0, missedAsks.size)
+        assertTrue("الاسترجاع ${"%.2f".format(recall * 100)}٪ دون 90٪", recall >= 0.90)
+    }
+
+    // ───────────────────── لا حسابَ بلا تأكيد ─────────────────────
+
+    @Test fun `لا يُنشأ النموذج المؤكَّد إلا عبر confirm`() {
+        // والمُنشئ الاصطناعيّ (`DefaultConstructorMarker`) جسرُ كوتلن إلى الرفيق، لا يُنادى من كوتلن
+        WasfConfirmed::class.java.declaredConstructors.filterNot { it.isSynthetic }.forEach {
+            assertTrue("مُنشئٌ غيرُ خاصّ: $it", Modifier.isPrivate(it.modifiers))
+        }
+    }
+
+    @Test fun `لا دالّة في المحلِّل ولا المسودّة تُرجع حلّاً`() {
+        val banned = setOf(Solution::class.java, TaqdirSolution::class.java)
+        for (c in listOf(WasfParser::class.java, WasfDraft::class.java, WasfConfirmed::class.java, WasfConfirmed.Companion::class.java)) {
+            c.declaredMethods.forEach { assertFalse("${c.simpleName}.${it.name} تُرجع حلّاً", it.returnType in banned) }
+        }
+        // ولا تكشف المسودّةُ خريطةَ ورثةٍ عامّة تصلح مدخلاً للحلّال
+        // (‏`internal` يُشوَّه اسمُه بـ`$` في JVM ولا يُرى خارج الوحدة)
+        WasfDraft::class.java.methods.filterNot { '$' in it.name }.forEach {
+            assertFalse("WasfDraft.${it.name} تكشف خريطة", Map::class.java.isAssignableFrom(it.returnType))
+        }
+    }
+
+    @Test fun `التأكيد يُرفض وفي المسودّة سؤالٌ بلا جواب`() {
+        val d = WasfParser.parse("توفي عن زوجة وأخ")
+        assertEquals(listOf(WasfAskCode.BROTHER_KIND), d.asks.map { it.code })
+        try { WasfConfirmed.confirm(d, emptyMap()); fail("قُبل تأكيدٌ بلا جواب") } catch (_: IllegalArgumentException) {}
+        try { WasfConfirmed.confirm(d, mapOf(0 to mapOf(Heir.SON to 1))); fail("قُبل خيارٌ ليس من الخيارات") } catch (_: IllegalArgumentException) {}
+        val c = WasfConfirmed.confirm(d, mapOf(0 to mapOf(Heir.FULL_BROTHER to 1)))
+        assertEquals(mapOf(Heir.WIFE to 1, Heir.FULL_BROTHER to 1), c.estate)
+        // ثم يُحسب من المؤكَّد وحده
+        assertTrue(Faraid.solve(c.estate).solved)
+    }
+
+    @Test fun `التأكيد يطلب جنس المتوفّى إن سُئل عنه ويرفض المحال`() {
+        val d = WasfParser.parse("توفي عن زوجها وابن")
+        assertTrue(d.asks.any { it.code == WasfAskCode.DECEASED_SEX })
+        val answers = d.asks.indices.associateWith { emptyMap<Heir, Int>() }
+        try { WasfConfirmed.confirm(d, answers, deceased = null); fail("قُبل بلا جنس") } catch (_: IllegalArgumentException) {}
+        val spouse = d.asks.indexOfFirst { it.code == WasfAskCode.SPOUSE_KIND }
+        val ok = WasfConfirmed.confirm(d, answers + (spouse to mapOf(Heir.HUSBAND to 1)), WasfSex.FEMALE)
+        assertEquals(1, ok.estate[Heir.HUSBAND])
+        val jadd = WasfParser.parse("توفي عن ابن وجد")
+        assertEquals(listOf(WasfAskCode.GRANDFATHER_SIDE), jadd.asks.map { it.code })
+        try { WasfConfirmed.confirm(jadd, mapOf(0 to mapOf(Heir.GRANDFATHER to 2))); fail("قُبل جدّان من جهة") }
+        catch (_: IllegalArgumentException) {}
+    }
+
+    // ───────────────────── وحداتٌ صغيرة ─────────────────────
+
+    @Test fun `التطبيع يحذف التشكيل ويوحّد الأرقام ولا يمسّ التاء المربوطة`() {
+        assertEquals("توفي رجل عن زوجة و3", WasfParser.normalize("تُوُفِّيَ رَجُلٌ عَنْ زَوْجَةٍ و٣"))
+        assertEquals("ابنة 25", WasfParser.normalize("ابنـــة ۲۵"))
+    }
+
+    @Test fun `المبالغ بالأرقام والكلمات بلا فاصلة عائمة`() {
+        fun est(s: String) = WasfParser.parse("توفي عن ابن وترك $s").estate?.units
+        assertEquals(BigInteger("120000"), est("120 ألف ريال"))
+        assertEquals(BigInteger("120000"), est("مئة وعشرين ألف ريال"))
+        assertEquals(BigInteger("1500000"), est("مليون ونصف دينار"))
+        assertEquals(BigInteger("1500000"), est("1.5 مليون درهم"))
+        assertEquals(BigInteger("2000"), est("ألفين جنيه"))
+        assertEquals(BigInteger("350000"), est("ثلاثمائة وخمسين ألف ريال"))
+        assertEquals(BigInteger("120000"), est("120,000 ريال"))
+        assertNull("«120.000» ملتبس لا يُخمَّن", est("120.000"))
+        assertNull("كسرٌ لا يصير وحداتٍ صحيحة", est("1.2345 ألف ريال"))
+    }
+
+    @Test fun `الغموض أسئلةٌ لا ملء`() {
+        val d = WasfParser.parse("توفي عن أخ وجدة وولد وأبناء")
+        assertTrue(d.items.isEmpty())
+        assertEquals(
+            setOf(WasfAskCode.BROTHER_KIND, WasfAskCode.GRANDMOTHER_SIDE, WasfAskCode.CHILD_SEX, WasfAskCode.COUNT),
+            d.asks.map { it.code }.toSet(),
+        )
+        assertEquals(listOf(Heir.FULL_BROTHER, Heir.PAT_BROTHER, Heir.MAT_SIBLING), d.asks.first { it.code == WasfAskCode.BROTHER_KIND }.options)
+    }
+
+    @Test fun `الحتمية والكلمات غير المفهومة تُعاد`() {
+        val s = "توفي عن زوجة وكلب وابن"
+        assertEquals(WasfParser.parse(s), WasfParser.parse(s))
+        assertTrue(WasfParser.parse(s).unparsed.contains("وكلب"))
+    }
+}

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- مولَّد من scripts/gen_strings.py — لا يُعدَّل يدوياً. L5: العربية أصل (D-008). -->
 <resources>
-    <string name="app_name">FiqhLab</string>
+    <string name="app_name">لباب العلم</string>
     <string name="tagline">مرجع فقهي مقارن ومختبر تدريب — كل قول بموضعه</string>
     <string name="dev_banner">حزمة تطوير: محتوى تجريبي غير متحقَّق، لا يُعتمد عليه</string>
     <string name="pick_language">اللغة</string>
@@ -60,6 +60,7 @@
     <string name="plan_free">مجانية</string>
     <string name="plan_pro">الاشتراك الكامل</string>
     <string name="pack_label">الحزمة: %1$s (إصدار %2$d)</string>
+    <string name="sabab_peers">مسائل تشاركه في سبب الخلاف</string>
     <string name="similar_masail">مسائل مشابهة</string>
     <string name="similar_computed">قرَنَها الحساب لا نصُّ كتاب — وهذا وجهُ الشبه.</string>
     <string name="similar_why_sabab">سببُ الخلاف نفسُه</string>
@@ -69,6 +70,7 @@
     <string name="faraid_heir_mafqud">مفقود</string>
     <string name="faraid_heir_khuntha">خنثى مشكل</string>
     <string name="faraid_heir_dhu_rahm">ذو رحمٍ آخر (غير المذكورين)</string>
+    <string name="faraid_heir_jadda_baida">جدّةٌ أبعد (أمّ أمّ الأم أو أمّ أبي الأب فأعلى)</string>
     <string name="faraid_heir_daughter_son">ابن البنت</string>
     <string name="faraid_heir_daughter_daughter">بنت البنت</string>
     <string name="faraid_heir_sister_son">ابن الأخت الشقيقة</string>
@@ -269,6 +271,11 @@
     <string name="faraid_step_unsupported_radd_ala_zawj">لا وارث غير أحد الزوجين: الردّ عليه أو إلى غيره موضع خلاف غير مدعوم بعد</string>
     <string name="faraid_step_unsupported_no_heirs">لا ورثة</string>
     <string name="faraid_step_unsupported_radd">بقي فضلٌ بلا عاصب: أيُردّ على أهل الفروض أم هو لبيت المال؟ اختر مذهباً ليُحسب</string>
+    <string name="faraid_step_unsupported_jadda_baida">في الورثة جدّةٌ أبعد (كأمّ أمّ الأم أو أمّ أبي الأب) أو جدّاتٌ متعدّدات: كم يرث منهنّ؟ وهل تحجب القربى البعدى؟ خلافٌ بين المذاهب (ثنتان عند مالك، وثلاثٌ عند أحمد، وكلُّ مُدليةٍ بوارثٍ عند أبي حنيفة والشافعي) — فلا تُقسم المسألةُ هنا.</string>
+    <string name="faraid_step_unsupported_qatl_khata">في الورثة قاتلٌ خطأً: يُحرم عند الحنفية والشافعية والحنابلة، ويرث عند المالكية من المال دون الدية — فاختر مذهباً يمنعه ليُحسب؛ وعلى مذهب مالكٍ لا تُقسم هنا لأنّ الدية لا تُفصل عن التركة بعد.</string>
+    <string name="faraid_step_unsupported_mubaad">في الورثة مبعَّضٌ بعضُه حرّ: يرث ويحجب بقدر حرّيته عند الحنابلة، ولا يرث عند غيرهم — فلا تُقسم المسألةُ هنا.</string>
+    <string name="faraid_step_unsupported_gharqa_wa_hadma">مات مع الميّت وارثٌ له ولم يُعلم أيُّهما أسبق (كالغرقى والهدمى): لا يتوارثان عند الحنفية والمالكية والشافعية، ويتوارثان من تلاد المال عند الحنابلة — فاختر مذهباً من الثلاثة ليُحسب.</string>
+    <string name="faraid_step_unsupported_munasakhat_mutaaddida">مات أكثرُ من وارثٍ قبل القسمة: المناسخةُ الواحدة تُحسب، أمّا المتعدّدة فلا تُقسم هنا بعدُ — فلتُحسب كلُّ مسألةٍ على حدة عند عالمٍ بالفرائض.</string>
     <string name="faraid_step_bayt_al_mal">لا ردّ عند هذا المذهب: الفاضل %1$s من %2$s لبيت المال</string>
     <string name="faraid_radd_ala_ahl_al_furud">الردّ على أهل الفروض</string>
     <string name="faraid_al_fadil_li_bayt_al_mal">الفاضل لبيت المال</string>

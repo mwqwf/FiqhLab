@@ -79,6 +79,7 @@ object Faraid {
             (c[MAFQUD] ?: 0) > 0 -> return Solution(unsupported = Unsupported.MAFQUD)
             (c[KHUNTHA] ?: 0) > 0 -> return Solution(unsupported = Unsupported.KHUNTHA)
             (c[DHU_RAHM] ?: 0) > 0 -> return Solution(unsupported = Unsupported.DHAWU_AL_ARHAM)
+            (c[Heir.JADDA_BAIDA] ?: 0) > 0 -> return Solution(unsupported = Unsupported.JADDA_BAIDA)   // MW.2
         }
         // ⛔ ذوو الأرحام (D-117): لا يرثون مع صاحب فرضٍ غير الزوجين ولا مع عاصب — فالردُّ على أهل
         // الفروض مقدَّمٌ عليهم عند من يردّ، وعند من لا يردّ الفاضلُ لبيت المال. فإن كان في التركة
@@ -115,7 +116,10 @@ object Faraid {
         // المالكية وشبهها: زوجٌ وأمٌّ (أو جدّة) وجدٌّ وولدا أمٍّ فأكثر وإخوةٌ ذكورٌ لأبٍ أو أشقّاء.
         // خالف فيها مالكٌ زيداً: لولا الجدُّ لأخذ ولدُ الأم الثلث ولم يبقَ للإخوة شيء، فالجدُّ
         // حجبهم فأخذ ما كان لهم (مختصر خليل وشرحه للخرشي، «الملقّبات»).
-        val malikiyya = zaydi && madhhab == Madhhab.MALIKI && n(HUSBAND) > 0 &&
+        // ⛔ ولا فرعَ وارث: الفرعُ يحجب ولدَ الأم بنفسه فلا يبقى للجدّ ما «يأخذه عنهم»، وكانت تُطبَّق مع
+        // البنت فينزل الجدُّ عن السدس (زوجٌ وبنتٌ وأمٌّ وجدٌّ وولدا أمٍّ وأخٌ: 1/12 والصواب 2/13 بالعول) —
+        // والجدُّ لا ينقص عن السدس بحال. كشفته المقارنةُ التفاضلية MW.4 (2026-10-01).
+        val malikiyya = zaydi && madhhab == Madhhab.MALIKI && !desc && n(HUSBAND) > 0 &&
             (n(MOTHER) > 0 || n(GRANDMOTHER_MAT) + n(GRANDMOTHER_PAT) > 0) && n(MAT_SIBLING) >= 2 &&
             n(FULL_SISTER) + n(PAT_SISTER) == 0 && n(FULL_BROTHER) + n(PAT_BROTHER) > 0
         val mushtarika = n(HUSBAND) > 0 && (n(MOTHER) > 0 || n(GRANDMOTHER_MAT) + n(GRANDMOTHER_PAT) > 0) &&
@@ -331,10 +335,11 @@ object Faraid {
         for ((i, p) in parts.withIndex()) {
             factor = Fraction.lcm(factor, p.heads / Fraction.gcd(raw[i], p.heads).coerceAtLeast(1))
         }
-        val corrected = pot * factor
+        // ⛔ ضربٌ مضبوط: طفحانُ `Long` يرمي ولا يُخرج مصحّاً خاطئاً صامتاً (P-015 §أ٧)
+        val corrected = Math.multiplyExact(pot, factor)
         val perHead = mutableMapOf<Heir, Long>()
         for ((i, p) in parts.withIndex()) {
-            val unit = raw[i] * factor / p.heads
+            val unit = Math.multiplyExact(raw[i], factor) / p.heads
             for (h in p.members.keys) perHead[h] = unit * if (h.male) p.maleWeight else 1
         }
         // الفاضل لبيت المال (لا ردّ): سهامه من المصحّ، وليست لوارث
