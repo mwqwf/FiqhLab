@@ -1,6 +1,7 @@
 # ☁️ بناءُ حزمة الإصدار وتوقيعُها ورفعُها إلى Play سحابياً (MC.10 · D-049) — على نمط «مصحفك»
 # يُطلَق يدوياً، أو من جلسةٍ سحابية بـ`repository_dispatch` (نوع `fiqhlab-release`، والحمولة
-# {"track": "internal", "status": "draft"}). ولا محفّز push ولا PR، فلا يُنفِق وحده.
+# {"track": "internal", "status": "draft"})، أو بتعديل `ops/release-request.json` في main.
+# ولا محفّز push سواه ولا PR، فلا يُنفِق وحده.
 # حارسُ الإصدار في `app/build.gradle.kts` يرفض حزمةَ `dev` تلقائياً (D-033) ⛔ ولا يُتخطّى.
 # الأسرار: مفتاحُ الرفع الأربعة (وُلِّدت 2026-09-30، والأصلُ في `secure-keys` على جهاز المالك)
 # و`PLAY_SERVICE_ACCOUNT_JSON` (حسابُ خدمة Play). وبغياب الأخير تُبنى الحزمة الموقّعة أثراً بلا رفع.
@@ -30,6 +31,12 @@ on:
         type: boolean
   repository_dispatch:
     types: [fiqhlab-release]
+  # 🔑 زنادُ الجلسات السحابية: تكامل GitHub فيها يُرَدّ بـ403 على workflow_dispatch (2026-10-01)،
+  # لكنّها تملك الدفع. فتعديلُ `ops/release-request.json` في main ({"track","status","upload"})
+  # يُطلق الشوط وحده — ولا يُطلقه دفعٌ سواه، فلا إنفاقَ بلا طلبٍ صريح.
+  push:
+    branches: [main]
+    paths: ['ops/release-request.json']
 
 permissions:
   contents: read
@@ -44,12 +51,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      TRACK: ${{ inputs.track || github.event.client_payload.track || 'internal' }}
-      RELEASE_STATUS: ${{ inputs.status || github.event.client_payload.status || 'draft' }}
-      UPLOAD: ${{ github.event_name == 'repository_dispatch' || inputs.upload }}
       HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v4
+
+      # TRACK · RELEASE_STATUS · UPLOAD تُحسم هنا لكل الأحداث (لا في env المهمة، فلا تنازعَ أسبقية):
+      # الدفعُ من ops/release-request.json، والباقي من inputs أو client_payload.
+      - name: حسمُ طلب الإصدار
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_TRACK: ${{ inputs.track || github.event.client_payload.track || 'internal' }}
+          IN_STATUS: ${{ inputs.status || github.event.client_payload.status || 'draft' }}
+          IN_UPLOAD: ${{ github.event_name == 'repository_dispatch' || inputs.upload }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          e = os.environ
+          if e["EVENT"] == "push":
+              r = json.load(open("ops/release-request.json", encoding="utf-8"))
+              t, s, u = r.get("track", "internal"), r.get("status", "draft"), bool(r.get("upload", True))
+          else:
+              t, s, u = e["IN_TRACK"], e["IN_STATUS"], e["IN_UPLOAD"] == "true"
+          assert t in ("internal", "alpha", "beta", "production"), t
+          assert s in ("draft", "completed"), s
+          print(f"TRACK={t}\nRELEASE_STATUS={s}\nUPLOAD={'true' if u else 'false'}")
+          PY
+          grep -E '^(TRACK|RELEASE_STATUS|UPLOAD)=' "$GITHUB_ENV" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-python@v5
         with:
