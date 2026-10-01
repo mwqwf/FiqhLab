@@ -79,8 +79,10 @@ class StoreShotsTest {
             val right = ex.correct
             val given = when {
                 i % 3 != 2 -> right
+                // خيارٌ خاطئٌ إن وُجد؛ وتمرينٌ خياراتُه كلُّها صحيحةٌ يُجاب صواباً ولا يُسقط الاختبار
                 right is app.fiqhlab.engine.Answer.Choice ->
-                    app.fiqhlab.engine.Answer.Choice(setOf(ex.options.map { it.ref }.first { it !in right.refs }))
+                    ex.options.map { it.ref }.firstOrNull { it !in right.refs }
+                        ?.let { app.fiqhlab.engine.Answer.Choice(setOf(it)) } ?: right
                 else -> right
             }
             val g = grader.grade(ex, given)

@@ -190,7 +190,7 @@ S = [
     ("err_extra_fact", "أدخلتَ واقعة غير مؤثرة", "You included an irrelevant fact"),
     ("err_shart_mani_confusion", "خلطتَ بين فوات الشرط ووجود المانع", "You confused a missing condition with an impediment"),
     ("err_wrong_role", "أخطأتَ دور الواقعة", "Wrong role for the fact"), ("err_wrong_hukm", "أخطأتَ الحكم", "Wrong ruling"),
-    ("err_mixed_scopes", "جوابك حكمُ مذهب آخر: خلطتَ بين المذهبين", "Your answer is another school’s ruling: you mixed schools"),
+    ("err_mixed_scopes", "جوابك حكمُ قولٍ آخر في المسألة: خلطتَ بين القولين", "Your answer is another opinion’s ruling: you mixed the opinions"),
     ("err_right_hukm_wrong_illa", "أخطأتَ العلّة", "Wrong rationale"),
     ("err_ignored_change", "تجاهلتَ أثر التغيير", "You ignored the effect of the change"),
     ("err_wrong_sabab", "أخطأتَ نوع سبب الخلاف", "Wrong cause of disagreement"),

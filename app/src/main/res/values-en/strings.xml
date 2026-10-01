@@ -196,7 +196,7 @@
     <string name="err_shart_mani_confusion">You confused a missing condition with an impediment</string>
     <string name="err_wrong_role">Wrong role for the fact</string>
     <string name="err_wrong_hukm">Wrong ruling</string>
-    <string name="err_mixed_scopes">Your answer is another school’s ruling: you mixed schools</string>
+    <string name="err_mixed_scopes">Your answer is another opinion’s ruling: you mixed the opinions</string>
     <string name="err_right_hukm_wrong_illa">Wrong rationale</string>
     <string name="err_ignored_change">You ignored the effect of the change</string>
     <string name="err_wrong_sabab">Wrong cause of disagreement</string>

@@ -214,7 +214,7 @@ fun prompt(data: Loaded, ui: UiState, ex: Exercise): String {
 fun optionLabel(data: Loaded, ui: UiState, ref: String, masalaId: String? = null): String = when {
     ref.all { it.isUpperCase() || it == '_' } -> data.texts.hukm(ref, ui.lang)
     ref in MADHHABS -> data.texts.madhhab(ref, ui.lang)
-    ref == OTHER_SCOPE -> scopeName(data, ui, masalaId, ref)
+    ref == "other" || ref.startsWith("other.") -> scopeName(data, ui, masalaId, ref)
     ref in listOf("shart", "mani", "sabab") -> codeText("role", ref)
     ref in ExerciseGen.SABAB_TYPES -> codeText("sabab", ref)
     ref in ExerciseGen.USUL_TAGS -> codeText("usul", ref)
@@ -223,18 +223,16 @@ fun optionLabel(data: Loaded, ui: UiState, ref: String, masalaId: String? = null
     else -> data.texts.label(ref, ui.lang)
 }
 
-/** النطاقُ غيرُ المذهبيّ في الحزمة («other»: إجماعٌ أو صحابيٌّ أو قائلٌ مسمّى) — لا يُعرض رمزُه خاماً (INV-11). */
-const val OTHER_SCOPE = "other"
-
 /**
- * اسمُ نطاق السؤال: المذهبُ باسمه، وغيرُه بأسماء قائليه في المسألة كما سمّاهم الكتاب
- * («إجماع علماء المسلمين»، «ابن مسعود»)؛ ولا يبلغ المستخدمَ رمزٌ خام.
+ * اسمُ نطاق السؤال: المذهبُ باسمه، وغيرُه (`other`، `other.2`… — لكلّ قولٍ خارج المذاهب جدولُه)
+ * بقائلِ **جدوله نفسِه** كما سمّاه الكتاب («ابن مسعود ومن تابعه»). ⛔ لا يُجمع قائلو `other` كلُّهم:
+ * فيهم المختلفون في الحكم، فيُنسب إلى أحدهم حكمُ الآخر. ولا يبلغ المستخدمَ رمزٌ خام (INV-11).
  */
 @Composable
 fun scopeName(data: Loaded, ui: UiState, masalaId: String?, scope: String): String {
     if (scope in MADHHABS) return data.texts.madhhab(scope, ui.lang)
-    val holders = masalaId?.let { m -> data.graph.qawlsOf(m).filter { it.str("madhhab") == scope } }.orEmpty()
-        .map { bidi(data.texts.label(it.str("id"), ui.lang)) }.distinct()
+    val holders = masalaId?.let { data.graph.table(it, scope) }?.rows.orEmpty()
+        .map { it.qawlId }.distinct().map { bidi(data.texts.label(it, ui.lang)) }.distinct()
     return holders.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: stringResource(R.string.scope_other)
 }
 

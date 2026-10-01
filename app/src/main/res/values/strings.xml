@@ -196,7 +196,7 @@
     <string name="err_shart_mani_confusion">خلطتَ بين فوات الشرط ووجود المانع</string>
     <string name="err_wrong_role">أخطأتَ دور الواقعة</string>
     <string name="err_wrong_hukm">أخطأتَ الحكم</string>
-    <string name="err_mixed_scopes">جوابك حكمُ مذهب آخر: خلطتَ بين المذهبين</string>
+    <string name="err_mixed_scopes">جوابك حكمُ قولٍ آخر في المسألة: خلطتَ بين القولين</string>
     <string name="err_right_hukm_wrong_illa">أخطأتَ العلّة</string>
     <string name="err_ignored_change">تجاهلتَ أثر التغيير</string>
     <string name="err_wrong_sabab">أخطأتَ نوع سبب الخلاف</string>

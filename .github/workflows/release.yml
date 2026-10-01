@@ -67,9 +67,11 @@ jobs:
 
       # applications.dataSafety بـCSV المودَع (ops/play/data_safety.csv) بعد مطابقة بصمته؛
       # والإيصالُ (الحزمة · HTTP · وقت UTC · بصمة CSV · versionCode · رابط الشوط) في الخلاصة وفي ops/play/receipts/.
-      # ⛔ ردٌّ غيرُ 200/204 يُسقط الشوط قبل البناء.
+      # ردٌّ غيرُ 200/204 يُعلَّم أحمرَ في الخلاصة ولا يُسقط الشوط: الشوطُ المأذونُ واحدٌ (D-129)، ورفضُ
+      # الإقرار (تطبيقٌ لم تكتمل إقراراتُ Console فيه) لا يمنع رفعَ الحزمة — والإقرارُ يُعاد من Console بالملفّ نفسه.
       - name: إقرارُ أمان البيانات عبر واجهة Google
         if: env.UPLOAD == 'true' && env.HAS_PLAY == 'true'
+        continue-on-error: true
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: python3 scripts/play_release.py datasafety submit --receipt-dir ops/play/receipts
@@ -132,7 +134,7 @@ jobs:
         with:
           name: fiqhlab-release-aab
           path: app/build/outputs/bundle/release/*.aab
-          retention-days: 30
+          retention-days: 3   # تخزينُ الآثار قد يُحاسَب (الإيقاف المالي)؛ الحزمةُ عند Google بعد الرفع
 
       # edit واحد: الحزمة ← المسار ← صفحاتُ المتجر المترجمة (ops/play/listings/<لغة>.json، التامّةُ وحدها) ← commit.
       # حلّت محلّ r0adkll/upload-google-play لأنها تفتح edit خاصّاً بها فلا تُرفع الصفحاتُ معه.
