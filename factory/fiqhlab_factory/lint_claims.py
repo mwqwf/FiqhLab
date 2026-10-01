@@ -41,7 +41,8 @@
 **D-141 (بعد الورقة البصرية السادسة) — كاشفٌ ثامن، معيارُه في `qa/audits/D141_criterion.md`:**
 ٨. **السؤالُ المركّب** (‏`compound_questions`): سؤالٌ يجمع محمولين لا يصحّ لهما رمزٌ واحد — فعلان بعد «هل» («يرث أو يورث»،
    «ويجب/ويثبت»)، أو استفهامان («ما حكم … وما يجب…»)، أو أثران شرعيّان («يثبت النسب والميراث»). يُطلق على المسألة لا الدعوى،
-   ويصير **حارسَ بناء** (‏`compound_questions_guard`، إعفاءٌ بالمسألة وسببها) — لا يُربط هنا.
+   ويصير **حارسَ بناء** (‏`compound_questions_guard`، إعفاءٌ بالمسألة وسببها) — لا يُربط هنا. **وملحقُه (أ)** قاعدةُ `no_hal`:
+   سؤالٌ لا يبدأ بـ«هل» ولا يحويها في جملته الأخيرة («من يثبت له…؟»، «ما حكم…؟») يُعلَّم ليُصنَّف باليد.
 
 تشغيل: python -m fiqhlab_factory.lint_claims [<pack>] [--json DIR]
 """
@@ -1217,15 +1218,35 @@ def is_present_verb(tok: str) -> bool:
     return len(tok) >= 4 and tok[0] in "يت" and tok not in NOUN_YT
 
 
+_SENT_END = re.compile(r"[.؛؟?]")
+_HAL_ANY = re.compile(r"(?:^|(?<=[\s،,؛:(]))[وف]?هل(?=\s)")
+
+
+def last_sentence(n: str) -> str:
+    """الجملةُ الأخيرة من سؤالٍ مطبَّع: ما بعد آخر «.»/«؛»/«؟» ليس في آخره («،» لا تقطع) — ملحق D-141 (أ)."""
+    body = n.rstrip().rstrip("؟?.؛ ")
+    cut = [m.end() for m in _SENT_END.finditer(body)]
+    return body[cut[-1]:] if cut else body
+
+
+def no_hal(question: str) -> bool:
+    """ملحق D-141 (أ): السؤالُ لا يبدأ بـ«هل» ولا ترد «هل/فهل/وهل» في جملته الأخيرة."""
+    n = normalize(question or "").strip()
+    if not n or n.startswith("هل"):
+        return False
+    return not _HAL_ANY.search(last_sentence(n))
+
+
 def compound_rules(question: str) -> list[dict]:
     """قواعدُ D-141 المنطبقة على سؤالٍ واحد: [{rule, a, b}] — فارغةٌ للسؤال البسيط."""
     n = normalize(question or "")
+    out0 = [{"rule": "no_hal", "a": (WH.search(n).group(1) if WH.search(n) else "<بلا أداة>"), "b": ""}] if no_hal(question) else []
     m = _Q_HEAD.search(n)
     if not m:
-        return []
+        return out0
     head = m.group(0).strip()
     toks = [t for t in _Q_SPLIT.split(n[m.end():]) if t]
-    out: list[dict] = []
+    out: list[dict] = list(out0)
     # (٢) استفهامان: أداةٌ ثانيةٌ معطوفة بعد الأولى
     for t in toks:
         if t in SECOND_WH:
@@ -1264,7 +1285,7 @@ def _is_held(c: Corpus, mid: str) -> bool:
 def compound_questions(c: Corpus, pack: str | None = None) -> dict:
     """كلُّ مسألةٍ حيّةٍ سؤالُها مركّب (D-141) — مسألةً مسألة، مع وسم الحجب وأقوالها."""
     ar = _questions(c)
-    hits, census = [], {"masail": 0, "held": 0, "by_rule": {"verb_pair": 0, "double_wh": 0, "aspect_pair": 0}}
+    hits, census = [], {"masail": 0, "held": 0, "by_rule": {"verb_pair": 0, "double_wh": 0, "aspect_pair": 0, "no_hal": 0}}
     for mid, rows in sorted(_live_by_masala(c, pack).items()):
         census["masail"] += 1
         qt = ar.get((c.entities.get(mid) or {}).get("question_key", ""), "")
@@ -1283,6 +1304,7 @@ def compound_questions(c: Corpus, pack: str | None = None) -> dict:
             aqwal.append({"qawl": q["id"], "claim": k["id"], "holder": q.get("holder"), "hukm": q["ruling"]["hukm"],
                           "conditions": q["ruling"].get("conditions")})
         hits.append({"masala": mid, "question": qt, "rules": rules, "held": held,
+                     "binary": bool({a["hukm"] for a in aqwal} & BINARY_HUKMS),
                      "tags": list((c.entities.get(mid) or {}).get("tags") or []), "aqwal": aqwal})
     return {"hits": hits, "census": census}
 
@@ -1309,8 +1331,9 @@ def compound_questions_guard(c: Corpus, exempt: set[str] | None = None) -> list[
     يُربط في `pack.build` لغير dev ككلّ حارس: ‏`from .lint_claims import compound_questions_guard; errs += compound_questions_guard(c)`
     — ولا يُربط هنا. المحجوبةُ (‏`:held`) لا تُسقطه، والإعفاءُ بالمسألة وسببها في `qa/lint/compound_exempt.jsonl`."""
     exempt = _masala_exemptions(COMPOUND_EXEMPT) if exempt is None else exempt
-    rule_ar = {"verb_pair": "محمولان فعليّان", "double_wh": "استفهامان", "aspect_pair": "أثران شرعيّان"}
-    return [f"{h['masala']}: سؤالٌ مركّب ({'، '.join(rule_ar[r['rule']] + ' «' + r['a'] + '/' + r['b'] + '»' for r in h['rules'])})"
+    rule_ar = {"verb_pair": "محمولان فعليّان", "double_wh": "استفهامان", "aspect_pair": "أثران شرعيّان",
+               "no_hal": "بلا «هل» في جملته الأخيرة"}
+    return [f"{h['masala']}: سؤالٌ مركّب أو غيرُ ثنائيّ ({'، '.join(rule_ar[r['rule']] + ' «' + r['a'] + ('/' + r['b'] if r['b'] else '') + '»' for r in h['rules'])})"
             f" لا يصحّ له رمزٌ واحد — ‏`curate hold` (P-012) أو `curate reframe` بشقٍّ واحد (D-141)"
             for h in compound_questions(c)["hits"] if h["masala"] not in exempt and not h["held"]]
 
@@ -1377,7 +1400,8 @@ def main(argv: list[str]) -> int:
     cq = r["compound_questions"]
     cs = cq["census"]
     print(f"٨ السؤالُ المركّب: {len(cq['hits'])} مسألة من {cs['masail']} (محجوبة {cs['held']}) · محمولان فعليّان "
-          f"{cs['by_rule']['verb_pair']} · استفهامان {cs['by_rule']['double_wh']} · أثران {cs['by_rule']['aspect_pair']}")
+          f"{cs['by_rule']['verb_pair']} · استفهامان {cs['by_rule']['double_wh']} · أثران {cs['by_rule']['aspect_pair']}"
+          f" · بلا «هل» {cs['by_rule']['no_hal']}")
     for x in cq["hits"]:
         print(f"   {'[محجوبة] ' if x['held'] else ''}{x['masala']} "
               f"{[r['rule'] + ':' + r['a'] + '/' + r['b'] for r in x['rules']]} {x['question'][:80]}")

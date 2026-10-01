@@ -473,7 +473,7 @@ class CompoundQuestions(unittest.TestCase):
         r = L.compound_rules
         self.assertEqual([x["rule"] for x in r("هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟")], ["verb_pair"])
         self.assertEqual([x["rule"] for x in r("إذا ترك الميت ابنين فأقر أحدهما بأخ ثالث وأنكره الثاني، فما حكم ثبوت "
-                                                "نسب المقَرّ به وما يجب له من الميراث؟")], ["double_wh"])
+                                                "نسب المقَرّ به وما يجب له من الميراث؟")], ["no_hal", "double_wh"])
         self.assertEqual([x["rule"] for x in r("فهل يثبت النسب والميراث بذلك؟")], ["aspect_pair"])
         self.assertEqual([x["rule"] for x in r("هل يرث العبدُ المبعَّض ويُورَث؟")], ["verb_pair"])
         self.assertEqual(r("هل يرث الأبُ أو الجدّ؟"), [])                 # اسمٌ معطوف: سؤالٌ واحد
@@ -481,6 +481,14 @@ class CompoundQuestions(unittest.TestCase):
         self.assertEqual(r("إذا مات فأقرّ وأنكر، فهل يرث؟"), [])           # أفعالُ التمهيد ليست محمولات
         self.assertEqual(r("هل يرث من يدلي بأمه ويحجب؟"), [])              # صلةٌ داخل الشقّ الواحد
         self.assertEqual(r("هل يرث الجد مع الإخوة؟"), [])
+
+    def test_no_hal_addendum(self):
+        """ملحق (أ): سؤالٌ بلا «هل» في جملته الأخيرة يُعلَّم؛ و«إذا…، فهل…؟» لا."""
+        r = L.compound_rules
+        self.assertEqual([x["rule"] for x in r("من يثبت له ولاء العبد إذا أعتقه غيرُ سيّده؟")], ["no_hal"])
+        self.assertEqual([x["rule"] for x in r("ما حكم نصيب الأب مع البنت؟")], ["no_hal"])
+        self.assertEqual(r("إذا مات رجل وترك أباً وبنتاً، فهل يرث الأب بالتعصيب؟"), [])
+        self.assertEqual([x["rule"] for x in r("هل يرث الأب؟ وكم نصيبه؟")], ["no_hal"])   # «هل» في غير الجملة الأخيرة
 
     def test_guard_blocks_exempts_by_masala_and_skips_held(self):
         q = "هل يرث المكاتب أو يورث إذا بقي عليه شيء من كتابته؟"
