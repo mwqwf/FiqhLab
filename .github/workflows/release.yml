@@ -68,16 +68,20 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_ENV"
           import json, os
           e = os.environ
+          lo = False
           if e["EVENT"] == "push":
               r = json.load(open("ops/release-request.json", encoding="utf-8"))
               t, s, u = r.get("track", "internal"), r.get("status", "draft"), bool(r.get("upload", True))
+              # listing_only: صفحةُ المتجر وصورُها وحدها، بلا بناءٍ ولا حزمةٍ ولا مسار
+              lo = bool(r.get("listing_only", False))
+              u = u and not lo
           else:
               t, s, u = e["IN_TRACK"], e["IN_STATUS"], e["IN_UPLOAD"] == "true"
           assert t in ("internal", "alpha", "beta", "production"), t
           assert s in ("draft", "completed"), s
-          print(f"TRACK={t}\nRELEASE_STATUS={s}\nUPLOAD={'true' if u else 'false'}")
+          print(f"TRACK={t}\nRELEASE_STATUS={s}\nUPLOAD={'true' if u else 'false'}\nLISTING_ONLY={'true' if lo else 'false'}")
           PY
-          grep -E '^(TRACK|RELEASE_STATUS|UPLOAD)=' "$GITHUB_ENV" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -E '^(TRACK|RELEASE_STATUS|UPLOAD|LISTING_ONLY)=' "$GITHUB_ENV" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-python@v5
         with:
@@ -86,6 +90,14 @@ jobs:
       # ⚡ قبل Java وGradle: خطأٌ في الإقرار أو رقمٌ مستعمل يُكلّف دقيقةً لا خمس عشرة (سقف D-129).
       - name: اختباراتُ أداة Play (بلا شبكة)
         run: python3 -m unittest discover -s factory/tests -p 'test_play_release.py' -q
+
+      # ⚡ دقيقةٌ لا خمس عشرة: النصوص والأيقونة والغلاف واللقطات (store_assets/) في edit بلا حزمة،
+      #    فلا يمسّ إصداراً ينتظر الطرح. وما بعدها من البناء يُتخطّى.
+      - name: صفحةُ المتجر وصورُها وحدها
+        if: env.LISTING_ONLY == 'true' && env.HAS_PLAY == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/play_release.py listing
 
       - name: فحصُ ما قبل البناء — هل versionCode مرفوعٌ من قبل؟
         if: env.UPLOAD == 'true' && env.HAS_PLAY == 'true'
@@ -105,6 +117,7 @@ jobs:
         run: python3 scripts/play_release.py datasafety submit --receipt-dir ops/play/receipts
 
       - uses: actions/setup-java@v4
+        if: env.LISTING_ONLY != 'true'
         with:
           distribution: temurin
           java-version: '17'
@@ -112,13 +125,16 @@ jobs:
       # ⛔ لا `android-actions/setup-android`: يطلب حزمة `tools` المهجورة فيسقط بـexit 1
       #    (قيس 2026-09-20، الشوط 35513258733). ومشغّلُ ubuntu فيه SDK مثبَّتٌ مرخَّصٌ أصلاً.
       - name: التحقّق من SDK أندرويد المثبَّت مسبقاً
+        if: env.LISTING_ONLY != 'true'
         run: |
           echo "ANDROID_HOME=${ANDROID_HOME:-<فارغ>}"
           test -n "${ANDROID_HOME:-}" || { echo '⛔ لا SDK على المشغّل'; exit 1; }
 
       - uses: gradle/actions/setup-gradle@v4
+        if: env.LISTING_ONLY != 'true'
 
       - name: مفتاحُ الرفع من السرّ
+        if: env.LISTING_ONLY != 'true'
         env:
           KS_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
         run: |
@@ -132,6 +148,7 @@ jobs:
           echo "FIQHLAB_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
       - name: بناءُ AAB
+        if: env.LISTING_ONLY != 'true'
         env:
           FIQHLAB_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           FIQHLAB_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
@@ -140,6 +157,7 @@ jobs:
 
       - name: التحقّقُ من التوقيع
         id: verify
+        if: env.LISTING_ONLY != 'true'
         run: |
           set -euo pipefail
           aab=$(ls app/build/outputs/bundle/release/*.aab)
@@ -159,6 +177,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
       - uses: actions/upload-artifact@v4
+        if: env.LISTING_ONLY != 'true'
         with:
           name: fiqhlab-release-aab
           path: app/build/outputs/bundle/release/*.aab
