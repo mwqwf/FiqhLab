@@ -99,13 +99,14 @@ class WebReferenceTest(unittest.TestCase):
         L = W.L10n()
         note = {lg: W.esc(L.a("khilaf_unformulated", lg)) for lg in ("ar", "en")}
         out0, _ = self.gen("before", allow_dev=True)
-        for text in _html(out0).values():
-            self.assertNotIn(note["ar"], text)
+        # ما وُسم في المدوّنة من قبل (حجبٌ حقيقيّ) يحمل الملاحظةَ أصلاً؛ والمقيسُ هنا ما يضيفه الوسمُ الجديد وحده
+        before = {k for k, v in _html(out0).items() if note["ar"] in v or note["en"] in v}
         target = {}
 
         def tag(rows):
             m = next(r for r in rows if r["entity"] == "Masala" and r["id"] in {
-                q["masala_id"] for q in rows if q["entity"] == "Qawl"})
+                q["masala_id"] for q in rows if q["entity"] == "Qawl"}
+                and not any(str(t).startswith("unformulated:") for t in r.get("tags") or []))
             m["tags"] = ["unformulated:qawl:x"]
             target["slug"] = W._masala_slug(m["id"])
             return rows
@@ -114,7 +115,8 @@ class WebReferenceTest(unittest.TestCase):
         out, _ = self.gen(allow_dev=True)
         pages = _html(out)
         hits = {k for k, v in pages.items() if note["ar"] in v or note["en"] in v}
-        self.assertEqual({f"masala/{target['slug']}.html", f"en/masala/{target['slug']}.html"}, hits)
+        self.assertEqual({f"masala/{target['slug']}.html", f"en/masala/{target['slug']}.html"}, hits - before)
+        self.assertNotIn(f"masala/{target['slug']}.html", before)
         self.assertIn(note["en"], pages[f"en/masala/{target['slug']}.html"])
 
     def test_badges_use_trust_model_names_and_inv03_wording(self):
