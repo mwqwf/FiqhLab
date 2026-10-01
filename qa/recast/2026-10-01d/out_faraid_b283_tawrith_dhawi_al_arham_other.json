@@ -1,0 +1,4 @@
+{"qawl": "qawl:faraid.b283.tawrith_dhawi_al_arham.other",
+ "aqwal": [{"who": "زيد", "madhhab": "other", "hukm": "MUNTAFI",
+            "conditions": {"var": "is_dhawi_al_arham", "op": "eq", "value": true},
+            "excerpt": "وكان زيد لا يورثهم ويجعل الباقي لبيت المال"}]}

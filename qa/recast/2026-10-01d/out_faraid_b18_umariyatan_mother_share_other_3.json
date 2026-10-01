@@ -1,0 +1,6 @@
+{"qawl": "qawl:faraid.b18.umariyatan_mother_share.other.3",
+ "aqwal": [{"who": "ابن سيرين وأبو ثور", "madhhab": "other", "hukm": "MUNTAFI",
+            "conditions": {"all": [
+              {"var": "has_children_or_siblings", "op": "eq", "value": false},
+              {"var": "spouse_type", "op": "eq", "value": "husband"}]},
+            "excerpt": "وقال ابن سيرين كقول الجماعة في زوج وأبوين وكقول ابن عباس في امرأة\nوأبوين وبه قال أبو ثور"}]}

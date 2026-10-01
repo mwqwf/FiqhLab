@@ -20,6 +20,7 @@ claim:05945a766155882a
 claim:059790df7a5bf3c3
 claim:05b4fc25c056729b
 claim:066b508ce99e1c3f
+claim:071d87ca9fce4394
 claim:0759239ed053e19b
 claim:08130743a8f6ba34
 claim:08378196f2706f69
@@ -77,6 +78,7 @@ claim:15dd4bea8dab33a2
 claim:1604a099d62dd2ff
 claim:1610feb53f075776
 claim:166a8077580cbad5
+claim:1698f06894bbad11
 claim:16a4793104092505
 claim:16b513ce8e691ca7
 claim:16cf33c3ad6d8b2d
@@ -758,6 +760,7 @@ claim:ccf27f9a9d6f584e
 claim:cd825d214c72dde6
 claim:cd86766b41f3e6c9
 claim:cdb8d6ae37b9f864
+claim:cdbc71c041ba07f3
 claim:cdc7e6cb129f2cc1
 claim:ce641bff1916312d
 claim:cecd9bb5eb6da8c7
@@ -809,6 +812,7 @@ claim:db7f1c6a6e2fd291
 claim:dbbe8caab6d594d0
 claim:dbdbe0da0cd40350
 claim:dc593cfdd91c4558
+claim:dce6897e5ad492b3
 claim:dd8351ba04ea59e9
 claim:de91309c34b8fc5d
 claim:de97976b17ee3c0f
@@ -993,6 +997,7 @@ loc:0f26df2506913b29
 loc:0f611a4db4586e45
 loc:0ffc71af28445c31
 loc:1019e0ba8b0cd191
+loc:1042ebf81953b1fb
 loc:1088289a45e8256c
 loc:10ee6e9487e069e6
 loc:1130e90b828b716b
@@ -1175,6 +1180,7 @@ loc:5e05295fcda93840
 loc:5e20cc3ca0fc7d37
 loc:5ee41c03d48d8436
 loc:5f28313777646ba6
+loc:5f46097987804ae6
 loc:5f4b7d504177517f
 loc:605482498b6d0673
 loc:6130ff729fcea88e
@@ -2183,6 +2189,7 @@ qawl:faraid.b178.tawaruth_nikah_al_habla_min_zina.shafii
 qawl:faraid.b18.father_share_with_female_child.other
 qawl:faraid.b18.umariyatan_mother_share.other.2
 qawl:faraid.b18.umariyatan_mother_share.other.3
+qawl:faraid.b18.umariyatan_mother_share.other.4
 qawl:faraid.b182.divorce_three_before_consummation_in_illness.hanafi
 qawl:faraid.b182.divorce_three_before_consummation_in_illness.hanbali
 qawl:faraid.b182.divorce_three_before_consummation_in_illness.maliki
@@ -2348,6 +2355,7 @@ qawl:faraid.b283.tawrith_dhawi_al_arham.maliki
 qawl:faraid.b283.tawrith_dhawi_al_arham.other
 qawl:faraid.b283.tawrith_dhawi_al_arham.other.2
 qawl:faraid.b283.tawrith_dhawi_al_arham.other.3
+qawl:faraid.b283.tawrith_dhawi_al_arham.other.4
 qawl:faraid.b283.tawrith_dhawi_al_arham.shafii
 qawl:faraid.b286.hajb_alumm_bilakhawat_almunfaridat.other
 qawl:faraid.b286.hajb_alumm_bilakhawat_almunfaridat.other.2
@@ -2358,6 +2366,7 @@ qawl:faraid.b286.mirath_bint_alibn_ma_bint_sulb_wahida.other
 qawl:faraid.b286.mirath_bint_alibn_ma_bint_sulb_wahida.other.2
 qawl:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.other
 qawl:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.other.2
+qawl:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.other.3
 qawl:faraid.b289.al_masalah_al_mushtarakah.hanafi
 qawl:faraid.b289.al_masalah_al_mushtarakah.hanbali
 qawl:faraid.b289.al_masalah_al_mushtarakah.zahiri
@@ -2554,6 +2563,7 @@ qawl:faraid.b54.maximum_number_of_inheriting_grandmothers.maliki
 qawl:faraid.b54.maximum_number_of_inheriting_grandmothers.other
 qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali
 qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali.2
+qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali.3
 qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.maliki
 qawl:faraid.b58.adad_al_jaddat_al_warithat.hanbali
 qawl:faraid.b58.adad_al_jaddat_al_warithat.hanbali.2

@@ -1,0 +1,4 @@
+{"qawl": "qawl:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.other.2",
+ "aqwal": [{"who": "بعض المتأخرين", "madhhab": "other", "hukm": "MUNTAFI",
+            "conditions": {"not": {"var": "martabat_ibn_alibn", "op": "eq", "value": "fi_darajatihina"}},
+            "excerpt": "بعض المتأخرين فقال لا يعصبهن الا اذا كان في مرتبتهن"}]}
