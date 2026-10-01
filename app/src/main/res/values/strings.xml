@@ -107,6 +107,7 @@
     <string name="faraid_haml_ithnan">يوقف للحمل الأوفر من ذكرين أو أنثيين</string>
     <string name="faraid_haml_la_hadda_li_adadih">لا ضبط لعدد الحمل</string>
     <string name="faraid_haml_waqf_al_qisma">تؤخَّر القسمة حتى يوضع الحمل</string>
+    <string name="app_version_label">إصدار التطبيق: %1$s</string>
     <string name="audit_label">التدقيق: %1$s</string>
     <string name="audit_human">دقّقته عيّنةٌ بيد مدقّقٍ مسمّى</string>
     <string name="audit_machine">دُقّق آلياً ولم يراجعه بشر</string>

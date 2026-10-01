@@ -45,6 +45,7 @@ DATA_SAFETY = PLAY_DIR / "data_safety.csv"
 DATA_SAFETY_SHA = PLAY_DIR / "data_safety.csv.sha256"
 PRODUCTS = PLAY_DIR / "products.json"
 LISTINGS = PLAY_DIR / "listings"
+WHATSNEW = PLAY_DIR / "whatsnew"   # ملاحظاتُ الإصدار: <رمز اللغة>.txt (≤500 حرف)
 GRADLE = ROOT / "app/build.gradle.kts"
 
 for _s in (sys.stdout, sys.stderr):
@@ -395,7 +396,19 @@ def load_listings(folder: Path) -> tuple[dict[str, dict], list[str]]:
 
 # ───────────────────────────── ٤) الرفع في edit واحد ─────────────────────────────
 
-def upload(play: Play, aab: bytes, track: str, status: str, listings: dict[str, dict]) -> dict:
+def release_notes(base: Path = WHATSNEW) -> list[dict]:
+    """ملاحظاتُ الإصدار من ملفّات اللغات؛ والملفُّ الفارغ أو الأطول من 500 حرف يُرفض لا يُقصّ."""
+    out = []
+    for f in sorted(base.glob("*.txt")) if base.exists() else []:
+        text = f.read_text(encoding="utf-8").strip()
+        if not text or len(text) > 500:
+            raise SystemExit(f"⛔ ملاحظاتُ الإصدار {f.name}: فارغة أو أطول من 500 حرف ({len(text)})")
+        out.append({"language": f.stem, "text": text})
+    return out
+
+
+def upload(play: Play, aab: bytes, track: str, status: str, listings: dict[str, dict],
+           notes: list[dict] | None = None) -> dict:
     edit = play.edit_insert()
     committed = False
     try:
@@ -405,7 +418,8 @@ def upload(play: Play, aab: bytes, track: str, status: str, listings: dict[str, 
         if bundle.get("sha256") and bundle["sha256"] != sha256(aab):
             raise SystemExit("⛔ بصمةُ الحزمة عند Google لا تطابق الملفّ المرفوع")
         play.call("PUT", f"edits/{edit}/tracks/{track}",
-                  {"track": track, "releases": [{"versionCodes": [str(vc)], "status": status}]},
+                  {"track": track, "releases": [dict({"versionCodes": [str(vc)], "status": status},
+                                                    **({"releaseNotes": notes} if notes else {}))]},
                   what="edits.tracks.update")
         done, failed = [], []
         for lang, body in listings.items():
@@ -707,7 +721,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "upload":
         listings, skipped = load_listings(a.listings_dir)
-        r = upload(_play(), a.aab.read_bytes(), a.track, a.status, listings)
+        r = upload(_play(), a.aab.read_bytes(), a.track, a.status, listings, release_notes())
         lines = [f"### الرفعُ إلى Play ✓ — versionCode {r['version_code']} على {r['track']} ({r['status']})",
                  f"- المراجعة: {'أُرسلت' if r['review'] == 'sent' else '⚠️ لم تُرسل (changesNotSentForReview) — إقراراتُ Console ناقصة'}",
                  f"- sha256 الحزمة: `{r['aab_sha256']}`",

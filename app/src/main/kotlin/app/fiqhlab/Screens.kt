@@ -535,6 +535,10 @@ fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (S
         HorizontalDivider()
 
         Section(stringResource(R.string.about))
+        // رقمُ إصدار التطبيق من الحزمة المثبَّتة نفسها، فلا يُنسى تحديثُه عند رفع versionName
+        val ctx = LocalContext.current
+        val appVersion = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "—" }
+        Text(stringResource(R.string.app_version_label, appVersion))
         Text(stringResource(R.string.pack_label, data.manifest.id, data.manifest.version))
         // ⛔ الصدقُ في الوسم (D-050): من دقّق هذه الحزمة يُقال للمستخدم بلا تجميل
         Text(stringResource(R.string.audit_label, codeText("audit", data.manifest.audit)))

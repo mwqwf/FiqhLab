@@ -335,3 +335,17 @@ class ReleaseWorkflowTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReleaseNotesTest(unittest.TestCase):
+    """ملاحظاتُ الإصدار من ملفّات اللغات؛ والفارغُ أو الأطولُ من 500 حرف يُرفض ولا يُقصّ."""
+
+    def test_committed_notes_are_valid_and_long_notes_are_refused(self):
+        import tempfile
+        from pathlib import Path
+        notes = pr.release_notes()
+        self.assertEqual({"ar", "en-US"}, {n["language"] for n in notes})
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "ar.txt").write_text("x" * 501, encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                pr.release_notes(Path(t))

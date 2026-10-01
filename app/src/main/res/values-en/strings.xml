@@ -107,6 +107,7 @@
     <string name="faraid_haml_ithnan">the larger of two males\' or two females\' shares is withheld</string>
     <string name="faraid_haml_la_hadda_li_adadih">the number of unborn has no limit</string>
     <string name="faraid_haml_waqf_al_qisma">division is postponed until the birth</string>
+    <string name="app_version_label">App version: %1$s</string>
     <string name="audit_label">Audit: %1$s</string>
     <string name="audit_human">A sample was checked by a named human auditor</string>
     <string name="audit_machine">Machine-audited; no human has reviewed it</string>

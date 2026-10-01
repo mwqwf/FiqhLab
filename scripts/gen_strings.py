@@ -130,6 +130,7 @@ S = [
     ("faraid_haml_ithnan", "يوقف للحمل الأوفر من ذكرين أو أنثيين", "the larger of two males' or two females' shares is withheld"),
     ("faraid_haml_la_hadda_li_adadih", "لا ضبط لعدد الحمل", "the number of unborn has no limit"),
     ("faraid_haml_waqf_al_qisma", "تؤخَّر القسمة حتى يوضع الحمل", "division is postponed until the birth"),
+    ("app_version_label", "إصدار التطبيق: %1$s", "App version: %1$s"),
     ("audit_label", "التدقيق: %1$s", "Audit: %1$s"),
     ("audit_human", "دقّقته عيّنةٌ بيد مدقّقٍ مسمّى", "A sample was checked by a named human auditor"),
     ("audit_machine", "دُقّق آلياً ولم يراجعه بشر", "Machine-audited; no human has reviewed it"),
