@@ -180,3 +180,15 @@ class NonBinary(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AuthorHolderTest(unittest.TestCase):
+    """المؤلفُ نفسُه قائلٌ يُثبته كتابُه («صاحب المغني» في «ولنا»)، وعلَمٌ آخرُ معه يبقى مطلوباً في الصفحة."""
+
+    def test_the_author_is_not_a_name_to_find_but_others_still_are(self):
+        from fiqhlab_factory.lint_claims import AUTHOR
+        from fiqhlab_factory.arabic import normalize
+        self.assertTrue(AUTHOR.search(normalize("صاحب المغني")))
+        self.assertTrue(AUTHOR.search(normalize("المؤلف")))
+        self.assertFalse(AUTHOR.search(normalize("أبو بكر الصديق")))
+        self.assertFalse(AUTHOR.search(normalize("صاحب أبي حنيفة")))
