@@ -375,6 +375,9 @@ def preflight(play: Play, track: str, vc: int) -> dict:
 
 LISTING_LIMITS = {"title": 30, "shortDescription": 80, "fullDescription": 4000}
 LANG_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
+# لغاتٌ يردّها Play بـ400 «The requested language is not currently supported» (قِيس في الشوط 36838986903).
+# التطبيقُ يبقى مترجماً إليها؛ وصفحةُ المتجر تقع على اللغة الافتراضية.
+PLAY_UNSUPPORTED_LANGS = frozenset({"ha", "so", "uz"})
 
 
 def load_listings(folder: Path) -> tuple[dict[str, dict], list[str]]:
@@ -387,6 +390,9 @@ def load_listings(folder: Path) -> tuple[dict[str, dict], list[str]]:
         lang = path.stem
         if not LANG_RE.match(lang):
             skipped.append(f"{path.name}: اسمُ الملفّ ليس رمزَ لغةٍ BCP-47")
+            continue
+        if lang.split("-")[0] in PLAY_UNSUPPORTED_LANGS:
+            skipped.append(f"{path.name}: لغةٌ لا يدعمها Play في صفحات المتجر")
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
