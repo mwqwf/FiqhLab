@@ -146,10 +146,10 @@ def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     tarjih = [k for k in good if k["kind"] == "tarjih" and any(
         "tarjih" in c.entities[c.entities[li]["source_id"]]["role"]
         and c.entities[c.entities[li]["source_id"]].get("madhhab") == qawl["madhhab"] for li in k["locus_ids"])]
-    if in_madhhab and tarjih:
-        return "R3+"
-    if in_madhhab:
-        return "R3"
+    # ⛔ قولٌ مذهبُه `other` (اختيارٌ خارج الأقوال المُدخلة) لا يتجاوز R2 أبداً (D-135 · MT.1): لا «مذهبَ»
+    #    له يُنسب إليه R3 ولا «معتمد» R3+، ولو سُجّل مصدرٌ بالخطأ `madhhab = other`.
+    if in_madhhab and qawl["madhhab"] != "other":
+        return "R3+" if tarjih else "R3"
     return "R2" if len(authors) >= 2 else "R1"
 
 
@@ -240,6 +240,9 @@ def guard(c: Corpus, store: Path = STORE) -> list[str]:
             if not (owner.startswith("qawl:") and ranks.get(owner) == "R3+"):
                 errors.append(f"{t['id']}: لفظ ترجيح في نص لا يملكه قول R3+ (INV-03)")
     errors += consistency(c)
+    # حرّاسُ طبقة ترجيحات العلماء (MT.1 · D-135): `other` ≤ R2، ولا دعوى اختيارٍ في claims القول، والمعاصرون بالقائمة
+    from .ulama import guard as ulama_guard
+    errors += ulama_guard(c)
     return errors
 
 
