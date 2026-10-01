@@ -19,7 +19,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.awt.image.BufferedImage
 import java.io.File
+import javax.imageio.ImageIO
 
 /**
  * لقطاتُ المتجر الستّ **من مسار JVM نفسِه** (M7.4 · MC.6) — فتُعاد صناعتُها بلا محاكٍ ولا جهاز.
@@ -64,7 +66,19 @@ class StoreShotsTest {
     private fun shot(n: Int, name: String, body: @Composable (Loaded, UiState) -> Unit): File {
         val f = File(dir, "%02d-%s.png".format(n, name))
         captureRoboImage(f.path) { Screen(body) }
-        return f
+        return f.also(::opaque)
+    }
+
+    /**
+     * ⛔ Play يرفض لقطةً بقناة شفافية، وRoborazzi يكتب ARGB (نوعُ لون PNG ‏6). فتُعاد كتابتُها RGB
+     * (نوع 2) بلا فقد: الشاشةُ معتمةٌ كلُّها. ولا تُمسّ إن كانت RGB أصلاً، فلا يتغيّر ملفٌّ مودَعٌ في التحقّق.
+     */
+    private fun opaque(f: File) {
+        if (!f.exists() || f.readBytes()[25].toInt() == 2) return
+        val src = ImageIO.read(f)
+        val rgb = BufferedImage(src.width, src.height, BufferedImage.TYPE_INT_RGB)
+        rgb.createGraphics().apply { drawImage(src, 0, 0, null); dispose() }
+        check(ImageIO.write(rgb, "png", f)) { "تعذّرت كتابةُ ${f.name} بلا شفافية" }
     }
 
     /**
@@ -116,6 +130,7 @@ class StoreShotsTest {
             val (w, h) = size(f)
             assertEquals("عرضُ ${f.name}", 1080, w)
             assertEquals("ارتفاعُ ${f.name}", 1920, h)
+            assertEquals("${f.name} بلا قناة شفافية (نوعُ لون PNG ‏2 = RGB)", 2, f.readBytes()[25].toInt())
             val ratio = maxOf(w, h).toDouble() / minOf(w, h)
             assertTrue("نسبةُ ${f.name} = $ratio وPlay يرفض ما جاوز 2:1", ratio <= 2.0)
         }

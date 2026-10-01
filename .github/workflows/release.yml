@@ -53,7 +53,7 @@ jobs:
     env:
       HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # TRACK · RELEASE_STATUS · UPLOAD تُحسم هنا لكل الأحداث (لا في env المهمة، فلا تنازعَ أسبقية):
       # الدفعُ من ops/release-request.json، والباقي من inputs أو client_payload.
@@ -83,7 +83,7 @@ jobs:
           PY
           grep -E '^(TRACK|RELEASE_STATUS|UPLOAD|LISTING_ONLY)=' "$GITHUB_ENV" | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -116,7 +116,7 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: python3 scripts/play_release.py datasafety submit --receipt-dir ops/play/receipts
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         if: env.LISTING_ONLY != 'true'
         with:
           distribution: temurin
@@ -130,7 +130,7 @@ jobs:
           echo "ANDROID_HOME=${ANDROID_HOME:-<فارغ>}"
           test -n "${ANDROID_HOME:-}" || { echo '⛔ لا SDK على المشغّل'; exit 1; }
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         if: env.LISTING_ONLY != 'true'
 
       - name: مفتاحُ الرفع من السرّ
@@ -176,7 +176,7 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: env.LISTING_ONLY != 'true'
         with:
           name: fiqhlab-release-aab
