@@ -331,10 +331,11 @@ object Faraid {
         for ((i, p) in parts.withIndex()) {
             factor = Fraction.lcm(factor, p.heads / Fraction.gcd(raw[i], p.heads).coerceAtLeast(1))
         }
-        val corrected = pot * factor
+        // ⛔ ضربٌ مضبوط: طفحانُ `Long` يرمي ولا يُخرج مصحّاً خاطئاً صامتاً (P-015 §أ٧)
+        val corrected = Math.multiplyExact(pot, factor)
         val perHead = mutableMapOf<Heir, Long>()
         for ((i, p) in parts.withIndex()) {
-            val unit = raw[i] * factor / p.heads
+            val unit = Math.multiplyExact(raw[i], factor) / p.heads
             for (h in p.members.keys) perHead[h] = unit * if (h.male) p.maleWeight else 1
         }
         // الفاضل لبيت المال (لا ردّ): سهامه من المصحّ، وليست لوارث
