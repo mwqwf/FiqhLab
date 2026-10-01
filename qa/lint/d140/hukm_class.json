@@ -1,0 +1,346 @@
+{
+ "hits": [
+  {
+   "claim": "claim:761e4b8f2a4bc9f9",
+   "qawl": "qawl:faraid.b182.inheritance_with_two_kinships.shafii",
+   "masala": "masala:faraid.b182.inheritance_with_two_kinships",
+   "question": "هل يورث الوارث الذي اجتمعت فيه قرابتان يصح الإرث بهما بجهتيه معاً أم بأقوى القرابتين فقط؟",
+   "verb": "يورث",
+   "class": "irth",
+   "rule": "class",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي (في احتمال ابن شريح)",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 183,
+   "excerpt": "وقال ابن شريح يحتمل قول الشافعي رضي الله عنه توريثها بالقرابتين في المسئلتين لانه لم يمنع توريث الشخص بفرض وتعصيب"
+  },
+  {
+   "claim": "claim:e3f4e02e21f597bf",
+   "qawl": "qawl:faraid.b206.inheritance_eligibility_from_missing_person.other",
+   "masala": "masala:faraid.b206.inheritance_eligibility_from_missing_person",
+   "question": "هل يختص الإرث من المفقود بمن كان حياً من ورثته يوم قسمة ماله دون من مات قبل ذلك؟",
+   "verb": "يختص",
+   "class": "thubut",
+   "rule": "forbidden",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "اتفاق الفقهاء",
+   "hukm": "SHART",
+   "trust": "R1",
+   "page": 208,
+   "excerpt": "واتفق الفقهاء على أنه لا يرث المفقود الا الاحياء من ورثته يوم قسم ماله لا من مات قبل ذلك ولو بيوم"
+  },
+  {
+   "claim": "claim:8e23d81ffa2755e3",
+   "qawl": "qawl:faraid.b298.ilhag_al_walad_bila_dukhul.maliki",
+   "masala": "masala:faraid.b298.ilhag_al_walad_bila_dukhul",
+   "question": "إذا تزوج رجل امرأة ولم يدخل بها وأتت بولد لستة أشهر من وقت العقد لا من وقت الدخول، فهل يلحق به الولد؟",
+   "verb": "يلحق",
+   "class": "thubut",
+   "rule": "class",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك والشافعي",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 300,
+   "excerpt": "وذهب مالك والشافعي الى ان من تزوج امرأة ولم يدخل بها أو دخل بها بعد الوقت وأتت بولد لستة أشهر من وقت العدة لا من وقت الدخول انه لا يلحق به الا اذا أتت به لستة أشهر فأكثر من ذلك من وقت الدخول"
+  },
+  {
+   "claim": "claim:f8322c219f86cc27",
+   "qawl": "qawl:faraid.b298.ilhag_al_walad_bila_dukhul.hanafi",
+   "masala": "masala:faraid.b298.ilhag_al_walad_bila_dukhul",
+   "question": "إذا تزوج رجل امرأة ولم يدخل بها وأتت بولد لستة أشهر من وقت العقد لا من وقت الدخول، فهل يلحق به الولد؟",
+   "verb": "يلحق",
+   "class": "thubut",
+   "rule": "class",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أبو حنيفة",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 300,
+   "excerpt": "وقال أبو حنيفة هي فراش له و يلحقه الولد"
+  },
+  {
+   "claim": "claim:bf3b92f46cb2614e",
+   "qawl": "qawl:faraid.b298.ilhag_awlad_al_zina.other",
+   "masala": "masala:faraid.b298.ilhag_awlad_al_zina",
+   "question": "هل يلحق ولد الزنا بأبيه إذا كان الزنا في الإسلام؟",
+   "verb": "يلحق",
+   "class": "thubut",
+   "rule": "class",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الجمهور",
+   "hukm": "LA_YAJUZ",
+   "trust": "R2",
+   "page": 300,
+   "excerpt": "واتفق الجمهور على أن أولاد الزنا لا يلحقون بآبائهم الا في الجاهلية على مار وى عن عمر بن الخطاب"
+  },
+  {
+   "claim": "claim:8e0c8cedd9def654",
+   "qawl": "qawl:faraid.b298.ilhag_awlad_al_zina.other",
+   "masala": "masala:faraid.b298.ilhag_awlad_al_zina",
+   "question": "هل يلحق ولد الزنا بأبيه إذا كان الزنا في الإسلام؟",
+   "verb": "يلحق",
+   "class": "thubut",
+   "rule": "class",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الجمهور",
+   "hukm": "LA_YAJUZ",
+   "trust": "R2",
+   "page": 129,
+   "excerpt": "وولد الزنا لا يلحق الزاني في قول الجمهور"
+  },
+  {
+   "claim": "claim:c76c5a2bd35f3028",
+   "qawl": "qawl:faraid.b298.ilhag_awlad_al_zina.other.2",
+   "masala": "masala:faraid.b298.ilhag_awlad_al_zina",
+   "question": "هل يلحق ولد الزنا بأبيه إذا كان الزنا في الإسلام؟",
+   "verb": "يلحق",
+   "class": "thubut",
+   "rule": "class",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "قوم (قول شاذ)",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "page": 300,
+   "excerpt": "وشذ قوم فقالوا يلتحق ولد الزنا فى الاسلام أعنى الذى كان عن زنا فى الاسلام"
+  },
+  {
+   "claim": "claim:c7f18cf3e3fe7807",
+   "qawl": "qawl:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh.shafii.2",
+   "masala": "masala:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh",
+   "question": "إذا ترك الميت ابناً واحداً حائزاً للميراث فأقر بأخ له، فهل يثبت النسب والميراث بذلك؟",
+   "verb": "يثبت",
+   "class": "thubut",
+   "rule": "class",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي في أحد قوليه",
+   "hukm": "LA_YAJUZ",
+   "trust": "R1",
+   "page": 298,
+   "excerpt": "وأما الشافعي فعنه في هذه المسئلة قولان أحدهما انه لا يثبت النسب ولا يجب الميراث"
+  },
+  {
+   "claim": "claim:e606fee7e5ce0061",
+   "qawl": "qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.maliki",
+   "masala": "masala:faraid.b304.jarr_al_jadd_wala_hafadatihi",
+   "question": "إذا عتق الجد وكان الأب عبداً، هل يجر الجد ولاء أحفاده لمواليه؟",
+   "verb": "يجر",
+   "class": "thubut",
+   "rule": "forbidden",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك",
+   "hukm": "SABAB",
+   "trust": "R1",
+   "page": 305,
+   "excerpt": "وذهب مالك الى أن الجد يجر ولاء حفدته اذا كان أبوهم عبداً الا أن يعتق الاب وبه قال الشافعي"
+  },
+  {
+   "claim": "claim:2d9f57c1f64201b7",
+   "qawl": "qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.shafii",
+   "masala": "masala:faraid.b304.jarr_al_jadd_wala_hafadatihi",
+   "question": "إذا عتق الجد وكان الأب عبداً، هل يجر الجد ولاء أحفاده لمواليه؟",
+   "verb": "يجر",
+   "class": "thubut",
+   "rule": "forbidden",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي",
+   "hukm": "SABAB",
+   "trust": "R1",
+   "page": 305,
+   "excerpt": "وذهب مالك الى أن الجد يجر ولاء حفدته اذا كان أبوهم عبداً الا أن يعتق الاب وبه قال الشافعي"
+  },
+  {
+   "claim": "claim:03d5036f1c4d946b",
+   "qawl": "qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.other",
+   "masala": "masala:faraid.b304.jarr_al_jadd_wala_hafadatihi",
+   "question": "إذا عتق الجد وكان الأب عبداً، هل يجر الجد ولاء أحفاده لمواليه؟",
+   "verb": "يجر",
+   "class": "thubut",
+   "rule": "forbidden",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الكوفيون",
+   "hukm": "MANI",
+   "trust": "R1",
+   "page": 305,
+   "excerpt": "وخالفه فى ذلك الكوفيون واعتمد وا فى ذلك على أن ولاء الجد انما يثبت لمعتق الجد على البنين من جهة الاب"
+  },
+  {
+   "claim": "claim:5aa8c75cf7ed2cfb",
+   "qawl": "qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.maliki",
+   "masala": "masala:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab",
+   "question": "إذا عتق العبد وكان بنوه قد ثبت ولاؤهم لموالي أمهم المعتقة قبله، هل يجر عتق الأب ولاء بنيه إلى مواليه؟",
+   "verb": "يجر",
+   "class": "thubut",
+   "rule": "forbidden",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "مالك",
+   "hukm": "SABAB",
+   "trust": "R1",
+   "page": 305,
+   "excerpt": "فذهب الجمهور ومالك وأبو حنيفة والشافعى وأصحابهم الى أنه يجر و به قال على رضى الله عنه وابن مسعود والزبير وعثمان بن عفان"
+  },
+  {
+   "claim": "claim:280b39c40db6784b",
+   "qawl": "qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.hanafi",
+   "masala": "masala:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab",
+   "question": "إذا عتق العبد وكان بنوه قد ثبت ولاؤهم لموالي أمهم المعتقة قبله، هل يجر عتق الأب ولاء بنيه إلى مواليه؟",
+   "verb": "يجر",
+   "class": "thubut",
+   "rule": "forbidden",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "أبو حنيفة",
+   "hukm": "SABAB",
+   "trust": "R1",
+   "page": 305,
+   "excerpt": "فذهب الجمهور ومالك وأبو حنيفة والشافعى وأصحابهم الى أنه يجر و به قال على رضى الله عنه وابن مسعود والزبير وعثمان بن عفان"
+  },
+  {
+   "claim": "claim:f89f137da33126ad",
+   "qawl": "qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.shafii",
+   "masala": "masala:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab",
+   "question": "إذا عتق العبد وكان بنوه قد ثبت ولاؤهم لموالي أمهم المعتقة قبله، هل يجر عتق الأب ولاء بنيه إلى مواليه؟",
+   "verb": "يجر",
+   "class": "thubut",
+   "rule": "forbidden",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "الشافعي",
+   "hukm": "SABAB",
+   "trust": "R1",
+   "page": 305,
+   "excerpt": "فذهب الجمهور ومالك وأبو حنيفة والشافعى وأصحابهم الى أنه يجر و به قال على رضى الله عنه وابن مسعود والزبير وعثمان بن عفان"
+  },
+  {
+   "claim": "claim:f9f478026085b122",
+   "qawl": "qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.other",
+   "masala": "masala:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab",
+   "question": "إذا عتق العبد وكان بنوه قد ثبت ولاؤهم لموالي أمهم المعتقة قبله، هل يجر عتق الأب ولاء بنيه إلى مواليه؟",
+   "verb": "يجر",
+   "class": "thubut",
+   "rule": "forbidden",
+   "allowed": [
+    "MUNTAFI",
+    "THABIT"
+   ],
+   "holder": "عطاء وعكرمة وابن شهاب وجماعة",
+   "hukm": "MANI",
+   "trust": "R1",
+   "page": 305,
+   "excerpt": "وقال عطاء وعكرمة وابن شهاب وجماعة لا يجر ولاءه و روى عن عمر وقضى به عبد الملك بن مروان"
+  }
+ ],
+ "census": {
+  "classified": {
+   "يعصب": 3,
+   "يرث": 26,
+   "يورث": 6,
+   "يتوارث": 10,
+   "يلحق": 4,
+   "ترث": 10,
+   "تحجب": 5,
+   "يثبت": 8,
+   "يجوز": 5,
+   "يحجب": 10,
+   "يسقط": 5,
+   "يختص": 1,
+   "يعصبهن": 1,
+   "ياخذ": 2,
+   "ينتقل": 1,
+   "يجر": 2,
+   "تسقط": 1
+  },
+  "unclassified": {
+   "فرض": 5,
+   "لبنت": 3,
+   "يقسم": 3,
+   "المال": 5,
+   "<بلا هل>": 32,
+   "يحسب": 1,
+   "يرجح": 1,
+   "ينقطع": 1,
+   "ينزل": 2,
+   "الباقي": 1,
+   "يقدم": 3,
+   "يعقل": 1,
+   "عصبه": 2,
+   "مال": 1,
+   "ليس": 1,
+   "يلزم": 1,
+   "تضم": 1,
+   "يدفع": 1,
+   "يحق": 1,
+   "يتبع": 1,
+   "يزول": 1,
+   "للام": 1,
+   "يكون": 2,
+   "تجب": 1,
+   "تقضي": 1,
+   "يعطي": 1,
+   "يشارك": 1,
+   "تعول": 4,
+   "تقسم": 1,
+   "يشرك": 1,
+   "للجد": 2,
+   "يعاد": 1,
+   "يرد": 2,
+   "الثلث": 1,
+   "يحكم": 1,
+   "يعود": 1,
+   "يرجع": 1,
+   "يزاد": 1,
+   "تقوم": 1,
+   "يفرض": 1,
+   "ينقص": 1,
+   "يعد": 1,
+   "الميراث": 1,
+   "تنزل": 1,
+   "المولي": 1,
+   "التسويه": 1,
+   "يسوي": 2,
+   "تعتبر": 1
+  },
+  "sabab_shart_no_hal": 0
+ }
+}

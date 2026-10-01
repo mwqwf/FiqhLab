@@ -1,0 +1,5 @@
+{"qawl": "qawl:faraid.b130.miraath_al_abd.hanbali",
+ "aqwal": [{"who": "صاحب المغني (ولنا)", "madhhab": "hanbali",
+            "hukm": "LA_YAJUZ",
+            "conditions": {"var": "is_slave", "op": "eq", "value": true},
+            "excerpt": "ولنا أن فيه نقصا منم كونه موروثا فمنع كونه وارثا كالمرتد ويفارق الوصية فانها تصح لمولاه"}]}

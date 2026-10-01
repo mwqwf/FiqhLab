@@ -1,0 +1,4 @@
+{"qawl": "qawl:faraid.b22.awl_al_masail_fi_al_faraid.other.2",
+ "aqwal": [{"who": "ابن عباس", "madhhab": "other", "hukm": "LA_YAJUZ",
+            "conditions": {"var": "shares_exceed_estate", "op": "eq", "value": true},
+            "excerpt": "روي عن ابن عباس أنه قال في زوج وأخت وأم: من شاء باهلته أن المسائل لا تعول، إن الذي أحصى رمل عالج عدداً أعدل من أن يجعل في مال نصفاً ونصفاً وثلثا"}]}

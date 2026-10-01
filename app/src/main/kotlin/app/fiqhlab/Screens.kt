@@ -32,16 +32,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.ExerciseGen
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import app.fiqhlab.engine.Entity
+import app.fiqhlab.engine.ErrorReports
 import app.fiqhlab.engine.Feature
+import app.fiqhlab.engine.Graph
 import app.fiqhlab.engine.Texts
 import app.fiqhlab.engine.str
 import app.fiqhlab.engine.strOrNull
@@ -84,6 +89,74 @@ fun locusRef(vol: Any?, page: Any?): String {
     return listOfNotNull(v, p).joinToString("/")
 }
 
+/**
+ * دعاوى سبب الخلاف **المتحقَّقة** وحدها — مرآةُ حارس الإصدار `unverified_sabab` في المصنع (D-094):
+ * نشطةٌ، ووافق عليها محقّقٌ (`verifier.agree`)، ولها موضعٌ قائم. وسببٌ لا دعوى له بهذه الصفة
+ * **لا يُعرض أصلاً** — ولو في حزمة التطوير، فنوعُ السبب بلا شاهدٍ دعوى بلا بيّنة.
+ */
+fun verifiedSababClaims(g: Graph, sabab: Entity): List<Entity> =
+    sabab.strs("claims").mapNotNull { g[it] }.filter { c ->
+        c.strOrNull("status") == "active" &&
+            (c["verifier"] as? Map<*, *>)?.get("agree") == true &&
+            c.strs("locus_ids").any { g[it] != null }
+    }
+
+/**
+ * أأُسقط من المسألة قولٌ لم يُصَغ بحكمٍ واحد؟ (وسمُ `unformulated:` في `tags`، يكتبه `recast drop`)
+ * ⛔ فما بقي فيها ليس حصراً للأقوال: لا يُقال «الأقوال المدخلة كلها» ولا يُولَّد تمرينٌ جوابه اتفاق (INV-12).
+ */
+fun isUnformulated(m: Entity?): Boolean = m?.strs("tags").orEmpty().any { it.startsWith("unformulated:") }
+
+/** قيدُ القول كما في الرسم (خريطةُ JSON) — للمقارنة البنيويّة لا للعرض. */
+@Suppress("UNCHECKED_CAST")
+private fun rawCondition(q: Entity): Any? = (q["ruling"] as? Map<String, Any?>)?.get("conditions")
+
+/**
+ * أتتّفق الأقوالُ المدخلة **حكماً وقيداً**؟ وحدها تُقال «الأقوال المدخلة كلها: …» (D-128 · INV-12).
+ * ⛔ حكمٌ واحدٌ بقيودٍ مختلفة ليس اتفاقاً: قد يكون الفرقُ في القيد هو الخلافَ نفسَه (قاعدةُ القسمة
+ * تفاضلٌ عند قائلٍ وتسويةٌ عند آخر، كلاهما «جائز») — فيُعرض كلُّ قولٍ منسوباً بقيده.
+ */
+fun agreesInHukmAndCondition(qawls: List<Entity>): Boolean =
+    qawls.isNotEmpty() && qawls.map { ExerciseGen.rulingOf(it) }.distinct().size == 1 &&
+        qawls.map { rawCondition(it) }.distinct().size == 1
+
+/** حكمٌ واحدٌ وقيودٌ مختلفة: لا تمرينَ «حكمٍ على واقعة» فيها — جوابُه واحدٌ أيّاً كانت «الواقعة» (D-128). */
+fun sameHukmSplitCondition(qawls: List<Entity>): Boolean =
+    qawls.size > 1 && qawls.map { ExerciseGen.rulingOf(it) }.distinct().size == 1 && !agreesInHukmAndCondition(qawls)
+
+/**
+ * مجموعاتُ سطرِ الخلاف في الخلاصة (أمر المالك: التبسيط): الأقوالُ مجموعةً بحسب الحكم، فيُقال
+ * «حرام عند الحنفية والحنابلة · جائز عند الظاهرية» بدل سردها واحداً واحداً.
+ * ⛔ لا ترتيبَ قيميّ (INV-12): المجموعاتُ وأسماؤها بترتيب أوّل ظهورٍ في المسألة، فلا يوحي السبقُ بالأرجح.
+ * ⛔ لا تُستعمل إلا في فرع الخلاف (حكمان فأكثر) المصدَّر بـ«في المسألة خلاف»، فلا يُدّعى فيه اتفاق؛
+ *    وشبكةُ D-128 في ترتيب فروع `when`: حكمٌ واحدٌ بقيودٍ مختلفة لا يبلغ هذا التجميع أصلاً، بل يُعرض
+ *    كلُّ قولٍ منسوباً بقيده. والقيودُ هنا في ملاحظة «ولكلّ قول شروطه» وبطاقات الأقوال.
+ */
+fun khilafGroups(qawls: List<Entity>): List<List<Entity>> =
+    qawls.groupBy { ExerciseGen.rulingOf(it) }.values.toList()
+
+/** عطفُ الأسماء بقالبَي اللغة: `more` لما قبل الأخير و`last` للأخير («أ وب وج» / «A, B and C»). */
+fun joinNames(names: List<String>, more: String, last: String): String =
+    names.drop(1).foldIndexed(names.firstOrNull().orEmpty()) { i, acc, n ->
+        (if (i == names.size - 2) last else more).format(acc, n)
+    }
+
+/** ما يُعرض من الشروح: ما كتبه إنسانٌ، أو ما كتبته الآلة ثم اجتاز التحكيمَ الأعمى (D-120). */
+private val SHOWN_EXPLAIN = setOf("human", "machine+verified")
+
+/**
+ * نصُّ الشرح بمفتاحه **بلغة العرض نفسها** (D-120 · INV-12). ⛔ لا رجوعَ إلى العربية ولا إلى مستوًى
+ * آخر كما يفعل `Texts.text`: الشرحُ جملٌ مربوطةٌ بدعاواها في لغتها، وبديلُه بلغةٍ أخرى زيادةٌ لم
+ * تُطابَق في هذه اللغة. ولا يُعرض شرحٌ آليٌّ لم يُتحقَّق منه ولو حملته حزمةُ التطوير.
+ */
+fun explanation(g: Graph, key: String?, lang: String): Entity? {
+    if (key.isNullOrBlank()) return null
+    return g.of("Text").firstOrNull {
+        it.strOrNull("key") == key && it.strOrNull("lang") == lang &&
+            it.strOrNull("provenance") in SHOWN_EXPLAIN && !it.strOrNull("body").isNullOrBlank()
+    }
+}
+
 /** نص واجهة بمعرّف ديناميكي (رموز L0 ← موارد L5)، ويرجع إلى الرمز إن غاب. */
 @Composable
 fun codeText(prefix: String, code: String): String {
@@ -93,41 +166,47 @@ fun codeText(prefix: String, code: String): String {
 }
 
 @Composable
-fun Title(text: String) = Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+fun Title(text: String) = Text(text, style = MaterialTheme.typography.titleLarge)   // الثخانةُ من السلّم (FiqhType)
 
 @Composable
-fun Section(text: String) = Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+fun Section(text: String) = Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Spacing.l, bottom = Spacing.xs))
 
 @Composable
 fun DevBanner() = Text(
     stringResource(R.string.dev_banner),
-    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(8.dp),
+    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(Spacing.s),
     color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.labelMedium,
 )
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> Chips(options: List<T>, selected: (T) -> Boolean, label: @Composable (T) -> String, onPick: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         options.forEach { o -> FilterChip(selected = selected(o), onClick = { onPick(o) }, label = { Text(label(o)) }) }
     }
 }
 
-// ── البدء: اللغة، ثم العدسة، ثم المذهب اختيارياً (M6.10) ──
+// ── البدء (M6.10): افتراضاتٌ ذكيّة وزرُّ «ابدأ» واحدٌ ظاهر؛ والاختياراتُ باقيةٌ في مكانها تحته ──
+// اللغةُ من الجهاز (Prefs.lang)، والعدسةُ «طالب»، والمذهبُ «بلا تحديد» — فيكفي نقرةٌ واحدة للبدء،
+// ومن شاء غيّرها هنا أو من الإعدادات. لا خطوةَ حُذفت: الخطواتُ نفسُها صارت اختياريّة.
 @Composable
 fun Onboarding(data: Loaded, ui: UiState) {
-    Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         Title(stringResource(R.string.app_name))
         Text(stringResource(R.string.tagline))
         Section(stringResource(R.string.pick_language))
-        Chips(listOf("ar", "en"), { it == ui.lang }, { codeText("lang", it) }) { ui.lang = it; ui.prefs.lang = it }
+        Chips(LANGS, { it == ui.lang }, { codeText("lang", it) }) { ui.lang = it; ui.prefs.lang = it }
+        Spacer(Modifier.height(Spacing.l))
+        Button({ ui.prefs.lang = ui.lang; ui.prefs.onboarded = true; ui.onboarded = true }, Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.start))
+        }
+        Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.s))
+        Text(stringResource(R.string.onboarding_later), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(top = Spacing.l))
         Section(stringResource(R.string.pick_lens))
         LensPicker(ui)
         Section(stringResource(R.string.pick_madhhab))
         MadhhabPicker(data, ui)
-        Spacer(Modifier.height(24.dp))
-        Button({ ui.prefs.onboarded = true; ui.onboarded = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start)) }
-        Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp))
     }
 }
 
@@ -137,10 +216,10 @@ fun LensPicker(ui: UiState) {
         // العدسة المدفوعة تُعرض بوسمها ولا تُختار: لا تُخفى (INV-12) ولا تُفتح مجاناً
         val allowed = ui.canUse(lens)
         val pick = { if (allowed) { ui.lens = lens; ui.prefs.lens = lens } }
-        Row(Modifier.fillMaxWidth().clickable(enabled = allowed) { pick() }.padding(vertical = 6.dp)) {
+        Row(Modifier.fillMaxWidth().clickable(enabled = allowed) { pick() }.padding(vertical = Spacing.xs)) {
             FilterChip(selected = ui.lens == lens, enabled = allowed, onClick = { pick() },
                 label = { Text(codeText("lens", lens) + if (allowed) "" else " — " + stringResource(R.string.pro_only)) })
-            Text(codeText("lens_desc", lens), Modifier.padding(start = 8.dp, top = 8.dp).weight(1f), style = MaterialTheme.typography.bodySmall)
+            Text(codeText("lens_desc", lens), Modifier.padding(start = Spacing.s, top = Spacing.s).weight(1f), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -157,17 +236,17 @@ fun MadhhabPicker(data: Loaded, ui: UiState) {
 @Composable
 fun ReferenceTab(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
     var q by remember { mutableStateOf("") }
-    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search_hint)) }, singleLine = true)
         if (q.isNotBlank()) {
             val hits = data.search.search(q) // بحث متعدد اللغات: العربي واللاتيني معاً
-            if (hits.isEmpty()) Text(stringResource(R.string.no_results), Modifier.padding(top = 12.dp))
+            if (hits.isEmpty()) Text(stringResource(R.string.no_results), Modifier.padding(top = Spacing.m))
             hits.take(30).forEach { ref -> ResultRow(data, ui, ref, go) }
         } else {
             data.babs.forEach { bab ->
                 Section(data.texts.label(bab.str("id"), ui.lang))
                 data.masailOf(bab.str("id")).forEach { m ->
-                    Text(data.texts.label(m.str("id"), ui.lang), Modifier.fillMaxWidth().clickable { go(Screen.Masala(m.str("id"))) }.padding(vertical = 10.dp))
+                    Text(data.texts.label(m.str("id"), ui.lang), Modifier.fillMaxWidth().clickable { go(Screen.Masala(m.str("id"))) }.padding(vertical = Spacing.m))
                     HorizontalDivider()
                 }
             }
@@ -182,7 +261,7 @@ private fun ResultRow(data: Loaded, ui: UiState, ref: String, go: (Screen) -> Un
         ref.startsWith("qawl:") -> data.graph[ref]?.str("masala_id")
         else -> null
     }
-    Column(Modifier.fillMaxWidth().clickable(enabled = target != null) { target?.let { go(Screen.Masala(it)) } }.padding(vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().clickable(enabled = target != null) { target?.let { go(Screen.Masala(it)) } }.padding(vertical = Spacing.m)) {
         Text(data.texts.label(ref, ui.lang))
         if (ref.startsWith("term:")) {
             val t = data.graph[ref]
@@ -202,11 +281,10 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
     val lens = Capabilities.LENSES[depth]
     val qawls = data.graph.qawlsOf(id)
     val plan = ui.plan
-    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
         Title(t.label(id, ui.lang, lens))
-        t.text(m.strOrNull("question_key"), ui.lang, lens)?.let { Text(it, Modifier.padding(top = 4.dp)) }
-        Text(codeText("lens", lens), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
+        t.text(m.strOrNull("question_key"), ui.lang, lens)?.let { Text(it, Modifier.padding(top = Spacing.xs)) }
 
         // الميسَّر: لا ترجيح ولا إخفاء للخلاف (INV-12)، وبعبارة «الأقوال المدخلة» لا «اتفقوا» ما لم تحمله دعوى
         Section(stringResource(R.string.summary))
@@ -217,36 +295,89 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
         // الحكم لا يُعرض مجرّداً من قيده (INV-12)
         val cond: (app.fiqhlab.engine.Entity) -> String = { q -> t.conditions(t.conditionOf(q), ui.lang, words, shared) }
         val withCond = stringResource(R.string.when_cond, "%s")
+        val hukmAt = stringResource(R.string.hukm_at)
+        val namesMore = stringResource(R.string.names_more)
+        val namesLast = stringResource(R.string.names_last)
         ui.madhhab?.let { mine ->
             qawls.firstOrNull { it.str("madhhab") == mine }?.let {
                 Text(stringResource(R.string.your_madhhab, t.madhhab(mine, ui.lang), t.hukm(ExerciseGen.rulingOf(it), ui.lang)) +
                     cond(it).takeIf { c -> c.isNotEmpty() }?.let { c -> " — " + withCond.format(c) }.orEmpty())
             }
         }
+        // ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ: لا «الأقوال المدخلة كلها» بل ملاحظةٌ صريحة في كلّ عدسة (INV-12)
+        val unformulated = isUnformulated(m)
+        // اسمُ القائل كما في المصدر (عربيٌّ غالباً) معزولُ الاتجاه: لا تنقلب أقواسُه في الواجهة الأخرى
+        val attributed = qawls.joinToString(" · ") { "${bidi(t.label(it.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" }
         when {
             qawls.isEmpty() -> Text(t.hukm("UNKNOWN", ui.lang))
-            hukms.size == 1 -> Text(stringResource(R.string.all_entered, t.hukm(hukms[0], ui.lang)))
-            else -> Text(stringResource(R.string.khilaf) + " " +
-                qawls.joinToString(" · ") { "${t.label(it.str("id"), ui.lang)}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" })
+            // ⛔ «الأقوال المدخلة كلها» لا تُقال إلا إذا اتّحد الحكمُ **والقيد** (D-128)؛ وحكمٌ واحدٌ بقيودٍ
+            //    مختلفة يُعرض منسوباً إلى قائله بقيده، فلا يوهم اتفاقاً
+            agreesInHukmAndCondition(qawls) && !unformulated ->
+                Text(stringResource(R.string.all_entered, t.hukm(hukms[0], ui.lang)))
+            hukms.size == 1 && !unformulated -> Text(qawls.joinToString(" · ") { q ->
+                "${bidi(t.label(q.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}" +
+                    cond(q).takeIf { it.isNotEmpty() }?.let { " — " + withCond.format(it) }.orEmpty()
+            })
+            // وما بقي يُعرض منسوباً إلى قائله لا مجمَلاً، فلا يُفهم منه اتفاق
+            hukms.size == 1 -> Text(attributed)
+            // الخلافُ مجموعاً بالحكم: «حرام عند أ وب · جائز عند ج» بترتيب أوّل ظهور (لا ترجيح)
+            else -> Text(stringResource(R.string.khilaf) + " " + khilafGroups(qawls).joinToString(" · ") { grp ->
+                hukmAt.format(t.hukm(ExerciseGen.rulingOf(grp[0]), ui.lang),
+                    joinNames(grp.map { bidi(t.label(it.str("id"), ui.lang)) }, namesMore, namesLast))
+            })
         }
+        if (unformulated) Text(stringResource(R.string.khilaf_unformulated))
         if (qawls.any { cond(it).isNotEmpty() } && depth == 0) Text(stringResource(R.string.khilaf_note), style = MaterialTheme.typography.bodySmall)
+
+        // D-120 · INV-12: الشرحُ الميسَّر طبقةُ الخلاصة فيبقى في كلّ عدسة («أرني أعمق» يزيد ولا يُبدّل)،
+        // وشرحُ المتخصّص يُضاف في عدسته وحدها (أدناه). بلغة العرض وحدها، ولا ترجيحَ فيه ولا زيادة.
+        val simple = remember(id, ui.lang) { explanation(data.graph, m.strOrNull("explain_simple_key"), ui.lang) }
+        simple?.let { Explanation(stringResource(R.string.explain_simple), it) }
 
         if (depth >= 1) {
             Section(stringResource(R.string.opinions))
             qawls.forEach { q ->
-                Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(t.renderQawl(q.str("id"), ui.lang, lens))
+                Card(Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
+                    Column(Modifier.padding(Spacing.m)) {
+                        // القائلُ وحكمُه — بلا تكرار نصّ السؤال المعروض في رأس الصفحة (قالبُ الحزمة
+                        // `tpl:qawl` يُلحقه لسياقاتٍ أخرى كالموقع)؛ والاسمُ معزولُ الاتجاه
+                        Text("${bidi(t.label(q.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}",
+                            style = MaterialTheme.typography.titleSmall)
                         cond(q).takeIf { it.isNotEmpty() }?.let { Text(withCond.format(it), style = MaterialTheme.typography.bodyMedium) }
                         Text(codeText("trust", q.str("trust").replace("+", "_plus")), style = MaterialTheme.typography.labelSmall)
                         t.text(q.strOrNull("rationale_key"), ui.lang, lens)?.let {
                             Text(stringResource(R.string.rationale, it), style = MaterialTheme.typography.bodySmall)
                         }
+                        // MONETIZATION §١: «مقتطفٌ واحدٌ لكلّ قولٍ بموضعه، في كلّ العدسات حتى «طالب»» مجاناً —
+                        // أوّلُ موضعٍ ذي مقتطفٍ من دعاوى القول (وإلا أوّلُ موضع)، وكلُّ المواضع في «متخصص» أدناه
+                        // فلا يتكرّر هناك (تدقيق Play 2026-09-30، الملاحظتان 14 و54). وبلا دعوى لا يُرسم شيء (INV-06).
+                        if (depth < 3) {
+                            val loci = q.strs("claims").mapNotNull { data.graph[it] }
+                                .flatMap { it.strs("locus_ids") }.mapNotNull { data.graph[it] }
+                            (loci.firstOrNull { it.strOrNull("excerpt") != null } ?: loci.firstOrNull())?.let { l ->
+                                Text("${bidi(l.strs("path").joinToString(" > "))} · ${locusRef(l["vol"], l["page"])}",
+                                    Modifier.padding(top = Spacing.xs), style = MaterialTheme.typography.bodySmall)
+                                // المقتطف العربيّ الأصليّ في كلّ لغة (INV-11)
+                                l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»", style = MaterialTheme.typography.bodyMedium) }
+                            }
+                        }
                     }
                 }
             }
-            data.graph.of("Sabab").filter { it.str("masala_id") == id }.forEach {
-                Text(stringResource(R.string.sabab, codeText("sabab", it.str("type"))))
+            data.graph.of("Sabab").filter { it.str("masala_id") == id }.forEach { s ->
+                val proof = verifiedSababClaims(data.graph, s)
+                if (proof.isEmpty()) return@forEach   // لا يُعرض سببٌ بلا دعوى متحقَّقة (D-094)
+                Text(stringResource(R.string.sabab, codeText("sabab", s.str("type"))), Modifier.padding(top = Spacing.s))
+                // مقتطفُ ابن رشد بنصّه الحرفيّ من موضعه (INV-01) — عربيّاً في كلّ لغة (INV-11)
+                proof.flatMap { it.strs("locus_ids") }.distinct().mapNotNull { data.graph[it] }.forEach { l ->
+                    l.strOrNull("excerpt")?.let { Text("«${bidi(it)}»", style = MaterialTheme.typography.bodyMedium) }
+                    val src = l.strOrNull("source_id")?.let { data.graph[it] }
+                    if (src != null) {
+                        Text(stringResource(R.string.sabab_source, bidi(src.strOrNull("title").orEmpty()),
+                            bidi(src.strOrNull("author").orEmpty()), locusRef(l["vol"], l["page"])),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
             // M5.9 · D-051: «مسائل مشابهة» محسوبةٌ عندنا لا محكيّةٌ عن كتاب — فيُقال وجهُ الشبه
             // صراحةً، ولا تُلبَس ثوبَ الدعوى. وبها يتمّ تنقّلُ P1: مسألة ← وجهُ شبهٍ ← نظيرتُها.
@@ -257,22 +388,26 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                 similar.forEach { e ->
                     val to = e.str("to")
                     Text("${t.label(to, ui.lang)} — ${codeText("similar_why", e.str("why"))}",
-                        Modifier.fillMaxWidth().clickable { go(Screen.Masala(to)) }.padding(vertical = 8.dp))
+                        // هدفُ لمسٍ ≥ 48dp (سطرٌ 24 + حشوتان 12) ودورُ زرٍّ لقارئ الشاشة (تدقيق Play 2026-09-30)
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { go(Screen.Masala(to)) }.padding(vertical = Spacing.m))
                 }
             }
         }
         if (depth >= 2) {
             Section(stringResource(R.string.compare))
             qawls.forEach { q ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                    Text(t.label(q.str("id"), ui.lang), Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xxs)) {
+                    Text(bidi(t.label(q.str("id"), ui.lang)), Modifier.weight(1f))
                     Text(t.hukm(ExerciseGen.rulingOf(q), ui.lang), Modifier.weight(1f))
                     Text(codeText("rank", q.str("rank_in_madhhab")), Modifier.weight(1f))
-                    Text(q.str("trust"), Modifier.weight(0.5f))
+                    // ⛔ لا رمزَ ثقةٍ خامٍ (R0/R3+) للقارئ (INV-11): اسمُه بلغته كما في بطاقة القول
+                    Text(codeText("trust", q.str("trust").replace("+", "_plus")), Modifier.weight(1f))
                 }
             }
         }
         if (depth >= 3) {
+            val expert = remember(id, ui.lang) { explanation(data.graph, m.strOrNull("explain_expert_key"), ui.lang) }
+            expert?.let { Explanation(stringResource(R.string.explain_expert), it) }
             Section(stringResource(R.string.loci))
             val withClaims = qawls.map { q -> q to q.strs("claims").mapNotNull { data.graph[it] } }
             if (withClaims.all { it.second.isEmpty() }) Text(t.hukm("UNKNOWN", ui.lang)) // INV-06: لا يُستنتج بالسكوت
@@ -280,7 +415,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                 claims.forEach { c ->
                     // ⛔ لا يُعرض `statement` الخام: فيه رمزُ الحكم لاتينياً («أحمد: MUNTAFI»)،
                     // والرمزُ لا يُعرض للقارئ (INV-11). يُبنى السطرُ من صاحب القول وحكمه المترجَم.
-                    Text("${t.label(q.str("id"), ui.lang)}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}")
+                    Text("${bidi(t.label(q.str("id"), ui.lang))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}")
                     c.strs("locus_ids").mapNotNull { data.graph[it] }.forEach { l ->
                         Text("${bidi(l.strs("path").joinToString(" > "))} · ${locusRef(l["vol"], l["page"])}",
                              style = MaterialTheme.typography.bodySmall)
@@ -290,7 +425,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.m))
         if (depth < 3) {
             val next = Capabilities.LENSES[depth + 1]
             val allowed = Capabilities.lensAllowed(plan, next)
@@ -298,7 +433,8 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                 Text(if (allowed) stringResource(R.string.show_deeper) else stringResource(R.string.pro_only))
             }
         }
-        Button({ go(Screen.Lab(id)) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.practice_this)) }
+        // والمختبرُ يتخطّى المسألةَ الموسومة (`practicableMasail`)، فلا يُعرض زرٌّ يفتح جلسةً فارغة
+        if (!unformulated) Button({ go(Screen.Lab(id)) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.practice_this)) }
         TextButton({ report = true }) { Text(stringResource(R.string.report_error)) }
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall)
     }
@@ -316,21 +452,36 @@ fun ReportDialog(ui: UiState, ref: String, close: () -> Unit) {
         dismissButton = { TextButton(close) { Text(stringResource(R.string.cancel)) } })
 }
 
+/**
+ * شرحٌ بعنوانه، ومعه وسمُ أصله إن كتبته الآلة (D-050: الصدقُ في الوسم). ⛔ `sentence_claims`
+ * لا يُعرض: معرّفاتٌ لاتينيةٌ للحارس لا للقارئ (INV-11).
+ */
+@Composable
+private fun Explanation(title: String, text: Entity) {
+    Section(title)
+    Text(text.str("body"))
+    if (text.strOrNull("provenance")?.startsWith("machine") == true) {
+        Text(stringResource(R.string.explain_machine_note), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(top = Spacing.xs))
+    }
+}
+
 // ── خريطة المستوى (M6.4): المستوى الأول مجاني، والتفصيل في Pro ──
 @Composable
 fun LevelMap(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
     val states = remember { ui.prefs.learner() }
-    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         Title(stringResource(R.string.tab_level))
         data.babs.forEach { bab ->
             val masail = data.masailOf(bab.str("id")).map { it.str("id") }.toSet()
             val mine = states.values.filter { s -> masail.any { s.skill.endsWith("@$it") } }
             val mastery = if (mine.isEmpty()) 0.0 else mine.map { it.mastery }.average()
-            Text(data.texts.label(bab.str("id"), ui.lang), Modifier.padding(top = 12.dp))
-            LinearProgressIndicator(progress = { mastery.toFloat() }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+            Text(data.texts.label(bab.str("id"), ui.lang), Modifier.padding(top = Spacing.m))
+            LinearProgressIndicator(progress = { mastery.toFloat() }, modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs))
         }
         Section(stringResource(R.string.detailed_map))
-        if (!Capabilities.allows(ui.prefs.plan, Feature.LEVEL_MAP_DETAILED)) {
+        // الخطةُ من حالة الواجهة لا من التفضيلات: الشراءُ يفتح الخريطة فوراً بلا إعادة تشغيل (M7.1)
+        if (!Capabilities.allows(ui.plan, Feature.LEVEL_MAP_DETAILED)) {
             Text(stringResource(R.string.pro_only))
         } else {
             // ⛔ لا معرّفاتٍ لاتينيةً خاماً في وجه القارئ (INV-11): كان يُعرض
@@ -351,62 +502,106 @@ fun LevelMap(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
     }
 }
 
-// ── الإعدادات: اللغة والعدسة والمذهب والنسخ الاحتياطي (M6.7) ──
+// ── الإعدادات (M6.7): الأساسيُّ ظاهر، وما لا يحتاجه أكثرُ الناس مطويٌّ تحت «خيارات متقدّمة» ──
 @Composable
-fun SettingsTab(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
+fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (Screen) -> Unit) {
     val ctx = LocalContext.current
-    var restore by remember { mutableStateOf("") }
-    var restored by remember { mutableStateOf<Boolean?>(null) }
-    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    var advanced by remember { mutableStateOf(advancedOpen) }
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         Section(stringResource(R.string.pick_language))
-        Chips(listOf("ar", "en"), { it == ui.lang }, { codeText("lang", it) }) { ui.lang = it; ui.prefs.lang = it }
+        Chips(LANGS, { it == ui.lang }, { codeText("lang", it) }) { ui.lang = it; ui.prefs.lang = it }
         Section(stringResource(R.string.pick_lens))
         LensPicker(ui)
         Section(stringResource(R.string.pick_madhhab))
         MadhhabPicker(data, ui)
-        // مبدّل الحزمة: في حزمة التطوير وحدها، لمعاينة محتوًى حقيقيّ قبل M5.3 (D-041)
-        if (data.manifest.dev) {
-            Section(stringResource(R.string.dev_pack_picker))
-            val packs = remember { Packs.available(ctx) }
-            Chips(packs, { it == ui.prefs.pack }, { it }) { ui.prefs.pack = it }
-            Text(stringResource(R.string.dev_pack_note), style = MaterialTheme.typography.bodySmall)
-        }
         Section(stringResource(R.string.pro_title))
-        Button({ go(Screen.Pro) }) { Text(stringResource(R.string.pro_title)) }
-        Section(stringResource(R.string.updates))
-        var updating by remember { mutableStateOf(false) }
-        var updateMsg by remember { mutableStateOf<String?>(null) }
-        val scope = rememberCoroutineScope()
-        Button({
-            updating = true
-            scope.launch {
-                // الشبكة على خيطٍ خلفيّ، والحزمة الجديدة تظهر بعد إعادة التشغيل (M6.1)
-                // الحزمة المحمّلة لا `dev` الافتراضية: وإلا سأل الإصدارُ عن حزمةٍ لا يحملها
-                val r = withContext(Dispatchers.IO) { Updater.update(ctx, data.manifest.id) }
-                val id = ctx.resources.getIdentifier("update_${r.outcome.name.lowercase()}", "string", ctx.packageName)
-                updateMsg = (if (id != 0) ctx.getString(id) else r.outcome.name) + (r.reason?.let { " — $it" } ?: "")
-                updating = false
-            }
-        }, enabled = !updating) { Text(stringResource(R.string.check_updates)) }
-        updateMsg?.let { Text(it) }
-        Section(stringResource(R.string.backup))
-        Button({
-            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, ui.prefs.backup())
-            ctx.startActivity(Intent.createChooser(send, null))
-        }) { Text(stringResource(R.string.export_backup)) }
-        OutlinedTextField(restore, { restore = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.paste_backup)) })
-        OutlinedButton({
-            restored = ui.prefs.restore(restore)
-            if (restored == true) ui.reload()   // وإلا بقيت الشاشة على القديم فيظنّ أنه لم يعمل
-        }) { Text(stringResource(R.string.restore_backup)) }
-        restored?.let { Text(stringResource(if (it) R.string.restored_ok else R.string.restored_bad)) }
-        Section(stringResource(R.string.about))
         Text(stringResource(R.string.plan_label, codeText("plan", ui.plan.name.lowercase())))
+        OutlinedButton({ go(Screen.Pro) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_title)) }
+
+        // الطيُّ يُخفي ولا يحذف: التحديثُ والنسخُ الاحتياطيُّ ومبدّلُ الحزم كلُّها هنا بنقرةٍ واحدة
+        HorizontalDivider(Modifier.padding(top = Spacing.l))
+        val advState = stringResource(if (advanced) R.string.state_expanded else R.string.state_collapsed)
+        // قارئُ الشاشة يسمع «زرّ · مفتوحة/مطويّة» لا رمزَ السهم حرفياً
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { advanced = !advanced }
+            .semantics { stateDescription = advState }.padding(vertical = Spacing.m)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.advanced_options), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.advanced_options_hint), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.outline)
+            }
+            Text(if (advanced) "▴" else "▾", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleMedium)
+        }
+        if (advanced) AdvancedSettings(data, ui)
+        HorizontalDivider()
+
+        Section(stringResource(R.string.about))
+        // رقمُ إصدار التطبيق من الحزمة المثبَّتة نفسها، فلا يُنسى تحديثُه عند رفع versionName
+        val ctx = LocalContext.current
+        val appVersion = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "—" }
+        Text(stringResource(R.string.app_version_label, appVersion))
         Text(stringResource(R.string.pack_label, data.manifest.id, data.manifest.version))
         // ⛔ الصدقُ في الوسم (D-050): من دقّق هذه الحزمة يُقال للمستخدم بلا تجميل
         Text(stringResource(R.string.audit_label, codeText("audit", data.manifest.audit)))
-        Text(stringResource(R.string.reports_label, ui.prefs.reports().size))
-        Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+        // INV-14 · MD.0: إسنادُ نصّ القرآن شرطُ رخصة Tanzil (CC BY 3.0) — النسبةُ والرابط، ولا تعديل
+        Text(stringResource(R.string.quran_attribution), style = MaterialTheme.typography.bodySmall)
+        val reports = remember { ui.prefs.reports() }
+        Text(stringResource(R.string.reports_label, reports.size))
+        // كان البلاغ يُحفظ ولا يخرج أبداً (تدقيق Play 2026-09-30، الملاحظات 7 و56 و78): يُرسله المستخدم
+        // بنفسه من ورقة المشاركة بصيغةٍ يقرؤها المصنع، ولا يرسل التطبيقُ شيئاً من تلقاء نفسه
+        if (reports.isNotEmpty()) OutlinedButton({
+            val digest = ErrorReports.digest(reports, data.graph, data.manifest.id, data.manifest.version)
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, digest)
+            ctx.startActivity(Intent.createChooser(send, null))
+        }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.send_reports)) }
+        Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.s))
     }
 }
 
+/** رسالةُ نتيجة التحديث: الحالةُ ثم سببُها — كلاهما مفتاحٌ بلغة الواجهة، ولا نصَّ خاماً من المحرك (INV-11). */
+fun updateMessage(ctx: android.content.Context, outcome: String, reasonCode: String?): String {
+    fun res(name: String): String? =
+        ctx.resources.getIdentifier(name, "string", ctx.packageName).takeIf { it != 0 }?.let { ctx.getString(it) }
+    val head = res("update_$outcome") ?: res("update_rejected")!!
+    val why = reasonCode?.let { res("update_reason_$it") }
+    return if (why == null) head else "$head — $why"
+}
+
+@Composable
+private fun AdvancedSettings(data: Loaded, ui: UiState) {
+    val ctx = LocalContext.current
+    var restore by remember { mutableStateOf("") }
+    var restored by remember { mutableStateOf<Boolean?>(null) }
+    Section(stringResource(R.string.updates))
+    var updating by remember { mutableStateOf(false) }
+    var updateMsg by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    Button({
+        updating = true
+        scope.launch {
+            // الشبكة على خيطٍ خلفيّ، والحزمة الجديدة تظهر بعد إعادة التشغيل (M6.1)
+            // الحزمة المحمّلة لا `dev` الافتراضية: وإلا سأل الإصدارُ عن حزمةٍ لا يحملها
+            val r = withContext(Dispatchers.IO) { Updater.update(ctx, data.manifest.id) }
+            updateMsg = updateMessage(ctx, r.outcome.name.lowercase(), r.reasonCode)
+            updating = false
+        }
+    }, enabled = !updating) { Text(stringResource(R.string.check_updates)) }
+    updateMsg?.let { Text(it) }
+    Section(stringResource(R.string.backup))
+    Button({
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, ui.prefs.backup())
+        ctx.startActivity(Intent.createChooser(send, null))
+    }) { Text(stringResource(R.string.export_backup)) }
+    OutlinedTextField(restore, { restore = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.paste_backup)) })
+    OutlinedButton({
+        restored = ui.prefs.restore(restore)
+        if (restored == true) ui.reload()   // وإلا بقيت الشاشة على القديم فيظنّ أنه لم يعمل
+    }) { Text(stringResource(R.string.restore_backup)) }
+    restored?.let { Text(stringResource(if (it) R.string.restored_ok else R.string.restored_bad)) }
+    // مبدّل الحزمة: في حزمة التطوير وحدها، لمعاينة محتوًى حقيقيّ قبل M5.3 (D-041)
+    if (data.manifest.dev) {
+        Section(stringResource(R.string.dev_pack_picker))
+        val packs = remember { Packs.available(ctx) }
+        Chips(packs, { it == ui.prefs.pack }, { it }) { ui.prefs.pack = it }
+        Text(stringResource(R.string.dev_pack_note), style = MaterialTheme.typography.bodySmall)
+    }
+}

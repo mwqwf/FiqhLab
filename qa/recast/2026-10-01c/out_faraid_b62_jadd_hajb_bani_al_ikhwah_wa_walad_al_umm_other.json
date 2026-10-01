@@ -1,0 +1,9 @@
+{"qawl": "qawl:faraid.b62.jadd_hajb_bani_al_ikhwah_wa_walad_al_umm.other",
+ "aqwal": [
+  {"who": "أهل العلم من أصحاب رسول الله صل الله عليه (بحكاية ابن المنذر)", "madhhab": "other",
+   "hukm": "MANI", "conditions": {"var": "heir_type", "op": "eq", "value": "bani_al_ikhwah"},
+   "excerpt": "ولا خلاف بينهم في إسقاطه بني الاخوة وولاد الام ذكرهم وأنثاهم"},
+  {"who": "أهل العلم من أصحاب رسول الله صل الله عليه (بحكاية ابن المنذر)", "madhhab": "other",
+   "hukm": "MANI", "conditions": {"var": "heir_type", "op": "eq", "value": "walad_al_umm"},
+   "excerpt": "ولا خلاف بينهم في إسقاطه بني الاخوة وولاد الام ذكرهم وأنثاهم"}
+ ]}

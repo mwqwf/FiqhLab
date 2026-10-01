@@ -51,9 +51,23 @@ class TrustHolesTest(unittest.TestCase):
         self.assertIsNone(verify_locus(locus("ويسجد للسهو قبل السلام"), SEG))
 
     # ── بوّابة التدقيق ──
+    @staticmethod
+    def _sheet(tmp, ids, name="faraid.v1.jsonl"):
+        """ورقةٌ تشهد لمجموعة `ids` (D-140): رأسٌ بمجموعته، كما يكتبه `sample`."""
+        from fiqhlab_factory.audit import write_pool
+        p = Path(tmp) / name
+        head = {"_audit": "faraid", "population": len(ids)}
+        write_pool(p, head, ids)
+        p.write_text(json.dumps(head, ensure_ascii=False) + "\n", encoding="utf-8")
+        return p.name
+
     def _gate(self, rows, population=5):
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / "log.jsonl"
+            for r in rows:
+                # كلُّ صفٍّ يسمّي ورقةً تشهد لمجتمعه المعلَن بعينه: claim:c0 … claim:c{population−1}
+                r.setdefault("sheet", self._sheet(tmp, [f"claim:c{i}" for i in range(r.get("population", 0))],
+                                                  f"faraid.p{r.get('population', 0)}.jsonl"))
             log.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
             c = Corpus()
             # المجتمعُ دعاوى أقوالٍ في الباب — كما يسحبها `audit.items` نفسُه
@@ -82,7 +96,8 @@ class TrustHolesTest(unittest.TestCase):
         """⛔ العطبُ: دعوى حافّةٍ أو سببٍ لا تسحبها العيّنة، فعدُّها في المجتمع كان يحجب الشحن أبداً."""
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / "log.jsonl"
-            log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 1}) + "\n", encoding="utf-8")
+            log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 1,
+                                       "sheet": self._sheet(tmp, ["claim:q"])}) + "\n", encoding="utf-8")
             c = Corpus()
             for k, t, e in (("masala:faraid.m", "Masala", {"bab_id": "bab:faraid"}),
                             ("qawl:faraid.m.x", "Qawl", {"masala_id": "masala:faraid.m"}),

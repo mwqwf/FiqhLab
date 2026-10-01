@@ -54,6 +54,10 @@ def verify_locus(locus: dict, segments: list[dict]) -> str | None:
     if not hits:
         return "المقتطف غير موجود في موضعه"
     if all(s.get("origin", "author") != "author" for s in hits):
+        # ⛔ والكتابُ الآخرُ المطبوعُ مع المصدر (‏`other_work`: الشرح الكبير تحت المغني) ليس متنَ المؤلف
+        #    كما أنّ حاشيةَ المحقّق ليست — والرسالةُ تسمّي أيَّهما، فالعلاجُ مختلف (retag / حذفُ الحاشية).
+        if any(s.get("origin") == "other_work" for s in hits):
+            return "المقتطف من كتابٍ آخر مطبوعٍ مع المصدر (other_work) لا من متن المؤلف (D-014)"
         return "المقتطف من إضافة حديثة لا من متن المؤلف (D-014)"
     return None
 
@@ -195,10 +199,28 @@ def consistency(c: Corpus) -> list[str]:
     return errors
 
 
+def live_loci(c: Corpus) -> set[str]:
+    """المواضعُ التي تحملها دعوى غيرُ متقاعدة — أو لا تحملها دعوى أصلاً (فتُفحص احتياطاً).
+
+    ⛔ **لماذا:** الموضعُ لا حالةَ له (INV-08 يمنع حذفه)، فحين يُكشف أنّ مقتطفه من غير متن المؤلف
+    (D-014: الشرحُ الكبير الموسوم متناً) تُقاعَد دعواه — ولو بقي الحارسُ يفحص موضعَها لبقي أحمرَ أبداً
+    بعد العلاج، ولَما كان للتقاعد مخرج. فالحارسُ يفحص ما تستند إليه دعوى حيّة، وهو الذي يُعرض ويُرتَّب.
+    """
+    by: dict[str, list[str]] = {}
+    for k in c.of("Claim"):
+        for li in k.get("locus_ids", []):
+            by.setdefault(li, []).append(k.get("status", "active"))
+    return {li for li in (loc["id"] for loc in c.of("Locus"))
+            if li not in by or any(st != "retired" for st in by[li])}
+
+
 def guard(c: Corpus, store: Path = STORE) -> list[str]:
     errors: list[str] = []
     ok = verified_loci(c, store)
-    errors += [f"{lid}: {why}" for lid, why in ok.items() if why]
+    live = live_loci(c)
+    # ⛔ دعوى حيّة مقتطفُها من غير متن المؤلف (حاشيةٌ أو كتابٌ آخر في الصفحة) خطأٌ هنا — لا يُعفى منه إلا
+    #    موضعٌ كلُّ دعاواه متقاعدة (D-014؛ انظر `live_loci` و`retag`)
+    errors += [f"{lid}: {why}" for lid, why in ok.items() if why and lid in live]
     ranks = {}
     for q in c.of("Qawl"):
         r = compute_rank(c, q, ok)
@@ -221,7 +243,7 @@ def guard(c: Corpus, store: Path = STORE) -> list[str]:
     return errors
 
 
-def reindex(base: Path | None = None) -> dict:
+def reindex(base: Path | None = None, store: Path = STORE) -> dict:
     """
     يكتب **الرتبة المحسوبة** لكل قول في ملفّه (لا يعلنها أحد بيده: `compute_rank` وحده يحكم، D-025).
     يُشغَّل بعد كل تغيّرٍ في المواضع أو الأدوار أو الحسم البشريّ.
@@ -231,7 +253,7 @@ def reindex(base: Path | None = None) -> dict:
     c = load(root)
     if c.errors:
         raise SystemExit("✗ مدوّنة معطوبة، لا تُعاد الرتب قبل إصلاحها:\n" + "\n".join(c.errors[:10]))
-    ok = verified_loci(c)
+    ok = verified_loci(c, store)
     wanted = {q["id"]: compute_rank(c, q, ok) for q in c.of("Qawl")}
     changed: dict[str, int] = {}
     for f in sorted(root.rglob("*.jsonl")):
@@ -258,8 +280,10 @@ def main() -> int:
     الباب بلا فحصٍ يوميّ — والحارس الذي لا يجري ليس حارساً.)
     """
     from .claims import ROOT, load
+    from .retag import shape_errors
     c = load(ROOT / "claims")
-    errors = c.errors + guard(c)
+    # وحارسُ شكل المخزن: صفحةُ كتابين لم يُفصل أسفلُها، أو صفحةٌ في مواصفة `retag` عاد شرحُها متناً (D-014)
+    errors = c.errors + guard(c) + shape_errors()
     for e in errors[:40]:
         print(f"✗ {e}")
     if not errors:

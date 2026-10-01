@@ -79,6 +79,7 @@ class PackUpdateTest {
         val r = PackUpdater.update(store, Server(files))
         assertEquals(UpdateResult.Outcome.REJECTED, r.outcome)
         assertTrue(r.reason!!.contains("بصمة"))
+        assertEquals("chunk_hash", r.reasonCode)   // والواجهةُ تعرض مفتاحه لا نصَّه (INV-11)
         assertNull("لم يُكتب شيء", store.read(PackUpdater.GRAPH))
     }
 
@@ -112,6 +113,7 @@ class PackUpdateTest {
         val r = PackUpdater.update(store, Server(files))
         assertEquals(UpdateResult.Outcome.REJECTED, r.outcome)
         assertTrue(r.reason!!.contains("محركاً أحدث"))
+        assertEquals("engine_newer", r.reasonCode)
     }
 
     @Test fun `القطع القديمة لا تتراكم على الجهاز`() {

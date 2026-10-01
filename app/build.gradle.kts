@@ -13,8 +13,8 @@ android {
         applicationId = "com.ali.fiqhlab"
         minSdk = 23
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -59,7 +59,12 @@ android {
 
     // الحزم المُصرَّفة تُضمَّن أصولاً (manifest.json + graph.jsonl)، وgraph.sqlite لأدوات المكتب فقط.
     sourceSets["main"].assets.directories.add(rootDir.resolve("packs").path)
-    androidResources { ignoreAssetsPattern = "!graph.sqlite:!.gitignore" }
+    // ⛔ حزمةُ التطوير (dev والمعاينات) أصلٌ لـdebug وحده: كانت في packs/ فيُسقط الحارسُ كلَّ بناء إصدار
+    //    ولو بُنيت الحزمة الحقيقية بجوارها (تدقيق Play 2026-09-30). الاختباراتُ واللقطاتُ تبقى عليها.
+    sourceSets["debug"].assets.directories.add(rootDir.resolve("packs_dev").path)
+    // و`chunks/` قطعُ التحديث عن بُعد: يجلبها `PackUpdater` إلى ملفّات التطبيق ولا يقرؤها من الأصول،
+    // فتضمينُها نسخةٌ ثانيةٌ من الرسم (≈1.3MB) بلا قارئ (معيار الخفّة)
+    androidResources { ignoreAssetsPattern = "!graph.sqlite:!.gitignore:!<dir>chunks" }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -76,7 +81,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     // مثبّتة كما في «مصحفك» لتُحلّ من الكاش بلا شبكة
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
+    // ⛔ أُزيلت lifecycle-viewmodel-compose (2026-09-30): لا `viewModel()` في الشيفرة، ولا تسحبها مكتبةٌ أخرى.
+    //    وتبقى runtime-compose مثبّتةً: تسحبها material3 وactivity بإصدارٍ أقدم، فرفعُها يغيّر المحلول.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation("junit:junit:4.13.2")   // اختبارات JVM لدوالّ التطبيق الخالصة
     // MC.6 · لقطاتُ الشاشة على JVM بلا محاكٍ ولا جهاز (‏`testDebugUnitTest` لا `androidTest`)

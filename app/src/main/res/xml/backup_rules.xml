@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- النسخ الاحتياطيّ لأندرويد 6 إلى 11 (fullBackupContent): يُنسخ التقدّم والإعدادات والبلاغات،
+     ولا يُنسخ علَما الاشتراك (يُعيدهما استعلامُ Play لا النسخ) ولا الحزمُ المنزّلة (تُنزَّل من جديد).
+     تدقيق Play 2026-09-30، الملاحظتان 6 و44. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="fiqhlab_entitlements.xml" />
+    <exclude domain="file" path="packs/" />
+</full-backup-content>

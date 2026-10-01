@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ⚠️ جاهزٌ لتفعيل shrinkResources لاحقاً (غيرُ مفعَّلٍ الآن، فلا أثر له بعد):
+  نصوصُ الواجهة تُقرأ بأسماءٍ مركّبة في وقت التشغيل (`getIdentifier`: lens_ · trust_ · kind_ ·
+  err_ · update_reason_ · faraid_ …) فلا يراها المقلِّص — فتُحفظ النصوصُ كلُّها، وهي صغيرة.
+  وأيقوناتُ التنقّل والخطُّ مراجعُ مباشرةٌ (R.drawable/R.font) فلا تحتاج حفظاً.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/*" />

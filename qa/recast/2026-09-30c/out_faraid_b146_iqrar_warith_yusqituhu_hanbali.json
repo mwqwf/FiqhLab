@@ -1,0 +1,6 @@
+{"qawl": "qawl:faraid.b146.iqrar_warith_yusqituhu.hanbali",
+ "aqwal": [{"who": "المؤلف (صاحب المغني) في استدلاله «ولنا»",
+            "madhhab": "hanbali",
+            "hukm": "THABIT",
+            "conditions": {"var": "acknowledged_excludes_acknowledger", "op": "eq", "value": true},
+            "excerpt": "وانا انه اقرار من كل الورثة يثبت به النسب ممن يرث لو ثبت نسبه بغير إقراره فيجب ان يرث"}]}

@@ -1,0 +1,65 @@
+{
+ "audit": "machine",
+ "camp_lost_held": 12,
+ "chunks": [
+  {
+   "path": "chunks/g.000",
+   "sha256": "469abda05ed5abc369974bd2786c50df5f2ae9aebbe65c10af814cd5d75a8671"
+  },
+  {
+   "path": "chunks/g.001",
+   "sha256": "0953ed5247f058d6f1b554cc8b12a466b3fd1bb3d750378aa72fcf387d82639a"
+  },
+  {
+   "path": "chunks/g.002",
+   "sha256": "33875163b685c4a3cbd67904dae958c3377b87707a354931f9f820561d775fb1"
+  },
+  {
+   "path": "chunks/g.003",
+   "sha256": "4bc7560e7b6c3493c51c216e4ea8c706b3a1c9cd76ed3c985ed4d45b43bd4043"
+  },
+  {
+   "path": "chunks/g.004",
+   "sha256": "5dd119ae952c9fec018d8399e6fb301529f29052fd6f9982fe4504adb090056e"
+  },
+  {
+   "path": "chunks/g.005",
+   "sha256": "15fa8908631cb65222e9aa085e75fb3a52db1bb062393d708e6f83bac16822fc"
+  }
+ ],
+ "counts": {
+  "Bab": 1,
+  "Claim": 437,
+  "DecisionTable": 385,
+  "Edge": 16,
+  "Locus": 340,
+  "Masala": 157,
+  "Qawl": 385,
+  "Sabab": 1,
+  "Source": 6,
+  "Term": 45,
+  "Text": 1014,
+  "Variable": 157
+ },
+ "dev": false,
+ "engine_min": 1,
+ "id": "faraid",
+ "license_ok": true,
+ "sha256": "211da0f2d55157187f19ab53852f08698ebb0efb65e9a49fe455009d56c89e63",
+ "sources": [
+  "src:al-kharshi",
+  "src:al-mughni",
+  "src:al-muhadhdhab",
+  "src:bidayat-al-mujtahid",
+  "src:hashiyat-al-bajuri-shanshuri",
+  "src:tabyin-al-haqaiq"
+ ],
+ "trust_histogram": {
+  "R1": 760,
+  "R2": 26,
+  "R3": 36
+ },
+ "unformulated": 14,
+ "value_question_held": 35,
+ "version": 1
+}

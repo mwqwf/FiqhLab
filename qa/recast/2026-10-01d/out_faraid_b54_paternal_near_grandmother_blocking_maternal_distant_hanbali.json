@@ -1,0 +1,4 @@
+{"qawl": "qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali",
+ "aqwal": [{"who": "أحمد في إحدى روايتيه", "madhhab": "hanbali", "hukm": "MANI",
+            "conditions": {"var": "near_from_father_and_distant_from_mother", "op": "eq", "value": true},
+            "excerpt": "وسائر أهل العلم على أن القربى من\nجهة الام تحجب البعدى من جهة الاب فأما القربى من جهة الاب فهل تحجب البعدى من جهة الام؟\nفمن احمد فيه روايتان ( إحداهما ) أنها تحجبها"}]}

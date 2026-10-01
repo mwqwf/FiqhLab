@@ -29,6 +29,9 @@ if [ "$android" = auto ]; then
   fi
 fi
 
+echo "== 0/3 قوائم متجر Play (ops/play/listings)"
+python scripts/check_listings.py
+
 echo "== 1/3 حراس الوثائق والدعاوى"
 (cd factory && python -m fiqhlab_factory.guards && python -m fiqhlab_factory.claims \
    && python -m fiqhlab_factory.i18n && python -m fiqhlab_factory.strings_guard \

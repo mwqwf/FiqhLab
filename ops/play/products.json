@@ -1,0 +1,39 @@
+{
+  "_comment": "منتجات Play لـFiqhLab (M7.2). المعرّفات تطابق Billing.kt حرفاً، والأسعار تطابق docs/MONETIZATION.md §٣ (السعر العالميّ بالدولار، وتحوّله Google إلى عملة كلّ بلد بـconvertRegionPrices). يحرسها factory/tests/test_play_release.py.",
+  "activate": true,
+  "subscription": {
+    "productId": "fiqhlab_pro",
+    "listings": {
+      "ar": {
+        "title": "FiqhLab — الاشتراك الكامل",
+        "description": "تمارين بلا حدّ، وخريطة المستوى الكاملة، والعدسات المتقدّمة بكلّ المواضع والمقتطفات. بلا إعلانات.",
+        "benefits": ["تمارين بلا حدّ", "خريطة المستوى الكاملة", "العدسات المتقدّمة"]
+      },
+      "en-US": {
+        "title": "FiqhLab — Full subscription",
+        "description": "Unlimited practice, the full mastery map, and the advanced lenses with every source and excerpt. No ads.",
+        "benefits": ["Unlimited practice", "Full mastery map", "Advanced lenses"]
+      }
+    },
+    "basePlans": [
+      {"basePlanId": "monthly", "billingPeriod": "P1M", "usd": "3.99"},
+      {"basePlanId": "annual", "billingPeriod": "P1Y", "usd": "24.99"}
+    ],
+    "trial": {"offerId": "trial-7d", "duration": "P7D", "basePlans": ["monthly", "annual"]}
+  },
+  "oneTime": {
+    "productId": "fiqhlab_founders_lifetime",
+    "purchaseOptionId": "lifetime",
+    "usd": "49",
+    "listings": {
+      "ar": {
+        "title": "FiqhLab — خطة المؤسسين مدى الحياة",
+        "description": "كلّ ما في الاشتراك الكامل بدفعةٍ واحدة لا تتجدّد."
+      },
+      "en-US": {
+        "title": "FiqhLab — Founders lifetime",
+        "description": "Everything in the full subscription for a single, non-renewing payment."
+      }
+    }
+  }
+}

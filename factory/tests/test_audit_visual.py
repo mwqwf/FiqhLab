@@ -15,13 +15,15 @@ from fiqhlab_factory import audit_visual as av
 def pool(n: int = 120) -> list[dict]:
     """مدوّنةٌ صناعية: لكلّ بندٍ مقتطفٌ وصفحةٌ متمايزان، وبعضُها بقيود."""
     return [{"claim": f"claim:f.{i:03d}", "qawl": f"qawl:f.{i:03d}", "masala": f"masala:f.{i:03d}",
-             "question": f"سؤال {i}", "statement": f"نسبة {i}: MUNTAFI",
+             # سؤالٌ ثنائيٌّ كأكثر أسئلة المدوّنة: مزوّرةُ الحكم لا تُدسّ على سؤال قيمة (D-134)
+             "question": f"هل سؤال {i}؟", "statement": f"نسبة {i}: MUNTAFI",
              "madhhab": "hanbali", "holder": "أحمد بن حنبل",
              # ⛔ الشرطُ بصيغته **الحقيقية** في المدوّنة (Expr): ورقةٌ مفردة أو عقدةٌ مركّبة.
              # ومثبّتٌ لا يُشبه البيانات الحقيقية حارسٌ على الورق — وقد أسقط أوّلَ شوطٍ حقيقيّ.
-             "conditions": ({"all": [{"var": f"var:f.b{i}.x", "op": "eq", "value": "a"},
-                                     {"var": f"var:f.b{i}.y", "op": "eq", "value": "b"}]} if i % 3 == 0
-                            else {"var": f"var:f.b{i}.z", "op": "eq", "value": "c"} if i % 3 == 1
+             # والقيمُ منطقيّةٌ كأغلب متغيّرات الفرائض (215 من 275) فيُقلب القيدُ فعلاً لا يُتخطّى.
+             "conditions": ({"all": [{"var": f"var:f.b{i}.x", "op": "eq", "value": True},
+                                     {"var": f"var:f.b{i}.y", "op": "eq", "value": False}]} if i % 3 == 0
+                            else {"var": f"var:f.b{i}.z", "op": "eq", "value": True} if i % 3 == 1
                             else None),
              "source": "src:al-mughni", "page": 100 + i, "excerpt": f"نصُّ المقتطف رقم {i}",
              "verdict": None, "note": ""} for i in range(n)]
@@ -52,23 +54,187 @@ class SampleTest(unittest.TestCase):
         for kind in av.FORGE_KINDS:
             row = next(dict(r) for r in p if isinstance(r.get("conditions"), dict) and "all" in r["conditions"])
             before = dict(row)
-            self.assertTrue(av.forge(row, kind, random.Random(1), p), kind)
+            # مزوّرةُ القائل تحتاج نصَّ الورقة لتختار علَماً غائباً عنه (D-134)
+            ctx = {"page_text": {row["claim"]: "نص الصفحة بلا اعلام"}}
+            self.assertTrue(av.forge(row, kind, random.Random(1), p, ctx), kind)
             self.assertNotEqual(before, row, f"تزويرُ {kind} لم يغيّر شيئاً — مزوّرةٌ لا تكشف شيئاً")
 
-    def test_dropping_a_constraint_understands_the_real_expr_shape(self):
-        """⛔ الانفجارُ الذي وقع فعلاً: `conds[:-1]` على `dict` ⇒ unhashable type: 'slice'."""
+    def test_a_constraint_is_flipped_never_dropped(self):
+        """⛔⛔ D-128: حذفُ القيد يُبقي الدعوى صادقةً على الصورة (مرّت 8/8 في faraid.v1) — فيُقلب."""
         import random
         rnd = random.Random(1)
-        node = {"conditions": {"all": [{"var": "v:a", "op": "eq", "value": "1"},
-                                       {"var": "v:b", "op": "eq", "value": "2"}]}}
+        node = {"conditions": {"all": [{"var": "v:a", "op": "eq", "value": True},
+                                       {"var": "v:b", "op": "eq", "value": False}]}}
+        before = json.loads(json.dumps(node))
         self.assertTrue(av.forge(node, "condition", rnd, []))
-        self.assertEqual(1, len(node["conditions"]["all"]), "يُحذف قيدٌ واحدٌ من العقدة المركّبة")
+        kids = node["conditions"]["all"]
+        self.assertEqual(2, len(kids), "لا يُسقط فرع")
+        self.assertEqual(1, sum(1 for x, y in zip(kids, before["conditions"]["all"]) if x != y),
+                         "يُقلب قيدٌ واحدٌ بعينه")
+        self.assertTrue(all(x["var"] == y["var"] and x["value"] is (not y["value"]) or x == y
+                            for x, y in zip(kids, before["conditions"]["all"])), "bool ⇐ نقيضُه")
 
-        leaf = {"conditions": {"var": "v:a", "op": "eq", "value": "1"}}
+        leaf = {"conditions": {"var": "v:a", "op": "eq", "value": True}}
         self.assertTrue(av.forge(leaf, "condition", rnd, []))
-        self.assertIsNone(leaf["conditions"], "القيدُ الوحيد يُحذف تماماً")
+        self.assertEqual({"var": "v:a", "op": "eq", "value": False}, leaf["conditions"],
+                         "القيدُ الوحيد يُقلب ولا يُحذف")
+
+        ctx = {"vars": {"v:e": {"type": "enum", "values": ["ab", "umm", "jadd"]},
+                        "v:n": {"type": "int", "values": []}},
+               "seen": {"v:n": [1, 2]}, "ar": {}, "masala_hukms": {}}
+        enum = {"conditions": {"var": "v:e", "op": "eq", "value": "ab"}}
+        self.assertTrue(av.forge(enum, "condition", rnd, [], ctx))
+        self.assertIn(enum["conditions"]["value"], ("umm", "jadd"), "enum ⇐ قيمةٌ أخرى من قيم المتغيّر")
+        num = {"conditions": {"var": "v:n", "op": "eq", "value": 1}}
+        self.assertTrue(av.forge(num, "condition", rnd, [], ctx))
+        self.assertEqual(2, num["conditions"]["value"], "عددٌ ⇐ قيمةٌ أخرى مذكورةٌ للمتغيّر")
+        lone = {"conditions": {"var": "v:n", "op": "eq", "value": 2}}
+        ctx1 = dict(ctx, seen={"v:n": [2]})
+        self.assertFalse(av.forge(lone, "condition", rnd, [], ctx1), "عددٌ بلا قيمةٍ أخرى لا يُخترع له نقيض")
+        self.assertEqual(2, lone["conditions"]["value"])
+        ge = {"conditions": {"var": "v:n", "op": "ge", "value": 2}}
+        self.assertTrue(av.forge(ge, "condition", rnd, [], ctx))
+        self.assertEqual("lt", ge["conditions"]["op"], "المقارنةُ ⇐ متمِّمُها بعينه")
 
         self.assertFalse(av.forge({"conditions": None}, "condition", rnd, []), "بلا قيدٍ لا تزوير")
+        self.assertFalse(av.forge({"conditions": {"const": True}}, "condition", rnd, []), "«بلا قيد» لا تزوير")
+
+    def test_the_corpus_expression_is_never_mutated(self):
+        import random
+        shared = {"all": [{"var": "v:a", "op": "eq", "value": True}]}
+        row = {"conditions": shared}
+        self.assertTrue(av.forge(row, "condition", random.Random(1), []))
+        self.assertIs(True, shared["all"][0]["value"], "⛔ التزويرُ يمسّ نسخةَ البند لا المدوّنة")
+
+    def test_a_constraint_named_in_the_question_is_not_forged(self):
+        """⛔ قيدٌ ذكره السؤالُ يُتخطّى: الدعوى المقلوبةُ فيه تناقض السؤالَ لا الصورة."""
+        import random
+        ar = {"var": {"v:zawj": "وجود الزوج", "v:umm": "وجود الأم"}, "val": {}}
+        ctx = {"vars": {}, "seen": {}, "ar": ar, "masala_hukms": {}}
+        q = "هل يُشرَّك الإخوة إذا كان في المسألة زوجٌ؟"
+        only = {"question": "هل يُشرَّك الإخوة إذا كان في المسألة الزوج؟",
+                "conditions": {"var": "v:zawj", "op": "eq", "value": True}}
+        self.assertFalse(av.forge(only, "condition", random.Random(1), [], ctx), "تخطَّ البندَ إلى غيره")
+        self.assertIs(True, only["conditions"]["value"])
+        for seed in range(10):
+            two = {"question": only["question"] + " " + q,
+                   "conditions": {"all": [{"var": "v:zawj", "op": "eq", "value": True},
+                                          {"var": "v:umm", "op": "eq", "value": True}]}}
+            self.assertTrue(av.forge(two, "condition", random.Random(seed), [], ctx))
+            self.assertEqual([True, False], [k["value"] for k in two["conditions"]["all"]],
+                             "يُقلب غيرُ المذكور في السؤال وحده")
+
+    def test_constraints_the_question_states_by_meaning_are_excepted(self):
+        """⛔ D-128: «الأبوين فقط» و«المبعض» يذكران القيدَ بمعناه، فلا يُقلب قيدُهما بحال."""
+        import random
+        for (masala, var) in av.NO_FLIP:
+            for value in (True, "partial"):
+                row = {"masala": masala, "question": "سؤالٌ بلا لفظٍ مشترك",
+                       "conditions": {"var": var, "op": "eq", "value": value}}
+                ctx = {"vars": {var: {"type": "enum", "values": ["none", "partial", "full"]}},
+                       "seen": {}, "ar": {}, "masala_hukms": {}}
+                self.assertFalse(av.forge(row, "condition", random.Random(1), [], ctx), (masala, var))
+                self.assertEqual(value, row["conditions"]["value"])
+        # والقيدُ نفسُه في مسألةٍ أخرى يُقلب (الاستثناءُ بالمسألة لا بالمتغيّر وحده)
+        masala, var = next(iter(av.NO_FLIP))
+        other = {"masala": "masala:x", "question": "", "conditions": {"var": var, "op": "eq", "value": False}}
+        self.assertTrue(av.forge(other, "condition", random.Random(1), []))
+        # وفي المسألة نفسها قيدٌ آخرُ غيرُ مستثنى يُقلب وحده
+        row = {"masala": "masala:faraid.b18.umariyatan_mother_share", "question": "",
+               "conditions": {"all": [{"var": "var:faraid.b18.has_children_or_siblings", "op": "eq", "value": False},
+                                      {"var": "var:faraid.b18.spouse_type", "op": "eq", "value": "husband"}]}}
+        ctx = {"vars": {"var:faraid.b18.spouse_type": {"type": "enum", "values": ["husband", "wife"]}},
+               "seen": {}, "ar": {}, "masala_hukms": {}}
+        self.assertTrue(av.forge(row, "condition", random.Random(1), [], ctx))
+        self.assertEqual([False, "wife"], [k["value"] for k in row["conditions"]["all"]])
+
+    def test_an_enum_flip_is_disjoint_never_a_narrowing_or_widening(self):
+        """⛔ «اثنان مطلقاً ⇐ رجلان» تضييقٌ لا نقيض، و«رجلان ⇐ اثنان مطلقاً» توسيعٌ هو حذفُ القيد بعينه."""
+        import random
+        var = "var:faraid.b198.acknowledgers_composition"
+        ctx = {"vars": {var: {"type": "enum", "values": ["two_men", "man_and_two_women", "two_any_gender"]}},
+               "seen": {}, "ar": {}, "masala_hukms": {}}
+        wide = {"conditions": {"var": var, "op": "eq", "value": "two_any_gender"}}
+        self.assertFalse(av.forge(wide, "condition", random.Random(1), [], ctx), "لا قيمةَ متنافيةً مع الجامعة")
+        for seed in range(12):
+            narrow = {"conditions": {"var": var, "op": "eq", "value": "two_men"}}
+            self.assertTrue(av.forge(narrow, "condition", random.Random(seed), [], ctx))
+            self.assertEqual("man_and_two_women", narrow["conditions"]["value"], "المتنافيةُ لا الجامعة")
+        # وقيمةٌ مفتاحُها `any` جامعةٌ وإن لم تُسجَّل
+        g = {"conditions": {"var": "v:g", "op": "eq", "value": "any_heir"}}
+        ctx2 = {"vars": {"v:g": {"type": "enum", "values": ["any_heir", "son", "daughter"]}},
+                "seen": {}, "ar": {}, "masala_hukms": {}}
+        self.assertFalse(av.forge(g, "condition", random.Random(1), [], ctx2))
+
+    def test_the_question_match_survives_arabic_inflection(self):
+        """مطابقةُ السؤال بالقيد تتجاوز «ال» والتنوين والتصريف — وإلا زُوّر قيدٌ ذكره السؤال."""
+        for a, b in (("الحائز", "حائزاً"), ("اتحاد", "اتحدت"), ("الأم", "وأم"), ("الفروض", "فرض"),
+                     ("استهل", "الاستهلال"), ("اختلاف", "اختلفت")):
+            self.assertTrue(av._shares_word(av._words(a) or {a}, av._words(b) or {b}), f"{a}/{b}")
+        self.assertFalse(av._shares_word({"الزوج"}, {"الاخوه"}))
+        ar = {"var": {"v:d": "اتحاد الدين بين المورث والوارث"}, "val": {}}
+        self.assertTrue(av._in_question({"var": "v:d", "value": True}, "هل يتوارث الكفار إذا اتحدت أديانهم؟", ar))
+
+    def test_a_forged_hukm_has_the_opposite_polarity_and_is_not_compatible(self):
+        """⛔⛔ D-128: «منتفٍ ⇐ لا يجوز» نفيٌ ⇐ نفي — ليست مزوّرةً في المعنى، فمرورُها عطبُ المسطرة.
+        و D-134: المزوّرةُ **الجوابُ المقابل** عن سؤالٍ ثنائيّ، ولا تُدسّ على رمزٍ جوابُه متعلّقٌ بفعل السؤال."""
+        import random
+        from fiqhlab_factory.i18n import COMPATIBLE
+        self.assertEqual(set(), set(av.POSITIVE) & set(av.NEGATIVE))
+        for code in av.HUKMS:
+            for seed in range(12):
+                row = {"statement": f"أحمد: {code}", "masala": "m", "question": "هل يرث؟"}
+                done = av.forge(row, "hukm", random.Random(seed), [])
+                if code not in av.ANSWER:
+                    self.assertFalse(done, f"{code}: جوابُه عن السؤال يتعلّق بفعله فلا يُقلب بيقين")
+                    continue
+                self.assertTrue(done, code)
+                new = av.hukm_of(row["statement"])
+                self.assertTrue(row["statement"].startswith("أحمد: "), "القائلُ لا يُمسّ")
+                side = av.NEGATIVE if code in av.POSITIVE else av.POSITIVE
+                self.assertIn(new, side, f"{code} ⇐ {new} من القطبيّة نفسها")
+                self.assertNotEqual(av.ANSWER[code], av.ANSWER[new], "الجوابُ المقابل: نعم ⇐ لا")
+                self.assertNotIn((code, new), COMPATIBLE)
+                self.assertNotIn((new, code), COMPATIBLE)
+        self.assertFalse(av.forge({"statement": "أحمد: تعارض الأدلة", "question": "هل يرث؟"}, "hukm",
+                                  random.Random(1), []), "ما خارج القطبيّتين لا يُقلب بيقين")
+
+    def test_a_forged_hukm_prefers_an_answer_the_masala_already_has(self):
+        import random
+        p = [{"masala": "m1", "qawl": "q1", "holder": "مالك", "statement": "مالك: THABIT"},
+             {"masala": "m1", "qawl": "q2", "holder": "أحمد", "statement": "أحمد: LA_YAJUZ"},
+             {"masala": "m2", "qawl": "q3", "holder": "الشافعي", "statement": "الشافعي: WAJIB"}]
+        for seed in range(12):
+            row = {"statement": "أحمد: LA_YAJUZ", "masala": "m1", "qawl": "q2", "holder": "أحمد",
+                   "question": "هل يرث؟"}
+            av.forge(row, "hukm", random.Random(seed), p)
+            self.assertEqual("أحمد: THABIT", row["statement"], "جوابٌ معقولٌ للسؤال من أقوال المسألة نفسها")
+
+    def test_every_generated_forgery_contradicts_its_original(self):
+        """على الورقة كلّها: قيدٌ مقلوبٌ لا محذوف، وحكمٌ معاكسُ القطبيّة ليس في COMPATIBLE."""
+        from fiqhlab_factory.i18n import COMPATIBLE
+        orig = {r["claim"]: r for r in pool()}
+        with tempfile.TemporaryDirectory() as tmp:
+            for seed in (1, 2, 3):
+                p = av.sample("faraid", seed=seed, out_dir=Path(tmp), pool=pool(), leaves_index={})
+                head, rows = av.read_sheet(p)
+                self.assertEqual(av.FORGERY, head["forgery"])
+                for r in rows:
+                    o = orig[r["claim"]]
+                    if r.get("_forge") == "condition":
+                        self.assertIsNotNone(r["conditions"], "⛔ قيدٌ محذوف")
+                        a, b = av._leaves_of(r["conditions"]), av._leaves_of(o["conditions"])
+                        self.assertEqual(len(b), len(a), "⛔ فرعٌ مُسقَط")
+                        self.assertNotEqual(o["conditions"], r["conditions"])
+                    elif r.get("_forge") == "hukm":
+                        h0, h1 = av.hukm_of(o["statement"]), av.hukm_of(r["statement"])
+                        self.assertTrue(av.binary_question(r["question"]), "⛔ مزوّرةُ حكمٍ على سؤال قيمة")
+                        self.assertNotEqual(h0 in av.POSITIVE, h1 in av.POSITIVE)
+                        self.assertNotIn((h0, h1), COMPATIBLE)
+                        self.assertNotIn((h1, h0), COMPATIBLE)
+                    elif not r.get("_forge"):
+                        self.assertEqual(o["conditions"], r["conditions"], "الصحيحُ لا يُمسّ")
+                        self.assertEqual(o["statement"], r["statement"])
 
 
 class RunTest(unittest.TestCase):
@@ -300,20 +466,26 @@ class ReportTest(unittest.TestCase):
         """`pack.audit_gate` يقرأ `pack` و`population` و`pass` — تقريرٌ لا يُقرأ ليس بوّابة."""
         from fiqhlab_factory.pack import audit_gate
 
-        class C:
-            entities: dict = {}   # لا أقوال: المجتمعُ صفرٌ فلا يزيد على العيّنة
+        from fiqhlab_factory.claims import Corpus
 
-            def of(self, t):
-                return [{"id": f"claim:{i}", "status": "active"} for i in range(120)]
+        # ⛔ دعاوى الحزمة هي معرّفاتُ مجتمع الورقة بعينها (`claim:f.000`…): البوّابةُ تحكم باحتوائها
+        #    في مجموعة الورقة المكتوبة في رأسها لا بعددها (D-140)
+        c = Corpus()
+        for k, t, e in (("masala:faraid.m", "Masala", {"bab_id": "bab:faraid"}),
+                        ("qawl:faraid.m.x", "Qawl", {"masala_id": "masala:faraid.m"})):
+            c.entities[k], c.types[k] = {"id": k, **e}, t
+        for r in pool():
+            c.entities[r["claim"]] = {"id": r["claim"], "status": "active", "subject_ref": "qawl:faraid.m.x"}
+            c.types[r["claim"]] = "Claim"
 
         with tempfile.TemporaryDirectory() as tmp:
             p = self.build(tmp, lambda r: "wrong" if r.get("_forge") else "correct")
             av.report(p, log=True, out_dir=Path(tmp))
-            self.assertEqual([], audit_gate("faraid", C(), log=Path(tmp) / "log.jsonl"))
+            self.assertEqual([], audit_gate("faraid", c, log=Path(tmp) / "log.jsonl"))
 
 
 class CycleTest(unittest.TestCase):
-    """دورةُ الخطّ اليوميّ: **تُستأنف** الورقةُ ما دام المجتمعُ لم يكبر، ولا تُسحب بذرةٌ بالهوى."""
+    """دورةُ الخطّ اليوميّ: **تُستأنف** الورقةُ ما دامت دعاوى اليوم في مجموعتها (D-140)، ولا تُسحب بذرةٌ بالهوى."""
 
     def run_cycle(self, tmp, population, force=False):
         p = pool(population)
@@ -330,6 +502,19 @@ class CycleTest(unittest.TestCase):
             self.assertEqual(a["sheet"], b["sheet"], "⛔ ورقةٌ جديدةٌ كلَّ يوم لا تكتمل واحدةٌ منها أبداً")
             self.assertEqual(1, len(list(Path(tmp).glob("faraid.v*.jsonl"))))
 
+    def test_the_visual_sheet_records_its_pool_in_its_head(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            head, _ = av.read_sheet(Path(tmp) / self.run_cycle(tmp, 120)["sheet"])
+            self.assertEqual(sorted(r["claim"] for r in pool(120)), head["pool_ids"])
+            self.assertEqual(av.audit.pool_digest(head["pool_ids"]), head["pool_sha256"])
+
+    def test_a_shrunk_population_resumes_and_a_new_claim_draws_afresh(self):
+        """الحذفُ لا يُبطل الورقة فتُستأنف؛ ودعوى ليست في مجموعتها تُسحب لها ورقةٌ ببذرةٍ تالية (D-140)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            a = self.run_cycle(tmp, 120)
+            self.assertEqual(a["sheet"], self.run_cycle(tmp, 110)["sheet"], "إسقاطُ دعاوى أبطل الورقة")
+            self.assertEqual("faraid.v2.jsonl", self.run_cycle(tmp, 121)["sheet"])
+
     def test_the_audit_waits_for_the_queue_so_quota_is_not_spent_twice(self):
         """⛔ التدقيقُ قبل حسم الطابور حصّةٌ تُنفق مرّتين: التحكيمُ يكبّر المجتمعَ فيُبطل الورقة."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -345,23 +530,37 @@ class CycleTest(unittest.TestCase):
                 self.run_cycle(tmp, 120, force=True)
             self.assertEqual(1, len(list(Path(tmp).glob("faraid.v*.jsonl"))))
 
-    def test_a_changed_tool_wipes_old_verdicts_instead_of_mixing_them(self):
-        """⛔ خلطُ قياسَين بآلتين مختلفتين أسوأُ من عدم القياس: يُخفي عطبَ الأولى في متوسّطٍ معها."""
+    def test_a_changed_tool_draws_a_new_sheet_and_leaves_the_old_one_untouched(self):
+        """⛔ خلطُ قياسَين بآلتين أسوأُ من عدم القياس — ومزوّراتُ الآلة القديمة معطوبةٌ في ذاتها (D-128)،
+        فلا يُصلحها محوُ الأحكام: ورقةٌ جديدةٌ ببذرةٍ تالية، والقديمةُ سجلٌّ دائمٌ لا يُكتب فوقه."""
         with tempfile.TemporaryDirectory() as tmp:
-            self.run_cycle(tmp, 120)
-            sheet = next(Path(tmp).glob("faraid.v*.jsonl"))
-            head, rows = av.read_sheet(sheet)
+            a = self.run_cycle(tmp, 120)
+            old = Path(tmp) / a["sheet"]
+            head, rows = av.read_sheet(old)
             for r in rows[:5]:
                 r["verdict"], r["by"] = "correct", "machine:قديم"
             head["tool"] = "v-قديمة"
-            av._write(sheet, head, rows)
+            head.pop("forgery", None)
+            av._write(old, head, rows)
+            frozen = old.read_bytes()
 
-            self.run_cycle(tmp, 120)
-            head2, rows2 = av.read_sheet(sheet)
-            self.assertEqual(av.TOOL, head2["tool"])
-            self.assertEqual(av.AUDITOR, head2["auditor"], "لا تُنسب أحكام المدقّق الجديد إلى القديم")
-            self.assertEqual(0, sum(1 for r in rows2 if r.get("verdict")), "لم تُمحَ الأحكامُ القديمة")
-            self.assertEqual(len(rows), len(rows2), "والعيّنةُ نفسُها تبقى — الممحوُّ القياسُ لا المقيس")
+            b = self.run_cycle(tmp, 120)
+            self.assertEqual("faraid.v2.jsonl", b["sheet"], "الترقيمُ متتابع: الورقةُ القادمة v2")
+            self.assertEqual(frozen, old.read_bytes(), "⛔ الورقةُ القديمة لا تُمسّ")
+            head2, rows2 = av.read_sheet(Path(tmp) / b["sheet"])
+            self.assertEqual((av.TOOL, av.AUDITOR, av.FORGERY),
+                             (head2["tool"], head2["auditor"], head2["forgery"]))
+            self.assertEqual(0, sum(1 for r in rows2 if r.get("verdict")), "لا حكمَ منقولٌ من الآلة القديمة")
+            c = self.run_cycle(tmp, 120)
+            self.assertEqual(b["sheet"], c["sheet"], "والجديدةُ تُستأنف بآلتها")
+
+    def test_a_sheet_forged_by_the_old_forger_is_not_resumed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = self.run_cycle(tmp, 120)
+            head, rows = av.read_sheet(Path(tmp) / a["sheet"])
+            head["forgery"] = 1
+            av._write(Path(tmp) / a["sheet"], head, rows)
+            self.assertNotEqual(a["sheet"], self.run_cycle(tmp, 120)["sheet"])
 
     def test_a_grown_corpus_draws_a_new_sheet_with_the_next_seed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -371,5 +570,295 @@ class CycleTest(unittest.TestCase):
             self.assertIn("v2", b["sheet"], "الترقيمُ متتابعٌ آلياً فلا تُنتقى بذرةٌ بعد رؤية نتيجتها")
 
 
+class NeighborPageTest(unittest.TestCase):
+    """⛔ D-128: الموضعُ عند حدّ الصفحة — القائلُ في آخر السابقة — كان يُعرض بورقةٍ واحدة فيُحكم «unclear»."""
+
+    BODY = "كلامٌ في غير المسألة " * 40
+
+    def segs(self, text, leaf=50):
+        return [{"leaf": leaf, "text": text}]
+
+    def test_the_neighbor_is_chosen_by_the_excerpt_position(self):
+        ex = "فللأخت النصف والباقي للعصبة"
+        known = {49, 50, 51}
+        self.assertEqual(49, av.neighbor_leaf(self.segs(ex + " " + self.BODY), 50, ex, "", known),
+                         "في أوّل الورقة ⇐ السابقة (القائلُ قبل الحدّ)")
+        self.assertEqual(51, av.neighbor_leaf(self.segs(self.BODY + " " + ex), 50, ex, "", known),
+                         "في آخرها ⇐ التالية")
+        self.assertIsNone(av.neighbor_leaf(self.segs(self.BODY + ex + " " + self.BODY), 50, ex, "", known),
+                          "في وسطها ⇐ صورةٌ واحدة")
+        self.assertEqual(49, av.neighbor_leaf(self.segs(self.BODY + ex + " " + self.BODY), 50, ex,
+                                              "أبو حنيفة", known),
+                         "القائلُ غيرُ مذكورٍ في الورقة ⇐ النسبةُ قبل الحدّ")
+        self.assertIsNone(av.neighbor_leaf(self.segs(ex + " " + self.BODY), 50, ex, "", {50, 51}),
+                          "مجاورةٌ ليست في المخزن لا تُطلب")
+        self.assertIsNone(av.neighbor_leaf(self.segs(self.BODY), 50, ex, "", known), "مقتطفٌ ليس فيها")
+
+    def edge_pool(self):
+        p = pool()
+        for i, r in enumerate(p):
+            r["excerpt"] = f"نصُّ المقتطف رقم {i}"
+        return p
+
+    def edge_leaves(self):
+        # زوجيُّ الترتيب في أوّل ورقته (عند الحدّ)، وفرديُّه في وسطها
+        # والقائلُ مذكورٌ في الورقة فلا يستدعي السابقةَ وحده
+        return {"src:al-mughni": ("arch", {100 + i: [{"leaf": i, "text": (f"نصُّ المقتطف رقم {i} قاله أحمد بن حنبل "
+                                                                          + self.BODY) if i % 2 == 0 else
+                                                      (self.BODY + f" قال أحمد بن حنبل نصُّ المقتطف رقم {i} "
+                                                       + self.BODY)}]
+                                           for i in range(120)})}
+
+    def test_two_images_are_shown_at_the_edge_and_one_elsewhere_blindly(self):
+        seen = {}
+
+        class Fake:
+            def ask(self, prompt, json_mode=True, tag="", image=None, mime="image/jpeg"):
+                seen[tag] = (prompt, image)
+                return {"verdict": "correct", "why": "—"}, "fake-model"
+
+        leaves = self.edge_leaves()
+        with tempfile.TemporaryDirectory() as tmp:
+            p = av.sample("faraid", seed=1, out_dir=Path(tmp), pool=self.edge_pool(), leaves_index=leaves)
+            _, rows = av.read_sheet(p)
+            av.run(p, client=Fake(), fetch=lambda a, lf: f"IMG{lf}".encode(), leaves=leaves, titles={}, ar={})
+            both = 0
+            for r in rows:
+                i = int(r["claim"].rsplit(".", 1)[1])
+                prompt, image = seen[f"audit-visual:{r['claim']}"]
+                self.assertNotIn("_forge", prompt)
+                if i % 2 == 0 and i > 0:
+                    self.assertEqual([f"IMG{i}".encode(), f"IMG{i - 1}".encode()], image,
+                                     "الصفحةُ أوّلاً ثم السابقة")
+                    self.assertIn("صورةٌ ثانية", prompt)
+                    both += 1
+                else:
+                    self.assertEqual(f"IMG{i}".encode(), image)
+                    self.assertNotIn("صورةٌ ثانية", prompt)
+            self.assertTrue(both)
+            # ⛔ العمى: عددُ الصور تابعٌ لموضع المقتطف الصحيح لا للتزوير
+            for r in rows:
+                i = int(r["claim"].rsplit(".", 1)[1])
+                self.assertEqual(i - 1 if i % 2 == 0 and i > 0 else None, r["_leaf2"], r.get("_forge"))
+
+    def test_a_missing_neighbor_means_no_verdict_not_half_a_page(self):
+        leaves = self.edge_leaves()
+
+        class Fake:
+            def ask(self, *a, **k):
+                return {"verdict": "correct", "why": "—"}, "fake-model"
+
+        def fetch(a, lf):
+            if lf % 2:   # المجاوراتُ (فرديّة) غيرُ مجلوبة
+                raise FileNotFoundError(lf)
+            return b"IMG"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = av.sample("faraid", seed=1, out_dir=Path(tmp), pool=self.edge_pool(), leaves_index=leaves)
+            av.run(p, client=Fake(), fetch=fetch, leaves=leaves, titles={}, ar={})
+            _, rows = av.read_sheet(p)
+            for r in rows:
+                if r["_leaf2"] is not None:
+                    self.assertIsNone(r["verdict"], "⛔ لا حكمَ على موضعٍ يعبر الحدّ بنصف صورته")
+
+    def test_the_neighbor_leaves_are_fetched_ahead(self):
+        need = av.leaves_needed("faraid", pool=self.edge_pool(), leaves=self.edge_leaves(),
+                                base=Path("/nonexistent"))
+        got = {x["leaf"] for x in need}
+        self.assertEqual(set(range(120)), got)
+        self.assertTrue(any(x["neighbor_of"] for x in need))
+
+
+class D134ForgeryTest(unittest.TestCase):
+    """⛔⛔ D-134: مزوّراتٌ مرّت في faraid.v2 وهي صادقةٌ على الصفحة أو على سؤالٍ لا يُجاب بنعم/لا — عطبُ المسطرة.
+    كلُّ اختبارٍ هنا مبنيٌّ على حالةٍ قُرئت بعينها في الورقة، ويُطبَّق على النوع كلّه لا على الحالة."""
+
+    PAGE64 = av.normalize("وحكي أيضا عن عمران بن الحصين وجابر بن عبدالله وبه قال قتادة وإسحاق وأبو ثور "
+                          "ونعيم بن حماد وأبو حنيفة والمزني وابن شريح وداود وابن المنذر والأوزاعي")
+
+    def test_a_forged_holder_is_absent_from_the_page_text(self):
+        """8d3d6c89: «داود ⇐ إسحاق بن راهويه» وص64 تقول «وبه قال قتادة وإسحاق … وداود»."""
+        import random
+        for seed in range(40):
+            row = {"claim": "c", "masala": "m", "holder": "داود", "madhhab": "zahiri", "statement": "داود: MANI"}
+            self.assertTrue(av.forge(row, "holder", random.Random(seed), [], {"page_text": {"c": self.PAGE64}}))
+            self.assertNotIn(row["holder"], ("إسحاق بن راهويه", "الأوزاعي", "داود"), "علَمٌ في نصّ الصفحة")
+            self.assertFalse(av.name_in_text(av.FAKE_HOLDERS[row["holder"]], self.PAGE64))
+        # «أبو ثور» لا يُحسب «الثوري»، ولا «أحمد» «محمد»
+        self.assertFalse(av.name_in_text(av.FAKE_HOLDERS["سفيان الثوري"][:1], av.normalize("وأبو ثور")))
+        self.assertTrue(av.name_in_text(("اسحق",), av.normalize("وقال اسحق يلحقه")))
+
+    def test_no_holder_forgery_without_the_page_text_or_when_every_name_is_there(self):
+        import random
+        row = {"claim": "c", "masala": "m", "holder": "مالك"}
+        self.assertFalse(av.forge(dict(row), "holder", random.Random(1), []), "لا نصَّ ⇒ لا يُتحقَّق الغياب")
+        every = " ".join(t for toks in av.FAKE_HOLDERS.values() for t in toks)
+        self.assertFalse(av.forge(dict(row), "holder", random.Random(1), [], {"page_text": {"c": every}}))
+
+    def test_a_forged_holder_is_not_a_live_holder_of_the_masala(self):
+        import random
+        others = [{"masala": "m", "qawl": "q2", "holder": name} for name in list(av.FAKE_HOLDERS)[:-1]]
+        for seed in range(12):
+            row = {"claim": "c", "masala": "m", "qawl": "q1", "holder": "مالك"}
+            self.assertTrue(av.forge(row, "holder", random.Random(seed), others, {"page_text": {"c": "نص"}}))
+            self.assertEqual(list(av.FAKE_HOLDERS)[-1], row["holder"])
+
+    def test_no_hukm_forgery_on_a_value_question(self):
+        """cbf5bd31 «كيف تقسم الفريضة الخرقاء» · ec92ef44 «ما مقدار فرض الأم» — لا جوابَ لهما بنعم أو لا."""
+        import random
+        for q in ("كيف تقسم الفريضة الخرقاء (أم، أخت، وجد)؟", "ما مقدار فرض الأم إذا انحصر الورثة؟",
+                  "ما الذي يلزم المقِرَّ دفعه للثاني؟", "هل يرث العبد المبعض ويورث أم لا؟ وكيف يكون ذلك؟",
+                  "هل يحجب الجد الإخوة أم يرثون معه؟", "لمن يكون ولاء العبد؟"):
+            self.assertFalse(av.binary_question(q), q)
+            row = {"statement": "عثمان: THABIT", "masala": "m", "question": q}
+            self.assertFalse(av.forge(row, "hukm", random.Random(1), []), q)
+        for q in ("هل يرث الكافر إذا أسلم قبل أن يقسم الميراث؟", "هل يرث أم لا؟",
+                  "إذا تزوج عدة نسوة ولم يعلم السابق، فهل يكون وطؤها تعييناً؟"):
+            self.assertTrue(av.binary_question(q), q)
+
+    def test_a_forged_hukm_never_matches_a_live_qawl_of_the_same_holder_or_madhhab(self):
+        import random
+        q = "هل يتوارث الزوجان إذا تم اللعان؟"
+        same_madh = [{"masala": "m", "qawl": "q2", "holder": "الأثرم عن أحمد", "madhhab": "hanbali",
+                      "statement": "الأثرم عن أحمد: THABIT"}]
+        row = {"statement": "أحمد: MUNTAFI", "masala": "m", "qawl": "q1", "holder": "أحمد", "madhhab": "hanbali",
+               "question": q}
+        self.assertFalse(av.forge(dict(row), "hukm", random.Random(1), same_madh), "يطابق قولاً حيّاً بالمذهب")
+        by_holder = [dict(same_madh[0], madhhab="other")]
+        self.assertFalse(av.forge(dict(row, madhhab="other"), "hukm", random.Random(1), by_holder),
+                         "يطابق قولاً حيّاً بالقائل")
+        other = [dict(same_madh[0], holder="مالك", madhhab="maliki")]
+        r = dict(row)
+        self.assertTrue(av.forge(r, "hukm", random.Random(1), other), "قولُ غيره لا يمنع")
+        self.assertEqual("THABIT", av.hukm_of(r["statement"]))
+
+    def test_no_hukm_forgery_when_the_holder_has_two_views_at_the_locus(self):
+        """2c2e3f0a: «ففيه روايتان (احداهما) لا يتوارثان» ⇐ «رواية عن أحمد: ثابت» قد تكون الروايةَ الأخرى."""
+        import random
+        q = "هل يتوارث الزوجان إذا تم اللعان بينهما؟"
+        for holder, excerpt in (("أحمد", "ففيه روايتان ( احداهما ، لا يتوارثان"), ("رواية عن أحمد", "لا يتوارثان"),
+                                ("الشافعي", "وهو أحد قوليه"), ("أحمد", "فيه وجهان"),
+                                ("أحمد بن حنبل (في رواية)", "لا يتوارثان"), ("الشافعي في القديم", "لا يتوارثان")):
+            row = {"statement": f"{holder}: MUNTAFI", "masala": "m", "holder": holder, "excerpt": excerpt,
+                   "question": q}
+            self.assertFalse(av.forge(row, "hukm", random.Random(1), []), (holder, excerpt))
+
+    def test_a_binary_question_shows_the_ruling_as_its_answer_for_real_and_forged_alike(self):
+        """8286ae6c: «والنسبةُ إلى أبي حنيفة ثابتة» — «الحكم: ثابت» المجرّد قُرئ «القولُ ثابتٌ في الصفحة»."""
+        ar = {"hukm": {"THABIT": "ثابت", "MUNTAFI": "منتفٍ", "JAIZ": "جائز", "LA_YAJUZ": "لا يجوز", "MANI": "مانع"}}
+        q = "هل يرث الكافر إذا أسلم قبل أن يقسم الميراث؟"
+        self.assertEqual("أنّ جوابَ السؤال: نعم (ثابت)", av.say_ruling({"statement": "أبو حنيفة: THABIT", "question": q}, ar))
+        self.assertEqual("أنّ جوابَ السؤال: لا (منتفٍ)", av.say_ruling({"statement": "أبو حنيفة: MUNTAFI", "question": q}, ar))
+        self.assertEqual("أنّ جوابَ السؤال: نعم (جائز)", av.say_ruling({"statement": "x: JAIZ", "question": q}, ar))
+        self.assertEqual("أنّ جوابَ السؤال: لا (لا يجوز)", av.say_ruling({"statement": "x: LA_YAJUZ", "question": q}, ar))
+        self.assertEqual("أنّ جوابَ السؤال: مانع", av.say_ruling({"statement": "x: MANI", "question": q}, ar),
+                         "رمزٌ جوابُه متعلّقٌ بفعل السؤال لا يُقال فيه نعم/لا")
+        self.assertEqual("أن الحكم: ثابت", av.say_ruling({"statement": "x: THABIT", "question": "كيف تقسم؟"}, ar))
+
+        seen = []
+
+        class Fake:
+            def ask(self, prompt, json_mode=True, tag="", image=None, mime="image/jpeg"):
+                seen.append(prompt)
+                return {"verdict": "correct", "why": "—"}, "fake-model"
+
+        leaves = {"src:al-mughni": ("arch", {100 + i: [{"leaf": i, "text": f"نصُّ المقتطف رقم {i}"}]
+                                             for i in range(120)})}
+        with tempfile.TemporaryDirectory() as tmp:
+            p = av.sample("faraid", seed=1, out_dir=Path(tmp), pool=pool(), leaves_index=leaves)
+            av.run(p, client=Fake(), fetch=lambda a, lf: b"IMG", leaves=leaves, titles={}, ar=ar)
+            _, rows = av.read_sheet(p)
+            self.assertTrue(any(r.get("_forge") == "hukm" for r in rows))
+            self.assertEqual(len(rows), len(seen))
+            for prompt in seen:
+                self.assertIn("أنّ جوابَ السؤال: ", prompt, "حقيقيٌّ ومزوّرٌ بالعرض نفسه")
+                self.assertNotIn("أن الحكم:", prompt)
+                self.assertEqual(["correct|wrong|unclear"],
+                                 __import__("re").findall(r'"verdict"\s*:\s*"([a-z_|]+)"', prompt))
+
+
+class RealCorpusForgeryTest(unittest.TestCase):
+    """⛔ D-066 · D-080: مثبّتٌ لا يُشبه البيانات الحقيقية حارسٌ على الورق — فيُقاس على المدوّنة نفسها."""
+
+    def test_forgeries_on_the_real_corpus_contradict_their_originals(self):
+        import random
+        from fiqhlab_factory.claims import ROOT
+        from fiqhlab_factory.i18n import COMPATIBLE
+        if not (ROOT / "claims" / "faraid").exists():
+            self.skipTest("لا مدوّنة فرائض")
+        items = av.audit.items("faraid")
+        ctx = av._forge_ctx()
+        # نصُّ المخزن لورقة كلّ بندٍ والورقتين حولها — كما يبنيه `sample` (D-134)
+        leaves = av._leaves()
+        texts = {src: av._leaf_texts(bp) for src, (_, bp) in leaves.items()}
+        page_text = {}
+        for r in items:
+            lf = av.leaf_for(leaves.get(r["source"], ("", {}))[1].get(r["page"]) or [], r["excerpt"])
+            if lf is not None:
+                page_text[r["claim"]] = " ".join(texts[r["source"]].get(x, "") for x in (lf - 1, lf, lf + 1))
+        ctx = {**ctx, "page_text": page_text}
+        cond = hukm = holder = 0
+        for i, r in enumerate(items):
+            for kind in ("condition", "hukm", "holder"):
+                row = json.loads(json.dumps(r))
+                if not av.forge(row, kind, random.Random(i), items, ctx):
+                    continue
+                if kind == "condition":
+                    cond += 1
+                    a, b = av._leaves_of(row["conditions"]), av._leaves_of(r["conditions"])
+                    self.assertEqual(len(b), len(a), r["claim"])
+                    changed = [(x, y) for (x, _), (y, _) in zip(a, b) if x != y]
+                    self.assertEqual(1, len(changed), r["claim"])
+                    new, old = changed[0]
+                    self.assertFalse(av._in_question(old, r["question"], ctx["ar"]),
+                                     f"{r['claim']}: قيدٌ ذكره السؤالُ زُوّر")
+                    meta = ctx["vars"].get(old["var"]) or {}
+                    if meta.get("type") == "enum" and new["op"] == "eq":
+                        self.assertIn(new["value"], meta["values"], "قيمةٌ من قيم المتغيّر لا مخترَعة")
+                elif kind == "holder":
+                    holder += 1
+                    self.assertFalse(av.name_in_text(av.FAKE_HOLDERS[row["holder"]], page_text[r["claim"]]),
+                                     f"{r['claim']}: العلَمُ المزوَّر في نصّ الصفحة (D-134)")
+                    self.assertFalse(av._name_tokens(row["holder"]) & av._name_tokens(r["holder"] or ""))
+                else:
+                    hukm += 1
+                    h0, h1 = av.hukm_of(r["statement"]), av.hukm_of(row["statement"])
+                    self.assertTrue(av.binary_question(r["question"]), f"{r['claim']}: سؤالُ قيمة (D-134)")
+                    self.assertFalse(av._hukm_collides(r, h1, items), f"{r['claim']}: يطابق قولاً حيّاً (D-134)")
+                    self.assertNotEqual(h0 in av.POSITIVE, h1 in av.POSITIVE, r["claim"])
+                    self.assertNotIn((h0, h1), COMPATIBLE)
+                    self.assertNotIn((h1, h0), COMPATIBLE)
+        # كانت عتبةً مطلقة (> 10) ضُبطت على مدوّنةٍ أكبر؛ والحجبُ (D-139…D-141) يُنقص المسائل ذات القيود
+        self.assertGreater(cond, 5, "قيودٌ تُقلب فعلاً — لا تخطٍّ دائم")
+        # ⛔ D-134 قصر مزوّرةَ الحكم على السؤال الثنائيّ والرموز البيّنة الجواب وبلا تصادمٍ مع قولٍ حيّ (كانت > 500)
+        self.assertGreater(hukm, 200)
+        # نسبةً لا عدداً: المجتمعُ صار ما يُشحن وحده (D-139: 573 ⇐ 438)، و«أكثرُ البنود» نسبةٌ لا رقمٌ مطلق
+        self.assertGreater(holder, 0.85 * len(items), "علَمٌ غائبٌ متاحٌ لأكثر البنود")
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class QueueOfHeldMasailTest(unittest.TestCase):
+    """بندُ طابورٍ في مسألةٍ محجوبة لا يؤخّر التدقيق: لا يدخل الحزمة ولا المجتمع (D-137)."""
+
+    def test_only_shippable_disputes_count(self):
+        from types import SimpleNamespace
+        from fiqhlab_factory import review
+        corpus = SimpleNamespace(held=["masala:p.h"], camp_held=[],
+                                 of=lambda t: [{"id": "qawl:p.a.x", "masala_id": "masala:p.a"},
+                                               {"id": "qawl:p.h.x", "masala_id": "masala:p.h"}])
+        rows = [{"why": review.DISPUTE, "qawl": q} for q in ("qawl:p.a.x", "qawl:p.h.x", "qawl:p.gone.x")]
+        with mock.patch("fiqhlab_factory.pack.pack_corpus", lambda pack: corpus), \
+             mock.patch.object(review, "_rows", lambda path: rows):
+            self.assertEqual(1, av._queue_pending("p"))
+
+
+class SayExprListTest(unittest.TestCase):
+    """قيدُ `in` بقائمة قيمٍ يُعرض «أحدُ: …» ولا ينهار (D-141)."""
+
+    def test_in_with_a_list_renders(self):
+        ar = {"var": {"v:x": "نوع الوارث"}, "val": {("v:x", "a"): "بنو الإخوة", ("v:x", "b"): "ولد الأم"}}
+        self.assertEqual("نوع الوارث أحدُ: بنو الإخوة، ولد الأم",
+                         av.say_expr({"var": "v:x", "op": "in", "value": ["a", "b"]}, ar))

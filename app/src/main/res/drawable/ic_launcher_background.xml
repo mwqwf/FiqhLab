@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- خلفيةُ الأيقونة: تدرّجٌ أخضرُ داكنٌ من أعلى إلى أسفل، بلونَي store_assets/icon_512.png. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:pathData="M0,0 H512 V512 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="0" android:startY="0" android:endX="0" android:endY="512"
+                android:startColor="#FF11302D" android:endColor="#FF0A1F1D" />
+        </aapt:attr>
+    </path>
+</vector>

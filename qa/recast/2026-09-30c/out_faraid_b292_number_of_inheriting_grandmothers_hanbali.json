@@ -1,0 +1,4 @@
+{"qawl": "qawl:faraid.b292.number_of_inheriting_grandmothers.hanbali",
+ "aqwal": [{"who": "أحمد", "madhhab": "hanbali", "hukm": "THABIT",
+            "conditions": {"var": "grandmother_count", "op": "eq", "value": "three"},
+            "excerpt": "الا أن مذهب احمد لا يورث اكثر من ثلاث جدات وهن الثلاث الاول"}]}

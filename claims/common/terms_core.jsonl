@@ -16,3 +16,6 @@
 {"entity": "Term", "ar": "المالكية", "gloss": {"en": "Malikis"}, "id": "term:madhhab.maliki", "translit": ["maliki"], "locked": false}
 {"entity": "Term", "ar": "الشافعية", "gloss": {"en": "Shafiis"}, "id": "term:madhhab.shafii", "translit": ["shafii"], "locked": false}
 {"entity": "Term", "ar": "الظاهرية", "gloss": {"en": "Zahiris"}, "id": "term:madhhab.zahiri", "translit": ["zahiri"], "locked": false}
+{"entity": "Term", "ar": "مانع", "gloss": {"en": "impediment"}, "id": "term:hukm.mani", "translit": ["mani"], "locked": false}
+{"entity": "Term", "ar": "شرط", "gloss": {"en": "condition"}, "id": "term:hukm.shart", "translit": ["shart"], "locked": false}
+{"entity": "Term", "ar": "سبب", "gloss": {"en": "cause"}, "id": "term:hukm.sabab", "translit": ["sabab"], "locked": false}

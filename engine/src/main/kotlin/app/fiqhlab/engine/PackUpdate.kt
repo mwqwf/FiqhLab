@@ -47,6 +47,11 @@ data class UpdateResult(
     val reusedChunks: Int = 0,
     val version: Int? = null,
     val reason: String? = null,
+    /**
+     * رمزُ السبب للواجهة (INV-11): `reason` نصٌّ تشخيصيٌّ عربيّ للسجلّ والاختبار، والواجهةُ تعرض
+     * مفتاحَ `update_reason_<رمز>` بلغة المستخدم — فلا يظهر نصٌّ عربيٌّ خامٌ في الواجهة الإنجليزية.
+     */
+    val reasonCode: String? = null,
 ) {
     enum class Outcome { UPDATED, UP_TO_DATE, OFFLINE, REJECTED }
 }
@@ -65,14 +70,14 @@ object PackUpdater {
      */
     fun update(store: PackStore, fetcher: PackFetcher, base: String = ""): UpdateResult {
         val remoteBytes = fetcher.get(base + MANIFEST)
-            ?: return UpdateResult(UpdateResult.Outcome.OFFLINE, reason = "تعذّر جلب البيان")
+            ?: return UpdateResult(UpdateResult.Outcome.OFFLINE, reason = "تعذّر جلب البيان", reasonCode = "manifest_fetch")
         val remote = runCatching { PackIndex.parse(remoteBytes.decodeToString()) }.getOrNull()
-            ?: return UpdateResult(UpdateResult.Outcome.REJECTED, reason = "بيانٌ غير مقروء")
+            ?: return UpdateResult(UpdateResult.Outcome.REJECTED, reason = "بيانٌ غير مقروء", reasonCode = "manifest_unreadable")
         val local = store.read(MANIFEST)?.let { runCatching { PackIndex.parse(it.decodeToString()) }.getOrNull() }
         // حزمةٌ أخرى تحت العنوان نفسه لا تُستبدل صامتةً: بصماتُها تتطابق لأنها بصماتُ الدخيلة
         if (local != null && local.manifest.id != remote.manifest.id) {
             return UpdateResult(UpdateResult.Outcome.REJECTED,
-                reason = "هويّة مختلفة: المثبّتة ${local.manifest.id} والمعروضة ${remote.manifest.id}")
+                reason = "هويّة مختلفة: المثبّتة ${local.manifest.id} والمعروضة ${remote.manifest.id}", reasonCode = "identity")
         }
         // «أحدث» لا تعني «سليمة»: رسمٌ مثبَّتٌ فاسدٌ يبقى أبداً لولا إعادة التركيب من القطع المحليّة
         val installedOk = local != null &&
@@ -81,9 +86,9 @@ object PackUpdater {
             return UpdateResult(UpdateResult.Outcome.UP_TO_DATE, version = local.manifest.version)
         }
         if (remote.manifest.engineMin > EngineInfo.SCHEMA_VERSION) {
-            return UpdateResult(UpdateResult.Outcome.REJECTED, reason = "تحتاج محركاً أحدث (${remote.manifest.engineMin})")
+            return UpdateResult(UpdateResult.Outcome.REJECTED, reason = "تحتاج محركاً أحدث (${remote.manifest.engineMin})", reasonCode = "engine_newer")
         }
-        if (remote.chunks.isEmpty()) return UpdateResult(UpdateResult.Outcome.REJECTED, reason = "بيانٌ بلا قطع")
+        if (remote.chunks.isEmpty()) return UpdateResult(UpdateResult.Outcome.REJECTED, reason = "بيانٌ بلا قطع", reasonCode = "no_chunks")
 
         var fetched = 0
         var bytes = 0
@@ -97,9 +102,9 @@ object PackUpdater {
                 continue
             }
             val got = fetcher.get(base + c.path)
-                ?: return UpdateResult(UpdateResult.Outcome.OFFLINE, fetched, bytes, reused, reason = "انقطعت الشبكة عند ${c.path}")
+                ?: return UpdateResult(UpdateResult.Outcome.OFFLINE, fetched, bytes, reused, reason = "انقطعت الشبكة عند ${c.path}", reasonCode = "network_cut")
             if (Sha256.hex(got) != c.sha256) {
-                return UpdateResult(UpdateResult.Outcome.REJECTED, fetched, bytes, reused, reason = "بصمة قطعة لا تطابق: ${c.path}")
+                return UpdateResult(UpdateResult.Outcome.REJECTED, fetched, bytes, reused, reason = "بصمة قطعة لا تطابق: ${c.path}", reasonCode = "chunk_hash")
             }
             fetched++
             bytes += got.size
@@ -107,7 +112,7 @@ object PackUpdater {
         }
         val graph = concat(parts)
         if (Sha256.hex(graph) != remote.manifest.sha256) {
-            return UpdateResult(UpdateResult.Outcome.REJECTED, fetched, bytes, reused, reason = "الرسم المركَّب لا يطابق بصمة البيان")
+            return UpdateResult(UpdateResult.Outcome.REJECTED, fetched, bytes, reused, reason = "الرسم المركَّب لا يطابق بصمة البيان", reasonCode = "graph_hash")
         }
         // التثبيت: القطع أولاً، ثم الرسم، ثم البيان آخراً (فهو شاهد التمام)
         for ((i, c) in remote.chunks.withIndex()) store.write(chunkName(c), parts[i])

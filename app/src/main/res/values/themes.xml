@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- سمةُ النافذة (تدقيق Play 2026-09-30): بلا سمةٍ يعطي النظامُ DarkActionBar فيظهر شريطٌ بعنوان
+     التطبيق فوق Compose، وتومض النافذةُ بيضاءَ في الوضع الداكن. اللونُ خلفيةُ FiqhTheme (Theme.kt). -->
+<resources>
+    <style name="Theme.FiqhLab" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAF7F0</item>
+    </style>
+</resources>

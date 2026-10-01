@@ -1,0 +1,22 @@
+{
+ "tier1_unsupported_qualifier": [
+  {
+   "claim": "claim:f5b9f64a7013fecd",
+   "why": "وصفٌ بلا سند في جملة المقتطف (D-137 · lint_claims.unsupported_qualifiers): «وهذا المشهور عن علي» يصف المنقول عن علي لا رواية أبي طالب عن أحمد (faraid.v3)"
+  },
+  {
+   "claim": "claim:1fa76539501daba0",
+   "why": "وصفٌ بلا سند في جملة المقتطف (D-137 · lint_claims.unsupported_qualifiers): بداية المجتهد ص294 تقول «واحمد» فقط — لا «ظاهر مذهبه» ولا «رواية»"
+  },
+  {
+   "claim": "claim:668db0ec0faeaa5b",
+   "why": "وصفٌ بلا سند في جملة المقتطف (D-137 · lint_claims.unsupported_qualifiers): «غير المشهور» لا يقوله النصّ: «فعنه في هذه المسيله قولان احدهما…» بلا ترجيح"
+  }
+ ],
+ "tier1_exception_conflict": [
+  {
+   "claim": "claim:05945a766155882a",
+   "why": "تناقضُ الاستثناء (D-137 · lint_claims.exception_conflicts): «إلا الثوري فإنه يجعل للذكر من ولد الأم مثل حظ الأنثيين» ورمزُه JAIZ مثل «الجميع» المستثنى منهم في سؤال «هل يُسوّى…؟» — جوابه «لا»"
+  }
+ ]
+}

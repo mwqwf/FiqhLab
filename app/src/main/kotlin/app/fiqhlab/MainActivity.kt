@@ -1,56 +1,93 @@
 package app.fiqhlab
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Plan
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = Prefs(this)
-        val loaded = runCatching { Packs.loadBundled(this) }
+        val app = applicationContext
+        // edge-to-edge إلزاميٌّ مع targetSdk 36 على Android 15+: الخلفيةُ تُرسم تحت الأشرطة،
+        // والمحتوى يُزاح عنها بـ`safeDrawingPadding` في `FiqhApp` فلا يقع «رجوع» تحت شريط الحالة.
+        enableEdgeToEdge()
         setContent {
-            val dark = isSystemInDarkTheme()
-            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+            // تحميلُ الحزمة وتحقّقُ بصمتها وبناءُ الفهرس خارج الخيط الرئيسيّ: كان في onCreate قبل أوّل إطار،
+            // وحزمةُ dev وحدها (98 ك.ب) تأخذ نحو 90 م.ث باردةً على JVM المكتب — أضعافَ إطارٍ واحد، وحزمةُ
+            // الفرائض أكبر بكثير (تدقيق Play 2026-09-30، الملاحظة 45). وبلا شبكة كما كان (INV-07).
+            var loaded by remember { mutableStateOf<Result<Loaded>?>(null) }
+            LaunchedEffect(Unit) {
+                loaded = withContext(Dispatchers.Default) { runCatching { Packs.loadBundled(app) } }
+            }
+            FiqhTheme {
                 Surface(Modifier.fillMaxSize()) {
-                    loaded.fold(
-                        onSuccess = { FiqhApp(it, prefs) },
-                        onFailure = { Text(it.message ?: "pack error", Modifier.padding(24.dp)) },
-                    )
+                    when (val r = loaded) {
+                        // حالةُ تحميلٍ خفيفة: مؤشّرٌ وحده بلا نصّ
+                        null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                        else -> r.fold(
+                            onSuccess = { FiqhApp(it, prefs) },
+                            // ⛔ لا رسالة استثناءٍ خام للمستخدم (INV-11): النصّ مفتاحٌ بلغتيه
+                            onFailure = {
+                                Text(stringResource(R.string.pack_load_error),
+                                    Modifier.safeDrawingPadding().padding(Spacing.xl))
+                            },
+                        )
+                    }
                 }
             }
         }
+    }
+
+    /**
+     * مزامنةُ الاشتراك عند العودة إلى الواجهة — للمشترك أو لشراءٍ لم يُقَرّ به وحدهما ([Billing.needsSync]):
+     * فيُقَرّ بالشراء قبل أن يستردّه Play بعد ثلاثة أيام، ويُسحب ما أُلغي أو استُردّ ولو لم تُفتح شاشة
+     * الاشتراك (تدقيق Play 2026-09-30، الملاحظة 29). والمجانيُّ لا يمسّ خدمة Play (INV-07).
+     */
+    override fun onResume() {
+        super.onResume()
+        val prefs = Prefs(this)
+        if (Billing.needsSync(prefs)) runCatching { Billing.get(this).refresh(prefs) }
     }
 }
 
@@ -80,12 +117,25 @@ class UiState(val prefs: Prefs) {
     }
 }
 
-/** سياق مترجم للغة التطبيق (L5)، مستقل عن لغة الجهاز. */
+/**
+ * سياق مترجم للغة التطبيق (L5)، مستقل عن لغة الجهاز.
+ * ⛔ غلافٌ حول السياق الأصليّ يستبدل الموارد وحدها، لا `createConfigurationContext` مباشرةً:
+ * ذاك يعيد `ContextImpl` ليس نشاطاً، فكان زرّ الشراء لا يعمل، و`startActivity` (التصدير، وإدارة
+ * الاشتراك، ورابط الخصوصية) يُسقط التطبيق أو يفشل بصمت (تدقيق Play 2026-09-30).
+ * والغلافُ يمرّر `startActivity` إلى النشاط نفسه، و[findActivity] يصل إليه لـ`launchBillingFlow`.
+ */
 fun Context.localized(lang: String): Context {
     val conf = Configuration(resources.configuration)
     conf.setLocale(Locale.forLanguageTag(lang))
-    return createConfigurationContext(conf)
+    val res = createConfigurationContext(conf).resources
+    return object : ContextWrapper(this) {
+        override fun getResources(): Resources = res
+    }
 }
+
+/** النشاطُ تحت أغلفة السياق (أو null خارج نشاطٍ، كما في لقطات Robolectric). */
+fun Context.findActivity(): Activity? =
+    generateSequence(this) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
 
 sealed interface Screen {
     data object Tabs : Screen
@@ -95,9 +145,20 @@ sealed interface Screen {
     data object Pro : Screen
 }
 
+/** التبويبات الأربعة: وسمٌ وأيقونةٌ مرسومةٌ يدوياً في `res/drawable`. */
+private val TABS = listOf(
+    R.string.tab_reference to R.drawable.ic_nav_reference,
+    R.string.tab_lab to R.drawable.ic_nav_lab,
+    R.string.tab_level to R.drawable.ic_nav_level,
+    R.string.tab_settings to R.drawable.ic_nav_settings,
+)
+
 @Composable
 fun FiqhApp(data: Loaded, prefs: Prefs) {
     val ui = remember { UiState(prefs) }
+    // الخطةُ كما يحكم بها آخرُ استعلامٍ لـPlay (ومنه مزامنةُ onResume) تصل كلَّ الشاشات فوراً
+    val synced by Billing.planChanges.collectAsState()
+    LaunchedEffect(synced) { synced?.let { ui.plan = it } }
     val base = LocalContext.current
     val ctx = remember(ui.lang) { base.localized(ui.lang) }
     val dir = if (ui.lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr // اتجاه الواجهة يتبع اللغة (M6.9)
@@ -105,39 +166,45 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
     // السطر تبقى النصوص الثابتة بلغة الجهاز وتتبدّل الديناميكية وحدها (واجهةٌ مختلطة).
     CompositionLocalProvider(LocalContext provides ctx, LocalResources provides ctx.resources,
             LocalLayoutDirection provides dir) {
-        if (!ui.onboarded) {
-            Onboarding(data, ui)
-            return@CompositionLocalProvider
+        // السلّمُ الطباعيُّ يتبع لغة الواجهة (النسخ للعربية، وخطُّ النظام للّاتينية)، والألوانُ نفسُها
+        FiqhTheme(lang = ui.lang) {
+            // الإزاحةُ عن أشرطة النظام (والقاطعةِ ولوحةِ المفاتيح) مرّةً واحدةً هنا لكلّ الشاشات
+            Column(Modifier.safeDrawingPadding()) {
+                if (ui.onboarded) AppBody(data, ui) else Onboarding(data, ui)
+            }
         }
-        var stack by remember { mutableStateOf(listOf<Screen>(Screen.Tabs)) }
-        var tab by remember { mutableStateOf(0) }
-        val go: (Screen) -> Unit = { stack = stack + it }
-        val back: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) }
-        BackHandler(stack.size > 1) { back() }
-        Column {
-            if (data.manifest.dev) DevBanner()
-            when (val s = stack.last()) {
-                is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
-                is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
-                Screen.Faraid -> FaraidScreen(ui, back)
-                Screen.Pro -> ProScreen(ui, back)
-                Screen.Tabs -> Scaffold(bottomBar = {
-                    NavigationBar {
-                        listOf(R.string.tab_reference, R.string.tab_lab, R.string.tab_level, R.string.tab_settings)
-                            .forEachIndexed { i, label ->
-                                NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = {},
-                                    label = { Text(stringResource(label)) })
-                            }
-                    }
-                }) { pad ->
-                    Column(Modifier.padding(pad)) {
-                        when (tab) {
-                            0 -> ReferenceTab(data, ui, go)
-                            1 -> LabHome(data, ui, go)
-                            2 -> LevelMap(data, ui, go)
-                            else -> SettingsTab(data, ui, go)
-                        }
-                    }
+    }
+}
+
+@Composable
+private fun AppBody(data: Loaded, ui: UiState) {
+    var stack by remember { mutableStateOf(listOf<Screen>(Screen.Tabs)) }
+    var tab by remember { mutableStateOf(0) }
+    val go: (Screen) -> Unit = { stack = stack + it }
+    val back: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) }
+    BackHandler(stack.size > 1) { back() }
+    if (data.manifest.dev) DevBanner()
+    when (val s = stack.last()) {
+        is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
+        is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
+        Screen.Faraid -> FaraidScreen(ui, back)
+        Screen.Pro -> ProScreen(ui, back)
+        Screen.Tabs -> Scaffold(bottomBar = {
+            NavigationBar {
+                TABS.forEachIndexed { i, (label, icon) ->
+                    // الوسمُ ظاهرٌ بجوار الأيقونة، فلا وصفَ مكرّراً لقارئ الشاشة
+                    NavigationBarItem(selected = tab == i, onClick = { tab = i },
+                        icon = { Icon(painterResource(icon), contentDescription = null) },
+                        label = { Text(stringResource(label)) })
+                }
+            }
+        }) { pad ->
+            Column(Modifier.padding(pad)) {
+                when (tab) {
+                    0 -> ReferenceTab(data, ui, go)
+                    1 -> LabHome(data, ui, go)
+                    2 -> LevelMap(data, ui, go)
+                    else -> SettingsTab(data, ui, go = go)
                 }
             }
         }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -26,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.fiqhlab.engine.Grade
 import app.fiqhlab.engine.LearnerModel
 import app.fiqhlab.engine.LearnerState
@@ -39,6 +39,8 @@ import app.fiqhlab.packs.faraid.FaraidSkills
 import app.fiqhlab.packs.faraid.Faraid
 import app.fiqhlab.packs.faraid.Fraction
 import app.fiqhlab.packs.faraid.Heir
+import app.fiqhlab.packs.faraid.HeirGroup
+import app.fiqhlab.packs.faraid.heirsByGroup
 import app.fiqhlab.packs.faraid.Madhhab
 
 /**
@@ -78,12 +80,12 @@ fun parseFraction(s: String): Fraction? {
 @Composable
 fun FaraidScreen(ui: UiState, back: () -> Unit) {
     var drill by remember { mutableStateOf(false) }
-    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
-        Text(stringResource(R.string.faraid_title), style = MaterialTheme.typography.titleLarge)
+        Title(stringResource(R.string.faraid_title))
         Text(stringResource(R.string.faraid_dev_only), style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.error)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             if (drill) OutlinedButton({ drill = false }) { Text(stringResource(R.string.faraid_calc)) }
             else Button({}) { Text(stringResource(R.string.faraid_calc)) }
             if (drill) Button({}) { Text(stringResource(R.string.faraid_drill)) }
@@ -91,7 +93,7 @@ fun FaraidScreen(ui: UiState, back: () -> Unit) {
         }
         Text(stringResource(R.string.faraid_madhhab_line, madhhabOf(ui)?.let { keyText("madhhab_${it.name.lowercase()}") }
             ?: stringResource(R.string.no_madhhab)), style = MaterialTheme.typography.labelMedium)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s))
         if (drill) FaraidDrillPane(ui) else FaraidCalcPane(ui)
     }
 }
@@ -101,7 +103,7 @@ private fun HeirCounter(h: Heir, count: Int, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(keyText(heirKey(h)), Modifier.weight(1f))
         TextButton({ onChange((count - 1).coerceAtLeast(0)) }) { Text("−") }
-        Text("$count", Modifier.width(24.dp))
+        Text("$count", Modifier.width(Spacing.xl))
         TextButton({ onChange(count + 1) }) { Text("+") }
     }
 }
@@ -118,9 +120,9 @@ fun lensSteps(lens: String, steps: List<Explained>): List<Explained> = when (len
 
 @Composable
 private fun Steps(steps: List<Explained>, lens: String) {
-    Text(stringResource(R.string.faraid_steps), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+    Text(stringResource(R.string.faraid_steps), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Spacing.m))
     lensSteps(lens, steps).forEachIndexed { i, x ->
-        Text("${i + 1}. " + keyText(x.textKey, x.args), Modifier.padding(vertical = 2.dp))
+        Text("${i + 1}. " + keyText(x.textKey, x.args), Modifier.padding(vertical = Spacing.xxs))
         // المتخصص يرى القاعدة برمزها؛ وإحالتها إلى موضعها تنتظر M5.3 (D-027)
         if (lens == "expert" && x.rule != null) {
             Text("   ${x.rule}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
@@ -147,8 +149,33 @@ private fun FaraidCalcPane(ui: UiState) {
         TextButton({ counts.clear() }) { Text(stringResource(R.string.faraid_clear)) }
     }
     Text(stringResource(R.string.faraid_pick_heirs), style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = 12.dp))
-    Heir.entries.forEach { h -> HeirCounter(h, counts[h] ?: 0) { counts[h] = it } }
+        modifier = Modifier.padding(top = Spacing.m))
+    HeirSections(counts)
+}
+
+/**
+ * الورثة أقساماً لا قائمةً واحدةً من ستّةٍ وثلاثين صنفاً (INV-10): الزوجان · الفروع · الأصول ·
+ * الحواشي · ذوو الأرحام · الحالات الخاصّة. وذوو الأرحام **مطويّون افتراضاً** لأنهم لا يرثون إلا
+ * حين لا صاحبَ فرضٍ ولا عصبة — ويُنشَرون بأنفسهم إن كان فيهم وارثٌ مُدخَل، فلا يُخفى ما في التركة.
+ */
+@Composable
+fun HeirSections(counts: MutableMap<Heir, Int>, arhamOpen: Boolean = false) {
+    var open by remember { mutableStateOf(arhamOpen) }
+    heirsByGroup().forEach { (group, heirs) ->
+        val foldable = group == HeirGroup.ARHAM
+        val entered = heirs.any { (counts[it] ?: 0) > 0 }
+        val shown = !foldable || open || entered
+        Row(Modifier.fillMaxWidth().padding(top = Spacing.m), verticalAlignment = Alignment.CenterVertically) {
+            Text(keyText("faraid_group_${group.name.lowercase()}"), Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            // لا يُطوى قسمٌ فيه وارثٌ مُدخَل: الطيُّ يُخفي ما في التركة
+            if (foldable && !entered) TextButton({ open = !open }) {
+                Text(stringResource(if (open) R.string.faraid_group_hide else R.string.faraid_group_show) + " (${heirs.size})")
+            }
+        }
+        HorizontalDivider()
+        if (shown) heirs.forEach { h -> HeirCounter(h, counts[h] ?: 0) { counts[h] = it } }
+    }
 }
 
 @Composable
@@ -175,7 +202,7 @@ private fun FaraidDrillPane(ui: UiState) {
     estate.forEach { (h, n) -> Text("• ${bidi(keyText(heirKey(h)))} × $n") }
     Text(stringResource(R.string.faraid_answer_hint), style = MaterialTheme.typography.labelMedium)
     estate.keys.forEach { h ->
-        OutlinedTextField(given[h] ?: "", { given[h] = it }, Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        OutlinedTextField(given[h] ?: "", { given[h] = it }, Modifier.fillMaxWidth().padding(vertical = Spacing.xxs),
             label = { Text(keyText(heirKey(h))) }, singleLine = true, enabled = result == null)
     }
     val parsed = estate.keys.associateWith { parseFraction(given[it] ?: "") }

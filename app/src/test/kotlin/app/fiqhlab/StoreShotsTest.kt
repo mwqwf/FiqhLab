@@ -2,7 +2,6 @@ package app.fiqhlab
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -11,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.LayoutDirection
+import app.fiqhlab.engine.PackLoader
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,14 +42,22 @@ class StoreShotsTest {
     @Composable
     private fun Screen(body: @Composable (Loaded, UiState) -> Unit) {
         val ctx = LocalContext.current.localized("ar")
-        val data = Packs.loadBundled(ctx)
+        // لقطاتُ المتجر من الحزمة الحقيقية المشحونة لا من حزمة التطوير (تدقيق Play: لا يُعرض ما لن يُشحن).
+        // وتُحمَّل بمسارها مباشرةً: سردُ جذر الأصول في Robolectric يعيد فارغاً فيرجع الاختيارُ إلى `dev`.
+        val data = run {
+            val (m, g) = PackLoader.load(
+                ctx.assets.open("faraid/manifest.json").use { it.readBytes().decodeToString() },
+                ctx.assets.open("faraid/graph.jsonl").use { it.readBytes() })
+            Loaded(m, g)
+        }
+        check(!data.manifest.dev) { "لقطاتُ المتجر تُلتقط من حزمةٍ حقيقية — ابنِ packs/faraid أوّلاً" }
         val ui = UiState(Prefs(ctx)).also { it.lang = "ar"; it.plan = app.fiqhlab.engine.Plan.PRO }
         CompositionLocalProvider(
             LocalContext provides ctx,
             LocalResources provides ctx.resources,
             LocalLayoutDirection provides LayoutDirection.Rtl,
         ) {
-            MaterialTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { body(data, ui) } } }
+            FiqhTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { body(data, ui) } } }
         }
     }
 
@@ -57,6 +65,31 @@ class StoreShotsTest {
         val f = File(dir, "%02d-%s.png".format(n, name))
         captureRoboImage(f.path) { Screen(body) }
         return f
+    }
+
+    /**
+     * «مستواي» لمتعلّمٍ بلا سجلٍّ صفحةٌ فارغة، ولا تُري المتجرَ شيئاً. فيُصنع السجلُّ **بالمسار الحقيقيّ**:
+     * تمارينُ من جلسات المختبر على الحزمة المشحونة، يصحّحها `Grader` ويحدّثها `LearnerModel` كما في
+     * التطبيق — صوابٌ في ثلثيها وخطأٌ في ثلثها — لا أرقامٌ مكتوبةٌ باليد.
+     */
+    private fun practised(d: Loaded, u: UiState) {
+        val grader = app.fiqhlab.engine.Grader(d.graph, d.ev)
+        val states = u.prefs.learner()
+        (1..4).flatMap { buildSession(d, u, null, false, seed = it) }.forEachIndexed { i, ex ->
+            val right = ex.correct
+            val given = when {
+                i % 3 != 2 -> right
+                // خيارٌ خاطئٌ إن وُجد؛ وتمرينٌ خياراتُه كلُّها صحيحةٌ يُجاب صواباً ولا يُسقط الاختبار
+                right is app.fiqhlab.engine.Answer.Choice ->
+                    ex.options.map { it.ref }.firstOrNull { it !in right.refs }
+                        ?.let { app.fiqhlab.engine.Answer.Choice(setOf(it)) } ?: right
+                else -> right
+            }
+            val g = grader.grade(ex, given)
+            states[ex.skill] = app.fiqhlab.engine.LearnerModel.update(
+                states[ex.skill] ?: app.fiqhlab.engine.LearnerState(ex.skill), g, today())
+        }
+        u.prefs.saveLearner(states)
     }
 
     private fun size(f: File): Pair<Int, Int> {
@@ -74,7 +107,7 @@ class StoreShotsTest {
                 MasalaScreen(d, u, d.masailOf(d.babs.first()["id"] as String).first()["id"] as String, {}, {})
             },
             shot(3, "lab") { d, u -> LabScreen(d, u, null, false, {}, {}, seed = 7) },
-            shot(4, "level-map") { d, u -> LevelMap(d, u) {} },
+            shot(4, "level-map") { d, u -> practised(d, u); LevelMap(d, u) {} },
             shot(5, "settings") { d, u -> SettingsTab(d, u) {} },
             shot(6, "onboarding") { d, u -> Onboarding(d, u) },
         )

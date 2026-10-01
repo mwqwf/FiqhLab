@@ -1,0 +1,38 @@
+[
+ {
+  "rule": "b",
+  "claim": "claim:05945a766155882a",
+  "qawl": "qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.2",
+  "masala": "masala:faraid.b98.taswiyah_walad_al_umm_thakar_untha",
+  "holder": "الثوري ومن أمات السبب",
+  "hukm": "JAIZ",
+  "where": "excerpt",
+  "excepted": "الثوري",
+  "other_claim": "claim:29ea40dd69a3e2b8",
+  "other_qawl": "qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.3",
+  "other_holder": "الجميع إلا الثوري ومن أمات السبب",
+  "other_hukm": "JAIZ",
+  "suspect": "qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.2",
+  "page": 101,
+  "excerpt": "الا الثوري فانه يجعل للذكر من ولد الام مثل حظ الانثيين فتصح عنده من اثني عشر",
+  "strength": "weak"
+ },
+ {
+  "rule": "a",
+  "claim": "claim:29ea40dd69a3e2b8",
+  "qawl": "qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.3",
+  "masala": "masala:faraid.b98.taswiyah_walad_al_umm_thakar_untha",
+  "holder": "الجميع إلا الثوري ومن أمات السبب",
+  "hukm": "JAIZ",
+  "where": "holder",
+  "excepted": "الثوري ومن امات السبب",
+  "other_claim": "claim:05945a766155882a",
+  "other_qawl": "qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.2",
+  "other_holder": "الثوري ومن أمات السبب",
+  "other_hukm": "JAIZ",
+  "suspect": "qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.2",
+  "page": 101,
+  "excerpt": "ومتى كان الاخوات أو الاخوة من واد الام فاتفق الجميع على التسوية بين ذكرهم وانثاهم الا الثوري ومن امات السبب",
+  "strength": "strong"
+ }
+]

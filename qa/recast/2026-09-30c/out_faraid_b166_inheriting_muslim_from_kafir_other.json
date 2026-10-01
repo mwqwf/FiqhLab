@@ -1,0 +1,6 @@
+{"qawl": "qawl:faraid.b166.inheriting_muslim_from_kafir.other",
+ "aqwal": [{"who": "معاذ بن جبل ومعاوية من الصحابة وسعيد بن المسيب ومسروق من التابعين وجماعة",
+            "madhhab": "other",
+            "hukm": "JAIZ",
+            "conditions": {"all": [{"var": "heir_is_muslim", "op": "eq", "value": true}, {"var": "deceased_is_kafir", "op": "eq", "value": true}]},
+            "excerpt": "وذهب معاذ بن جبل ومعاوية من الصحابة وسعيد بن المسيب ومسروق من التابعين وجماعة الى أن المسلم يرث الكافر"}]}

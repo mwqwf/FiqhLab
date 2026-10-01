@@ -107,4 +107,22 @@ class EngineFixesTest {
         // تغيير a إلى false يسقط الحكم إلى مجهول (لا صفَّ يغطّيه) فلا يصلح تمريناً
         assertNull(ExerciseGen(g, Evaluators(), seed = 1).whatIf("masala:m", "maliki"))
     }
+
+    @Test fun `سؤالُ النسبة لا يجمع قائلَين مختلفَين تحت مذهبٍ واحد`() {
+        // الجمهور وابن مسعود كلاهما `other` وحكماهما متناقضان؛ والحنفيّةُ قولٌ واحدٌ فيبقى خيارُها باسمها
+        val g = Graph.fromJsonl(
+            """{"entity":"Masala","id":"masala:m","bab_id":"bab:b","name_key":"text:m","variables":[]}""" + "\n" +
+                """{"entity":"Qawl","id":"qawl:o1","masala_id":"masala:m","madhhab":"other","ruling":{"hukm":"THABIT"}}""" + "\n" +
+                """{"entity":"Qawl","id":"qawl:o2","masala_id":"masala:m","madhhab":"other","ruling":{"hukm":"MUNTAFI"}}""" + "\n" +
+                """{"entity":"Qawl","id":"qawl:h","masala_id":"masala:m","madhhab":"hanafi","ruling":{"hukm":"THABIT"}}""" + "\n",
+        )
+        for (seed in 1..6) {
+            val ex = ExerciseGen(g, Evaluators(), seed).attribution("masala:m")!!
+            val refs = ex.options.map { it.ref }.toSet()
+            assertEquals(setOf("qawl:o1", "qawl:o2", "hanafi"), refs)
+            val right = (ex.correct as Answer.Choice).refs
+            if (ex.focus["hukm"] == "THABIT") assertEquals(setOf("qawl:o1", "hanafi"), right)
+            else assertEquals(setOf("qawl:o2"), right)
+        }
+    }
 }

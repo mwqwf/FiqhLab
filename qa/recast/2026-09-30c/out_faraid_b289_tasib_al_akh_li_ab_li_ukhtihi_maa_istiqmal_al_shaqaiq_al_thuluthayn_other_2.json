@@ -1,0 +1,30 @@
+{
+ "qawl": "qawl:faraid.b289.tasib_al_akh_li_ab_li_ukhtihi_maa_istiqmal_al_shaqaiq_al_thuluthayn.other.2",
+ "aqwal": [
+  {
+   "who": "ابن مسعود ومن تبعه",
+   "madhhab": "other",
+   "hukm": "MUNTAFI",
+   "conditions": {
+    "all": [
+     {
+      "var": "istiqmal_al_shaqaiq_al_thuluthayn",
+      "op": "eq",
+      "value": true
+     },
+     {
+      "var": "wujud_akhawat_li_ab",
+      "op": "eq",
+      "value": true
+     },
+     {
+      "var": "wujud_dakar_li_ab",
+      "op": "eq",
+      "value": true
+     }
+    ]
+   },
+   "excerpt": "الا ما كان من خلاف ابن مسعود ومن تبعه لسائر الصحابة والفقهاء. في ولد الاب إذا استكمل الاخوات من الابوين اثنين فانه جعل البقي للذكر من ولد الاب دون الاناث"
+  }
+ ]
+}

@@ -6,19 +6,24 @@ package app.fiqhlab.engine
  */
 enum class Plan { FREE, PRO }
 
-enum class Feature(val pro: Boolean) {
+/**
+ * [shipped]: هل الميزةُ في الإصدار فعلاً؟ شاشةُ الاشتراك لا تعرض إلا ما شُحن (تدقيق Play 2026-09-30):
+ * كانت تبيع «إحالة كل خطوة» (تنتظر M5.3) و«ماذا لو؟ المركّبة» (التمرين يغيّر واقعةً واحدة)
+ * و«التصدير» (غير مبنيّ مدفوعاً، والنسخ الاحتياطيّ مجانيّ للجميع)، وتعِد مجاناً بالحلّال المخفيّ في الإصدار.
+ */
+enum class Feature(val pro: Boolean, val shipped: Boolean = true) {
     REFERENCE(false),
     SEARCH(false),
     BASIC_EXERCISES(false),
     LEVEL_MAP_BASIC(false),
-    SOLVER_SHORT_STEPS(false),
+    SOLVER_SHORT_STEPS(false, shipped = false),   // الحلّال في حزمة التطوير وحدها حتى M5.3 (Lab.kt)
     UNLIMITED_EXERCISES(true),
     TARGETED_PRACTICE(true),
-    COMPOUND_WHAT_IF(true),
+    COMPOUND_WHAT_IF(true, shipped = false),      // WhatIf يغيّر واقعةً واحدة لا مركّبة
     LEVEL_MAP_DETAILED(true),
     DEEP_LENSES(true),
-    STEP_REFERENCES(true),
-    EXPORT(true),
+    STEP_REFERENCES(true, shipped = false),       // تنتظر M5.3
+    EXPORT(true, shipped = false),                // التصدير المدفوع (MONETIZATION §2.8) لم يُبنَ
 }
 
 object Capabilities {

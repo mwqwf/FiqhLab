@@ -1,6 +1,5 @@
 package app.fiqhlab
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Column
@@ -23,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Feature
 import app.fiqhlab.engine.Plan
@@ -47,33 +45,32 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
     val plan by billing.plan.collectAsState()
     LaunchedEffect(Unit) { billing.refresh(ui.prefs) }
     LaunchedEffect(plan) { ui.plan = plan }      // الشراء يظهر أثره في كل الشاشات بلا إعادة تشغيل
-    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
-        Text(stringResource(R.string.pro_title), style = MaterialTheme.typography.titleLarge)
+        Title(stringResource(R.string.pro_title))
         Text(stringResource(R.string.plan_label, codeText("plan", plan.name.lowercase())))
 
         Section(stringResource(R.string.pro_free_forever))
-        Feature.entries.filter { !it.pro }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
+        Feature.entries.filter { !it.pro && it.shipped }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
         Section(stringResource(R.string.pro_included))
-        Feature.entries.filter { it.pro }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
+        Feature.entries.filter { it.pro && it.shipped }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
         Text(stringResource(R.string.free_daily, Capabilities.FREE_DAILY_EXERCISES),
-            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.xs))
 
         Section(stringResource(R.string.pro_plans))
         when {
             available == false -> Text(stringResource(R.string.pro_unavailable))
             offers.isEmpty() -> Text(stringResource(R.string.pro_no_products))
             else -> offers.forEach { o ->
-                Button({ (ctx as? Activity)?.let { billing.buy(it, o) } }, Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Text(codeText("offer", if (o.lifetime) "lifetime" else o.id) + " — " + o.price +
-                        (if (o.trial) " · " + stringResource(R.string.pro_trial) else ""))
+                Button({ ctx.findActivity()?.let { billing.buy(it, o) } }, Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
+                    Text(offerLabel(o))
                 }
             }
         }
         // سياسة اشتراكات Play: ما يحدث بعد التجربة يُقال بجوار زرّ الشراء لا في صفحةٍ بعيدة
         if (offers.any { it.trial }) Text(stringResource(R.string.pro_trial_terms), style = MaterialTheme.typography.bodySmall)
         if (plan == Plan.PRO) {
-            OutlinedButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(ctx)))) }, Modifier.fillMaxWidth()) {
+            OutlinedButton({ runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(ctx)))) } }, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.pro_manage))
             }
         }
@@ -87,7 +84,41 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
         }
         Section(stringResource(R.string.terms_title))
         Text(stringResource(R.string.terms_body))
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s))
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall)
     }
+}
+
+/**
+ * وسمُ زرّ الخطة: اسمُها ثم سعرُها ودورتُه، ثم مدّةُ التجربة إن كانت (سياسة اشتراكات Play: تُقال قبل الشراء).
+ * الاسمُ من دورة الفوترة لا من معرّف الخطة الخام في Console، فلا يظهر للمستخدم معرّفٌ لاتينيّ (INV-11).
+ * مثال: «سنوي — 24.99 US$ كلّ سنة · تجربة مجانية مدّتها 7 أيام».
+ */
+@Composable
+private fun offerLabel(o: Billing.Offer): String {
+    val period = o.period?.lowercase()
+    val name = when {
+        o.lifetime -> stringResource(R.string.offer_lifetime)
+        period == "p1m" -> stringResource(R.string.offer_monthly)
+        period == "p1y" -> stringResource(R.string.offer_annual)
+        else -> optionalText("offer_${o.id}") ?: stringResource(R.string.offer_plan)
+    }
+    val cycle = if (o.lifetime) stringResource(R.string.pro_one_time)
+        else period?.let { optionalText("every_$it") }?.let { stringResource(R.string.pro_every, it) }
+    val trial = if (!o.trial) null
+        else o.trialPeriod?.lowercase()?.let { optionalText("period_$it") }?.let { stringResource(R.string.pro_trial_len, it) }
+            ?: stringResource(R.string.pro_trial)
+    return buildString {
+        append(name).append(" — ").append(o.price)
+        cycle?.let { append(' ').append(it) }
+        trial?.let { append(" · ").append(it) }
+    }
+}
+
+/** نصُّ مفتاحٍ إن وُجد، وإلا null (لا معرّفَ خاماً على الشاشة). */
+@Composable
+private fun optionalText(key: String): String? {
+    val ctx = LocalContext.current
+    val id = ctx.resources.getIdentifier(key, "string", ctx.packageName)
+    return if (id != 0) ctx.getString(id) else null
 }

@@ -15,18 +15,34 @@
 - **فكُّ متغيّرٍ مشترك** (‏`split_var`): مسألةٌ قرأت تعريفَ متغيّرِ مسألةٍ أخرى لتصادم المفتاح في القطعة
   (انظر `extract.run`) ⇐ متغيّرٌ خاصٌّ بها بالمعرّف الذي يكتبه الاستخراجُ اليوم، وتُعاد شروطُها إليه.
 
+- **إعادةُ صياغة سؤال قيمةٍ ثنائياً** (‏`reframe`، D-128): سؤالٌ بـ«أم» («الثلثان أم النصف؟») رُمِّز بحكمٍ
+  ثنائيّ فجاء المعسكران المتضادّان كلاهما THABIT ⇒ «اتفاقٌ» في الواجهة وتمرينٌ جوابه خاطئ. يُعاد نصُّ
+  السؤال بلغتيه ثنائياً («هل فرضُ البنتين الثلثان؟») في مفتاحه نفسه (‏`review` يشتقّ المفتاح `.q` بالعُرف،
+  فلا مفتاحَ جديد)، و`provenance: machine` بصدق؛ ثم **كلُّ قولٍ يتغيّر رمزُه قولٌ جديدٌ بمعرّفٍ جديد R0**
+  (INV-08): دعواه الأصليّة على الموضع نفسه `disputed` بلا مدقّق، وبندُ طابورٍ «النموذج الثاني لم يوافق»
+  فيلتقطه `adjudicate export` في ورقةٍ عمياء؛ ودعاوى التعاضد (‏`deterministic:corroborate*`) لا تُنقل —
+  شهدت على الرمز القديم، وحملُها `disputed` كان سيُفعّلها بحكمٍ لم يرَ موضعها. والقديمُ تُقاعَد دعاواه بسببه.
+  والقولُ المركّب الذي لا يُقال برمزٍ واحد يُسقَط (‏`drop`) ويُوسم `unformulated:` كما في `recast`.
+  وإن كانت المسألةُ مشروحةً فُكّ ربطُ شرحها (بُني على الحقائق القديمة).
+- **حجبُ سؤال قيمةٍ لم يُصَغ بعد** (‏`hold`): وسمُ `value_question:held` في `tags` ⇐ `pack` يُخرجها من
+  الحزمة ويعدّها في البيان (‏`value_question_held`)، وحارسٌ يمنع تسرّبها. طريقُها P-012.
+
 ⛔ **والرتبةُ لا تُكتب باليد:** بعد كل تطبيقٍ تُحسب للأقوال الملموسة بـ`trust.compute_rank` وحده
 (لا تُرفع رتبةُ غيرها)، ويُكتب صفُّ جدول القرار للقول الجديد الذي فوق R0.
 ⛔ **وإن فسدت المدوّنة رُدّت الملفّات كما كانت.** والتطبيقُ معادٌ بلا أثر (idempotent).
 
-تشغيل: python -m fiqhlab_factory.curate apply [<pack>]     # يقرأ qa/curation.jsonl
+تشغيل: python -m fiqhlab_factory.curate apply [<pack>] [--plan FILE] [--dry-run]   # افتراضاً qa/curation.jsonl
         ثم: python -m fiqhlab_factory.claims --lock
+        `--dry-run` يطبّق على نسخةٍ مؤقّتةٍ من `claims/` والطابور ويطبع ما كان سيحدث، ولا يكتب في الحقيقية شيئاً.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import re
+import shutil
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -36,6 +52,13 @@ PLAN = ROOT / "qa" / "curation.jsonl"
 QUEUE = ROOT / "qa" / "review_queue.jsonl"
 RETIRED_ITEM = "بند متقاعد: قولُه مكرَّرٌ دُمج في غيره (D-107)"
 RANKS_FROM_TEXT = ("riwaya", "wajh", "qawl")  # «qawl»: قولا الإمام نصّاً («أحد قولي الشافعي») — لا رواية ولا وجه
+HELD = "value_question:held"        # سؤالُ قيمةٍ لم يُصَغ ثنائياً بعد: لا يُشحن (D-128 ← P-012)
+UNFORMULATED = "unformulated:"      # كما في `recast`: أُسقط من المسألة قولٌ لا يُقال برمزٍ واحد (INV-12)
+REFRAME_WRITER = "anthropic:claude-agent"   # كاتبُ خطّة الترميز الجديد — يُسجَّل في `extractor` بصدق
+REFRAME_VERSION = "curate.reframe.v1"
+REFRAME_MARK = "أُعيد ترميزه"       # علامةُ التقاعد في `history`
+EXPLAIN_FIELDS = ("explain_simple_key", "explain_expert_key")
+DROPPED_VAR = "dropped_var:"        # متغيّرُ رأيٍ حُذف من قيود الأقوال الحيّة بـ`reframe`؛ لا يُشحن مع المسألة
 
 
 class Store:
@@ -205,6 +228,196 @@ def split_var(store: Store, op: dict) -> bool:
     return True
 
 
+def _is_corroboration(k: dict) -> bool:
+    return str((k.get("extractor") or {}).get("model", "")).startswith("deterministic:corroborate")
+
+
+def _retire(k: dict, stamp: str, reason: str) -> None:
+    k["status"] = "retired"
+    k["history"] = k.get("history", []) + [f"{stamp} تقاعد: {reason}"]
+
+
+def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
+    """سؤالُ قيمةٍ ⇐ سؤالٌ ثنائيّ، وكلُّ قولٍ يتغيّر رمزُه ⇐ قولٌ جديدٌ R0 إلى الطابور (انظر رأس الوحدة)."""
+    from .extract import HUKMS
+    from .recast import fresh_id
+    from .review import DISPUTE
+    out = {"question": 0, "recoded": [], "dropped": [], "unlinked": [], "vars": []}
+    mf, m = store.find(op["masala"], "Masala")
+    if m.get("status") == "retired":
+        raise SystemExit(f"{m['id']}: مسألةٌ متقاعدة — لا يُعاد ترميزها")
+    why = str(op.get("why") or "").strip()
+    if not why:
+        raise SystemExit(f"{m['id']}: `reframe` بلا سببٍ صريح")
+    # ١) نصُّ السؤال بلغتيه في مفتاحه نفسه
+    for lang in ("ar", "en"):
+        body = str(op.get(f"question_{lang}") or "").strip()
+        if not body:
+            raise SystemExit(f"{m['id']}: نصُّ السؤال الجديد بـ{lang} مفقود (INV-11: مفتاح × لغة)")
+        if lang == "ar" and ("؟" not in body or re.search(r"(?:^|\s)أم\s+\S", body)):
+            raise SystemExit(f"{m['id']}: السؤالُ الجديد ليس ثنائياً (فيه «أم» أو بلا علامة استفهام): {body}")
+        _, t = store.find(f"{m['question_key']}.{lang}", "Text")
+        if t["body"] != body:
+            t["body"], t["provenance"] = body, "machine"   # ⛔ لا `machine+verified`: لم يشهد عليه محقّق
+            out["question"] += 1
+    recode, drops = op.get("recode") or {}, op.get("drop") or {}
+    for qid in list(recode) + list(drops):
+        _, q = store.find(qid, "Qawl")
+        if q["masala_id"] != m["id"]:
+            raise SystemExit(f"{qid}: ليس من أقوال {m['id']}")
+    if set(recode) & set(drops):
+        raise SystemExit(f"{m['id']}: قولٌ في `recode` و`drop` معاً")
+    # متغيّرُ الرأي (‏`value_questions`): يُحذف من قيود الأقوال ومن متغيّرات المسألة، وكلُّ قولٍ يقرؤه يُذكر
+    # في `recode` بحكمه للسؤال الثنائيّ (ولو بقي الحكمُ نفسَه: تغيّر القيدُ فهو قولٌ جديد)
+    var, new_cond = op.get("drop_var"), {}
+    if var:
+        from .value_questions import admits
+        readers = [q for q in store.all("Qawl") if q["masala_id"] == m["id"] and _live(store, q)
+                   and var in expr_vars(q["ruling"]["conditions"])]
+        if readers and var not in m.get("variables", []):
+            raise SystemExit(f"{m['id']}: لا تقرأ {var}")
+        missing = sorted(q["id"] for q in readers if q["id"] not in recode and q["id"] not in drops)
+        if missing:
+            raise SystemExit(f"{m['id']}: أقوالٌ تقرأ {var} ولم تُذكر في `recode`: {missing}")
+        c = load(store.base)
+        for q in readers:
+            if q["id"] not in recode:
+                continue
+            vals = admits(c, m, q["ruling"]["conditions"], var)
+            if len(vals) != 1:
+                raise SystemExit(f"{q['id']}: يقبل من {var} {vals!r} — لا معسكرَ واحداً له، فلا يُحذف المتغيّر")
+            nc = _without_var(q["ruling"]["conditions"], var, vals[0])
+            if nc == {"const": False}:
+                raise SystemExit(f"{q['id']}: قيدُه بعد حذف {var} لا يصدق أبداً")
+            new_cond[q["id"]] = nc
+    # ٢) الترميزُ الجديد: قولٌ جديدٌ بمعرّفٍ جديد، ودعواه الأصليّة `disputed` بلا مدقّق
+    for qid, spec in recode.items():
+        _, q = store.find(qid, "Qawl")
+        live = _live(store, q)
+        if not live:
+            continue  # طُبّق من قبل
+        hukm, rank = spec.get("hukm"), spec.get("rank")
+        if hukm not in HUKMS:
+            raise SystemExit(f"{qid}: حكمٌ غيرُ مسموح {hukm!r}")
+        cond = new_cond.get(qid, q["ruling"]["conditions"])
+        if hukm == q["ruling"]["hukm"] and cond == q["ruling"]["conditions"]:
+            raise SystemExit(f"{qid}: الرمزُ والقيدُ لم يتغيّرا ({hukm}) — القولُ يبقى بمعرّفه ولا يُذكر في `recode`")
+        if rank is not None and rank not in RANKS_FROM_TEXT:
+            raise SystemExit(f"{qid}: الرتبةُ في المذهب من نصّ المقتطف: {RANKS_FROM_TEXT} وحدها (لا {rank})")
+        if q.get("rationale_key"):
+            raise SystemExit(f"{qid}: للقول نصُّ تعليلٍ بُني على الرمز القديم — لا تفعله هذه الأداة")
+        own = [k for k in live if not _is_corroboration(k)]
+        if not own:
+            raise SystemExit(f"{qid}: لا دعوى أصليّةً حيّة (كلُّها تعاضد) — لا يُرمَّز قولٌ بلا موضعه")
+        nq = fresh_id(f"qawl:{m['id'][len('masala:'):]}.{q['madhhab']}", store.taken)
+        old = q["ruling"]["hukm"]
+        new_claims = []
+        for k in own:
+            ncid = "claim:" + hashlib.sha1(f"{k['locus_ids'][0]}|{nq}".encode()).hexdigest()[:16]
+            if ncid in store.taken:
+                raise SystemExit(f"{ncid}: معرّفُ دعوى مستعملٌ من قبل (INV-08)")
+            store.taken.add(ncid)
+            who = q.get("holder") or q["madhhab"]
+            new_claims.append(dict(
+                k, id=ncid, subject_ref=nq, statement=f"{who}: {hukm}", trust="R0", status="disputed",
+                verifier={"models": [], "agree": False},
+                extractor={"model": REFRAME_WRITER, "version": REFRAME_VERSION, "run": f"curate:{stamp}"},
+                history=[f"{stamp} {REFRAME_MARK} من {qid} ({old}←{hukm}"
+                         + (f"، وحُذف {var} من قيده" if cond != q["ruling"]["conditions"] else "")
+                         + f") بعد صياغة السؤال ثنائياً: {why}"
+                         f" — ينتظر تحكيماً أعمى"]))
+        for k in live:
+            _retire(k, stamp, f"{REFRAME_MARK}: {nq} ({old}←{hukm}) — "
+                              + ("دعوى تعاضدٍ على الرمز القديم، تُعاد في جولة تعاضد" if _is_corroboration(k) else why))
+        nqr = dict(q, id=nq, ruling=dict(q["ruling"], hukm=hukm, conditions=cond), claims=[k["id"] for k in new_claims],
+                   trust="R0")
+        if rank is not None:
+            nqr["rank_in_madhhab"] = rank
+        store.files[mf] += new_claims + [nqr]
+        store.drop_table_rows(qid)
+        _, locus = store.find(new_claims[0]["locus_ids"][0], "Locus")
+        queue[:] = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") == qid)]
+        queue.append({"why": DISPUTE, "qawl": nq, "excerpt": locus.get("excerpt", ""),
+                      "recoded_from": qid, "model": REFRAME_WRITER,
+                      "verifier": {"agree": False, "why": "أُعيد ترميزُ حكمه بعد صياغة سؤال مسألته ثنائياً — "
+                                                          "يُحكَّم بورقةٍ عمياء"}})
+        out["recoded"].append((qid, nq))
+    # ٣) القولُ المركّب: يُسقط ويُوسم (INV-12: لا يُوهم الاتفاق)
+    for qid, dwhy in drops.items():
+        _, q = store.find(qid, "Qawl")
+        live = _live(store, q)
+        if not live:
+            continue
+        if not str(dwhy or "").strip():
+            raise SystemExit(f"{qid}: `drop` بلا سبب")
+        for k in live:
+            _retire(k, stamp, f"{REFRAME_MARK}: لا يُقال برمزٍ واحدٍ للسؤال الثنائيّ — {dwhy}")
+        store.drop_table_rows(qid)
+        queue[:] = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") == qid)]
+        m["tags"] = sorted(set(m.get("tags", [])) | {f"{UNFORMULATED}{qid}"})
+        out["dropped"].append(qid)
+    if var and var in m.get("variables", []) and not any(
+            var in expr_vars(q["ruling"]["conditions"]) for q in store.all("Qawl")
+            if q["masala_id"] == m["id"] and _live(store, q)):
+        # ⛔ لا يُحذف من `variables` في المدوّنة: الأقوالُ المتقاعدة تقرؤه وتبقى للتاريخ (INV-08)، والمحمّلُ
+        #    يرفض قيداً على متغيّرٍ ليس من مسألته. فيُوسم، و`pack.drop_opinion_vars` يُخرجه من الحزمة.
+        tag = f"{DROPPED_VAR}{var}"
+        if tag not in m.get("tags", []):
+            m["tags"] = sorted(set(m.get("tags", [])) | {tag})
+            out["vars"] = [var]
+    # ٤) الشرحُ بُني على الحقائق القديمة: يُفكّ ربطُه (ويبقى نصُّه للتاريخ)
+    if out["recoded"] or out["dropped"]:
+        for f in EXPLAIN_FIELDS:
+            if m.pop(f, None):
+                out["unlinked"].append(f)
+    return out
+
+
+def _without_var(e: dict, var: str, value) -> dict:
+    """القيدُ بعد حذف متغيّر الرأي: كلُّ ذرّةٍ عليه تُقيَّم بقيمة معسكر القائل، ثم يُبسَّط."""
+    from .value_questions import holds
+    if "var" in e:
+        return {"const": holds(e, {var: value})} if e["var"] == var else e
+    if "not" in e:
+        x = _without_var(e["not"], var, value)
+        return {"const": not x["const"]} if "const" in x else {"not": x}
+    for k, unit, zero in (("all", True, False), ("any", False, True)):
+        if k in e:
+            xs = [_without_var(x, var, value) for x in e[k]]
+            if any(x.get("const") is zero and len(x) == 1 for x in xs):
+                return {"const": zero}
+            xs = [x for x in xs if not (x.get("const") is unit and len(x) == 1)]
+            return {"const": unit} if not xs else xs[0] if len(xs) == 1 else {k: xs}
+    return e
+
+
+def hold(store: Store, op: dict) -> tuple[bool, list[str]]:
+    _, m = store.find(op["masala"], "Masala")
+    if not str(op.get("why") or "").strip():
+        raise SystemExit(f"{m['id']}: `hold` بلا سببٍ صريح")
+    if HELD in m.get("tags", []):
+        return False, []
+    m["tags"] = sorted(set(m.get("tags", [])) | {HELD})
+    # ⛔ والشرحُ بُني على أنّ أقوالها تامّةٌ مصوغة: يُفكّ ربطُه، و`pack` يُسقط نصوصَه مع المسألة
+    return True, [f for f in EXPLAIN_FIELDS if m.pop(f, None)]
+
+
+def _as_accepted(c, fresh: set[str]) -> list[str]:
+    """حارسُ الاتّساق يتخطّى R0: فيُمتحن الجديدُ **كأنه قُبل** (كما في `recast`)، وإلا مرّ الآن واحمرّ بعد التحكيم."""
+    from .trust import consistency
+    now = set(consistency(c))
+    for q in fresh:
+        if q in c.entities:
+            c.entities[q] = dict(c.entities[q], trust="R1")
+    return [x for x in consistency(c) if x not in now]
+
+
+def _guards(c) -> list[str]:
+    """حرّاسُ المعجم والترجمة (‏`i18n.guard`) والثقة والاتّساق (‏`trust.guard`) — يُقارن ما بعدُ بما قبلُ."""
+    from . import i18n, trust
+    return i18n.guard(c) + trust.guard(c)
+
+
 def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue_path: Path | None = None,
           stamp: str | None = None) -> dict:
     from .review import _rows, _with_table
@@ -215,8 +428,10 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
     queue = _rows(qpath)
     before = {f: f.read_text(encoding="utf-8") for f in store.files}
     q_before = qpath.read_text(encoding="utf-8") if qpath.exists() else None
-    stats = {"rehomed": [], "duplicates": 0, "retired_masail": 0, "ranks": 0, "split_vars": 0}
+    stats = {"rehomed": [], "duplicates": 0, "retired_masail": 0, "ranks": 0, "split_vars": 0,
+             "questions": 0, "recoded": [], "dropped": [], "unlinked": [], "held": 0, "vars": []}
     touched: set[str] = set()
+    guarded = False   # إعادةُ الترميز والحجبُ يمرّان بحرّاس الترجمة والثقة والاتّساق قبل أن يُقبلا
     for op in ops:
         kind = op["op"]
         if kind == "rehome":
@@ -234,6 +449,22 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             stats["ranks"] += set_rank(store, op)
         elif kind == "split_var":
             stats["split_vars"] += split_var(store, op)
+        elif kind == "reframe":
+            if not guarded:
+                guard_before, guarded = _guards(load(base)), True
+            r = reframe(store, op, stamp, queue)
+            stats["questions"] += r["question"]
+            stats["recoded"] += r["recoded"]
+            stats["dropped"] += r["dropped"]
+            stats["unlinked"] += [(op["masala"], f) for f in r["unlinked"]]
+            stats["vars"] += r["vars"]
+            touched |= {x for pair in r["recoded"] for x in pair} | set(r["dropped"])
+        elif kind == "hold":
+            if not guarded:
+                guard_before, guarded = _guards(load(base)), True
+            changed, unlinked = hold(store, op)
+            stats["held"] += changed
+            stats["unlinked"] += [(op["masala"], f) for f in unlinked]
         else:
             raise SystemExit(f"عمليةٌ مجهولة: {kind}")
 
@@ -267,6 +498,11 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
     c = load(base)
     if c.errors:
         restore(c.errors)
+    if guarded:
+        fresh = [e for e in _guards(c) if e not in guard_before]
+        fresh += _as_accepted(load(base), {n for _, n in stats["recoded"]})
+        if fresh:
+            restore(fresh)
     qpath.parent.mkdir(parents=True, exist_ok=True)
     qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in queue), encoding="utf-8")
     stats["ranks_now"] = {q: c.entities[q]["trust"] for q in sorted(touched) if q in c.entities}
@@ -277,16 +513,51 @@ def main(argv: list[str]) -> int:
     if not argv or argv[0] != "apply":
         print(__doc__)
         return 2
-    pack = argv[1] if len(argv) > 1 else "faraid"
-    ops = [json.loads(ln) for ln in PLAN.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    rest = [a for i, a in enumerate(argv[1:], 1) if not a.startswith("--") and not argv[i - 1] == "--plan"]
+    pack = rest[0] if rest else "faraid"
+    plan = Path(opts["--plan"]) if "--plan" in opts else PLAN
+    ops = [json.loads(ln) for ln in plan.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    if "--dry-run" in argv:
+        # ⛔ لا كتابةَ ولا ردَّ في الحقيقية: تُنسخ `claims/` كلُّها (ومعها `common/` والقفل) والطابور إلى
+        #    مجلّدٍ مؤقّت، ويُطبَّق هناك، ويُطبع ما كان سيحدث — ثم يُمحى المؤقّت.
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "claims"
+            shutil.copytree(ROOT / "claims", base)
+            queue = Path(tmp) / "review_queue.jsonl"
+            if QUEUE.exists():
+                shutil.copy(QUEUE, queue)
+            stats = apply(ops, pack, base=base, queue_path=queue)
+            print("(تجربة على نسخةٍ مؤقّتة — لم يُكتب في claims/ ولا qa/ شيء)")
+            _say(stats)
+            # وما يبقى بعد الخطّة من «متغيّر الرأي» غيرَ محجوب: يجب أن يكون صفراً قبل التطبيق
+            from .value_questions import scan
+            left = [f for f in scan(load(base), pack) if HELD not in f["tags"]]
+            print(f"  متغيّرُ الرأي بعد الخطّة (غيرُ محجوب): {len(left)}"
+                  + "".join(f"\n    {f['masala']} ({f['var']})" for f in left))
+        return 0
     stats = apply(ops, pack)
+    _say(stats)
+    return 0
+
+
+def _say(stats: dict) -> None:
     for old, new in stats["rehomed"]:
         print(f"  نُقل {old} ⇐ {new}")
     print(f"✓ التصحيح: نُقل {len(stats['rehomed'])} قولاً · تقاعد {stats['duplicates']} مكرَّراً · "
           f"{stats['retired_masail']} مسألةً مدموجة · {stats['ranks']} رتبةً في المذهب · {stats['split_vars']} متغيّراً مفكوكاً")
+    for old, new in stats["recoded"]:
+        print(f"  أُعيد ترميزه {old} ⇐ {new} (R0 إلى الطابور)")
+    for q in stats["dropped"]:
+        print(f"  أُسقط {q} ووُسمت مسألتُه {UNFORMULATED}")
+    for m, f in stats["unlinked"]:
+        print(f"  فُكّ ربطُ {f} عن {m}")
+    for v in stats["vars"]:
+        print(f"  حُذف متغيّرُ الرأي {v} من قيود الأقوال الحيّة (ووُسمت مسألتُه {DROPPED_VAR})")
+    print(f"✓ سؤالُ القيمة: {stats['questions']} نصَّ سؤالٍ أُعيد · {len(stats['recoded'])} قولاً أُعيد ترميزه · "
+          f"{len(stats['dropped'])} أُسقط · {stats['held']} مسألةً حُجبت ({HELD})")
     for q, r in stats["ranks_now"].items():
         print(f"  {r}  {q}")
-    return 0
 
 
 if __name__ == "__main__":

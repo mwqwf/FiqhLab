@@ -1,0 +1,46 @@
+== python -m fiqhlab_factory.curate apply faraid --plan ../qa/lint/d140/value_plan.jsonl --dry-run
+(تجربة على نسخةٍ مؤقّتة — لم يُكتب في claims/ ولا qa/ شيء)
+✓ التصحيح: نُقل 0 قولاً · تقاعد 0 مكرَّراً · 0 مسألةً مدموجة · 0 رتبةً في المذهب · 0 متغيّراً مفكوكاً
+  أُعيد ترميزه qawl:faraid.b206.inheritance_eligibility_from_missing_person.other ⇐ qawl:faraid.b206.inheritance_eligibility_from_missing_person.other.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b298.ilhag_al_walad_bila_dukhul.hanafi ⇐ qawl:faraid.b298.ilhag_al_walad_bila_dukhul.hanafi.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b298.ilhag_al_walad_bila_dukhul.maliki ⇐ qawl:faraid.b298.ilhag_al_walad_bila_dukhul.maliki.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b298.ilhag_awlad_al_zina.other ⇐ qawl:faraid.b298.ilhag_awlad_al_zina.other.3 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b298.ilhag_awlad_al_zina.other.2 ⇐ qawl:faraid.b298.ilhag_awlad_al_zina.other.4 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.maliki ⇐ qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.maliki.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.other ⇐ qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.other.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.shafii ⇐ qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.shafii.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.hanafi ⇐ qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.hanafi.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.maliki ⇐ qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.maliki.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.other ⇐ qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.other.2 (R0 إلى الطابور)
+  أُعيد ترميزه qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.shafii ⇐ qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.shafii.2 (R0 إلى الطابور)
+✓ سؤالُ القيمة: 0 نصَّ سؤالٍ أُعيد · 12 قولاً أُعيد ترميزه · 0 أُسقط · 0 مسألةً حُجبت (value_question:held)
+  R0  qawl:faraid.b206.inheritance_eligibility_from_missing_person.other
+  R0  qawl:faraid.b206.inheritance_eligibility_from_missing_person.other.2
+  R0  qawl:faraid.b298.ilhag_al_walad_bila_dukhul.hanafi
+  R0  qawl:faraid.b298.ilhag_al_walad_bila_dukhul.hanafi.2
+  R0  qawl:faraid.b298.ilhag_al_walad_bila_dukhul.maliki
+  R0  qawl:faraid.b298.ilhag_al_walad_bila_dukhul.maliki.2
+  R0  qawl:faraid.b298.ilhag_awlad_al_zina.other
+  R0  qawl:faraid.b298.ilhag_awlad_al_zina.other.2
+  R0  qawl:faraid.b298.ilhag_awlad_al_zina.other.3
+  R0  qawl:faraid.b298.ilhag_awlad_al_zina.other.4
+  R0  qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.maliki
+  R0  qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.maliki.2
+  R0  qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.other
+  R0  qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.other.2
+  R0  qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.shafii
+  R0  qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.shafii.2
+  R0  qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.hanafi
+  R0  qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.hanafi.2
+  R0  qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.maliki
+  R0  qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.maliki.2
+  R0  qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.other
+  R0  qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.other.2
+  R0  qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.shafii
+  R0  qawl:faraid.b304.jarr_wala_al_banin_bi_itq_al_ab.shafii.2
+  متغيّرُ الرأي بعد الخطّة (غيرُ محجوب): 0
+
+== محاكاةٌ على نسخةٍ مؤقّتة من claims/ (curate.apply ثم الكواشف؛ لم يُكتب في claims/ شيء)
+hukm_class بعد الخطّة: 2 إطلاقان، كلاهما في مسألةٍ محجوبة لا تُشحن (claim:761e4b8f2a4bc9f9 في b182 · value_question:held، وclaim:c7f18cf3e3fe7807 في b298.iqrar_al_ibn_al_wahid_bi_akh · camp_lost:held)
+hukm_class_guard بعد الخطّة: 0
+split_rulings_guard بعد الخطّة: 0 (الأقوال الجديدة disputed حتى التحكيم) — وبعد التحكيم يلزم إعفاء claim:0ff8bbced053524a خلفاً لـclaim:03d5036f1c4d946b (qa/lint/d140/split_exempt_proposed.jsonl)

@@ -1,0 +1,6 @@
+{"qawl": "qawl:faraid.b130.miraath_al_mukatab.hanbali",
+ "aqwal": [
+  {"who": "عمر وزيد بن ثابت وابن عمر وعائشة وأم سلمة وعمر بن عبد العزيز", "madhhab": "other", "hukm": "LA_YAJUZ",
+   "conditions": {"var": "has_remaining_dirham", "op": "eq", "value": true},
+   "excerpt": "انه عبد ما بقي عليه درهم لا يرث ولا يورث يروى ذلك عن عمر وزيد بن ثابت وابن عمر وعائشة وأم سلمة وعمر بن عبد العزيز"}
+ ]}

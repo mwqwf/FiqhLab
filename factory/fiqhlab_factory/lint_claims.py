@@ -1,0 +1,1419 @@
+"""كواشفُ حتميّةٌ بلا نموذج على الدعاوى النشطة كلّها (D-134 §١) — لا عائلةَ لها.
+
+**العلّة:** التدقيقُ البصريّ الثاني (`faraid.v2`) كشف ~5٪ خطأً حقيقياً في أنواعٍ لا يراها مسحُ D-128، وقد
+قبلها الحكّامُ العميان من قبل؛ والمستخرِجُ والحكّامُ والمدقّقُ كلُّهم من عائلة Claude — نقطةُ عمى مشتركة لا
+يسدّها إلا فحصٌ حتميّ. فهذه ثلاثةُ كواشف، كلٌّ يقرأ الدعوى وموضعَها ونصَّ الطبعة في المخزن (مقاطع `author`
+وحدها: ‏`other_work` في المغني هو «الشرح الكبير» غالباً، ونسبتُه إلى المتن عطبُ D-014):
+
+١. **إثباتُ القائل** (‏`holders`): كلُّ علَمٍ في حقل `holder` يرد في نصّ صفحة الموضع أو المجاورة لها (±1).
+   يُقسَّم القائلُ أعلاماً (على «و» و«،» والأقواس)، وتُنزع القيودُ («في رواية…»، «ومعه»، «قياس قول»…)،
+   وتُستثنى الأوصافُ الجماعية (الجمهور، أهل العراق، عامة الفقهاء، المنزلون…). وصيغُ العلَم من `explain.FIGURES`
+   (لا يُعدَّل هنا — عليه يقوم ستر الأعلام في `explain`) ومن جدولٍ محلّيٍّ للألقاب والكنى.
+   ⚠️ **الأسماءُ الملتبسة بعد التطبيع** («علي» = «على»، «مالك»، «الحسن»، «عطاء»، «شريك»…) لا تُثبَت بمجرّد
+   ورودها: تلزمها قرينةُ علَم (قال/عن/مذهب/قول قبلها، أو «بن»/«رضي» بعدها، أو علَمٌ مجاورٌ في سردٍ بالواو).
+   **قاعدةُ المذهب (تُطبَّق على الجميع):** قولٌ حنبليٌّ قائلُه «أحمد» في المغني يُثبَت بألقابه
+   (أحمد، أبو عبد الله، إمامنا، ابن حنبل) وحدها — «ولنا» و«المذهب» لا تُثبت علَماً، فيُعلَّم ويُصنَّف باليد.
+   وهو وحده يصير **حارسَ بناء** (‏`guard`) بعد التنظيف.
+٢. **الاستثناءُ المقطوع** (‏`cut_exceptions`): المقتطفُ يتبعه في نصّ المخزن خلال خمس كلماتٍ «إلا/إلا أن/إلا ما/
+   غير/سوى/لكن/خلافاً/ما عدا/خلا» — فيُنسب الحكمُ إلى من استُثني منه (‏`7a6b8b8f`: «في قول الجميع» ← «إلا الثوري»).
+   تُفحص كلُّ مواضع المقتطف في الصفحة (القصيرُ يتكرّر)، والصفحةُ التالية تُوصل بها لحدّ الصفحة.
+٣. **السؤالُ غيرُ الثنائيّ بحكمٍ ثنائيّ** (‏`nonbinary`): سؤالٌ لا يُجاب بنعم/لا («كيف/كم/بكم/ما مقدار/ما فرض/لمن/
+   من يستحق…») بلا «هل»، وأقوالُه برمزٍ ثنائيٍّ — فتعرض الواجهةُ «جواب السؤال: نعم» لسؤال «كيف يُقسم؟».
+   الأساسيُّ: THABIT/MUNTAFI/JAIZ/LA_YAJUZ؛ وما سواها من الأحكام يُعدّ ثانوياً ولا يُخفى. و«ما حكم…» في سلّةٍ
+   مستقلّة (لفظُ الحكم هو الجواب)، و«أم» من شأن `value_questions`.
+
+**D-137 (بعد الورقة البصرية الثالثة) — ثلاثةُ كواشف أخرى، معيارُها مكتوبٌ قبل تشغيلها في `qa/audits/D137_criterion.md`:**
+٤. **صنفُ الرمز ≠ صنفُ السؤال** (‏`hukm_class`): فعلُ السؤال بعد «هل» يحدّد الرموز المسموحة (يمنع/يحجب/يسقط/يبطل ⇐
+   THABIT/MUNTAFI/MANI؛ يجوز/يصحّ ⇐ أحكامُ الجواز والصحّة؛ يرث/يعصّب/يستحقّ ⇐ THABIT/MUNTAFI)، وما لا يُصنَّف يُعدّ.
+   ويصير **حارسَ بناء** (‏`hukm_class_guard`) — لا يُربط هنا.
+   **ملحقُ D-140** (‏`qa/audits/D140_criterion.md`، بعد `faraid.v5`): SABAB/SHART لا يُجيبان أيَّ سؤال «هل» وMANI لا يُجيب إلا
+   «يمنع/يحجب/يسقط» — يُطلقان بلا شرط صنف (‏`rule: forbidden`)؛ وصنفُ ثبوتٍ جديد (يجرّ/يختصّ/يملك/يثبت/يلحق/يأخذ…).
+٥. **وصفٌ بلا سند** (‏`unsupported_qualifiers`): كلُّ قيدٍ وصفيٍّ في القائل (بين قوسين، أو ذيلُ «في …») وكلُّ `rank_in_madhhab`
+   غيرُ `unknown` يرد سندُه في **جملة المقتطف** (نافذةٌ تقف عند الحدود)، ولا يُعدّ سنداً لفظٌ يتبعه «عن» علَمٍ آخر.
+٦. **تناقضُ الاستثناء** (‏`exception_conflicts`): «إلا X» في القائل أو المقتطف وX قائلٌ بالرمز نفسه، أو مقتطفٌ يبدأ
+   «إلا فلان…» ورمزُه رمزُ المستثنى منه.
+
+**D-139 (بعد الورقة البصرية الرابعة) — كاشفٌ سابع، معيارُه في `qa/audits/D139_criterion.md`:**
+٧. **الحكمُ المفصَّل** (‏`split_rulings`): في نافذةٍ ضيّقة حول المقتطف («،» لا تقطعها) علامةُ تفصيلٍ تمسّه («إن كان … وإن…»،
+   «فإن … وإلا»، «إن … وإن لم»، «بـX/بغير X»، «في حال … وفي حال»، «إمّا … وإمّا»)، والقولُ بلا قيد أو بقيدٍ ثابت أو بقيدٍ لا يشترك
+   اسمُ متغيّره مع ألفاظ الفرعين. ويصير **حارسَ بناء** (‏`split_rulings_guard`) — لا يُربط هنا.
+
+**D-141 (بعد الورقة البصرية السادسة) — كاشفٌ ثامن، معيارُه في `qa/audits/D141_criterion.md`:**
+٨. **السؤالُ المركّب** (‏`compound_questions`): سؤالٌ يجمع محمولين لا يصحّ لهما رمزٌ واحد — فعلان بعد «هل» («يرث أو يورث»،
+   «ويجب/ويثبت»)، أو استفهامان («ما حكم … وما يجب…»)، أو أثران شرعيّان («يثبت النسب والميراث»). يُطلق على المسألة لا الدعوى،
+   ويصير **حارسَ بناء** (‏`compound_questions_guard`، إعفاءٌ بالمسألة وسببها) — لا يُربط هنا. **وملحقُه (أ)** قاعدةُ `no_hal`:
+   سؤالٌ لا يبدأ بـ«هل» ولا يحويها في جملته الأخيرة («من يثبت له…؟»، «ما حكم…؟») يُعلَّم ليُصنَّف باليد.
+
+تشغيل: python -m fiqhlab_factory.lint_claims [<pack>] [--json DIR]
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+from .arabic import normalize
+from .claims import ROOT, Corpus, load
+from .explain import FIGURES
+
+STORE = ROOT / "factory" / "store"
+HEADER = re.compile(r"المغني والشرح الكبير")
+SOURCES = ("al-mughni", "bidayat-al-mujtahid")
+
+# ─────────────────────────────── المخزن ───────────────────────────────
+
+
+def load_store(base: Path | None = None) -> dict[tuple[str, int], list[str]]:
+    """(المصدر، الصفحة) ← نصوصُ مقاطع المؤلّف مطبَّعةً. ‏`other_work`/`modern_addition` لا تُثبت شيئاً."""
+    base = base or STORE
+    out: dict[tuple[str, int], list[str]] = {}
+    for s in SOURCES:
+        f = base / f"{s}.jsonl"
+        if not f.exists():
+            continue
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            d = json.loads(ln)
+            if d.get("origin", "author") != "author":
+                continue
+            # ترويسةُ الصفحة («١٠ تعصيب … (المغني والشرح الكبير)») تفصل «ابن» آخرَ الصفحة عن «مسعود» أوّلَ التالية
+            lines = [x for x in d["text"].splitlines() if not HEADER.search(x) or len(x) > 160]
+            out.setdefault((s, d["page"]), []).append(normalize("\n".join(lines)))
+    return out
+
+
+def _src(locus: dict) -> str:
+    return locus["source_id"].split(":", 1)[1]
+
+
+def _page(store: dict, src: str, page: int) -> str:
+    return " ".join(store.get((src, page), []))
+
+
+def _pages(store: dict, src: str, page: int) -> str:
+    """الصفحةُ والمجاورتان متّصلةً بترتيبها — العلَمُ قد ينقسم على حدّ الصفحة."""
+    return " ".join(_page(store, src, p) for p in (page - 1, page, page + 1))
+
+
+# ─────────────────────────────── الأعلام ───────────────────────────────
+
+# أوصافٌ جماعيّة: لا علَمَ فيها يُثبَت (تُطابَق على الجزء المطبَّع بعد نزع الواو)
+COLLECTIVE = re.compile(
+    r"(?:^|\s)(?:الجمهور|جمهور|الجميع|جميع|الجماعه|جماعه|سائر|ساير|عامه|عموم|اكثر|الاكثرون|الاقل|اهل|اصحاب|اصحابه|"
+    r"اصحابنا|واصحابه|صاحباه|صاحبا|موافقوه|وموافقوه|تابعه|تبعه|غيرهم|غيره|اخرون|وهم|قوم|طايفه|طائفه|بعض|الصحابه|"
+    r"الفقهاء|فقهاء|العلماء|علماء|المنزلين|المنزلون|الكوفيون|الكوفيين|البصريين|البصريون|الشيعه|الخوارج|العبادله|"
+    r"التابعين|الامصار|اجماع|الاجماع|اتفاق|المورثين|من|احد|الوجه|الوجهين|الحنفيه|المالكيه|الشافعيه|الحنابله|"
+    r"الظاهريه|ظاهر|النص)(?:\s|$)")
+# المؤلفُ نفسُه («صاحب المغني»، «المؤلف» في استدلاله «ولنا»): قائلٌ يُثبته الكتابُ بكونه كلامَه، لا علَمٌ يُطلب في الصفحة
+AUTHOR = re.compile(r"(?:^|\s)(?:المولف|المصنف|صاحب (?:المغني|الكتاب|البدايه|بدايه المجتهد))(?:\s|$)")
+# قيودٌ تُنزع من طرف الجزء: ما بعدها ليس قائلاً
+QUAL_TAIL = re.compile(r"\s+(?:في|فى|قبل|بعد)\s.*$")
+QUAL_HEAD = re.compile(r"^(?:روايه عن|روايه|في روايه|بحكايه|حكايه|كما حكاه|قياس قول|اختاره|اختيار|ومعه|معه|رضي الله عنه)\s+")
+# ما في الأقواس: قيدٌ (رواية/موضع) يُحذف كلُّه، وإلا فهو أعلامٌ مضافة
+PAREN_QUAL = re.compile(r"روايه|روايتين|(?:^|\s)في\s|ظاهر|المشهور|الصحيح|المنصوص|احتمال|القديم|ولنا|شاذ|اجماع|حكاه|"
+                        r"(?:^|\s)عن\s|لا نعلم|خلاف|القايلون")
+
+# ألقابٌ وكنًى (محلّيّة؛ ‏`explain.FIGURES` لا يُمسّ): كلُّ مجموعةٍ صيغٌ لعلَمٍ واحد
+TITLES: list[tuple[str, ...]] = [
+    ("احمد", "ابن حنبل", "احمد بن حنبل", "ابو عبد الله", "ابي عبد الله", "ابا عبد الله", "امامنا",
+     "ابو عبد الله احمد بن حنبل"),
+    ("الخرقي", "ابو القاسم", "ابي القاسم"),
+    ("ابو بكر", "ابي بكر", "ابا بكر", "الصديق", "ابو بكر الصديق"),
+    ("ابراهيم", "النخعي", "ابراهيم النخعي"),
+    ("داود", "الظاهري", "اهل الظاهر"),
+    ("ابن سيرين", "محمد بن سيرين"),
+    ("اللولوي", "الاولوي", "الحسن بن زياد"),
+    ("سعيد بن جبير", "ابن جبير"),
+    ("ابن جرير", "الطبري"),
+    ("ابن مسعود", "عبد الله بن مسعود", "عبد الله"),
+    ("ابن عباس", "عبد الله بن عباس"),
+    ("زيد", "زيد بن ثابت"),
+    ("علي", "علي بن ابي طالب"),
+    ("عمر", "عمر بن الخطاب"),
+    ("عثمان", "عثمان بن عفان"),
+    ("معاذ", "معاذ بن جبل"),
+    ("الحسن", "الحسن البصري"),
+    ("ابن شهاب", "الزهري"),
+    ("ضرار", "ضرار بن صرد"),          # فرضيّو الكوفة كما يسمّيهم المغني في باب ذوي الأرحام
+    ("نعيم", "نعيم بن حماد"),
+    ("يحيي بن ادم", "ابن ادم"),
+]
+# بعد التطبيع تلتبس بلفظٍ عامّ («على» ← «علي»، «مالك» المالك، «الحكم»…): لا تُثبَت بلا قرينة
+AMBIGUOUS = {"علي", "مالك", "الحكم", "شريك", "عطاء", "الحسن", "صالح", "محمد", "عبد الله", "عبدالله", "زيد",
+             "حماد", "سعيد", "ابراهيم", "عمر", "القاضي", "معاذ", "جابر", "حميد", "نعيم", "ضرار", "عثمان"}
+# اصطلاحُ المغني: المتنُ «( مسألة ) قال ( … )» كلامُ الخرقي وإن لم يسمّه — يُثبَت إن سبقت المقتطفَ في 400 حرف
+MATN = re.compile(r"مس[اي]له\s*\)?\s*[:،]?\s*قال")
+CUE_BEFORE = {"قال", "وقال", "فقال", "قول", "وقول", "عن", "وعن", "مذهب", "ومذهب", "ذهب", "روي", "وروي", "به",
+              "وبه", "اختاره", "اختيار", "حكي", "وحكي", "حكاه", "رواه", "ورواه", "قاله", "كقول", "ان", "كان", "وكان", "فكان",
+              "منهم", "ومنهم", "الا"}
+CUE_AFTER = {"بن", "رضي", "رحمه", "وابن"}
+_PFX = "[وفبلك]?"
+
+
+def _groups() -> list[set[str]]:
+    gs = [set(normalize(f) for f in ar) for ar, _en, _m in FIGURES]
+    gs += [set(normalize(f) for f in t) for t in TITLES]
+    return gs
+
+
+GROUPS = _groups()
+
+
+def _kunya(n: str) -> set[str]:
+    out = {n}
+    for a in ("ابو ", "ابي ", "ابا "):
+        if n.startswith(a):
+            out |= {b + n[len(a):] for b in ("ابو ", "ابي ", "ابا ")}
+    return out
+
+
+def _covered(n: str, g: set[str]) -> bool:
+    """«ابن جرير الطبري» = «ابن جرير» + «الطبري» من مجموعةٍ واحدة: الاسمُ كلُّه صيغٌ لعلَمٍ واحد."""
+    rest = f" {n} "
+    for f in sorted(g, key=len, reverse=True):
+        rest = rest.replace(f" {f} ", " ")
+    return rest.strip() == "" and n not in g
+
+
+def variants(name: str) -> set[str]:
+    """صيغُ العلَم المقبولة في النصّ: هو، ومجموعتُه، وكناه، و«X بن Y» ⇐ X و«ابن Y»، و«ابن Y» ⇐ «بن Y»."""
+    n = normalize(name)
+    out = _kunya(n)
+    for g in GROUPS:
+        if out & g or _covered(n, g):
+            out |= g
+    for v in list(out):
+        if " بن " in v:
+            head, tail = v.split(" بن ", 1)
+            out.add("ابن " + tail)
+            # الاسمُ المجرّدُ («زيد» من «زيد بن ثابت») صيغةٌ مقبولةٌ حين يكون العلَمُ كلُّه في جدول الأعلام وحده —
+            # وإلا أثبت «والحسن» (البصري) «الحسنَ بن صالح»، و«وعمر» «عمرَ بن عبد العزيز»
+            if any(v in g for g in GROUPS):
+                out.add(head)
+        if v.startswith("ابن "):
+            out.add("بن " + v[4:])
+    # إملاءُ الطبعة: «اسحق»، «ابرهيم»، «عبدالله»، «ابوثور»
+    for v in list(out):
+        out |= {v.replace("عبد ", "عبد"), v.replace("اسحاق", "اسحق"), v.replace("ابراهيم", "ابرهيم"),
+                re.sub(r"^(ابو|ابي|ابا) ", r"\1", v)}
+    return {x for v in out for x in _kunya(v) if len(x) >= 2}
+
+
+_NAME_TOKENS: set[str] = {x for g in GROUPS for f in g for x in f.split() if len(x) >= 3} - {"ابن", "ابو", "ابي", "ابا", "عبد"}
+
+
+def _conj(tok: str) -> bool:
+    """هل الواوُ أوّلَ الكلمة عطفٌ؟ (‏«وأبو»، «وعمر») — لا («وكيع»)."""
+    rest = tok[1:]
+    return len(rest) >= 2 and (rest.startswith(("ابو", "ابي", "ابن", "ال", "عبد")) or rest in _NAME_TOKENS)
+
+
+def split_holder(holder: str) -> list[str]:
+    """أجزاءُ القائل الأعلامُ وحدها: بلا القيود ولا الأوصاف الجماعية."""
+    h = normalize(holder or "")
+    extra = []
+    for inner in re.findall(r"\(([^)]*)\)", h):
+        if not PAREN_QUAL.search(inner):
+            extra.append(inner)
+    h = re.sub(r"\([^)]*\)", " ", h)
+    parts: list[str] = []
+    for seg in [h] + extra:
+        for piece in re.split(r"[،,/؛]", seg):
+            toks = piece.split()
+            cur: list[str] = []
+            if toks and toks[0].startswith("و") and _conj(toks[0]):
+                toks[0] = toks[0][1:]   # «، وأبو عبيد» و«(وأبو ثور…)»: واوُ العطف أوّلَ الجزء
+            for i, t in enumerate(toks):
+                if i and t.startswith("و") and len(t) > 2 and toks[i - 1] not in {"ابن", "بن", "ابو", "ابي", "ابا", "عبد"}:
+                    parts.append(" ".join(cur))
+                    cur = [t[1:]]
+                else:
+                    cur.append(t)
+            parts.append(" ".join(cur))
+    out = []
+    for p in parts:
+        p = QUAL_TAIL.sub("", p.strip())
+        p = QUAL_HEAD.sub("", p).strip()
+        if " عن " in f" {p} ":          # «أبو طالب عن أحمد»: الناقل والإمام — يُثبَتان كلاهما
+            out += [x.strip() for x in re.split(r"\sعن\s", p) if x.strip()]
+            continue
+        if not p or COLLECTIVE.search(p) or AUTHOR.search(p) or len(p) < 2:
+            continue
+        out.append(p)
+    return [p for p in out if not COLLECTIVE.search(p)]
+
+
+
+def _is_name(tok: str) -> bool:
+    t = tok[1:] if tok[:1] in "وف" and len(tok) > 3 else tok
+    return t in _NAME_TOKENS and t not in AMBIGUOUS
+
+
+def _cued(text: str, start: int, end: int) -> bool:
+    """قرينةُ العلَم حول موضع الاسم الملتبس."""
+    before = text[:start].split()[-2:]
+    after = text[end:].split()[:1]
+    if any(b in CUE_BEFORE for b in before) or (after and after[0] in CUE_AFTER):
+        return True
+    if before and _is_name(before[-1]):
+        return True
+    # في سرد الأعلام بالواو («وعطاء»، «ونعيم») قرينةٌ كافية — إلا «علي» («وعلى هذا»)
+    if text[start:start + 1] == "و" and not text[start:end].endswith("علي"):
+        return True
+    return bool(after and after[0].startswith("و") and _is_name(after[0]))
+
+
+def _ed1(a: str, b: str) -> bool:
+    """مسافةُ تحريرٍ ≤ 1 (حرفٌ زائدٌ أو ناقصٌ أو مبدَل)."""
+    if a == b:
+        return True
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    if len(a) > len(b):
+        a, b = b, a
+    return any(b[:i] + b[i + 1:] == a for i in range(len(b)))
+
+
+_KNOWN = {f for g in GROUPS for f in g}
+
+
+def attest(name: str, text: str, fuzzy: bool = True) -> str | None:
+    """«ok» إن ورد العلَمُ في النصّ، و«weak» إن لم يرد إلا صيغةٌ ملتبسةٌ بلا قرينة، و«ocr» إن لم يرد إلا
+    بحرفٍ واحدٍ مختلف (عطبُ قراءةٍ كـ«لزهري»، «ابو ثر») — وإلا None."""
+    weak = False
+    vs = sorted(variants(name), key=len, reverse=True)
+    for v in vs:
+        for m in re.finditer(rf"(?<![\w]){_PFX}{re.escape(v)}(?![\w])", text):
+            if v not in AMBIGUOUS or _cued(text, m.start(), m.end()):
+                return "ok"
+            weak = True
+    if weak:
+        return "weak"
+    if not fuzzy:
+        return None
+    toks = text.split()
+    # التقريبُ بصيغة القائل نفسها وكناها لا بألقاب مجموعته (‏«ابن جرير» ≠ «ابن جبير»)، ولا يقبل علَماً آخرَ معروفاً
+    for v in sorted({x for x in _kunya(normalize(name))}, key=len, reverse=True):
+        if len(v) < 5 or v in AMBIGUOUS:
+            continue
+        k = len(v.split())
+        for i in range(len(toks) - k + 1):
+            w = " ".join(toks[i:i + k]).strip("،,.:؛()«»")
+            for x in {w, w[1:] if w[:1] in "وفبل" else w}:
+                if x not in _KNOWN and _ed1(v, x):
+                    return "ocr"
+    return None
+
+
+def _matn(store: dict, locus: dict) -> bool:
+    """المقتطفُ من متن الخرقي في المغني: «( مسألة ) قال» قبله في الصفحة (أو آخر السابقة)."""
+    if _src(locus) != "al-mughni":
+        return False
+    t = _page(store, "al-mughni", locus["page"] - 1)[-400:] + " " + _page(store, "al-mughni", locus["page"])
+    n = normalize(locus["excerpt"])
+    return any(MATN.search(t[max(0, m.start() - 400):m.start()]) for m in re.finditer(re.escape(n), t))
+
+
+# ─────────────────────────────── ١. إثباتُ القائل ───────────────────────────────
+
+
+def _active_attributions(c: Corpus, pack: str | None):
+    for k in c.of("Claim"):
+        if k.get("status") != "active":
+            continue
+        q = c.entities.get(k.get("subject_ref"))
+        if c.types.get(k.get("subject_ref")) != "Qawl" or not q:
+            continue
+        if pack and not q["id"].startswith(f"qawl:{pack}."):
+            continue
+        yield k, q
+
+
+def holders(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
+    """كلُّ دعوى نشطةٍ في قائلها علَمٌ لا يرد (أو لا يرد إلا ملتبساً) في صفحة موضعها ولا المجاورة."""
+    out = []
+    for k, q in _active_attributions(c, pack):
+        names = split_holder(q.get("holder") or "")
+        if not names:
+            continue
+        loci = [c.entities[li] for li in k["locus_ids"] if li in c.entities]
+        missing, weak, adjacent, ocr = [], [], [], []
+        rank = {"ok": 0, "adjacent": 1, "ocr": 2, "weak": 3, None: 4}
+        for n in names:
+            best = None
+            for L in loci:
+                s, p = _src(L), L["page"]
+                here = attest(n, _page(store, s, p))
+                if here == "ok" or (n == "الخرقي" and _matn(store, L)):
+                    best = "ok"
+                    break
+                near = attest(n, _pages(store, s, p), fuzzy=False)
+                got = "adjacent" if near == "ok" else (here or near)
+                if rank[got] < rank[best]:
+                    best = got
+            {None: missing, "weak": weak, "adjacent": adjacent, "ocr": ocr}.get(best, []).append(n)
+        if missing or weak or ocr:
+            L = loci[0] if loci else {}
+            out.append({"claim": k["id"], "qawl": q["id"], "masala": q["masala_id"], "holder": q.get("holder"),
+                        "madhhab": q.get("madhhab"), "hukm": q["ruling"]["hukm"], "trust": q.get("trust"),
+                        "source": L.get("source_id"), "page": L.get("page"), "excerpt": L.get("excerpt"),
+                        "missing": missing, "weak": weak, "ocr": ocr, "adjacent_only": adjacent})
+    return out
+
+
+EXEMPT = ROOT / "qa" / "lint" / "holder_exempt.jsonl"
+
+
+def exemptions(path: Path | None = None) -> set[tuple[str, str]]:
+    """(الدعوى، العلَم المطبَّع) ممّا صُنّف باليد عطبَ قراءةٍ في المخزن والعلَمُ ظاهرٌ في صورة الورقة.
+    كلُّ سطرٍ `{claim, name, leaf, why}` — ولا إعفاءَ بلا سبب."""
+    path = path or EXEMPT
+    if not path.exists():
+        return set()
+    out = set()
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            if str(r.get("why") or "").strip():
+                out.add((r["claim"], normalize(r["name"])))
+    return out
+
+
+def guard(c: Corpus, store: dict | None = None, exempt: set[tuple[str, str]] | None = None) -> list[str]:
+    """حارسُ البناء (D-134): لا يُشحن قولٌ قائلُه علَمٌ غائبٌ عن صفحة موضعه والمجاورة لها.
+
+    يُربط في `pack.build` لغير dev بعد التنظيف: ‏`from .lint_claims import guard as holder_guard; errs += holder_guard(c)`.
+    الملتبسُ بلا قرينة (‏`weak`) وعطبُ القراءة بحرفٍ (‏`ocr`) لا يُسقطان البناء — يُعرضان في التقرير؛ وعطبُ القراءة
+    الأبعدُ يُعفى باسمه ودعواه في `qa/lint/holder_exempt.jsonl` بعد النظر في صورة الورقة."""
+    store = load_store() if store is None else store
+    exempt = exemptions() if exempt is None else exempt
+    out = []
+    for h in holders(c, store):
+        if h["source"] and not _pages(store, h["source"].split(":", 1)[-1], h["page"]).strip():
+            continue   # لا نصَّ للورقة في المخزن فلا حكم؛ والقولُ المشحون لا يكون كذلك لأنّ مقتطفه يُتحقَّق حرفياً من المخزن (INV-01)
+        miss = [n for n in h["missing"] if (h["claim"], normalize(n)) not in exempt]
+        if miss:
+            out.append(f"{h['qawl']}: القائلُ «{'، '.join(miss)}» لا يرد في ص{h['page']} ولا المجاورة لها "
+                       f"({h['claim']}) — ‏`recast requeue` (D-134)")
+    return out
+
+
+# ─────────────────────────────── ٢. الاستثناءُ المقطوع ───────────────────────────────
+
+UNIVERSAL = re.compile(r"الجميع|جميعهم|كلهم|اجماع|اجمع|اتفق|لا خلاف|بلا خلاف|لا نعلم|لا اعلم|لا يختلف")
+EXC = {"الا", "والا", "فالا", "غير", "سوي", "لكن", "ولكن", "لكنه", "ولكنه", "خلافا", "عدا", "خلا"}
+WINDOW = 5
+
+
+NEW_CLAUSE = {"وقيل", "وقال", "قال", "فقال", "واختلفوا", "وعنه", "فصل", "مساله", "وفيه", "ولنا", "لان", "ولان"}
+NEG = {"لا", "لم", "ليس", "لن", "ولا", "فلا", "لايصار"}
+
+
+def _exc_in(tokens: list[str], prev: str) -> str | None:
+    """أوّلُ أداة استثناءٍ تتبع المقتطف قبل أن تبدأ جملةٌ جديدة (نقطةٌ، أو «وقيل/واختلفوا…»، أو نفيٌ يُنشئ حصراً)."""
+    for i, t in enumerate(tokens):
+        if t in NEW_CLAUSE or t in NEG or (i and "." in tokens[i - 1]):
+            return None
+        if t not in EXC:
+            continue
+        before = tokens[i - 1] if i else prev
+        if t == "غير" and before in {"من", "بغير", "في"}:
+            continue   # «من غير» إثباتٌ لا استثناء
+        if t in {"عدا", "خلا"} and before not in {"ما", "فيما"}:
+            continue
+        nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
+        if t == "خلافا" and not nxt.startswith("ل"):
+            continue   # «لا نعلم خلافاً» مفعولٌ لا «خلافاً لفلان»
+        if t in {"الا", "والا", "فالا"} and len(nxt) == 1:
+            continue   # عطبُ قراءةٍ يقسم الكلمة: «الا و زاعي»، «الا كدريه»
+        if t == "سوي" and before in {"ما", "فيما", "في"}:
+            continue   # «فيما سوى ذلك» وصفٌ لا استثناء
+        return " ".join(tokens[: i + 2])
+    return None
+
+
+def cut_exceptions(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
+    out = []
+    for k, q in _active_attributions(c, pack):
+        for li in k["locus_ids"]:
+            L = c.entities.get(li)
+            if not L:
+                continue
+            s, p = _src(L), L["page"]
+            text = _page(store, s, p) + " " + _page(store, s, p + 1)
+            n = normalize(L["excerpt"])
+            if not n:
+                continue
+            ex_toks = n.split()
+            hit = None
+            if ex_toks and ex_toks[-1] in {"الا", "والا", "فالا", "لكن", "ولكن"}:
+                hit = f"المقتطف ينتهي بـ«{ex_toks[-1]}»"
+            for m in re.finditer(re.escape(n), text):
+                if hit:
+                    break
+                tail = text[m.end():]
+                toks = tail.split()[:WINDOW]
+                # إن انتهى المقتطفُ في منتصف كلمة فبقيّتُها هي الكلمةُ الأولى
+                w = _exc_in(toks, ex_toks[-1] if ex_toks else "")
+                if w:
+                    hit = f"يتبعه في الطبعة: «… {' '.join(ex_toks[-3:])} ⟨{w}⟩»"
+            if hit:
+                # الحدّة: القائلُ أو المقتطفُ يدّعي العموم («الجميع»، «أجمع»، «لا نعلم خلافاً») فيكذّبه الاستثناء
+                wide = bool(UNIVERSAL.search(normalize(q.get("holder") or "")) or UNIVERSAL.search(n))
+                out.append({"claim": k["id"], "qawl": q["id"], "masala": q["masala_id"], "holder": q.get("holder"),
+                            "hukm": q["ruling"]["hukm"], "trust": q.get("trust"), "source": L["source_id"],
+                            "page": p, "locus": li, "excerpt": L["excerpt"], "why": hit,
+                            "severity": "high" if wide else "low"})
+    return out
+
+
+# ─────────────────────────────── ٣. سؤالٌ غيرُ ثنائيٍّ بحكمٍ ثنائيّ ───────────────────────────────
+
+BINARY_HUKMS = {"THABIT", "MUNTAFI", "JAIZ", "LA_YAJUZ"}
+WH = re.compile(r"(?:^|[\s،,؛:]|(?<=ف))(كيف|كم|بكم|ما مقدار|ما قدر|ما نصيب|ما فرض|ما ميراث|لمن|بمن|باي|من يستحق|"
+                r"من المستحق|من يرث|من يعد|من الاحق|من احق|ماذا|ما الذي|ما هو|ما هي|ما حكم|ما الحكم|ما)(?=\s)")
+HAL = re.compile(r"(?:^|[\s،,؛]|(?<=ف))هل(?=\s)|(?:^|\s)[وف]?هل\s")
+
+
+def question_kind(q: str) -> str | None:
+    """«wh» لسؤالٍ لا يُجاب بنعم/لا، و«hukm» لـ«ما حكم…»، وNone للثنائيّ («هل…») أو ما لا استفهام فيه."""
+    n = normalize(q)
+    if HAL.search(n) or n.startswith("هل"):
+        return None
+    m = WH.search(n)
+    if not m:
+        return None
+    return "hukm" if m.group(1) in {"ما حكم", "ما الحكم"} else "wh"
+
+
+def nonbinary(c: Corpus, pack: str | None = None) -> list[dict]:
+    """مسائلُ حيّةٌ سؤالُها غيرُ ثنائيّ وأقوالُها النشطة برمزٍ حكميّ — مسألةً مسألة."""
+    ar = {t["key"]: t["body"] for t in c.of("Text") if t.get("lang") == "ar"}
+    by: dict[str, list[dict]] = {}
+    for k, q in _active_attributions(c, pack):
+        by.setdefault(q["masala_id"], [])
+        if q not in by[q["masala_id"]]:
+            by[q["masala_id"]].append(q)
+    out = []
+    for mid, qs in sorted(by.items()):
+        m = c.entities.get(mid) or {}
+        if m.get("status") == "retired":
+            continue
+        qt = ar.get(m.get("question_key", ""), "")
+        kind = question_kind(qt)
+        if not kind:
+            continue
+        hs = sorted({q["ruling"]["hukm"] for q in qs})
+        tier = "primary" if kind == "wh" and set(hs) & BINARY_HUKMS else ("hukm" if kind == "hukm" else "secondary")
+        out.append({"masala": mid, "question": qt, "kind": kind, "tier": tier, "hukms": hs,
+                    "tags": list(m.get("tags") or []),
+                    "aqwal": [{"qawl": q["id"], "holder": q.get("holder"), "hukm": q["ruling"]["hukm"],
+                               "conditions": q["ruling"]["conditions"], "trust": q.get("trust")} for q in qs]})
+    return out
+
+
+# ═══════════════════ D-137: ثلاثةُ كواشف بعد الورقة البصرية الثالثة (المعيار: qa/audits/D137_criterion.md) ═══════════════════
+
+
+def _live_by_masala(c: Corpus, pack: str | None) -> dict[str, list[tuple[dict, dict]]]:
+    """المسألة ← [(الدعوى النشطة، قولها)] في المسائل غير المتقاعدة."""
+    by: dict[str, list[tuple[dict, dict]]] = {}
+    for k, q in _active_attributions(c, pack):
+        if (c.entities.get(q["masala_id"]) or {}).get("status") == "retired":
+            continue
+        by.setdefault(q["masala_id"], []).append((k, q))
+    return by
+
+
+def _questions(c: Corpus) -> dict[str, str]:
+    return {t["key"]: t["body"] for t in c.of("Text") if t.get("lang") == "ar"}
+
+
+# ─────────────────────────────── ٤. صنفُ الرمز ≠ صنفُ السؤال ───────────────────────────────
+
+
+def _hukms() -> set[str]:
+    from .extract import HUKMS
+    return set(HUKMS)
+
+
+# الأصنافُ بأفعالها (بعد التطبيع بالحرف) ورموزِها المسموحة — كلُّ رمزٍ من `extract.HUKMS` (اختبار)، لا رمزَ مخترَع.
+# «يحق» خارج الجدول قصداً (المعيار §٤)؛ و«يثبت» دخل صنفَ الثبوت بنقضٍ صريحٍ في D-140 (‏`qa/audits/D140_criterion.md` (ب)).
+VERB_CLASSES: dict[str, tuple[frozenset[str], frozenset[str]]] = {
+    "mani": (frozenset({"يمنع", "تمنع", "يحجب", "تحجب", "يحجبون", "يسقط", "تسقط", "يسقطون", "يبطل", "تبطل"}),
+             frozenset({"THABIT", "MUNTAFI", "MANI"})),
+    "jawaz": (frozenset({"يجوز", "تجوز", "يصح", "تصح", "يحل", "تحل"}),
+              frozenset({"JAIZ", "LA_YAJUZ", "SAHIH", "BATIL", "FASID", "MUBAH", "HARAM", "MAKRUH", "MANDUB", "WAJIB"})),
+    "irth": (frozenset({"يرث", "ترث", "يرثون", "يرثان", "يورث", "تورث", "يتوارث", "يتوارثان", "يعصب", "تعصب", "يعصبهن",
+                        "يعصبون", "يستحق", "تستحق", "يستحقون"}),
+             frozenset({"THABIT", "MUNTAFI"})),
+    # D-140 (ب): أفعالُ الثبوت والاستحقاق — جرُّ الولاء، الاختصاص، الملك، الثبوت، لحوقُ النسب، أخذُ النصيب وحيازتُه، انتقالُ الحقّ
+    "thubut": (frozenset({"يجر", "تجر", "يجرون", "يختص", "تختص", "يختصون", "يملك", "تملك", "يملكون", "يثبت", "تثبت",
+                          "يلحق", "تلحق", "ياخذ", "تاخذ", "ياخذون", "يحوز", "تحوز", "ينتقل", "تنتقل"}),
+               frozenset({"THABIT", "MUNTAFI"})),
+}
+CLASS_AR = {"mani": "مانع (يمنع/يحجب/يسقط/يبطل)", "jawaz": "جواز/صحّة (يجوز/يصحّ)", "irth": "إرث (يرث/يعصّب/يستحقّ)",
+            "thubut": "ثبوت/استحقاق (يجرّ/يختصّ/يملك/يثبت)"}
+# D-140 (أ): رمزان يصفان علاقةً (سبب/شرط) لا جواباً بنعم/لا — لا يُجيبان أيَّ سؤال «هل» أيّاً كان صنفُه
+NEVER_HAL = frozenset({"SABAB", "SHART"})
+# D-140 (ج): MANI جوابُ «يمنع/يحجب/يسقط» وحدها («يبطل» في صنف المانع لكن بثابت/منتفٍ)
+MANI_VERBS = frozenset({"يمنع", "تمنع", "يحجب", "تحجب", "يحجبون", "يسقط", "تسقط", "يسقطون"})
+_HAL_VERB = re.compile(r"(?:^|[\s،,؛:(])[وف]?هل\s+([^\s،,؛:؟?()]+)")
+
+
+def question_class(question: str) -> tuple[str | None, str]:
+    """(الصنف أو None، الفعل) — الفعلُ أوّلُ لفظٍ بعد أوّل «هل»، و«<بلا هل>» إن لم توجد."""
+    m = _HAL_VERB.search(normalize(question or ""))
+    if not m:
+        return None, "<بلا هل>"
+    verb = m.group(1)
+    for cls, (verbs, _allowed) in VERB_CLASSES.items():
+        if verb in verbs:
+            return cls, verb
+    return None, verb
+
+
+def allowed_hukms(cls: str, verb: str) -> frozenset[str]:
+    """الرموزُ المسموحة لفعلٍ مصنَّف: رموزُ صنفه، وMANI لأفعال المنع وحدها (D-140 (ج))."""
+    allowed = VERB_CLASSES[cls][1]
+    return allowed if verb in MANI_VERBS else allowed - {"MANI"}
+
+
+def _has_hal(question: str) -> bool:
+    n = normalize(question or "")
+    return bool(HAL.search(n)) or n.startswith("هل")
+
+
+def hukm_class(c: Corpus, pack: str | None = None) -> dict:
+    """كلُّ قولٍ حيٍّ رمزُه لا يُجيب سؤالَه: (‏`forbidden`، D-140) SABAB/SHART في أيّ سؤال «هل»، وMANI في سؤال «هل» فعلُه
+    ليس من أفعال المنع — بلا شرط صنف؛ أو (‏`class`، D-137) رمزٌ خارج صنف فعلٍ مصنَّف. مع إحصاء الأسئلة."""
+    ar = _questions(c)
+    hits, census = [], {"classified": {}, "unclassified": {}, "sabab_shart_no_hal": 0}
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        qt = ar.get((c.entities.get(mid) or {}).get("question_key", ""), "")
+        cls, verb = question_class(qt)
+        bucket = census["classified"] if cls else census["unclassified"]
+        bucket[verb] = bucket.get(verb, 0) + 1
+        hal = bool(cls) or _has_hal(qt)   # فعلٌ مصنَّف يقتضي «هل» ولو سبقتها «:» أو «(»
+        allowed = allowed_hukms(cls, verb) if cls else None
+        for k, q in rows:
+            h = q["ruling"]["hukm"]
+            if not hal:
+                census["sabab_shart_no_hal"] += h in NEVER_HAL
+                continue
+            if h in NEVER_HAL or (h == "MANI" and verb not in MANI_VERBS):
+                rule = "forbidden"
+            elif cls and h not in allowed:
+                rule = "class"
+            else:
+                continue
+            L0 = c.entities.get(k["locus_ids"][0]) if k.get("locus_ids") else {}
+            hits.append({"claim": k["id"], "qawl": q["id"], "masala": mid, "question": qt, "verb": verb, "class": cls,
+                         "rule": rule, "allowed": sorted(allowed) if allowed else [],
+                         "holder": q.get("holder"), "hukm": h, "trust": q.get("trust"),
+                         "page": (L0 or {}).get("page"), "excerpt": (L0 or {}).get("excerpt")})
+    return {"hits": hits, "census": census}
+
+
+HUKM_CLASS_EXEMPT = ROOT / "qa" / "lint" / "hukm_class_exempt.jsonl"
+
+
+def _claim_exemptions(path: Path) -> set[str]:
+    """الدعاوى المعفاة باليد بسببٍ مكتوب (`{claim, why}` في كلّ سطر) — ولا إعفاءَ بلا سبب."""
+    if not path.exists():
+        return set()
+    out = set()
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            if str(r.get("why") or "").strip():
+                out.add(r["claim"])
+    return out
+
+
+def hukm_class_guard(c: Corpus, exempt: set[str] | None = None) -> list[str]:
+    """حارسُ البناء (D-137 §١): لا يُشحن قولٌ رمزُه من غير صنف فعل سؤاله («هل يمنع…؟» برمز JAIZ يُقرأ «نعم يمنع»
+    وهو يريد «يجوز أن يرث»). يُربط في `pack.build` لغير dev ككلّ حارس:
+    ‏`from .lint_claims import hukm_class_guard; errs += hukm_class_guard(c)` — ولا يُربط هنا.
+    الإعفاءُ بالدعوى وسببها في `qa/lint/hukm_class_exempt.jsonl`."""
+    exempt = _claim_exemptions(HUKM_CLASS_EXEMPT) if exempt is None else exempt
+
+    def held(mid: str) -> bool:   # مسألةٌ محجوبة (‏`value_question:held` · `camp_lost:held`) لا تُشحن أصلاً
+        return any(str(t).endswith(":held") for t in (c.entities.get(mid) or {}).get("tags") or [])
+    def line(h: dict) -> str:
+        if h["rule"] == "forbidden":   # D-140: لا صنفَ يُذكر — الرمزُ لا يُجيب «هل» هنا أصلاً
+            return (f"{h['qawl']}: الرمز {h['hukm']} لا يُجيب سؤالَ «هل {h['verb']}…» (لا نعم ولا لا) ({h['claim']}) — "
+                    f"‏`curate reframe` بثابت/منتفٍ (D-140)")
+        return (f"{h['qawl']}: الرمز {h['hukm']} من غير صنف سؤاله «هل {h['verb']}…» ({CLASS_AR[h['class']]}: "
+                f"{'/'.join(h['allowed'])}) ({h['claim']}) — ‏`recast requeue` أو `curate reframe` (D-137)")
+    return [line(h) for h in hukm_class(c)["hits"] if h["claim"] not in exempt and not held(h["masala"])]
+
+
+# ─────────────────────────────── ٥. وصفٌ بلا سند ───────────────────────────────
+
+# صنفُ الوصف: (لفظُه في القيد، سندُه المقبول في النافذة) — مطبَّعان (المعيار §٥)
+_B, _E = r"(?<!\S)", r"(?!\S)"
+QUAL_KINDS: dict[str, tuple[re.Pattern, re.Pattern]] = {
+    "mashhur": (re.compile(r"مشهور"), re.compile(r"مشهور|اشهر|اظهر")),
+    "sahih": (re.compile(rf"صحيح|{_B}اصح{_E}"), re.compile(r"صحيح|اصح|يصح")),
+    "zahir": (re.compile(r"ظاهر|اظهر"), re.compile(r"ظاهر|اظهر")),
+    "mansus": (re.compile(rf"منصوص|{_B}نص{_E}"), re.compile(rf"منصوص|{_B}[وف]?نص(?:ه|\s+عليه)?{_E}")),
+    "riwaya": (re.compile(r"روايه|روايت"),
+               re.compile(rf"روايه|روايت|{_B}(?:احداهما|والاخري|الاخري|[وف]?عنه|[وف]?نقل|نقله|[وف]?حكي|حكاه|[وف]?روي){_E}")),
+    "qadim": (re.compile(rf"{_B}(?:القديم|الجديد){_E}"), re.compile(r"القديم|الجديد")),
+    "ihtimal": (re.compile(r"احتمال|يحتمل"), re.compile(r"احتمال|يحتمل")),
+    "wajh": (re.compile(rf"{_B}(?:وجه|الوجه|الوجهين|وجهين|وجهان|الوجهان){_E}"),
+             re.compile(rf"{_B}[وف]?(?:وجه|الوجه|الوجهين|وجهين|وجهان|الوجهان){_E}")),
+    "qawl": (re.compile(rf"{_B}(?:قوليه|قولي|القولين|قولين|قوله){_E}"),
+             re.compile(rf"{_B}[وف]?(?:قولي|قوليه|قوله|قولان|القولين|القولان|القول){_E}")),
+    "shadh": (re.compile(r"شاذ|شذ"), re.compile(r"شذ|شاذ")),
+    "ijma": (re.compile(r"اجماع|اجمع|لا نعلم فيه خلاف"), re.compile(r"اجمع|اجماع|مجمع|لا نعلم|لا اعلم|خلاف|اتفق")),
+}
+RANK_KINDS = {"riwaya": ("riwaya",), "qawl": ("qawl",), "wajh": ("wajh",), "mashhur": ("mashhur",),
+              "mutamad": ("sahih", "mashhur", "zahir")}
+STARTERS = {"وقال", "قال", "فقال", "وعن", "وروي", "ونقل", "وحكي", "وذهب", "فصل", "مساله", "ولنا", "وهذا", "وهو", "وهي", "وهذه"}
+BEFORE, AFTER = 12, 6
+_ORD = re.compile(r"[(]\s*(احداهما|الثانيه|الاولي|والثانيه)\s*[)]")
+
+
+def qualifiers(q: dict) -> list[tuple[str, str, list[str]]]:
+    """[(المصدر، نصّ القيد، أصنافه)] — المصدر: paren | tail | rank. القيدُ بلا صنفٍ وصفيٍّ يُعاد بأصنافٍ فارغة."""
+    h = normalize(q.get("holder") or "")
+    out = []
+    for inner in re.findall(r"\(([^)]*)\)", h):
+        out.append(("paren", inner, [k for k, (pat, _) in QUAL_KINDS.items() if pat.search(inner)]))
+    bare = re.sub(r"\([^)]*\)", " ", h)
+    for m in re.finditer(r"(?<!\S)في\s+[^،,()]+", bare):
+        tail = m.group(0)
+        out.append(("tail", tail, [k for k, (pat, _) in QUAL_KINDS.items() if pat.search(tail)]))
+    r = q.get("rank_in_madhhab") or "unknown"
+    if r != "unknown":
+        out.append(("rank", r, list(RANK_KINDS.get(r, ()))))
+    return out
+
+
+def _boundary_after(t: str) -> bool:
+    return t in {"،", ",", "(", ")"} or t.endswith((".", "؛", "؟", "،"))
+
+
+def _window(text: str, n: str) -> list[tuple[int, int]]:
+    """[(بدء، نهاية)] بفهارس كلمات النصّ لكلّ موضعٍ للمقتطف: جملتُه (المعيار §٥)."""
+    toks = text.split()
+    starts = [0]
+    for t in toks[:-1]:
+        starts.append(starts[-1] + len(t) + 1)
+    out = []
+    for m in re.finditer(re.escape(n), text):
+        a = len(text[:m.start()].split()) if text[:m.start()].strip() else 0
+        if m.start() and text[m.start() - 1] != " ":
+            a -= 1          # المقتطفُ يبدأ وسطَ كلمة
+        b = len(text[:m.end()].split())
+        lo = a
+        for i in range(a - 1, max(-1, a - 1 - BEFORE), -1):
+            t = toks[i]
+            if t in STARTERS:
+                lo = i
+                break
+            if _boundary_after(t):
+                break
+            lo = i
+        hi = b
+        for i in range(b, min(len(toks), b + AFTER)):
+            t = toks[i]
+            if t in STARTERS or t in {"،", ",", "(", ")"}:
+                break
+            hi = i + 1
+            if _boundary_after(t):
+                break
+        out.append((max(0, lo), hi))
+    return out
+
+
+def _own(holder: str, following: str) -> bool:
+    """هل ما يلي «عن» من أعلام القائل؟"""
+    names = split_holder(holder) or [normalize(holder)]
+    return any(attest(n, following, fuzzy=False) in ("ok", "weak") for n in names if n)
+
+
+def _supported(kind: str, toks: list[str], lo: int, hi: int, holder: str) -> bool:
+    """هل في النافذة سندٌ لهذا الصنف لا يصف علَماً آخر («المشهور عن علي»)؟"""
+    ev = QUAL_KINDS[kind][1]
+    if kind == "riwaya":
+        # تعديل 2 بعد التشغيل: «وعن أحمد ما يدلّ…» و«وعن ابن مسعود أيضاً…» اصطلاحُ المغني للرواية الأخرى — بعلَم القائل نفسه
+        for j in range(lo, hi):
+            if toks[j] in {"وعن", "فعن"} and _own(holder, " ".join(toks[j + 1:j + 5])):
+                return True
+    for j in range(lo, hi):
+        if not (ev.search(toks[j]) or (j + 1 < hi and ev.search(f"{toks[j]} {toks[j + 1]}")
+                                       and not ev.search(toks[j + 1]))):
+            continue
+        nxt = toks[j + 1:j + 3]
+        if "عن" in nxt:
+            at = j + 1 + nxt.index("عن") + 1
+            if not _own(holder, " ".join(toks[at:at + 4])):
+                continue   # «وهذا المشهور عن علي» يصف علياً لا القائل
+        return True
+    return False
+
+
+QUALIFIER_EXEMPT = ROOT / "qa" / "lint" / "qualifier_exempt.jsonl"
+
+
+def unsupported_qualifiers(c: Corpus, store: dict, pack: str | None = None, exempt: set[str] | None = None) -> dict:
+    """كلُّ قيدٍ وصفيٍّ في القائل أو رتبةٍ في المذهب لا يرد سندُه في جملة المقتطف نفسها.
+    الدعوى المصنَّفةُ كاذبةً باليد (سندُها خارج الجملة ولا يقطع المعنى) تُعفى بسببها في `qa/lint/qualifier_exempt.jsonl`
+    وتُعدّ في `census.exempt` — فلا يُوسَّع الحدّ فيعمى عن «وهذا المشهور عن علي» (D-137)."""
+    exempt = _claim_exemptions(QUALIFIER_EXEMPT) if exempt is None else exempt
+    hits, census = [], {"descriptive": 0, "non_descriptive": 0, "unlocated": [], "exempt": 0, "by_source": {}}
+    for k, q in _active_attributions(c, pack):
+        if (c.entities.get(q["masala_id"]) or {}).get("status") == "retired":
+            continue
+        quals = qualifiers(q)
+        if not quals:
+            continue
+        loci = [c.entities[li] for li in k["locus_ids"] if li in c.entities]
+        texts = []
+        for L in loci:
+            s, p = _src(L), L["page"]
+            t = _ORD.sub(r"\1", _page(store, s, p - 1)[-600:] + " " + _page(store, s, p) + " " + _page(store, s, p + 1))
+            texts.append((L, t, _ORD.sub(r"\1", normalize(L["excerpt"]))))   # «( احداهما )» تُنزع أقواسُها في الطرفين
+        for src, qual, kinds in quals:
+            if not kinds:
+                census["non_descriptive"] += 1
+                continue
+            census["descriptive"] += 1
+            census["by_source"][src] = census["by_source"].get(src, 0) + 1
+            located, missing = False, set(kinds)
+            for L, t, n in texts:
+                wins = _window(t, n) if n else []
+                if not wins:
+                    continue
+                located = True
+                toks = t.split()
+                for kind in list(missing):
+                    if any(_supported(kind, toks, lo, hi, q.get("holder") or "") for lo, hi in wins):
+                        missing.discard(kind)
+            if not located:
+                census["unlocated"].append(k["id"])
+                continue
+            if missing and k["id"] in exempt:
+                census["exempt"] += 1
+                continue
+            if missing:
+                L, t, n = texts[0]
+                w = _window(t, n)
+                lo, hi = w[0]
+                hits.append({"claim": k["id"], "qawl": q["id"], "masala": q["masala_id"], "holder": q.get("holder"),
+                             "rank": q.get("rank_in_madhhab"), "hukm": q["ruling"]["hukm"], "trust": q.get("trust"),
+                             "source_kind": src, "qualifier": qual, "missing": sorted(missing),
+                             "page": L["page"], "excerpt": L["excerpt"], "window": " ".join(t.split()[lo:hi])})
+    return {"hits": hits, "census": census}
+
+
+# ─────────────────────────────── ٦. تناقضُ الاستثناء ───────────────────────────────
+
+EXC_WORD = re.compile(r"(?<!\S)[وف]?(?:الا|غير|سوي)(?!\S)")
+EXC_PREFIX = re.compile(r"^(?:ما حكي عن|ما روي عن|ماروي عن|ماحكي عن|روايه شذت عن|روايه شاذه عن|علي قول|قول)\s+")
+EXC_SKIP = {"ان", "انه", "انهم", "اذا", "في", "من", "ما"}
+EXC_STOP = {"فانه", "فانهم", "فانهما", "قال", "فقال", "انه", "انهم", "ان", "في", "،", ","}
+
+
+def _excepted(text: str, start_only: bool = False) -> list[tuple[int, str]]:
+    """[(موضع الأداة بالكلمات، X)] لكلّ «إلا/غير/سوى X» بعلَمٍ بعدها (المعيار §٦)."""
+    toks = text.split()
+    out = []
+    for i, t in enumerate(toks):
+        if start_only and i:
+            break
+        if not EXC_WORD.fullmatch(t):
+            continue
+        if t.endswith("غير") and i and toks[i - 1] == "من":
+            continue
+        rest = toks[i + 1:]
+        if not rest:
+            continue
+        if rest[0] in EXC_SKIP and not (rest[0] in {"ما"} and len(rest) > 1 and rest[1] in {"حكي", "روي"}):
+            continue
+        if rest[0].startswith("ب") and rest[0] not in _NAME_TOKENS and len(rest[0]) > 1 and not rest[0].startswith("بن"):
+            continue   # «إلا بقرابةٍ واحدة» حصرٌ لا علَم
+        s = EXC_PREFIX.sub("", " ".join(rest[:12]))
+        x = []
+        for w in s.split():
+            if w in EXC_STOP:
+                break
+            end = w.endswith((".", "،", "؛", ":", ","))
+            x.append(w.rstrip(".،؛:,"))
+            if end or len(x) >= 6:
+                break
+        if x:
+            out.append((i, " ".join(x)))
+    return out
+
+
+def _holder_wo_exception(h: str) -> str:
+    """القائلُ بلا ذيل استثنائه: «الجميع إلا الثوري» ⇐ «الجميع» (المستثنى ليس قائلاً بقوله)."""
+    return EXC_WORD.split(normalize(h or ""), maxsplit=1)[0]
+
+
+def _holds(x: str, holder: str) -> bool:
+    names = split_holder(x)
+    hh = _holder_wo_exception(holder)
+    return bool(names) and any(attest(n, hh, fuzzy=False) in ("ok", "weak") for n in names)
+
+
+def exception_conflicts(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
+    """(أ) «إلا X» في القائل أو المقتطف وX قائلٌ بالرمز نفسه؛ (ب) مقتطفٌ يبدأ «إلا فلان» برمز المستثنى منه."""
+    out, seen = [], set()
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        for k, q in rows:
+            h = q["ruling"]["hukm"]
+            L0 = c.entities.get(k["locus_ids"][0]) if k.get("locus_ids") else None
+            if not L0:
+                continue
+            n = normalize(L0["excerpt"])
+            # (أ)
+            for where, text in (("holder", normalize(q.get("holder") or "")), ("excerpt", n)):
+                for i, x in _excepted(text):
+                    if where == "excerpt" and i == 0:
+                        continue   # يبدأ به: شأنُ (ب)
+                    if _holds(x, q.get("holder") or ""):
+                        continue   # المستثنى هو القائلُ نفسُه
+                    for k2, q2 in rows:
+                        if q2["id"] == q["id"] or q2["ruling"]["hukm"] != h or not _holds(x, q2.get("holder") or ""):
+                            continue
+                        key = ("a", q["id"], q2["id"])
+                        if key in seen:
+                            continue
+                        seen.add(key)
+                        out.append({"rule": "a", "claim": k["id"], "qawl": q["id"], "masala": mid,
+                                    "holder": q.get("holder"), "hukm": h, "where": where, "excepted": x,
+                                    "other_claim": k2["id"], "other_qawl": q2["id"], "other_holder": q2.get("holder"),
+                                    "other_hukm": q2["ruling"]["hukm"], "suspect": q2["id"],
+                                    "page": L0["page"], "excerpt": L0["excerpt"], "strength": "strong"})
+            # (ب)
+            if not _excepted(n, start_only=True):
+                continue
+            s, p = _src(L0), L0["page"]
+            text = _page(store, s, p - 1)[-600:] + " " + _page(store, s, p) + " " + _page(store, s, p + 1)
+            pos = text.find(n)
+            head = " ".join(n.split()[:4])
+            anchored = []
+            for k2, q2 in rows:
+                if q2["id"] == q["id"]:
+                    continue
+                for li in k2["locus_ids"]:
+                    L2 = c.entities.get(li)
+                    if not L2 or _src(L2) != s:
+                        continue
+                    n2 = normalize(L2["excerpt"])
+                    if li in k["locus_ids"] or n2 == n:
+                        continue   # تعديل 1 بعد التشغيل: المقتطفُ نفسُه شاهدٌ لقائلَين معاً — شريكٌ في الاستثناء لا مستثنى منه
+                    if head and head in n2:
+                        anchored.append((k2, q2))
+                        break
+                    j = text.find(n2) if n2 else -1
+                    if pos >= 0 and j >= 0 and j + len(n2) <= pos and pos - (j + len(n2)) <= 300:
+                        anchored.append((k2, q2))
+                        break
+            others = [(k2, q2) for k2, q2 in rows if q2["id"] != q["id"]]
+            if anchored:
+                same = [(k2, q2) for k2, q2 in anchored if q2["ruling"]["hukm"] == h]
+                strength = "strong"
+            else:
+                same = others if others and all(q2["ruling"]["hukm"] == h for _, q2 in others) else []
+                strength = "weak"
+            for k2, q2 in same:
+                key = ("b", q["id"], q2["id"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append({"rule": "b", "claim": k["id"], "qawl": q["id"], "masala": mid, "holder": q.get("holder"),
+                            "hukm": h, "where": "excerpt", "excepted": _excepted(n, True)[0][1],
+                            "other_claim": k2["id"], "other_qawl": q2["id"], "other_holder": q2.get("holder"),
+                            "other_hukm": q2["ruling"]["hukm"], "suspect": q["id"],
+                            "page": L0["page"], "excerpt": L0["excerpt"], "strength": strength})
+    return out
+
+
+# ═══════════════════ D-139: الحكمُ المفصَّل بلا قيدِ تفصيله (المعيار: qa/audits/D139_criterion.md) ═══════════════════
+
+SPLIT_BEFORE, SPLIT_AFTER, SPLIT_GAP = 8, 12, 25
+_HARD_END = (".", "؛", "؟")
+_IN_HEAD = {"ان", "فان", "وان"}
+_IN_HEAD_NEXT = {"كان", "كانت", "لم", "يكن", "تكن"}
+_IDHA = {"اذا", "فاذا", "متي"}
+_SECOND = {"وان", "فان", "واذا", "فاذا"}
+_OTHERWISE = {"والا", "فالا"}
+_LAM_HEAD = {"ان", "فان", "اذا", "فاذا"}
+_GHAYR = {"بغير", "بلا"}
+_HAL1 = {"حال", "حاله"}
+_HAL2 = {"وحال", "وحاله"}
+SPLIT_STOP = {"كان", "كانت", "يكن", "تكن", "لم", "لا", "الي", "علي", "في", "من", "عن", "له", "لها", "لهم", "ذلك", "هذا",
+              "هذه", "فيه", "به", "منه", "ما", "مع", "قد", "هو", "هي"}
+_PREFIXES = ("وال", "بال", "فال", "لل", "ال", "و", "ف", "ب", "ل", "ك")
+
+
+def _bare(tok: str) -> str:
+    """اللفظُ بلا علامات الترقيم وبلا سوابقه (المعيار §٧: و، ف، ب، ل، ك، ال، وال، بال، فال، لل)."""
+    t = tok.strip("،,.:؛؟()«»\"'")
+    for p in _PREFIXES:
+        if t.startswith(p) and len(t) - len(p) >= 3:
+            return t[len(p):]
+    return t
+
+
+def _vocab(toks: list[str]) -> set[str]:
+    out = set()
+    for t in toks:
+        w = t.strip("،,.:؛؟()«»\"'")
+        if not w or w in SPLIT_STOP:
+            continue
+        b = _bare(w)
+        if len(b) >= 3 and b not in SPLIT_STOP:
+            out.add(b)
+    return out
+
+
+def _shares(a: set[str], b: set[str]) -> bool:
+    """لفظان متساويان بعد نزع السوابق، أو أحدُهما بادئةُ الآخر بأربعة أحرفٍ فأكثر."""
+    for x in a:
+        for y in b:
+            if x == y or (min(len(x), len(y)) >= 4 and (x.startswith(y) or y.startswith(x))):
+                return True
+    return False
+
+
+def split_markers(toks: list[str]) -> list[dict]:
+    """[{kind, lo, hi, vocab}] لكلّ علامة تفصيلٍ في الكلمات (مطبَّعة) — lo/hi مدى الفرعين بالكلمات (المعيار §٧)."""
+    w = [t.strip("،,:()«»") for t in toks]
+    out = []
+
+    def head_vocab(i: int, skip: int = 1) -> list[str]:
+        return toks[i + skip:i + skip + 4]
+
+    for i, t in enumerate(w):
+        nxt = w[i + 1] if i + 1 < len(w) else ""
+        # shart / shart_lam: الفرعُ الأوّل
+        first = (t in _IN_HEAD and nxt in _IN_HEAD_NEXT) or t in _IDHA
+        lam_first = t in _LAM_HEAD
+        if first or lam_first:
+            for j in range(i + 2, min(len(w), i + 2 + SPLIT_GAP)):
+                if w[j - 1].endswith(_HARD_END) or toks[j - 1].endswith(_HARD_END):
+                    break
+                u, un = w[j], (w[j + 1] if j + 1 < len(w) else "")
+                if lam_first and u in {"وان", "فان", "واذا"} and un == "لم":
+                    out.append({"kind": "shart_lam", "lo": i, "hi": j + 1,
+                                "vocab": head_vocab(i) + head_vocab(j, 2)})
+                    break
+                if first and (u in _SECOND or u in _OTHERWISE):
+                    out.append({"kind": "shart", "lo": i, "hi": j,
+                                "vocab": head_vocab(i) + ([] if u in _OTHERWISE else head_vocab(j))})
+                    break
+        # bi_ghayr: «بـX» أو X … «بغير/بلا/من غير X»
+        g = None
+        if t in _GHAYR and nxt:
+            g = (i, i + 1)
+        elif t == "غير" and i and w[i - 1] == "من" and nxt:
+            g = (i - 1, i + 1)
+        if g:
+            x = _bare(w[g[1]])
+            if len(x) >= 3 and x not in SPLIT_STOP:
+                for j in range(max(0, g[0] - SPLIT_GAP), g[0]):
+                    if _bare(w[j]) == x and not (j and w[j - 1] in _GHAYR):
+                        out.append({"kind": "bi_ghayr", "lo": j, "hi": g[1], "vocab": [x]})
+                        break
+        # hal: «في حال/حاله/حال» … «وفي حال/وحال»
+        if t in _HAL1:
+            for j in range(i + 1, min(len(w), i + 1 + SPLIT_GAP)):
+                if (w[j] in _HAL2) or (w[j] in {"وفي", "وفى"} and j + 1 < len(w) and w[j + 1] in _HAL1):
+                    k = j + (1 if w[j] in {"وفي", "وفى"} else 0)
+                    out.append({"kind": "hal", "lo": i - (1 if i and w[i - 1] in {"في", "فى"} else 0), "hi": k,
+                                "vocab": head_vocab(i) + head_vocab(k)})
+                    break
+        # imma: «اما» … «واما»
+        if t == "اما":
+            for j in range(i + 1, min(len(w), i + 1 + SPLIT_GAP)):
+                if w[j] == "واما":
+                    out.append({"kind": "imma", "lo": i, "hi": j, "vocab": head_vocab(i) + head_vocab(j)})
+                    break
+    return out
+
+
+def _split_window(text: str, n: str) -> list[tuple[int, int, int, int]]:
+    """[(بدء النافذة، نهايتها، بدء المقتطف، نهايته)] بفهارس الكلمات: 8 قبل و12 بعد، والحدُّ الصلب وحده يقطع («،» لا تقطع)."""
+    toks = text.split()
+    out = []
+    for m in re.finditer(re.escape(n), text):
+        a = len(text[:m.start()].split()) if text[:m.start()].strip() else 0
+        if m.start() and text[m.start() - 1] != " ":
+            a -= 1
+        b = len(text[:m.end()].split())
+        lo = a
+        for i in range(a - 1, max(-1, a - 1 - SPLIT_BEFORE), -1):
+            t = toks[i]
+            if t.endswith(_HARD_END):
+                break
+            lo = i
+            if t in STARTERS:
+                break
+        hi = b
+        for i in range(b, min(len(toks), b + SPLIT_AFTER)):
+            t = toks[i]
+            if t in STARTERS:
+                break
+            hi = i + 1
+            if t.endswith(_HARD_END):
+                break
+        out.append((max(0, lo), hi, max(0, a), b))
+    return out
+
+
+def _var_names(c: Corpus) -> dict[str, str]:
+    """المتغيّر ← اسمُه العربيّ وأسماءُ قيمه مطبَّعةً."""
+    ar: dict[str, list[str]] = {}
+    for t in c.of("Text"):
+        if t.get("lang") == "ar":
+            ar.setdefault(t["key"], []).append(t["body"])
+    out = {}
+    for v in c.of("Variable"):
+        nk = v.get("name_key", "")
+        parts = list(ar.get(nk, []))
+        for val in v.get("values") or []:
+            parts += ar.get(f"{nk}.value.{val}", [])
+        out[v["id"]] = normalize(" ".join(parts))
+    return out
+
+
+def _cond_rule(cond) -> tuple[str, set[str]]:
+    from .claims import expr_vars
+    if not isinstance(cond, dict) or not cond:
+        return "none", set()
+    if "const" in cond:
+        return "const", set()
+    vs = expr_vars(cond)
+    return ("other_var", vs) if vs else ("none", set())
+
+
+def split_rulings(c: Corpus, store: dict, pack: str | None = None) -> dict:
+    """كلُّ دعوى حيّةٍ في نافذة مقتطفها علامةُ تفصيلٍ تمسّه، وقولُها بلا قيد أو بقيدٍ ثابت أو بقيدٍ لا يقرأ متغيّرَ التفصيل."""
+    names = _var_names(c)
+    hits = []
+    census = {"marked": 0, "by_rule": {"none": 0, "const": 0, "other_var": 0, "split_var": 0},
+              "by_kind": {}, "unlocated": []}
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        m = c.entities.get(mid) or {}
+        mvars = list(m.get("variables") or [])
+        for k, q in rows:
+            found = []   # (العلامة، النافذة، inside، الموضع، الصفحة)
+            located = False
+            for li in k.get("locus_ids") or []:
+                L = c.entities.get(li)
+                if not L:
+                    continue
+                n = normalize(L.get("excerpt") or "")
+                if not n:
+                    continue
+                s, p = _src(L), L["page"]
+                text = _page(store, s, p - 1)[-600:] + " " + _page(store, s, p) + " " + _page(store, s, p + 1)
+                wins = _split_window(text, n)
+                if wins:
+                    located = True
+                    toks = text.split()
+                else:
+                    toks = n.split()
+                    wins = [(0, len(toks), 0, len(toks))]
+                for lo, hi, ea, eb in wins:
+                    for mk in split_markers(toks[lo:hi]):
+                        a, b = mk["lo"] + lo, mk["hi"] + lo
+                        if b < ea or a >= eb:
+                            continue   # شرطُ التماسّ: التفصيلُ لا يمسّ المقتطف
+                        found.append((mk, " ".join(toks[lo:hi]), ea <= a and b < eb, li, p))
+                if found:
+                    break
+            if not located:
+                census["unlocated"].append(k["id"])
+            if not found:
+                continue
+            census["marked"] += 1
+            rule, vs = _cond_rule(q["ruling"].get("conditions"))
+            vocab = set().union(*(_vocab(mk["vocab"]) for mk, *_ in found))
+            if rule == "other_var" and any(_shares(vocab, _vocab(names.get(v, "").split())) for v in vs):
+                census["by_rule"]["split_var"] += 1
+                continue
+            census["by_rule"][rule] += 1
+            mk, win, inside, li, p = found[0]
+            census["by_kind"][mk["kind"]] = census["by_kind"].get(mk["kind"], 0) + 1
+            sv = next((v for v in mvars if _shares(vocab, _vocab(names.get(v, "").split()))), None)
+            hits.append({"claim": k["id"], "qawl": q["id"], "masala": mid, "holder": q.get("holder"),
+                         "hukm": q["ruling"]["hukm"], "trust": q.get("trust"), "rule": rule,
+                         "cond_vars": {v: names.get(v, "") for v in sorted(vs)},
+                         "marker": mk["kind"], "markers": sorted({x["kind"] for x, *_ in found}),
+                         "where": "inside" if inside else "context", "vocab": sorted(vocab), "split_var": sv,
+                         "masala_vars": {v: names.get(v, "") for v in mvars},
+                         "locus": li, "page": p, "excerpt": (c.entities.get(li) or {}).get("excerpt"), "window": win})
+    return {"hits": hits, "census": census}
+
+
+SPLIT_EXEMPT = ROOT / "qa" / "lint" / "split_exempt.jsonl"
+
+
+def split_rulings_guard(c: Corpus, store: dict | None = None, exempt: set[str] | None = None) -> list[str]:
+    """حارسُ البناء (D-139): لا يُشحن قولٌ يفصّل نصُّه حكمَه («إن كان بحكم حاكم … وإن دفعه بغير حاكم …») وقيدُه
+    لا يقرأ متغيّرَ التفصيل (مطلقٌ، أو ثابت، أو على متغيّرٍ آخر) — فيعرض التطبيقُ حكماً واحداً لحالين.
+    يُربط في `pack.build` لغير dev ككلّ حارس: ‏`from .lint_claims import split_rulings_guard; errs += split_rulings_guard(c)`
+    — ولا يُربط هنا. الإعفاءُ بالدعوى وسببها في `qa/lint/split_exempt.jsonl`."""
+    store = load_store() if store is None else store
+    exempt = _claim_exemptions(SPLIT_EXEMPT) if exempt is None else exempt
+
+    def held(mid: str) -> bool:
+        return any(str(t).endswith(":held") for t in (c.entities.get(mid) or {}).get("tags") or [])
+    rule_ar = {"none": "بلا قيد", "const": "بقيدٍ ثابت", "other_var": "بقيدٍ على متغيّرٍ آخر"}
+    return [f"{h['qawl']}: النصّ يفصّل حكمَه ({h['marker']}) والقولُ {rule_ar[h['rule']]} ({h['claim']}) — "
+            f"{'`recast requeue` بقيد ' + h['split_var'] if h['split_var'] else '`curate hold` (لا متغيّرَ يفصل)'} (D-139)"
+            for h in split_rulings(c, store)["hits"] if h["claim"] not in exempt and not held(h["masala"])]
+
+
+# ═══════════════════ D-141: السؤالُ المركّب (المعيار: qa/audits/D141_criterion.md) ═══════════════════
+
+# أداةُ الاستفهام التي يبدأ بها نطاقُ الفحص — ما قبلها تمهيدٌ (وقائعُ المسألة) لا محمولات
+_Q_HEAD = re.compile(r"(?:^|(?<=[\s،,؛:(]))(?:[وف]?هل|[وف]?ما حكم|[وف]?ما الحكم)(?=\s)")
+_Q_SPLIT = re.compile(r"[\s،,؛:؟?()«».!\"]+")
+SECOND_WH = frozenset({"وما", "وهل", "وكم", "وكيف", "ومن", "ولمن", "وماذا"})
+# أفعالٌ مضارعة محلّيّة فوق أفعال `VERB_CLASSES` (بالتطبيع)
+COMPOUND_VERBS = frozenset({"يجب", "تجب", "يورث", "تورث", "يعطي", "يعطى", "يدفع", "يقسم", "ينفذ", "يلزم", "تلزم",
+                            "يعتق", "يرد", "ترد"})
+# أسماءٌ تبدأ بالياء أو التاء فلا تُعدّ فعلاً بالصرف
+NOUN_YT = frozenset({"تركه", "تركته", "تعصيب", "توريث", "تسويه", "تكمله", "تقديم", "يتيم", "تزويج", "تفضيل", "تقسيم",
+                     "تنزيل", "تحجيب", "تعارض", "ترتيب", "تفصيل", "تخريج"})
+# فعلٌ بعدها صلةٌ أو شرطٌ داخل الشقّ الواحد — لا شقٌّ ثانٍ
+SUBORD = frozenset({"ان", "اذا", "الذي", "التي", "من", "الذين", "اللذين", "فيمن", "لمن", "بمن", "عمن", "ممن"})
+# معجمُ الآثار الشرعيّة: كلُّ مجموعةٍ أثرٌ واحد
+ASPECT_GROUPS: tuple[frozenset[str], ...] = (
+    frozenset({"النسب", "نسب", "نسبه"}), frozenset({"الميراث", "ميراث", "ميراثه", "الارث", "ارث", "ارثه"}),
+    frozenset({"الولاء", "ولاء", "ولاوه"}), frozenset({"العتق", "عتق", "عتقه"}), frozenset({"النفقه", "نفقه", "نفقته"}),
+    frozenset({"الحضانه", "حضانه"}), frozenset({"الديه", "ديه", "ديته"}), frozenset({"القصاص", "قصاص"}),
+    frozenset({"العقل"}),
+)
+
+
+def _aspect(tok: str) -> int | None:
+    for i, g in enumerate(ASPECT_GROUPS):
+        if tok in g:
+            return i
+    return None
+
+
+def _cverbs() -> frozenset[str]:
+    return frozenset(v for verbs, _a in VERB_CLASSES.values() for v in verbs) | COMPOUND_VERBS
+
+
+def is_present_verb(tok: str) -> bool:
+    """فعلٌ مضارع (المعيار D-141): من المعجمين، أو صرفاً — يبدأ بالياء/التاء، أربعةُ أحرفٍ فأكثر، وليس اسماً معروفاً."""
+    if tok in _cverbs():
+        return True
+    return len(tok) >= 4 and tok[0] in "يت" and tok not in NOUN_YT
+
+
+_SENT_END = re.compile(r"[.؛؟?]")
+_HAL_ANY = re.compile(r"(?:^|(?<=[\s،,؛:(]))[وف]?هل(?=\s)")
+
+
+def last_sentence(n: str) -> str:
+    """الجملةُ الأخيرة من سؤالٍ مطبَّع: ما بعد آخر «.»/«؛»/«؟» ليس في آخره («،» لا تقطع) — ملحق D-141 (أ)."""
+    body = n.rstrip().rstrip("؟?.؛ ")
+    cut = [m.end() for m in _SENT_END.finditer(body)]
+    return body[cut[-1]:] if cut else body
+
+
+def no_hal(question: str) -> bool:
+    """ملحق D-141 (أ): السؤالُ لا يبدأ بـ«هل» ولا ترد «هل/فهل/وهل» في جملته الأخيرة."""
+    n = normalize(question or "").strip()
+    if not n or n.startswith("هل"):
+        return False
+    return not _HAL_ANY.search(last_sentence(n))
+
+
+def compound_rules(question: str) -> list[dict]:
+    """قواعدُ D-141 المنطبقة على سؤالٍ واحد: [{rule, a, b}] — فارغةٌ للسؤال البسيط."""
+    n = normalize(question or "")
+    if not n.strip():
+        return []   # مسألةٌ بلا نصّ سؤال (نماذجُ الاختبار) لا يُحكم فيها؛ والمسائلُ الحقيقيّةُ كلُّها لها سؤال
+    out0 = [{"rule": "no_hal", "a": (WH.search(n).group(1) if WH.search(n) else "<بلا أداة>"), "b": ""}] if no_hal(question) else []
+    m = _Q_HEAD.search(n)
+    if not m:
+        return out0
+    head = m.group(0).strip()
+    toks = [t for t in _Q_SPLIT.split(n[m.end():]) if t]
+    out: list[dict] = list(out0)
+    # (٢) استفهامان: أداةٌ ثانيةٌ معطوفة بعد الأولى
+    for t in toks:
+        if t in SECOND_WH:
+            out.append({"rule": "double_wh", "a": head, "b": t})
+            break
+    if not head.lstrip("وف").startswith("هل") or not toks or not is_present_verb(toks[0]):
+        return out
+    v1 = toks[0]
+    # (١) محمولان فعليّان: «او V2» · «وV2/فV2» · «ولا V2» — ولا صلةَ أو شرطَ بين V1 وV2
+    for i in range(1, len(toks)):
+        if toks[i - 1] in SUBORD or any(t in SUBORD for t in toks[1:i]):
+            break
+        t, nxt = toks[i], toks[i + 1] if i + 1 < len(toks) else ""
+        v2 = None
+        if t in {"او", "ولا"} and nxt and is_present_verb(nxt):
+            v2 = nxt
+        elif t[:1] in {"و", "ف"} and len(t) > 1 and t[1:] != v1 and is_present_verb(t[1:]) and \
+                (t[1:] in _cverbs() or t[1:2] in {"ي", "ت"}):
+            v2 = t[1:]
+        if v2:
+            out.append({"rule": "verb_pair", "a": v1, "b": v2})
+            break
+    # (٣) أثران شرعيّان مختلفان معطوفان: «X وY»
+    for i in range(1, len(toks) - 1):
+        a, b = _aspect(toks[i]), toks[i + 1]
+        if a is not None and b[:1] == "و" and _aspect(b[1:]) not in (None, a):
+            out.append({"rule": "aspect_pair", "a": toks[i], "b": b[1:]})
+            break
+    return out
+
+
+def _is_held(c: Corpus, mid: str) -> bool:
+    return any(str(t).endswith(":held") for t in (c.entities.get(mid) or {}).get("tags") or [])
+
+
+def compound_questions(c: Corpus, pack: str | None = None) -> dict:
+    """كلُّ مسألةٍ حيّةٍ سؤالُها مركّب (D-141) — مسألةً مسألة، مع وسم الحجب وأقوالها."""
+    ar = _questions(c)
+    hits, census = [], {"masail": 0, "held": 0, "by_rule": {"verb_pair": 0, "double_wh": 0, "aspect_pair": 0, "no_hal": 0}}
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        census["masail"] += 1
+        qt = ar.get((c.entities.get(mid) or {}).get("question_key", ""), "")
+        rules = compound_rules(qt)
+        if not rules:
+            continue
+        held = _is_held(c, mid)
+        census["held"] += held
+        for r in rules:
+            census["by_rule"][r["rule"]] += 1
+        seen, aqwal = set(), []
+        for k, q in rows:
+            if q["id"] in seen:
+                continue
+            seen.add(q["id"])
+            aqwal.append({"qawl": q["id"], "claim": k["id"], "holder": q.get("holder"), "hukm": q["ruling"]["hukm"],
+                          "conditions": q["ruling"].get("conditions")})
+        hits.append({"masala": mid, "question": qt, "rules": rules, "held": held,
+                     "binary": bool({a["hukm"] for a in aqwal} & BINARY_HUKMS),
+                     "tags": list((c.entities.get(mid) or {}).get("tags") or []), "aqwal": aqwal})
+    return {"hits": hits, "census": census}
+
+
+COMPOUND_EXEMPT = ROOT / "qa" / "lint" / "compound_exempt.jsonl"
+
+
+def _masala_exemptions(path: Path) -> set[str]:
+    """المسائلُ المعفاة باليد بسببٍ مكتوب (`{masala, why}` في كلّ سطر) — ولا إعفاءَ بلا سبب."""
+    if not path.exists():
+        return set()
+    out = set()
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            if str(r.get("why") or "").strip():
+                out.add(r["masala"])
+    return out
+
+
+def compound_questions_guard(c: Corpus, exempt: set[str] | None = None) -> list[str]:
+    """حارسُ البناء (D-141): لا تُشحن مسألةٌ سؤالُها يجمع محمولين («هل يرث المكاتب أو يورث؟»، «ما حكم ثبوت نسبه وما يجب
+    له من الميراث؟») — فرمزُ القول الواحد يُقرأ جواباً عن الشقّين وقد يفترقان عند قائله (P-012).
+    يُربط في `pack.build` لغير dev ككلّ حارس: ‏`from .lint_claims import compound_questions_guard; errs += compound_questions_guard(c)`
+    — ولا يُربط هنا. المحجوبةُ (‏`:held`) لا تُسقطه، والإعفاءُ بالمسألة وسببها في `qa/lint/compound_exempt.jsonl`."""
+    exempt = _masala_exemptions(COMPOUND_EXEMPT) if exempt is None else exempt
+    rule_ar = {"verb_pair": "محمولان فعليّان", "double_wh": "استفهامان", "aspect_pair": "أثران شرعيّان",
+               "no_hal": "بلا «هل» في جملته الأخيرة"}
+    return [f"{h['masala']}: سؤالٌ مركّب أو غيرُ ثنائيّ ({'، '.join(rule_ar[r['rule']] + ' «' + r['a'] + ('/' + r['b'] if r['b'] else '') + '»' for r in h['rules'])})"
+            f" لا يصحّ له رمزٌ واحد — ‏`curate hold` (P-012) أو `curate reframe` بشقٍّ واحد (D-141)"
+            for h in compound_questions(c)["hits"] if h["masala"] not in exempt and not h["held"]]
+
+
+# ─────────────────────────────── التشغيل ───────────────────────────────
+
+
+def run(pack: str | None = "faraid", base: Path | None = None, store: dict | None = None) -> dict:
+    c = load(base or ROOT / "claims")
+    store = load_store() if store is None else store
+    return {"holders": holders(c, store, pack), "cut_exceptions": cut_exceptions(c, store, pack),
+            "nonbinary": nonbinary(c, pack), "hukm_class": hukm_class(c, pack),
+            "unsupported_qualifiers": unsupported_qualifiers(c, store, pack),
+            "exception_conflicts": exception_conflicts(c, store, pack),
+            "split_rulings": split_rulings(c, store, pack), "compound_questions": compound_questions(c, pack)}
+
+
+def main(argv: list[str]) -> int:
+    opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    rest = [a for i, a in enumerate(argv) if not a.startswith("--") and not (i and argv[i - 1].startswith("--"))]
+    pack = rest[0] if rest else "faraid"
+    r = run(pack)
+    h = r["holders"]
+    print(f"١ إثباتُ القائل: {sum(bool(x['missing']) for x in h)} دعوى بعلَمٍ غائب · "
+          f"{sum(not x['missing'] and bool(x['weak']) for x in h)} بعلَمٍ ملتبسٍ بلا قرينة · "
+          f"{sum(not x['missing'] and not x['weak'] for x in h)} بعطب قراءةٍ وحده · "
+          f"{sum(bool(x['adjacent_only']) for x in h)} منها فيها علَمٌ في الصفحة المجاورة وحدها")
+    for x in h:
+        print(f"   {x['claim']} ص{x['page']} «{x['holder']}» غائب={x['missing']} ملتبس={x['weak']} قراءة={x['ocr']}")
+    ce = r["cut_exceptions"]
+    print(f"٢ الاستثناءُ المقطوع: {len(ce)} (حادّ: {sum(x['severity'] == 'high' for x in ce)})")
+    for x in ce:
+        print(f"   [{x['severity']}] {x['claim']} ص{x['page']} «{x['holder']}» {x['why']}")
+    nb = r["nonbinary"]
+    print(f"٣ سؤالٌ غيرُ ثنائيّ: أساسيّ {sum(x['tier'] == 'primary' for x in nb)} · ثانويّ "
+          f"{sum(x['tier'] == 'secondary' for x in nb)} · «ما حكم» {sum(x['tier'] == 'hukm' for x in nb)}")
+    for x in nb:
+        print(f"   [{x['tier']}] {x['masala']} {x['hukms']} {x['question'][:70]}")
+    hc = r["hukm_class"]
+    print(f"٤ صنفُ الرمز ≠ صنفُ السؤال: {len(hc['hits'])} دعوى (لا يُجيب «هل» {sum(x['rule'] == 'forbidden' for x in hc['hits'])}"
+          f" · خارج الصنف {sum(x['rule'] == 'class' for x in hc['hits'])}) · مسائلُ مصنَّفة "
+          f"{sum(hc['census']['classified'].values())} · غيرُ مصنَّفة {sum(hc['census']['unclassified'].values())}"
+          f" · SABAB/SHART بلا «هل» {hc['census']['sabab_shart_no_hal']}")
+    for x in hc["hits"]:
+        print(f"   [{x['rule']}] {x['claim']} «هل {x['verb']}» {x['hukm']} ∉ {x['allowed'] or '«هل»'} «{x['holder']}»")
+    uq = r["unsupported_qualifiers"]
+    print(f"٥ وصفٌ بلا سند: {len(uq['hits'])} · قيودٌ وصفيّة {uq['census']['descriptive']} · غيرُ وصفيّة "
+          f"{uq['census']['non_descriptive']} · غيرُ محدَّدة الموضع {len(uq['census']['unlocated'])} · معفاة {uq['census']['exempt']}")
+    for x in uq["hits"]:
+        print(f"   {x['claim']} [{x['source_kind']}] «{x['qualifier']}» بلا سند {x['missing']} ص{x['page']}")
+    ec = r["exception_conflicts"]
+    print(f"٦ تناقضُ الاستثناء: {len(ec)}")
+    for x in ec:
+        print(f"   ({x['rule']}/{x['strength']}) {x['claim']} {x['hukm']} «{x['holder']}» ⟷ {x['other_claim']} "
+              f"{x['other_hukm']} «{x['other_holder']}» — المشتبه {x['suspect']}")
+    sr = r["split_rulings"]
+    cs = sr["census"]
+    print(f"٧ الحكمُ المفصَّل: {len(sr['hits'])} · بعلامة تفصيل {cs['marked']} · بلا قيد {cs['by_rule']['none']} · ثابت "
+          f"{cs['by_rule']['const']} · متغيّرٌ آخر {cs['by_rule']['other_var']} · مقيَّدٌ بمتغيّر التفصيل {cs['by_rule']['split_var']}"
+          f" · غيرُ محدَّد الموضع {len(cs['unlocated'])}")
+    for x in sr["hits"]:
+        print(f"   {x['claim']} [{x['rule']}/{x['marker']}/{x['where']}] {x['hukm']} «{x['holder']}» "
+              f"متغيّرُ التفصيل={x['split_var']} ص{x['page']}")
+    cq = r["compound_questions"]
+    cs = cq["census"]
+    print(f"٨ السؤالُ المركّب: {len(cq['hits'])} مسألة من {cs['masail']} (محجوبة {cs['held']}) · محمولان فعليّان "
+          f"{cs['by_rule']['verb_pair']} · استفهامان {cs['by_rule']['double_wh']} · أثران {cs['by_rule']['aspect_pair']}"
+          f" · بلا «هل» {cs['by_rule']['no_hal']}")
+    for x in cq["hits"]:
+        print(f"   {'[محجوبة] ' if x['held'] else ''}{x['masala']} "
+              f"{[r['rule'] + ':' + r['a'] + '/' + r['b'] for r in x['rules']]} {x['question'][:80]}")
+    if "--json" in opts:
+        d = Path(opts["--json"])
+        d.mkdir(parents=True, exist_ok=True)
+        for k, v in r.items():
+            (d / f"{k}.json").write_text(json.dumps(v, ensure_ascii=False, indent=1), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

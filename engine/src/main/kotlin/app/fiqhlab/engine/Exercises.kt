@@ -160,8 +160,12 @@ class ExerciseGen(private val g: Graph, private val ev: Evaluators, seed: Int) {
         val byHukm = qs.groupBy { rulingOf(it) }
         if (byHukm.size < 2) return null // لا خلاف فلا سؤال نسبة
         val hukm = byHukm.keys.shuffled(rnd).first()
+        // الخيارُ هو المذهبُ إن انفرد فيه قولٌ واحد، وإلا فالقولُ نفسُه: قائلو `other` (الجمهور، ابن مسعود…)
+        // أو روايتا مذهبٍ قد يختلفون، فلو جُمعوا في خيارٍ واحدٍ لصُحّح نسبةُ حكمٍ إلى من قال بنقيضه
+        val perMadhhab = qs.groupingBy { it.str("madhhab") }.eachCount()
+        fun key(q: Entity) = q.str("madhhab").takeIf { perMadhhab[it] == 1 } ?: q.str("id")
         return ex(Kind.ATTRIBUTION, masalaId, null, emptyMap(), mapOf("hukm" to hukm),
-            qs.map { it.str("madhhab") }.distinct(), Answer.Choice(byHukm.getValue(hukm).mapTo(HashSet()) { it.str("madhhab") }),
+            qs.map(::key).distinct(), Answer.Choice(byHukm.getValue(hukm).mapTo(HashSet(), ::key)),
             multi = true)
     }
 

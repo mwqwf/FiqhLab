@@ -64,11 +64,34 @@ object Packs {
 class Prefs(ctx: Context) {
     private val p = ctx.getSharedPreferences("fiqhlab", Context.MODE_PRIVATE)
 
+    /**
+     * علَما الاشتراك (ومعهما رموزُ الإقرار المعلَّقة) في ملفٍّ مستقلّ يستثنيه النسخُ الاحتياطيّ في أندرويد
+     * (`res/xml/backup_rules.xml` و`data_extraction_rules.xml`): قواعدُ النسخ تستثني ملفّاتٍ لا مفاتيح،
+     * وكان النسخُ يُعيد Pro على جهازٍ جديد أو بعد الاسترداد بلا شراء (تدقيق Play 2026-09-30، الملاحظتان 6 و44).
+     * والتقدّمُ والإعدادات والبلاغات تبقى في «fiqhlab» فتُنسخ.
+     */
+    private val e = ctx.getSharedPreferences(ENTITLEMENTS, Context.MODE_PRIVATE)
+
+    /** يقرأ العلَم من الملفّ المستقلّ، فإن غاب نُقل مرّةً من الملفّ القديم (ترقيةٌ لا تُنزل مشتركاً قائماً). */
+    private fun entitlement(key: String): Boolean {
+        if (e.contains(key)) return e.getBoolean(key, false)
+        val old = p.getBoolean(key, false)
+        e.edit().putBoolean(key, old).apply()
+        if (p.contains(key)) p.edit().remove(key).apply()
+        return old
+    }
+    private fun setEntitlement(key: String, v: Boolean) {
+        e.edit().putBoolean(key, v).apply()
+        if (p.contains(key)) p.edit().remove(key).apply()
+    }
+
     var onboarded: Boolean
         get() = p.getBoolean("onboarded", false)
         set(v) = p.edit().putBoolean("onboarded", v).apply()
     var lang: String
-        get() = p.getString("lang", "ar")!!
+        // افتراضٌ ذكيّ: لغةُ الجهاز إن كانت مدعومة (LANGS)، وإلا العربيةُ الأصل (D-008)
+        get() = p.getString("lang", null)
+            ?: java.util.Locale.getDefault().language.takeIf { it in LANGS } ?: "ar"
         set(v) = p.edit().putString("lang", v).apply()
     var lens: String
         get() = p.getString("lens", "student")!!
@@ -78,8 +101,8 @@ class Prefs(ctx: Context) {
         set(v) = p.edit().putString("madhhab", v).apply()
     /** الخطة محفوظة محلياً ويصحّحها Play عند كل استعلام (M7.1/M7.2). */
     var plan: Plan
-        get() = if (p.getBoolean("pro", false)) Plan.PRO else Plan.FREE
-        set(v) = p.edit().putBoolean("pro", v == Plan.PRO).apply()
+        get() = if (entitlement("pro")) Plan.PRO else Plan.FREE
+        set(v) = setEntitlement("pro", v == Plan.PRO)
 
     /** الحزمة المختارة (للتطوير فقط: معاينةُ محتوًى حقيقيّ قبل M5.3). الافتراض `dev`. */
     var pack: String
@@ -88,8 +111,16 @@ class Prefs(ctx: Context) {
 
     /** مدى الحياة للمؤسسين: شراءٌ مرّةً واحدة لا يُسحب بغياب اشتراك. */
     var lifetime: Boolean
-        get() = p.getBoolean("lifetime", false)
-        set(v) = p.edit().putBoolean("lifetime", v).apply()
+        get() = entitlement("lifetime")
+        set(v) = setEntitlement("lifetime", v)
+
+    /**
+     * رموزُ مشترياتٍ فشل الإقرارُ بها (انقطاعٌ أو خطأٌ عابر): يُعاد الاستعلامُ عند عودة التطبيق إلى الواجهة
+     * حتى تُقرّ — وإلا استردّ Play الثمنَ آلياً بعد ثلاثة أيام (تدقيق Play 2026-09-30، الملاحظة 29).
+     */
+    var pendingAck: Set<String>
+        get() = e.getStringSet("pending_ack", emptySet())!!.toSet()
+        set(v) = e.edit().putStringSet("pending_ack", v.toSet()).apply()
 
     fun doneToday(today: Long): Int = if (p.getLong("day", -1) == today) p.getInt("done", 0) else 0
     fun countExercise(today: Long) {
@@ -122,6 +153,9 @@ class Prefs(ctx: Context) {
     }
 
     companion object {
+        /** اسمُ ملفّ الاستحقاق — يُستثنى باسمه في قواعد النسخ الاحتياطيّ. */
+        const val ENTITLEMENTS = "fiqhlab_entitlements"
+
         // يبقيان هنا بأسمائهما لمن يستدعيهما، والصيغةُ نفسُها في المحرك
         fun encode(m: Map<String, LearnerState>): String = LearnerCodec.encode(m)
         fun decode(json: String): MutableMap<String, LearnerState> = LearnerCodec.decode(json)

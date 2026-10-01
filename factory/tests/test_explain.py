@@ -85,7 +85,7 @@ def build_corpus(root: Path) -> None:
         # م٢: قولٌ R1 فلا تُؤهَّل
         _masala("masala:tt.m2", "tt.m2"),
         *_t("text:tt.m2.title", "masala:tt.m2", "title", "مسألة ثانية", "Second question"),
-        *_t("text:tt.m2.q", "masala:tt.m2", "question", "سؤال ثان؟", "Second?"),
+        *_t("text:tt.m2.q", "masala:tt.m2", "question", "هل يرث الثاني؟", "Does the second inherit?"),
         _loc("loc:b1", "src:bidaya", 290, "وقال مالك في المسالة الثانيه كذا"),
         _claim("claim:m2a", "qawl:tt.m2.maliki", "مالك: THABIT", "loc:b1"),
         _qawl("qawl:tt.m2.maliki", "masala:tt.m2", "maliki", "مالك", "THABIT", ["claim:m2a"], trust="R1"),

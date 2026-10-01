@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import sys
@@ -41,23 +42,25 @@ def _text(corpus, key: str) -> str:
 
 
 def items(pack: str, include_disputed: bool = False, base: Path | None = None) -> list[dict]:
-    """كل دعوى في الباب مع ما يحتاجه المدقّق: المقتطف وموضعه والدعوى المبنيّة عليه."""
+    """كل دعوى **تُشحن** في الباب مع ما يحتاجه المدقّق: المقتطف وموضعه والدعوى المبنيّة عليه.
+
+    ⛔⛔ المجتمعُ مدوّنةُ الحزمة لا المدوّنةُ كلُّها (D-139): بوّابةُ D-050 تشهد على ما يُشحن، فلا تُسحب
+    دعوى مسألةٍ محجوبة (‏`value_question:held` · `camp_lost:held`) ولا قولٍ مردود. والدالّةُ نفسُها
+    (‏`pack.shippable_claims`) يعدّ بها حارسُ الشحن مجتمعَه، فلا يفترق المقامان.
+    """
+    from .pack import shippable_claims, shippable_corpus   # كسولٌ: pack يستورد ما يستورد audit
     d = base or ROOT / "claims"
     if not (d / pack).exists():
         raise SystemExit(f"لا دعاوى في claims/{pack}")
-    c = load(d)  # المدوّنة كلها: الإحالات إلى claims/common تُحلّ، ثم يُقصر التدقيق على الباب
+    c = shippable_corpus(pack, d)  # الباب ومعه claims/common، ثم ما يُسقطه البناء
     if c.errors:
         raise SystemExit("✗ مدوّنة معطوبة، لا تُدقَّق قبل إصلاحها:\n" + "\n".join(c.errors[:10]))
     out = []
-    for claim in sorted(c.of("Claim"), key=lambda e: e["id"]):
-        # ‏`--include-disputed` يضمّ المختلف فيه لا **المتقاعد**: دعوى رُفضت لا تدخل مقام الدقّة
-        allowed = ("active", "disputed") if include_disputed else ("active",)
-        if claim.get("status") not in allowed:
-            continue
+    # ‏`--include-disputed` يضمّ المختلف فيه لا **المتقاعد**: دعوى رُفضت لا تدخل مقام الدقّة
+    allowed = ("active", "disputed") if include_disputed else ("active",)
+    for claim in shippable_claims(pack, c, allowed):
         qawl = c.entities.get(claim.get("subject_ref", ""), {})
         masala = c.entities.get(qawl.get("masala_id", ""), {})
-        if masala.get("bab_id") != f"bab:{pack}":  # الباب هو حدّ العيّنة
-            continue
         loci = [c.entities[i] for i in claim.get("locus_ids", []) if i in c.entities]
         loc = loci[0] if loci else {}
         out.append({
@@ -90,6 +93,7 @@ def sample(pack: str, n: int = MIN_SAMPLE, seed: int = 1, include_disputed: bool
     head = {"_audit": pack, "seed": seed, "n": take, "population": len(pool),
             "threshold": THRESHOLD, "created": time.strftime("%Y-%m-%d"),
             "howto": "املأ verdict بأحد: correct | wrong | unclear، وnote عند الخطأ، ثم شغّل report"}
+    write_pool(path, head, (r["claim"] for r in pool))   # ما تشهد له الورقة (D-140)
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [head] + picked), encoding="utf-8")
     print(f"✓ ورقة تدقيق: {path} — {take} من {len(pool)} دعوى (بذرة {seed})")
     return path
@@ -102,7 +106,141 @@ def read_sheet(path: Path) -> tuple[dict, list[dict]]:
     return rows[0], rows[1:]
 
 
+# ── مجموعةُ المجتمع التي تشهد لها الورقة (D-140: الاحتواءُ لا التساوي) ──
+# الورقةُ تشهد لمجموعة دعاوى **بعينها**، لا لعدد: فحذفُ دعوى بعد ورقةٍ مجتازة لا يُبطلها، وأيُّ دعوى
+# ليست في مجموعتها تُبطلها — ولو عادل الإسقاطُ الإضافةَ في العدد. فتُكتب المجموعةُ مع الورقة ساعةَ السحب.
+# ما لم يزد على `POOL_INLINE_MAX` يُكتب في الرأس (`pool_ids`)، وما زاد يُكتب ملفّاً مجاوراً
+# `<الورقة>.pool.json`، وفي الرأس بصمتُه `pool_sha256` في الحالين.
+POOL_INLINE_MAX = 200
+
+
+def pool_digest(ids) -> str:
+    """بصمةُ المجموعة: sha256 على المعرّفات مرتّبةً سطراً سطراً — دالّةٌ واحدة للكاتب والقارئ."""
+    return hashlib.sha256("\n".join(sorted(ids)).encode("utf-8")).hexdigest()
+
+
+def pool_path(sheet: Path) -> Path:
+    return sheet.with_name(sheet.name.removesuffix(".jsonl") + ".pool.json")
+
+
+def write_pool(sheet: Path, head: dict, ids) -> None:
+    """يضع المجموعةَ في الرأس أو في الملفّ المجاور (ويُعدّل `head` في مكانه) — يُنادى قبل كتابة الورقة."""
+    ids = sorted(ids)
+    head["pool_sha256"] = pool_digest(ids)
+    if len(ids) <= POOL_INLINE_MAX:
+        head["pool_ids"] = ids
+        return
+    head["pool_file"] = pool_path(sheet).name
+    pool_path(sheet).write_text(json.dumps(
+        {"pack": head.get("_audit"), "sheet": sheet.name, "population": len(ids),
+         "sha256": head["pool_sha256"], "ids": ids}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+
+
+def read_pool(sheet: Path, head: dict | None = None) -> tuple[set[str] | None, str]:
+    """مجموعةُ الورقة أو (`None`، والسبب). ⛔ لا مجموعةَ ⇐ لا شهادة: لا يُرجع إلى العدد احتياطاً."""
+    if head is None:
+        if not sheet.exists():
+            return None, f"الورقة {sheet.name} غير موجودة"
+        head, _ = read_sheet(sheet)
+    want = head.get("pool_sha256")
+    if "pool_ids" in head:
+        ids = list(head["pool_ids"])
+        if want and pool_digest(ids) != want:
+            return None, f"بصمة مجموعة {sheet.name} في رأسها لا تطابق معرّفاتها"
+    else:
+        side = pool_path(sheet)
+        if not side.exists():
+            return None, f"الورقة {sheet.name} بلا مجموعة دعاوى (لا pool_ids في رأسها ولا {side.name})"
+        try:
+            doc = json.loads(side.read_text(encoding="utf-8"))
+            ids = list(doc["ids"])
+        except (ValueError, KeyError, TypeError):
+            return None, f"{side.name} معطوب"
+        got = pool_digest(ids)
+        if got != doc.get("sha256") or (want and got != want):
+            return None, f"بصمة {side.name} لا تطابق معرّفاته"
+    if len(set(ids)) != len(ids) or len(ids) != head.get("population"):
+        return None, f"مجموعة {sheet.name} فيها {len(set(ids))} معرّفاً والرأس يقول {head.get('population')}"
+    return set(ids), ""
+
+
 VERDICTS = ("correct", "wrong", "unclear")
+
+
+# ── التعدادُ الشامل (D-141): ورقةٌ تغطّي كلَّ دعوى تُشحن، وحكمٌ لا يُقبل إلا من دفعةٍ موثوقة ──
+# تبنيها وتسوّيها `audit_visual.census`، ويقرؤها هنا حارسُ الشحن والجردُ بلا استيرادٍ ثقيل. ⛔ والتحقّقُ
+# يُعاد من صفوف الورقة نفسها (لا من وسمٍ فيها): الدفعةُ موثوقةٌ إن حكم فيها ملفُّ أجوبةٍ واحد في كلّ حالاتها،
+# وفيها مزوّرةٌ واحدةٌ على الأقلّ، وكلُّ مزوّراتها `wrong`.
+
+def census_path(pack: str, out: Path | None = None) -> Path:
+    return (out or AUDITS) / f"{pack}.census.jsonl"
+
+
+def _batch_ok(members: list[dict]) -> bool:
+    forged = [m for m in members if m.get("_forge")]
+    shas = {m.get("file_sha256") for m in members}
+    return (bool(forged) and all(m.get("verdict") in VERDICTS for m in members)
+            and len(shas) == 1 and None not in shas and "" not in shas
+            and all(m.get("verdict") == "wrong" for m in forged))
+
+
+def _legacy_ok(row: dict) -> bool:
+    lg = row.get("legacy") or {}
+    return bool(lg.get("file_sha256")) and lg.get("file_sha256") == row.get("file_sha256") \
+        and int(lg.get("forged") or 0) >= 1 and lg.get("forged_caught") == lg.get("forged")
+
+
+def census_status(pack: str, ids, out: Path | None = None) -> dict:
+    """تقدّمُ التعداد على دعاوى اليوم `ids` — ومنه حكمُ البوّابة (`complete`).
+
+    `trusted`: حكمٌ من دفعةٍ موثوقة (تعدادٍ أو ورقةٍ سابقة) · `wrong`/`unclear`: منها · `judged`: له حكمٌ
+    أيّاً كان مصدرُه · `unjudged`: بلا حكمٍ موثوق. ⛔ `complete` إن كانت دعاوى اليوم كلُّها `correct` موثوقاً.
+    """
+    ids = set(ids)
+    path = census_path(pack, out)
+    res = {"sheet": path.name, "exists": path.exists(), "population": len(ids), "judged": 0, "trusted": 0,
+           "correct": 0, "wrong": 0, "unclear": 0, "unjudged": len(ids), "open_batches": 0,
+           "missed_batches": 0, "withdrawn": 0, "withdrawn_wrong": 0, "complete": False,
+           "wrong_claims": [], "first_unjudged": ""}
+    if not path.exists():
+        return res
+    head, rows = read_sheet(path)
+    if head.get("kind") != "census":
+        res["exists"] = False
+        return res
+    groups: dict[str, list[dict]] = {}
+    for r in rows:
+        if r.get("batch") and r.get("batch_state") in ("trusted", "untrusted", "open"):
+            groups.setdefault(r["batch"], []).append(r)
+    good = {b for b, ms in groups.items() if all(m.get("batch_state") == "trusted" for m in ms) and _batch_ok(ms)}
+    res["open_batches"] = sum(1 for ms in groups.values() if any(m.get("batch_state") == "open" for m in ms))
+    res["missed_batches"] = sum(1 for ms in groups.values()
+                                if any(m.get("_forge") and m.get("verdict") in ("correct", "unclear") for m in ms))
+    real = {r["claim"]: r for r in rows if not r.get("_forge")}
+    unjudged = []
+    for cid in sorted(ids):
+        r = real.get(cid)
+        if r is None:
+            unjudged.append(cid)
+            continue
+        res["withdrawn"] += len(r.get("withdrawn") or [])
+        res["withdrawn_wrong"] += sum(1 for w in r.get("withdrawn") or [] if w.get("verdict") == "wrong")
+        if r.get("verdict") in VERDICTS:
+            res["judged"] += 1
+        ok = r.get("verdict") in VERDICTS and (
+            (r.get("batch_state") == "trusted" and r.get("batch") in good)
+            or (r.get("batch_state") == "legacy" and _legacy_ok(r)))
+        if not ok:
+            unjudged.append(cid)
+            continue
+        res["trusted"] += 1
+        res[r["verdict"]] += 1
+        if r["verdict"] == "wrong":
+            res["wrong_claims"].append(cid)
+    res["unjudged"] = len(unjudged)
+    res["first_unjudged"] = unjudged[0] if unjudged else ""
+    res["complete"] = bool(ids) and res["correct"] == len(ids)
+    return res
 
 
 def verdict(sheet: Path, claim: str, value: str, by: str, note: str = "") -> dict:

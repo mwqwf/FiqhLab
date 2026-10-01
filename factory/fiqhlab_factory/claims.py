@@ -23,6 +23,13 @@ class Corpus:
     entities: dict[str, dict] = field(default_factory=dict)  # id ← الكيان (بلا type)
     types: dict[str, str] = field(default_factory=dict)      # id ← النوع
     errors: list[str] = field(default_factory=list)
+    # مسائلُ حُجبت من الحزمة بوسم `value_question:held` (يملؤها `pack.pack_corpus`؛ عدّادُها في البيان)
+    held: list[str] = field(default_factory=list)
+    # ومسائلُ حُجبت بوسم `camp_lost:held` (معسكرٌ ساقطٌ يوهم الاتفاق، `camps`) — عدّادُها في البيان أيضاً
+    camp_held: list[str] = field(default_factory=list)
+    # المدوّنةُ **قبل** إسقاطات الحزمة (لقطةٌ سطحية يملؤها `pack.pack_corpus`): منها يُعرف ما سقط من كلّ
+    # مسألة، فيحكم `camps.guard` على المشحون بما أُسقط منه (INV-12). ‏None لمدوّنةٍ لم تُبنَ حزمةً.
+    origin: "Corpus | None" = None
 
     def of(self, type_: str) -> list[dict]:
         return [self.entities[i] for i, t in self.types.items() if t == type_]

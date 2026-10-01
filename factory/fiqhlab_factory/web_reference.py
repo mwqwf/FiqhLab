@@ -280,6 +280,8 @@ def _footer(L: L10n, lang: str, manifest: dict) -> str:
         f'<p class="notice">{esc(L.w("not_fatwa_site", lang))}</p>',
         f"<p>{esc(L.a('audit_label', lang, L.a(audit_key, lang)))}</p>",
         f"<p>{esc(L.w('trust_note', lang))}</p>",
+        # INV-14 · MD.0: إسنادُ نصّ القرآن الذي تشترطه رخصتُه (النسبةُ والرابط) — من جدول نصوص التطبيق نفسه
+        f"<p>{esc(L.a('quran_attribution', lang))}</p>",
         f"<p>{esc(L.w('footer_pack', lang, id=manifest['id'], version=manifest.get('version', ''), sha=manifest['sha256'][:12]))}</p>",
         "</footer>",
     ])
@@ -351,6 +353,9 @@ def render_masala(g: Graph, L: L10n, manifest: dict, m: dict, qawls: list[tuple[
         b.append(f"<h3>{esc(L.a('loci', lang))}</h3>")
         b += [_locus_html(g, L, loc, lang) for loc in loci]
         b.append("</section>")
+    # ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ (`unformulated:`): ما فوق ليس حصراً للأقوال — يُقال صراحةً (INV-12)
+    if any(str(t).startswith("unformulated:") for t in (m.get("tags") or [])):
+        b.append(f'<p class="note">{esc(L.a("khilaf_unformulated", lang))}</p>')
     sabab = shown_sabab(g, m["id"])
     if sabab:
         b.append("<ul>" + "".join(f"<li>{esc(L.a('sabab', lang, L.a('sabab_' + s['type'], lang)))}</li>" for s in sabab) + "</ul>")

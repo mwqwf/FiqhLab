@@ -1,0 +1,4 @@
+{"qawl": "qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.2",
+ "aqwal": [{"who": "الثوري", "madhhab": "other", "hukm": "LA_YAJUZ",
+            "conditions": {"var": "is_maternal_sibling_descendant", "op": "eq", "value": true},
+            "excerpt": "فان كان ولد الام ايضا ابنا وابنة صحت عند جميعهم من ثانية الا الثوري فانه يجعل للذكر من ولد الام مثل حظ الانثيين فتصح عنده من اثني عشر"}]}

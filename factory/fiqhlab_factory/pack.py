@@ -12,11 +12,13 @@ import json
 import sys
 from pathlib import Path
 
-from .claims import ROOT, Corpus, _refs, check_references, key_of, load
+from .claims import ROOT, Corpus, _refs, check_references, expr_vars, key_of, load
+from .camps import CAMP_HELD
+from .curate import DROPPED_VAR, HELD
 from .compile import compile_corpus
 from .edges import guard as edges_guard
 from .edges import similar_edges
-from .explain import drop_unverified_explanations, explain_ship_guard
+from .explain import drift_guard, drop_unverified_explanations, explain_ship_guard, is_unformulated, unformulated_guard
 from .edges_harvest import unverified_edges
 from .sabab import unverified_sabab
 from .trust import guard, shippable_excerpt
@@ -117,16 +119,13 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     add_computed_edges(c)
     drop_refuted(c)
     if not dev:
-        # ⛔ الشرحُ الذي لم يجتز التحكيمَ الأعمى (`machine`) أو سُحب لا يُشحن (D-120 · INV-12)،
-        #    ثم حارسٌ يمنع البناءَ إن بقي منه شيءٌ — فالإسقاطُ والمنعُ طبقتان لا واحدة.
-        drop_unverified_explanations(c)
-        errs = guard(c) + enum_value_texts(c) + edges_guard(c) + table_guard(c) + explain_ship_guard(c)
-        errs += [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"]
-        errs += unverified_sabab(c)  # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
-        errs += unverified_edges(c)  # ولا حافّةٌ محكيّةٌ ولا قاعدةٌ بلا دعوى متحقَّقةٍ من نوعها (M3.12)
-        errs += audit_gate(pack_id, c)
-        if errs:
+        if errs := [e for group in release_checks(pack_id, c).values() for e in group]:
             raise ValueError("\n".join(errs))
+    # ⛔ INV-14 (MD.0): لا لفظَ قرآنيٍّ إلا من المرجع المثبَّت البصمة — آخرُ تحويلٍ على نسخة الحزمة، ويسري على dev أيضاً
+    from .quran_guard import apply as quran_apply, guard as quran_guard
+    quran_apply(c)
+    if qerrs := quran_guard(c):
+        raise ValueError("\n".join(qerrs))
     out_dir.mkdir(parents=True, exist_ok=True)
     body = _lines(c)
     (out_dir / "graph.jsonl").write_text(body, encoding="utf-8", newline="\n")
@@ -139,6 +138,13 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         "sources": sorted(e["id"] for e in c.of("Source")),
         "license_ok": True,  # مقتطفات المصادر غير المسموحة حُذفت أعلاه (INV-09)
         "chunks": chunks,    # التحديث التفاضلي: لا يُنزَّل إلا ما تغيّرت بصمته (M6.1)
+        # مسائلُ أُسقط منها قولٌ لم يُصَغ بحكمٍ واحد (وسمُ `unformulated:` يُشحن فيها كما هو): تعرض
+        # الواجهةُ فيها «ليس ما هنا حصراً» بدل «الأقوال المدخلة كلها» (INV-12)
+        "unformulated": sum(is_unformulated(m) for m in c.of("Masala")),
+        # مسائلُ سؤالِ قيمةٍ حُجبت من هذه الحزمة (‏`value_question:held`) — عددُها يُعلَن ولا يُخفى (INV-12)
+        "value_question_held": len(c.held),
+        # ومسائلُ حُجبت لأنها فقدت معسكراً فيوهم باقيها الاتفاق (‏`camp_lost:held`، D-130 §٤) — يُعلَن ولا يُخفى
+        "camp_lost_held": len(c.camp_held),
         # ⛔ الوسمُ الصادق (D-050): من دقّق هذه الحزمة؟ آلةٌ أم إنسانٌ مسمّى؟ يُقرأ من سجلّ
         # التدقيق نفسِه لا يُكتب باليد، ويُعرض للمستخدم في «عن التطبيق» بلا تجميل.
         "audit": audit_tag(pack_id) if not dev else "none",
@@ -147,6 +153,54 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
                                            encoding="utf-8", newline="\n")
     return manifest
 
+
+
+# أسماءُ حرّاس الإصدار كما يعرضها `ready` — ومفتاحٌ بلا اسمٍ يُعرض بمفتاحه ولا يُسكت عنه
+RELEASE_CHECK_NAMES = {
+    "hukm_terms": "رموزُ أحكامٍ بلا مصطلح", "explain_ship": "شروحٌ لا تُشحن",
+    "sabab": "أسبابُ خلافٍ بلا محقّق (D-094)", "edges_unverified": "حوافُّ بلا دعوى متحقَّقة (M3.12)",
+    "unformulated": "مسائلُ أُسقط منها قولٌ لم يُصَغ وتحمل شرحاً", "drift": "شروحٌ انحرفت عن حقائق مسألتها",
+    "value_held": "مسائلُ سؤالِ قيمةٍ محجوبة (D-128)",
+    "opinion_var": "مسائلُ متغيّرُها الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ) — تُحجب أو تُعاد صياغتُها",
+    "quran": "لفظٌ قرآنيٌّ لا يطابق المرجع (INV-14)",
+}
+
+
+def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
+    """
+    حرّاسُ الإصدار كلُّها بأسمائها — **مصدرٌ واحدٌ** يستدعيه `build` فيمنع، و`ready` فيعرض.
+    كان `ready` ينسخ قائمته بيده فنقص منه حارسُ سؤال القيمة: قال «لا مانع» ثم ردّ البناءُ b62.
+    يُسقط الشروحَ غيرَ المحكَّمة أوّلاً (يُعدّل `c`) كما يفعل البناء.
+    """
+    # ⛔ الشرحُ الذي لم يجتز التحكيمَ الأعمى (`machine`) أو سُحب لا يُشحن (D-120 · INV-12)،
+    #    ثم حارسٌ يمنع البناءَ إن بقي منه شيءٌ — فالإسقاطُ والمنعُ طبقتان لا واحدة.
+    drop_unverified_explanations(c)
+    from .camps import guard as camp_guard
+    from .lint_claims import compound_questions_guard, hukm_class_guard, split_rulings_guard
+    from .lint_claims import guard as holder_guard
+    from .recast import held
+    from .review import QUEUE, _rows
+    from .value_questions import guard as opinion_var_guard
+    return {
+        "trust": guard(c), "enum_values": enum_value_texts(c), "hukm_terms": hukm_terms(c),
+        "edges": edges_guard(c), "tables": table_guard(c), "explain_ship": explain_ship_guard(c),
+        "r0": [f"{q['id']}: R0 لا يُشحن" for q in c.of("Qawl") if q["trust"] == "R0"],
+        "sabab": unverified_sabab(c),    # ولا سببُ خلافٍ بلا محقّقٍ وافق (D-094)
+        "edges_unverified": unverified_edges(c),  # ولا حافّةٌ محكيّةٌ ولا قاعدةٌ بلا دعوى متحقَّقة (M3.12)
+        "audit_gate": audit_gate(pack_id, c),
+        # ⛔ مسألةٌ أُسقط منها قولٌ لم يُصَغ لا تحمل شرحاً، وكلُّ شرحٍ مشحونٍ يُعاد فحصُه على حقائق مسألته (INV-12)
+        "unformulated": unformulated_guard(c), "drift": drift_guard(c),
+        # ⛔ ولا قولٌ مقبولٌ كشف مسحٌ خطأه ولم يُحسم بديلُه (‏`recast requeue` ← `finalize`)
+        "recast_held": [f"{r['qawl']}: {r['why']} — ينتظر بديلاً محكَّماً (‏recast)" for r in held(pack_id)],
+        "value_held": held_guard(c),     # ⛔ ولا مسألةُ سؤالِ قيمةٍ محجوبة (‏`value_question:held`، D-128)
+        "opinion_var": opinion_var_guard(c),  # ⛔ ولا متغيّرٌ هو الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ ولم يُحجب)
+        # ⛔ ولا مسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحدٌ مع شذوذٍ أو إجماعٍ ساقطٍ أو مذهبٍ غائب (D-130 §٤)
+        "camps": camp_guard(c, _rows(QUEUE)),
+        "holder": holder_guard(c),       # D-134 · الإعفاءُ في qa/lint/holder_exempt.jsonl
+        "hukm_class": hukm_class_guard(c),   # D-137
+        "split": split_rulings_guard(c),     # D-139
+        "compound": compound_questions_guard(c),  # D-141
+    }
 
 def enum_value_texts(c: Corpus) -> list[str]:
     """حارسُ INV-11: لا تُشحن قيمةُ متغيّرٍ معدودٍ بلا نصٍّ عربيّ.
@@ -164,6 +218,22 @@ def enum_value_texts(c: Corpus) -> list[str]:
             key = f"{v['name_key']}.value.{val}"
             if key not in texts:
                 errs.append(f"{v['id']}: قيمة «{val}» بلا نصٍّ معروض {key} (INV-11)")
+    return errs
+
+
+def hukm_terms(c: Corpus) -> list[str]:
+    """حارسُ INV-11 لألفاظ الأحكام: لا يُشحن قولٌ حكمُه بلا مصطلحٍ عربيٍّ وإنجليزيّ في المعجم.
+
+    العلّةُ التي كشفها كاتبُ شروحٍ 2026-09-30: `term:hukm.mani` (ومعه `shart` و`sabab`) لم يكن في
+    المدوّنة، فكان «MANI» يُعرض لاتينياً في الواجهة وفي أوراق الحكّام، والحرّاسُ كلُّها خضراء.
+    """
+    terms = {t["id"]: t for t in c.of("Term")}
+    errs = []
+    for q in c.of("Qawl"):
+        code = str((q.get("ruling") or {}).get("hukm", "")).lower()
+        t = terms.get(f"term:hukm.{code}")
+        if not t or not t.get("ar") or not t.get("gloss", {}).get("en"):
+            errs.append(f"{q['id']}: الحكم «{code}» بلا مصطلحٍ معروضٍ term:hukm.{code} (INV-11)")
     return errs
 
 
@@ -195,34 +265,93 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     بوّابة التدقيق العشوائي (M3.7/D-022): لا تُبنى حزمةُ بابٍ لم يجتز **آخرُ** تدقيقٍ له.
     (‏كانت العتبة تُحسب وتُكتب في `qa/audits/log.jsonl` ولا يقرؤها أحد، فيُشحن بابٌ لم يُدقَّق.)
     وشرطُ «آخر» يمنع انتقاء البذرة: سحبٌ جديدٌ فاشلٌ يمنع الشحن ولو سبقه ناجح.
-    والعيّنة القديمة على مدوّنةٍ كبرت لا تُحتجّ بها: يُشترط أن يكون مجتمعها = عدد دعاوى الباب اليوم.
+    ⛔⛔ **الاحتواءُ لا التساوي (D-140):** الورقةُ تشهد لمجموعة دعاوى بعينها (‏`pool_ids` في رأسها أو
+    ملفُّها المجاور `<الورقة>.pool.json` ببصمته). فإن كانت دعاوى الحزمة اليوم مجموعةً جزئيةً منها
+    فالشهادةُ قائمة — **الحذفُ لا يُبطل**، فيُصلَح الخطأُ المؤكَّد بعد ورقةٍ مجتازة بلا سحبٍ جديد —
+    وأيُّ دعوى ليست فيها تُبطلها، ولو عادل إسقاطٌ إضافةً في العدد. وورقةٌ بلا مجموعةٍ تُقرأ لا تشهد لشيء.
     """
-    mine = _audit_rows(pack_id, log)
+    from .audit import AUDITS, census_path, census_status   # كسولٌ كما يستورد audit هذا الملفَّ
+    out = _sample_gate(pack_id, c, log)
+    if not out:
+        return out
+    # ⛔⛔ **أو التعدادُ الشامل (D-141)** — أشدُّ من العيّنة لا أرخص: كلُّ دعوى تُشحن اليوم محكومةٌ `correct`
+    #    من دفعةٍ موثوقة (كُشفت كلُّ مزوّراتها)، ولا `wrong`. والتحقّقُ يُعاد من صفوف الورقة لا من سجلّ.
+    #    ولا يُذكر سببُه إلا إن وُجدت ورقتُه، فلا يتغيّر ما تقوله البوّابةُ لحزمةٍ لم يُبدأ تعدادُها.
+    audits = log.parent if log else AUDITS
+    if census_path(pack_id, audits).exists():
+        cs = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)], audits)
+        if cs["complete"]:
+            return []
+        out.append(f"{pack_id}: التعدادُ الشامل ({cs['sheet']}) لم يكتمل — موثوقٌ صحيح {cs['correct']} من "
+                   f"{cs['population']} · خطأ {cs['wrong']} · مشتبه {cs['unclear']} · بلا حكمٍ موثوق {cs['unjudged']} (D-141)")
+    return out
+
+
+def _sample_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
+    """طريقُ العيّنة (D-140) كما كانت — ⛔ وصفُّ التعداد في السجلّ ليس «آخرَ تدقيقٍ» لها."""
+    from .audit import AUDITS, read_pool
+    mine = [r for r in _audit_rows(pack_id, log) if r.get("kind") != "census"]
     if not mine:
         return [f"{pack_id}: لا تدقيق عشوائي مسجَّل — شغّل audit sample ثم audit report (D-022)"]
     last = mine[-1]
     out = []
     if not last.get("pass"):
         out.append(f"{pack_id}: آخر تدقيق لم يجتز ({' · '.join(last.get('reasons', []))})")
-    population = audit_population(pack_id, c)
-    if last.get("population") and population > last["population"]:
-        out.append(f"{pack_id}: التدقيق على {last['population']} دعوى والباب اليوم {population} — أعد السحب")
+    if not last.get("sheet"):
+        out.append(f"{pack_id}: آخرُ تدقيقٍ لا يسمّي ورقته فلا تُعرف دعاواه — أعد السحب (D-140)")
+        return out
+    pool, why = read_pool((log.parent if log else AUDITS) / last["sheet"])
+    if pool is None:
+        out.append(f"{pack_id}: {why} — أعد السحب (D-140)")
+        return out
+    new = [q["id"] for q in shippable_claims(pack_id, c) if q["id"] not in pool]
+    if new:
+        out.append(f"{pack_id}: {len(new)} دعوى في الحزمة اليوم ليست في مجتمع الورقة {last['sheet']} "
+                   f"(أوّلها {new[0]}) — أعد السحب (D-140)")
     return out
 
 
-def audit_population(pack_id: str, c: Corpus) -> int:
-    """مجتمعُ التدقيق **كما يسحبه `audit.items` نفسُه**: دعاوى الأقوال النشطة في الباب.
+def shippable_claims(pack_id: str, c: Corpus, statuses: tuple[str, ...] = ("active",)) -> list[dict]:
+    """**مجتمعُ التدقيق الواحد** (D-050 · D-139): دعاوى الأقوال في الباب بالحالات المطلوبة، مرتّبةً بمعرّفها.
 
-    ⛔ كان الحارسُ يعدّ كلَّ دعوى نشطة، والعيّنةُ لا تسحب إلا دعاوى الأقوال؛ فأوّلُ دعوى سببِ خلافٍ
-    (D-094) أو حافّةٍ محكيّة (M3.12) كانت تجعل «الباب اليوم» أكبرَ من كلّ عيّنةٍ ممكنة أبداً، فلا تُشحن
-    حزمةٌ ولو أُعيد السحب ألف مرّة. والمقامان صارا واحداً.
+    يُعطى مدوّنةَ الحزمة (‏`shippable_corpus` أو مدوّنةَ `build` نفسِها) فيعدّ ما يُشحن وحده؛ ومنه يسحب
+    `audit.items` العيّنةَ، وبه يقيس `audit_gate` احتواءَ الحزمة في مجموعة الورقة — فالمقامان دالّةٌ واحدة.
+    ⛔ والمسألةُ المحجوبة (‏`value_question:held` · `camp_lost:held`) والمتقاعدةُ تُستثنى هنا أيضاً احتياطاً:
+    مدوّنةُ الحزمة أخرجتها، ومدوّنةٌ خامٌ مُرِّرت سهواً لا تُدخلها المجتمعَ.
     """
-    n = 0
-    for q in c.of("Claim"):
+    out = []
+    for q in sorted(c.of("Claim"), key=lambda e: e["id"]):
+        if q.get("status") not in statuses:
+            continue
         qawl = c.entities.get(q.get("subject_ref", ""), {})
         masala = c.entities.get(qawl.get("masala_id", ""), {})
-        n += q.get("status") == "active" and masala.get("bab_id") == f"bab:{pack_id}"
-    return n
+        tags = masala.get("tags") or []
+        if masala.get("bab_id") != f"bab:{pack_id}" or masala.get("status") == "retired" \
+                or HELD in tags or CAMP_HELD in tags:
+            continue
+        out.append(q)
+    return out
+
+
+def shippable_corpus(pack_id: str, base: Path | None = None) -> Corpus:
+    """مدوّنةُ الحزمة **كما يبنيها `build`**: `pack_corpus` (بلا المحجوب ولا المردود ولا ما لا يُشحن) ثم
+    الحوافُّ المحسوبة ثم إسقاطُ القول المردودة دعاواه كلُّها (‏`drop_refuted`) — بالترتيب نفسِه."""
+    c = pack_corpus(pack_id, base)
+    add_computed_edges(c)
+    drop_refuted(c)
+    return c
+
+
+def audit_population(pack_id: str, c: Corpus) -> int:
+    """مجتمعُ التدقيق **كما يسحبه `audit.items` نفسُه** — بالدالّة نفسها `shippable_claims`.
+
+    ⛔ كان الحارسُ يعدّ كلَّ دعوى نشطة، والعيّنةُ لا تسحب إلا دعاوى الأقوال؛ فأوّلُ دعوى سببِ خلافٍ
+    (D-094) أو حافّةٍ محكيّة (M3.12) كانت تجعل «الباب اليوم» أكبرَ من كلّ عيّنةٍ ممكنة أبداً.
+    ⛔⛔ ثم كانت العيّنةُ تُسحب من المدوّنة كلِّها والحارسُ يعدّ مدوّنةَ الحزمة، فدخلت faraid.v4 مسائلُ
+    محجوبةٌ لا تُشحن (أحدُ خطأيها فيها). والآن الطرفان دعاوى ما يُشحن وحده (D-139).
+    والعددُ وحده لم يعد حكمَ البوّابة (D-140): هي تحكم باحتواء المعرّفات، وهذا العدُّ للعرض والاختبار.
+    """
+    return len(shippable_claims(pack_id, c))
 
 
 def pack_corpus(pack_id: str, base: Path | None = None) -> Corpus:
@@ -242,10 +371,63 @@ def pack_corpus(pack_id: str, base: Path | None = None) -> Corpus:
             merged.types.setdefault(k, t)
         # ولا تُنقل أخطاء كل مجلّد على حدة: الإحالة إلى `bab:` تُحلّ بعد الضمّ لا قبله
         merged.errors += [e for e in c.errors if "إحالة معلّقة" not in e and "مفتاح نص بلا" not in e]
+    # لقطةٌ قبل الإسقاط: منها يعرف `camps.guard` ما سقط من كلّ مسألةٍ مشحونة (INV-12)
+    merged.origin = Corpus(entities=dict(merged.entities), types=dict(merged.types))
     drop_rejected(merged)
+    drop_opinion_vars(merged)
+    merged.held = held_masail(merged)
+    merged.camp_held = held_masail(merged, CAMP_HELD)
     drop_unshippable_masail(merged)
     merged.errors += check_references(merged)
     return merged
+
+
+def drop_opinion_vars(c: Corpus) -> list[str]:
+    """متغيّرُ الرأي الذي حذفه `curate reframe` من قيود الأقوال الحيّة (وسمُ `dropped_var:` على المسألة) يخرج من
+    متغيّرات المسألة في الحزمة — وإلا عرضه المختبرُ «واقعةً» وهو اختيارُ المذهب — ثم كيانُه ونصوصُه إن لم
+    يقرأه غيرُها. ⛔ يبقى في `claims/`: الأقوالُ المتقاعدةُ تقرؤه للتاريخ (INV-08)."""
+    gone: list[str] = []
+    for k, t in list(c.types.items()):
+        if t != "Masala":
+            continue
+        m = c.entities[k]
+        drop = {x[len(DROPPED_VAR):] for x in (m.get("tags") or []) if str(x).startswith(DROPPED_VAR)}
+        drop &= set(m.get("variables", []))
+        if not drop:
+            continue
+        read = {v for q in c.of("Qawl") if q.get("masala_id") == k for v in expr_vars(q["ruling"]["conditions"])}
+        read |= {v for tb in c.of("DecisionTable") if tb.get("masala_id") == k
+                 for r in tb.get("rows", []) for v in expr_vars(r["when"])}
+        drop -= read   # ⛔ ولا يُخرج متغيّرٌ ما زال قولٌ مشحونٌ يقرؤه (فيفسد المرجع)
+        if drop:
+            c.entities[k] = dict(m, variables=[v for v in m["variables"] if v not in drop])
+            gone += sorted(drop)
+    still = {v for m in c.of("Masala") for v in m.get("variables", [])}
+    dead = {v for v in gone if v not in still}
+    names = {c.entities[v].get("name_key") for v in dead if v in c.entities}
+    for k in [k for k, t in c.types.items() if k in dead or (t == "Text" and (
+            c.entities[k].get("owner_ref") in dead or c.entities[k].get("key") in names
+            or any(str(c.entities[k].get("key", "")).startswith(f"{n}.value.") for n in names if n)))]:
+        c.entities.pop(k, None)
+        c.types.pop(k, None)
+    return gone
+
+
+def held_masail(c: Corpus, tag: str = HELD) -> list[str]:
+    """مسائلُ سؤالِ قيمةٍ حُجبت (وسمُ `value_question:held` بـ`curate hold`، D-128 ← P-012): سؤالٌ بـ«أم»
+    مرمَّزٌ ثنائياً لم يُصَغ بعد، فمعسكراه المتضادّان برمزٍ واحد ⇒ «اتفاقٌ» في الواجهة وتمرينٌ خاطئ الجواب.
+    و`tag=CAMP_HELD`: مسائلُ حُجبت لأنها فقدت معسكراً فبقي فيها حكمٌ واحدٌ يوهم الاتفاق (‏`camps`، D-130 §٤)."""
+    return sorted(m["id"] for m in c.of("Masala") if tag in (m.get("tags") or []) and m.get("status") != "retired")
+
+
+def held_guard(c: Corpus) -> list[str]:
+    """حارسُ الشحن: لا تبقى في الحزمة مسألةٌ محجوبة (ولا قولٌ لها) — فالإخراجُ والمنعُ طبقتان لا واحدة."""
+    out = []
+    for tag, what in ((HELD, "مسألةُ سؤالِ قيمةٍ محجوبة"), (CAMP_HELD, "مسألةٌ محجوبةٌ لمعسكرٍ ساقط")):
+        held = set(held_masail(c, tag))
+        out += [f"{m}: {what} ({tag}) تسرّبت إلى الحزمة" for m in sorted(held)] + \
+               [f"{q['id']}: قولٌ لمسألةٍ محجوبة ({tag}) في الحزمة" for q in c.of("Qawl") if q.get("masala_id") in held]
+    return out
 
 
 def unshippable_masail(c: Corpus) -> set[str]:
@@ -256,7 +438,10 @@ def unshippable_masail(c: Corpus) -> set[str]:
     والمتقاعدةُ كانت تُشحن كأنها حيّة، فتظهر المسألةُ المدموجةُ مرّتين. ⛔ ولا تُمحى من `claims/`.
     """
     has_qawl = {q.get("masala_id") for q in c.of("Qawl")}
-    return {m["id"] for m in c.of("Masala") if m.get("status") == "retired" or m["id"] not in has_qawl}
+    # ⛔ ومسألةُ سؤالِ قيمةٍ محجوبة (‏`value_question:held`، D-128): معسكراها برمزٍ واحد ⇒ «اتفاقٌ» كاذب
+    # ⛔ ومسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحدٌ يوهم الاتفاق (‏`camp_lost:held`، D-130 §٤)
+    return {m["id"] for m in c.of("Masala") if m.get("status") == "retired" or m["id"] not in has_qawl
+            or HELD in (m.get("tags") or []) or CAMP_HELD in (m.get("tags") or [])}
 
 
 def drop_unshippable_masail(c: Corpus) -> list[str]:
@@ -398,10 +583,10 @@ def dev_corpus() -> Corpus:
 
 def main(argv: list[str]) -> int:
     if argv[:1] == ["dev"]:
-        m = build("dev", dev_corpus(), PACKS / "dev", dev=True)
+        m = build("dev", dev_corpus(), ROOT / "packs_dev" / "dev", dev=True)   # أصلٌ لبناء debug وحده
     elif argv[:1] == ["preview"]:                 # معاينةٌ داخلية: مسائلُ R2+ وحدها، dev فلا تُشحن
         name = f"{argv[1]}_preview"
-        m = build(name, preview_corpus(argv[1]), PACKS / name, dev=True)
+        m = build(name, preview_corpus(argv[1]), ROOT / "packs_dev" / name, dev=True)
     else:
         m = build(argv[0], pack_corpus(argv[0]), PACKS / argv[0], dev=False)
     print(f"✓ حزمة {m['id']}: {sum(m['counts'].values())} كياناً · sha256 {m['sha256'][:12]}")

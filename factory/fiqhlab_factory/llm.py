@@ -202,16 +202,18 @@ class Client:
                 {"promptTokenCount": u.get("prompt_tokens", 0), "candidatesTokenCount": u.get("completion_tokens", 0)})
 
     def ask(self, prompt: str, json_mode: bool = True, tag: str = "",
-            image: bytes | None = None, mime: str = "image/jpeg") -> tuple[object, str]:
+            image: bytes | list[bytes] | None = None, mime: str = "image/jpeg") -> tuple[object, str]:
         """يعيد (الناتج، النموذج). يدوّر المفاتيح والنماذج؛ 503 زحام عابر لا يُميت المفتاح.
 
         و`image` لسؤالٍ عن **صورةٍ** لا عن نصّ (المدقّق البصريّ، MC.7/D-050): الصورةُ تتقدّم
-        النصَّ في الأجزاء لأن السؤال عنها، والنصُّ تعليمةٌ عليها.
+        النصَّ في الأجزاء لأن السؤال عنها، والنصُّ تعليمةٌ عليها. وقد تكون **قائمةَ صور** بترتيبها
+        (الصفحةُ ثم المجاورةُ حين يعبر الموضعُ حدَّ الصفحة · D-128).
         """
         parts = [{"text": prompt}]
         if image is not None:
-            parts = [{"inline_data": {"mime_type": mime, "data": base64.b64encode(image).decode()}},
-                     {"text": prompt}]
+            images = image if isinstance(image, list) else [image]
+            parts = [{"inline_data": {"mime_type": mime, "data": base64.b64encode(im).decode()}}
+                     for im in images] + [{"text": prompt}]
         # جولةٌ على كل (نموذج، مفتاحِ مزوّده): مفتاحٌ نفد عند مزوّدٍ لا يُميت نماذجَ غيره.
         # والترتيبُ يبدأ من `self.k` فتتوزّع الأسئلةُ على المفاتيح بالتناوب لا تتكدّس على الأول.
         # والطبقاتُ بالترتيب: الاحتياطُ لا يُسأل إلا إذا ماتت الأساسيّاتُ كلُّها.

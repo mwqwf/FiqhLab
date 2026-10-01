@@ -1,0 +1,6 @@
+{"qawl": "qawl:faraid.b292.paternal_grandmother_inheritance_with_father.maliki",
+ "aqwal": [{"who": "مالك (ومعه زيد بن ثابت والثوري والأوزاعي وسعيد بن عبد العزيز والشافعي وابن جابر وأبو ثور وأصحاب الرأي)",
+            "madhhab": "maliki",
+            "hukm": "MANI",
+            "conditions": {"var": "father_alive_with_his_mother", "op": "eq", "value": true},
+            "excerpt": "وقال زيد بن ثابت لا ترث وروي ذلك عن عثمان وعلي رضي الله عنها وبه قال مالك والثوري والأوزاعي وسعيد بن عبد العزيز والشافعي وابن جابر وأبو ثور وأصحاب الرأي"}]}

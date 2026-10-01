@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -20,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.fiqhlab.engine.Answer
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Exercise
@@ -40,6 +40,17 @@ import app.fiqhlab.engine.str
 fun today(): Long = java.time.LocalDate.now().toEpochDay()
 
 /**
+ * المسائلُ التي يجوز التمرّن عليها من قائمةٍ: تُتخطّى الموسومةُ `unformulated:` (أُسقط منها قولٌ لم يُصَغ)،
+ * لأنّ تمرينها يُصحَّح على أقوالها المدخلة وحدها فيكون جوابُه اتفاقاً لا يحمله النصّ (INV-12).
+ */
+fun practicableMasail(g: app.fiqhlab.engine.Graph, ids: List<String>): List<String> =
+    ids.filterNot { isUnformulated(g[it]) }
+
+/** أيُولَّد «الحكمُ على متن» لهذه المسألة؟ لا إن اتّحد فيها الحكمُ واختلف القيد (D-128). */
+fun hukmExerciseAllowed(g: app.fiqhlab.engine.Graph, masalaId: String): Boolean =
+    !sameHukmSplitCondition(g.qawlsOf(masalaId))
+
+/**
  * جلسة تدريب (M6.3): تمارين من المحرك العام على مسألة أو على كل المسائل، أو موجّهة لأضعف المهارات
  * («تمرّن على خطئك»، Pro). أعلام القدرات من المحرك لا من الواجهة (M4.10).
  */
@@ -51,13 +62,16 @@ fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean
         masalaId != null -> listOf(masalaId)
         weak.isNotEmpty() -> weak.filter { it.startsWith("masala:") }.distinct()
         else -> data.graph.of("Masala").map { it.str("id") }.shuffled(kotlin.random.Random(seed))
-    }
+    }.let { practicableMasail(data.graph, it) }
     val out = mutableListOf<Exercise>()
     for (m in masail) {
         val scope = ui.madhhab?.takeIf { s -> data.graph.table(m, s) != null } ?: data.graph.tables(m).firstOrNull()?.scope ?: continue
         val qawl = data.graph.qawlsOf(m).firstOrNull()?.str("id")
+        // ⛔ حكمٌ واحدٌ بقيودٍ مختلفة (D-128): لا تمرينَ حكم — جوابُه واحدٌ أيّاً كانت «الواقعة»، وقد تكون
+        //    «الواقعةُ» اختيارَ المذهب نفسَه (قاعدةُ القسمة)، فيُعلَّم المتعلّمُ اتفاقاً لا يحمله النصّ
+        val hukmOk = hukmExerciseAllowed(data.graph, m)
         val candidates = listOfNotNull(
-            gen.hukmOnMatn(m, scope), gen.facts(m, scope), gen.attribution(m),
+            gen.hukmOnMatn(m, scope).takeIf { hukmOk }, gen.facts(m, scope), gen.attribution(m),
             qawl?.let { gen.illa(it) }, gen.whatIf(m, scope),
             // ترتيب سلسلة الاستدلال إن كان للمسألة استدلال في الرسم (M6: قالب 6)
             data.graph.of("Istidlal").firstOrNull { i -> i.str("qawl_id") in data.graph.qawlsOf(m).map { it.str("id") } }
@@ -73,12 +87,11 @@ fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean
 fun LabHome(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
     val done = ui.prefs.doneToday(today())
     val plan = ui.plan
-    Column(Modifier.padding(16.dp)) {
-        Text(stringResource(R.string.tab_lab), style = MaterialTheme.typography.titleLarge)
+    Column(Modifier.padding(Spacing.l), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.s)) {
+        Title(stringResource(R.string.tab_lab))
         if (!Capabilities.allows(plan, Feature.UNLIMITED_EXERCISES)) {
             Text(stringResource(R.string.daily_quota, done, Capabilities.FREE_DAILY_EXERCISES))
         }
-        Spacer(Modifier.height(12.dp))
         Button({ go(Screen.Lab(null)) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_session)) }
         val targetedOk = Capabilities.allows(plan, Feature.TARGETED_PRACTICE)
         OutlinedButton({ go(Screen.Lab(null, targeted = true)) }, Modifier.fillMaxWidth(), enabled = targetedOk) {
@@ -103,7 +116,7 @@ fun LabScreen(
     var grade by remember { mutableStateOf<Grade?>(null) }
     val picked = remember { mutableStateListOf<String>() }
     val grader = remember { Grader(data.graph, data.ev) }
-    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
         val ex = session.getOrNull(index)
         val allowed = Capabilities.exerciseAllowed(ui.plan, ex?.kind ?: Kind.HUKM_ON_MATN, ui.prefs.doneToday(today()))
@@ -118,16 +131,18 @@ fun LabScreen(
             }
         }
         ex!!
-        Text("${index + 1}/${session.size} · ${codeText("kind", ex.kind.code)}", style = MaterialTheme.typography.labelMedium)
-        Text(prompt(data, ui, ex), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 8.dp))
+        // التقدّمُ شريطٌ رفيع بدل «1/5»: يُرى بلمحةٍ ولا يُقرأ
+        LinearProgressIndicator(progress = { (index + 1f) / session.size }, modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s))
+        Text(codeText("kind", ex.kind.code), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
+        Text(prompt(data, ui, ex), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = Spacing.s))
         if (ex.facts.isNotEmpty()) {
             ex.facts.forEach { (v, value) -> Text("• ${data.texts.label(v, ui.lang)}: ${valueText(value)}") }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s))
         // الترتيب: النقرة تُلحق العنصر بموضعه التالي، وتظهر رتبته؛ وغيره اختيار
         val ordering = ex.correct is Answer.Order
         Chips(ex.options.map { it.ref }, { it in picked }, { ref ->
-            val label = optionLabel(data, ui, ref)
+            val label = optionLabel(data, ui, ref, ex.masalaId)
             if (ordering && ref in picked) "${picked.indexOf(ref) + 1}. $label" else label
         }) { ref ->
             if (grade != null) return@Chips
@@ -137,7 +152,7 @@ fun LabScreen(
                 else -> { picked.clear(); picked.add(ref) }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.m))
         val g = grade
         if (g == null) {
             Button({
@@ -153,9 +168,11 @@ fun LabScreen(
             Text(stringResource(if (g.correct) R.string.correct else R.string.incorrect), style = MaterialTheme.typography.titleMedium)
             if (!g.correct) {
                 val right = when (val c = ex.correct) {
-                    is Answer.Choice -> c.refs.map { optionLabel(data, ui, it) }.joinToString(" · ")
-                    is Answer.Order -> c.refs.mapIndexed { i, r -> "${i + 1}. " + optionLabel(data, ui, r) }.joinToString(" · ")
-                    is Answer.Steps -> c.steps.joinToString(" · ") { it.code }
+                    is Answer.Choice -> c.refs.map { optionLabel(data, ui, it, ex.masalaId) }.joinToString(" · ")
+                    is Answer.Order -> c.refs.mapIndexed { i, r -> "${i + 1}. " + optionLabel(data, ui, r, ex.masalaId) }.joinToString(" · ")
+                    // ⛔ لا رمزَ خطوةٍ خاماً (INV-11): نصُّها بمفتاحها إن وُجد، وإلا رقمُها
+                    // (مسارٌ لا تبلغه الجلسةُ اليوم: `buildSession` لا يولّد STEPWISE)
+                    is Answer.Steps -> c.steps.mapIndexed { i, st -> stepText(st.code, i + 1) }.joinToString(" · ")
                 }
                 Text(stringResource(R.string.right_answer, right))
                 g.errors.forEach { Text("• " + codeText("err", it.removePrefix("err:"))) }
@@ -177,7 +194,7 @@ private fun valueText(v: Any?): String = when (v) {
 @Composable
 fun prompt(data: Loaded, ui: UiState, ex: Exercise): String {
     val t = data.texts
-    val scope = ex.scope?.let { t.madhhab(it, ui.lang) } ?: ""
+    val scope = ex.scope?.let { scopeName(data, ui, ex.masalaId, it) } ?: ""
     return when (ex.kind) {
         Kind.FACTS -> stringResource(R.string.q_facts, scope)
         Kind.SHART_MANI_SABAB -> stringResource(R.string.q_role, t.label(ex.focus["variable"] as String, ui.lang))
@@ -190,15 +207,39 @@ fun prompt(data: Loaded, ui: UiState, ex: Exercise): String {
         Kind.QAIDA_APPLY -> stringResource(R.string.q_qaida, t.label(ex.focus["qaida"] as String, ui.lang))
         Kind.USUL_TAGGING -> stringResource(R.string.q_usul)
         Kind.STEPWISE -> stringResource(R.string.q_steps)
-    } + (ex.masalaId?.let { "\n(" + t.label(it, ui.lang) + ")" } ?: "")
+    } + (ex.masalaId?.let { "\n(" + bidi(t.label(it, ui.lang)) + ")" } ?: "")
 }
 
 @Composable
-fun optionLabel(data: Loaded, ui: UiState, ref: String): String = when {
+fun optionLabel(data: Loaded, ui: UiState, ref: String, masalaId: String? = null): String = when {
     ref.all { it.isUpperCase() || it == '_' } -> data.texts.hukm(ref, ui.lang)
     ref in MADHHABS -> data.texts.madhhab(ref, ui.lang)
+    ref == "other" || ref.startsWith("other.") -> scopeName(data, ui, masalaId, ref)
     ref in listOf("shart", "mani", "sabab") -> codeText("role", ref)
     ref in ExerciseGen.SABAB_TYPES -> codeText("sabab", ref)
     ref in ExerciseGen.USUL_TAGS -> codeText("usul", ref)
+    // اسمُ القائل كما في مصدره معزولُ الاتجاه: لا تنقلب أقواسُه «(في أحد قوليه)» في الواجهة الأخرى
+    ref.startsWith("qawl:") -> bidi(data.texts.label(ref, ui.lang))
     else -> data.texts.label(ref, ui.lang)
+}
+
+/**
+ * اسمُ نطاق السؤال: المذهبُ باسمه، وغيرُه (`other`، `other.2`… — لكلّ قولٍ خارج المذاهب جدولُه)
+ * بقائلِ **جدوله نفسِه** كما سمّاه الكتاب («ابن مسعود ومن تابعه»). ⛔ لا يُجمع قائلو `other` كلُّهم:
+ * فيهم المختلفون في الحكم، فيُنسب إلى أحدهم حكمُ الآخر. ولا يبلغ المستخدمَ رمزٌ خام (INV-11).
+ */
+@Composable
+fun scopeName(data: Loaded, ui: UiState, masalaId: String?, scope: String): String {
+    if (scope in MADHHABS) return data.texts.madhhab(scope, ui.lang)
+    val holders = masalaId?.let { data.graph.table(it, scope) }?.rows.orEmpty()
+        .map { it.qawlId }.distinct().map { bidi(data.texts.label(it, ui.lang)) }.distinct()
+    return holders.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: stringResource(R.string.scope_other)
+}
+
+/** نصُّ خطوةٍ برمزها (`faraid:taqdir` ← `faraid_taqdir`) إن كان له مفتاح، وإلا «الخطوة n». */
+@Composable
+private fun stepText(code: String, n: Int): String {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val id = ctx.resources.getIdentifier(code.replace(':', '_'), "string", ctx.packageName)
+    return if (id != 0) ctx.getString(id) else stringResource(R.string.step_n, n)
 }

@@ -25,12 +25,21 @@ import kotlinx.coroutines.flow.asStateFlow
  * منتج اشتراكٍ واحد بخطّتين ([BASE_MONTHLY]/[BASE_YEARLY])، ومنتجٌ مرّةً واحدة لخطة المؤسسين.
  *
  * ⚡ لا اتصال عند الإقلاع: يُفتح حين تُفتح شاشة الاشتراك، والحالةُ المحفوظة تكفي قبل ذلك،
- * فالتطبيق كلّه يعمل بلا إنترنت (INV-07).
+ * فالتطبيق كلّه يعمل بلا إنترنت (INV-07). والاستثناءُ الوحيد [needsSync]: مشتركٌ أو شراءٌ لم يُقَرّ به
+ * يُعاد استعلامُه عند عودة التطبيق إلى الواجهة (MainActivity.onResume) — وهو ربطٌ محليٌّ بخدمة Play
+ * على الجهاز لا نداءٌ منّا إلى الإنترنت، ولا يمسّ المستخدمَ المجانيّ (تدقيق Play 2026-09-30، الملاحظة 29).
  * ⛔ ولا منتجات في Play بعد، فالشاشة تقول ذلك ولا تدّعي عطلاً (`available == false`).
  */
 class Billing private constructor(private val app: Context) : PurchasesUpdatedListener {
 
-    data class Offer(val id: String, val price: String, val token: String?, val lifetime: Boolean, val trial: Boolean)
+    /**
+     * [period]: دورةُ الفوترة بصيغة ISO 8601 من Play (`P1M`، `P1Y`)، و[trialPeriod]: مدّةُ المرحلة المجانية (`P7D`).
+     * تُعرضان على زرّ الخطة قبل الشراء كما تشترط سياسةُ اشتراكات Play (تدقيق 2026-09-30).
+     */
+    data class Offer(
+        val id: String, val price: String, val token: String?, val lifetime: Boolean, val trial: Boolean,
+        val period: String? = null, val trialPeriod: String? = null,
+    )
 
     private val _offers = MutableStateFlow<List<Offer>>(emptyList())
     val offers: StateFlow<List<Offer>> = _offers.asStateFlow()
@@ -42,6 +51,13 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
     /** الخطة حالةٌ تُراقَب لا قراءةٌ من التفضيلات: الشراء يظهر أثره بلا إعادة تشغيل. */
     private val _plan = MutableStateFlow(Prefs(app).plan)
     val plan: StateFlow<Plan> = _plan.asStateFlow()
+
+    /**
+     * ما يُقال للمستخدم بعد شراءٍ أو استرجاع: **اسمُ مفتاح** لا نصّ (INV-11)، تترجمه شاشة الاشتراك.
+     * `pending` دفعٌ معلَّق · `restored` وُجد اشتراك · `none` لا مشتريات · `error` تعذّر الشراء.
+     */
+    private val _notice = MutableStateFlow<String?>(null)
+    val notice: StateFlow<String?> = _notice.asStateFlow()
 
     private var sub: ProductDetails? = null
     private var lifetime: ProductDetails? = null
@@ -72,7 +88,8 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
         })
     }
 
-    fun refresh(prefs: Prefs) = connect {
+    /** @param userAsked زرّ «استرجاع المشتريات»: يُقال للمستخدم ما وُجد بدل صمتٍ يظنّه عطلاً. */
+    fun refresh(prefs: Prefs, userAsked: Boolean = false) = connect {
         // ⚠️ الاستعلامان (اشتراكٌ ومنتجٌ مرّةً واحدة) يُجمعان ثم يُحكم مرّةً واحدة: كان كلٌّ منهما
         // يحكم وحده، فاستعلامُ INAPP الفارغ يسحب Pro من مشترٍ فعليّ بحسب ترتيب ردّي Play.
         // ⚠️ ويُحفظ **أيُّ الاستعلامين نجح**: الخطأ العابر كان يُعدّ جواباً فيُسحب Pro من مشتركٍ يدفع
@@ -88,9 +105,17 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
                         answeredOk += type
                     }
                     answered++
-                    if (answered == 2) handle(gathered.toList(), prefs, fromQuery = true,
-                        subsAnswered = BillingClient.ProductType.SUBS in answeredOk,
-                        inappAnswered = BillingClient.ProductType.INAPP in answeredOk)
+                    if (answered == 2) {
+                        handle(gathered.toList(), prefs, fromQuery = true,
+                            subsAnswered = BillingClient.ProductType.SUBS in answeredOk,
+                            inappAnswered = BillingClient.ProductType.INAPP in answeredOk)
+                        if (userAsked) _notice.value = when {
+                            answeredOk.isEmpty() -> "error"
+                            prefs.plan == Plan.PRO -> "restored"
+                            gathered.any { it.purchaseState == Purchase.PurchaseState.PENDING } -> "pending"
+                            else -> "none"
+                        }
+                    }
                 }
             }
         }
@@ -112,8 +137,9 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
                         val offer = offers.firstOrNull { o -> o.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L } }
                             ?: offers.firstOrNull { it.offerId == null } ?: offers.first()
                         val paid = offer.pricingPhases.pricingPhaseList.lastOrNull { it.priceAmountMicros > 0L } ?: return@mapNotNull null
-                        Offer(base, paid.formattedPrice, offer.offerToken, lifetime = false,
-                            trial = offer.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L })
+                        val free = offer.pricingPhases.pricingPhaseList.firstOrNull { it.priceAmountMicros == 0L }
+                        Offer(base, paid.formattedPrice, offer.offerToken, lifetime = false, trial = free != null,
+                            period = paid.billingPeriod, trialPeriod = free?.billingPeriod)
                     }
                 } else if (pd.productId == PRODUCT_LIFETIME) {
                     lifetime = pd
@@ -131,9 +157,20 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
         client.launchBillingFlow(activity, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(p)).build())
     }
 
+    /**
+     * نتيجةُ الشراء بكلّ حالاتها لا بـOK وحدها (تدقيق Play 2026-09-30، الملاحظة 30):
+     * المملوكُ من قبل (جهازٌ آخر أو شراءٌ سابق) يُستعلم عنه فيُفتح · والإلغاءُ صمت · والمعلَّقُ يُقال
+     * («يُفتح حين يكتمل الدفع» ولا يمنح شيئاً قبل ذلك) · وما سوى ذلك خطأٌ يُقال ولا يُبتلع.
+     */
     override fun onPurchasesUpdated(r: BillingResult, purchases: MutableList<Purchase>?) {
-        if (r.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
-            handle(purchases, Prefs(app), fromQuery = false)
+        when (r.responseCode) {
+            BillingClient.BillingResponseCode.OK -> if (purchases != null) {
+                handle(purchases, Prefs(app), fromQuery = false)
+                if (purchases.any { it.purchaseState == Purchase.PurchaseState.PENDING }) _notice.value = "pending"
+            }
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> refresh(Prefs(app), userAsked = true)
+            BillingClient.BillingResponseCode.USER_CANCELED -> Unit
+            else -> _notice.value = "error"
         }
     }
 
@@ -153,10 +190,20 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
         d.plan?.let { plan ->
             prefs.plan = plan
             _plan.value = plan      // الواجهة تقرأ من هنا فتتبدّل فوراً بلا إعادة تشغيل
+            planChanges.value = plan // ولكلّ الشاشات ولو لم تُفتح شاشة الاشتراك (مزامنة onResume)
         }
-        // ⛔ الشراء غير المُقَرّ به يُسترَدّ آلياً بعد ثلاثة أيام
+        // ⛔ الشراء غير المُقَرّ به يُسترَدّ آلياً بعد ثلاثة أيام. وكلُّ استعلامٍ يُعيد الإقرارَ بما لم يُقَرّ
+        //    به (`Entitlements.resolve`)، ونتيجةُ الإقرار تُفحص: الفاشلُ يُحفظ رمزُه فيُعاد الاستعلامُ عند
+        //    عودة التطبيق إلى الواجهة حتى يُقَرّ، والناجحُ يُمحى (كان الردّ يُهمَل: `{ }`).
+        if (fromQuery) {
+            // ما لم يَعُد في قائمة «غير المُقَرّ به» من استعلامٍ كامل قد أُقرّ أو زال: لا يُطارَد بعدُ
+            prefs.pendingAck = prefs.pendingAck.filter { it in d.acknowledge }.toSet()
+        }
         d.acknowledge.forEach { token ->
-            client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build()) { }
+            prefs.pendingAck = prefs.pendingAck + token
+            client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build()) { r ->
+                if (r.responseCode == BillingClient.BillingResponseCode.OK) prefs.pendingAck = prefs.pendingAck - token
+            }
         }
     }
 
@@ -167,6 +214,18 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
         const val BASE_YEARLY = "annual"
 
         @Volatile private var instance: Billing? = null
+
+        /**
+         * تبدّلُ الخطة بعد أيّ استعلام، بلا إنشاء عميل الفوترة: يراقبه `FiqhApp` فتنزل الخطةُ أو ترتفع في
+         * كلّ الشاشات. (العميلُ نفسُه لا يُبنى إلا عند الحاجة، فلا يُنشأ في لقطات Robolectric.)
+         */
+        val planChanges = MutableStateFlow<Plan?>(null)
+
+        /**
+         * هل يلزم الاستعلامُ عند العودة إلى الواجهة؟ مشتركٌ (ليُسحب ما أُلغي أو استُردّ) أو شراءٌ لم يُقَرّ به
+         * (ليُقَرّ قبل الأيام الثلاثة). والمجانيُّ بلا شيءٍ معلّق لا يمسّ خدمة Play أصلاً.
+         */
+        fun needsSync(prefs: Prefs): Boolean = prefs.plan == Plan.PRO || prefs.lifetime || prefs.pendingAck.isNotEmpty()
         fun get(ctx: Context): Billing =
             instance ?: synchronized(this) { instance ?: Billing(ctx.applicationContext).also { instance = it } }
 

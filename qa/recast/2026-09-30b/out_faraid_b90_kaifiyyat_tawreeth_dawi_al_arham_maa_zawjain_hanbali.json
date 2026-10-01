@@ -1,0 +1,8 @@
+{"qawl": "qawl:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain.hanbali",
+ "aqwal": [
+  {"who": "إمامنا (أحمد بن حنبل) وأبو عبيد ومحمد بن الحسن والأولوي وعامة من ورثهم",
+   "madhhab": "hanbali",
+   "hukm": "THABIT",
+   "conditions": {"all": [{"var": "spouse_present", "op": "eq", "value": true}]},
+   "excerpt": "واختلف في كيفية توريثهم معه، فروى عن امامنا أنهم يرثون ما فضل كا يرثون المال إذا انفردوا وهذا قول أبي عبيد ومحمد بن الحسن والأولوي وعامة من ورثهم"}
+ ]}

@@ -3,6 +3,9 @@ package app.fiqhlab
 import app.fiqhlab.packs.faraid.Explained
 import app.fiqhlab.packs.faraid.Fraction
 import app.fiqhlab.packs.faraid.Khilaf
+import app.fiqhlab.engine.str
+import app.fiqhlab.engine.strOrNull
+import app.fiqhlab.engine.strs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -90,5 +93,130 @@ class PureLogicTest {
         val out = lensSteps("student", steps)
         assertTrue(out.none { it.textKey == "faraid_step_tashih" })
         assertTrue(out.any { it.textKey == "faraid_step_asl" })
+    }
+
+    // ── سببُ الخلاف والشروح (D-094 · D-120) على مثبّتةٍ مستخرجةٍ من مدوّنة الفرائض ──
+    private val fixture by lazy {
+        app.fiqhlab.engine.Graph.fromJsonl(
+            javaClass.classLoader!!.getResource("fixtures/faraid_ui.jsonl")!!.readText())
+    }
+
+    private fun graph(vararg lines: String) = app.fiqhlab.engine.Graph.fromJsonl(lines.joinToString("\n"))
+
+    @Test fun `سبب الخلاف المتحقق يُعرض بموضعه`() {
+        val s = fixture.of("Sabab").single()
+        val proof = verifiedSababClaims(fixture, s)
+        assertEquals(1, proof.size)
+        val locus = fixture[proof[0].strs("locus_ids").single()]!!
+        assertTrue("المقتطف غائب", !locus.strOrNull("excerpt").isNullOrBlank())
+        assertEquals("ابن رشد الحفيد", fixture[locus.str("source_id")]!!.str("author"))
+    }
+
+    @Test fun `سبب الخلاف بلا دعوى متحققة لا يُعرض`() {
+        val loc = """{"entity": "Locus", "id": "loc:1", "source_id": "src:x", "page": 1, "excerpt": "نص"}"""
+        fun sabab(claim: String) = graph(loc, claim,
+            """{"entity": "Sabab", "id": "sabab:x", "masala_id": "masala:x", "type": "naskh", "claims": ["claim:1"]}""")
+        fun claim(status: String, agree: Boolean?, loci: String) =
+            """{"entity": "Claim", "id": "claim:1", "status": "$status", "locus_ids": $loci""" +
+                (agree?.let { """, "verifier": {"agree": $it}""" } ?: "") + "}"
+        val ok = sabab(claim("active", true, "[\"loc:1\"]"))
+        assertEquals(1, verifiedSababClaims(ok, ok.of("Sabab").single()).size)
+        for (bad in listOf(claim("active", false, "[\"loc:1\"]"), claim("active", null, "[\"loc:1\"]"),
+                           claim("retired", true, "[\"loc:1\"]"), claim("active", true, "[]"),
+                           claim("active", true, "[\"loc:missing\"]"))) {
+            val g = sabab(bad)
+            assertTrue("عُرض سببٌ غير متحقَّق: $bad", verifiedSababClaims(g, g.of("Sabab").single()).isEmpty())
+        }
+        // وسببُ حزمة التطوير بلا دعوى أصلاً لا يُعرض
+        val bare = graph("""{"entity": "Sabab", "id": "sabab:y", "masala_id": "masala:y", "type": "naskh", "claims": []}""")
+        assertTrue(verifiedSababClaims(bare, bare.of("Sabab").single()).isEmpty())
+    }
+
+    @Test fun `الشرح بلغة العرض وحدها ولا يُعرض غير المتحقق`() {
+        val m = fixture["masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"]!!
+        for (k in listOf("explain_simple_key", "explain_expert_key")) for (lang in listOf("ar", "en")) {
+            val t = explanation(fixture, m.str(k), lang)
+            assertEquals("$k/$lang", lang, t?.str("lang"))
+        }
+        assertNull("لا رجوع إلى العربية بلغةٍ لا شرح بها", explanation(fixture, m.str("explain_simple_key"), "fr"))
+        assertNull(explanation(fixture, null, "ar"))
+        val machine = graph("""{"entity": "Text", "id": "text:e.ar", "key": "text:e", "lang": "ar", "level": "simple", "body": "شرح", "provenance": "machine"}""")
+        assertNull("شرحٌ آليٌّ لم يجتز التحكيم عُرض", explanation(machine, "text:e", "ar"))
+    }
+
+    // ── المسألة التي أُسقط منها قولٌ لم يُصَغ (`unformulated:`): لا يُوهَم الاتفاق (INV-12) ──
+    private val unformulated = "masala:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh"
+
+    @Test fun `المسألة الموسومة تُعرف بوسمها وحده`() {
+        assertTrue(isUnformulated(fixture[unformulated]))
+        // وحكمٌ واحدٌ باقٍ فيها — وهو بعينه ما كان يُعرض «الأقوال المدخلة كلها»
+        assertEquals(1, fixture.qawlsOf(unformulated).map { app.fiqhlab.engine.ExerciseGen.rulingOf(it) }.distinct().size)
+        assertTrue(!isUnformulated(fixture["masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"]))
+        assertTrue(!isUnformulated(null))
+        val merged = graph("""{"entity": "Masala", "id": "masala:m", "tags": ["merged_into:masala:n"]}""")
+        assertTrue("وسمٌ آخر ليس إسقاطاً", !isUnformulated(merged["masala:m"]))
+    }
+
+    @Test fun `المختبر يتخطى المسألة الموسومة فلا تمرين جوابه اتفاق`() {
+        val ids = fixture.of("Masala").map { it.str("id") }
+        val ok = practicableMasail(fixture, ids)
+        assertTrue(unformulated in ids)
+        assertTrue("وُلّد تمرينٌ على مسألةٍ موسومة", unformulated !in ok)
+        assertEquals(ids - unformulated, ok)
+        assertTrue("«تمرّن على هذه المسألة» يُخلي الجلسة", practicableMasail(fixture, listOf(unformulated)).isEmpty())
+    }
+
+    // ── D-128: «الأقوال المدخلة كلها» لا تُقال إلا إذا اتّحد الحكمُ **والقيد** ──
+    private val opinionVar = "masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"
+
+    private fun qawl(id: String, hukm: String, cond: String) =
+        """{"entity": "Qawl", "id": "$id", "masala_id": "masala:m", "madhhab": "other", "ruling": {"hukm": "$hukm", "conditions": $cond}}"""
+
+    @Test fun `حكم واحد بقيدين مختلفين ليس اتفاقا`() {
+        // روايتا أحمد: التفاضلُ «جائز» والتسويةُ «جائز» — كانت تُعرض «الأقوال المدخلة كلها: جائز»
+        val qs = fixture.qawlsOf(opinionVar)
+        assertEquals(1, qs.map { app.fiqhlab.engine.ExerciseGen.rulingOf(it) }.distinct().size)
+        assertTrue("عُرض اتفاقٌ والقيدُ مختلف", !agreesInHukmAndCondition(qs))
+        assertTrue(sameHukmSplitCondition(qs))
+        val same = graph(qawl("qawl:a", "THABIT", """{"const": true}"""), qawl("qawl:b", "THABIT", """{"const": true}"""))
+        assertTrue(agreesInHukmAndCondition(same.qawlsOf("masala:m")))
+        assertTrue(!sameHukmSplitCondition(same.qawlsOf("masala:m")))
+        val two = graph(qawl("qawl:a", "THABIT", """{"const": true}"""), qawl("qawl:b", "MUNTAFI", """{"const": true}"""))
+        assertTrue("حكمان ليسا اتفاقاً", !agreesInHukmAndCondition(two.qawlsOf("masala:m")))
+        assertTrue("وحكمان خلافٌ ظاهرٌ لا يُمنع تمرينُه", !sameHukmSplitCondition(two.qawlsOf("masala:m")))
+        assertTrue(!agreesInHukmAndCondition(emptyList()))
+    }
+
+    @Test fun `المختبر لا يولد تمرين حكم لمسألة اتحد حكمها واختلف قيدها`() {
+        assertTrue("تمرينُ حكمٍ جوابُه واحدٌ أيّاً كانت الواقعة", !hukmExerciseAllowed(fixture, opinionVar))
+        val gen = app.fiqhlab.engine.ExerciseGen(fixture, app.fiqhlab.engine.Evaluators(), 1)
+        val scope = fixture.tables(opinionVar).first().scope
+        assertTrue("المحرّكُ وحده كان سيولّده — فالمنعُ في الواجهة ليس لغواً", gen.hukmOnMatn(opinionVar, scope) != null)
+        val two = graph(qawl("qawl:a", "THABIT", """{"const": true}"""), qawl("qawl:b", "MUNTAFI", """{"const": true}"""))
+        assertTrue(hukmExerciseAllowed(two, "masala:m"))
+    }
+    // ── الخلاصة مجموعةً بالحكم (التبسيط): ترتيبُ أوّل ظهور لا ترتيبٌ قيميّ ──
+    // (وحكمٌ واحدٌ بقيدين لا يبلغ هذا التجميع: يحرسه `sameHukmSplitCondition` وفرعُه في الخلاصة، أعلاه)
+    @Test fun `الخلاف يجمع بالحكم بترتيب أول ظهور`() {
+        val g = graph(
+            qawl("qawl:h", "HARAM", """{"const": true}"""), qawl("qawl:z", "JAIZ", """{"const": true}"""),
+            qawl("qawl:m", "HARAM", """{"const": true}"""), qawl("qawl:s", "JAIZ", """{"var": "x"}"""),
+        )
+        val groups = khilafGroups(g.qawlsOf("masala:m")).map { grp -> grp.map { it.str("id") } }
+        // المجموعةُ الأولى حكمُ أوّل قولٍ ظهر، والأسماءُ بترتيب ظهورها — لا بالحكم ولا بالأبجدية
+        assertEquals(listOf(listOf("qawl:h", "qawl:m"), listOf("qawl:z", "qawl:s")), groups)
+        val rev = graph(qawl("qawl:z", "JAIZ", """{"const": true}"""), qawl("qawl:h", "HARAM", """{"const": true}"""))
+        assertEquals(listOf(listOf("qawl:z"), listOf("qawl:h")), khilafGroups(rev.qawlsOf("masala:m")).map { g -> g.map { it.str("id") } })
+        assertTrue(khilafGroups(emptyList()).isEmpty())
+    }
+
+    @Test fun `عطف الأسماء بحسب اللغة`() {
+        val ar = listOf("%1\$s و%2\$s", "%1\$s و%2\$s")
+        val en = listOf("%1\$s, %2\$s", "%1\$s and %2\$s")
+        assertEquals("الحنفية والحنابلة والمالكية", joinNames(listOf("الحنفية", "الحنابلة", "المالكية"), ar[0], ar[1]))
+        assertEquals("A, B and C", joinNames(listOf("A", "B", "C"), en[0], en[1]))
+        assertEquals("A and B", joinNames(listOf("A", "B"), en[0], en[1]))
+        assertEquals("الظاهرية", joinNames(listOf("الظاهرية"), ar[0], ar[1]))
+        assertEquals("", joinNames(emptyList(), ar[0], ar[1]))
     }
 }

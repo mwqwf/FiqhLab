@@ -31,7 +31,7 @@ from .arabic import normalize
 from .claims import ROOT
 from .extract import MADHHABS
 from .llm import Client, EXTRACTOR, VERIFIER, Exhausted, model_family
-from .review import DISPUTE, LOG, QUEUE, _rows, _with_table, reconcile_rows
+from .review import DISPUTE, LOG, QUEUE, _rows, _with_table, reconcile_rows, write_reconciled
 from .trust import load_store
 
 # عائلةٌ ثالثة غير عائلتي المستخرِج (gemini) والمدقّق (gemma): الاستقلالُ شرطُ التحكيم.
@@ -262,9 +262,11 @@ def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibratio
     ctxt = _load(pack)
     # ⛔ الطابورُ يُصالَح مع الدعاوى قبل أيّ نداء (حتميّ بلا نموذج): قولٌ مختلفٌ فيه غائبٌ عن
     #    الطابور لا يُحكَّم أبداً فيحجز الحزمة، وبندٌ لا قولَ له يُتخطّى كلَّ شوطٍ فيحجز التدقيق.
-    rows, fixed = reconcile_rows(pack, ctxt.get("entities") or {}, ctxt.get("disputed") or {}, rows)
-    if (fixed["added"] or fixed["orphaned"]) and not dry_run:
-        QUEUE.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    #    واليتيمُ يخرج إلى السجلّ بقيده قبل أن يُكتب الطابور (`write_reconciled`) — لا يُحذف بلا أثر.
+    rows, fixed, stale = reconcile_rows(pack, ctxt.get("entities") or {}, ctxt.get("disputed") or {}, rows,
+                                        _rows(LOG))
+    if (fixed["added"] or fixed["stale"]) and not dry_run:
+        write_reconciled(QUEUE, rows, stale, LOG)
         print(f"→ مصالحةُ الطابور: {fixed}", flush=True)
     targets = [r for r in rows if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")]
     if not targets:

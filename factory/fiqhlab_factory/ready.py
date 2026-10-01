@@ -35,6 +35,10 @@ def blockers(pack: str = "faraid") -> dict:
     out["edges_guard"] = len(edges_guard(c))
     out["tables"] = len(table_guard(c))
     out["audit_gate"] = audit_gate(pack, c)
+    # تقدّمُ التعداد الشامل (D-141) على ما يُشحن اليوم — للعرض؛ وحكمُه داخلٌ في `audit_gate` نفسِه
+    from .audit import census_status
+    from .pack import shippable_claims
+    out["census"] = census_status(pack, [q["id"] for q in shippable_claims(pack, c)])
     out["queue_disputed"] = sum(1 for r in _rows(QUEUE)
                                 if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}."))
     reasons = []
@@ -47,7 +51,48 @@ def blockers(pack: str = "faraid") -> dict:
                       ("حرّاس الحوافّ", "edges_guard"), ("جداول القرار", "tables")):
         if out[key]:
             reasons.append(f"{name}: {out[key]} خطأً")
+    # ⛔ قولٌ مقبولٌ كشف مسحٌ خطأه وأُعيد إلى recast (‏`recast requeue`) ولم يُحسم: باقٍ برتبته حتى يُحكَّم
+    #    بديلُه، فلا تُشحن حزمةٌ فيها ما ثبت خطؤه
+    from .recast import held
+    out["held"] = len(held(pack))
+    if out["held"]:
+        reasons.append(f"{out['held']} قولاً مقبولاً كشف المسحُ خطأه ينتظر بديلاً محكَّماً أو إسقاطاً (‏`recast`)")
+    # ⛔ ومسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحد مع شذوذٍ أو إجماعٍ ساقطٍ أو مذهبٍ غائب (D-130 §٤) — كما في البناء
+    from .camps import guard as camp_guard
+    out["camp_guard"] = len(camp_guard(c, _rows(QUEUE)))
+    if out["camp_guard"]:
+        reasons.append(f"{out['camp_guard']} مسألةً فقدت معسكراً فيوهم باقيها الاتفاق — تُحجب أو تُدمج (‏`camps`)")
+    from .lint_claims import guard as holder_guard
+    from .lint_claims import hukm_class_guard
+    out["hukm_class_guard"] = len(hukm_class_guard(c))
+    if out["hukm_class_guard"]:
+        reasons.append(f"{out['hukm_class_guard']} قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)")
+    from .lint_claims import compound_questions_guard
+    out["compound_guard"] = len(compound_questions_guard(c))
+    if out["compound_guard"]:
+        reasons.append(f"{out['compound_guard']} مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)")
+    from .lint_claims import split_rulings_guard
+    out["split_guard"] = len(split_rulings_guard(c))
+    if out["split_guard"]:
+        reasons.append(f"{out['split_guard']} قولاً حكمُه مفصَّلٌ في النصّ ومرمَّزٌ بلا قيد — يُعاد صوغه أو يُسقط (‏`recast` · D-139)")
+    out["holder_guard"] = len(holder_guard(c))
+    if out["holder_guard"]:
+        reasons.append(f"{out['holder_guard']} قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)")
     reasons += list(out["audit_gate"])
+    # ⛔ وكلُّ حارسٍ آخرَ يمنع البناءَ يُعدّ هنا — من مصدره الواحد (‏`pack.release_checks`) لا من نسخةٍ باليد:
+    #    كانت هذه القائمةُ تنقص حارسَ سؤال القيمة فقال الجردُ «لا مانع» وردّ البناءُ b62 (D-142).
+    #    ما عُرض فوقُ باسمه لا يُكرَّر، وما لا اسمَ له يُعرض بمفتاحه — فلا يُسكت عن جديدٍ أبداً.
+    from .pack import RELEASE_CHECK_NAMES, release_checks
+    shown = {"trust", "enum_values", "edges", "tables", "r0", "audit_gate", "recast_held", "camps",
+             "holder", "hukm_class", "split", "compound"}
+    from .quran_guard import apply as quran_apply, guard as quran_guard
+    checks = release_checks(pack, c)
+    quran_apply(c)
+    checks["quran"] = quran_guard(c)   # INV-14: آخرُ ما يفحصه البناء
+    out["release_checks"] = {k: len(v) for k, v in checks.items()}
+    for k, errs in checks.items():
+        if errs and k not in shown:
+            reasons.append(f"{RELEASE_CHECK_NAMES.get(k, k)}: {len(errs)} — أوّلُها: {errs[0]}")
     out["reasons"] = reasons
     out["ready"] = not reasons
     return out
@@ -59,6 +104,15 @@ def report(pack: str = "faraid") -> dict:
     print(f"  أقوال: {r['qawls']} · منها R0: {r['r0']} · طابورٌ يحسمه التحكيم: {r['queue_disputed']}")
     print(f"  حرّاس: ثقةٌ {r['trust_guard']} · قيمٌ {r['enum_values']} · حوافُّ {r['edges_guard']}"
           f" · مدوّنةٌ {r['corpus_errors']}")
+    cs = r["census"]
+    if cs["exists"]:
+        print(f"  التعدادُ الشامل (D-141): محكوم {cs['judged']} · موثوق {cs['trusted']} (صحيح {cs['correct']}) · "
+              f"خطأ {cs['wrong']} · مشتبه {cs['unclear']} · بلا حكمٍ موثوق {cs['unjudged']} من {cs['population']}"
+              f" · دفعاتٌ مفتوحة {cs['open_batches']} · دفعاتٌ مرّت مزوّرتُها {cs['missed_batches']}"
+              + (f" · أحكامٌ مطروحة {cs['withdrawn']} (منها wrong {cs['withdrawn_wrong']})" if cs["withdrawn"] else "")
+              + (" — ✅ مكتمل" if cs["complete"] else ""))
+    else:
+        print(f"  التعدادُ الشامل (D-141): لم يُبدأ — python -m fiqhlab_factory.audit_visual census {pack}")
     if r["ready"]:
         print("  ✅ **لا مانع** — ابنِ الحزمة: python -m fiqhlab_factory.pack " + pack)
     else:
