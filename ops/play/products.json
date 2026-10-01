@@ -5,12 +5,12 @@
     "productId": "fiqhlab_pro",
     "listings": {
       "ar": {
-        "title": "FiqhLab — الاشتراك الكامل",
+        "title": "لباب العلم — الاشتراك الكامل",
         "description": "تمارين بلا حدّ، وخريطة المستوى الكاملة، والعدسات المتقدّمة بكلّ المواضع والمقتطفات. بلا إعلانات.",
         "benefits": ["تمارين بلا حدّ", "خريطة المستوى الكاملة", "العدسات المتقدّمة"]
       },
       "en-US": {
-        "title": "FiqhLab — Full subscription",
+        "title": "Lubab al-Ilm — Full subscription",
         "description": "Unlimited practice, the full mastery map, and the advanced lenses with every source and excerpt. No ads.",
         "benefits": ["Unlimited practice", "Full mastery map", "Advanced lenses"]
       }
@@ -27,11 +27,11 @@
     "usd": "49",
     "listings": {
       "ar": {
-        "title": "FiqhLab — خطة المؤسسين مدى الحياة",
+        "title": "لباب العلم — خطة المؤسسين مدى الحياة",
         "description": "كلّ ما في الاشتراك الكامل بدفعةٍ واحدة لا تتجدّد."
       },
       "en-US": {
-        "title": "FiqhLab — Founders lifetime",
+        "title": "Lubab al-Ilm — Founders lifetime",
         "description": "Everything in the full subscription for a single, non-renewing payment."
       }
     }

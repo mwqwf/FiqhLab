@@ -10,11 +10,11 @@
 > إعلانات فهذه الصفحةُ وإجاباتُ «أمان البيانات» في `docs/STORE_LISTING.md` تتغيّران **قبل** الإصدار.
 
 <!-- publish:ar -->
-# سياسة الخصوصية لتطبيق FiqhLab
+# سياسة الخصوصية لتطبيق لباب العلم
 
 **تاريخ السريان:** {effective_date}
 
-تنطبق هذه السياسة على تطبيق **FiqhLab** (معرّف الحزمة `com.ali.fiqhlab`) على Google Play، وعلى ملفّات المحتوى التي ينزّلها. والمسؤول عن التطبيق هو **{developer_name}**، وهو المطوّر المسمّى في صفحة التطبيق على Google Play.
+تنطبق هذه السياسة على تطبيق **لباب العلم** (معرّف الحزمة `com.ali.fiqhlab`) على Google Play، وعلى ملفّات المحتوى التي ينزّلها. والمسؤول عن التطبيق هو **{developer_name}**، وهو المطوّر المسمّى في صفحة التطبيق على Google Play.
 
 ## الخلاصة
 - **لا نجمع نحن عنك أيّ بيانات، ولا نشاركها مع أحد، ولا نبيعها.** والاستثناءُ الوحيد سجلّاتُ تشخيصٍ ترسلها مكتبةُ الفوترة من Google إلى Google حين تفتح صفحة الاشتراك، ونُعلنها في إقرار أمان البيانات في Google Play؛ ولا نتلقّاها نحن.
@@ -50,11 +50,11 @@
 <!-- /publish -->
 
 <!-- publish:en -->
-# FiqhLab Privacy Policy
+# Lubab al-Ilm Privacy Policy
 
 **Effective date:** {effective_date}
 
-This policy covers the **FiqhLab** app (package `com.ali.fiqhlab`) on Google Play and the content files it downloads. The app is published by **{developer_name}**, the developer named on the app's Google Play listing.
+This policy covers the **Lubab al-Ilm** app (package `com.ali.fiqhlab`) on Google Play and the content files it downloads. The app is published by **{developer_name}**, the developer named on the app's Google Play listing.
 
 ## Summary
 - **We ourselves do not collect any data about you, we do not share it, and we do not sell it.** The one exception is diagnostic logs that Google’s billing library sends to Google when you open the subscription page; we declare them in the Google Play Data safety form, and we never receive them.

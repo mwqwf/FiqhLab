@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 S = [
-    ("app_name", "FiqhLab", "FiqhLab"),
+    ("app_name", "لباب العلم", "Lubab al-Ilm"),
     ("tagline", "مرجع فقهي مقارن ومختبر تدريب — كل قول بموضعه", "A comparative fiqh reference and training lab — every opinion with its source"),
     ("dev_banner", "حزمة تطوير: محتوى تجريبي غير متحقَّق، لا يُعتمد عليه", "Development pack: unverified sample content, do not rely on it"),
     ("pick_language", "اللغة", "Language"), ("pick_lens", "مستوى العرض", "Depth"),

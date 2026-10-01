@@ -611,7 +611,7 @@ def render_pages(out: Path | None = None, release: bool = False) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     kw = {"banner": banner, "noindex": bool(miss), "banner_cls": "banner draft"}
     _write(out / "index.html", page("ar", L.w("landing_title", "ar"), idx_body, canonical=cfg["base_url"], **kw))
-    _write(out / "privacy.html", page("ar", f"{L.w('privacy', 'ar')} — FiqhLab", priv_body,
+    _write(out / "privacy.html", page("ar", f"{L.w('privacy', 'ar')} — لباب العلم", priv_body,
                                       canonical=privacy_url(cfg), **kw))
     return {"out": str(out), "draft": bool(miss), "missing": miss, "privacy_url": privacy_url(cfg)}
 

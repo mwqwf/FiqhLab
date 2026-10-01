@@ -111,7 +111,7 @@ def feature(width: int = 1024, height: int = 500) -> Image.Image:
     f_tag = _font(["arial.ttf", "DejaVuSans.ttf"], int(h * 0.095))
 
     x = int(w * 0.62)
-    name = "FiqhLab"
+    name = ar("لباب العلم")
     nb = d.textbbox((0, 0), name, font=f_name)
     d.text((x - (nb[2] - nb[0]), int(h * 0.30)), name, font=f_name, fill=PAPER)
 
@@ -120,8 +120,13 @@ def feature(width: int = 1024, height: int = 500) -> Image.Image:
     d.text((x - (tb[2] - tb[0]), int(h * 0.53)), tag, font=f_tag, fill=GOLD)
 
     sub = ar("مرجع فقهي مقارن ومختبر تدريب — يعمل بلا إنترنت")
-    f_sub = _font(["arial.ttf", "DejaVuSans.ttf"], int(h * 0.062))
+    size = int(h * 0.062)
+    f_sub = _font(["arial.ttf", "DejaVuSans.ttf"], size)
     sb = d.textbbox((0, 0), sub, font=f_sub)
+    while sb[2] - sb[0] > x - int(w * 0.04) and size > 12:   # خطٌّ أعرض من Arial يُصغَّر ولا يُقصّ
+        size -= 1
+        f_sub = _font(["arial.ttf", "DejaVuSans.ttf"], size)
+        sb = d.textbbox((0, 0), sub, font=f_sub)
     d.text((x - (sb[2] - sb[0]), int(h * 0.70)), sub, font=f_sub, fill=MUTED)
 
     return img.resize((width, height), Image.LANCZOS)
