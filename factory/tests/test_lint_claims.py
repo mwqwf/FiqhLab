@@ -314,3 +314,12 @@ class ExceptionConflicts(unittest.TestCase):
         c = corpus([{"holder": "الخرقي", "hukm": "THABIT", "excerpt": "ويحتمل قول الخرقي توريثهن وإن كثرن"},
                     {"holder": "أحمد", "hukm": "THABIT", "excerpt": ex}], question="هل يرث أكثر من ثلاث جدات؟")
         self.assertEqual(L.exception_conflicts(c, store({10: "ويحتمل قول الخرقي توريثهن وإن كثرن " + ex})), [])
+
+
+class RiwayaHeadTest(unittest.TestCase):
+    """«رواية أبي طالب» قائلُه أبو طالب: «رواية» قيدٌ يُنزع لا جزءٌ من العلَم."""
+
+    def test_riwaya_prefix_is_stripped(self):
+        from fiqhlab_factory.lint_claims import split_holder
+        from fiqhlab_factory.arabic import normalize
+        self.assertEqual([normalize("أبي طالب")], split_holder(normalize("رواية أبي طالب")))
