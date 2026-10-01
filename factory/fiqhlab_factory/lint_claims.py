@@ -715,9 +715,15 @@ def _supported(kind: str, toks: list[str], lo: int, hi: int, holder: str) -> boo
     return False
 
 
-def unsupported_qualifiers(c: Corpus, store: dict, pack: str | None = None) -> dict:
-    """كلُّ قيدٍ وصفيٍّ في القائل أو رتبةٍ في المذهب لا يرد سندُه في جملة المقتطف نفسها."""
-    hits, census = [], {"descriptive": 0, "non_descriptive": 0, "unlocated": 0, "by_source": {}}
+QUALIFIER_EXEMPT = ROOT / "qa" / "lint" / "qualifier_exempt.jsonl"
+
+
+def unsupported_qualifiers(c: Corpus, store: dict, pack: str | None = None, exempt: set[str] | None = None) -> dict:
+    """كلُّ قيدٍ وصفيٍّ في القائل أو رتبةٍ في المذهب لا يرد سندُه في جملة المقتطف نفسها.
+    الدعوى المصنَّفةُ كاذبةً باليد (سندُها خارج الجملة ولا يقطع المعنى) تُعفى بسببها في `qa/lint/qualifier_exempt.jsonl`
+    وتُعدّ في `census.exempt` — فلا يُوسَّع الحدّ فيعمى عن «وهذا المشهور عن علي» (D-137)."""
+    exempt = _claim_exemptions(QUALIFIER_EXEMPT) if exempt is None else exempt
+    hits, census = [], {"descriptive": 0, "non_descriptive": 0, "unlocated": [], "exempt": 0, "by_source": {}}
     for k, q in _active_attributions(c, pack):
         if (c.entities.get(q["masala_id"]) or {}).get("status") == "retired":
             continue
@@ -729,7 +735,7 @@ def unsupported_qualifiers(c: Corpus, store: dict, pack: str | None = None) -> d
         for L in loci:
             s, p = _src(L), L["page"]
             t = _ORD.sub(r"\1", _page(store, s, p - 1)[-600:] + " " + _page(store, s, p) + " " + _page(store, s, p + 1))
-            texts.append((L, t, normalize(L["excerpt"])))
+            texts.append((L, t, _ORD.sub(r"\1", normalize(L["excerpt"]))))   # «( احداهما )» تُنزع أقواسُها في الطرفين
         for src, qual, kinds in quals:
             if not kinds:
                 census["non_descriptive"] += 1
@@ -747,7 +753,10 @@ def unsupported_qualifiers(c: Corpus, store: dict, pack: str | None = None) -> d
                     if any(_supported(kind, toks, lo, hi, q.get("holder") or "") for lo, hi in wins):
                         missing.discard(kind)
             if not located:
-                census["unlocated"] += 1
+                census["unlocated"].append(k["id"])
+                continue
+            if missing and k["id"] in exempt:
+                census["exempt"] += 1
                 continue
             if missing:
                 L, t, n = texts[0]
@@ -925,7 +934,7 @@ def main(argv: list[str]) -> int:
         print(f"   {x['claim']} «هل {x['verb']}» {x['hukm']} ∉ {x['allowed']} «{x['holder']}»")
     uq = r["unsupported_qualifiers"]
     print(f"٥ وصفٌ بلا سند: {len(uq['hits'])} · قيودٌ وصفيّة {uq['census']['descriptive']} · غيرُ وصفيّة "
-          f"{uq['census']['non_descriptive']} · غيرُ محدَّدة الموضع {uq['census']['unlocated']}")
+          f"{uq['census']['non_descriptive']} · غيرُ محدَّدة الموضع {len(uq['census']['unlocated'])} · معفاة {uq['census']['exempt']}")
     for x in uq["hits"]:
         print(f"   {x['claim']} [{x['source_kind']}] «{x['qualifier']}» بلا سند {x['missing']} ص{x['page']}")
     ec = r["exception_conflicts"]

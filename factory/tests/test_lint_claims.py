@@ -244,7 +244,7 @@ class UnsupportedQualifiers(unittest.TestCase):
     def hits(self, holder, page, excerpt=None, rank="unknown"):
         c = corpus([{"holder": holder, "excerpt": excerpt or self.EX}])
         c.entities["qawl:faraid.m1.q0"]["rank_in_madhhab"] = rank
-        return L.unsupported_qualifiers(c, store({10: page}))
+        return L.unsupported_qualifiers(c, store({10: page}), exempt=set())
 
     def test_f5b9f64a_mutation_fires(self):
         """طفرة f5b9f64a: «المشهور» في الصفحة بعد «،» ويصف علياً — لا يسند «أبو طالب عن أحمد (المشهور)»."""
@@ -271,6 +271,11 @@ class UnsupportedQualifiers(unittest.TestCase):
         self.assertEqual(self.hits("أحمد (في رواية أخرى)", "قال القاضي . " + ex, excerpt=ex)["hits"], [])
         ex = "وبه قال شريح وعطاء وابن سيرين واحمد"
         self.assertEqual(len(self.hits("أحمد (ظاهر مذهبه)", ex + " وهو قول الفقهاء", excerpt=ex, rank="riwaya")["hits"]), 2)
+
+    def test_exemption_by_claim_with_reason(self):
+        c = corpus([{"holder": "أبو طالب عن أحمد (المشهور)", "excerpt": self.EX}])
+        r = L.unsupported_qualifiers(c, store({10: self.PAGE}), exempt={"claim:c0"})
+        self.assertEqual((r["hits"], r["census"]["exempt"]), ([], 1))
 
     def test_non_descriptive_parens_are_counted_not_checked(self):
         r = self.hits("مالك (ومعه زيد والشافعي)", self.PAGE)

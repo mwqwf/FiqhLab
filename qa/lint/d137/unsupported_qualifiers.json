@@ -158,7 +158,8 @@
  "census": {
   "descriptive": 64,
   "non_descriptive": 18,
-  "unlocated": 2,
+  "unlocated": [],
+  "exempt": 0,
   "by_source": {
    "paren": 38,
    "rank": 18,
