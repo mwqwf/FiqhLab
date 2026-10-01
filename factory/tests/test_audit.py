@@ -122,5 +122,64 @@ class AuditTest(unittest.TestCase):
         self.assertIn("98٪", (Path(__file__).resolve().parents[2] / "docs" / "ROADMAP.md").read_text(encoding="utf-8"))
 
 
+class ShippablePopulationTest(unittest.TestCase):
+    """⛔⛔ مجتمعُ التدقيق = دعاوى ما يُشحن (D-139): لا مسألةٌ محجوبةٌ ولا قولٌ مردود — بدالّةٍ واحدة للسحب والحارس.
+
+    (‏faraid.v4 سُحبت من المدوّنة كلِّها فوقع أحدُ خطأيها في مسألةٍ `value_question:held` لا تُشحن.)
+    """
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.base = pack_dir(self.tmp / "claims")
+        part = self.base / "faraid" / "part.jsonl"
+        rows = [json.loads(ln) for ln in part.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        for r in rows:
+            # مسألةُ سؤالِ قيمةٍ محجوبة (‏`curate hold`) ومسألةٌ فقدت معسكراً: لا تدخلان الحزمة
+            if r["id"] == "masala:faraid.m05":
+                r["tags"] = ["value_question:held"]
+            if r["id"] == "masala:faraid.m06":
+                r["tags"] = ["camp_lost:held"]
+        # وقولٌ ثانٍ في m07 رُدّت دعواه الوحيدة (‏`retired`) — يُسقطه `drop_refuted`، ولا تُعدّ دعواه
+        exc = "وقال أبو حنيفة في هذه المسالة قولا آخر"
+        rows += [
+            {"entity": "Locus", "id": "loc:r07", "source_id": "src:bidayat-al-mujtahid", "path": ["كتاب الفرائض"],
+             "page": 99, "excerpt": exc, "excerpt_hash": excerpt_hash(exc)},
+            {"entity": "Claim", "id": "claim:r07", "kind": "attribution", "subject_ref": "qawl:faraid.m07.hanafi",
+             "statement": "hanafi: HARAM", "locus_ids": ["loc:r07"],
+             "extractor": {"model": "m", "version": "m3.v1", "run": "t"},
+             "verifier": {"models": ["v"], "agree": False}, "trust": "R1", "status": "retired"},
+            {"entity": "Qawl", "id": "qawl:faraid.m07.hanafi", "masala_id": "masala:faraid.m07", "madhhab": "hanafi",
+             "rank_in_madhhab": "unknown", "ruling": {"hukm": "HARAM", "conditions": {"const": True}},
+             "trust": "R1", "claims": ["claim:r07"]},
+        ]
+        part.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+    def test_held_and_refuted_are_outside_the_population(self):
+        ids = {r["claim"] for r in audit.items("faraid", base=self.base)}
+        self.assertNotIn("claim:l05", ids, "دعوى مسألةٍ محجوبة (value_question:held) في مجتمع التدقيق")
+        self.assertNotIn("claim:l06", ids, "دعوى مسألةٍ محجوبة (camp_lost:held) في مجتمع التدقيق")
+        self.assertNotIn("claim:r07", ids, "دعوى قولٍ مردود في مجتمع التدقيق")
+        self.assertIn("claim:l07", ids, "سقط القولُ الحيّ مع المردود في مسألته")
+        self.assertEqual(37, len(ids))   # 40 − المختلف فيه − محجوبتان
+
+    def test_sample_and_shipping_gate_agree_on_the_count(self):
+        from fiqhlab_factory.pack import audit_population, shippable_corpus
+        p = audit.sample("faraid", n=30, seed=5, base=self.base, out_dir=self.tmp / "audits")
+        head, _ = audit.read_sheet(p)
+        self.assertEqual(head["population"], audit_population("faraid", shippable_corpus("faraid", self.base)))
+        self.assertEqual(head["population"], len(audit.items("faraid", base=self.base)))
+
+    def test_an_old_sheet_with_a_larger_population_does_not_pass(self):
+        """⛔ ورقةٌ مجتازةٌ سُحبت من مجتمعٍ أكبر (فيه المحجوب) لا تفتح البوّابة بلا سحبٍ جديد."""
+        from fiqhlab_factory.pack import audit_gate, shippable_corpus
+        c = shippable_corpus("faraid", self.base)
+        log = self.tmp / "log.jsonl"
+        log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 39}) + "\n", encoding="utf-8")
+        errs = audit_gate("faraid", c, log=log)
+        self.assertTrue(any("أعد السحب" in e for e in errs), f"ورقةٌ قديمةٌ بمجتمعٍ أكبر قُبلت: {errs}")
+        log.write_text(json.dumps({"pack": "faraid", "pass": True, "population": 37}) + "\n", encoding="utf-8")
+        self.assertEqual([], audit_gate("faraid", c, log=log))
+
+
 if __name__ == "__main__":
     unittest.main()

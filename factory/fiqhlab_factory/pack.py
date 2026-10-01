@@ -256,24 +256,53 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     if not last.get("pass"):
         out.append(f"{pack_id}: آخر تدقيق لم يجتز ({' · '.join(last.get('reasons', []))})")
     population = audit_population(pack_id, c)
-    if last.get("population") and population > last["population"]:
-        out.append(f"{pack_id}: التدقيق على {last['population']} دعوى والباب اليوم {population} — أعد السحب")
+    # ⛔ «=» لا «≤»: ورقةٌ مجتمعُها أكبرُ من دعاوى الحزمة سُحبت من مدوّنةٍ غيرِ ما يُشحن (مسائلُ محجوبة
+    #    أو أقوالٌ مردودة، faraid.v4 · D-139)، فخطؤها قد يقع فيما لا يُشحن وصوابُها قد يقع فيه — لا يُحتجّ بها.
+    if last.get("population") != population:
+        out.append(f"{pack_id}: التدقيق على {last.get('population')} دعوى والحزمةُ اليوم {population} — أعد السحب")
     return out
 
 
-def audit_population(pack_id: str, c: Corpus) -> int:
-    """مجتمعُ التدقيق **كما يسحبه `audit.items` نفسُه**: دعاوى الأقوال النشطة في الباب.
+def shippable_claims(pack_id: str, c: Corpus, statuses: tuple[str, ...] = ("active",)) -> list[dict]:
+    """**مجتمعُ التدقيق الواحد** (D-050 · D-139): دعاوى الأقوال في الباب بالحالات المطلوبة، مرتّبةً بمعرّفها.
 
-    ⛔ كان الحارسُ يعدّ كلَّ دعوى نشطة، والعيّنةُ لا تسحب إلا دعاوى الأقوال؛ فأوّلُ دعوى سببِ خلافٍ
-    (D-094) أو حافّةٍ محكيّة (M3.12) كانت تجعل «الباب اليوم» أكبرَ من كلّ عيّنةٍ ممكنة أبداً، فلا تُشحن
-    حزمةٌ ولو أُعيد السحب ألف مرّة. والمقامان صارا واحداً.
+    يُعطى مدوّنةَ الحزمة (‏`shippable_corpus` أو مدوّنةَ `build` نفسِها) فيعدّ ما يُشحن وحده؛ ومنه يسحب
+    `audit.items` العيّنةَ، وبه يعدّ `audit_population` الحارس — فالمقامان دالّةٌ واحدة لا نسختان.
+    ⛔ والمسألةُ المحجوبة (‏`value_question:held` · `camp_lost:held`) والمتقاعدةُ تُستثنى هنا أيضاً احتياطاً:
+    مدوّنةُ الحزمة أخرجتها، ومدوّنةٌ خامٌ مُرِّرت سهواً لا تُدخلها المجتمعَ.
     """
-    n = 0
-    for q in c.of("Claim"):
+    out = []
+    for q in sorted(c.of("Claim"), key=lambda e: e["id"]):
+        if q.get("status") not in statuses:
+            continue
         qawl = c.entities.get(q.get("subject_ref", ""), {})
         masala = c.entities.get(qawl.get("masala_id", ""), {})
-        n += q.get("status") == "active" and masala.get("bab_id") == f"bab:{pack_id}"
-    return n
+        tags = masala.get("tags") or []
+        if masala.get("bab_id") != f"bab:{pack_id}" or masala.get("status") == "retired" \
+                or HELD in tags or CAMP_HELD in tags:
+            continue
+        out.append(q)
+    return out
+
+
+def shippable_corpus(pack_id: str, base: Path | None = None) -> Corpus:
+    """مدوّنةُ الحزمة **كما يبنيها `build`**: `pack_corpus` (بلا المحجوب ولا المردود ولا ما لا يُشحن) ثم
+    الحوافُّ المحسوبة ثم إسقاطُ القول المردودة دعاواه كلُّها (‏`drop_refuted`) — بالترتيب نفسِه."""
+    c = pack_corpus(pack_id, base)
+    add_computed_edges(c)
+    drop_refuted(c)
+    return c
+
+
+def audit_population(pack_id: str, c: Corpus) -> int:
+    """مجتمعُ التدقيق **كما يسحبه `audit.items` نفسُه** — بالدالّة نفسها `shippable_claims`.
+
+    ⛔ كان الحارسُ يعدّ كلَّ دعوى نشطة، والعيّنةُ لا تسحب إلا دعاوى الأقوال؛ فأوّلُ دعوى سببِ خلافٍ
+    (D-094) أو حافّةٍ محكيّة (M3.12) كانت تجعل «الباب اليوم» أكبرَ من كلّ عيّنةٍ ممكنة أبداً.
+    ⛔⛔ ثم كانت العيّنةُ تُسحب من المدوّنة كلِّها والحارسُ يعدّ مدوّنةَ الحزمة، فدخلت faraid.v4 مسائلُ
+    محجوبةٌ لا تُشحن (أحدُ خطأيها فيها). والآن الطرفان دعاوى ما يُشحن وحده (D-139).
+    """
+    return len(shippable_claims(pack_id, c))
 
 
 def pack_corpus(pack_id: str, base: Path | None = None) -> Corpus:

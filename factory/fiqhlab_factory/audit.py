@@ -41,23 +41,25 @@ def _text(corpus, key: str) -> str:
 
 
 def items(pack: str, include_disputed: bool = False, base: Path | None = None) -> list[dict]:
-    """كل دعوى في الباب مع ما يحتاجه المدقّق: المقتطف وموضعه والدعوى المبنيّة عليه."""
+    """كل دعوى **تُشحن** في الباب مع ما يحتاجه المدقّق: المقتطف وموضعه والدعوى المبنيّة عليه.
+
+    ⛔⛔ المجتمعُ مدوّنةُ الحزمة لا المدوّنةُ كلُّها (D-139): بوّابةُ D-050 تشهد على ما يُشحن، فلا تُسحب
+    دعوى مسألةٍ محجوبة (‏`value_question:held` · `camp_lost:held`) ولا قولٍ مردود. والدالّةُ نفسُها
+    (‏`pack.shippable_claims`) يعدّ بها حارسُ الشحن مجتمعَه، فلا يفترق المقامان.
+    """
+    from .pack import shippable_claims, shippable_corpus   # كسولٌ: pack يستورد ما يستورد audit
     d = base or ROOT / "claims"
     if not (d / pack).exists():
         raise SystemExit(f"لا دعاوى في claims/{pack}")
-    c = load(d)  # المدوّنة كلها: الإحالات إلى claims/common تُحلّ، ثم يُقصر التدقيق على الباب
+    c = shippable_corpus(pack, d)  # الباب ومعه claims/common، ثم ما يُسقطه البناء
     if c.errors:
         raise SystemExit("✗ مدوّنة معطوبة، لا تُدقَّق قبل إصلاحها:\n" + "\n".join(c.errors[:10]))
     out = []
-    for claim in sorted(c.of("Claim"), key=lambda e: e["id"]):
-        # ‏`--include-disputed` يضمّ المختلف فيه لا **المتقاعد**: دعوى رُفضت لا تدخل مقام الدقّة
-        allowed = ("active", "disputed") if include_disputed else ("active",)
-        if claim.get("status") not in allowed:
-            continue
+    # ‏`--include-disputed` يضمّ المختلف فيه لا **المتقاعد**: دعوى رُفضت لا تدخل مقام الدقّة
+    allowed = ("active", "disputed") if include_disputed else ("active",)
+    for claim in shippable_claims(pack, c, allowed):
         qawl = c.entities.get(claim.get("subject_ref", ""), {})
         masala = c.entities.get(qawl.get("masala_id", ""), {})
-        if masala.get("bab_id") != f"bab:{pack}":  # الباب هو حدّ العيّنة
-            continue
         loci = [c.entities[i] for i in claim.get("locus_ids", []) if i in c.entities]
         loc = loci[0] if loci else {}
         out.append({

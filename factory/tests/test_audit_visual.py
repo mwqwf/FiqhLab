@@ -466,16 +466,21 @@ class ReportTest(unittest.TestCase):
         """`pack.audit_gate` يقرأ `pack` و`population` و`pass` — تقريرٌ لا يُقرأ ليس بوّابة."""
         from fiqhlab_factory.pack import audit_gate
 
-        class C:
-            entities: dict = {}   # لا أقوال: المجتمعُ صفرٌ فلا يزيد على العيّنة
+        from fiqhlab_factory.claims import Corpus
 
-            def of(self, t):
-                return [{"id": f"claim:{i}", "status": "active"} for i in range(120)]
+        # ⛔ المجتمعُ يساوي مجتمعَ الورقة (120) لا «لا يزيد عليه»: ورقةٌ بمجتمعٍ غيرِ ما يُشحن لا يُحتجّ بها (D-139)
+        c = Corpus()
+        for k, t, e in (("masala:faraid.m", "Masala", {"bab_id": "bab:faraid"}),
+                        ("qawl:faraid.m.x", "Qawl", {"masala_id": "masala:faraid.m"})):
+            c.entities[k], c.types[k] = {"id": k, **e}, t
+        for i in range(120):
+            c.entities[f"claim:{i}"] = {"id": f"claim:{i}", "status": "active", "subject_ref": "qawl:faraid.m.x"}
+            c.types[f"claim:{i}"] = "Claim"
 
         with tempfile.TemporaryDirectory() as tmp:
             p = self.build(tmp, lambda r: "wrong" if r.get("_forge") else "correct")
             av.report(p, log=True, out_dir=Path(tmp))
-            self.assertEqual([], audit_gate("faraid", C(), log=Path(tmp) / "log.jsonl"))
+            self.assertEqual([], audit_gate("faraid", c, log=Path(tmp) / "log.jsonl"))
 
 
 class CycleTest(unittest.TestCase):
@@ -812,7 +817,8 @@ class RealCorpusForgeryTest(unittest.TestCase):
         self.assertGreater(cond, 10, "قيودٌ تُقلب فعلاً — لا تخطٍّ دائم")
         # ⛔ D-134 قصر مزوّرةَ الحكم على السؤال الثنائيّ والرموز البيّنة الجواب وبلا تصادمٍ مع قولٍ حيّ (كانت > 500)
         self.assertGreater(hukm, 200)
-        self.assertGreater(holder, 500, "علَمٌ غائبٌ متاحٌ لأكثر البنود")
+        # نسبةً لا عدداً: المجتمعُ صار ما يُشحن وحده (D-139: 573 ⇐ 438)، و«أكثرُ البنود» نسبةٌ لا رقمٌ مطلق
+        self.assertGreater(holder, 0.85 * len(items), "علَمٌ غائبٌ متاحٌ لأكثر البنود")
 
 
 if __name__ == "__main__":

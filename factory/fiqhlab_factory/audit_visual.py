@@ -1135,8 +1135,8 @@ def _queue_pending(pack: str) -> int:
     """عددُ بنود الطابور التي يحسمها التحكيمُ الآليّ لهذا الباب (فتصير دعاوى نشطة)."""
     try:
         from .review import DISPUTE, QUEUE, _rows
-        # بنودُ مسألةٍ محجوبة (`value_question:held` · `camp_lost:held`) لا تدخل الحزمة ولا مجتمعَ التدقيق،
-        # فحسمُها لا يُبطل الورقة — فلا تؤخّرها (D-137: مسألةُ المكاتب ذاتُ السؤال المركّب)
+        # بنودُ مسألةٍ محجوبة (`value_question:held` · `camp_lost:held`) لا تدخل الحزمة ولا مجتمعَ التدقيق
+        # (‏`audit.items` يسحب من `pack.shippable_claims` منذ D-139)، فحسمُها لا يُبطل الورقة — فلا تؤخّرها
         from .pack import pack_corpus
         c = pack_corpus(pack)
         held = set(c.held) | set(c.camp_held)
