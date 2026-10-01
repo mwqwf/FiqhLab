@@ -852,3 +852,12 @@ class QueueOfHeldMasailTest(unittest.TestCase):
         with mock.patch("fiqhlab_factory.pack.pack_corpus", lambda pack: corpus), \
              mock.patch.object(review, "_rows", lambda path: rows):
             self.assertEqual(1, av._queue_pending("p"))
+
+
+class SayExprListTest(unittest.TestCase):
+    """قيدُ `in` بقائمة قيمٍ يُعرض «أحدُ: …» ولا ينهار (D-141)."""
+
+    def test_in_with_a_list_renders(self):
+        ar = {"var": {"v:x": "نوع الوارث"}, "val": {("v:x", "a"): "بنو الإخوة", ("v:x", "b"): "ولد الأم"}}
+        self.assertEqual("نوع الوارث أحدُ: بنو الإخوة، ولد الأم",
+                         av.say_expr({"var": "v:x", "op": "in", "value": ["a", "b"]}, ar))

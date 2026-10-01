@@ -929,6 +929,9 @@ def say_expr(node, ar: dict) -> str:
     if {"var", "op", "value"} <= set(node):
         name = ar.get("var", {}).get(node["var"], str(node["var"]).rsplit(".", 1)[-1])
         val = node["value"]
+        if isinstance(val, list):   # `in` بقائمة قيم: كان ينهار (unhashable) فلا تُعرض الدعوى أبداً (D-141)
+            vals = "، ".join(str(ar.get("val", {}).get((node["var"], v), v)) for v in val)
+            return f"{name} أحدُ: {vals}" if node["op"] == "in" else f"{name} {node['op']} ({vals})"
         val = ar.get("val", {}).get((node["var"], val), val)
         rel = {"eq": "=", "ne": "≠", "gt": ">", "lt": "<", "ge": "≥", "le": "≤"}.get(node["op"], node["op"])
         if isinstance(val, bool):
