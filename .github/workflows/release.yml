@@ -172,6 +172,15 @@ jobs:
           fi
           sha256sum "$aab" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # PLAY_COMPLIANCE §١ و§٢: كلُّ .so بمقاطع LOAD محاذاةٍ على 16 ك.ب، والأذوناتُ في البيان المدموج
+      # ضمن القائمة المسموحة. ثوانٍ في الشوط نفسه، ويُسقطه قبل الرفع إن خالف (لا حزمةَ يرفضها Play).
+      - name: فحصُ الحزمة — محاذاةُ 16 ك.ب والأذونات
+        if: env.LISTING_ONLY != 'true'
+        run: |
+          set -euo pipefail
+          aab=$(ls app/build/outputs/bundle/release/*.aab)
+          python3 scripts/check_release_artifact.py "$aab" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: محوُ مفتاح الرفع
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
