@@ -17,7 +17,7 @@
 تنطبق هذه السياسة على تطبيق **FiqhLab** (معرّف الحزمة `com.ali.fiqhlab`) على Google Play، وعلى ملفّات المحتوى التي ينزّلها. والمسؤول عن التطبيق هو **{developer_name}**، وهو المطوّر المسمّى في صفحة التطبيق على Google Play.
 
 ## الخلاصة
-- **لا نجمع عنك أيّ بيانات، ولا نشاركها مع أحد، ولا نبيعها.**
+- **لا نجمع نحن عنك أيّ بيانات، ولا نشاركها مع أحد، ولا نبيعها.** والاستثناءُ الوحيد سجلّاتُ تشخيصٍ ترسلها مكتبةُ الفوترة من Google إلى Google حين تفتح صفحة الاشتراك، ونُعلنها في إقرار أمان البيانات في Google Play؛ ولا نتلقّاها نحن.
 - لا حساب ولا تسجيل دخول، ولا تحليلات استعمال منّا، ولا تتبّع، ولا إعلانات، ولا معرّف إعلانيّ.
 - كلُّ ما تفعله في التطبيق يبقى على جهازك.
 
@@ -34,7 +34,7 @@
 يطلب التطبيق إذن **الإنترنت** لتحديث الحزم وللاتصال بـGoogle Play. وتضيف مكتبةُ الفوترة من Google إذنين: `com.android.vending.BILLING` للشراء عبر Play، و`ACCESS_NETWORK_STATE` لتعرف توفّر الشبكة قبل إرسال سجلّاتها. ولا يصل إلى جهات الاتصال ولا الموقع ولا الكاميرا ولا الميكروفون ولا الملفّات.
 
 ## الاحتفاظ بالبيانات وحذفها
-لأنّنا لا نجمع بيانات فليس عندنا ما نحتفظ به أو نحذفه. وبياناتك المحلية تحذفها متى شئت بمسح بيانات التطبيق من إعدادات جهازك أو بإلغاء تثبيته. أمّا سجلّ مشترياتك فتحتفظ به Google في حسابك وفق سياستها.
+لأنّنا لا نجمع نحن بيانات فليس عندنا ما نحتفظ به أو نحذفه، وسجلّاتُ تشخيص مكتبة الفوترة تحفظها Google وفق سياستها. وبياناتك المحلية تحذفها متى شئت بمسح بيانات التطبيق من إعدادات جهازك أو بإلغاء تثبيته. أمّا سجلّ مشترياتك فتحتفظ به Google في حسابك وفق سياستها.
 
 ## الأطفال
 التطبيق مرجعٌ تعليميّ ليس موجّهاً إلى الأطفال دون الثالثة عشرة، ولا يجمع بياناتٍ من أيّ مستخدمٍ في أيّ سنّ.
@@ -57,7 +57,7 @@
 This policy covers the **FiqhLab** app (package `com.ali.fiqhlab`) on Google Play and the content files it downloads. The app is published by **{developer_name}**, the developer named on the app's Google Play listing.
 
 ## Summary
-- **We do not collect any data about you, we do not share it, and we do not sell it.**
+- **We ourselves do not collect any data about you, we do not share it, and we do not sell it.** The one exception is diagnostic logs that Google’s billing library sends to Google when you open the subscription page; we declare them in the Google Play Data safety form, and we never receive them.
 - No account, no sign-in, no usage analytics by us, no tracking, no ads, no advertising ID.
 - Everything you do in the app stays on your device.
 
@@ -74,10 +74,10 @@ The Pro subscription and the founders plan are sold only through **Google Play's
 The app requests the **Internet** permission to update packs and to reach Google Play. Google's billing library adds two more: `com.android.vending.BILLING`, to buy through Play, and `ACCESS_NETWORK_STATE`, to check connectivity before sending its logs. It does not access your contacts, location, camera, microphone or files.
 
 ## Data retention and deletion
-Because we collect no data, we hold nothing to retain or delete. You can delete your local data at any time by clearing the app's data in your device settings or by uninstalling it. Your purchase history is kept by Google in your account under its own policy.
+Because we ourselves collect no data, we hold nothing to retain or delete; the billing library’s diagnostic logs are kept by Google under its own policy. You can delete your local data at any time by clearing the app's data in your device settings or by uninstalling it. Your purchase history is kept by Google in your account under its own policy.
 
 ## Children
-The app is an educational reference that is not directed at children under 13, and it collects no data from any user of any age.
+The app is an educational reference that is not directed at children under 13, and we collect no data from any user of any age (apart from the billing library’s diagnostics described above, which go to Google).
 
 ## Security
 Packs are downloaded over an encrypted connection (HTTPS), and the app rejects any file whose fingerprint does not match the one declared in the pack manifest.
