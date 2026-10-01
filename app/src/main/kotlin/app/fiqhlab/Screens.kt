@@ -108,6 +108,18 @@ fun verifiedSababClaims(g: Graph, sabab: Entity): List<Entity> =
     }
 
 /**
+ * M5.9: «مسائل تشارك سببَ الخلاف» — مسائلُ أخرى لها سببٌ **من النوع نفسه**، وكلاهما متحقَّق
+ * (‏`verifiedSababClaims`): فلا يُبنى تنقّلٌ على سببٍ لا يُعرض. مرتّبةٌ بالمعرّف لثبات العرض.
+ */
+fun sababPeers(g: Graph, sabab: Entity): List<String> {
+    val type = sabab.strOrNull("type") ?: return emptyList()
+    val self = sabab.strOrNull("masala_id")
+    return g.of("Sabab").filter {
+        it.strOrNull("type") == type && it.strOrNull("masala_id") != self && verifiedSababClaims(g, it).isNotEmpty()
+    }.mapNotNull { it.strOrNull("masala_id") }.distinct().sorted()
+}
+
+/**
  * أأُسقط من المسألة قولٌ لم يُصَغ بحكمٍ واحد؟ (وسمُ `unformulated:` في `tags`، يكتبه `recast drop`)
  * ⛔ فما بقي فيها ليس حصراً للأقوال: لا يُقال «الأقوال المدخلة كلها» ولا يُولَّد تمرينٌ جوابه اتفاق (INV-12).
  */
@@ -391,6 +403,16 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                         Text(stringResource(R.string.sabab_source, bidi(src.strOrNull("title").orEmpty()),
                             bidi(src.strOrNull("author").orEmpty()), locusRef(l["vol"], l["page"])),
                             style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                // M5.9 (شرط P1): مسألة ← سببُ خلافها ← مسائلُ تشاركه
+                val peers = sababPeers(data.graph, s)
+                if (peers.isNotEmpty()) {
+                    Text(stringResource(R.string.sabab_peers), Modifier.padding(top = Spacing.xs),
+                        style = MaterialTheme.typography.bodySmall)
+                    peers.forEach { p ->
+                        Text(t.label(p, ui.lang),
+                            Modifier.fillMaxWidth().clickable(role = Role.Button) { go(Screen.Masala(p)) }.padding(vertical = Spacing.m))
                     }
                 }
             }

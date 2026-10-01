@@ -139,6 +139,20 @@ class PureLogicTest {
         assertEquals("ابن رشد الحفيد", fixture[locus.str("source_id")]!!.str("author"))
     }
 
+    @Test fun `المسألة ذات السبب ترى قائمة المسائل التي تشاركه`() {
+        val loc = """{"entity": "Locus", "id": "loc:1", "source_id": "src:x", "page": 1, "excerpt": "نص"}"""
+        val claim = """{"entity": "Claim", "id": "claim:1", "status": "active", "locus_ids": ["loc:1"], "verifier": {"agree": true}}"""
+        fun sabab(id: String, m: String, type: String, claims: String = "[\"claim:1\"]") =
+            """{"entity": "Sabab", "id": "$id", "masala_id": "$m", "type": "$type", "claims": $claims}"""
+        val g = graph(loc, claim, sabab("sabab:a", "masala:a", "naskh"), sabab("sabab:c", "masala:c", "naskh"),
+            sabab("sabab:b", "masala:b", "naskh"), sabab("sabab:d", "masala:d", "taarud_adilla"),
+            sabab("sabab:e", "masala:e", "naskh", "[]"))
+        val a = g.of("Sabab").first { it.str("id") == "sabab:a" }
+        // مرتّبةٌ، بلا المسألة نفسها، ولا سببٍ آخر النوع، ولا سببٍ غير متحقَّق
+        assertEquals(listOf("masala:b", "masala:c"), sababPeers(g, a))
+        assertTrue(sababPeers(g, g.of("Sabab").first { it.str("id") == "sabab:d" }).isEmpty())
+    }
+
     @Test fun `سبب الخلاف بلا دعوى متحققة لا يُعرض`() {
         val loc = """{"entity": "Locus", "id": "loc:1", "source_id": "src:x", "page": 1, "excerpt": "نص"}"""
         fun sabab(claim: String) = graph(loc, claim,
