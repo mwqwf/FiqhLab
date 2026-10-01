@@ -18,6 +18,7 @@
   python -m fiqhlab_factory.audit_visual sample <pack> [--n 100] [--seed 1]
   python -m fiqhlab_factory.audit_visual run <ورقة> [--limit N]
   python -m fiqhlab_factory.audit_visual report <ورقة>
+  python -m fiqhlab_factory.audit_visual census <pack> [--dry-run] [--provider <مجلد>]   # التعدادُ الشامل (D-141)
   python -m fiqhlab_factory.audit_visual leaves <pack>                  # الأوراقُ المطلوبة للجلب المسبق
   python -m fiqhlab_factory.audit_visual fetch-leaves <pack> [--workers 4] [--timeout 60] [--deadline 600]
 
@@ -957,17 +958,25 @@ def _neighbor_note(row: dict) -> str:
             "اقرأ الكلامَ متّصلاً عبر الحدّ، والدعوى منسوبةٌ إلى الصفحة الأولى وما اتّصل بها.")
 
 
+def prompt_for(row: dict, title: str, ar: dict, two: bool) -> str:
+    """نصُّ التعليمة التي يراها المدقّقُ لهذا البند — **الدالّةُ الوحيدة** التي تبنيها.
+
+    يستعملها `_ask` في كلّ ورقة، و`census` ليحسب معرّفَ الحالة الحتميّ (‏`file_provider.case_id`)
+    بلا سؤال: فالحالةُ نفسُها نصّاً وصورةً معرّفُها واحدٌ أينما بُنيت. و`two`: تُعرض معها المجاورة.
+    """
+    conds = say_expr(row.get("conditions"), ar)
+    return PROMPT.format(title=title, page=row.get("page", "؟"), question=row.get("question", "—"),
+                         neighbor=_neighbor_note(row) if two else "",
+                         who=row.get("holder") or row.get("madhhab") or "—",
+                         ruling=say_ruling(row, ar),
+                         conditions=("، بقيد: " + conds) if conds else "",
+                         excerpt=row.get("excerpt", "—"))
+
+
 def _ask(client: Client, row: dict, title: str, image, ar: dict) -> tuple[str, str, str]:
     """`image` صورةٌ واحدة، أو قائمةٌ [الصفحة، المجاورة] حين يكون الموضعُ عند الحدّ (D-128)."""
-    conds = say_expr(row.get("conditions"), ar)
-    got, model = client.ask(
-        PROMPT.format(title=title, page=row.get("page", "؟"), question=row.get("question", "—"),
-                      neighbor=_neighbor_note(row) if isinstance(image, list) else "",
-                      who=row.get("holder") or row.get("madhhab") or "—",
-                      ruling=say_ruling(row, ar),
-                      conditions=("، بقيد: " + conds) if conds else "",
-                      excerpt=row.get("excerpt", "—")),
-        tag=f"audit-visual:{row['claim']}", image=image)
+    got, model = client.ask(prompt_for(row, title, ar, isinstance(image, list)),
+                            tag=f"audit-visual:{row['claim']}", image=image)
     v = (got or {}).get("verdict")
     return (v if v in VERDICTS else "unclear"), (got or {}).get("why", ""), model
 
@@ -1206,6 +1215,317 @@ def cycle(pack: str, limit: int = 0, out_dir: Path | None = None, force: bool = 
     return report(sheet, log=judged, out_dir=out)
 
 
+# ─────────────────────────────── التعدادُ الشامل (D-141) ───────────────────────────────
+# ⛔⛔ الحزمةُ الأولى لا تُشحن بعيّنة (رميةُ عملةٍ عند معدّلٍ ~2٪ وعتبةٍ لا تحتمل إلا خطأً): كلُّ دعوى تُشحن
+# تحتاج حكماً `correct` من **دفعةٍ موثوقة** — دفعةٍ حكم فيها وكيلٌ واحد، وفيها مزوّرةٌ واحدةٌ على الأقلّ،
+# وكشف كلَّ مزوّراتها. والدفعةُ التي مرّت مزوّرتُها **تُطرح أحكامُ حقيقيّها** (تبقى أثراً في `withdrawn`) وتعود
+# حالاتُها إلى دفعةٍ جديدةٍ بمزوّرةٍ جديدة ووكيلٍ جديد — فالمدقّقُ الذي لا يكشف التزوير لا يُصدَّق، ولا يُسقط
+# التعدادَ كلَّه. ⛔ والأداةُ (v7) والتزويرُ (3) وعتبتُهما كما هي؛ والعيّنةُ (D-140) تبقى طريقاً بديلاً للبوّابة.
+CENSUS_BATCH = 5   # = `file_provider.IMAGE_BATCH`: أربعُ حقيقيّاتٍ ومزوّرةٌ واحدة ⇐ 20٪ في كلّ دفعة
+CENSUS_REAL = CENSUS_BATCH - 1
+
+
+def census_case(label: str, cid: str) -> str:
+    """معرّفُ حالة التعداد: الحالةُ نفسُها (‏`cid` = نصٌّ + صورة) في دفعةٍ بعينها.
+
+    ⛔ المزوّدُ الملفّيُّ يقبل أوّلَ حكمٍ لكلّ معرّف؛ فلو بقي المعرّفُ معرّفَ الحالة لما أمكن أن يُعاد
+    سؤالُها بمدقّقٍ جديدٍ بعد دفعةٍ غيرِ موثوقة. والتعليمةُ والصورةُ اللتان يراهما الوكيلُ لا تتغيّران."""
+    return hashlib.sha256(f"census:{label}:{cid}".encode("utf-8")).hexdigest()[:16]
+
+
+def _case_of(row: dict, leaves: dict, titles: dict, ar: dict, fetch) -> tuple[str | None, list[bytes], str]:
+    """(معرّفُ الحالة الحتميّ، صورُها، التعليمة) كما يبنيها `run` — أو (None، []، السبب) بلا صورة."""
+    archive = row.get("_archive") or leaves.get(row.get("source", ""), ("", {}))[0]
+    leaf = row.get("_leaf")
+    if leaf is None and row.get("_forge") != "excerpt":
+        leaf = leaf_for(leaves.get(row.get("source", ""), ("", {}))[1].get(row.get("page")) or [],
+                        row.get("excerpt", ""))
+    if not archive or leaf is None:
+        return None, [], "لم تتعيّن ورقةُ هذه الصفحة بيقين — لا يُحكم فيها"
+    two = row.get("_leaf2") is not None and leaf == row.get("_leaf")
+    try:
+        images = [fetch(archive, leaf)] + ([fetch(archive, row["_leaf2"])] if two else [])
+    except (OSError, RuntimeError) as e:
+        return None, [], f"الورقةُ غائبة: {e}"
+    try:
+        prompt = prompt_for(row, titles.get(row.get("source", ""), ""), ar, two)
+    except (TypeError, ValueError) as e:
+        # ⛔ قيدٌ لا تعرضه الأداةُ (v7) — كقيمةِ `in` قائمةً — لا يُعرض ولا يُحكم فيه (و`run` يعدّه «تعذّر البند»)؛
+        #    فيبقى بلا حكمٍ ويمنع التعدادَ من الاكتمال، ولا يُعدَّل العرضُ هنا (الأداةُ لا تُمسّ إلا بنسخةٍ جديدة)
+        return None, [], f"تعذّر بناءُ التعليمة: {type(e).__name__}: {e}"
+    from .file_provider import case_id
+    return case_id(prompt, images), images, prompt
+
+
+def legacy_trust(provider: Path, sheets: list[Path], leaves: dict, titles: dict, ar: dict, fetch) -> tuple[dict, dict]:
+    """الأحكامُ المخزّنةُ **الموثوقة** من الأوراق السابقة: {معرّفُ حالةٍ حقيقيّة: دليلُها}، وإحصاءٌ.
+
+    الدفعةُ القديمة = ملفُّ أجوبةٍ واحد (‏`answers*/bNNN.json`، وبصمتُه `file_sha256` في `verdicts.jsonl`).
+    ⛔⛔ لا يُوثق بها إلا إن **كفى السجلُّ لمعرفة ذلك**، وإلا فحكمُها غيرُ موثوق:
+      - الملفُّ فيه `CENSUS_BATCH` حالةً متميّزة بالضبط (دفعةٌ تامّة: التصديرُ كان بخمس، فملفٌّ أقصرُ قد يكون
+        وكيلُه أغفل حالةً — لعلّها المزوّرة — ولا سجلَّ لتركيب الدفعة غيرُه)؛
+      - كلُّ معرّفٍ فيه يُعرف من ورقةٍ سابقة (يُعاد حسابُ معرّف كلّ صفٍّ نصّاً وصورة)، فيُعرف أمزوّرٌ هو؛
+      - فيه مزوّرةٌ واحدةٌ على الأقلّ، وجوابُ الوكيل عن كلٍّ منها `wrong`؛
+      - والحكمُ المُعاد استعمالُه حكمُ هذا الملفّ بعينه في المخزن (أوّلُ حكمٍ هو الحَكَم).
+    """
+    from .file_provider import answer_files, verdicts
+    store = verdicts(provider)
+    kind: dict[str, set[bool]] = {}
+    for sh in sheets:
+        _, rows = read_sheet(sh)
+        for r in rows:
+            cid, _, _ = _case_of(r, leaves, titles, ar, fetch)
+            if cid:
+                kind.setdefault(cid, set()).add(bool(r.get("_forge")))
+    out: dict[str, dict] = {}
+    stats = {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}
+    for sha, (path, rows) in answer_files(provider).items():
+        stats["files"] += 1
+        got = {str(r.get("id")): r for r in rows if isinstance(r, dict)}
+        if len(got) != CENSUS_BATCH or len(rows) != CENSUS_BATCH:
+            stats["short"] += 1
+            continue
+        if any(len(kind.get(i, ())) != 1 for i in got):
+            stats["unknown_id"] += 1
+            continue
+        forged = [i for i in got if True in kind[i]]
+        if not forged:
+            stats["no_forgery"] += 1
+            continue
+        if any(got[i].get("verdict") != "wrong" for i in forged):
+            stats["missed"] += 1
+            continue
+        stats["trusted_files"] += 1
+        rel = path.relative_to(provider) if path.is_relative_to(provider) else path
+        for i in got:
+            v = store.get(i)
+            if i in forged or not v or v.get("file_sha256") != sha:
+                continue
+            out[i] = {"verdict": v["verdict"], "why": v.get("why", ""), "file_sha256": sha,
+                      "legacy": {"answers": str(rel), "file_sha256": sha, "forged": len(forged),
+                                 "forged_caught": len(forged)}}
+    return out, stats
+
+
+def _census_row(item: dict, leaves: dict, known: dict) -> dict:
+    row = dict(item)
+    archive, by_page = leaves.get(row.get("source", ""), ("", {}))
+    segs = by_page.get(row.get("page")) or []
+    row["_leaf"] = leaf_for(segs, row.get("excerpt", ""))
+    row["_leaf2"] = neighbor_leaf(segs, row["_leaf"], row.get("excerpt", ""), row.get("holder") or "",
+                                  known.get(row.get("source", "")))
+    row["_archive"] = archive
+    row.update({"verdict": None, "by": "", "note": "", "batch": None, "batch_state": None})
+    return row
+
+
+def _withdraw(row: dict, reason: str) -> None:
+    """يطرح حكمَ البند ويُبقيه أثراً (لا يُمحى أثر)، فيعود «بلا حكم»."""
+    row.setdefault("withdrawn", []).append(
+        {k: row.get(k) for k in ("batch", "batch_state", "verdict", "note", "file_sha256", "_case")} | {"reason": reason})
+    row.update({"verdict": None, "by": "", "note": "", "batch": None, "batch_state": None, "file_sha256": None,
+                "_case": None, "legacy": None})
+
+
+def census(pack: str, provider: Path | None = None, out_dir: Path | None = None, dry_run: bool = False,
+           pool: list[dict] | None = None, leaves_index: dict | None = None, fetch=None,
+           titles: dict | None = None, ar: dict | None = None, ctx: dict | None = None,
+           base: Path | None = None, legacy_sheets: list[Path] | None = None) -> dict:
+    """يبني ورقةَ التعداد `qa/audits/<pack>.census.jsonl` أو يسوّيها، ويكتب الحالاتِ المنتظرة للمزوّد الملفّيّ.
+
+    كلَّ مرّة: (١) صفٌّ حقيقيٌّ لكلّ دعوى تُشحن اليوم (والجديدُ يُضاف، وما تغيّر نصُّه أو صورتُه يُطرح حكمُه)؛
+    (٢) تُسوّى الدفعاتُ المفتوحة التي اكتملت أحكامُها: موثوقةٌ ⇐ تُثبت أحكامُها، وإلا ⇐ تُطرح أحكامُ حقيقيّها؛
+    (٣) ما بقي بلا حكمٍ يُعاد له حكمُه المخزّن **إن جاء من دفعةٍ موثوقة** (‏`legacy_trust`)؛ (٤) وما بقي بعدها
+    يُقسم دفعاتٍ جديدةً من أربعٍ حقيقيّاتٍ ومزوّرةٍ جديدة، وتُكتب حالاتُها موسومةً بدفعتها.
+    و`dry_run` يحسب كلَّ ذلك ولا يكتب شيئاً (لا الورقةَ ولا الحالاتِ ولا السجلّ).
+    ⛔ لا ينتظر حسمَ الطابور كما ينتظره `cycle`: التعدادُ تزايديّ — ما يدخل الحزمةَ بعده يُضاف ويُدقَّق وحده.
+    """
+    from .file_provider import verdicts, write_case
+    out = out_dir or AUDITS
+    d = provider or Path(os.environ.get("FIQHLAB_FILE_PROVIDER") or ROOT / "ops" / "file_provider")
+    if not d.is_absolute():
+        d = Path.cwd() / d
+    given = pool
+    pool = pool if pool is not None else audit.items(pack, base=base)
+    leaves = leaves_index if leaves_index is not None else _leaves()
+    titles = titles if titles is not None else _titles()
+    ar = ar if ar is not None else _arabic()
+    if fetch is None:
+        def fetch(a, lf):
+            return fetch_leaf(a, lf, network=False)
+    known = {src: _known(bp) for src, (_, bp) in leaves.items()}
+    path = audit.census_path(pack, out)
+    if path.exists():
+        head, rows = read_sheet(path)
+    else:
+        head = {"_audit": pack, "kind": "census", "tool": TOOL, "forgery": FORGERY, "auditor": AUDITOR,
+                "batch_size": CENSUS_BATCH, "forged_per_batch": 1, "threshold": "كلُّ دعوى correct من دفعةٍ موثوقة",
+                "same_family_as_arbiter": same_family(base), "created": time.strftime("%Y-%m-%d"),
+                "howto": "census ثم file_provider export ثم وكيلٌ لكلّ دفعة ثم import ثم census — ولا تُحرّر الورقة "
+                         "بيدك ولا تقرأ حقل _forge قبل الحكم"}
+        rows = []
+    if (head.get("tool"), head.get("forgery"), head.get("auditor")) != (TOOL, FORGERY, AUDITOR):
+        raise SystemExit(f"✗ ورقةُ التعداد {path.name} بآلةٍ أخرى ({head.get('tool')}/{head.get('forgery')}) — "
+                         "لا تُخلط أحكامُ آلتين (D-128)")
+    store = verdicts(d)
+    stats = {"population": len(pool), "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0,
+             "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0,
+             "new_batches": 0, "new_forged": 0, "cases_written": 0}
+
+    # (١) صفوفُ دعاوى اليوم ومعرّفاتُ حالاتها الآن
+    real = {r["claim"]: r for r in rows if not r.get("_forge")}
+    now: dict[str, tuple] = {}
+    for item in pool:
+        r = real.get(item["claim"])
+        if r is None:
+            r = _census_row(item, leaves, known)
+            rows.append(r)
+            real[item["claim"]] = r
+            stats["added"] += 1
+        now[item["claim"]] = _case_of(r, leaves, titles, ar, fetch)
+
+    # (٢) تسويةُ الدفعات المفتوحة
+    groups: dict[str, list[dict]] = {}
+    for r in rows:
+        if r.get("batch_state") == "open":
+            groups.setdefault(r["batch"], []).append(r)
+    for label, members in sorted(groups.items()):
+        got = [store.get(m.get("_case") or "") for m in members]
+        if not all(got):
+            stats["waiting_batches"] += 1
+            continue
+        for m, g in zip(members, got):
+            m.update({"verdict": g["verdict"], "note": g.get("why", ""), "by": f"machine:{MODEL_TAG}",
+                      "file_sha256": g.get("file_sha256")})
+        ok = audit._batch_ok(members)
+        for m in members:
+            m["batch_state"] = "trusted" if ok else "untrusted"
+        stats["settled_trusted" if ok else "settled_untrusted"] += 1
+        if not ok:
+            for m in members:
+                if not m.get("_forge"):
+                    _withdraw(m, f"الدفعةُ {label} غيرُ موثوقة: مرّت مزوّرتُها أو حكم فيها أكثرُ من ملفّ")
+
+    # (٢ب) ما تغيّر نصُّه أو صورتُه بعد حكمه: الحكمُ على غير ما يُشحن ⇐ يُطرح
+    for claim, (cid, _, _) in now.items():
+        r = real[claim]
+        if r.get("verdict") in VERDICTS and r.get("_cid") != cid:
+            _withdraw(r, "تغيّرت الحالةُ (النصُّ أو الصورة) بعد الحكم")
+            stats["changed"] += 1
+
+    # (٣) الأحكامُ المخزّنةُ الموثوقة من الأوراق السابقة
+    need = [c for c, (cid, _, _) in now.items() if cid and real[c].get("verdict") not in VERDICTS
+            and real[c].get("batch_state") != "open"]
+    if need:
+        sheets = legacy_sheets if legacy_sheets is not None else sorted(out.glob(f"{pack}.v*.jsonl"))
+        legacy, lstats = legacy_trust(d, sheets, leaves, titles, ar, fetch)
+        stats["legacy_files"] = lstats
+        for c in list(need):
+            cid = now[c][0]
+            if cid in legacy:
+                lg = legacy[cid]
+                real[c].update({"verdict": lg["verdict"], "note": lg["why"], "by": f"machine:{MODEL_TAG}",
+                                "file_sha256": lg["file_sha256"], "legacy": lg["legacy"],
+                                "batch": None, "batch_state": "legacy", "_cid": cid})
+                stats["legacy_reused"] += 1
+                stats[f"legacy_{lg['verdict']}"] = stats.get(f"legacy_{lg['verdict']}", 0) + 1
+                need.remove(c)
+            elif cid in store:
+                stats["legacy_untrusted"] += 1
+
+    # (٤) دفعاتٌ جديدة: أربعُ حقيقيّاتٍ ومزوّرةٌ جديدة
+    for c, (cid, _, why) in now.items():
+        if cid is None:
+            real[c]["note"] = why
+            stats["no_image"] += 1
+    need = sorted(c for c in need if now[c][0])
+    used_labels = [int(r["batch"][1:]) for r in rows if str(r.get("batch") or "").startswith("k")]
+    for w in (w for r in rows for w in r.get("withdrawn") or []):
+        if str(w.get("batch") or "").startswith("k"):
+            used_labels.append(int(w["batch"][1:]))
+    nxt = max(used_labels, default=0) + 1
+    used_forge = {(r.get("forged_from"), r.get("_forge")) for r in rows if r.get("_forge")}
+    if ctx is None:
+        ctx = _forge_ctx(base) if given is None else _pool_ctx(pool)
+    texts = {src: _leaf_texts(bp) for src, (_, bp) in leaves.items()}
+    page_text = {}
+    for c, r in real.items():
+        lt, lf = texts.get(r.get("source", ""), {}), r.get("_leaf")
+        if lf is not None and lt.get(lf):
+            page_text[c] = " ".join(lt.get(x, "") for x in {lf, lf - 1, lf + 1, r.get("_leaf2")} if x is not None)
+    ctx = {**ctx, "page_text": page_text}
+    sources = [c for c in sorted(now) if now[c][0]]   # بنودٌ لها صورة: منها تُصنع المزوّرة
+    writes: list[tuple[str, str, list[bytes], str]] = []
+    for i in range(0, len(need), CENSUS_REAL):
+        chunk = need[i:i + CENSUS_REAL]
+        label = f"k{nxt:03d}"
+        nxt += 1
+        rnd = random.Random(f"census:{pack}:{label}")
+        masalas = {real[c].get("masala") for c in chunk}
+        cands = [c for c in sources if c not in chunk and real[c].get("masala") not in masalas]
+        forged = None
+        for off in range(len(FORGE_KINDS)):
+            kind = FORGE_KINDS[(nxt + off) % len(FORGE_KINDS)]
+            for c in rnd.sample(cands, len(cands)):
+                if (c, kind) in used_forge:
+                    continue
+                f = {k: v for k, v in real[c].items() if k not in ("withdrawn", "legacy")}
+                if forge(f, kind, rnd, pool, ctx):
+                    forged = f
+                    f.update({"_forge": kind, "forged_from": c, "verdict": None, "by": "", "note": "",
+                              "file_sha256": None})
+                    used_forge.add((c, kind))
+                    break
+            if forged:
+                break
+        if forged is None:
+            raise SystemExit(f"✗ لم تُصنع مزوّرةٌ للدفعة {label} — دفعةٌ بلا معايرةٍ لا تُعرض، ووقفُها أسلم")
+        fcid, fimg, fprompt = _case_of(forged, leaves, titles, ar, fetch)
+        if fcid is None:
+            raise SystemExit(f"✗ مزوّرةُ الدفعة {label} بلا صورة — لا تُعرض")
+        forged["_cid"] = fcid
+        members = [real[c] for c in chunk]
+        members.insert(rnd.randrange(len(members) + 1), forged)
+        rows.append(forged)
+        for m in members:
+            cid, img, prompt = (fcid, fimg, fprompt) if m is forged else now[m["claim"]]
+            m.update({"batch": label, "batch_state": "open", "_cid": cid, "_case": census_case(label, cid)})
+            writes.append((m["_case"], prompt, img, label))
+        stats["new_batches"] += 1
+        stats["new_forged"] += 1
+
+    stats["cases_written"] = len(writes)
+    if dry_run:
+        print(f"تجربةٌ جافّة (لا كتابة) — {pack}: {json.dumps(stats, ensure_ascii=False)}")
+        return stats
+    for cid, prompt, img, label in writes:
+        write_case(d, cid, prompt, img, batch=label)
+    out.mkdir(parents=True, exist_ok=True)
+    _write(path, head, rows)
+    status = audit.census_status(pack, list(now), out)
+    stats["status"] = status
+    if status["complete"]:
+        log = out / "log.jsonl"
+        digest = audit.pool_digest(now)
+        last = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines() if x.strip()] if log.exists() else []
+        last = [x for x in last if x.get("kind") == "census" and x.get("pack") == pack]
+        if not last or last[-1].get("pool_sha256") != digest:
+            with log.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"audit": pack, "pack": pack, "kind": "census", "machine": True,
+                                     "audit_tag": "machine", "pass": True, "sheet": path.name,
+                                     "population": len(now), "pool_sha256": digest,
+                                     "same_family_as_arbiter": head.get("same_family_as_arbiter", False),
+                                     "date": time.strftime("%Y-%m-%d")}, ensure_ascii=False) + "\n")
+    print(f"✓ التعداد {path.name}: {json.dumps({k: v for k, v in stats.items() if k != 'status'}, ensure_ascii=False)}")
+    print(f"  التقدّم: محكوم {status['judged']} · موثوق {status['trusted']} · خطأ {status['wrong']} · "
+          f"مشتبه {status['unclear']} · بلا حكمٍ موثوق {status['unjudged']} من {status['population']}"
+          + (" — ✅ مكتمل" if status["complete"] else ""))
+    return stats
+
+
+MODEL_TAG = "file:claude-session"
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
@@ -1214,6 +1534,9 @@ def main(argv: list[str]) -> int:
     opts = {a: b for a, b in zip(args, args[1:]) if a.startswith("--")}
     if cmd == "sample":
         sample(args[0], int(opts.get("--n", 0)), int(opts.get("--seed", 1)))
+    elif cmd == "census":
+        prov = opts.get("--provider")
+        census(args[0], Path(prov) if prov else None, dry_run="--dry-run" in args)
     elif cmd == "cycle":
         # ⛔ لا يُرجع رمزَ فشلٍ حين لا تجتاز الورقة: عدمُ الاجتياز حكمٌ صحيح، والبوّابةُ
         # تمنع الشحنَ وحدَها. ولو أفشل الخطَّ اليوميّ لأوقف خطواتٍ لا علاقةَ لها بالتدقيق.

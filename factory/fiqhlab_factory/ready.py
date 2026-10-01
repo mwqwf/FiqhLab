@@ -35,6 +35,10 @@ def blockers(pack: str = "faraid") -> dict:
     out["edges_guard"] = len(edges_guard(c))
     out["tables"] = len(table_guard(c))
     out["audit_gate"] = audit_gate(pack, c)
+    # تقدّمُ التعداد الشامل (D-141) على ما يُشحن اليوم — للعرض؛ وحكمُه داخلٌ في `audit_gate` نفسِه
+    from .audit import census_status
+    from .pack import shippable_claims
+    out["census"] = census_status(pack, [q["id"] for q in shippable_claims(pack, c)])
     out["queue_disputed"] = sum(1 for r in _rows(QUEUE)
                                 if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}."))
     reasons = []
@@ -82,6 +86,15 @@ def report(pack: str = "faraid") -> dict:
     print(f"  أقوال: {r['qawls']} · منها R0: {r['r0']} · طابورٌ يحسمه التحكيم: {r['queue_disputed']}")
     print(f"  حرّاس: ثقةٌ {r['trust_guard']} · قيمٌ {r['enum_values']} · حوافُّ {r['edges_guard']}"
           f" · مدوّنةٌ {r['corpus_errors']}")
+    cs = r["census"]
+    if cs["exists"]:
+        print(f"  التعدادُ الشامل (D-141): محكوم {cs['judged']} · موثوق {cs['trusted']} (صحيح {cs['correct']}) · "
+              f"خطأ {cs['wrong']} · مشتبه {cs['unclear']} · بلا حكمٍ موثوق {cs['unjudged']} من {cs['population']}"
+              f" · دفعاتٌ مفتوحة {cs['open_batches']} · دفعاتٌ مرّت مزوّرتُها {cs['missed_batches']}"
+              + (f" · أحكامٌ مطروحة {cs['withdrawn']} (منها wrong {cs['withdrawn_wrong']})" if cs["withdrawn"] else "")
+              + (" — ✅ مكتمل" if cs["complete"] else ""))
+    else:
+        print(f"  التعدادُ الشامل (D-141): لم يُبدأ — python -m fiqhlab_factory.audit_visual census {pack}")
     if r["ready"]:
         print("  ✅ **لا مانع** — ابنِ الحزمة: python -m fiqhlab_factory.pack " + pack)
     else:

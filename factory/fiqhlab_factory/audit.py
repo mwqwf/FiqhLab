@@ -167,6 +167,82 @@ def read_pool(sheet: Path, head: dict | None = None) -> tuple[set[str] | None, s
 VERDICTS = ("correct", "wrong", "unclear")
 
 
+# ── التعدادُ الشامل (D-141): ورقةٌ تغطّي كلَّ دعوى تُشحن، وحكمٌ لا يُقبل إلا من دفعةٍ موثوقة ──
+# تبنيها وتسوّيها `audit_visual.census`، ويقرؤها هنا حارسُ الشحن والجردُ بلا استيرادٍ ثقيل. ⛔ والتحقّقُ
+# يُعاد من صفوف الورقة نفسها (لا من وسمٍ فيها): الدفعةُ موثوقةٌ إن حكم فيها ملفُّ أجوبةٍ واحد في كلّ حالاتها،
+# وفيها مزوّرةٌ واحدةٌ على الأقلّ، وكلُّ مزوّراتها `wrong`.
+
+def census_path(pack: str, out: Path | None = None) -> Path:
+    return (out or AUDITS) / f"{pack}.census.jsonl"
+
+
+def _batch_ok(members: list[dict]) -> bool:
+    forged = [m for m in members if m.get("_forge")]
+    shas = {m.get("file_sha256") for m in members}
+    return (bool(forged) and all(m.get("verdict") in VERDICTS for m in members)
+            and len(shas) == 1 and None not in shas and "" not in shas
+            and all(m.get("verdict") == "wrong" for m in forged))
+
+
+def _legacy_ok(row: dict) -> bool:
+    lg = row.get("legacy") or {}
+    return bool(lg.get("file_sha256")) and lg.get("file_sha256") == row.get("file_sha256") \
+        and int(lg.get("forged") or 0) >= 1 and lg.get("forged_caught") == lg.get("forged")
+
+
+def census_status(pack: str, ids, out: Path | None = None) -> dict:
+    """تقدّمُ التعداد على دعاوى اليوم `ids` — ومنه حكمُ البوّابة (`complete`).
+
+    `trusted`: حكمٌ من دفعةٍ موثوقة (تعدادٍ أو ورقةٍ سابقة) · `wrong`/`unclear`: منها · `judged`: له حكمٌ
+    أيّاً كان مصدرُه · `unjudged`: بلا حكمٍ موثوق. ⛔ `complete` إن كانت دعاوى اليوم كلُّها `correct` موثوقاً.
+    """
+    ids = set(ids)
+    path = census_path(pack, out)
+    res = {"sheet": path.name, "exists": path.exists(), "population": len(ids), "judged": 0, "trusted": 0,
+           "correct": 0, "wrong": 0, "unclear": 0, "unjudged": len(ids), "open_batches": 0,
+           "missed_batches": 0, "withdrawn": 0, "withdrawn_wrong": 0, "complete": False,
+           "wrong_claims": [], "first_unjudged": ""}
+    if not path.exists():
+        return res
+    head, rows = read_sheet(path)
+    if head.get("kind") != "census":
+        res["exists"] = False
+        return res
+    groups: dict[str, list[dict]] = {}
+    for r in rows:
+        if r.get("batch") and r.get("batch_state") in ("trusted", "untrusted", "open"):
+            groups.setdefault(r["batch"], []).append(r)
+    good = {b for b, ms in groups.items() if all(m.get("batch_state") == "trusted" for m in ms) and _batch_ok(ms)}
+    res["open_batches"] = sum(1 for ms in groups.values() if any(m.get("batch_state") == "open" for m in ms))
+    res["missed_batches"] = sum(1 for ms in groups.values()
+                                if any(m.get("_forge") and m.get("verdict") in ("correct", "unclear") for m in ms))
+    real = {r["claim"]: r for r in rows if not r.get("_forge")}
+    unjudged = []
+    for cid in sorted(ids):
+        r = real.get(cid)
+        if r is None:
+            unjudged.append(cid)
+            continue
+        res["withdrawn"] += len(r.get("withdrawn") or [])
+        res["withdrawn_wrong"] += sum(1 for w in r.get("withdrawn") or [] if w.get("verdict") == "wrong")
+        if r.get("verdict") in VERDICTS:
+            res["judged"] += 1
+        ok = r.get("verdict") in VERDICTS and (
+            (r.get("batch_state") == "trusted" and r.get("batch") in good)
+            or (r.get("batch_state") == "legacy" and _legacy_ok(r)))
+        if not ok:
+            unjudged.append(cid)
+            continue
+        res["trusted"] += 1
+        res[r["verdict"]] += 1
+        if r["verdict"] == "wrong":
+            res["wrong_claims"].append(cid)
+    res["unjudged"] = len(unjudged)
+    res["first_unjudged"] = unjudged[0] if unjudged else ""
+    res["complete"] = bool(ids) and res["correct"] == len(ids)
+    return res
+
+
 def verdict(sheet: Path, claim: str, value: str, by: str, note: str = "") -> dict:
     """
     يسجّل حكم المدقّق على بندٍ في الورقة **بأمرٍ لا بتحرير JSON** (فتحريرُ الورقة يدوياً يكسرها).

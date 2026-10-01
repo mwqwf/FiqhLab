@@ -254,8 +254,27 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     فالشهادةُ قائمة — **الحذفُ لا يُبطل**، فيُصلَح الخطأُ المؤكَّد بعد ورقةٍ مجتازة بلا سحبٍ جديد —
     وأيُّ دعوى ليست فيها تُبطلها، ولو عادل إسقاطٌ إضافةً في العدد. وورقةٌ بلا مجموعةٍ تُقرأ لا تشهد لشيء.
     """
-    from .audit import AUDITS, read_pool   # كسولٌ كما يستورد audit هذا الملفَّ
-    mine = _audit_rows(pack_id, log)
+    from .audit import AUDITS, census_path, census_status   # كسولٌ كما يستورد audit هذا الملفَّ
+    out = _sample_gate(pack_id, c, log)
+    if not out:
+        return out
+    # ⛔⛔ **أو التعدادُ الشامل (D-141)** — أشدُّ من العيّنة لا أرخص: كلُّ دعوى تُشحن اليوم محكومةٌ `correct`
+    #    من دفعةٍ موثوقة (كُشفت كلُّ مزوّراتها)، ولا `wrong`. والتحقّقُ يُعاد من صفوف الورقة لا من سجلّ.
+    #    ولا يُذكر سببُه إلا إن وُجدت ورقتُه، فلا يتغيّر ما تقوله البوّابةُ لحزمةٍ لم يُبدأ تعدادُها.
+    audits = log.parent if log else AUDITS
+    if census_path(pack_id, audits).exists():
+        cs = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)], audits)
+        if cs["complete"]:
+            return []
+        out.append(f"{pack_id}: التعدادُ الشامل ({cs['sheet']}) لم يكتمل — موثوقٌ صحيح {cs['correct']} من "
+                   f"{cs['population']} · خطأ {cs['wrong']} · مشتبه {cs['unclear']} · بلا حكمٍ موثوق {cs['unjudged']} (D-141)")
+    return out
+
+
+def _sample_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
+    """طريقُ العيّنة (D-140) كما كانت — ⛔ وصفُّ التعداد في السجلّ ليس «آخرَ تدقيقٍ» لها."""
+    from .audit import AUDITS, read_pool
+    mine = [r for r in _audit_rows(pack_id, log) if r.get("kind") != "census"]
     if not mine:
         return [f"{pack_id}: لا تدقيق عشوائي مسجَّل — شغّل audit sample ثم audit report (D-022)"]
     last = mine[-1]

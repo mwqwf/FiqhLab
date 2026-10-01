@@ -101,26 +101,38 @@ def answer(d: Path, parts: list[dict]) -> str:
     """
     prompt, images = _split(parts)
     cid = case_id(prompt, images)
-    image = images[0] if images else None
     with _LOCK:
         got = verdicts(d).get(cid)
         if got:
             return json.dumps({"verdict": got["verdict"], "why": got.get("why", "")}, ensure_ascii=False)
-        d.mkdir(parents=True, exist_ok=True)
         if cid not in cases(d):
-            row = {"id": cid, "kind": "image" if image is not None else "text",
-                   "allowed": allowed_verdicts(prompt), "prompt": prompt}
-            if image is not None:
-                (d / "img").mkdir(exist_ok=True)
-                (d / "img" / f"{cid}.jpg").write_bytes(image)
-                row["image"] = f"img/{cid}.jpg"
-                if len(images) > 1:
-                    # الصورةُ الثانية: الورقةُ المجاورة حين يعبر الموضعُ حدَّ الصفحة (D-128)
-                    (d / "img" / f"{cid}.2.jpg").write_bytes(images[1])
-                    row["image2"] = f"img/{cid}.2.jpg"
-            with (d / "cases.jsonl").open("a", encoding="utf-8") as f:
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            write_case(d, cid, prompt, images)
     raise Pending(f"الحالة {cid} تنتظر حكمَ الملف في {d}")
+
+
+def write_case(d: Path, cid: str, prompt: str, images: list[bytes], batch: str | None = None) -> dict:
+    """يكتب حالةً واحدةً منتظرة (وصورَها في `img/`) — بلا قفل: المنادي يمسكه أو يكتب وحده.
+
+    و`batch` وسمُ دفعةٍ يعيّنها التعدادُ الشامل (D-141) فيحفظها `export` مجموعةً لا يفرّقها؛ وهو وسمٌ
+    مرتَّبٌ لا يدلّ على شيء (⛔ لا `_forge` ولا معرّفَ دعوى، كسائر الحقول).
+    """
+    d.mkdir(parents=True, exist_ok=True)
+    image = images[0] if images else None
+    row = {"id": cid, "kind": "image" if image is not None else "text",
+           "allowed": allowed_verdicts(prompt), "prompt": prompt}
+    if batch:
+        row["batch"] = batch
+    if image is not None:
+        (d / "img").mkdir(exist_ok=True)
+        (d / "img" / f"{cid}.jpg").write_bytes(image)
+        row["image"] = f"img/{cid}.jpg"
+        if len(images) > 1:
+            # الصورةُ الثانية: الورقةُ المجاورة حين يعبر الموضعُ حدَّ الصفحة (D-128)
+            (d / "img" / f"{cid}.2.jpg").write_bytes(images[1])
+            row["image2"] = f"img/{cid}.2.jpg"
+    with (d / "cases.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return row
 
 
 # ─────────────────────────────── التصدير والاستيراد ───────────────────────────────
@@ -136,34 +148,43 @@ def export(d: Path, image_batch: int = IMAGE_BATCH, text_batch: int = TEXT_BATCH
     if out.exists():
         shutil.rmtree(out)   # الدفعاتُ مشتقّةٌ تُعاد كاملةً (لا تُخلط بدفعاتِ تصديرٍ سابق)
     made: list[Path] = []
+    # ⛔⛔ حالاتُ التعداد الشامل (D-141) موسومةٌ بدفعتها: تُصدَّر **دفعةً كما وُسمت** لا تُقطَّع مع غيرها —
+    #    فكلُّ دفعةٍ فيها مزوّرتُها، ووكيلٌ واحدٌ يحكم فيها كلِّها (وبه تُعرف ثقتُها). وما لا وسمَ له كما كان.
+    chunks: list[list[dict]] = []
+    tagged: dict[str, list[dict]] = {}
+    for c in todo:
+        if c.get("batch"):
+            tagged.setdefault(c["batch"], []).append(c)
+    chunks += [tagged[k] for k in sorted(tagged)]
     for kind, size in (("image", image_batch), ("text", text_batch)):
-        group = [c for c in todo if c.get("kind", "text") == kind]
-        for i in range(0, len(group), size):
-            b = out / f"b{len(made) + 1:03d}"
-            b.mkdir(parents=True)
-            items = []
-            for c in group[i:i + size]:
-                item = {"id": c["id"], "allowed": c.get("allowed") or list(DEFAULT_ALLOWED),
-                        "prompt": c["prompt"]}
-                if c.get("image"):
-                    src = d / c["image"]
-                    if not src.exists():
-                        continue   # حالةٌ بلا صورتها لا تُعرض (لا حكمَ على صورةٍ غائبة)
-                    shutil.copyfile(src, b / f"{c['id']}.jpg")
-                    item["image"] = f"{c['id']}.jpg"
-                if c.get("image2"):
-                    src2 = d / c["image2"]
-                    if not src2.exists():
-                        continue   # ⛔ صورتان مطلوبتان وغابت الثانية: لا تُعرض بنصفها
-                    shutil.copyfile(src2, b / f"{c['id']}.2.jpg")
-                    item["image2"] = f"{c['id']}.2.jpg"
-                items.append(item)
-            if not items:
-                shutil.rmtree(b)
-                continue
-            (b / "cases.json").write_text(json.dumps({"batch": b.name, "cases": items},
-                                                     ensure_ascii=False, indent=1), encoding="utf-8")
-            made.append(b)
+        group = [c for c in todo if c.get("kind", "text") == kind and not c.get("batch")]
+        chunks += [group[i:i + size] for i in range(0, len(group), size)]
+    for chunk in chunks:
+        b = out / f"b{len(made) + 1:03d}"
+        b.mkdir(parents=True)
+        items = []
+        for c in chunk:
+            item = {"id": c["id"], "allowed": c.get("allowed") or list(DEFAULT_ALLOWED),
+                    "prompt": c["prompt"]}
+            if c.get("image"):
+                src = d / c["image"]
+                if not src.exists():
+                    continue   # حالةٌ بلا صورتها لا تُعرض (لا حكمَ على صورةٍ غائبة)
+                shutil.copyfile(src, b / f"{c['id']}.jpg")
+                item["image"] = f"{c['id']}.jpg"
+            if c.get("image2"):
+                src2 = d / c["image2"]
+                if not src2.exists():
+                    continue   # ⛔ صورتان مطلوبتان وغابت الثانية: لا تُعرض بنصفها
+                shutil.copyfile(src2, b / f"{c['id']}.2.jpg")
+                item["image2"] = f"{c['id']}.2.jpg"
+            items.append(item)
+        if not items:
+            shutil.rmtree(b)
+            continue
+        (b / "cases.json").write_text(json.dumps({"batch": b.name, "cases": items},
+                                                 ensure_ascii=False, indent=1), encoding="utf-8")
+        made.append(b)
     print(f"✓ {len(made)} دفعة في {out} — {len(todo)} حالة بلا حكم ({len(done)} محكومة)")
     return made
 
@@ -173,6 +194,20 @@ def _answers(raw: str) -> list:
     if isinstance(got, dict):
         got = got.get("verdicts") or got.get("answers") or [got]
     return got if isinstance(got, list) else []
+
+
+def answer_files(d: Path) -> dict[str, tuple[Path, list]]:
+    """{sha256: (المسار، أجوبتُه)} لكلّ ملفّ أجوبةٍ محفوظٍ تحت المجلّد (‏`answers*/…json`) — **الأجوبةُ الخامُ
+    كما أعادها الوكيل**، وبصمتُها هي `file_sha256` في `verdicts.jsonl`: فبها تُعرف الدفعةُ وما أجاب فيها (D-141)."""
+    out: dict[str, tuple[Path, list]] = {}
+    for f in sorted(d.glob("answers*/*.json")):
+        raw = f.read_bytes()
+        try:
+            rows = _answers(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            rows = []
+        out.setdefault(hashlib.sha256(raw).hexdigest(), (f, rows))
+    return out
 
 
 def import_(d: Path, files: list[Path]) -> dict:
