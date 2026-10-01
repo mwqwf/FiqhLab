@@ -22,6 +22,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +61,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * مزامنةُ الاشتراك عند العودة إلى الواجهة — للمشترك أو لشراءٍ لم يُقَرّ به وحدهما ([Billing.needsSync]):
+     * فيُقَرّ بالشراء قبل أن يستردّه Play بعد ثلاثة أيام، ويُسحب ما أُلغي أو استُردّ ولو لم تُفتح شاشة
+     * الاشتراك (تدقيق Play 2026-09-30، الملاحظة 29). والمجانيُّ لا يمسّ خدمة Play (INV-07).
+     */
+    override fun onResume() {
+        super.onResume()
+        val prefs = Prefs(this)
+        if (Billing.needsSync(prefs)) runCatching { Billing.get(this).refresh(prefs) }
     }
 }
 
@@ -127,6 +140,9 @@ private val TABS = listOf(
 @Composable
 fun FiqhApp(data: Loaded, prefs: Prefs) {
     val ui = remember { UiState(prefs) }
+    // الخطةُ كما يحكم بها آخرُ استعلامٍ لـPlay (ومنه مزامنةُ onResume) تصل كلَّ الشاشات فوراً
+    val synced by Billing.planChanges.collectAsState()
+    LaunchedEffect(synced) { synced?.let { ui.plan = it } }
     val base = LocalContext.current
     val ctx = remember(ui.lang) { base.localized(ui.lang) }
     val dir = if (ui.lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr // اتجاه الواجهة يتبع اللغة (M6.9)

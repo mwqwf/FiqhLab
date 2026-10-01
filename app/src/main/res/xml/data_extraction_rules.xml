@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- النسخ الاحتياطيّ والنقل بين الأجهزة لأندرويد 12 فما فوق (dataExtractionRules): القاعدةُ نفسُها في
+     الحالين — علَما الاشتراك لا ينتقلان بلا شراء، والحزمُ المنزّلة تُنزَّل من جديد. تدقيق Play 2026-09-30. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="fiqhlab_entitlements.xml" />
+        <exclude domain="file" path="packs/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="fiqhlab_entitlements.xml" />
+        <exclude domain="file" path="packs/" />
+    </device-transfer>
+</data-extraction-rules>
