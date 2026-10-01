@@ -36,6 +36,19 @@ class SolverAuditTest {
         assertEquals(2L, share(s, GRANDFATHER)); assertEquals(0L, share(s, FULL_BROTHER))
     }
 
+    @Test fun `لا مالكية مع الفرع الوارث والجد لا ينقص عن السدس`() {
+        // كشفته المقارنة التفاضلية MW.4: زوجٌ وبنتٌ وأمٌّ وجدٌّ وولدا أمٍّ وأخٌ شقيق عند مالك
+        val s = Faraid.solve(
+            mapOf(HUSBAND to 1, DAUGHTER to 1, MOTHER to 1, GRANDFATHER to 1, MAT_SIBLING to 2, FULL_BROTHER to 1),
+            Madhhab.MALIKI,
+        )
+        assertEquals(13, s.corrected)
+        assertEquals(3L, share(s, HUSBAND)); assertEquals(6L, share(s, DAUGHTER)); assertEquals(2L, share(s, MOTHER))
+        assertEquals(2L, share(s, GRANDFATHER)); assertEquals(0L, share(s, FULL_BROTHER)); assertEquals(0L, share(s, MAT_SIBLING))
+        assertTrue(Khilaf.MALIKIYYA !in s.khilaf)
+        assertEquals(s.corrected, s.total())
+    }
+
     @Test fun `المالكية عند غير مالك على قول زيد`() {
         val s = Faraid.solve(mapOf(HUSBAND to 1, MOTHER to 1, GRANDFATHER to 1, MAT_SIBLING to 2, PAT_BROTHER to 1), Madhhab.SHAFII)
         assertEquals(1L, share(s, GRANDFATHER)); assertEquals(1L, share(s, PAT_BROTHER))

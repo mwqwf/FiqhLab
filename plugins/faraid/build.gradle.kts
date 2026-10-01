@@ -20,3 +20,11 @@ dependencies {
     testImplementation(project(":engine"))
     testImplementation("junit:junit:4.13.2")
 }
+
+// MW.4: اختبارُ التصدير (`DifferentialExportTest`) يقرأ المسائلَ المولَّدة والذهبية ويكتب ناتجه للمقارنة
+// التفاضلية في المصنع. يُعلَن مدخلاً ومخرجاً كي لا يُتخطّى الاختبارُ «محدَّثاً» وقد تغيّرت المسائل أو حُذف الناتج.
+tasks.named<Test>("test") {
+    inputs.file(rootProject.file("qa/fixtures/faraid_diff/problems.jsonl"))
+    inputs.file(rootProject.file("qa/fixtures/faraid_golden/cases.jsonl"))
+    outputs.file(layout.buildDirectory.file("faraid_diff/kotlin.jsonl"))
+}

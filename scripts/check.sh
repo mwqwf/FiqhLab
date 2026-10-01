@@ -53,15 +53,24 @@ offline="--offline"
 [ -n "${CI:-}" ] && offline=""
 [ "${FIQHLAB_GRADLE_ONLINE:-}" = "1" ] && offline=""
 
+# MW.4 (P-015 A5): ناتجُ حلّال Kotlin على المسائل المولَّدة (كتبه `DifferentialExportTest` ضمن
+# ‏`:plugins:faraid:test`) يُقارَن كسراً بكسر بالتنفيذ الثاني المستقلّ في المصنع؛ ويسقط الفحصُ بفرقٍ غيرِ معلَّل.
+faraid_diff() {
+  echo "== المقارنة التفاضلية للمواريث (MW.4)"
+  (cd factory && python -m fiqhlab_factory.faraid_diff compare)
+}
+
 if [ "$android" = on ]; then
   echo "== 3/3 المحرك والتطبيق${offline:+ (بلا شبكة)}"
   # ‏`:app:testDebugUnitTest` يحوي **حارسَ اللقطات** (MC.6): يقارن بالمرجعية في `qa/screenshots/`
   # ويسقط عند الفرق. وتحديثُ المرجعية بعلمٍ لا صامتاً:
   #   FIQHLAB_RECORD=1 ./gradlew :app:testDebugUnitTest
   ./gradlew "${gradle_init[@]}" $offline -q :engine:test :plugins:faraid:test :app:testDebugUnitTest :app:assembleDebug
+  faraid_diff
   echo "✓ check أخضر"
 else
   echo "== 3/3 المحرك وحزمة المواريث (لا SDK أندرويد هنا)"
   ./gradlew "${gradle_init[@]}" -Pfiqhlab.android=off -q :engine:test :plugins:faraid:test
+  faraid_diff
   echo "✓ check أخضر — ⚠️ بلا التطبيق: :app:assembleDebug لم يُبنَ (انظر docs/LOCAL_TASKS.md)"
 fi

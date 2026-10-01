@@ -1,0 +1,437 @@
+"""التنفيذ الثاني المستقلّ لحساب المواريث (MW.4 · P-015 A5 · D-144).
+
+مكتوبٌ **من قواعد الفرائض نفسها** كما تُدرَّس (الفروض المقدّرة ← الحجب ← التعصيب ← العول أو الردّ أو
+بيت المال)، لا بنقل شيفرة الحلّال `plugins/faraid/.../Faraid.kt` سطراً بسطر: الغايةُ أن يكون مرجعاً ثانياً
+يُقارَن به تفاضلياً، فخطأٌ في أحدهما يظهر بالفرق (`faraid_diff`).
+
+والفرقُ في البنية مقصود: الحلّال يحجب أولاً ثم يفرض؛ وهذا يسأل عن كلّ وارثٍ «ما فرضه هنا؟» بشروط الكتب،
+ثم يعطي الباقي **أقربَ عاصبٍ بترتيب الجهات** (البنوّة ← الأبوّة ← الأخوّة ← بنو الإخوة ← العمومة ← بنوهم)،
+فالحجبُ بالعصبة الأقرب ينتج من الترتيب لا من قائمة حجب.
+
+الحساب كلّه بـ`fractions.Fraction` بلا فاصلة عائمة ولا اعتماد خارجيّ.
+
+**النطاق المعلَن** (ما خرج عنه يُعاد `out_of_scope` برمزٍ ويُستثنى من المقارنة، لا يُقرَّب):
+- الورثةُ بالنسب والسبب في رموز الحلّال (الزوجان · الفروع حتى ابن ابن الابن · الأبوان والجدّ أبو الأب
+  والجدّتان · الإخوة بأصنافهم · بنو الإخوة · الأعمام وبنوهم).
+- المذاهب الأربعة (`HANAFI` · `MALIKI` · `SHAFII` · `HANBALI`)، و`None` = بلا مذهب: كلُّ موضع خلافٍ يُعلن
+  برمز `Unsupported` نفسه الذي يستعمله الحلّال، ولا يُرجَّح.
+- ذوو الأرحام: يُعطَون صفراً متى كان في التركة وارثٌ بالنسب غيرُ الزوجين (الردُّ وبيتُ المال مقدَّمان
+  عليهم بالإجماع على الترتيب)؛ وأمّا توريثُهم (لا وارثَ غيرُ الزوجين) فخارج النطاق: `out_of_scope="arham"`.
+- الحملُ والمفقودُ والخنثى برموزها المجرّدة تُعلَن كما في الحلّال؛ والتقديرُ بجهةٍ مسمّاة (`Taqdir`) خارج
+  النطاق، وكذا المناسخة.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from fractions import Fraction as F
+from math import lcm
+
+MADHAHIB = ("HANAFI", "MALIKI", "SHAFII", "HANBALI")
+
+# الورثة بالنسب والسبب (رموز الحلّال نفسها لتمكن المقارنة)
+SPOUSES = ("HUSBAND", "WIFE")
+NASAB = (
+    "HUSBAND", "WIFE", "SON", "DAUGHTER", "SON_SON", "SON_DAUGHTER", "SON_SON_LOWER",
+    "FATHER", "MOTHER", "GRANDFATHER", "GRANDMOTHER_MAT", "GRANDMOTHER_PAT",
+    "FULL_BROTHER", "FULL_SISTER", "PAT_BROTHER", "PAT_SISTER", "MAT_SIBLING",
+    "FULL_NEPHEW", "PAT_NEPHEW", "FULL_UNCLE", "PAT_UNCLE", "FULL_COUSIN", "PAT_COUSIN",
+)
+ARHAM = (
+    "DAUGHTER_SON", "DAUGHTER_DAUGHTER", "SISTER_SON", "SISTER_DAUGHTER", "BROTHER_DAUGHTER",
+    "MAT_UNCLE", "MAT_AUNT", "PAT_AUNT", "MAT_GRANDFATHER",
+)
+SPECIAL = ("HAML", "MAFQUD", "KHUNTHA")
+ALL_HEIRS = NASAB + ARHAM + SPECIAL + ("DHU_RAHM",)
+# مَن لا يتعدّد
+SINGLE = ("HUSBAND", "FATHER", "MOTHER", "GRANDFATHER", "GRANDMOTHER_MAT", "GRANDMOTHER_PAT", "MAT_GRANDFATHER")
+MALES = {
+    "HUSBAND", "SON", "SON_SON", "SON_SON_LOWER", "FATHER", "GRANDFATHER", "FULL_BROTHER", "PAT_BROTHER",
+    "FULL_NEPHEW", "PAT_NEPHEW", "FULL_UNCLE", "PAT_UNCLE", "FULL_COUSIN", "PAT_COUSIN",
+}
+
+# رموز مواضع الخلاف (هي رموز الحلّال نفسها؛ معناها في `Heirs.kt` و`claims/faraid`)
+K_JADD_HAJB = "khilaf:jadd_yahjub_al_ikhwa"
+K_JADD_MUQASAMA = "khilaf:jadd_muqasama"
+K_MUADDA = "khilaf:muadda"
+K_AKDARIYYA = "khilaf:akdariyya"
+K_MALIKIYYA = "khilaf:malikiyya"
+K_TASHRIK = "khilaf:tashrik"
+K_NO_TASHRIK = "khilaf:la_tashrik"
+K_JADDA_TARITH = "khilaf:jadda_tarith_maa_ibniha"
+K_JADDA_MAHJUBA = "khilaf:jadda_mahjuba_bi_ibniha"
+K_RADD = "khilaf:radd_ala_ahl_al_furud"
+K_BAYT_AL_MAL = "khilaf:al_fadil_li_bayt_al_mal"
+
+
+@dataclass
+class Result:
+    """الناتج: نصيبُ **الرأس الواحد** من كل صنفٍ كسراً من التركة، ونصيبُ بيت المال، والمصحّ."""
+    per_head: dict = field(default_factory=dict)       # الوارث ← Fraction (صفرٌ لمن لم يأخذ)
+    bayt_al_mal: F = F(0)
+    corrected: int = 0                                  # التصحيح: أصلُ المسألة (أو عولها) × جزء السهم
+    khilaf: frozenset = frozenset()
+    unsupported: str | None = None                      # رمز الحلّال لما يُعلن ولا يُقرَّب
+    out_of_scope: str | None = None                     # خارج نطاق هذا التنفيذ: يُستثنى من المقارنة
+
+    @property
+    def solved(self):
+        return self.unsupported is None and self.out_of_scope is None
+
+
+def validate(estate):
+    """التركة المحالة (لا المختلَف فيها) تُرفض بخطأ كما في الحلّال."""
+    c = {h: n for h, n in estate.items() if n > 0}
+    for h in c:
+        if h not in ALL_HEIRS:
+            raise ValueError(f"وارثٌ غير معروف: {h}")
+    if "HUSBAND" in c and "WIFE" in c:
+        raise ValueError("زوج وزوجة في تركة واحدة")
+    for h in SINGLE:
+        if c.get(h, 0) > 1:
+            raise ValueError(f"تعدّد مَن لا يتعدّد: {h}")
+    if c.get("WIFE", 0) > 4:
+        raise ValueError("أكثر من أربع زوجات")
+    return c
+
+
+class _Group:
+    """فريقٌ يأخذ نصيباً واحداً ويقتسمه: `weights` سهمُ الرأس من كل صنف (الذكر سهمان مع الأنثى)."""
+
+    def __init__(self, kind, members, share, equal=False):
+        self.kind = kind                    # "fard" أو "asaba" أو "jadd" (ما اختاره الجدّ)
+        self.members = {h: k for h, k in members.items() if k > 0}   # الصنف ← العدد
+        self.share = share
+        self.fard_den = share.denominator   # مقامُ الفرض **كما فُرض** (قبل ضمّ الباقي إليه) لأصل المسألة
+        has_female = any(h not in MALES for h in self.members)
+        self.weights = {h: (2 if (h in MALES and has_female and not equal) else 1) for h in self.members}
+
+    @property
+    def heads(self):
+        return sum(self.weights[h] * k for h, k in self.members.items())
+
+
+def solve(estate, madhhab=None):
+    """حلّ التركة على مذهبٍ مسمّى أو بلا مذهب (`None`)."""
+    if madhhab is not None and madhhab not in MADHAHIB:
+        raise ValueError(f"مذهبٌ غير معروف: {madhhab}")
+    e = validate(estate)
+    if not e:
+        return Result(unsupported="NO_HEIRS")
+    for h in SPECIAL:
+        if h in e:
+            return Result(unsupported=h)
+    if "DHU_RAHM" in e:
+        return Result(unsupported="DHAWU_AL_ARHAM")
+    arham = [h for h in e if h in ARHAM]
+    if arham:
+        nasab = {h: k for h, k in e.items() if h not in ARHAM}
+        if all(h in SPOUSES for h in nasab):
+            return Result(out_of_scope="arham")
+        # لا يرث ذو رحمٍ مع ذي فرضٍ (غير الزوجين) ولا عصبة: الردُّ أو بيتُ المال مقدَّمٌ عليه
+        r = solve(nasab, madhhab)
+        if r.solved:
+            r.per_head.update({h: F(0) for h in arham})
+        return r
+    return _solve_nasab(e, madhhab)
+
+
+def _solve_nasab(e, m):
+    n = lambda h: e.get(h, 0)  # noqa: E731
+    sons, daughters = n("SON"), n("DAUGHTER")
+    ss, sd, ssl = n("SON_SON"), n("SON_DAUGHTER"), n("SON_SON_LOWER")
+    fb, fs, pb, ps, ms = n("FULL_BROTHER"), n("FULL_SISTER"), n("PAT_BROTHER"), n("PAT_SISTER"), n("MAT_SIBLING")
+    father, mother = n("FATHER") > 0, n("MOTHER") > 0
+    jadd = n("GRANDFATHER") > 0 and not father            # الجدُّ أبو الأب يُحجب بالأب وحده
+    male_far = sons + ss + ssl > 0                         # فرعٌ وارثٌ ذكر
+    female_far = daughters + sd > 0
+    far = male_far or female_far
+    ikhwa_count = fb + fs + pb + ps + ms                   # جمعُ الإخوة يحجب الأمَّ نقصاناً ولو حُجبوا
+    khilaf = set()
+
+    # ── مواضع الخلاف التي لا تُحسم بلا مذهب ─────────────────────────────────────────
+    # الجدّ مع الإخوة (غير لأم) حين لا أبَ ولا فرعَ ذكر: أبو بكر وأبو حنيفة يحجبهم به كالأب،
+    # وزيدٌ ومالك والشافعي وأحمد يقاسمهم.
+    jadd_ikhwa = jadd and (fb + fs + pb + ps) > 0 and not male_far
+    if jadd_ikhwa:
+        if m is None:
+            return Result(unsupported="JADD_MA_AL_IKHWA")
+        khilaf.add(K_JADD_HAJB if m == "HANAFI" else K_JADD_MUQASAMA)
+    zayd = jadd_ikhwa and m != "HANAFI"
+    # أمّ الأب مع ابنها: يحجبها الأب عند الجمهور، وترث معه عند أحمد (حديث ابن مسعود)
+    gp_with_father = n("GRANDMOTHER_PAT") > 0 and father and not mother
+    if gp_with_father:
+        if m is None:
+            return Result(unsupported="JADDA_MAA_IBNIHA")
+        khilaf.add(K_JADDA_TARITH if m == "HANBALI" else K_JADDA_MAHJUBA)
+
+    # مَن يحجب الإخوةَ (لغير أم) حجبَ حرمان: الفرعُ الذكر، والأب، والجدُّ على قول أبي حنيفة
+    ikhwa_out = male_far or father or (jadd and m == "HANAFI")
+    # وولدُ الأم يحجبه كلُّ فرعٍ وارث وكلُّ أصلٍ ذكرٍ وارث
+    walad_umm_out = far or father or jadd
+
+    groups = []
+
+    def fard(members, share, equal=False):
+        members = {h: k for h, k in members.items() if k > 0}
+        if members and share:
+            groups.append(_Group("fard", members, share, equal))
+
+    # ── الفروض المقدّرة ─────────────────────────────────────────────────────────────
+    spouse = F(0)
+    if n("HUSBAND"):
+        spouse = F(1, 4) if far else F(1, 2)
+        fard({"HUSBAND": 1}, spouse)
+    elif n("WIFE"):
+        spouse = F(1, 8) if far else F(1, 4)
+        fard({"WIFE": n("WIFE")}, spouse)
+
+    # الأم: السدسُ مع الفرع الوارث أو جمعٍ من الإخوة؛ وفي الغرّاوين ثلثُ الباقي بعد أحد الزوجين؛ وإلا الثلث
+    gharrawan = mother and father and spouse and not far and ikhwa_count < 2
+    if mother:
+        if far or ikhwa_count >= 2:
+            fard({"MOTHER": 1}, F(1, 6))
+        elif gharrawan:
+            fard({"MOTHER": 1}, (1 - spouse) / 3)
+        else:
+            fard({"MOTHER": 1}, F(1, 3))
+    else:
+        # الجدّات: السدسُ لهنّ واحدةً أو أكثر؛ تحجبهنّ الأم، وأمَّ الأب ابنُها إلا عند أحمد
+        grans = {"GRANDMOTHER_MAT": n("GRANDMOTHER_MAT")}
+        if not (father and m != "HANBALI"):
+            grans["GRANDMOTHER_PAT"] = n("GRANDMOTHER_PAT")
+        fard(grans, F(1, 6))
+
+    # البنات: النصفُ للواحدة والثلثان للأكثر، إلا أن يعصّبهنّ الابن
+    if daughters and not sons:
+        fard({"DAUGHTER": daughters}, F(1, 2) if daughters == 1 else F(2, 3))
+    # بنات الابن: كالبنات عند عدمهنّ، والسدسُ تكملةُ الثلثين مع البنت الواحدة، ويسقطن بالبنتين
+    # إلا أن يعصّبهنّ ابنُ ابنٍ في درجتهنّ أو أنزلَ منهنّ (القريب المبارك) — والأنزلُ لا يعصّبها
+    # إلا إذا احتاجته؛ ويحجبهنّ الابن.
+    sd_fard = F(0)
+    if sd and not sons and not ss:
+        if daughters == 0:
+            sd_fard = F(1, 2) if sd == 1 else F(2, 3)
+        elif daughters == 1:
+            sd_fard = F(1, 6)
+        fard({"SON_DAUGHTER": sd}, sd_fard)
+
+    # الأب والجدّ: السدسُ فرضاً مع الفرع الوارث (والباقي تعصيباً إن كان الفرع أنثى، أدناه)
+    asl_father = "FATHER" if father else ("GRANDFATHER" if jadd else None)
+    if asl_father and far and not zayd:
+        fard({asl_father: 1}, F(1, 6))
+
+    # ولدُ الأم: السدسُ للواحد والثلثُ للأكثر، ذكرهم كأنثاهم
+    walad_umm = None
+    if ms and not walad_umm_out:
+        walad_umm = _Group("fard", {"MAT_SIBLING": ms}, F(1, 6) if ms == 1 else F(1, 3), equal=True)
+        groups.append(walad_umm)
+
+    # الأخوات لغير أم: لهنّ الفرضُ ما لم يُعصَّبن بأخٍ أو بفرعٍ أنثى (فيصرن عصبةً مع الغير)،
+    # ومع الجدّ على قول زيد يقاسمنه (إلا الأكدرية، أدناه)
+    fs_fard = F(0)
+    if fs and not ikhwa_out and not zayd and not fb and not female_far:
+        fs_fard = F(1, 2) if fs == 1 else F(2, 3)
+        fard({"FULL_SISTER": fs}, fs_fard)
+    # الأخت لأب: يحجبها الأخُ الشقيق، والشقيقةُ العصبةُ مع الغير، والشقيقتان إلا أن يعصّبها أخوها
+    if ps and not ikhwa_out and not zayd and not fb and not pb and not female_far:
+        if fs == 0:
+            fard({"PAT_SISTER": ps}, F(1, 2) if ps == 1 else F(2, 3))
+        elif fs == 1:
+            fard({"PAT_SISTER": ps}, F(1, 6))
+
+    # ── المشرّكة (الحماريّة) ─────────────────────────────────────────────────────────
+    # الإخوةُ الأشقّاء عصبةٌ لم تُبقِ لهم الفروضُ شيئاً، وولدُ الأم آخذٌ الثلث: عمرُ (ومالكٌ والشافعيّ)
+    # شرّكهم معهم في الثلث «هبْ أنّ أبانا كان حماراً»، وعليٌّ (وأبو حنيفة وأحمد) أسقطهم.
+    fards_sum = sum((g.share for g in groups), F(0))
+    mushtaraka = (walad_umm is not None and ms >= 2 and fb > 0 and not ikhwa_out and not jadd
+                  and fards_sum >= 1)
+    if mushtaraka:
+        if m is None:
+            return Result(unsupported="MUSHARRAKA")
+        if m in ("MALIKI", "SHAFII"):
+            khilaf.add(K_TASHRIK)
+            groups.remove(walad_umm)
+            fard({"MAT_SIBLING": ms, "FULL_BROTHER": fb, "FULL_SISTER": fs}, walad_umm.share, equal=True)
+        else:
+            khilaf.add(K_NO_TASHRIK)
+
+    # ── الجدّ مع الإخوة على قول زيد ─────────────────────────────────────────────────
+    if zayd:
+        _zayd(e, m, groups, khilaf, far)
+    else:
+        _asaba(e, groups, khilaf, father, jadd, male_far, female_far, ikhwa_out, mushtaraka and K_TASHRIK in khilaf)
+
+    total = sum((g.share for g in groups), F(0))
+    bayt = F(0)
+    radd = False
+    if total < 1 and not any(g.kind != "fard" or _is_asaba_father(g) for g in groups):
+        # فضلٌ بلا عاصب: الردُّ على أهل الفروض غيرِ الزوجين (أبو حنيفة وأحمد)، أو لبيت المال (مالكٌ
+        # والشافعيّ على المشهور المتقدّم). وأحدُ الزوجين وحده: لا يُردّ عليه عند الأئمة الأربعة على
+        # الأصل، لكنّ متأخّري الحنفية ردّوا عليه عند عدم ذوي الأرحام، والحنابلةُ يقدّمون ذوي الأرحام
+        # ثم بيتَ المال — فهو موضعٌ يُعلن ولا يُحسم إلا عند مالكٍ والشافعيّ (بيت المال).
+        radd_groups = [g for g in groups if not any(h in SPOUSES for h in g.members)]
+        if not radd_groups:
+            if m in ("MALIKI", "SHAFII"):
+                khilaf.add(K_BAYT_AL_MAL)
+                bayt = 1 - total
+            else:
+                return Result(unsupported="RADD_ALA_ZAWJ")
+        elif m is None:
+            return Result(unsupported="RADD")
+        elif m in ("HANAFI", "HANBALI"):
+            khilaf.add(K_RADD)
+            radd = True
+            rest = 1 - spouse
+            s = sum((g.share for g in radd_groups), F(0))
+            for g in radd_groups:
+                g.share = g.share / s * rest
+        else:
+            khilaf.add(K_BAYT_AL_MAL)
+            bayt = 1 - total
+
+    total = sum((g.share for g in groups), F(0))
+    # العول: إن زادت الفروض على المال نقصت كلُّها بنسبتها
+    awl = total > 1
+    scale = 1 / total if awl else F(1)
+
+    per_head = {h: F(0) for h in e}
+    for g in groups:
+        unit = g.share * scale / g.heads
+        for h in g.members:
+            per_head[h] += unit * g.weights[h]
+
+    # التصحيح: أصلُ المسألة من مقامات الفروض (أو عولُها)، ثم يُضرب في أقلّ ما يُذهب الانكسار على الرؤوس
+    if radd:
+        asl = 1
+    else:
+        asl = 1
+        for g in groups:
+            if g.kind == "fard" or (g.kind == "jadd" and g.jadd_fard):
+                asl = lcm(asl, g.fard_den)
+        if awl:
+            asl = int(total * asl)
+    corrected = asl
+    for v in list(per_head.values()) + [bayt]:
+        corrected = lcm(corrected, v.denominator)
+    return Result(per_head=per_head, bayt_al_mal=bayt, corrected=corrected, khilaf=frozenset(khilaf))
+
+
+def _is_asaba_father(g):
+    return getattr(g, "with_residue", False)
+
+
+def _asaba(e, groups, khilaf, father, jadd, male_far, female_far, ikhwa_out, tashrik):
+    """التعصيب: الباقي بعد الفروض لأقرب عاصبٍ بترتيب الجهات، ومَن دونه لا شيء له."""
+    n = lambda h: e.get(h, 0)  # noqa: E731
+    rest = 1 - sum((g.share for g in groups), F(0))
+    fb, fs, pb, ps = n("FULL_BROTHER"), n("FULL_SISTER"), n("PAT_BROTHER"), n("PAT_SISTER")
+    daughters = n("DAUGHTER")
+    # ترتيب العصبات بالنفس وبالغير ومع الغير، الأقربُ فالأقرب
+    order = [
+        {"SON": n("SON"), "DAUGHTER": daughters} if n("SON") else None,
+        {"SON_SON": n("SON_SON"), "SON_DAUGHTER": n("SON_DAUGHTER")} if n("SON_SON") else None,
+        # ابنُ ابن الابن يعصّب بنتَ الابن فوقه إذا لم يبقَ لها من الثلثين شيء (بنتان فأكثر)
+        ({"SON_SON_LOWER": n("SON_SON_LOWER"), "SON_DAUGHTER": n("SON_DAUGHTER") if daughters >= 2 else 0}
+         if n("SON_SON_LOWER") else None),
+        "FATHER" if father else None,
+        "GRANDFATHER" if jadd else None,
+    ]
+    if not ikhwa_out and not tashrik:
+        order += [
+            {"FULL_BROTHER": fb, "FULL_SISTER": fs} if fb else None,
+            {"FULL_SISTER": fs} if (fs and female_far) else None,          # عصبةٌ مع الغير كالشقيق
+            {"PAT_BROTHER": pb, "PAT_SISTER": ps} if pb else None,
+            {"PAT_SISTER": ps} if (ps and female_far) else None,
+        ]
+    elif tashrik:
+        order.append("STOP")   # الأشقّاء شُرِّكوا في الثلث فلا تعصيبَ لهم ولا لمن دونهم
+    for h in ("FULL_NEPHEW", "PAT_NEPHEW", "FULL_UNCLE", "PAT_UNCLE", "FULL_COUSIN", "PAT_COUSIN"):
+        order.append({h: n(h)} if n(h) else None)
+
+    for item in order:
+        if item is None:
+            continue
+        if item == "STOP":
+            return
+        if isinstance(item, str):
+            # الأب أو الجدّ: مع الفرع الذكر فرضُه السدس ولا تعصيب، ومع الأنثى السدسُ والباقي، وبلا فرعٍ الباقي
+            if male_far:
+                continue
+            existing = next((g for g in groups if item in g.members), None)
+            if rest > 0:
+                if existing is not None:
+                    existing.share += rest
+                    existing.with_residue = True
+                else:
+                    g = _Group("asaba", {item: 1}, rest)
+                    groups.append(g)
+            return
+        members = {h: k for h, k in item.items() if k > 0}
+        if rest > 0:
+            groups.append(_Group("asaba", members, rest))
+        return
+
+
+def _zayd(e, m, groups, khilaf, far):
+    """الجدّ مع الإخوة لغير أم على قول زيد (مالك والشافعي وأحمد)."""
+    n = lambda h: e.get(h, 0)  # noqa: E731
+    fb, fs, pb, ps = n("FULL_BROTHER"), n("FULL_SISTER"), n("PAT_BROTHER"), n("PAT_SISTER")
+    others = sum((g.share for g in groups), F(0))
+    # الأكدرية: زوجٌ وأمٌّ وجدٌّ وأختٌ (شقيقةٌ أو لأب) وحدها — يُفرض لها النصف وللجدّ السدس فتعول
+    # إلى تسعة، ثم يُجمع نصيباهما فيُقسم بينهما للذكر مثل حظّ الأنثيين (من 27). والمعتبرُ مَن يرث
+    # فعلاً: المحجوبُ (ابنُ عمٍّ بالجدّ، أو جدّةٌ بالأم) لا يُخرجها عن صورتها.
+    takers = {h for g in groups for h in g.members}
+    if (n("HUSBAND") and n("MOTHER") and not far and fb + pb == 0 and fs + ps == 1
+            and takers == {"HUSBAND", "MOTHER"}):
+        khilaf.add(K_AKDARIYYA)
+        sister = "FULL_SISTER" if fs else "PAT_SISTER"
+        g = _Group("jadd", {"GRANDFATHER": 1, sister: 1}, F(1, 6) + F(1, 2))
+        g.jadd_fard, g.fard_den = True, 6
+        groups.append(g)
+        return
+    rest = 1 - others
+    # المالكيّة وشبهها (مالكٌ وحده): زوجٌ وأمٌّ أو جدّةٌ وجدٌّ وولدا أمٍّ فأكثر وإخوةٌ لأبٍ أو أشقّاء —
+    # لولا الجدُّ لأخذ ولدُ الأمّ الثلث ولم يبقَ للإخوة شيء، فيقول الجدّ: أنا أحجب ولدَ الأمّ فآخذ ثلثهم.
+    # والعلّة أنّ الإخوة لولا الجدُّ **لم يرثوا شيئاً**: فهي في الإخوة العصبة لا في أعيان الذكور — الأختُ
+    # مع أخيها (عصبةً بالغير) كهو، والأختُ لأبٍ مع الشقيق محجوبةٌ به. أمّا الشقيقةُ مع الأخ لأب فلها
+    # النصفُ فرضاً لولا الجدّ (فتعول المسألة)، فليست مالكيّةً بل على قول زيد.
+    # ولا فرعَ وارث: ولدُ الأم محجوبٌ بالفرع أصلاً فلا يبقى للجدّ ما «يأخذه عنهم».
+    if (m == "MALIKI" and not far and n("HUSBAND") and (n("MOTHER") or n("GRANDMOTHER_MAT") or n("GRANDMOTHER_PAT"))
+            and n("MAT_SIBLING") >= 2 and (fb > 0 or (fs == 0 and pb > 0))):
+        khilaf.add(K_MALIKIYYA)
+        g = _Group("jadd", {"GRANDFATHER": 1}, rest)
+        g.jadd_fard, g.fard_den = True, 3
+        groups.append(g)
+        return
+    # للجدّ الأحظُّ: المقاسمةُ (يُعدّ كأخ، والأشقّاءُ يعدّون الإخوةَ لأبٍ عليه)، وثلثُ المال إن لم يكن
+    # صاحبُ فرض؛ ومع صاحب الفرض الأحظُّ من المقاسمة وثلثِ الباقي وسدسِ جميع المال.
+    heads = 2 + 2 * (fb + pb) + fs + ps
+    muqasama = rest * F(2, heads) if rest > 0 else F(0)
+    if others == 0:
+        options = [(muqasama, False), (F(1, 3), True)]
+    else:
+        options = [(muqasama, False), (rest / 3, True), (F(1, 6), True)]
+    best = max(o[0] for o in options)
+    # عند التساوي يُذكر الفرضُ المقدَّر في الأصل (لا يغيّر نصيباً)
+    is_fard = not any(o[0] == best and not o[1] for o in options)
+    g = _Group("jadd", {"GRANDFATHER": 1}, best)
+    g.jadd_fard = is_fard
+    groups.append(g)
+    s = rest - best
+    if s <= 0:
+        return
+    if (fb + fs) and (pb + ps):
+        khilaf.add(K_MUADDA)
+    if fb:
+        # الشقيقُ يستردّ ما للإخوة لأب كلَّه
+        groups.append(_Group("asaba", {"FULL_BROTHER": fb, "FULL_SISTER": fs}, s))
+    elif fs:
+        # الشقيقةُ تأخذ إلى تمام فرضها (النصف، أو الثلثين للأكثر) وما فضل للإخوة لأب؛ ومع البنت عصبةٌ
+        # مع الغير فتأخذ الباقي كلّه (ولا يبلغ الباقي هنا فرضَها أصلاً)
+        cap = F(1, 2) if fs == 1 else F(2, 3)
+        take = s if (pb + ps == 0 or far) else min(s, cap)
+        groups.append(_Group("asaba", {"FULL_SISTER": fs}, take))
+        if s - take > 0:
+            groups.append(_Group("asaba", {"PAT_BROTHER": pb, "PAT_SISTER": ps}, s - take))
+    else:
+        groups.append(_Group("asaba", {h: k for h, k in (("PAT_BROTHER", pb), ("PAT_SISTER", ps)) if k}, s))
