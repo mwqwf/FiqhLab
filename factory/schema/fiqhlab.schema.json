@@ -182,7 +182,8 @@
        "qawaid",
        "usul",
        "takhrij",
-       "dalil"
+       "dalil",
+       "ikhtiyar"
       ]
      }
     },
@@ -541,6 +542,11 @@
      "type": "string",
      "minLength": 1
     },
+    "alim_id": {
+     "type": "string",
+     "pattern": "^alim:[a-z0-9]+([._-][a-z0-9]+)*$",
+     "description": "اختياريّ (D-135): العالِمُ صاحبُ القول بمعرّفه الثابت؛ ويبقى `holder` نصّاً كما هو، ولا مذهبَ جديد."
+    },
     "rank_in_madhhab": {
      "enum": [
       "unknown",
@@ -599,7 +605,8 @@
       "sabab",
       "qaida_link",
       "asl_link",
-      "exception"
+      "exception",
+      "ikhtiyar"
      ]
     },
     "subject_ref": {
@@ -683,6 +690,81 @@
     },
     "min_lens": {
      "$ref": "#/$defs/Lens"
+    }
+   },
+   "additionalProperties": false
+  },
+  "Alim": {
+   "description": "العالِمُ كياناً بمعرّفٍ ثابت (D-135 · MT.1 · INV-08). الانتماءُ المذهبيّ على العالِم لا على الكتاب؛ واسمُه مفتاحُ نصٍّ (INV-11). والمعاصرُ (`muasir`) لا يدخل المدوّنةَ إلا من قائمة المالك (`factory/data/ulama/muasirun.json`، حارسُ `ulama`).",
+   "type": "object",
+   "required": [
+    "id",
+    "name_key",
+    "era"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^alim:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "name_key": {
+     "type": "string",
+     "pattern": "^text:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "era": {
+     "enum": [
+      "mutaqaddim",
+      "muasir"
+     ]
+    },
+    "death_ah": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "birth_ah": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "affiliation": {
+     "$ref": "#/$defs/Madhhab"
+    }
+   },
+   "additionalProperties": false
+  },
+  "Ikhtiyar": {
+   "description": "اختيارُ عالِمٍ مسمّى (D-135 · MT.1): حكايةٌ منسوبةٌ بموضعها في كيانٍ مستقلّ لا في `Qawl.claims`، فلا يرفع رتبةَ قولٍ أبداً (`compute_rank` يعدّ مؤلّفي دعاوى القول). ودعواه من نوع `ikhtiyar` لا `tarjih`. والاختيارُ خارج الأقوال المُدخلة يُسجَّل قولاً `other` لا يتجاوز R2.",
+   "type": "object",
+   "required": [
+    "id",
+    "alim_id",
+    "masala_id",
+    "target_qawl_ids",
+    "claim_id"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^ikhtiyar:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "alim_id": {
+     "type": "string",
+     "pattern": "^alim:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "masala_id": {
+     "type": "string",
+     "pattern": "^masala:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "target_qawl_ids": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^qawl:[a-z0-9]+([._-][a-z0-9]+)*$"
+     }
+    },
+    "claim_id": {
+     "type": "string",
+     "pattern": "^claim:[a-z0-9]+([._-][a-z0-9]+)*$"
     }
    },
    "additionalProperties": false
