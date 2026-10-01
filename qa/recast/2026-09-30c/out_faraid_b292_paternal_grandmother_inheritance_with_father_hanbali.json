@@ -1,0 +1,6 @@
+{"qawl": "qawl:faraid.b292.paternal_grandmother_inheritance_with_father.hanbali",
+ "aqwal": [{"who": "أحمد بن حنبل في ظاهر مذهبه (وبه قال شريح والحسن وابن سيرين وجابر بن زيد والمنبهري وإسحاق وابن المنذر)",
+            "madhhab": "hanbali",
+            "hukm": "MUNTAFI",
+            "conditions": {"var": "father_alive_with_his_mother", "op": "eq", "value": true},
+            "excerpt": "ورثوها مع ابنها، وبه قال شريح والحسن وابن سيرين وجابر بن زيد والمنبهري واسحاق وابن المنذر وهو ظاهر مذهب احمد بن حنبل رضي الله عنه"}]}

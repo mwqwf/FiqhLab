@@ -1,0 +1,5 @@
+{"qawl": "qawl:faraid.b158.islam_al_warith_qabla_al_qismah.other",
+ "aqwal": [{"who": "طائفة منهم الحسن وقتادة وجماعة", "madhhab": "other",
+            "hukm": "THABIT",
+            "conditions": {"var": "islam_before_division", "op": "eq", "value": true},
+            "excerpt": "وقالت طائفة منهم الحسن وقتادة وجماعة المعتبر في ذلك يوم القسم"}]}

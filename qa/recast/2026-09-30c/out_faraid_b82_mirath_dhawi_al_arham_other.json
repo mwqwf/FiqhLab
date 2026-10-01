@@ -1,0 +1,6 @@
+{"qawl": "qawl:faraid.b82.mirath_dhawi_al_arham.other",
+ "aqwal": [{"who": "سائر الصحابة وفقهاء العراق والكوفة والبصرة وجماعة من العلماء من سائر الآفاق",
+            "madhhab": "other",
+            "hukm": "THABIT",
+            "conditions": {"var": "no_furud_or_asabat", "op": "eq", "value": true},
+            "excerpt": "وذهب سائر الصحابة وفقهاء العراق والكوفة والبصرة وجماعة من العلماء من سائر الاكفاق الى توريثهم"}]}

@@ -1,0 +1,6 @@
+{"qawl": "qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other",
+ "aqwal": [{"who": "الجميع إلا الثوري ومن أمات السبب",
+            "madhhab": "other",
+            "hukm": "JAIZ",
+            "conditions": {"var": "is_maternal_sibling_descendant", "op": "eq", "value": true},
+            "excerpt": "ومتى كان الاخوات أو الاخوة من واد الام فاتفق الجميع على التسوية بين ذكرهم وانثاهم الا الثوري ومن امات السبب"}]}

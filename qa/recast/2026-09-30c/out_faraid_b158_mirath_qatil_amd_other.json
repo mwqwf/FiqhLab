@@ -1,0 +1,6 @@
+{"qawl": "qawl:faraid.b158.mirath_qatil_amd.other",
+ "aqwal": [{"who": "أهل العلم إلا ما حكي عن سعيد بن المسيب وابن جبير",
+            "madhhab": "other",
+            "hukm": "MANI",
+            "conditions": {"var": "intentional_killing", "op": "eq", "value": true},
+            "excerpt": "أجمع أهل العلم على أن قاتل العمد لا يرث من المقتول شيئا إلا ما حكي عن سعيد بن المسيب"}]}

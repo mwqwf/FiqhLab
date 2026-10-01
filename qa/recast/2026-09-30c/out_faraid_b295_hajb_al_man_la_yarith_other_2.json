@@ -1,0 +1,4 @@
+{"qawl": "qawl:faraid.b295.hajb_al_man_la_yarith.other.2",
+ "aqwal": [{"who": "ابن مسعود", "madhhab": "other", "hukm": "THABIT",
+            "conditions": {"var": "person_barred_from_inheritance", "op": "eq", "value": true},
+            "excerpt": "إلا على قول ابن مسعود فانه يحجب الزوجين والام بالولد والكافر والقانل والرقيق"}]}
