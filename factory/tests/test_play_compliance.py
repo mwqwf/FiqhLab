@@ -6,9 +6,11 @@
 ⛔ ما لا يراه هذا الحارس: الأذوناتُ التي تُدمجها المكتبات عند البناء (البيان المدموج). تلك تُفحص
 على ناتج `app-build` بالأمر المكتوب في الوثيقة §١.
 """
+import json
 import re
 import unittest
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app"
@@ -146,6 +148,36 @@ class PlayContentTest(unittest.TestCase):
         pro = (APP / "src/main/kotlin/app/fiqhlab/ProScreen.kt").read_text(encoding="utf-8")
         self.assertIn("R.string.pro_trial_terms", pro)
         self.assertIn("R.string.terms_body", pro)
+
+
+class PlayHonestyTest(unittest.TestCase):
+    """ما كانت الوثيقةُ تقوله خلافَ الشيفرة (مراجعة 2026-10-01): يُثبَّت هنا فلا يعود الخلاف."""
+
+    def test_edge_to_edge_is_enabled(self):
+        # PLAY_COMPLIANCE §٧ بند 16: منذ targetSdk 35 يُفرض العرضُ من حافّةٍ إلى حافّة على Android 15+
+        main = (APP / "src/main/kotlin/app/fiqhlab/MainActivity.kt").read_text(encoding="utf-8")
+        self.assertIn("enableEdgeToEdge()", main)
+        self.assertIn("safeDrawingPadding", main, "الحوافُّ بلا حواشٍ تُوقع «رجوع» تحت شريط الحالة")
+
+    def test_privacy_url_lives_on_published_site(self):
+        # PLAY_COMPLIANCE بند 8: الرابطُ في التطبيق يجب أن يشير إلى الموقع المنشور نفسِه (site/site.json)
+        base = json.loads((ROOT / "site/site.json").read_text(encoding="utf-8"))["base_url"]
+        pro = (APP / "src/main/kotlin/app/fiqhlab/ProScreen.kt").read_text(encoding="utf-8")
+        url = re.search(r'PRIVACY_URL\s*=\s*"([^"]+)"', pro).group(1)
+        self.assertEqual(urlparse(url).netloc, urlparse(base).netloc, "مضيفُ رابط الخصوصية غيرُ مضيف الموقع")
+        self.assertTrue(url.startswith(base), f"{url} ليس تحت {base}")
+
+    def test_release_notes_say_machine_audit(self):
+        # D-050 (٥) صدقُ الوسم: الحزمةُ `audit: machine` والتطبيقُ يقول «دُقّق آلياً ولم يراجعه بشر»؛
+        # فملاحظةُ إصدارٍ تقول «دُقّق» بلا «آلياً» توهم مراجعةً بشرية
+        notes = sorted((ROOT / "ops/play/whatsnew").glob("*.txt"))
+        self.assertTrue(notes, "لا ملاحظات إصدار")
+        for f in notes:
+            text = f.read_text(encoding="utf-8")
+            if f.stem.startswith("ar"):
+                self.assertIn("آلياً", text, f.name)
+            else:
+                self.assertRegex(text.lower(), r"automatically|machine", f.name)
 
 
 if __name__ == "__main__":

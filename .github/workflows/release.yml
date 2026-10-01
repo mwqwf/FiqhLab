@@ -94,7 +94,7 @@ jobs:
         run: python3 scripts/play_release.py preflight --track "$TRACK"
 
       # applications.dataSafety بـCSV المودَع (ops/play/data_safety.csv) بعد مطابقة بصمته؛
-      # والإيصالُ (الحزمة · HTTP · وقت UTC · بصمة CSV · versionCode · رابط الشوط) في الخلاصة وفي ops/play/receipts/.
+      # والإيصالُ (الحزمة · HTTP · وقت UTC · بصمة CSV · versionCode · رابط الشوط) في خلاصة الشوط وحدها؛ ونسخةُ ops/play/receipts/ على المشغّل لا تُودَع (contents: read) فتضيع بانتهائه.
       # ردٌّ غيرُ 200/204 يُعلَّم أحمرَ في الخلاصة ولا يُسقط الشوط: الشوطُ المأذونُ واحدٌ (D-129)، ورفضُ
       # الإقرار (تطبيقٌ لم تكتمل إقراراتُ Console فيه) لا يمنع رفعَ الحزمة — والإقرارُ يُعاد من Console بالملفّ نفسه.
       - name: إقرارُ أمان البيانات عبر واجهة Google
