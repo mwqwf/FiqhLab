@@ -37,7 +37,9 @@ def active_events(text: str) -> set[str]:
 # من واجهة GitHub — فهو يدويٌّ بالمعنى الذي يحرسه هذا الاختبار. أضافه cb2a576 للرفع السحابيّ إلى Play
 # (فاحمرّ main بهذا الاختبار)، ويُجاز لـ`release.yml` وحده، مقيّداً بنوعه ووراء بوابة الإنفاق (D-122).
 ALLOWED = {name: {"workflow_dispatch"} for name in WORKFLOWS}
-ALLOWED["release.yml"] = {"workflow_dispatch", "repository_dispatch"}
+ALLOWED["release.yml"] = {"workflow_dispatch", "repository_dispatch", "push"}
+# و`push` لـ`release.yml` وحده (2026-10-01): تكاملُ الجلسات السحابية يُرَدّ بـ403 على النداءين،
+# فطلبُها الصريح تعديلُ `ops/release-request.json` — ولا يُطلقه دفعٌ سواه (يُختبر أدناه).
 
 
 class ActionsCostPolicyTest(unittest.TestCase):
@@ -61,6 +63,11 @@ class ActionsCostPolicyTest(unittest.TestCase):
         self.assertEqual(sorted(names), sorted(n for n, _ in heads), "كلُّ وظيفةٍ لها شرطُ بدء")
         for n, cond in heads:
             self.assertIn("vars.FIQHLAB_ACTIONS_BUDGET == 'ok'", cond, f"{n}: وظيفةٌ بلا بوابة الإنفاق")
+
+    def test_release_push_is_one_request_file_on_main(self):
+        text = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^  push:\n    branches: \[main\]\n    paths: \['ops/release-request\.json'\]$",
+                         "الدفعُ يُطلق الرفعَ من ملفّ الطلب في main وحده، لا من أيّ دفع")
 
     def test_every_workflow_has_budget_gate(self):
         gate = "vars.FIQHLAB_ACTIONS_BUDGET == 'ok'"
