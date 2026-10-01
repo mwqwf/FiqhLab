@@ -20,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.fiqhlab.engine.Capabilities
@@ -58,23 +59,16 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.xs))
 
         Section(stringResource(R.string.pro_plans))
-        when {
-            available == false -> Text(stringResource(R.string.pro_unavailable))
-            offers.isEmpty() -> Text(stringResource(R.string.pro_no_products))
-            else -> offers.forEach { o ->
-                Button({ ctx.findActivity()?.let { billing.buy(it, o) } }, Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
-                    Text(offerLabel(o))
-                }
-            }
-        }
-        // سياسة اشتراكات Play: ما يحدث بعد التجربة يُقال بجوار زرّ الشراء لا في صفحةٍ بعيدة
-        if (offers.any { it.trial }) Text(stringResource(R.string.pro_trial_terms), style = MaterialTheme.typography.bodySmall)
+        ProPlans(
+            offers, available,
+            buy = { o -> ctx.findActivity()?.let { billing.buy(it, o) } },
+            retry = { billing.refresh(ui.prefs) },
+        )
         if (plan == Plan.PRO) {
             OutlinedButton({ runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(ctx)))) } }, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.pro_manage))
             }
         }
-        OutlinedButton({ billing.refresh(ui.prefs) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_restore)) }
 
         // M7.3: الخصوصية والشروط ومبدأ «لسنا جهة إفتاء» — مدمجةً في التصميم لا في صفحةٍ بعيدة
         Section(stringResource(R.string.privacy_title))
@@ -88,6 +82,43 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall)
     }
 }
+
+/**
+ * قسمُ الخطط وحده، بلا عميل فوترة (فيُختبر على JVM: `ProPlansTest`).
+ *
+ * ⛔ **صفرُ عروضٍ لا يُعرض أزرارَ شراءٍ فارغةً ولا معطّلة** — منتجاتٌ لم تُفعَّل في Play بعد، أو خطأُ
+ * اتصال، أو حسابُ تاجرٍ غيرُ مفعّل، أو متجرٌ غائب: كلُّها تصير حالةً صريحة («الاشتراك غير متاح حالياً،
+ * كلّ المحتوى المجاني متاح») وزرَّ «أعد المحاولة» وحده. فمراجعُ Google لا يرى «وظيفةً معطّلة» ولا
+ * «وصفاً مضلّلاً». و«استرجاع المشتريات» لا يظهر إلا بجوار الخطط: «أعد المحاولة» يستعلم المشترياتِ نفسَها.
+ */
+@Composable
+internal fun ProPlans(
+    offers: List<Billing.Offer>, available: Boolean?,
+    buy: (Billing.Offer) -> Unit, retry: () -> Unit,
+) {
+    if (offers.isEmpty()) {
+        Text(
+            stringResource(if (available == false) R.string.pro_unavailable else R.string.pro_no_products),
+            Modifier.testTag(TAG_PRO_EMPTY),
+        )
+        OutlinedButton(retry, Modifier.fillMaxWidth().padding(top = Spacing.xs).testTag(TAG_PRO_RETRY)) {
+            Text(stringResource(R.string.pro_retry))
+        }
+        return
+    }
+    offers.forEach { o ->
+        Button({ buy(o) }, Modifier.fillMaxWidth().padding(vertical = Spacing.xs).testTag(TAG_PRO_BUY)) {
+            Text(offerLabel(o))
+        }
+    }
+    // سياسة اشتراكات Play: ما يحدث بعد التجربة يُقال بجوار زرّ الشراء لا في صفحةٍ بعيدة
+    if (offers.any { it.trial }) Text(stringResource(R.string.pro_trial_terms), style = MaterialTheme.typography.bodySmall)
+    OutlinedButton(retry, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_restore)) }
+}
+
+internal const val TAG_PRO_EMPTY = "pro_empty"
+internal const val TAG_PRO_RETRY = "pro_retry"
+internal const val TAG_PRO_BUY = "pro_buy"
 
 /**
  * وسمُ زرّ الخطة: اسمُها ثم سعرُها ودورتُه، ثم مدّةُ التجربة إن كانت (سياسة اشتراكات Play: تُقال قبل الشراء).

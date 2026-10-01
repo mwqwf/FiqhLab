@@ -344,8 +344,13 @@ S += FARAID + [
     ("every_p6m", "6 أشهر", "6 months"), ("every_p1y", "سنة", "year"),
     ("pro_manage", "إدارة الاشتراك في Play", "Manage subscription in Play"),
     ("pro_restore", "استرجاع المشتريات", "Restore purchases"),
-    ("pro_unavailable", "متجر Play غير متاح على هذا الجهاز", "Google Play is not available on this device"),
-    ("pro_no_products", "لم تُفتح المشتريات بعد", "Purchases are not open yet"),
+    # صفرُ عروضٍ (منتجاتٌ غيرُ مفعّلة · خطأُ اتصال · حسابُ تاجرٍ غيرُ مفعّل): حالةٌ صريحة بلا أزرار شراءٍ فارغة،
+    # فلا يرى مراجعُ Play «وظيفةً معطّلة» — والمجانيُّ يُقال إنه باقٍ كما هو
+    ("pro_unavailable", "متجر Play غير متاح على هذا الجهاز، فالاشتراك غير متاح الآن. كلّ المحتوى المجاني متاح كما هو.",
+     "Google Play is not available on this device, so the subscription is unavailable for now. All free content remains available."),
+    ("pro_no_products", "الاشتراك غير متاح حالياً. كلّ المحتوى المجاني متاح كما هو.",
+     "The subscription is not available right now. All free content remains available."),
+    ("pro_retry", "أعد المحاولة", "Try again"),
     ("free_daily", "المجاني: %1$d تمارين في اليوم، والمرجع والبحث بلا حدّ", "Free: %1$d exercises a day; reference and search are unlimited"),
     ("offer_monthly", "شهري", "Monthly"), ("offer_annual", "سنوي", "Yearly"),
     ("offer_lifetime", "مدى الحياة للمؤسسين", "Founders lifetime"),

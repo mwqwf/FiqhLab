@@ -71,6 +71,16 @@ jobs:
           python3 scripts/release_request.py >> "$GITHUB_ENV"
           grep -E '^(TRACK|RELEASE_STATUS|UPLOAD|LISTING_ONLY)=' "$GITHUB_ENV" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # products_only: خطوةٌ مستقلّة لا تمسّ «حسمُ طلب الإصدار» — تكتب PRODUCTS_ONLY وتُطفئ UPLOAD
+      # بعدها في $GITHUB_ENV (الأخيرُ يعلو)، والمنطقُ في `play_release.py request` مختبَراً بلا شبكة.
+      - name: حسمُ products_only (المنتجاتُ وحدها)
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          python3 scripts/play_release.py request --file ops/release-request.json > "$RUNNER_TEMP/mode.env"
+          cat "$RUNNER_TEMP/mode.env" >> "$GITHUB_ENV"
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/mode.env"
+
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
@@ -86,6 +96,14 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: python3 scripts/play_release.py listing
+
+      # ⚡ دقيقةٌ لا خمس عشرة: الاشتراكُ وخطّتاه وعرضُ التجربة ومنتجُ المؤسسين (ops/play/products.json)
+      #    إنشاءً للغائب وتفعيلاً للمسوّدات، بلا بناءٍ ولا حزمةٍ ولا مسار. وفشلُه يُسقط الشوط: هو غرضُه الوحيد.
+      - name: منتجاتُ الاشتراك وحدها
+        if: env.PRODUCTS_ONLY == 'true'   # بلا HAS_PLAY: غيابُ السرّ يُسقطه أحمرَ بسببه لا أخضرَ صامتاً
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/play_release.py products
 
       - name: فحصُ ما قبل البناء — هل versionCode مرفوعٌ من قبل؟
         if: env.UPLOAD == 'true' && env.HAS_PLAY == 'true'
@@ -105,7 +123,7 @@ jobs:
         run: python3 scripts/play_release.py datasafety submit --receipt-dir ops/play/receipts
 
       - uses: actions/setup-java@v6
-        if: env.LISTING_ONLY != 'true'
+        if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'
         with:
           distribution: temurin
           java-version: '17'
@@ -113,16 +131,16 @@ jobs:
       # ⛔ لا `android-actions/setup-android`: يطلب حزمة `tools` المهجورة فيسقط بـexit 1
       #    (قيس 2026-09-20، الشوط 35513258733). ومشغّلُ ubuntu فيه SDK مثبَّتٌ مرخَّصٌ أصلاً.
       - name: التحقّق من SDK أندرويد المثبَّت مسبقاً
-        if: env.LISTING_ONLY != 'true'
+        if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'
         run: |
           echo "ANDROID_HOME=${ANDROID_HOME:-<فارغ>}"
           test -n "${ANDROID_HOME:-}" || { echo '⛔ لا SDK على المشغّل'; exit 1; }
 
       - uses: gradle/actions/setup-gradle@v5
-        if: env.LISTING_ONLY != 'true'
+        if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'
 
       - name: مفتاحُ الرفع من السرّ
-        if: env.LISTING_ONLY != 'true'
+        if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'
         env:
           KS_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
         run: |
@@ -136,7 +154,7 @@ jobs:
           echo "FIQHLAB_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
       - name: بناءُ AAB
-        if: env.LISTING_ONLY != 'true'
+        if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'
         env:
           FIQHLAB_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           FIQHLAB_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
@@ -145,7 +163,7 @@ jobs:
 
       - name: التحقّقُ من التوقيع
         id: verify
-        if: env.LISTING_ONLY != 'true'
+        if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'
         run: |
           set -euo pipefail
           aab=$(ls app/build/outputs/bundle/release/*.aab)
@@ -165,7 +183,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
       - uses: actions/upload-artifact@v7
-        if: env.LISTING_ONLY != 'true'
+        if: env.LISTING_ONLY != 'true' && env.PRODUCTS_ONLY != 'true'
         with:
           name: fiqhlab-release-aab
           path: app/build/outputs/bundle/release/*.aab
