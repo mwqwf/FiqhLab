@@ -39,11 +39,13 @@ import javax.imageio.ImageIO
 class StoreShotsTest {
 
     private val root = File(System.getProperty("user.dir")!!).parentFile!!
-    private val dir = File(root, "store_assets/screenshots").also { it.mkdirs() }
+    // العربيةُ للغة المتجر الافتراضية، والإنجليزيةُ لصفحة en-US — من الحزمة المشحونة نفسِها
+    private fun dir(lang: String) =
+        File(root, if (lang == "ar") "store_assets/screenshots" else "store_assets/screenshots_$lang").also { it.mkdirs() }
 
     @Composable
-    private fun Screen(body: @Composable (Loaded, UiState) -> Unit) {
-        val ctx = LocalContext.current.localized("ar")
+    private fun Screen(lang: String, body: @Composable (Loaded, UiState) -> Unit) {
+        val ctx = LocalContext.current.localized(lang)
         // لقطاتُ المتجر من الحزمة الحقيقية المشحونة لا من حزمة التطوير (تدقيق Play: لا يُعرض ما لن يُشحن).
         // وتُحمَّل بمسارها مباشرةً: سردُ جذر الأصول في Robolectric يعيد فارغاً فيرجع الاختيارُ إلى `dev`.
         val data = run {
@@ -53,19 +55,19 @@ class StoreShotsTest {
             Loaded(m, g)
         }
         check(!data.manifest.dev) { "لقطاتُ المتجر تُلتقط من حزمةٍ حقيقية — ابنِ packs/faraid أوّلاً" }
-        val ui = UiState(Prefs(ctx)).also { it.lang = "ar"; it.plan = app.fiqhlab.engine.Plan.PRO }
+        val ui = UiState(Prefs(ctx)).also { it.lang = lang; it.plan = app.fiqhlab.engine.Plan.PRO }
         CompositionLocalProvider(
             LocalContext provides ctx,
             LocalResources provides ctx.resources,
-            LocalLayoutDirection provides LayoutDirection.Rtl,
+            LocalLayoutDirection provides if (lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
         ) {
             FiqhTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { body(data, ui) } } }
         }
     }
 
-    private fun shot(n: Int, name: String, body: @Composable (Loaded, UiState) -> Unit): File {
-        val f = File(dir, "%02d-%s.png".format(n, name))
-        captureRoboImage(f.path) { Screen(body) }
+    private fun shot(lang: String, n: Int, name: String, body: @Composable (Loaded, UiState) -> Unit): File {
+        val f = File(dir(lang), "%02d-%s.png".format(n, name))
+        captureRoboImage(f.path) { Screen(lang, body) }
         return f.also(::opaque)
     }
 
@@ -114,16 +116,22 @@ class StoreShotsTest {
     }
 
     @Test
-    fun sixStoreShotsAtTheSizePlayAccepts() {
+    fun sixStoreShotsAtTheSizePlayAccepts() = sixShots("ar")
+
+    /** صفحةُ en-US كانت تعرض اللقطاتِ العربية؛ ولقطاتُ qa الإنجليزية من حزمة dev لا تُعرض في المتجر. */
+    @Test
+    fun sixEnglishStoreShotsFromTheShippedPack() = sixShots("en")
+
+    private fun sixShots(lang: String) {
         val files = listOf(
-            shot(1, "reference") { d, u -> ReferenceTab(d, u) {} },
-            shot(2, "masala") { d, u ->
+            shot(lang, 1, "reference") { d, u -> ReferenceTab(d, u) {} },
+            shot(lang, 2, "masala") { d, u ->
                 MasalaScreen(d, u, d.masailOf(d.babs.first()["id"] as String).first()["id"] as String, {}, {})
             },
-            shot(3, "lab") { d, u -> LabScreen(d, u, null, false, {}, {}, seed = 7) },
-            shot(4, "level-map") { d, u -> practised(d, u); LevelMap(d, u) {} },
-            shot(5, "settings") { d, u -> SettingsTab(d, u) {} },
-            shot(6, "onboarding") { d, u -> Onboarding(d, u) },
+            shot(lang, 3, "lab") { d, u -> LabScreen(d, u, null, false, {}, {}, seed = 7) },
+            shot(lang, 4, "level-map") { d, u -> practised(d, u); LevelMap(d, u) {} },
+            shot(lang, 5, "settings") { d, u -> SettingsTab(d, u) {} },
+            shot(lang, 6, "onboarding") { d, u -> Onboarding(d, u) },
         )
         for (f in files) {
             assertTrue("لم تُكتب ${f.name} — Roborazzi معطَّلٌ بلا record/verify", f.exists())

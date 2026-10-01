@@ -148,7 +148,7 @@ Reference and search are free and unlimited, with daily exercises. Pro unlocks u
 | الغلاف 1024×500 | `store_assets/feature_1024x500.png` | الأمر نفسه |
 | أيقونة التطبيق | `app/src/main/res/mipmap-*/ic_launcher.png` | الأمر نفسه (ويُشار إليها في البيان) |
 | ست لقطات 1080×1920 (نسبة 1.78 ≤ 2:1) | `store_assets/screenshots/01…06` | `StoreShotsTest` بـ`FIQHLAB_RECORD=1 ./gradlew :app:testDebugUnitTest` — ⚠️ الحاليّة مرحليّةٌ من حزمة dev وتُعاد من الحزمة الحقيقية قبل الرفع |
-| ست لقطات إنجليزية 1080×1920 RGB لصفحة en-US | `store_assets/screenshots_en/01…06` | `python scripts/store_shots.py en` من `qa/screenshots/*_en.png` (تُصغَّر وتُحشى بلون الخلفية) — ⚠️ من حزمة dev لا faraid، فتُعاد حين يلتقط `StoreShotsTest` الإنجليزية |
+| ست لقطات إنجليزية 1080×1920 RGB لصفحة en-US | `store_assets/screenshots_en/01…06` | `StoreShotsTest` نفسه (`sixEnglishStoreShotsFromTheShippedPack`) من حزمة faraid المشحونة — ⛔ لا من `qa/screenshots` (حزمة dev) |
 
 **ما تعرضه اللقطات بالترتيب** (كما يلتقطها `StoreShotsTest` بأسماء ملفّاتها): (١) `01-reference` تبويب المرجع
 بأبوابه · (٢) `02-masala` صفحة مسألة بأقوالها وشروطها ورتبها (⚠️ أقوالُ حزمة dev بلا دعاوى فلا يظهر فيها سطرُ
