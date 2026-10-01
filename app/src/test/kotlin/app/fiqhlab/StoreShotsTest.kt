@@ -19,7 +19,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.awt.image.BufferedImage
 import java.io.File
+import javax.imageio.ImageIO
 
 /**
  * لقطاتُ المتجر الستّ **من مسار JVM نفسِه** (M7.4 · MC.6) — فتُعاد صناعتُها بلا محاكٍ ولا جهاز.
@@ -37,11 +39,13 @@ import java.io.File
 class StoreShotsTest {
 
     private val root = File(System.getProperty("user.dir")!!).parentFile!!
-    private val dir = File(root, "store_assets/screenshots").also { it.mkdirs() }
+    // العربيةُ للغة المتجر الافتراضية، والإنجليزيةُ لصفحة en-US — من الحزمة المشحونة نفسِها
+    private fun dir(lang: String) =
+        File(root, if (lang == "ar") "store_assets/screenshots" else "store_assets/screenshots_$lang").also { it.mkdirs() }
 
     @Composable
-    private fun Screen(body: @Composable (Loaded, UiState) -> Unit) {
-        val ctx = LocalContext.current.localized("ar")
+    private fun Screen(lang: String, body: @Composable (Loaded, UiState) -> Unit) {
+        val ctx = LocalContext.current.localized(lang)
         // لقطاتُ المتجر من الحزمة الحقيقية المشحونة لا من حزمة التطوير (تدقيق Play: لا يُعرض ما لن يُشحن).
         // وتُحمَّل بمسارها مباشرةً: سردُ جذر الأصول في Robolectric يعيد فارغاً فيرجع الاختيارُ إلى `dev`.
         val data = run {
@@ -51,20 +55,32 @@ class StoreShotsTest {
             Loaded(m, g)
         }
         check(!data.manifest.dev) { "لقطاتُ المتجر تُلتقط من حزمةٍ حقيقية — ابنِ packs/faraid أوّلاً" }
-        val ui = UiState(Prefs(ctx)).also { it.lang = "ar"; it.plan = app.fiqhlab.engine.Plan.PRO }
+        val ui = UiState(Prefs(ctx)).also { it.lang = lang; it.plan = app.fiqhlab.engine.Plan.PRO }
         CompositionLocalProvider(
             LocalContext provides ctx,
             LocalResources provides ctx.resources,
-            LocalLayoutDirection provides LayoutDirection.Rtl,
+            LocalLayoutDirection provides if (lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
         ) {
             FiqhTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { body(data, ui) } } }
         }
     }
 
-    private fun shot(n: Int, name: String, body: @Composable (Loaded, UiState) -> Unit): File {
-        val f = File(dir, "%02d-%s.png".format(n, name))
-        captureRoboImage(f.path) { Screen(body) }
-        return f
+    private fun shot(lang: String, n: Int, name: String, body: @Composable (Loaded, UiState) -> Unit): File {
+        val f = File(dir(lang), "%02d-%s.png".format(n, name))
+        captureRoboImage(f.path) { Screen(lang, body) }
+        return f.also(::opaque)
+    }
+
+    /**
+     * ⛔ Play يرفض لقطةً بقناة شفافية، وRoborazzi يكتب ARGB (نوعُ لون PNG ‏6). فتُعاد كتابتُها RGB
+     * (نوع 2) بلا فقد: الشاشةُ معتمةٌ كلُّها. ولا تُمسّ إن كانت RGB أصلاً، فلا يتغيّر ملفٌّ مودَعٌ في التحقّق.
+     */
+    private fun opaque(f: File) {
+        if (!f.exists() || f.readBytes()[25].toInt() == 2) return
+        val src = ImageIO.read(f)
+        val rgb = BufferedImage(src.width, src.height, BufferedImage.TYPE_INT_RGB)
+        rgb.createGraphics().apply { drawImage(src, 0, 0, null); dispose() }
+        check(ImageIO.write(rgb, "png", f)) { "تعذّرت كتابةُ ${f.name} بلا شفافية" }
     }
 
     /**
@@ -100,22 +116,29 @@ class StoreShotsTest {
     }
 
     @Test
-    fun sixStoreShotsAtTheSizePlayAccepts() {
+    fun sixStoreShotsAtTheSizePlayAccepts() = sixShots("ar")
+
+    /** صفحةُ en-US كانت تعرض اللقطاتِ العربية؛ ولقطاتُ qa الإنجليزية من حزمة dev لا تُعرض في المتجر. */
+    @Test
+    fun sixEnglishStoreShotsFromTheShippedPack() = sixShots("en")
+
+    private fun sixShots(lang: String) {
         val files = listOf(
-            shot(1, "reference") { d, u -> ReferenceTab(d, u) {} },
-            shot(2, "masala") { d, u ->
+            shot(lang, 1, "reference") { d, u -> ReferenceTab(d, u) {} },
+            shot(lang, 2, "masala") { d, u ->
                 MasalaScreen(d, u, d.masailOf(d.babs.first()["id"] as String).first()["id"] as String, {}, {})
             },
-            shot(3, "lab") { d, u -> LabScreen(d, u, null, false, {}, {}, seed = 7) },
-            shot(4, "level-map") { d, u -> practised(d, u); LevelMap(d, u) {} },
-            shot(5, "settings") { d, u -> SettingsTab(d, u) {} },
-            shot(6, "onboarding") { d, u -> Onboarding(d, u) },
+            shot(lang, 3, "lab") { d, u -> LabScreen(d, u, null, false, {}, {}, seed = 7) },
+            shot(lang, 4, "level-map") { d, u -> practised(d, u); LevelMap(d, u) {} },
+            shot(lang, 5, "settings") { d, u -> SettingsTab(d, u) {} },
+            shot(lang, 6, "onboarding") { d, u -> Onboarding(d, u) },
         )
         for (f in files) {
             assertTrue("لم تُكتب ${f.name} — Roborazzi معطَّلٌ بلا record/verify", f.exists())
             val (w, h) = size(f)
             assertEquals("عرضُ ${f.name}", 1080, w)
             assertEquals("ارتفاعُ ${f.name}", 1920, h)
+            assertEquals("${f.name} بلا قناة شفافية (نوعُ لون PNG ‏2 = RGB)", 2, f.readBytes()[25].toInt())
             val ratio = maxOf(w, h).toDouble() / minOf(w, h)
             assertTrue("نسبةُ ${f.name} = $ratio وPlay يرفض ما جاوز 2:1", ratio <= 2.0)
         }

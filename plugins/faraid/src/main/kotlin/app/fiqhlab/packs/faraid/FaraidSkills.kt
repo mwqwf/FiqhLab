@@ -106,6 +106,7 @@ object FaraidErrors {
     const val MIXED_MADHHAB = "err:faraid:mixed_madhhab"            // جوابه صحيحٌ على مذهبٍ آخر
     const val SUM_NOT_ONE = "err:faraid:sum_not_one"                // لم تستوعب الأنصبة التركة
     const val WRONG_SHARE = "err:faraid:wrong_share"
+    const val TAQDIR_HAL_WAHID = "err:faraid:taqdir_hal_wahid"      // بنى مسألة التقدير على حالٍ واحدة
 }
 
 /**
@@ -179,6 +180,47 @@ object FaraidDiagnosis {
         if (out.isEmpty()) out += if (sum.compareTo(rightSum) != 0) FaraidErrors.SUM_NOT_ONE else FaraidErrors.WRONG_SHARE
         return out.toList()
     }
+
+    /**
+     * جوابُ مسألة التقدير (M6): ما يُعطاه كلُّ صنفٍ **الآن** كسراً من التركة — والموقوفُ لا يُسأل عنه.
+     * ونصيبُ الخنثى المشكل بمفتاح `Heir.KHUNTHA` (والحمل والمفقود لا يُعطيان شيئاً قبل البيان).
+     */
+    fun answerOfTaqdir(t: TaqdirSolution, estate: Estate): Map<Heir, Fraction> {
+        val out = LinkedHashMap<Heir, Fraction>()
+        estate.filterValues { it > 0 }.forEach { (h, n) -> out[h] = Fraction((t.given[h] ?: 0L) * n, t.jamia) }
+        if (t.majhul is KhunthaMushkil) out[Heir.KHUNTHA] = Fraction(t.majhulGiven, t.jamia)
+        return out
+    }
+
+    /**
+     * مُشخِّص جواب مسألة التقدير: مَن أعطى صنفاً نصيبَه في **حالٍ واحدة** من الأحوال فقد بنى على تلك
+     * الحال وحدها (`TAQDIR_HAL_WAHID`)، ومَن طابق جوابُه مذهباً آخر خلط المذاهب؛ وإلا فنصيبٌ غير صحيح.
+     */
+    fun diagnoseTaqdir(estate: Estate, majhul: Majhul, madhhab: Madhhab?, given: Map<Heir, Fraction>): List<String> {
+        val t = Taqdir.solve(estate, majhul, madhhab)
+        require(t.solved) { "لا يُشخَّص جوابٌ على مسألةٍ لم تُحلّ: ${t.unsupported}" }
+        val right = answerOfTaqdir(t, estate)
+        val wrong = right.keys.filter { !eq(given[it], right[it]) }
+        if (wrong.isEmpty()) return emptyList()
+        val out = LinkedHashSet<String>()
+        // نصيبُ الصنف كلّه في حالٍ بعينها (والخنثى برأسه في صنف جهته من تلك الحال)
+        fun inHal(hal: Hal, h: Heir): Fraction {
+            val s = hal.solution
+            if (h != Heir.KHUNTHA) return Fraction((s.sharesPerHead[h] ?: 0L) * (estate[h] ?: 0), s.corrected)
+            val k = majhul as KhunthaMushkil
+            return Fraction(s.sharesPerHead[if (hal.code == "dhakar") k.jiha.male else k.jiha.female] ?: 0L, s.corrected)
+        }
+        if (wrong.any { h -> t.ahwal.any { hal -> eq(given[h], inHal(hal, h)) } }) out += FaraidErrors.TAQDIR_HAL_WAHID
+        if (madhhab != null) for (m in Madhhab.entries.filter { it != madhhab }) {
+            val o = Taqdir.solve(estate, majhul, m)
+            if (o.solved && answerOfTaqdir(o, estate).let { a -> right.keys.all { eq(given[it], a[it]) } }) {
+                out += FaraidErrors.MIXED_MADHHAB
+                break
+            }
+        }
+        if (out.isEmpty()) out += FaraidErrors.WRONG_SHARE
+        return out.toList()
+    }
 }
 
 /**
@@ -197,6 +239,18 @@ object FaraidDrill {
         Heir.HUSBAND, Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.GRANDFATHER, Heir.MAT_SIBLING)
     private val SINGLE = setOf(Heir.HUSBAND, Heir.FATHER, Heir.MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT,
         Heir.MAT_GRANDFATHER)
+
+    /**
+     * مجمّع تمارين الشاشة (M6): مهاراتُ التركة الواحدة (`FaraidSkills.ALL`) ثم مهاراتُ التقدير
+     * (`FaraidSkills.TAQDIR`) **مجمّعاً منفصلاً** يُضمّ إليها — فلا تدخل مولّدَ التركة الواحدة، ويُفرَّق
+     * بينهما بـ`isTaqdir`. وما لا يُحلّ بلا مذهب يُستبعد حين لا مذهب (المناسخة تمرينُها مسألتان، فخارجه).
+     */
+    fun pool(madhhab: Madhhab?): List<String> =
+        (FaraidSkills.ALL - FaraidSkills.MUNASAKHA).filter {
+            madhhab != null || (it != FaraidSkills.JADD_IKHWA && it != FaraidSkills.MUSHARRAKA)
+        } + FaraidSkills.TAQDIR.filter { madhhab != null || it != FaraidSkills.HAML }   // الحمل بلا مذهب يُعلن ولا يُقسم
+
+    fun isTaqdir(skill: String) = skill in FaraidSkills.TAQDIR
 
     fun problem(skill: String, seed: Int, madhhab: Madhhab? = null, maxHeirs: Int = 5): Estate? {
         require(skill in FaraidSkills.ALL) { "مهارة غير معروفة: $skill" }

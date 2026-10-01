@@ -310,6 +310,7 @@ FARAID = [(f"faraid_step_{k}", ar, en) for k, ar, en in FARAID_PARTS] + [
     ("err_faraid_mixed_madhhab", "جوابك صحيح على مذهبٍ آخر لا على المذهب المسؤول عنه", "Your answer is right for another school, not the one asked"),
     ("err_faraid_sum_not_one", "الأنصبة لا تستوعب التركة", "The shares do not add up to the estate"),
     ("err_faraid_wrong_share", "نصيبٌ غير صحيح", "An incorrect share"),
+    ("err_faraid_taqdir_hal_wahid", "بنيتَ على حالٍ واحدة، والتقدير يجمع الأحوال كلّها: يُعطى كلٌّ ما يتيقّنه المذهب ويوقف الباقي", "You built on one case only; taqdir combines every case: each receives what the school deems certain and the rest is withheld"),
 ]
 S += FARAID + [
     ("faraid_title", "مختبر المواريث", "Inheritance lab"),
@@ -384,6 +385,21 @@ S += FARAID + [
     ("faraid_group_special", "حالات خاصّة (حمل · مفقود · خنثى)", "Special cases (unborn · missing · indeterminate sex)"),
     ("faraid_group_show", "اعرضهم", "Show"),
     ("faraid_group_hide", "اطوِهم", "Hide"),
+    # M6: منتقي الجهة لمسائل التقدير (حمل · مفقود · خنثى) وتمارينها — `Taqdir.solve`
+    ("faraid_jiha_walad", "ولد الميت", "The deceased's child"),
+    ("faraid_jiha_walad_ibn", "ولد ابن الميت", "The deceased's son's child"),
+    ("faraid_jiha_shaqiq", "أخٌ أو أختٌ شقيقة", "Full sibling"),
+    ("faraid_jiha_li_ab", "أخٌ أو أختٌ لأب", "Paternal half-sibling"),
+    ("faraid_jiha_li_umm", "ولد الأم", "Maternal half-sibling"),
+    ("faraid_taqdir_jiha", "جهته من الميت", "Relation to the deceased"),
+    ("faraid_taqdir_mafqud_who", "مَن المفقود؟", "Who is missing?"),
+    ("faraid_taqdir_raja", "أيُرجى اتّضاح حاله؟ (يختلف به الحساب عند الحنابلة)", "Is clarification still hoped for? (Hanbali calculation depends on it)"),
+    ("faraid_taqdir_raja_yes", "يُرجى اتّضاحه (صغير)", "Hoped for (a minor)"),
+    ("faraid_taqdir_raja_no", "لا يُرجى اتّضاحه", "Not hoped for"),
+    ("faraid_taqdir_one_only", "يُحسب بالتقدير مجهولٌ واحدٌ في المسألة: حملٌ أو مفقودٌ أو خنثى واحد", "Only one unknown heir per case is computed: one unborn child, missing heir or indeterminate heir"),
+    ("faraid_drill_majhul", "ومعهم %1$s: %2$s", "Also: %1$s — %2$s"),
+    ("faraid_drill_q_taqdir", "ما يُعطاه كلُّ صنفٍ الآن من التركة، قبل أن يتبيّن حالُ المجهول؟", "What does each group receive now, before the unknown heir's status is known?"),
+    ("faraid_answer_hint_taqdir", "اكتب ما يُعطاه الصنف كلّه الآن كسراً مثل 1/6، و0 لمن لا يُعطى شيئاً حتى يتبيّن الحال", "Write what each group receives now as a fraction like 1/6, and 0 if it receives nothing until the status is known"),
     # سببُ الخلاف بمقتطفه الحرفيّ ومصدره (لا يُعرض سببٌ بلا دعوى متحقَّقة)
     ("sabab_source", "المصدر: %1$s — %2$s · %3$s", "Source: %1$s — %2$s · %3$s"),
     # شرحا العدستين (D-120 · D-121 · INV-12): الميسَّر لكلّ العدسات، والمتخصّص لعدسة المتخصّص

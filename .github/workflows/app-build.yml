@@ -38,13 +38,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -58,7 +58,7 @@ jobs:
           ls "${ANDROID_HOME}/platforms" 2>/dev/null | head -5 || true
           test -n "${ANDROID_HOME:-}" || { echo '⛔ لا SDK على المشغّل'; exit 1; }
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: الفحصُ الكامل (الحرّاس · المصنع · المحرك · التطبيق)
         env:
@@ -83,7 +83,7 @@ jobs:
           fi
 
       - name: APK أثراً
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fiqhlab-debug-apk
           path: app/build/outputs/apk/debug/*.apk

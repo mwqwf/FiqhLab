@@ -1,6 +1,13 @@
 package app.fiqhlab
 
 import app.fiqhlab.packs.faraid.Explained
+import app.fiqhlab.packs.faraid.FaraidExplain
+import app.fiqhlab.packs.faraid.Haml
+import app.fiqhlab.packs.faraid.Heir
+import app.fiqhlab.packs.faraid.Jiha
+import app.fiqhlab.packs.faraid.KhunthaMushkil
+import app.fiqhlab.packs.faraid.Madhhab
+import app.fiqhlab.packs.faraid.Mafqud
 import app.fiqhlab.packs.faraid.Fraction
 import app.fiqhlab.packs.faraid.Khilaf
 import app.fiqhlab.engine.str
@@ -69,6 +76,26 @@ class PureLogicTest {
         assertTrue(out.any { it.textKey == "faraid_step_sahm" })
         assertTrue("الخلاف لا يُخفى في أي عدسة", out.any { it.khilaf != null })
         assertTrue(out.none { it.textKey == "faraid_step_asl" })
+    }
+
+    @Test fun `الميسَّر يرى في التقدير ما يُعطى الآن وما يوقف`() {
+        val t = FaraidExplain.explainTaqdir(mapOf(Heir.WIFE to 1, Heir.SON to 1), Haml(Jiha.WALAD), Madhhab.HANBALI)
+        val out = lensSteps("simple", t)
+        assertTrue(out.any { it.textKey == "faraid_step_taqdir_yuta" })
+        assertTrue(out.any { it.textKey == "faraid_step_mawquf" })
+        assertTrue("الخلاف لا يُخفى في أي عدسة", out.any { it.khilaf != null })
+        // وما امتنع يُقال لماذا امتنع في الميسَّر أيضاً
+        val why = FaraidExplain.explainTaqdir(mapOf(Heir.SON to 1), Haml(Jiha.WALAD))
+        assertEquals(why, lensSteps("simple", why))
+    }
+
+    @Test fun `المجهول يُسمّى من التركة إن كان واحداً بعددٍ واحد`() {
+        assertEquals(Haml(Jiha.SHAQIQ), majhulOf(mapOf(Heir.WIFE to 1, Heir.HAML to 1), Jiha.SHAQIQ, Heir.SON, null))
+        assertEquals(KhunthaMushkil(Jiha.WALAD, true), majhulOf(mapOf(Heir.KHUNTHA to 1), Jiha.WALAD, Heir.SON, true))
+        assertEquals(Mafqud(Heir.HUSBAND), majhulOf(mapOf(Heir.MAFQUD to 1, Heir.SON to 1), Jiha.WALAD, Heir.HUSBAND, null))
+        assertNull("لا مجهول", majhulOf(mapOf(Heir.SON to 1), Jiha.WALAD, Heir.SON, null))
+        assertNull("خنثيان", majhulOf(mapOf(Heir.KHUNTHA to 2), Jiha.WALAD, Heir.SON, null))
+        assertNull("مجهولان", majhulOf(mapOf(Heir.KHUNTHA to 1, Heir.HAML to 1), Jiha.WALAD, Heir.SON, null))
     }
 
     @Test fun `المتخصص يرى كل خطوة`() {

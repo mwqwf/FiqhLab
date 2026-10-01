@@ -100,7 +100,8 @@ def check_references(c: Corpus) -> list[str]:
                 if r not in text_keys and r not in c.entities:
                     errors.append(f"{k}: مفتاح نص بلا أي نص {r}")
             elif r.split(":", 1)[0] in ("src", "loc", "var", "masala", "qawl", "claim", "bab", "dalil",
-                                      "skill", "term", "qaida", "sabab", "istidlal") and r not in c.entities:
+                                      "skill", "term", "qaida", "sabab", "istidlal",
+                                      "alim", "ikhtiyar") and r not in c.entities:
                 errors.append(f"{k}: إحالة معلّقة إلى {r}")
     # شروط القول والجدول لا تقرأ إلا متغيّرات مسألتها
     for t, cond_of in (("Qawl", lambda e: [e["ruling"]["conditions"]]),
