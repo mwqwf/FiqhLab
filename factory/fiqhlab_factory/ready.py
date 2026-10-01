@@ -93,6 +93,13 @@ def blockers(pack: str = "faraid") -> dict:
     for k, errs in checks.items():
         if errs and k not in shown:
             reasons.append(f"{RELEASE_CHECK_NAMES.get(k, k)}: {len(errs)} — أوّلُها: {errs[0]}")
+    # جسرُ الخلاف (MW.0 · A8): **تقريرٌ لا مانع** ما دامت شاشةُ الحلّال في `dev` (D-041)؛ وسلامةُ الربط
+    # نفسِه تمنع من `release_checks` أعلاه (‏`faraid_khilaf_coverage`)
+    if pack == "faraid":
+        from .faraid_khilaf import check as khilaf_check, load_map, solver_codes
+        rows, _ = load_map()
+        k = khilaf_check(rows, c, solver_codes())
+        out["khilaf_coverage"] = k["stats"] | {"missing_rows": len(k["missing_rows"]), "dropped": len(k["dropped"])}
     out["reasons"] = reasons
     out["ready"] = not reasons
     return out
@@ -115,6 +122,10 @@ def report(pack: str = "faraid") -> dict:
               + (" — ✅ مكتمل" if cs["complete"] else ""))
     else:
         print(f"  التعدادُ الشامل (D-141): لم يُبدأ — python -m fiqhlab_factory.audit_visual census {pack}")
+    if k := r.get("khilaf_coverage"):
+        print(f"  جسرُ الخلاف (MW.0 · تقريرٌ لا مانع حتى MW.7): (رمز × مذهب) مربوط {k['pairs_linked']} من {k['pairs']}"
+              f" في الحزمة ({k['pairs_linked_corpus']} في المدوّنة) · رموزٌ بلا صفّ {k['missing_rows']}"
+              f" — التفصيل: python -m fiqhlab_factory.faraid_khilaf")
     if r["ready"]:
         print("  ✅ **لا مانع** — ابنِ الحزمة: python -m fiqhlab_factory.pack " + pack)
     else:
