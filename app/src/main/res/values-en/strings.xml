@@ -60,6 +60,7 @@
     <string name="plan_free">Free</string>
     <string name="plan_pro">Full access</string>
     <string name="pack_label">Pack: %1$s (version %2$d)</string>
+    <string name="sabab_peers">Questions sharing this cause</string>
     <string name="similar_masail">Similar questions</string>
     <string name="similar_computed">Linked by computation, not by any book — here is the resemblance.</string>
     <string name="similar_why_sabab">Same cause of disagreement</string>

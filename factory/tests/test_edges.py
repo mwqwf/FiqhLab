@@ -73,6 +73,19 @@ class GuardTest(unittest.TestCase):
 
 
 class WiringTest(unittest.TestCase):
+    def test_similar_to_the_computation_does_not_reproduce_is_refused(self):
+        """حافّةٌ موسومةٌ `computed` بلا دعوى لكنّ الحسابَ لا يُنتجها: مدسوسةٌ لا محسوبة (M5.9)."""
+        c = corpus([("masala:a", ["var:f.b1.x"]), ("masala:b", ["var:f.b2.y"])])
+        k = "edge:masala:a>similar_to>masala:b"
+        c.entities[k] = {"from": "masala:a", "to": "masala:b", "type": "similar_to",
+                         "origin": "computed", "why": "variables", "claims": []}
+        c.types[k] = "Edge"
+        self.assertTrue(any("لا يُعيد الحسابُ" in e for e in edges.guard(c)))
+        # والمحسوبةُ حقّاً تمرّ
+        ok = corpus([("masala:a", ["var:f.b1.x"]), ("masala:b", ["var:f.b2.x"])])
+        add_computed_edges(ok)
+        self.assertEqual([], edges.guard(ok))
+
     def test_build_adds_computed_edges_without_touching_the_told_ones(self):
         c = corpus([("masala:a", ["var:f.b1.x", "var:f.b1.y"]), ("masala:b", ["var:f.b2.x", "var:f.b2.y"])],
                    qaida_edges=[("masala:a", "qaida:q")])
