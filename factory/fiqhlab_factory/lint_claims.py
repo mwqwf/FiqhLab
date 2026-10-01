@@ -31,6 +31,11 @@
 ٦. **تناقضُ الاستثناء** (‏`exception_conflicts`): «إلا X» في القائل أو المقتطف وX قائلٌ بالرمز نفسه، أو مقتطفٌ يبدأ
    «إلا فلان…» ورمزُه رمزُ المستثنى منه.
 
+**D-139 (بعد الورقة البصرية الرابعة) — كاشفٌ سابع، معيارُه في `qa/audits/D139_criterion.md`:**
+٧. **الحكمُ المفصَّل** (‏`split_rulings`): في نافذةٍ ضيّقة حول المقتطف («،» لا تقطعها) علامةُ تفصيلٍ تمسّه («إن كان … وإن…»،
+   «فإن … وإلا»، «إن … وإن لم»، «بـX/بغير X»، «في حال … وفي حال»، «إمّا … وإمّا»)، والقولُ بلا قيد أو بقيدٍ ثابت أو بقيدٍ لا يشترك
+   اسمُ متغيّره مع ألفاظ الفرعين. ويصير **حارسَ بناء** (‏`split_rulings_guard`) — لا يُربط هنا.
+
 تشغيل: python -m fiqhlab_factory.lint_claims [<pack>] [--json DIR]
 """
 from __future__ import annotations
@@ -894,6 +899,244 @@ def exception_conflicts(c: Corpus, store: dict, pack: str | None = None) -> list
     return out
 
 
+# ═══════════════════ D-139: الحكمُ المفصَّل بلا قيدِ تفصيله (المعيار: qa/audits/D139_criterion.md) ═══════════════════
+
+SPLIT_BEFORE, SPLIT_AFTER, SPLIT_GAP = 8, 12, 25
+_HARD_END = (".", "؛", "؟")
+_IN_HEAD = {"ان", "فان", "وان"}
+_IN_HEAD_NEXT = {"كان", "كانت", "لم", "يكن", "تكن"}
+_IDHA = {"اذا", "فاذا", "متي"}
+_SECOND = {"وان", "فان", "واذا", "فاذا"}
+_OTHERWISE = {"والا", "فالا"}
+_LAM_HEAD = {"ان", "فان", "اذا", "فاذا"}
+_GHAYR = {"بغير", "بلا"}
+_HAL1 = {"حال", "حاله"}
+_HAL2 = {"وحال", "وحاله"}
+SPLIT_STOP = {"كان", "كانت", "يكن", "تكن", "لم", "لا", "الي", "علي", "في", "من", "عن", "له", "لها", "لهم", "ذلك", "هذا",
+              "هذه", "فيه", "به", "منه", "ما", "مع", "قد", "هو", "هي"}
+_PREFIXES = ("وال", "بال", "فال", "لل", "ال", "و", "ف", "ب", "ل", "ك")
+
+
+def _bare(tok: str) -> str:
+    """اللفظُ بلا علامات الترقيم وبلا سوابقه (المعيار §٧: و، ف، ب، ل، ك، ال، وال، بال، فال، لل)."""
+    t = tok.strip("،,.:؛؟()«»\"'")
+    for p in _PREFIXES:
+        if t.startswith(p) and len(t) - len(p) >= 3:
+            return t[len(p):]
+    return t
+
+
+def _vocab(toks: list[str]) -> set[str]:
+    out = set()
+    for t in toks:
+        w = t.strip("،,.:؛؟()«»\"'")
+        if not w or w in SPLIT_STOP:
+            continue
+        b = _bare(w)
+        if len(b) >= 3 and b not in SPLIT_STOP:
+            out.add(b)
+    return out
+
+
+def _shares(a: set[str], b: set[str]) -> bool:
+    """لفظان متساويان بعد نزع السوابق، أو أحدُهما بادئةُ الآخر بأربعة أحرفٍ فأكثر."""
+    for x in a:
+        for y in b:
+            if x == y or (min(len(x), len(y)) >= 4 and (x.startswith(y) or y.startswith(x))):
+                return True
+    return False
+
+
+def split_markers(toks: list[str]) -> list[dict]:
+    """[{kind, lo, hi, vocab}] لكلّ علامة تفصيلٍ في الكلمات (مطبَّعة) — lo/hi مدى الفرعين بالكلمات (المعيار §٧)."""
+    w = [t.strip("،,:()«»") for t in toks]
+    out = []
+
+    def head_vocab(i: int, skip: int = 1) -> list[str]:
+        return toks[i + skip:i + skip + 4]
+
+    for i, t in enumerate(w):
+        nxt = w[i + 1] if i + 1 < len(w) else ""
+        # shart / shart_lam: الفرعُ الأوّل
+        first = (t in _IN_HEAD and nxt in _IN_HEAD_NEXT) or t in _IDHA
+        lam_first = t in _LAM_HEAD
+        if first or lam_first:
+            for j in range(i + 2, min(len(w), i + 2 + SPLIT_GAP)):
+                if w[j - 1].endswith(_HARD_END) or toks[j - 1].endswith(_HARD_END):
+                    break
+                u, un = w[j], (w[j + 1] if j + 1 < len(w) else "")
+                if lam_first and u in {"وان", "فان", "واذا"} and un == "لم":
+                    out.append({"kind": "shart_lam", "lo": i, "hi": j + 1,
+                                "vocab": head_vocab(i) + head_vocab(j, 2)})
+                    break
+                if first and (u in _SECOND or u in _OTHERWISE):
+                    out.append({"kind": "shart", "lo": i, "hi": j,
+                                "vocab": head_vocab(i) + ([] if u in _OTHERWISE else head_vocab(j))})
+                    break
+        # bi_ghayr: «بـX» أو X … «بغير/بلا/من غير X»
+        g = None
+        if t in _GHAYR and nxt:
+            g = (i, i + 1)
+        elif t == "غير" and i and w[i - 1] == "من" and nxt:
+            g = (i - 1, i + 1)
+        if g:
+            x = _bare(w[g[1]])
+            if len(x) >= 3 and x not in SPLIT_STOP:
+                for j in range(max(0, g[0] - SPLIT_GAP), g[0]):
+                    if _bare(w[j]) == x and not (j and w[j - 1] in _GHAYR):
+                        out.append({"kind": "bi_ghayr", "lo": j, "hi": g[1], "vocab": [x]})
+                        break
+        # hal: «في حال/حاله/حال» … «وفي حال/وحال»
+        if t in _HAL1:
+            for j in range(i + 1, min(len(w), i + 1 + SPLIT_GAP)):
+                if (w[j] in _HAL2) or (w[j] in {"وفي", "وفى"} and j + 1 < len(w) and w[j + 1] in _HAL1):
+                    k = j + (1 if w[j] in {"وفي", "وفى"} else 0)
+                    out.append({"kind": "hal", "lo": i - (1 if i and w[i - 1] in {"في", "فى"} else 0), "hi": k,
+                                "vocab": head_vocab(i) + head_vocab(k)})
+                    break
+        # imma: «اما» … «واما»
+        if t == "اما":
+            for j in range(i + 1, min(len(w), i + 1 + SPLIT_GAP)):
+                if w[j] == "واما":
+                    out.append({"kind": "imma", "lo": i, "hi": j, "vocab": head_vocab(i) + head_vocab(j)})
+                    break
+    return out
+
+
+def _split_window(text: str, n: str) -> list[tuple[int, int, int, int]]:
+    """[(بدء النافذة، نهايتها، بدء المقتطف، نهايته)] بفهارس الكلمات: 8 قبل و12 بعد، والحدُّ الصلب وحده يقطع («،» لا تقطع)."""
+    toks = text.split()
+    out = []
+    for m in re.finditer(re.escape(n), text):
+        a = len(text[:m.start()].split()) if text[:m.start()].strip() else 0
+        if m.start() and text[m.start() - 1] != " ":
+            a -= 1
+        b = len(text[:m.end()].split())
+        lo = a
+        for i in range(a - 1, max(-1, a - 1 - SPLIT_BEFORE), -1):
+            t = toks[i]
+            if t.endswith(_HARD_END):
+                break
+            lo = i
+            if t in STARTERS:
+                break
+        hi = b
+        for i in range(b, min(len(toks), b + SPLIT_AFTER)):
+            t = toks[i]
+            if t in STARTERS:
+                break
+            hi = i + 1
+            if t.endswith(_HARD_END):
+                break
+        out.append((max(0, lo), hi, max(0, a), b))
+    return out
+
+
+def _var_names(c: Corpus) -> dict[str, str]:
+    """المتغيّر ← اسمُه العربيّ وأسماءُ قيمه مطبَّعةً."""
+    ar: dict[str, list[str]] = {}
+    for t in c.of("Text"):
+        if t.get("lang") == "ar":
+            ar.setdefault(t["key"], []).append(t["body"])
+    out = {}
+    for v in c.of("Variable"):
+        nk = v.get("name_key", "")
+        parts = list(ar.get(nk, []))
+        for val in v.get("values") or []:
+            parts += ar.get(f"{nk}.value.{val}", [])
+        out[v["id"]] = normalize(" ".join(parts))
+    return out
+
+
+def _cond_rule(cond) -> tuple[str, set[str]]:
+    from .claims import expr_vars
+    if not isinstance(cond, dict) or not cond:
+        return "none", set()
+    if "const" in cond:
+        return "const", set()
+    vs = expr_vars(cond)
+    return ("other_var", vs) if vs else ("none", set())
+
+
+def split_rulings(c: Corpus, store: dict, pack: str | None = None) -> dict:
+    """كلُّ دعوى حيّةٍ في نافذة مقتطفها علامةُ تفصيلٍ تمسّه، وقولُها بلا قيد أو بقيدٍ ثابت أو بقيدٍ لا يقرأ متغيّرَ التفصيل."""
+    names = _var_names(c)
+    hits = []
+    census = {"marked": 0, "by_rule": {"none": 0, "const": 0, "other_var": 0, "split_var": 0},
+              "by_kind": {}, "unlocated": []}
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        m = c.entities.get(mid) or {}
+        mvars = list(m.get("variables") or [])
+        for k, q in rows:
+            found = []   # (العلامة، النافذة، inside، الموضع، الصفحة)
+            located = False
+            for li in k.get("locus_ids") or []:
+                L = c.entities.get(li)
+                if not L:
+                    continue
+                n = normalize(L.get("excerpt") or "")
+                if not n:
+                    continue
+                s, p = _src(L), L["page"]
+                text = _page(store, s, p - 1)[-600:] + " " + _page(store, s, p) + " " + _page(store, s, p + 1)
+                wins = _split_window(text, n)
+                if wins:
+                    located = True
+                    toks = text.split()
+                else:
+                    toks = n.split()
+                    wins = [(0, len(toks), 0, len(toks))]
+                for lo, hi, ea, eb in wins:
+                    for mk in split_markers(toks[lo:hi]):
+                        a, b = mk["lo"] + lo, mk["hi"] + lo
+                        if b < ea or a >= eb:
+                            continue   # شرطُ التماسّ: التفصيلُ لا يمسّ المقتطف
+                        found.append((mk, " ".join(toks[lo:hi]), ea <= a and b < eb, li, p))
+                if found:
+                    break
+            if not located:
+                census["unlocated"].append(k["id"])
+            if not found:
+                continue
+            census["marked"] += 1
+            rule, vs = _cond_rule(q["ruling"].get("conditions"))
+            vocab = set().union(*(_vocab(mk["vocab"]) for mk, *_ in found))
+            if rule == "other_var" and any(_shares(vocab, _vocab(names.get(v, "").split())) for v in vs):
+                census["by_rule"]["split_var"] += 1
+                continue
+            census["by_rule"][rule] += 1
+            mk, win, inside, li, p = found[0]
+            census["by_kind"][mk["kind"]] = census["by_kind"].get(mk["kind"], 0) + 1
+            sv = next((v for v in mvars if _shares(vocab, _vocab(names.get(v, "").split()))), None)
+            hits.append({"claim": k["id"], "qawl": q["id"], "masala": mid, "holder": q.get("holder"),
+                         "hukm": q["ruling"]["hukm"], "trust": q.get("trust"), "rule": rule,
+                         "cond_vars": {v: names.get(v, "") for v in sorted(vs)},
+                         "marker": mk["kind"], "markers": sorted({x["kind"] for x, *_ in found}),
+                         "where": "inside" if inside else "context", "vocab": sorted(vocab), "split_var": sv,
+                         "masala_vars": {v: names.get(v, "") for v in mvars},
+                         "locus": li, "page": p, "excerpt": (c.entities.get(li) or {}).get("excerpt"), "window": win})
+    return {"hits": hits, "census": census}
+
+
+SPLIT_EXEMPT = ROOT / "qa" / "lint" / "split_exempt.jsonl"
+
+
+def split_rulings_guard(c: Corpus, store: dict | None = None, exempt: set[str] | None = None) -> list[str]:
+    """حارسُ البناء (D-139): لا يُشحن قولٌ يفصّل نصُّه حكمَه («إن كان بحكم حاكم … وإن دفعه بغير حاكم …») وقيدُه
+    لا يقرأ متغيّرَ التفصيل (مطلقٌ، أو ثابت، أو على متغيّرٍ آخر) — فيعرض التطبيقُ حكماً واحداً لحالين.
+    يُربط في `pack.build` لغير dev ككلّ حارس: ‏`from .lint_claims import split_rulings_guard; errs += split_rulings_guard(c)`
+    — ولا يُربط هنا. الإعفاءُ بالدعوى وسببها في `qa/lint/split_exempt.jsonl`."""
+    store = load_store() if store is None else store
+    exempt = _claim_exemptions(SPLIT_EXEMPT) if exempt is None else exempt
+
+    def held(mid: str) -> bool:
+        return any(str(t).endswith(":held") for t in (c.entities.get(mid) or {}).get("tags") or [])
+    rule_ar = {"none": "بلا قيد", "const": "بقيدٍ ثابت", "other_var": "بقيدٍ على متغيّرٍ آخر"}
+    return [f"{h['qawl']}: النصّ يفصّل حكمَه ({h['marker']}) والقولُ {rule_ar[h['rule']]} ({h['claim']}) — "
+            f"{'`recast requeue` بقيد ' + h['split_var'] if h['split_var'] else '`curate hold` (لا متغيّرَ يفصل)'} (D-139)"
+            for h in split_rulings(c, store)["hits"] if h["claim"] not in exempt and not held(h["masala"])]
+
+
 # ─────────────────────────────── التشغيل ───────────────────────────────
 
 
@@ -903,7 +1146,8 @@ def run(pack: str | None = "faraid", base: Path | None = None, store: dict | Non
     return {"holders": holders(c, store, pack), "cut_exceptions": cut_exceptions(c, store, pack),
             "nonbinary": nonbinary(c, pack), "hukm_class": hukm_class(c, pack),
             "unsupported_qualifiers": unsupported_qualifiers(c, store, pack),
-            "exception_conflicts": exception_conflicts(c, store, pack)}
+            "exception_conflicts": exception_conflicts(c, store, pack),
+            "split_rulings": split_rulings(c, store, pack)}
 
 
 def main(argv: list[str]) -> int:
@@ -942,6 +1186,14 @@ def main(argv: list[str]) -> int:
     for x in ec:
         print(f"   ({x['rule']}/{x['strength']}) {x['claim']} {x['hukm']} «{x['holder']}» ⟷ {x['other_claim']} "
               f"{x['other_hukm']} «{x['other_holder']}» — المشتبه {x['suspect']}")
+    sr = r["split_rulings"]
+    cs = sr["census"]
+    print(f"٧ الحكمُ المفصَّل: {len(sr['hits'])} · بعلامة تفصيل {cs['marked']} · بلا قيد {cs['by_rule']['none']} · ثابت "
+          f"{cs['by_rule']['const']} · متغيّرٌ آخر {cs['by_rule']['other_var']} · مقيَّدٌ بمتغيّر التفصيل {cs['by_rule']['split_var']}"
+          f" · غيرُ محدَّد الموضع {len(cs['unlocated'])}")
+    for x in sr["hits"]:
+        print(f"   {x['claim']} [{x['rule']}/{x['marker']}/{x['where']}] {x['hukm']} «{x['holder']}» "
+              f"متغيّرُ التفصيل={x['split_var']} ص{x['page']}")
     if "--json" in opts:
         d = Path(opts["--json"])
         d.mkdir(parents=True, exist_ok=True)

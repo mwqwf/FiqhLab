@@ -1,0 +1,434 @@
+{
+ "hits": [
+  {
+   "claim": "claim:2e59690b4a0b5ce0",
+   "qawl": "qawl:faraid.b146.dhaman_almuqir_lil_thani.hanafi",
+   "masala": "masala:faraid.b146.dhaman_almuqir_lil_thani",
+   "holder": "أبو حنيفة",
+   "hukm": "WAJIB",
+   "trust": "R1",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b146.denied_by_first": "انكار المقر به الاول للمقر به الثاني"
+   },
+   "marker": "shart",
+   "markers": [
+    "bi_ghayr",
+    "shart"
+   ],
+   "where": "inside",
+   "vocab": [
+    "حاكم",
+    "حكم",
+    "دفع",
+    "دفعه",
+    "غير"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b146.denied_by_first": "انكار المقر به الاول للمقر به الثاني"
+   },
+   "locus": "loc:95d5df048562851c",
+   "page": 147,
+   "excerpt": "وقال أبو حنيفة ان كان الدفع بحكم حاكم دفع الى الثاني نصف ما بقي في يده لان حكم الحاكم كالاخذ منه كرها ، وان دفعه بغير حاكم دفع إلى الثاني ثلث جميع المال",
+   "window": "فلا يضمن ، وقيل هذا قياس قول الشافعي وقال ابو حنيفه ان كان الدفع بحكم حاكم دفع الي الثاني نصف ما بقي في يده لان حكم الحاكم كالاخذ منه كرها ، وان دفعه بغير حاكم دفع الي الثاني ثلث جميع المال لانه دفع الي الاول ما ليس له تبرعا ،"
+  },
+  {
+   "claim": "claim:3ffcbeba241b16fa",
+   "qawl": "qawl:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.other.3",
+   "masala": "masala:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar",
+   "holder": "أهل العراق",
+   "hukm": "WAJIB",
+   "trust": "R1",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b154.iqrar_after_denial": "الحكم اللازم تجاه المقر به الثاني بعد الجحد عدم الالزام دفع نصف الباقي دفع ثلث المقبوض تفصيل اهل العراق"
+   },
+   "marker": "shart",
+   "markers": [
+    "shart"
+   ],
+   "where": "context",
+   "vocab": [
+    "ابنين",
+    "ابهر",
+    "احدهما",
+    "اقر",
+    "خاف",
+    "دفعه",
+    "قضاء"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b154.iqrar_after_denial": "الحكم اللازم تجاه المقر به الثاني بعد الجحد عدم الالزام دفع نصف الباقي دفع ثلث المقبوض تفصيل اهل العراق"
+   },
+   "locus": "loc:cadc3fff3ffd324c",
+   "page": 154,
+   "excerpt": "وقال اهل العراق إن كان دفع الى الاول بعضا. دفع إلى الثاني نصف ما بقي في يده وان كان دفعه ابهر قضاء دفع الى الثاني ثلث جميع المال",
+   "window": "وهذا احد الوجوه لاصحاب الشافعي رضي الله عنه وقال اهل العراق ان كان دفع الي الاول بعضا. دفع الي الثاني نصف ما بقي في يده وان كان دفعه ابهر قضاء دفع الي الثاني ثلث جميع المال وان خاف ابنين فاقر احدهما باخ ثم جحده ثم اقر باخر لم"
+  },
+  {
+   "claim": "claim:b0815133f2ce749b",
+   "qawl": "qawl:faraid.b174.irtidad_fii_marad_al_mawt_mirath_al_zawjayn.hanafi",
+   "masala": "masala:faraid.b174.irtidad_fii_marad_al_mawt_mirath_al_zawjayn",
+   "holder": "أبو حنيفة وأبو يوسف",
+   "hukm": "THABIT",
+   "trust": "R1",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b174.irtidad_in_marad_mawt": "وقوع الرده في مرض الموت"
+   },
+   "marker": "shart",
+   "markers": [
+    "shart"
+   ],
+   "where": "inside",
+   "vocab": [
+    "ارتد",
+    "بها",
+    "رثته",
+    "رجل",
+    "غير",
+    "قتل",
+    "مدخول",
+    "مدخولا"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b174.irtidad_in_marad_mawt": "وقوع الرده في مرض الموت"
+   },
+   "locus": "loc:3d30f6340ea3e93d",
+   "page": 176,
+   "excerpt": "وروى اللؤلؤي عن أبي حنيفة اذا ارتد الرجل فقتل على ردته لحق بدار الحرب بانت منه امرأته فان كانت مدخولا بها ورثته",
+   "window": "في عدتها او لحقت بدار الحرب ورثها زوجها وروي اللولوي عن ابي حنيفه اذا ارتد الرجل فقتل علي ردته لحق بدار الحرب بانت منه امراته فان كانت مدخولا بها ورثته اذا كان ذلك قبل انقضاء عدتها ، وان كانت غير مدخول بها"
+  },
+  {
+   "claim": "claim:a26802e0497835a2",
+   "qawl": "qawl:faraid.b174.maseer_mal_al_murtad.zahiri",
+   "masala": "masala:faraid.b174.maseer_mal_al_murtad",
+   "holder": "داود",
+   "hukm": "THABIT",
+   "trust": "R1",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b174.death_on_apostasy": "الموت او القتل علي الرده"
+   },
+   "marker": "shart",
+   "markers": [
+    "shart"
+   ],
+   "where": "inside",
+   "vocab": [
+    "يرثه"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b174.death_on_apostasy": "الموت او القتل علي الرده"
+   },
+   "locus": "loc:5c9a5b06e75da3a4",
+   "page": 175,
+   "excerpt": "وروي عن أحمد رواية أن ماله لاهل دينه الذي اختاره إن كان منه من يرثه وإلا فهو فيء، وبه قال داود",
+   "window": "ينتقل الي ورثته المسلمين كما لو انتقل بالموت وروي عن احمد روايه ان ماله لاهل دينه الذي اختاره ان كان منه من يرثه والا فهو فيء، وبه قال داود ، ورووي عن علقمه وسعيد بن ابي عرووه لانه كافر فورثه اهل"
+  },
+  {
+   "claim": "claim:cfd8268043252c8e",
+   "qawl": "qawl:faraid.b210.mirath_al_asir.other",
+   "masala": "masala:faraid.b210.mirath_al_asir",
+   "holder": "الجمهور",
+   "hukm": "THABIT",
+   "trust": "R1",
+   "rule": "const",
+   "cond_vars": {},
+   "marker": "shart",
+   "markers": [
+    "shart"
+   ],
+   "where": "inside",
+   "vocab": [
+    "انقطع",
+    "حياته",
+    "خبره",
+    "علمت",
+    "وان",
+    "ورث"
+   ],
+   "split_var": null,
+   "masala_vars": {},
+   "locus": "loc:d7f5c660e64a675a",
+   "page": 212,
+   "excerpt": "والاسير كالمفقود اذا انقطع خبره وإن علمت حياته ورث في قول الجمهور",
+   "window": "فصل ) والاسير كالمفقود اذا انقطع خبره وان علمت حياته ورث في قول الجمهور،"
+  },
+  {
+   "claim": "claim:8184f4e448ea310d",
+   "qawl": "qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.maliki",
+   "masala": "masala:faraid.b295.tawaruth_al_gharqa_wal_hadma",
+   "holder": "مالك",
+   "hukm": "MUNTAFI",
+   "trust": "R2",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b295.unknown_order_of_death": "جهل المتقدم موتا بين المتوارثين المتوفين معا"
+   },
+   "marker": "shart",
+   "markers": [
+    "shart"
+   ],
+   "where": "context",
+   "vocab": [
+    "انوا",
+    "اهل",
+    "بقي",
+    "جميعا",
+    "ذهب",
+    "لمن",
+    "ميراث",
+    "ميراثهم"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b295.unknown_order_of_death": "جهل المتقدم موتا بين المتوارثين المتوفين معا"
+   },
+   "locus": "loc:605482498b6d0673",
+   "page": 297,
+   "excerpt": "فذهب مالك وأهل المدينة الى أنهم لا يورث بعضهم من بعضهم وان ميراثهم جميعاً لمن بقى من قرابتهم الوارثين أو لبيت المال",
+   "window": "قبل صاحبه كيف يتوارثون اذا كانوا اهل ميراث فذهب مالك واهل المدينه الي انهم لا يورث بعضهم من بعضهم وان ميراثهم جميعا لمن بقي من قرابتهم الوارثين او لبيت المال ان لم تكن لهم قرابه ترث وبه"
+  },
+  {
+   "claim": "claim:03d5036f1c4d946b",
+   "qawl": "qawl:faraid.b304.jarr_al_jadd_wala_hafadatihi.other",
+   "masala": "masala:faraid.b304.jarr_al_jadd_wala_hafadatihi",
+   "holder": "الكوفيون",
+   "hukm": "MANI",
+   "trust": "R1",
+   "rule": "const",
+   "cond_vars": {},
+   "marker": "shart_lam",
+   "markers": [
+    "shart_lam"
+   ],
+   "where": "context",
+   "vocab": [
+    "احري",
+    "الجد",
+    "انما",
+    "لاء",
+    "لاب",
+    "يثبت"
+   ],
+   "split_var": null,
+   "masala_vars": {},
+   "locus": "loc:9f86a16527655274",
+   "page": 305,
+   "excerpt": "وخالفه فى ذلك الكوفيون واعتمد وا فى ذلك على أن ولاء الجد انما يثبت لمعتق الجد على البنين من جهة الاب",
+   "window": "قال الشافعي وخالفه في ذلك الكوفيون واعتمد وا في ذلك علي ان ولاء الجد انما يثبت لمعتق الجد علي البنين من جهه الاب واذا لم يكن للاب ولاء فاحري ان لا يكون للجد وعمده الفريق"
+  },
+  {
+   "claim": "claim:c6240ce184b360a7",
+   "qawl": "qawl:faraid.b304.wala_al_saibah.other.2",
+   "masala": "masala:faraid.b304.wala_al_saibah",
+   "holder": "طائفة (الليث والأوزاعي)",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "rule": "const",
+   "cond_vars": {},
+   "marker": "shart_lam",
+   "markers": [
+    "shart_lam"
+   ],
+   "where": "inside",
+   "vocab": [
+    "احدا",
+    "حيث",
+    "شاء",
+    "لاءه",
+    "لاوه",
+    "يجعل",
+    "يوال"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b304.intended_usual_itq": "هل قصد بسايبه معني العتق المعتاد؟"
+   },
+   "locus": "loc:bf31024d981f758c",
+   "page": 304,
+   "excerpt": "وقالت طائفة له أن يجعل ولاءه حيث شاء وان لم يوال أحداً كان ولاؤه للمسلمين وبه قال الليث والاوزاعى",
+   "window": "قال احمد وداود وابو ثور وقالت طايفه له ان يجعل ولاءه حيث شاء وان لم يوال احدا كان ولاوه للمسلمين وبه قال الليث والاوزاعي وكان ابراهيم والشعبي يقولان لا باس ببيع ولاء السايبه وهبته وحجه هولاء"
+  },
+  {
+   "claim": "claim:5e99a7bfa79a0d44",
+   "qawl": "qawl:faraid.b70.fard_for_sole_sisters_with_grandfather.other.2",
+   "masala": "masala:faraid.b70.fard_for_sole_sisters_with_grandfather",
+   "holder": "علي وابن مسعود",
+   "hukm": "THABIT",
+   "trust": "R1",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b70.sole_sisters_with_grandfather": "كون الاخوات متفردات بلا اخوه ذكور مع الجد"
+   },
+   "marker": "shart",
+   "markers": [
+    "shart"
+   ],
+   "where": "context",
+   "vocab": [
+    "ابن",
+    "اما",
+    "انوا",
+    "عصبه",
+    "عليا",
+    "مسعود",
+    "يفرضان"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b70.sole_sisters_with_grandfather": "كون الاخوات متفردات بلا اخوه ذكور مع الجد"
+   },
+   "locus": "loc:a5240e4806f3c360",
+   "page": 73,
+   "excerpt": "فأما ان كن أخوات متفردات فان عليا وابن مسعود يفرضان لهن فروضهن ثم يعطيان الجد ما بقي",
+   "window": "وعلي وعبد الله اذا كانوا عصبه فاما ان كن اخوات متفردات فان عليا وابن مسعود يفرضان لهن فروضهن ثم يعطيان الجد ما بقي ( مسيله )"
+  },
+  {
+   "claim": "claim:76583f9d42fa1afb",
+   "qawl": "qawl:faraid.b86.idlaw_bi_jamaah_sabaqa_baduhum_min_jihatayn.other.2",
+   "masala": "masala:faraid.b86.idlaw_bi_jamaah_sabaqa_baduhum_min_jihatayn",
+   "holder": "ضرار بن صرد",
+   "hukm": "THABIT",
+   "trust": "R1",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b86.rule_type": "قاعده الحكم عند التفاوت من جهتين التنزيل مطلقا الاسبق اولي مشروط بالحجب"
+   },
+   "marker": "shart_lam",
+   "markers": [
+    "shart_lam"
+   ],
+   "where": "inside",
+   "vocab": [
+    "اذا",
+    "اسقط",
+    "بعيد",
+    "قريب",
+    "نزل",
+    "يسقطله"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b86.rule_type": "قاعده الحكم عند التفاوت من جهتين التنزيل مطلقا الاسبق اولي مشروط بالحجب"
+   },
+   "locus": "loc:07207d268ed96b41",
+   "page": 89,
+   "excerpt": "وقال ضرار ابن صرد ان كان البعيد إذا نزل أسقط القريب فالقريب اولى وإن لم يكن يسقطله نزل البعيد حتى يلحق بالوارث",
+   "window": "الثوري ومحمد بن سالم والحسن بن صالح ، وقال ضرار ابن صرد ان كان البعيد اذا نزل اسقط القريب فالقريب اولي وان لم يكن يسقطله نزل البعيد حتي يلحق بالوارث ،"
+  },
+  {
+   "claim": "claim:66cc7ab4d9072c79",
+   "qawl": "qawl:faraid.b86.infirad_dhi_rahm.other",
+   "masala": "masala:faraid.b86.infirad_dhi_rahm",
+   "holder": "جميع من ورثهم",
+   "hukm": "THABIT",
+   "trust": "R1",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b86.sole_heir": "انفراد ذي الرحم بالتركه"
+   },
+   "marker": "shart",
+   "markers": [
+    "shart"
+   ],
+   "where": "context",
+   "vocab": [
+    "احد",
+    "انفرد",
+    "انوا",
+    "جماعه",
+    "ذوي",
+    "يخل"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b86.sole_heir": "انفراد ذي الرحم بالتركه"
+   },
+   "locus": "loc:9266dc2fb3f87e8c",
+   "page": 88,
+   "excerpt": "إذا انفرد أحد من ذوي الارحام أخذ المال كله في قول جميع من ورثهم",
+   "window": "فصل ) اذا انفرد احد من ذوي الارحام اخذ المال كله في قول جميع من ورثهم وان كانوا جماعه لم يخل اما ان يدلوا بشخص واحد او بجماعه"
+  },
+  {
+   "claim": "claim:67aeedfcd7d5a0a8",
+   "qawl": "qawl:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain.other.2",
+   "masala": "masala:faraid.b90.kaifiyyat_tawreeth_dawi_al_arham_maa_zawjain",
+   "holder": "يحيى بن آدم وضرار بن صرد",
+   "hukm": "MUNTAFI",
+   "trust": "R1",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b90.spouse_present": "وجود احد الزوجين"
+   },
+   "marker": "bi_ghayr",
+   "markers": [
+    "bi_ghayr"
+   ],
+   "where": "context",
+   "vocab": [
+    "حجب"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b90.spouse_present": "وجود احد الزوجين"
+   },
+   "locus": "loc:6bdc70435fae81a4",
+   "page": 93,
+   "excerpt": "وقال يحيي بن آدم وضرار يقسم المال البقي بينهم على قدر سهام من يدلون به مع أحد الزوجين على الحجب والعول",
+   "window": "ومحمد بن الحسن والاولوي وعامه من ورثهم ، وقال يحيي بن ادم وضرار يقسم المال البقي بينهم علي قدر سهام من يدلون به مع احد الزوجين علي الحجب والعولم نفرض للزوج فرضه كاملا من غير حجب ولاعول ثم يقسم الباقي بينهم"
+  },
+  {
+   "claim": "claim:24d0e57953855406",
+   "qawl": "qawl:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham.other.4",
+   "masala": "masala:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham",
+   "holder": "محمد بن الحسن الشيباني",
+   "hukm": "JAIZ",
+   "trust": "R1",
+   "rule": "other_var",
+   "cond_vars": {
+    "var:faraid.b94.has_male_and_female_children": "وجود اولاد ذكور واناث"
+   },
+   "marker": "shart",
+   "markers": [
+    "shart"
+   ],
+   "where": "inside",
+   "vocab": [
+    "انثي",
+    "جعل",
+    "ذكرا",
+    "رمن",
+    "مدلي"
+   ],
+   "split_var": null,
+   "masala_vars": {
+    "var:faraid.b94.has_male_and_female_children": "وجود اولاد ذكور واناث"
+   },
+   "locus": "loc:5ee41c03d48d8436",
+   "page": 97,
+   "excerpt": "وجعل محمد بن الحسن من أدلى بابن ابنا وان كان أنثي ، رمن أدلى بالانثى أنثى وان كان ذكراً وجعل المدلى بهم بعد المدائن ثم قسم بينهم على عددهم",
+   "window": "مثل حظ الا ثيين كار اولاد البنين : وجعل محمد بن الحسن من ادلي بابن ابنا وان كان انثي ، رمن ادلي بالانثي انثي وان كان ذكرا وجعل المدلي بهم بعد المداين ثم قسم بينهم علي عددهم فما اصاب ولد الابن قسمه بينهم للذكر مثل حظ الاثيين و اصاب"
+  }
+ ],
+ "census": {
+  "marked": 20,
+  "by_rule": {
+   "none": 0,
+   "const": 3,
+   "other_var": 10,
+   "split_var": 7
+  },
+  "by_kind": {
+   "shart": 9,
+   "shart_lam": 3,
+   "bi_ghayr": 1
+  },
+  "unlocated": []
+ }
+}

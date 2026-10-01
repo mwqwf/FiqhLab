@@ -9,7 +9,7 @@ from fiqhlab_factory.arabic import normalize
 from fiqhlab_factory.claims import Corpus
 
 
-def corpus(aqwal: list[dict], question: str = "هل يرث الجد مع الإخوة؟") -> Corpus:
+def corpus(aqwal: list[dict], question: str = "هل يرث الجد مع الإخوة؟", variables: dict[str, str] | None = None) -> Corpus:
     """مسألةٌ واحدة وأقوالُها، كلُّ قولٍ بدعوى نشطة وموضعٍ في المغني."""
     c = Corpus()
 
@@ -17,8 +17,12 @@ def corpus(aqwal: list[dict], question: str = "هل يرث الجد مع الإ�
         c.entities[e["id"] if "id" in e else e["key"]] = e
         c.types[e["id"] if "id" in e else e["key"]] = t
 
-    put("Masala", {"id": "masala:faraid.m1", "question_key": "text:m1.q", "status": "active", "variables": []})
+    put("Masala", {"id": "masala:faraid.m1", "question_key": "text:m1.q", "status": "active",
+                   "variables": sorted(variables or {})})
     put("Text", {"id": "text:m1.q.ar", "key": "text:m1.q", "lang": "ar", "body": question})
+    for vid, name in (variables or {}).items():   # متغيّراتٌ اختياريّة باسمها العربيّ (D-139)
+        put("Variable", {"id": vid, "name_key": f"text:{vid}.name", "type": "bool"})
+        put("Text", {"id": f"text:{vid}.name.ar", "key": f"text:{vid}.name", "lang": "ar", "body": name})
     for i, a in enumerate(aqwal):
         qid, cid, lid = f"qawl:faraid.m1.q{i}", f"claim:c{i}", f"loc:l{i}"
         put("Locus", {"id": lid, "source_id": f"src:{a.get('source', 'al-mughni')}", "page": a.get("page", 10),
@@ -26,7 +30,8 @@ def corpus(aqwal: list[dict], question: str = "هل يرث الجد مع الإ�
         put("Claim", {"id": cid, "kind": "attribution", "subject_ref": qid, "locus_ids": [lid],
                       "status": a.get("status", "active"), "extractor": {"model": "m"}})
         put("Qawl", {"id": qid, "masala_id": "masala:faraid.m1", "madhhab": a.get("madhhab", "other"),
-                     "holder": a.get("holder"), "ruling": {"hukm": a.get("hukm", "THABIT"), "conditions": {"const": True}},
+                     "holder": a.get("holder"), "ruling": {"hukm": a.get("hukm", "THABIT"),
+                                                         "conditions": a.get("conditions", {"const": True})},
                      "trust": "R1", "claims": [cid]})
     return c
 
@@ -323,3 +328,73 @@ class RiwayaHeadTest(unittest.TestCase):
         from fiqhlab_factory.lint_claims import split_holder
         from fiqhlab_factory.arabic import normalize
         self.assertEqual([normalize("أبي طالب")], split_holder(normalize("رواية أبي طالب")))
+
+
+class SplitRulings(unittest.TestCase):
+    """الحكمُ المفصَّل (D-139): النصّ يفصّل والقولُ مطلقٌ أو مقيَّدٌ بغير متغيّر التفصيل."""
+    EX = ("وقال أبو حنيفة إن كان الدفع بحكم حاكم دفع إلى الثاني نصف ما بقي في يده لأن حكم الحاكم كالأخذ منه كرهاً ، "
+          "وإن دفعه بغير حاكم دفع إلى الثاني ثلث جميع المال")
+    Q = "إذا أقر الابن بأخ ثم أقر بآخر وأنكره الأول، فهل يلزم المقر ضمان حق الثاني؟"
+    DENIED = {"var:m1.denied": "إنكار المقر به الأول للمقر به الثاني"}
+    HAKIM = {"var:m1.hakim": "الدفع بحكم حاكم"}
+
+    def run_on(self, conditions, variables, excerpt=None, page=None):
+        c = corpus([{"holder": "أبو حنيفة", "hukm": "WAJIB", "excerpt": excerpt or self.EX, "conditions": conditions}],
+                   question=self.Q, variables=variables)
+        return c, store({10: page or ("فصل " + self.EX + ". ولنا أنه أقر بما يجب عليه")})
+
+    def test_2e59690b_mutation_fires_and_guard_blocks(self):
+        """طفرة الهدف: قيدٌ على «إنكار الأول» والنصّ يفصّل بالحاكم ⇐ other_var بلا متغيّر تفصيل ⇐ hold."""
+        c, s = self.run_on({"var": "var:m1.denied", "op": "eq", "value": True}, self.DENIED)
+        h = L.split_rulings(c, s)["hits"]
+        self.assertEqual([(x["rule"], x["split_var"]) for x in h], [("other_var", None)])
+        self.assertIn("shart", h[0]["markers"])
+        self.assertIn("bi_ghayr", h[0]["markers"])
+        g = L.split_rulings_guard(c, s, exempt=set())
+        self.assertEqual(len(g), 1)
+        self.assertIn("curate hold", g[0])
+
+    def test_const_fires_and_points_to_existing_split_var(self):
+        c, s = self.run_on({"const": True}, {**self.DENIED, **self.HAKIM})
+        h = L.split_rulings(c, s)["hits"]
+        self.assertEqual([(x["rule"], x["split_var"]) for x in h], [("const", "var:m1.hakim")])
+
+    def test_condition_on_the_split_variable_is_silent(self):
+        c, s = self.run_on({"var": "var:m1.hakim", "op": "eq", "value": True}, {**self.DENIED, **self.HAKIM})
+        r = L.split_rulings(c, s)
+        self.assertEqual((r["hits"], r["census"]["by_rule"]["split_var"]), ([], 1))
+
+    def test_no_marker_is_silent(self):
+        ex = "وقال أبو حنيفة يدفع إلى الثاني نصف ما بقي في يده"
+        c, s = self.run_on({"const": True}, {}, excerpt=ex, page="فصل " + ex + ". ولنا أنه أقر")
+        self.assertEqual(L.split_rulings(c, s)["hits"], [])
+
+    def test_second_branch_beyond_the_comma_is_seen(self):
+        """المقتطفُ مبتورٌ قبل الفرع الثاني: «،» لا تقطع النافذة فيُرى «وإن دفعه بغير حاكم»."""
+        ex = "وقال أبو حنيفة إن كان الدفع بحكم حاكم دفع إلى الثاني نصف ما بقي في يده"
+        c, s = self.run_on({"const": True}, {}, excerpt=ex,
+                           page="فصل " + ex + " ، وإن دفعه بغير حاكم دفع إلى الثاني ثلث جميع المال. ولنا")
+        self.assertEqual([x["where"] for x in L.split_rulings(c, s)["hits"]], ["context"])
+
+    def test_split_after_a_hard_boundary_does_not_touch(self):
+        """تفصيلٌ في جملةٍ تالية بعد «.» لا يخصّ المقتطف."""
+        ex = "وقال أبو حنيفة يدفع إلى الثاني نصف ما بقي"
+        c, s = self.run_on({"const": True}, {}, excerpt=ex,
+                           page="فصل " + ex + ". فإن كان الدفع بحكم حاكم فكذا وإن دفعه بغير حاكم فكذا")
+        self.assertEqual(L.split_rulings(c, s)["hits"], [])
+
+    def test_wa_in_lam_and_otherwise_markers(self):
+        toks = normalize("فإن لاعنت لم ترث وإن لم تلاعن ورثت").split()
+        self.assertIn("shart_lam", [m["kind"] for m in L.split_markers(toks)])
+        toks = normalize("فإن كان عالماً بذلك فلا شيء له وإلا رجع عليه").split()
+        self.assertIn("shart", [m["kind"] for m in L.split_markers(toks)])
+        toks = normalize("في حال الحياة يرث وفي حال الموت لا يرث").split()
+        self.assertIn("hal", [m["kind"] for m in L.split_markers(toks)])
+        toks = normalize("إن الأخ يرث وأن الجد يحجبه").split()
+        self.assertEqual(L.split_markers(toks), [], "«إنّ/أنّ» المجرّدة ليست شرطاً")
+
+    def test_exemption_and_held_masala_silence_the_guard(self):
+        c, s = self.run_on({"const": True}, {})
+        self.assertEqual(L.split_rulings_guard(c, s, exempt={"claim:c0"}), [])
+        c.entities["masala:faraid.m1"]["tags"] = ["value_question:held"]
+        self.assertEqual(L.split_rulings_guard(c, s, exempt=set()), [])
