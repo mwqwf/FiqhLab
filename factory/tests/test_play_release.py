@@ -334,6 +334,84 @@ class StoreImagesTest(unittest.TestCase):
         self.assertEqual(("ar", "sent"), (r["images_lang"], r["review"]))
 
 
+class EnglishShotsTest(unittest.TestCase):
+    """الصفحةُ الإنجليزية كانت تعرض اللقطاتِ العربية: الصورُ تُرفع للغة الافتراضية وحدها.
+    صارت لقطاتُ `store_assets/screenshots_en` تُرفع إلى en-US (تُمحى أوّلاً)، والأيقونةُ والغلافُ للافتراضية وحدها."""
+
+    AR = {"language": "ar", "title": "t", "shortDescription": "s", "fullDescription": "f"}
+    EN = {"language": "en-US", "title": "t", "shortDescription": "s", "fullDescription": "f"}
+
+    def routes(self, en_listing=200):
+        return EDIT + [
+            ("PUT", r"^/edits/E1/listings/ar$", 200, {}),
+            ("PUT", r"^/edits/E1/listings/en-US$", en_listing, {"error": "x"}),
+            ("GET", r"^/edits/E1/details$", 200, {"defaultLanguage": "ar"}),
+            ("DELETE", r"^/edits/E1/listings/(ar|en-US)/phoneScreenshots$", 200, {}),
+            ("POST", r"^/edits/E1/listings/ar/(icon|featureGraphic|phoneScreenshots)\?uploadType=media$", 200, {}),
+            ("POST", r"^/edits/E1/listings/en-US/phoneScreenshots\?uploadType=media$", 200, {}),
+            ("POST", r"^/edits/E1:commit$", 200, {"id": "E1"}),
+        ]
+
+    def test_committed_english_shots_meet_play_rules(self):
+        loc = pr.store_images_localized()
+        self.assertEqual(["en-US"], list(loc))
+        self.assertEqual(6, len(loc["en-US"]))
+        self.assertEqual({"phoneScreenshots"}, {k for k, _ in loc["en-US"]}, "لا أيقونةَ ولا غلافَ للإنجليزية")
+        ar = [f.name for k, f in pr.store_images() if k == "phoneScreenshots"]
+        self.assertEqual(ar, [f.name for _, f in loc["en-US"]], "لكلّ لقطةٍ عربيةٍ مقابلُها بالاسم والترتيب")
+        for _, f in loc["en-US"]:
+            head = f.read_bytes()[:26]
+            self.assertEqual((1080, 1920, 2), (int.from_bytes(head[16:20], "big"),
+                                               int.from_bytes(head[20:24], "big"), head[25]), f.name)
+
+    def test_alpha_or_missing_english_folder(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            shutil.copytree(pr.STORE_ASSETS, base, dirs_exist_ok=True)
+            shot = base / "screenshots_en/01-reference.png"
+            b = bytearray(shot.read_bytes()); b[25] = 6; shot.write_bytes(bytes(b))
+            with self.assertRaises(SystemExit):
+                pr.store_images_localized(base)
+            shutil.rmtree(base / "screenshots_en")
+            self.assertEqual({}, pr.store_images_localized(base), "بلا مجلّدٍ تقع الإنجليزيةُ على الافتراضية")
+
+    def test_listing_puts_english_shots_on_en_us_after_deleting_them(self):
+        p, g = play(self.routes())
+        items, loc = pr.store_images(), pr.store_images_localized()
+        r = pr.listing(p, {"ar": self.AR, "en-US": self.EN}, items, loc)
+        paths = [f"{m} {x}" for m, x in g.methods()]
+        en_posts = [x for x in paths if x.startswith("POST /edits/E1/listings/en-US/")]
+        self.assertEqual(["POST /edits/E1/listings/en-US/phoneScreenshots"] * 6, en_posts)
+        self.assertLess(paths.index("DELETE /edits/E1/listings/en-US/phoneScreenshots"),
+                        paths.index("POST /edits/E1/listings/en-US/phoneScreenshots"), "تُمحى قبل رفعها")
+        self.assertLess(paths.index("PUT /edits/E1/listings/en-US"),
+                        paths.index("DELETE /edits/E1/listings/en-US/phoneScreenshots"), "النصُّ قبل الصور")
+        for kind in ("icon", "featureGraphic"):
+            self.assertEqual(1, sum(x.endswith(f"/{kind}") for x in paths), f"{kind} للافتراضية وحدها")
+        uploaded = [c[2] for c in g.calls if c[0] == "POST" and "/en-US/phoneScreenshots" in c[1]]
+        self.assertEqual([f.read_bytes() for _, f in loc["en-US"]], uploaded, "اللقطاتُ الإنجليزيةُ نفسُها بترتيبها")
+        self.assertEqual(len(items) + 6, len(r["images"]))
+        self.assertEqual(("ar", "sent"), (r["images_lang"], r["review"]))
+
+    def test_upload_carries_english_shots_too(self):
+        aab = b"PK-fake-bundle"
+        p, g = play(self.routes() + [
+            ("POST", r"^/edits/E1/bundles\?uploadType=media$", 200, {"versionCode": 2, "sha256": pr.sha256(aab)}),
+            ("PUT", r"^/edits/E1/tracks/alpha$", 200, {}),
+        ])
+        r = pr.upload(p, aab, "alpha", "draft", {"ar": self.AR, "en-US": self.EN},
+                      images=pr.store_images(), localized=pr.store_images_localized())
+        self.assertEqual(6, sum(x.startswith("en-US/phoneScreenshots:") for x in r["images"]))
+
+    def test_rejected_english_listing_skips_its_shots_not_the_edit(self):
+        p, g = play(self.routes(en_listing=400))
+        r = pr.listing(p, {"ar": self.AR, "en-US": self.EN}, pr.store_images(), pr.store_images_localized())
+        self.assertFalse(any("/en-US/phoneScreenshots" in x for _, x in g.methods()), "لا صفحةَ تحملها")
+        self.assertEqual("sent", r["review"])
+        self.assertEqual(1, len(r["listings_failed"]))
+
+
 class UnsupportedListingLangTest(unittest.TestCase):
     def test_play_unsupported_languages_are_skipped_with_reason(self):
         import tempfile

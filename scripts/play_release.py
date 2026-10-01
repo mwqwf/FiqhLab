@@ -6,7 +6,8 @@
   datasafety submit --receipt-dir   POST applications/{pkg}/dataSafety؛ إيصالٌ عند 200/204 وإلا خروجٌ بخطأ
   preflight --track                 قبل البناء: هل versionCode مرفوعٌ من قبل؟ (edit يُحذف)
   upload --aab --track --status     edit واحد: الحزمة ← المسار ← صفحاتُ المتجر وصورُها ← commit
-  listing                           edit واحد بلا حزمة: صفحاتُ المتجر وصورُها (الأيقونة والغلاف واللقطات) ← commit
+  listing                           edit واحد بلا حزمة: صفحاتُ المتجر وصورُها (الأيقونة والغلاف واللقطات،
+                                    ولقطاتُ en-US من store_assets/screenshots_en إن وُجد) ← commit
   products                          الاشتراك وخطّتاه وعرضُ التجربة ومنتجُ المؤسسين: قراءةٌ ثم إنشاءُ الغائب وحده
   verify --track                    edit جديد ← tracks.get ← طباعةُ versionCode والحالة ← حذفُ edit
 
@@ -429,11 +430,8 @@ def release_notes(base: Path = WHATSNEW) -> list[dict]:
     return out
 
 
-def store_images(base: Path = STORE_ASSETS) -> list[tuple[str, Path]]:
-    """صورُ المتجر بشروط Play: أيقونةٌ 512 بقناة شفافية (32-bit)، وغلافٌ 1024×500 ولقطاتٌ بلا شفافية (24-bit)."""
-    shots = sorted((base / "screenshots").glob("*.png"))
-    items = [("icon", base / "icon_512_rgba.png"), ("featureGraphic", base / "feature_1024x500.png")]
-    items += [("phoneScreenshots", f) for f in shots]
+def _image_faults(items: list[tuple[str, Path]], shots: int) -> list[str]:
+    """شروطُ Play: أيقونةٌ 512 بقناة شفافية (32-bit)، وغلافٌ 1024×500 ولقطاتٌ بلا شفافية (24-bit) ونسبةٍ ≤ 2:1."""
     bad = []
     for kind, f in items:
         if not f.is_file():
@@ -451,23 +449,58 @@ def store_images(base: Path = STORE_ASSETS) -> list[tuple[str, Path]]:
             bad.append(f"{f.name}: الغلاف 1024×500 بلا شفافية")
         elif kind == "phoneScreenshots" and (alpha or max(w, h) > 2 * min(w, h) or min(w, h) < 320):
             bad.append(f"{f.name}: اللقطة بلا شفافية ونسبةٍ ≤ 2:1")
-    if not 2 <= len(shots) <= 8:
-        bad.append(f"اللقطات {len(shots)} (يلزم 2–8)")
+    if not 2 <= shots <= 8:
+        bad.append(f"اللقطات {shots} (يلزم 2–8)")
+    return bad
+
+
+def store_images(base: Path = STORE_ASSETS) -> list[tuple[str, Path]]:
+    """صورُ اللغة الافتراضية: الأيقونةُ والغلافُ واللقطاتُ العربية. والمخالفُ يُوقف قبل أيّ نداء."""
+    shots = sorted((base / "screenshots").glob("*.png"))
+    items = [("icon", base / "icon_512_rgba.png"), ("featureGraphic", base / "feature_1024x500.png")]
+    items += [("phoneScreenshots", f) for f in shots]
+    bad = _image_faults(items, len(shots))
     if bad:
         raise SystemExit("⛔ صورُ المتجر لا تطابق شروط Play: " + " · ".join(bad))
     return items
 
 
-def put_images(play: Play, edit: str, items: list[tuple[str, Path]]) -> tuple[str, list[str]]:
-    """إلى اللغة الافتراضية وحدها، وبقيّةُ اللغات تقع عليها. اللقطاتُ تُمحى أوّلاً فلا تتكرّر."""
+# لقطاتٌ مترجمةٌ لصفحة لغةٍ بعينها: <لغة Play> ← مجلّدُها في store_assets. وبلا مجلّدٍ تقع اللغةُ على الافتراضية.
+LOCALIZED_SHOTS = {"en-US": "screenshots_en"}
+
+
+def store_images_localized(base: Path = STORE_ASSETS) -> dict[str, list[tuple[str, Path]]]:
+    """لقطاتُ اللغات غيرِ الافتراضية بشروط اللقطات نفسِها (لا أيقونةَ ولا غلاف: تلك للافتراضية وحدها)."""
+    out: dict[str, list[tuple[str, Path]]] = {}
+    bad = []
+    for lang, folder in LOCALIZED_SHOTS.items():
+        if not (base / folder).is_dir():
+            continue
+        shots = sorted((base / folder).glob("*.png"))
+        items = [("phoneScreenshots", f) for f in shots]
+        bad += [f"{folder}/{x}" for x in _image_faults(items, len(shots))]
+        out[lang] = items
+    if bad:
+        raise SystemExit("⛔ اللقطاتُ المترجمة لا تطابق شروط Play: " + " · ".join(bad))
+    return out
+
+
+def put_images(play: Play, edit: str, items: list[tuple[str, Path]],
+               localized: dict[str, list[tuple[str, Path]]] | None = None) -> tuple[str, list[str]]:
+    """الأيقونةُ والغلافُ واللقطاتُ إلى اللغة الافتراضية، ولكلّ لغةٍ في `localized` لقطاتُها وحدها.
+    وبقيّةُ اللغات تقع على الافتراضية. لقطاتُ كلّ لغةٍ تُمحى أوّلاً فلا تتكرّر."""
     _, det = play.call("GET", f"edits/{edit}/details", what="edits.details.get")
     lang = det.get("defaultLanguage") or "ar"
-    play.call("DELETE", f"edits/{edit}/listings/{lang}/phoneScreenshots", what="edits.images.deleteall")
     done = []
-    for kind, f in items:
-        play.call("POST", f"edits/{edit}/listings/{lang}/{kind}", raw=f.read_bytes(), upload=True,
-                  params={"uploadType": "media"}, content_type="image/png", what=f"edits.images.upload {kind}")
-        done.append(f"{kind}:{f.name}")
+    plan = [(lang, items)] + [(l, x) for l, x in (localized or {}).items() if l != lang]
+    for target, group in plan:
+        play.call("DELETE", f"edits/{edit}/listings/{target}/phoneScreenshots",
+                  what=f"edits.images.deleteall {target}")
+        for kind, f in group:
+            play.call("POST", f"edits/{edit}/listings/{target}/{kind}", raw=f.read_bytes(), upload=True,
+                      params={"uploadType": "media"}, content_type="image/png",
+                      what=f"edits.images.upload {target} {kind}")
+            done.append(f"{kind}:{f.name}" if target == lang else f"{target}/{kind}:{f.name}")
     return lang, done
 
 
@@ -480,6 +513,11 @@ def _put_listings(play: Play, edit: str, listings: dict[str, dict]) -> tuple[lis
         except PlayError as e:
             failed.append(f"{lang}: HTTP {e.status} {e.body[:200]}")
     return done, failed
+
+
+def _with_listing(localized: dict | None, done: list[str]) -> dict:
+    """لقطاتُ لغةٍ رفضت Google نصَّ صفحتها لا تُرفع: لا صفحةَ تحملها فيسقط الـedit كلُّه بـ404."""
+    return {l: x for l, x in (localized or {}).items() if l in done}
 
 
 def _commit(play: Play, edit: str) -> str:
@@ -495,13 +533,14 @@ def _commit(play: Play, edit: str) -> str:
         raise
 
 
-def listing(play: Play, listings: dict[str, dict], items: list[tuple[str, Path]]) -> dict:
+def listing(play: Play, listings: dict[str, dict], items: list[tuple[str, Path]],
+            localized: dict[str, list[tuple[str, Path]]] | None = None) -> dict:
     """صفحةُ المتجر وصورُها وحدها في edit واحد، بلا حزمةٍ ولا مسار: لا يمسّ إصداراً ينتظر الطرح."""
     edit = play.edit_insert()
     committed = False
     try:
         done, failed = _put_listings(play, edit, listings)
-        lang, images = put_images(play, edit, items)
+        lang, images = put_images(play, edit, items, _with_listing(localized, done))
         review = _commit(play, edit)
         committed = True
         return {"listings": done, "listings_failed": failed, "images_lang": lang, "images": images, "review": review}
@@ -511,7 +550,8 @@ def listing(play: Play, listings: dict[str, dict], items: list[tuple[str, Path]]
 
 
 def upload(play: Play, aab: bytes, track: str, status: str, listings: dict[str, dict],
-           notes: list[dict] | None = None, images: list[tuple[str, Path]] | None = None) -> dict:
+           notes: list[dict] | None = None, images: list[tuple[str, Path]] | None = None,
+           localized: dict[str, list[tuple[str, Path]]] | None = None) -> dict:
     edit = play.edit_insert()
     committed = False
     try:
@@ -525,7 +565,7 @@ def upload(play: Play, aab: bytes, track: str, status: str, listings: dict[str, 
                                                     **({"releaseNotes": notes} if notes else {}))]},
                   what="edits.tracks.update")
         done, failed = _put_listings(play, edit, listings)
-        img = put_images(play, edit, images)[1] if images else []
+        img = put_images(play, edit, images, _with_listing(localized, done))[1] if images else []
         review = _commit(play, edit)
         committed = True
         return {"version_code": vc, "track": track, "status": status, "listings": done,
@@ -811,7 +851,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "upload":
         listings, skipped = load_listings(a.listings_dir)
-        r = upload(_play(), a.aab.read_bytes(), a.track, a.status, listings, release_notes(), store_images())
+        r = upload(_play(), a.aab.read_bytes(), a.track, a.status, listings, release_notes(), store_images(),
+                   store_images_localized())
         lines = [f"### الرفعُ إلى Play ✓ — versionCode {r['version_code']} على {r['track']} ({r['status']})",
                  f"- المراجعة: {'أُرسلت' if r['review'] == 'sent' else '⚠️ لم تُرسل (changesNotSentForReview) — إقراراتُ Console ناقصة'}",
                  f"- sha256 الحزمة: `{r['aab_sha256']}`",
@@ -823,7 +864,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "listing":
         listings, skipped = load_listings(a.listings_dir)
-        r = listing(_play(), listings, store_images())
+        r = listing(_play(), listings, store_images(), store_images_localized())
         lines = ["### صفحةُ المتجر وصورُها ✓ (بلا حزمة)",
                  f"- المراجعة: {'أُرسلت' if r['review'] == 'sent' else '⚠️ لم تُرسل (changesNotSentForReview)'}",
                  f"- النصوص ({len(r['listings'])}): {', '.join(r['listings'])}",
