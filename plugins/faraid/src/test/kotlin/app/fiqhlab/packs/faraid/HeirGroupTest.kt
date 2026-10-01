@@ -23,7 +23,7 @@ class HeirGroupTest {
         assertEquals(listOf(Heir.HUSBAND, Heir.WIFE), g[HeirGroup.SPOUSES])
         assertEquals(listOf(Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA), g[HeirGroup.SPECIAL])
         assertEquals(5, g[HeirGroup.FURU]!!.size)
-        assertEquals(5, g[HeirGroup.USUL]!!.size)
+        assertEquals(6, g[HeirGroup.USUL]!!.size)
         assertEquals(11, g[HeirGroup.HAWASHI]!!.size)
         // ذوو الأرحام: الأصنافُ التسعة المدعومة والعامُّ الذي يُعلَن ولا يُقسَم
         assertEquals(DhawuAlArham.ALL.toSet() + Heir.DHU_RAHM, g[HeirGroup.ARHAM]!!.toSet())

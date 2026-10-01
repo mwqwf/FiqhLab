@@ -79,6 +79,7 @@ object Faraid {
             (c[MAFQUD] ?: 0) > 0 -> return Solution(unsupported = Unsupported.MAFQUD)
             (c[KHUNTHA] ?: 0) > 0 -> return Solution(unsupported = Unsupported.KHUNTHA)
             (c[DHU_RAHM] ?: 0) > 0 -> return Solution(unsupported = Unsupported.DHAWU_AL_ARHAM)
+            (c[Heir.JADDA_BAIDA] ?: 0) > 0 -> return Solution(unsupported = Unsupported.JADDA_BAIDA)   // MW.2
         }
         // ⛔ ذوو الأرحام (D-117): لا يرثون مع صاحب فرضٍ غير الزوجين ولا مع عاصب — فالردُّ على أهل
         // الفروض مقدَّمٌ عليهم عند من يردّ، وعند من لا يردّ الفاضلُ لبيت المال. فإن كان في التركة

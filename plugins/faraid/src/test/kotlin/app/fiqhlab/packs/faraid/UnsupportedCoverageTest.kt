@@ -33,12 +33,31 @@ class UnsupportedCoverageTest {
         Unsupported.RADD to mapOf(Heir.DAUGHTER to 1),
         Unsupported.RADD_ALA_ZAWJ to mapOf(Heir.HUSBAND to 1),
         Unsupported.JADDA_MAA_IBNIHA to mapOf(Heir.FATHER to 1, Heir.GRANDMOTHER_PAT to 1),
+        Unsupported.JADDA_BAIDA to mapOf(Heir.SON to 1, Heir.JADDA_BAIDA to 2),
+    )
+
+    /** ما لا يبلغه `Faraid.solve` بتركةٍ وحدها بل بمدخلٍ أوسع (موانع · غرقى · مناسخات) — MW.2. */
+    private val reachingBeyond: Map<Unsupported, () -> Unsupported?> = mapOf(
+        Unsupported.QATL_KHATA to {
+            Mawani.solve(mapOf(Heir.SON to 2), listOf(Mani(Heir.SON, Sabab.QATL_KHATA))).unsupported
+        },
+        Unsupported.MUBAAD to {
+            Mawani.solve(mapOf(Heir.SON to 1, Heir.WIFE to 1), listOf(Mani(Heir.SON, Sabab.MUBAAD)), Madhhab.HANBALI).unsupported
+        },
+        Unsupported.GHARQA_WA_HADMA to {
+            Mawani.solve(mapOf(Heir.SON to 1, Heir.WIFE to 1), listOf(Mani(Heir.SON, Sabab.MAWT_MAAN))).unsupported
+        },
+        Unsupported.MUNASAKHAT_MUTAADDIDA to {
+            MunasakhatMutaaddida.solve(mapOf(Heir.SON to 2, Heir.WIFE to 1),
+                listOf(Heir.SON to mapOf(Heir.SON to 1), Heir.WIFE to mapOf(Heir.FATHER to 1))).unsupported
+        },
     )
 
     @Test
     fun `كلُّ سببِ امتناعٍ تبلغه تركةٌ حقيقيّة`() {
         assertEquals("سببُ امتناعٍ بلا تركةٍ تبلغه — إمّا حالةٌ تُقسَم صامتةً وإمّا شيفرةٌ ميّتة",
-            Unsupported.entries.toSet(), reaching.keys)
+            Unsupported.entries.toSet(), reaching.keys + reachingBeyond.keys)
+        for ((code, reach) in reachingBeyond) assertEquals("$code: المدخلُ المفترض لم يُعلنه", code, reach())
         for ((code, estate) in reaching) {
             val s = runCatching { Faraid.solve(estate) }.getOrNull()
             assertTrue("$code: التركةُ المفترضةُ قُسمت ولم تُعلن", s != null && !s.solved)

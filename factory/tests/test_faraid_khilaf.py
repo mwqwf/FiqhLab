@@ -67,6 +67,29 @@ class SolverCodesTest(unittest.TestCase):
         self.assertIn("unsupported:KHUNTHA", real)
         self.assertGreaterEqual(sum(k == "khilaf" for k in real.values()), 21)
 
+    def test_tarika_and_mawani_codes_enter_the_bridge(self):
+        # MW.2: رموزُ `Tarika.kt` و`Mawani.kt` (خطواتٌ وامتناعٌ وخلاف) — والتعليقاتُ الكتليّة لا تُعدّ رموزاً
+        kt = '''enum class TarikaUnsupported {
+    /** وصفٌ فيه KALIMA_KABIRA */
+    DAYN_BI_AYN,
+}
+object TarikaCode { const val DAYN = "tarika:dayn"; const val W = "khilaf:al_wasiyya_li_warith" }
+object ManiCode { const val QATL_AMD = "mani:qatl_amd" }'''
+        self.assertEqual({"unsupported:DAYN_BI_AYN": "unsupported", "tarika:dayn": "step",
+                          "khilaf:al_wasiyya_li_warith": "khilaf", "mani:qatl_amd": "step"}, fk.solver_codes(kt))
+        real = fk.solver_codes()
+        for code in ("tarika:irth", "unsupported:WASIYYA_MAA_BAYT_AL_MAL", "mani:riqq", "unsupported:GHARQA_WA_HADMA"):
+            self.assertIn(code, real)
+        rows_, _ = fk.load_map()
+        self.assertEqual(set(real), {r["code"] for r in rows_}, "رمزٌ في الحلّال بلا صفٍّ في الجسر أو العكس")
+
+    def test_a_step_row_needs_masail_or_a_reason(self):
+        codes = {"tarika:dayn": "step"}
+        bad = [{"entity": fk.ENTITY, "code": "tarika:dayn", "kind": "step", "masail": []}]
+        self.assertTrue(fk.check(bad, corpus(), codes)["errors"])
+        bad[0]["unlinked"] = "خطوةٌ حسابيّة"
+        self.assertEqual([], fk.check(bad, corpus(), codes)["errors"])
+
 
 class CheckTest(unittest.TestCase):
     def check(self, rs=None, c=None):
