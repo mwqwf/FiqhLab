@@ -1,3 +1,12 @@
+{"entity": "Variable", "id": "var:faraid.b301.islam_time", "name_key": "text:faraid.b301.islam_time.name", "type": "enum", "values": ["before_division", "after_division"]}
+{"entity": "Variable", "id": "var:faraid.b301.qafa_ishtaraka", "name_key": "text:faraid.b301.qafa_ishtaraka.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b301.qatl_type", "name_key": "text:faraid.b301.qatl_type.name", "type": "enum", "values": ["amd", "khata"]}
+{"entity": "Variable", "id": "var:faraid.b304.is_saibah", "name_key": "text:faraid.b304.is_saibah.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b304.master_converted_later", "name_key": "text:faraid.b304.master_converted_later.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b34.partial_exclusion_by_barred_child", "name_key": "text:faraid.b34.partial_exclusion_by_barred_child.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b50.grandmothers_count", "name_key": "text:faraid.b50.grandmothers_count.name", "role": "shart", "type": "int"}
+{"entity": "Variable", "id": "var:faraid.b50.has_mother", "name_key": "text:faraid.b50.has_mother.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b54.grandmother_type", "name_key": "text:faraid.b54.grandmother_type.name", "type": "enum", "values": ["umm_umm_al_ab", "umm_umm_al_umm"]}
 {"entity": "Variable", "id": "var:faraid.b54.near_from_father_and_distant_from_mother", "name_key": "text:faraid.b54.near_from_father_and_distant_from_mother.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b54.near_from_mother_and_distant_from_father", "name_key": "text:faraid.b54.near_from_mother_and_distant_from_father.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b54.relates_through_non_inheriting_male", "name_key": "text:faraid.b54.relates_through_non_inheriting_male.name", "type": "bool"}

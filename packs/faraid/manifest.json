@@ -4,52 +4,52 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "469abda05ed5abc369974bd2786c50df5f2ae9aebbe65c10af814cd5d75a8671"
+   "sha256": "531ad002d8f14dfe1debf8e9a57c318b58ee81affce94edfb9275f4f793db1ae"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "0953ed5247f058d6f1b554cc8b12a466b3fd1bb3d750378aa72fcf387d82639a"
+   "sha256": "42f2f1db939f286fb039576f801856289df84848dd93936602e641ab6a161203"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "55f4ce8b12a3220230db721155699a405b27d44b46a20e98e3b461f276ac3e81"
+   "sha256": "05bb4c0137afbd8a3169aecaba5c6a2a1f2ab4ea30647e97587389fab113f72f"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "22bdc104e67e99f9187d9664575290fcdbe404251333ed70fe541a3646e557a1"
+   "sha256": "cd1e8a0da8546177b400233bc95c780718af777e71ab07c7035808637c9c7ce2"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "17905d15773048350b6b694289ad2d603963e7e4936c20041cb0eb8e7cdc18e3"
+   "sha256": "2e0ca21ffae5c7324d6eb386f41e73e9d384f830ed763876ba0289c3e8f519c0"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "ba8f480a5f3dfb0244b1111c31e0d4108428a5c64abafb26ebc995a8d264008e"
+   "sha256": "eaf6dcf5688d86a1abe3a11cdfee1316d5914e26a9b97144d208533391f09c50"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "d880d723d59d664686c0a4ea0220edb0189f58a6afbcd5efc8298c5aa16cd197"
+   "sha256": "ee0c14354d5abddbaba73b5337a9ac24ca3f47c2c625041248a78806c468c9e6"
   }
  ],
  "counts": {
   "Bab": 1,
-  "Claim": 437,
-  "DecisionTable": 385,
+  "Claim": 438,
+  "DecisionTable": 386,
   "Edge": 16,
-  "Locus": 340,
-  "Masala": 157,
-  "Qawl": 385,
+  "Locus": 341,
+  "Masala": 158,
+  "Qawl": 386,
   "Sabab": 1,
   "Source": 16,
   "Term": 120,
-  "Text": 1014,
+  "Text": 1018,
   "Variable": 157
  },
  "dev": false,
  "engine_min": 1,
  "id": "faraid",
  "license_ok": true,
- "sha256": "3bc4008763a37ef9db15ac36ec3eb5b618b45a0c047b69c1c0db8c51b33c4e2c",
+ "sha256": "14314c6b638d26a3aa5711d06749b104bdaedc2de8c7b72576d58b1bd694e3b2",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -69,11 +69,11 @@
   "src:zad-al-maad"
  ],
  "trust_histogram": {
-  "R1": 760,
+  "R1": 762,
   "R2": 26,
   "R3": 36
  },
  "unformulated": 14,
- "value_question_held": 35,
+ "value_question_held": 34,
  "version": 1
 }
