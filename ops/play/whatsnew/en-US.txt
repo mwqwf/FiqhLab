@@ -1,6 +1,6 @@
-Version 0.2.0 — the first real content pack:
+Version 0.2.1 — updated inheritance pack:
+• Restored: the grandfather excluding brothers' sons and maternal siblings (blind-adjudicated, visually checked).
 • The app has a new name: Lubab al-Ilm (لباب العلم).
 • The inheritance (faraid) chapter from Ibn Qudama's al-Mughni and Ibn Rushd's Bidayat al-Mujtahid, every opinion with its page and excerpt.
 • Excerpt and page number free from the Student lens.
-• Content checked automatically (by machine) against scans of the printed edition; not yet reviewed by a human.
-• Fixes to purchases, backup and startup speed; share error reports with the developer.
+• Content machine-checked against scans of the printed edition; not yet human-reviewed.
