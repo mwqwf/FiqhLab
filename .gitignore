@@ -19,3 +19,4 @@ ops/out/.step
 ops/file_provider/img/
 ops/file_provider/batches/
 qa/audits/leaves/**/*.part
+.claude/handoff.md
