@@ -1,150 +1,102 @@
-"""مولّد أصول المتجر المصوَّرة (M7.4) — حتميّ بلا شبكة.
+"""تصدير الشعار الذي اعتمده المالك في 2026-10-04، بلا إعادة رسم أو كتابة.
 
-يُخرج إلى `store_assets/`:
-  icon_512.png            أيقونة المتجر 512×512
-  feature_1024x500.png    صورة الغلاف
-  ic_launcher_*.png       أيقونة التطبيق لكل كثافة (mipmap)
-
-القواعد (docs/STORE_LISTING.md):
-  • رمزٌ مجرّد (ميزانٌ فوق سطر) بلا نصٍّ عربيٍّ صغيرٍ لا يُقرأ داخل الأيقونة.
-  • الغلاف يحمل الاسم + «كل قول بموضعه».
-  • لا شبكة: الخطوط من النظام، والرسم بـPillow وحدها.
-
-التشغيل:  python scripts/gen_store_assets.py
+التشغيل: python scripts/gen_store_assets.py
+المصدر الأصلي محفوظ في store_assets/branding/lubab-approved.png.
+تُولَّد الأيقونات العادية والمتكيّفة والأحادية وغلاف المتجر من المصدر نفسه.
 """
-
 from __future__ import annotations
 
-import os
-import sys
+import hashlib
+import json
+from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageMath
 
-try:
-    import arabic_reshaper
-    from bidi.algorithm import get_display
-except ImportError:  # pragma: no cover - بيئة بلا المكتبتين
-    arabic_reshaper = None
-    get_display = None
-
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "store_assets")
-
-INK = (18, 49, 46)          # خلفية داكنة هادئة
-INK_DEEP = (10, 31, 29)
-GOLD = (200, 162, 73)       # الرمز
-PAPER = (244, 239, 228)     # النص
-MUTED = (150, 173, 168)
-
-SS = 4  # تكبير ثم تصغير لحواف ناعمة
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "store_assets"
+BRAND = OUT / "branding"
+SOURCE = BRAND / "lubab-approved.png"
+SOURCE_SHA256 = "78d65d868e928a0442263a9e987be58e675b7bc2eb40d3b5ee1279c44cb7b7c9"
+BACKGROUND = (16, 53, 50)
+DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
 
-def _font(names: list[str], size: int) -> ImageFont.FreeTypeFont:
-    for name in names:
-        for base in (r"C:\Windows\Fonts", "/usr/share/fonts/truetype/dejavu"):
-            path = os.path.join(base, name)
-            if os.path.exists(path):
-                return ImageFont.truetype(path, size)
-    return ImageFont.load_default()
+def foreground() -> Image.Image:
+    """فصل خلفية التصدير فقط؛ يُحفظ شكل الشعار وتدرّج حوافه من المصدر المعتمد."""
+    if hashlib.sha256(SOURCE.read_bytes()).hexdigest() != SOURCE_SHA256:
+        raise SystemExit("المصدر لا يطابق الشعار المعتمد؛ لا تُصدّر أصولاً من صورة بديلة.")
+    image = Image.open(SOURCE).convert("RGB")
+    red, green, blue = image.split()
+    # نسبة الأزرق إلى الأحمر تميّز العاجي من الذهبي، بما فيه الحواف الممزوجة بالخلفية.
+    ivory = ImageMath.lambda_eval(lambda a: a["convert"](((a["b"] - 50) * 2 > (a["r"] - 16)) * 255, "L"), b=blue, r=red)
+    alpha_gold = red.point(lambda v: min(255, max(0, round((v - 16) * 255 / 202))))
+    alpha_ivory = red.point(lambda v: min(255, max(0, round((v - 16) * 255 / 233))))
+    alpha = Image.composite(alpha_ivory, alpha_gold, ivory)
+    alpha = ImageChops.multiply(alpha, red.point(lambda v: 255 if v > 42 else 0))
+    channels = []
+    for channel, bg in zip((red, green, blue), BACKGROUND):
+        channels.append(ImageMath.lambda_eval(
+            lambda a: a["convert"]((a["c"] * 255 - (255 - a["a"]) * bg) / (a["a"] + (a["a"] == 0)), "L"),
+            c=channel, a=alpha))
+    return Image.merge("RGBA", (*channels, alpha))
 
 
-def ar(text: str) -> str:
-    """تشكيل العربية للرسم النقطيّ (وصلُ الحروف واتجاهُ السطر)."""
-    if arabic_reshaper is None:
-        return text
-    return get_display(arabic_reshaper.reshape(text))
+def icon(size: int, mark: Image.Image, *, adaptive: bool = False) -> Image.Image:
+    """66dp الدائرة الآمنة للأيقونة المتكيّفة؛ الطبقة كاملة 108dp."""
+    layer = Image.new("RGBA", (size, size))
+    extent = round(size * (0.60 if adaptive else 0.85))
+    resized = mark.resize((extent, extent), Image.Resampling.LANCZOS)
+    layer.alpha_composite(resized, ((size - extent) // 2, (size - extent) // 2))
+    if adaptive:
+        return layer
+    canvas = Image.new("RGBA", (size, size), (*BACKGROUND, 255))
+    canvas.alpha_composite(layer)
+    return canvas
 
 
-def _balance(d: ImageDraw.ImageDraw, cx: int, cy: int, unit: float, color) -> None:
-    """ميزانٌ مجرّد فوق سطر — رمزُ «الأقوال توزن، وكلٌّ يرجع إلى سطره»."""
-    w = max(2, int(unit * 0.085))          # سُمك الخطوط
-    beam = unit * 1.55                      # عرض العارضة
-    drop = unit * 0.62                      # ارتفاع حبال الكفّتين
-    pan = unit * 0.52                       # نصف عرض الكفّة
-
-    # العمود ينزل حتى سطر المصدر: الميزانُ قائمٌ على السطر لا على قاعدةٍ مبهمة
-    d.line([(cx, cy - unit * 0.95), (cx, cy + unit * 1.1)], fill=color, width=w)
-    # العارضة
-    top = cy - unit * 0.95
-    d.line([(cx - beam / 2, top), (cx + beam / 2, top)], fill=color, width=w)
-    # الكفّتان
-    for sx in (-1, 1):
-        x = cx + sx * beam / 2
-        d.line([(x, top), (x, top + drop)], fill=color, width=w)
-        d.arc([x - pan, top + drop - pan * 0.75, x + pan, top + drop + pan * 0.9],
-              start=0, end=180, fill=color, width=w)
-    # سطرا المصدر تحت الميزان: السطر الذي يرجع إليه كل قول
-    y = cy + unit * 1.1
-    d.line([(cx - beam / 2, y), (cx + beam / 2, y)], fill=color, width=w)
-    d.line([(cx - beam / 2, y + unit * 0.34), (cx + unit * 0.05, y + unit * 0.34)],
-           fill=color, width=w)
-
-
-def icon(size: int, bleed: bool = True) -> Image.Image:
-    s = size * SS
-    img = Image.new("RGB", (s, s), INK)
-    d = ImageDraw.Draw(img)
-    # تدرّجٌ قطريّ خفيف يمنع التسطّح
-    for i in range(s):
-        t = i / s
-        c = tuple(int(INK[k] + (INK_DEEP[k] - INK[k]) * t) for k in range(3))
-        d.line([(0, i), (s, i)], fill=c)
-    if not bleed:  # نسخةُ mipmap: هامشٌ آمنٌ للقصّ الدائريّ
-        pass
-    _balance(d, s // 2, int(s * 0.47), unit=s * 0.2, color=GOLD)
-    return img.resize((size, size), Image.LANCZOS)
-
-
-def feature(width: int = 1024, height: int = 500) -> Image.Image:
-    w, h = width * SS, height * SS
-    img = Image.new("RGB", (w, h), INK)
-    d = ImageDraw.Draw(img)
-    for i in range(h):
-        t = i / h
-        c = tuple(int(INK[k] + (INK_DEEP[k] - INK[k]) * t) for k in range(3))
-        d.line([(0, i), (w, i)], fill=c)
-
-    # الرمز على اليمين (الاتجاه عربيّ)
-    _balance(d, int(w * 0.80), int(h * 0.46), unit=h * 0.19, color=GOLD)
-
-    f_name = _font(["arialbd.ttf", "DejaVuSans-Bold.ttf"], int(h * 0.17))
-    f_tag = _font(["arial.ttf", "DejaVuSans.ttf"], int(h * 0.095))
-
-    x = int(w * 0.62)
-    name = ar("لباب العلم")
-    nb = d.textbbox((0, 0), name, font=f_name)
-    d.text((x - (nb[2] - nb[0]), int(h * 0.30)), name, font=f_name, fill=PAPER)
-
-    tag = ar("كل قول بموضعه")
-    tb = d.textbbox((0, 0), tag, font=f_tag)
-    d.text((x - (tb[2] - tb[0]), int(h * 0.53)), tag, font=f_tag, fill=GOLD)
-
-    sub = ar("مرجع فقهي مقارن ومختبر تدريب — يعمل بلا إنترنت")
-    size = int(h * 0.062)
-    f_sub = _font(["arial.ttf", "DejaVuSans.ttf"], size)
-    sb = d.textbbox((0, 0), sub, font=f_sub)
-    while sb[2] - sb[0] > x - int(w * 0.04) and size > 12:   # خطٌّ أعرض من Arial يُصغَّر ولا يُقصّ
-        size -= 1
-        f_sub = _font(["arial.ttf", "DejaVuSans.ttf"], size)
-        sb = d.textbbox((0, 0), sub, font=f_sub)
-    d.text((x - (sb[2] - sb[0]), int(h * 0.70)), sub, font=f_sub, fill=MUTED)
-
-    return img.resize((width, height), Image.LANCZOS)
+def feature(mark: Image.Image) -> Image.Image:
+    """غلاف واحد بلا كتابة، صالح لكل لغة، بشروط Play: 1024×500 وRGB."""
+    canvas = Image.new("RGBA", (1024, 500), (*BACKGROUND, 255))
+    symbol = mark.crop(mark.getbbox())
+    symbol.thumbnail((390, 390), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(symbol, ((1024 - symbol.width) // 2, (500 - symbol.height) // 2))
+    return canvas.convert("RGB")
 
 
 def main() -> int:
-    os.makedirs(OUT, exist_ok=True)
-    icon(512).save(os.path.join(OUT, "icon_512.png"))
-    feature().save(os.path.join(OUT, "feature_1024x500.png"))
-    # أيقونة التطبيق لكل كثافة
-    for dens, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96),
-                     ("xxhdpi", 144), ("xxxhdpi", 192)):
-        path = os.path.join(ROOT, "app", "src", "main", "res", f"mipmap-{dens}")
-        os.makedirs(path, exist_ok=True)
-        icon(px).save(os.path.join(path, "ic_launcher.png"))
-    print(f"أصول المتجر في {OUT}")
+    BRAND.mkdir(parents=True, exist_ok=True)
+    mark = foreground()
+    mark.save(BRAND / "lubab-foreground.png", optimize=True)
+    icon(1024, mark).save(BRAND / "lubab-icon-1024.png", optimize=True)
+    store_icon = icon(512, mark)
+    store_icon.convert("RGB").save(OUT / "icon_512.png", optimize=True)
+    store_icon.save(OUT / "icon_512_rgba.png", optimize=True)
+    feature(mark).save(OUT / "feature_1024x500.png", optimize=True)
+    for density, size in DENSITIES.items():
+        folder = ROOT / "app/src/main/res" / f"mipmap-{density}"
+        folder.mkdir(parents=True, exist_ok=True)
+        icon(size, mark).save(folder / "ic_launcher.png", optimize=True)
+    drawable = ROOT / "app/src/main/res/drawable-nodpi"
+    drawable.mkdir(parents=True, exist_ok=True)
+    adaptive = icon(432, mark, adaptive=True)
+    adaptive.save(drawable / "lubab_logo.png", optimize=True)
+    mono = Image.new("RGBA", adaptive.size, (255, 255, 255, 0))
+    mono.putalpha(adaptive.getchannel("A"))
+    mono.save(drawable / "lubab_logo_monochrome.png", optimize=True)
+    langs = sorted(p.stem for p in (ROOT / "ops/play/listings").glob("*.json"))
+    manifest = {
+        "approved_at": "2026-10-04", "source": SOURCE.name,
+        "source_sha256": SOURCE_SHA256,
+        "icon": {"file": "icon_512_rgba.png", "width": 512, "height": 512, "mode": "RGBA"},
+        "feature": {"file": "feature_1024x500.png", "width": 1024, "height": 500, "mode": "RGB"},
+        "launcher_sizes": DENSITIES,
+        "adaptive": {"size": 432, "viewport_dp": 108, "safe_circle_dp": 66},
+        "locales": {lang: {"icon": "icon_512_rgba.png", "feature": "feature_1024x500.png"} for lang in langs},
+    }
+    (BRAND / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"تصدير الشعار المعتمد: خمس كثافات وطبقتان متكيّفتان وأصول {len(langs)} لغة.")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

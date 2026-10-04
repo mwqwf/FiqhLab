@@ -1,0 +1,119 @@
+{
+  "approved_at": "2026-10-04",
+  "source": "lubab-approved.png",
+  "source_sha256": "78d65d868e928a0442263a9e987be58e675b7bc2eb40d3b5ee1279c44cb7b7c9",
+  "icon": {
+    "file": "icon_512_rgba.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA"
+  },
+  "feature": {
+    "file": "feature_1024x500.png",
+    "width": 1024,
+    "height": 500,
+    "mode": "RGB"
+  },
+  "launcher_sizes": {
+    "mdpi": 48,
+    "hdpi": 72,
+    "xhdpi": 96,
+    "xxhdpi": 144,
+    "xxxhdpi": 192
+  },
+  "adaptive": {
+    "size": 432,
+    "viewport_dp": 108,
+    "safe_circle_dp": 66
+  },
+  "locales": {
+    "ar": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "az-AZ": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "bn-BD": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "de-DE": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "en-US": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "es-ES": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "fa": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "fr-FR": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "ha": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "hi-IN": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "id": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "it-IT": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "ms": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "nl-NL": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "pt-BR": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "ru-RU": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "so": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "sw": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "tr-TR": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "ur": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "uz": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    },
+    "zh-CN": {
+      "icon": "icon_512_rgba.png",
+      "feature": "feature_1024x500.png"
+    }
+  }
+}
