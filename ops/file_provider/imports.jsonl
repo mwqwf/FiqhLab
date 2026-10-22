@@ -201,3 +201,6 @@
 {"file": "r12.json", "sha256": "e3258de79876260cfe2df08c6b8fdc65491595210280b976c4413239fa147fe0", "accepted": 5, "rejected": 0, "t": 1792707568}
 {"file": "b001.json", "sha256": "d997c24c770835357072157bce1110ea562be0a38d5b55de668b6c5e25d14d37", "accepted": 0, "rejected": 0, "t": 1792707640}
 {"file": "b001.json", "sha256": "40f01f8211123bfc5f6cc2bfaee0d1554f677f5884c796823490337887e0ead4", "accepted": 5, "rejected": 0, "t": 1792707696}
+{"file": "r01.json", "sha256": "e226efdfa70a1ae492948cb60c271e48ea417a8268d4577a6158614b7ab60c1a", "accepted": 5, "rejected": 0, "t": 1792708671}
+{"file": "r02.json", "sha256": "441505dfc34ecbc41f0931845d391d6a7d52f1c66ce163810077121a65ddeff1", "accepted": 5, "rejected": 0, "t": 1792708671}
+{"file": "r03.json", "sha256": "1b1b8b6edd4c93b7c68cd349ae645ed2978b2f930eb1dfa24eeecf8d08e49039", "accepted": 4, "rejected": 0, "t": 1792708671}
