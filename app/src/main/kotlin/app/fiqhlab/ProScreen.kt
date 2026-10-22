@@ -44,7 +44,9 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
     val offers by billing.offers.collectAsState()
     val available by billing.available.collectAsState()
     val plan by billing.plan.collectAsState()
-    LaunchedEffect(Unit) { billing.refresh(ui.prefs) }
+    val notice by billing.notice.collectAsState()
+    // إشعارُ زيارةٍ سابقة لا يُعرض كأنه جوابُ الآن: يُمسح عند فتح الشاشة
+    LaunchedEffect(Unit) { billing.clearNotice(); billing.refresh(ui.prefs) }
     LaunchedEffect(plan) { ui.plan = plan }      // الشراء يظهر أثره في كل الشاشات بلا إعادة تشغيل
     Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
         TextButton(back) { Text(stringResource(R.string.back)) }
@@ -63,6 +65,9 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
             offers, available,
             buy = { o -> ctx.findActivity()?.let { billing.buy(it, o) } },
             retry = { billing.refresh(ui.prefs) },
+            // «استرجاع المشتريات» وحده يطلب جواباً صريحاً (`userAsked`)؛ «أعد المحاولة» استعلامٌ صامت
+            restore = { billing.refresh(ui.prefs, userAsked = true) },
+            notice = notice,
         )
         if (plan == Plan.PRO) {
             OutlinedButton({ runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Billing.manageUrl(ctx)))) } }, Modifier.fillMaxWidth()) {
@@ -95,7 +100,12 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
 internal fun ProPlans(
     offers: List<Billing.Offer>, available: Boolean?,
     buy: (Billing.Offer) -> Unit, retry: () -> Unit,
+    restore: () -> Unit = retry, notice: String? = null,
 ) {
+    // ما قالته الفوترة بعد شراءٍ أو استرجاع (`Billing.notice`): مفتاحٌ مترجَم، وحالةٌ بلا مفتاحٍ تُسكت (INV-11)
+    notice?.let { optionalText("pro_notice_$it") }?.let {
+        Text(it, Modifier.padding(bottom = Spacing.xs).testTag(TAG_PRO_NOTICE), style = MaterialTheme.typography.bodyMedium)
+    }
     if (offers.isEmpty()) {
         Text(
             stringResource(if (available == false) R.string.pro_unavailable else R.string.pro_no_products),
@@ -113,12 +123,14 @@ internal fun ProPlans(
     }
     // سياسة اشتراكات Play: ما يحدث بعد التجربة يُقال بجوار زرّ الشراء لا في صفحةٍ بعيدة
     if (offers.any { it.trial }) Text(stringResource(R.string.pro_trial_terms), style = MaterialTheme.typography.bodySmall)
-    OutlinedButton(retry, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_restore)) }
+    OutlinedButton(restore, Modifier.fillMaxWidth().testTag(TAG_PRO_RESTORE)) { Text(stringResource(R.string.pro_restore)) }
 }
 
 internal const val TAG_PRO_EMPTY = "pro_empty"
 internal const val TAG_PRO_RETRY = "pro_retry"
 internal const val TAG_PRO_BUY = "pro_buy"
+internal const val TAG_PRO_RESTORE = "pro_restore"
+internal const val TAG_PRO_NOTICE = "pro_notice"
 
 /**
  * وسمُ زرّ الخطة: اسمُها ثم سعرُها ودورتُه، ثم مدّةُ التجربة إن كانت (سياسة اشتراكات Play: تُقال قبل الشراء).

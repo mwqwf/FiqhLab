@@ -17,7 +17,7 @@
     <string name="lens_advanced">متقدم</string>
     <string name="lens_expert">متخصص</string>
     <string name="lens_desc_simple">الحكم بلغة واضحة، والخلاف مختصراً</string>
-    <string name="lens_desc_student">الأقوال وسبب الخلاف والعلّة</string>
+    <string name="lens_desc_student">الأقوال بمواضعها ومقتطفاتها</string>
     <string name="lens_desc_advanced">مع رتب الأقوال والمقارنة الجدولية</string>
     <string name="lens_desc_expert">مع كل المواضع والمقتطفات</string>
     <string name="tab_reference">المرجع</string>
@@ -374,6 +374,10 @@
     <string name="pro_unavailable">متجر Play غير متاح على هذا الجهاز، فالاشتراك غير متاح الآن. كلّ المحتوى المجاني متاح كما هو.</string>
     <string name="pro_no_products">الاشتراك غير متاح حالياً. كلّ المحتوى المجاني متاح كما هو.</string>
     <string name="pro_retry">أعد المحاولة</string>
+    <string name="pro_notice_pending">الدفع معلَّق، وسيُفعَّل اشتراكك عند اكتماله.</string>
+    <string name="pro_notice_restored">استُرجع اشتراكك.</string>
+    <string name="pro_notice_none">لم يُعثر على مشتريات لهذا الحساب.</string>
+    <string name="pro_notice_error">تعذّر إتمام العملية، حاول لاحقاً.</string>
     <string name="free_daily">المجاني: %1$d تمارين في اليوم، والمرجع والبحث بلا حدّ</string>
     <string name="offer_monthly">شهري</string>
     <string name="offer_annual">سنوي</string>
@@ -391,7 +395,7 @@
     <string name="feature_step_references">إحالة كل خطوة إلى قاعدتها وموضعها</string>
     <string name="feature_export">تصدير تقدّمك وملاحظاتك</string>
     <string name="privacy_title">الخصوصية</string>
-    <string name="privacy_body">لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك أو بلاغاتك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يتصل التطبيق بالإنترنت إلا حين تطلب أنت تحديث حزم المحتوى (من GitHub) أو تفتح صفحة الاشتراك (عبر Google Play، فلا نرى بيانات الدفع، وترسل مكتبةُ الفوترة من Google إليها سجلّاتِ تشخيصٍ لا نتلقّاها)، ويعمل كاملاً بدونه.</string>
+    <string name="privacy_body">لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك أو بلاغاتك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يتصل التطبيق بالإنترنت إلا حين تطلب أنت تحديث حزم المحتوى (من GitHub) أو تفتح صفحة الاشتراك، أو تلقائياً عند فتح التطبيق إن كنت مشتركاً للتحقّق من حالة اشتراكك (عبر Google Play، فلا نرى بيانات الدفع، وترسل مكتبةُ الفوترة من Google إليها سجلّاتِ تشخيصٍ لا نتلقّاها)، ويعمل كاملاً بدونه.</string>
     <string name="privacy_full">سياسة الخصوصية كاملة</string>
     <string name="terms_title">الشروط</string>
     <string name="terms_body">هذا التطبيق يحكي أقوال الفقهاء بمواضعها من كتبها للتعلّم والمقارنة، ولا يُفتي في واقعةٍ بعينها ولا يرجّح على المستخدم. والاشتراك يُجدَّد تلقائياً من حساب Play حتى تُلغيه من إدارة الاشتراك، وخطة المؤسسين شراءٌ مرّةً واحدة.</string>

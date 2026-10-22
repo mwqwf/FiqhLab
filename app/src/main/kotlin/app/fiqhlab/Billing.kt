@@ -59,6 +59,9 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
     private val _notice = MutableStateFlow<String?>(null)
     val notice: StateFlow<String?> = _notice.asStateFlow()
 
+    /** يُمسح الإشعار عند فتح شاشة الاشتراك، فلا يُعرض جوابُ زيارةٍ سابقة. */
+    fun clearNotice() { _notice.value = null }
+
     private var sub: ProductDetails? = null
     private var lifetime: ProductDetails? = null
 
