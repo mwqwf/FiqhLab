@@ -194,6 +194,7 @@ claim:2d9f57c1f64201b7
 claim:2de0b76990fedd1b
 claim:2dea215aead8dab7
 claim:2e1943844b60b25c
+claim:2e20a796c70e8aad
 claim:2e490a1b308e4494
 claim:2e59690b4a0b5ce0
 claim:2e67e7524949651c
@@ -548,6 +549,7 @@ claim:8286ae6c967f5006
 claim:82ca0ec076c13028
 claim:82e03f3a04d94d27
 claim:83048c5f45aae7f4
+claim:8308f446f2bfe777
 claim:83472455f5942c14
 claim:83aad571287e1a05
 claim:84a22d1ecfd7b0ce
@@ -2220,7 +2222,9 @@ qawl:faraid.b122.miraath_ibn_mulaana_mawla_am_vs_radd.other
 qawl:faraid.b122.miraath_ibn_mulaana_mawla_am_vs_radd.other.2
 qawl:faraid.b122.taqdim_radd_wa_dhawi_al_arham_ala_bayt_al_mal.hanafi
 qawl:faraid.b122.taqdim_radd_wa_dhawi_al_arham_ala_bayt_al_mal.maliki
+qawl:faraid.b122.taqdim_radd_wa_dhawi_al_arham_ala_bayt_al_mal.maliki.2
 qawl:faraid.b122.taqdim_radd_wa_dhawi_al_arham_ala_bayt_al_mal.shafii
+qawl:faraid.b122.taqdim_radd_wa_dhawi_al_arham_ala_bayt_al_mal.shafii.2
 qawl:faraid.b126.aql_wa_wilayat_asabat_om_ibn_mulaanah.other
 qawl:faraid.b126.aql_wa_wilayat_asabat_om_ibn_mulaanah.other.2
 qawl:faraid.b126.asabat_walad_zina.other
