@@ -1,3 +1,40 @@
+{"entity": "Variable", "id": "var:faraid.b283.heir_type", "name_key": "text:faraid.b283.heir_type.name", "type": "enum", "values": ["walad_ibn", "sulbi"]}
+{"entity": "Variable", "id": "var:faraid.b283.is_dhawi_al_arham", "name_key": "text:faraid.b283.is_dhawi_al_arham.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b286.adam_dhakar_ma_banat_alibn", "name_key": "text:faraid.b286.adam_dhakar_ma_banat_alibn.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b286.banat_istikmal_thuluthayn", "name_key": "text:faraid.b286.banat_istikmal_thuluthayn.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b286.ikhwah_inath_faqat", "name_key": "text:faraid.b286.ikhwah_inath_faqat.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b286.martabat_ibn_alibn", "name_key": "text:faraid.b286.martabat_ibn_alibn.name", "type": "enum", "values": ["fi_darajatihina", "atraf_minhuna"]}
+{"entity": "Variable", "id": "var:faraid.b286.wujud_bint_sulb_wahida", "name_key": "text:faraid.b286.wujud_bint_sulb_wahida.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b286.wujud_ibn_ibn", "name_key": "text:faraid.b286.wujud_ibn_ibn.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.istiqmal_al_shaqaiq_al_thuluthayn", "name_key": "text:faraid.b289.istiqmal_al_shaqaiq_al_thuluthayn.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_akhawat_li_ab", "name_key": "text:faraid.b289.wujud_akhawat_li_ab.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_al_bint", "name_key": "text:faraid.b289.wujud_al_bint.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_al_ikhwah", "name_key": "text:faraid.b289.wujud_al_ikhwah.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_al_jadd", "name_key": "text:faraid.b289.wujud_al_jadd.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_al_ukht", "name_key": "text:faraid.b289.wujud_al_ukht.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_dakar_li_ab", "name_key": "text:faraid.b289.wujud_dakar_li_ab.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_ikhwah_ashiqqa", "name_key": "text:faraid.b289.wujud_ikhwah_ashiqqa.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_ikhwah_li_ab", "name_key": "text:faraid.b289.wujud_ikhwah_li_ab.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b292.absence_of_mother_and_father", "name_key": "text:faraid.b292.absence_of_mother_and_father.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b292.closer_or_stronger_agnate_present", "name_key": "text:faraid.b292.closer_or_stronger_agnate_present.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b292.father_alive_with_his_mother", "name_key": "text:faraid.b292.father_alive_with_his_mother.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b292.has_grandfather_and_full_and_paternal_siblings", "name_key": "text:faraid.b292.has_grandfather_and_full_and_paternal_siblings.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b292.heirs_case", "name_key": "text:faraid.b292.heirs_case.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b292.shares_exceed_estate", "name_key": "text:faraid.b292.shares_exceed_estate.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b295.deceased_is_murtad", "name_key": "text:faraid.b295.deceased_is_murtad.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b295.different_kufr_religions", "name_key": "text:faraid.b295.different_kufr_religions.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b295.has_bayyinah", "name_key": "text:faraid.b295.has_bayyinah.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b295.heir_is_muslim_and_deceased_is_kafir", "name_key": "text:faraid.b295.heir_is_muslim_and_deceased_is_kafir.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b295.heirs", "name_key": "text:faraid.b295.heirs.name", "type": "enum", "values": ["two_cousins_one_maternal_brother"]}
+{"entity": "Variable", "id": "var:faraid.b295.person_barred_from_inheritance", "name_key": "text:faraid.b295.person_barred_from_inheritance.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b295.status_upon_arrival", "name_key": "text:faraid.b295.status_upon_arrival.name", "type": "enum", "values": ["free_without_captivity", "captured_and_enslaved"]}
+{"entity": "Variable", "id": "var:faraid.b295.surplus_after_furood", "name_key": "text:faraid.b295.surplus_after_furood.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b295.unknown_order_of_death", "name_key": "text:faraid.b295.unknown_order_of_death.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b298.adultery_in_islam", "name_key": "text:faraid.b298.adultery_in_islam.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b30.waratha_tarkat", "name_key": "text:faraid.b30.waratha_tarkat.name", "type": "enum", "values": ["akhawan_li_umm_ahaduhuma_ibn_amm"]}
+{"entity": "Variable", "id": "var:faraid.b301.bi_ilmihi", "name_key": "text:faraid.b301.bi_ilmihi.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b301.has_firash", "name_key": "text:faraid.b301.has_firash.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b301.has_muwala", "name_key": "text:faraid.b301.has_muwala.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b301.islam_time", "name_key": "text:faraid.b301.islam_time.name", "type": "enum", "values": ["before_division", "after_division"]}
 {"entity": "Variable", "id": "var:faraid.b301.qafa_ishtaraka", "name_key": "text:faraid.b301.qafa_ishtaraka.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b301.qatl_type", "name_key": "text:faraid.b301.qatl_type.name", "type": "enum", "values": ["amd", "khata"]}
