@@ -1,6 +1,7 @@
 package app.fiqhlab
 
 import android.content.Context
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -74,5 +75,47 @@ class ProPlansTest {
         compose.onAllNodesWithTag(TAG_PRO_EMPTY).assertCountEquals(0)
         compose.onAllNodesWithTag(TAG_PRO_RETRY).assertCountEquals(0)
         compose.onNodeWithText(ctx.getString(R.string.pro_restore)).assertExists()
+    }
+
+    private val oneOffer = listOf(Billing.Offer("monthly", "3.99 US$", "t2", lifetime = false, trial = false, period = "P1M"))
+
+    @Test
+    fun restoreButtonCallsRestoreNotSilentRetry() {
+        // «استرجاع المشتريات» وحده يطلب جواباً صريحاً (`userAsked = true`)، لا الاستعلامَ الصامت
+        var retried = 0
+        var restored = 0
+        compose.setContent {
+            FiqhTheme(dark = false) { ProPlans(oneOffer, true, buy = {}, retry = { retried++ }, restore = { restored++ }) }
+        }
+        compose.onNodeWithTag(TAG_PRO_RESTORE).performClick()
+        assertEquals(1, restored)
+        assertEquals(0, retried)
+    }
+
+    @Test
+    fun everyBillingNoticeIsShownAsTranslatedText() {
+        // كلُّ حالةٍ تضبطها `Billing.notice` لها نصٌّ مفتاحيّ يُعرض (لا صمتَ يظنّه المستخدم عطلاً)
+        val notice = mutableStateOf<String?>(null)
+        compose.setContent { FiqhTheme(dark = false) { ProPlans(oneOffer, true, buy = {}, retry = {}, notice = notice.value) } }
+        compose.onAllNodesWithTag(TAG_PRO_NOTICE).assertCountEquals(0)
+        mapOf(
+            "pending" to R.string.pro_notice_pending, "restored" to R.string.pro_notice_restored,
+            "none" to R.string.pro_notice_none, "error" to R.string.pro_notice_error,
+        ).forEach { (state, res) ->
+            notice.value = state
+            compose.waitForIdle()
+            compose.onNodeWithTag(TAG_PRO_NOTICE).assertExists()
+            compose.onNodeWithText(ctx.getString(res)).assertExists()
+        }
+        // حالةٌ بلا مفتاح تُسكت ولا يُعرض اسمُها الخام (INV-11)
+        notice.value = "unknown_state"
+        compose.waitForIdle()
+        compose.onAllNodesWithTag(TAG_PRO_NOTICE).assertCountEquals(0)
+    }
+
+    @Test
+    fun noticeIsShownEvenWithoutOffers() {
+        compose.setContent { FiqhTheme(dark = false) { ProPlans(emptyList(), true, buy = {}, retry = {}, notice = "error") } }
+        compose.onNodeWithText(ctx.getString(R.string.pro_notice_error)).assertExists()
     }
 }

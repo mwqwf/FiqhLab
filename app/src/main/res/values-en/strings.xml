@@ -17,7 +17,7 @@
     <string name="lens_advanced">Advanced</string>
     <string name="lens_expert">Expert</string>
     <string name="lens_desc_simple">The ruling in plain words, disagreement in brief</string>
-    <string name="lens_desc_student">Opinions, cause of disagreement, rationale</string>
+    <string name="lens_desc_student">Opinions with their sources and excerpts</string>
     <string name="lens_desc_advanced">Plus opinion ranks and a comparison table</string>
     <string name="lens_desc_expert">Plus every source location and excerpt</string>
     <string name="tab_reference">Reference</string>
@@ -374,6 +374,10 @@
     <string name="pro_unavailable">Google Play is not available on this device, so the subscription is unavailable for now. All free content remains available.</string>
     <string name="pro_no_products">The subscription is not available right now. All free content remains available.</string>
     <string name="pro_retry">Try again</string>
+    <string name="pro_notice_pending">Your payment is pending; your subscription will activate once it completes.</string>
+    <string name="pro_notice_restored">Your subscription has been restored.</string>
+    <string name="pro_notice_none">No purchases were found for this account.</string>
+    <string name="pro_notice_error">The operation could not be completed. Please try again later.</string>
     <string name="free_daily">Free: %1$d exercises a day; reference and search are unlimited</string>
     <string name="offer_monthly">Monthly</string>
     <string name="offer_annual">Yearly</string>
@@ -391,7 +395,7 @@
     <string name="feature_step_references">Every step linked to its rule and source</string>
     <string name="feature_export">Export your progress and notes</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page (through Google Play, so we never see payment details; Google’s billing library sends Google diagnostic logs that we never receive), and it works fully without the internet.</string>
+    <string name="privacy_body">No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page, or automatically when you open the app if you are a subscriber, to check your subscription status (through Google Play, so we never see payment details; Google’s billing library sends Google diagnostic logs that we never receive), and it works fully without the internet.</string>
     <string name="privacy_full">Full privacy policy</string>
     <string name="terms_title">Terms</string>
     <string name="terms_body">This app reports scholars\' opinions with their sources for learning and comparison; it issues no fatwa for a specific case and prefers none on your behalf. Subscriptions renew automatically through your Play account until cancelled, and the founders plan is a one-time purchase.</string>

@@ -18,7 +18,7 @@ S = [
     ("lens_simple", "ميسَّر", "Simple"), ("lens_student", "طالب", "Student"),
     ("lens_advanced", "متقدم", "Advanced"), ("lens_expert", "متخصص", "Expert"),
     ("lens_desc_simple", "الحكم بلغة واضحة، والخلاف مختصراً", "The ruling in plain words, disagreement in brief"),
-    ("lens_desc_student", "الأقوال وسبب الخلاف والعلّة", "Opinions, cause of disagreement, rationale"),
+    ("lens_desc_student", "الأقوال بمواضعها ومقتطفاتها", "Opinions with their sources and excerpts"),
     ("lens_desc_advanced", "مع رتب الأقوال والمقارنة الجدولية", "Plus opinion ranks and a comparison table"),
     ("lens_desc_expert", "مع كل المواضع والمقتطفات", "Plus every source location and excerpt"),
     ("tab_reference", "المرجع", "Reference"), ("tab_lab", "المختبر", "Lab"),
@@ -51,6 +51,9 @@ S = [
     ("about", "عن التطبيق", "About"), ("plan_label", "الخطة: %1$s", "Plan: %1$s"),
     ("plan_free", "مجانية", "Free"), ("plan_pro", "الاشتراك الكامل", "Full access"),
     ("pack_label", "الحزمة: %1$s (إصدار %2$d)", "Pack: %1$s (version %2$d)"),
+    # مفاتيح كانت في strings.xml وحده (أُضيفت يدوياً) فأُعيدت إلى المصدر ليبقى التوليد بلا فقد
+    ("sabab_peers", "مسائل تشاركه في سبب الخلاف",
+     "Questions sharing this cause"),
     # M5.9 · D-051: «مسائل مشابهة» محسوبةٌ عندنا لا محكيّةٌ عن كتاب — فيُقال ذلك للقارئ صراحةً
     ("similar_masail", "مسائل مشابهة", "Similar questions"),
     ("similar_computed", "قرَنَها الحساب لا نصُّ كتاب — وهذا وجهُ الشبه.",
@@ -64,6 +67,9 @@ S = [
     ("faraid_heir_mafqud", "مفقود", "A missing heir"),
     ("faraid_heir_khuntha", "خنثى مشكل", "An heir of indeterminate sex"),
     ("faraid_heir_dhu_rahm", "ذو رحمٍ آخر (غير المذكورين)", "Another relative through a female line (not listed)"),
+    # (أُعيد إلى المصدر من strings.xml)
+    ("faraid_heir_jadda_baida", "جدّةٌ أبعد (أمّ أمّ الأم أو أمّ أبي الأب فأعلى)",
+     "A more distant grandmother (great-grandmother or higher)"),
     # D-117: أصنافٌ تسعةٌ من ذوي الأرحام تُقسَم بمذهبٍ مسمّى — كلٌّ بقرابةٍ شقيقةٍ معيّنة
     ("faraid_heir_daughter_son", "ابن البنت", "daughter's son"),
     ("faraid_heir_daughter_daughter", "بنت البنت", "daughter's daughter"),
@@ -268,6 +274,17 @@ FARAID = [(f"faraid_step_{k}", ar, en) for k, ar, en in FARAID_PARTS] + [
     ("faraid_step_unsupported_radd_ala_zawj", "لا وارث غير أحد الزوجين: الردّ عليه أو إلى غيره موضع خلاف غير مدعوم بعد", "Only a spouse inherits: whether the surplus returns to them is disputed and not supported yet"),
     ("faraid_step_unsupported_no_heirs", "لا ورثة", "No heirs"),
     ("faraid_step_unsupported_radd", "بقي فضلٌ بلا عاصب: أيُردّ على أهل الفروض أم هو لبيت المال؟ اختر مذهباً ليُحسب", "A surplus remains with no agnate: does it return to the sharers or go to the treasury? Choose a school"),
+    # (أُعيدت إلى المصدر من strings.xml)
+    ("faraid_step_unsupported_jadda_baida", "في الورثة جدّةٌ أبعد (كأمّ أمّ الأم أو أمّ أبي الأب) أو جدّاتٌ متعدّدات: كم يرث منهنّ؟ وهل تحجب القربى البعدى؟ خلافٌ بين المذاهب (ثنتان عند مالك، وثلاثٌ عند أحمد، وكلُّ مُدليةٍ بوارثٍ عند أبي حنيفة والشافعي) — فلا تُقسم المسألةُ هنا.",
+     "A more distant grandmother (e.g. the mother's mother's mother or the father's father's mother) or several grandmothers: how many inherit, and does the nearer exclude the farther? The schools differ (two for Malik, three for Ahmad, every one connected through an heir for Abu Hanifa and al-Shafi'i) — so the case is not divided here."),
+    ("faraid_step_unsupported_qatl_khata", "في الورثة قاتلٌ خطأً: يُحرم عند الحنفية والشافعية والحنابلة، ويرث عند المالكية من المال دون الدية — فاختر مذهباً يمنعه ليُحسب؛ وعلى مذهب مالكٍ لا تُقسم هنا لأنّ الدية لا تُفصل عن التركة بعد.",
+     "An heir killed the deceased by mistake: excluded by the Hanafis, Shafi'is and Hanbalis; the Malikis let him inherit from the estate but not the blood money — choose a school that excludes him; under Malik's view the case is not divided here, since blood money is not yet separated from the estate."),
+    ("faraid_step_unsupported_mubaad", "في الورثة مبعَّضٌ بعضُه حرّ: يرث ويحجب بقدر حرّيته عند الحنابلة، ولا يرث عند غيرهم — فلا تُقسم المسألةُ هنا.",
+     "An heir is partly free: the Hanbalis let him inherit and exclude in proportion to his freedom, the others do not — so the case is not divided here."),
+    ("faraid_step_unsupported_gharqa_wa_hadma", "مات مع الميّت وارثٌ له ولم يُعلم أيُّهما أسبق (كالغرقى والهدمى): لا يتوارثان عند الحنفية والمالكية والشافعية، ويتوارثان من تلاد المال عند الحنابلة — فاختر مذهباً من الثلاثة ليُحسب.",
+     "An heir died together with the deceased and it is unknown who died first (as in drowning or collapse): the Hanafis, Malikis and Shafi'is hold they do not inherit from each other, the Hanbalis that they do from the original property — choose one of the three schools."),
+    ("faraid_step_unsupported_munasakhat_mutaaddida", "مات أكثرُ من وارثٍ قبل القسمة: المناسخةُ الواحدة تُحسب، أمّا المتعدّدة فلا تُقسم هنا بعدُ — فلتُحسب كلُّ مسألةٍ على حدة عند عالمٍ بالفرائض.",
+     "More than one heir died before division: a single successive death is computed, but several are not divided here yet — have each case worked out by a scholar of inheritance."),
     ("faraid_step_bayt_al_mal", "لا ردّ عند هذا المذهب: الفاضل %1$s من %2$s لبيت المال", "No radd in this school: the remaining %1$s of %2$s goes to the public treasury"),
     ("faraid_radd_ala_ahl_al_furud", "الردّ على أهل الفروض", "returning the surplus to the sharers"),
     ("faraid_al_fadil_li_bayt_al_mal", "الفاضل لبيت المال", "the surplus goes to the treasury"),
@@ -353,6 +370,11 @@ S += FARAID + [
     ("pro_no_products", "الاشتراك غير متاح حالياً. كلّ المحتوى المجاني متاح كما هو.",
      "The subscription is not available right now. All free content remains available."),
     ("pro_retry", "أعد المحاولة", "Try again"),
+    # ما يُقال بعد شراءٍ أو «استرجاع المشتريات» (`Billing.notice`): اسمُ المفتاح `pro_notice_<الحالة>` (INV-11)
+    ("pro_notice_pending", "الدفع معلَّق، وسيُفعَّل اشتراكك عند اكتماله.", "Your payment is pending; your subscription will activate once it completes."),
+    ("pro_notice_restored", "استُرجع اشتراكك.", "Your subscription has been restored."),
+    ("pro_notice_none", "لم يُعثر على مشتريات لهذا الحساب.", "No purchases were found for this account."),
+    ("pro_notice_error", "تعذّر إتمام العملية، حاول لاحقاً.", "The operation could not be completed. Please try again later."),
     ("free_daily", "المجاني: %1$d تمارين في اليوم، والمرجع والبحث بلا حدّ", "Free: %1$d exercises a day; reference and search are unlimited"),
     ("offer_monthly", "شهري", "Monthly"), ("offer_annual", "سنوي", "Yearly"),
     ("offer_lifetime", "مدى الحياة للمؤسسين", "Founders lifetime"),
@@ -371,7 +393,7 @@ S += FARAID + [
     ("feature_export", "تصدير تقدّمك وملاحظاتك", "Export your progress and notes"),
     ("privacy_title", "الخصوصية", "Privacy"),
     # ⛔ يطابق docs/PLAY_COMPLIANCE.md §٣ و`docs/PRIVACY_POLICY.md`: الجهتان الوحيدتان اللتان يتصل بهما التطبيق مسمّاتان
-    ("privacy_body", "لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك أو بلاغاتك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يتصل التطبيق بالإنترنت إلا حين تطلب أنت تحديث حزم المحتوى (من GitHub) أو تفتح صفحة الاشتراك (عبر Google Play، فلا نرى بيانات الدفع، وترسل مكتبةُ الفوترة من Google إليها سجلّاتِ تشخيصٍ لا نتلقّاها)، ويعمل كاملاً بدونه.", "No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page (through Google Play, so we never see payment details; Google’s billing library sends Google diagnostic logs that we never receive), and it works fully without the internet."),
+    ("privacy_body", "لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك أو بلاغاتك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يتصل التطبيق بالإنترنت إلا حين تطلب أنت تحديث حزم المحتوى (من GitHub) أو تفتح صفحة الاشتراك، أو تلقائياً عند فتح التطبيق إن كنت مشتركاً للتحقّق من حالة اشتراكك (عبر Google Play، فلا نرى بيانات الدفع، وترسل مكتبةُ الفوترة من Google إليها سجلّاتِ تشخيصٍ لا نتلقّاها)، ويعمل كاملاً بدونه.", "No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page, or automatically when you open the app if you are a subscriber, to check your subscription status (through Google Play, so we never see payment details; Google’s billing library sends Google diagnostic logs that we never receive), and it works fully without the internet."),
     ("privacy_full", "سياسة الخصوصية كاملة", "Full privacy policy"),
     ("terms_title", "الشروط", "Terms"),
     ("terms_body", "هذا التطبيق يحكي أقوال الفقهاء بمواضعها من كتبها للتعلّم والمقارنة، ولا يُفتي في واقعةٍ بعينها ولا يرجّح على المستخدم. والاشتراك يُجدَّد تلقائياً من حساب Play حتى تُلغيه من إدارة الاشتراك، وخطة المؤسسين شراءٌ مرّةً واحدة.", "This app reports scholars' opinions with their sources for learning and comparison; it issues no fatwa for a specific case and prefers none on your behalf. Subscriptions renew automatically through your Play account until cancelled, and the founders plan is a one-time purchase."),    ("dev_pack_picker", "الحزمة (تطوير)", "Pack (development)"),
