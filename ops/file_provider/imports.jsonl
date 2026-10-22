@@ -204,3 +204,12 @@
 {"file": "r01.json", "sha256": "e226efdfa70a1ae492948cb60c271e48ea417a8268d4577a6158614b7ab60c1a", "accepted": 5, "rejected": 0, "t": 1792708671}
 {"file": "r02.json", "sha256": "441505dfc34ecbc41f0931845d391d6a7d52f1c66ce163810077121a65ddeff1", "accepted": 5, "rejected": 0, "t": 1792708671}
 {"file": "r03.json", "sha256": "1b1b8b6edd4c93b7c68cd349ae645ed2978b2f930eb1dfa24eeecf8d08e49039", "accepted": 4, "rejected": 0, "t": 1792708671}
+{"file": "b001.json", "sha256": "2faddce6e611cf30da26835b30da4f9482b7b90802e7acc55ffb286d5cff9c50", "accepted": 5, "rejected": 0, "t": 1792710672}
+{"file": "b002.json", "sha256": "7b1340c48e7062f899d062d27d642518c1d91b6e4ad484842b6e5924cb24fd36", "accepted": 5, "rejected": 0, "t": 1792710672}
+{"file": "b003.json", "sha256": "edfd77dd64dbf50cc0bb436e9054bdc2c37319f24eab17ec27b2c3e219231e2d", "accepted": 5, "rejected": 0, "t": 1792710672}
+{"file": "b004.json", "sha256": "1e83b1361403cf3cb4b003aaa063411c5b586e3d486b1a59dc29ec27d41e4d2b", "accepted": 5, "rejected": 0, "t": 1792710672}
+{"file": "b005.json", "sha256": "a5ae0e2714bfea615cfb82cea85bcecf52a674675d89f1d375d9d3fbc7e5cfcc", "accepted": 5, "rejected": 0, "t": 1792710672}
+{"file": "b006.json", "sha256": "957087dfac4a94f2cb9602b4b8642576476c330ec0e4f468140ee660748afb3a", "accepted": 5, "rejected": 0, "t": 1792710672}
+{"file": "b007.json", "sha256": "07f79a8e5e1f586de79a94a02ad9a0c8cdd51ba45a4363e1127286da3ef29e21", "accepted": 5, "rejected": 0, "t": 1792710672}
+{"file": "b008.json", "sha256": "b45fd6d1b6018a805c33f418c21166dbc242f76425a3b8027c12c0fc8f0b01f5", "accepted": 5, "rejected": 0, "t": 1792710672}
+{"file": "b009.json", "sha256": "e2af1c29b50fd1442c1bf82619065b1663f3ad64e1f07376c7108b64bb4bb3b9", "accepted": 3, "rejected": 0, "t": 1792710672}
