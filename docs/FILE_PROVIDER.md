@@ -162,6 +162,39 @@ export FIQHLAB_FILE_PROVIDER="$PWD/ops/file_provider"   # ⛔ مطلقاً من 
 - **بلا حكمٍ أبداً:** دعوى لا تتعيّن ورقتُها، أو قيدُها لا تعرضه الأداة (‏`claim:d4727720f56465c5`: قيمةُ `in` قائمة) ⇐
   تبقى بلا حكمٍ وتمنع الاكتمال حتى تُصلَح بياناتُها أو تُرفع الأداةُ بنسخةٍ جديدة.
 
+## مراجعةُ حكم التعداد لدعوى بعينها (D-152)
+
+التعدادُ يأخذ أوّلَ حكمٍ لكلّ حالة، و`wrong`/`unclear` من دفعةٍ موثوقة لا يُعاد سؤالُه تلقائيّاً. فإن رُجّح خطأُ المدقّق
+(نصُّ المخزن يشهد للدعوى مثلاً) فالطريقُ **أمرٌ صريحٌ بسببٍ مسجَّل**، لا تحريرُ الورقة:
+
+```bash
+export FIQHLAB_FILE_PROVIDER="$PWD/ops/file_provider"   # مطلقاً من جذر المستودع
+# (١) الطرح: لكلّ دعوى سببُها (--open-only يطرح بلا بناء)، ثم أمرٌ واحدٌ يبني الدفعات للمطروحة كلّها
+(cd factory && python -m fiqhlab_factory.audit_visual census-recheck faraid --open-only --claims <ID> --reason "<السبب>")
+(cd factory && python -m fiqhlab_factory.audit_visual census-recheck faraid)          # ⇐ دفعات rNNN وحالاتُها الموسومة
+# (٢) التصديرُ وحده إلى مجلّدٍ مستقلّ (لا يمسّ batches/)
+(cd factory && python -m fiqhlab_factory.file_provider export ../ops/file_provider --only r --out batches_recheck)
+#     ⇐ ops/file_provider/batches_recheck/bNNN/ — وكيلٌ جديدٌ لكلّ دفعة بالتكليف الحرفيّ أعلاه (مسارُ الدفعة مطلقاً)،
+#        ⛔ وكيلان مختلفان للدفعتين، وجوابُ كلٍّ كما هو في ops/file_provider/answers_recheck<N>/bNNN.json
+# (٣) الاستيراد ثم الحسم
+(cd factory && python -m fiqhlab_factory.file_provider import ../ops/file_provider ../ops/file_provider/answers_recheck<N>/b*.json)
+(cd factory && python -m fiqhlab_factory.audit_visual census-recheck faraid)          # تسويةٌ ⇐ قبولٌ أو رفضٌ أو دفعةٌ بديلة
+# (٤) الاستعادةُ الصريحة لما قُبل «correct» من المتقاعد، ثم التعدادُ والجاهزية
+(cd factory && python -m fiqhlab_factory.audit_visual census-recheck faraid --restore <ID,…>)
+(cd factory && python -m fiqhlab_factory.audit_visual census faraid && python -m fiqhlab_factory.ready faraid)
+```
+
+- **لا يُمحى الحكمُ الأوّل:** يبقى في الصفّ حتى الحسم، ونسختُه في `rechecks[-1].prior`؛ وإن نُقض أُضيف إلى `withdrawn` بسببه.
+  وما دامت المراجعةُ `open` لا يُحتسب الحكمُ موثوقاً (فدعوى مفعَّلةٌ تحت المراجعة تمنع اكتمالَ التعداد).
+- **الدفعة** `rNNN` كدفعة التعداد: الدعاوى المطروحة و«حشوٌ» من دعاوى `correct` موثوقة حتى أربع حقيقيّات، ومزوّرةٌ جديدة
+  بالمسطرة نفسها؛ والتعليمةُ والصورةُ كما هما، والمعرّفُ `sha256("recheck:<الدفعة>:<معرّف الحالة>")[:16]`. وحكمُ الحشو
+  لا يمسّ صفَّه. والسجلُّ `qa/audits/<pack>.recheck.jsonl` فيه `_forge`: ⛔ **لا يُقرأ ولا تُقرأ الحالاتُ قبل الاستيراد**.
+- **القبول:** كلُّ دعوى في دفعتين مختلفتين؛ وأوّلُ دورتين **موثوقتين** (ملفٌّ واحدٌ لكلّ دفعة، مزوّرتُها كُشفت) **بملفّي أجوبةٍ
+  مختلفين متّفقتان** على الحالة نفسها ⇐ يُقبل حكمُهما (`batch_state: recheck`)؛ مختلفتان ⇐ **يبقى الحكمُ الأوّل** (`rejected`).
+  ودفعةٌ مرّت مزوّرتُها لا يُقبل منها شيء، وتُعوَّض دورتُها بدفعةٍ جديدةٍ في التشغيل التالي.
+- **الاستعادة:** المتقاعدةُ **تبقى متقاعدةً** حتى `--restore` بعد قبولٍ `correct` (ويُرفض غيرُ ذلك): فلا تدخل الحزمةَ بأيّ
+  طريقٍ — ولا بالعيّنة (D-140) — قبل حكمٍ موثوق. وقبولُ `wrong`/`unclear` يُبقيها متقاعدة.
+
 ## حجمُ الأوراق وحفظها
 
 - **144 ورقةً متميّزة** لدعاوى `faraid` النشطة اليوم (464 دعوى): 124 للمغني (خادم صور الأرشيف

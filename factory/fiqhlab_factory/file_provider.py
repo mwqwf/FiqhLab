@@ -19,7 +19,7 @@
 
 الاستعمال:
   python -m fiqhlab_factory.file_provider status <مجلد>
-  python -m fiqhlab_factory.file_provider export <مجلد> [--image-batch 5] [--text-batch 11]
+  python -m fiqhlab_factory.file_provider export <مجلد> [--image-batch 5] [--text-batch 11] [--only r --out batches_recheck]
   python -m fiqhlab_factory.file_provider import <مجلد> <ملف_أحكام.json> [...]
 """
 from __future__ import annotations
@@ -137,14 +137,20 @@ def write_case(d: Path, cid: str, prompt: str, images: list[bytes], batch: str |
 
 # ─────────────────────────────── التصدير والاستيراد ───────────────────────────────
 
-def export(d: Path, image_batch: int = IMAGE_BATCH, text_batch: int = TEXT_BATCH) -> list[Path]:
+def export(d: Path, image_batch: int = IMAGE_BATCH, text_batch: int = TEXT_BATCH,
+           only: str | None = None, out_name: str = "batches") -> list[Path]:
     """يقسم الحالاتِ التي بلا حكمٍ إلى دفعات: `batches/bNNN/cases.json` وصورُها بجوارها.
 
     ⛔ الدفعةُ مجلّدٌ مستقلّ: الوكيلُ يقرأ مجلّدَ دفعته وحده، ولا يحتاج شيئاً خارجه.
+    و`only`: الموسومُ بدفعةٍ يبدأ وسمُها به وحده (‏`r` لدفعات المراجعة · D-152) في `out_name` — فلا يُمسّ `batches/`.
     """
     done = verdicts(d)
     todo = [c for c in cases(d).values() if c.get("id") not in done]
-    out = d / "batches"
+    if only:
+        todo = [c for c in todo if str(c.get("batch") or "").startswith(only)]
+    if not out_name or "/" in out_name or out_name.startswith("."):
+        raise SystemExit(f"✗ اسمُ مجلّد الدفعات {out_name!r} غيرُ صالح")
+    out = d / out_name
     if out.exists():
         shutil.rmtree(out)   # الدفعاتُ مشتقّةٌ تُعاد كاملةً (لا تُخلط بدفعاتِ تصديرٍ سابق)
     made: list[Path] = []
@@ -286,7 +292,8 @@ def main(argv: list[str]) -> int:
     if cmd == "status":
         status(d)
     elif cmd == "export":
-        export(d, int(opts.get("--image-batch", IMAGE_BATCH)), int(opts.get("--text-batch", TEXT_BATCH)))
+        export(d, int(opts.get("--image-batch", IMAGE_BATCH)), int(opts.get("--text-batch", TEXT_BATCH)),
+               only=opts.get("--only"), out_name=opts.get("--out", "batches"))
     elif cmd == "import":
         files = [Path(a) for a in rest if not a.startswith("--")]
         if not files:

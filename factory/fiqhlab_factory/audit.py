@@ -196,6 +196,31 @@ def _legacy_ok(row: dict) -> bool:
         and int(lg.get("forged") or 0) >= 1 and lg.get("forged_caught") == lg.get("forged")
 
 
+RECHECK_ROUNDS = 2   # D-152: حكمان مستقلّان متّفقان من دفعتين موثوقتين مختلفتين لنقض حكمٍ سابق
+
+
+def recheck_open(row: dict) -> bool:
+    """أحكمُ هذا الصفّ «مطروحٌ للمراجعة» الآن (D-152)؟ — فلا يُحتسب موثوقاً حتى تُحسم المراجعة."""
+    rq = (row.get("rechecks") or [None])[-1]
+    return bool(rq) and rq.get("state") == "open"
+
+
+def _recheck_ok(row: dict) -> bool:
+    """حكمُ المراجعة المقبول يُعاد التحقّقُ منه من صفّه لا من وسمه (كـ`_legacy_ok`): أوّلُ دورتين موثوقتين
+    من دفعتين مختلفتين بملفّي أجوبةٍ مختلفين، كلٌّ منهما كشفت مزوّراتِها، وحكمتا بحكم الصفّ على حالته نفسها."""
+    rq = (row.get("rechecks") or [None])[-1]
+    v = row.get("verdict")
+    if not rq or rq.get("state") != "accepted" or v not in VERDICTS or rq.get("verdict") != v:
+        return False
+    rounds = [x for x in rq.get("rounds") or [] if x.get("state") == "trusted"][:RECHECK_ROUNDS]
+    shas = {x.get("file_sha256") for x in rounds}
+    return (len(rounds) == RECHECK_ROUNDS and len({x.get("batch") for x in rounds}) == RECHECK_ROUNDS
+            and len(shas) == RECHECK_ROUNDS and None not in shas and "" not in shas
+            and all(x.get("verdict") == v and x.get("_cid") == row.get("_cid")
+                    and int(x.get("forged") or 0) >= 1 and x.get("forged_caught") == x.get("forged")
+                    for x in rounds))
+
+
 def census_status(pack: str, ids, out: Path | None = None) -> dict:
     """تقدّمُ التعداد على دعاوى اليوم `ids` — ومنه حكمُ البوّابة (`complete`).
 
@@ -233,9 +258,11 @@ def census_status(pack: str, ids, out: Path | None = None) -> dict:
         res["withdrawn_wrong"] += sum(1 for w in r.get("withdrawn") or [] if w.get("verdict") == "wrong")
         if r.get("verdict") in VERDICTS:
             res["judged"] += 1
-        ok = r.get("verdict") in VERDICTS and (
+        # ⛔ حكمٌ «مطروحٌ للمراجعة» (D-152) لا يُحتسب موثوقاً ما دامت مراجعتُه مفتوحة، أيّاً كان
+        ok = r.get("verdict") in VERDICTS and not recheck_open(r) and (
             (r.get("batch_state") == "trusted" and r.get("batch") in good)
-            or (r.get("batch_state") == "legacy" and _legacy_ok(r)))
+            or (r.get("batch_state") == "legacy" and _legacy_ok(r))
+            or (r.get("batch_state") == "recheck" and _recheck_ok(r)))
         if not ok:
             unjudged.append(cid)
             continue

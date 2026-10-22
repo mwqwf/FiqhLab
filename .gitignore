@@ -18,6 +18,7 @@ ops/out/.step
 # المزوّد الملفّيّ (D-108): الصور والدفعات مشتقّة لا تُودع
 ops/file_provider/img/
 ops/file_provider/batches/
+ops/file_provider/batches_recheck/
 qa/audits/leaves/**/*.part
 .claude/handoff.md
 .claude/worktrees/
