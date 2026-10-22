@@ -1,0 +1,24 @@
+{
+ "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+ "add": true,
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code (P-012 المرحلة 2)، لا نموذجُ استخراجٍ خارجيّ؛ والأقوالُ R0 حتى تُحكَّم بورقةٍ عمياء",
+ "source": "src:al-mughni",
+ "page": 47,
+ "why": "P-012 المرحلة 2: معسكرُ «الفاضل لبيت المال» في متن ص47 رُفض مقتطفُه عند الاستخراج (بدأ بـ«وذهب زيد ابن ثابت» من ص46 فلم يوجد في مقطعٍ واحد) فلم يُكتب له قولٌ قطّ، وبقي «يُردّ» وحده فحُجبت المسألة camp_lost:held",
+ "resolves": [
+  "qawl:faraid.b46.radd_ala_ahl_al_furood.maliki",
+  "qawl:faraid.b46.radd_ala_ahl_al_furood.shafii",
+  "qawl:faraid.b46.radd_ala_ahl_al_furood.other"
+ ],
+ "aqwal": [
+  {"who": "مالك", "madhhab": "maliki", "hukm": "MUNTAFI",
+   "conditions": {"var": "surplus_after_fard", "op": "eq", "value": true},
+   "excerpt": "الفاضل عن ذوي الفروض لبيت المال ولا يرد على أحد فوق فرضه وبه قال مالك والأوزاعي والشافعي"},
+  {"who": "الشافعي", "madhhab": "shafii", "hukm": "MUNTAFI",
+   "conditions": {"var": "surplus_after_fard", "op": "eq", "value": true},
+   "excerpt": "الفاضل عن ذوي الفروض لبيت المال ولا يرد على أحد فوق فرضه وبه قال مالك والأوزاعي والشافعي"},
+  {"who": "الأوزاعي", "madhhab": "other", "hukm": "MUNTAFI",
+   "conditions": {"var": "surplus_after_fard", "op": "eq", "value": true},
+   "excerpt": "الفاضل عن ذوي الفروض لبيت المال ولا يرد على أحد فوق فرضه وبه قال مالك والأوزاعي والشافعي"}
+ ]
+}

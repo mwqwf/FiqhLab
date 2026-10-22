@@ -131,11 +131,19 @@ def _side(ctx: dict, q: dict, hukm: str | None = None) -> dict | None:
     if q.get("holder"):
         who = f"{who} — {q['holder']}" if q.get("madhhab") != "other" else q["holder"]
     ar = ctx["ar"]
+    # ⛔ زوجُ الحدّ (P-012 المرحلة 2): الشطرُ الثاني يُعرض مع الأوّل بمقتطفه وسياقه — والقائلُ فيه غالباً
+    from .trust import _is_corroboration   # مواضعُ التعاضد شواهدُ مستقلّة: أوّلُها وحده كما كان
+    loci = [c.entities[li] for li in good[0]["locus_ids"] if li in c.entities][:1 if _is_corroboration(good[0]) else 2]
+    excerpt = " ⟨ثم في أوّل الصفحة التالية⟩ ".join(lo["excerpt"] for lo in loci)
+    context = "\n…\n".join(_window(ctx["pages"].get(lo["source_id"], {}).get(lo.get("page"), []), lo["excerpt"])
+                            for lo in loci)
+    value = (q.get("ruling") or {}).get("value")
     return {"title": src.get("title", ""), "question": _text(c, masala.get("question_key", "")),
-            "who": who, "hukm": f"{ctx['hukm_ar'].get(code, code)} ({code})",
+            "who": who, "hukm": f"{ctx['hukm_ar'].get(code, code)} ({code})"
+            + (f"، وجوابُه: «{ar.get('val', {}).get((value['var'], value['value']), value['value'])}»"
+               if isinstance(value, dict) and hukm is None else ""),
             "conditions": say_expr((q.get("ruling") or {}).get("conditions"), ar) or "بلا قيد",
-            "excerpt": loc["excerpt"],
-            "context": _window(ctx["pages"].get(loc["source_id"], {}).get(loc.get("page"), []), loc["excerpt"])}
+            "excerpt": excerpt, "context": context}
 
 
 def _eligible(c, ok, src: str, strict_trust: bool) -> list[dict]:

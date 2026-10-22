@@ -63,6 +63,12 @@ def items(pack: str, include_disputed: bool = False, base: Path | None = None) -
         masala = c.entities.get(qawl.get("masala_id", ""), {})
         loci = [c.entities[i] for i in claim.get("locus_ids", []) if i in c.entities]
         loc = loci[0] if loci else {}
+        value = (qawl.get("ruling") or {}).get("value")
+        # ⛔ قيمةُ الجواب وشطرُ زوج الحدّ الثاني (P-012 المرحلة 2) يُحملان حين يوجدان وحدهما: بندٌ بلا قيمةٍ ولا
+        #    زوجٍ يبقى حرفاً كما كان، فلا تتغيّر حالتُه في التعداد ولا يُطرح حكمُه.
+        extra = {"value": value} if isinstance(value, dict) else {}
+        if len(loci) == 2 and not str((claim.get("extractor") or {}).get("model", "")).startswith("deterministic:corroborate"):
+            extra |= {"excerpt2": loci[1].get("excerpt", ""), "page2": loci[1].get("page")}
         out.append({
             "claim": claim["id"], "qawl": claim.get("subject_ref", ""),
             "masala": qawl.get("masala_id", ""),
@@ -74,7 +80,7 @@ def items(pack: str, include_disputed: bool = False, base: Path | None = None) -
             "excerpt": loc.get("excerpt", ""),
             "verifier_agree": (claim.get("verifier") or {}).get("agree"),
             "trust": claim.get("trust", ""),
-            "verdict": None, "note": "",
+            "verdict": None, "note": "", **extra,
         })
     return out
 

@@ -486,6 +486,150 @@ def valuate(store: Store, op: dict, stamp: str) -> dict:
     return out
 
 
+REVALUE_VERSION = "curate.revalue.v1"   # كاتبُ قيمة الجواب المضافة الآن (‏`revalue`) — يُسجَّل في `extractor` بصدق
+
+
+def revalue(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
+    """**قيمةُ جوابٍ تُضاف الآن** (P-012 المرحلة 2 · D-147 §٣): سؤالُ قيمةٍ («كيف يورث الجدّ مع الإخوة؟») رُمِّزت
+    أقوالُه كلُّها `THABIT` بلا قيد، والجوابُ — مذهبُ زيدٍ أو عليٍّ أو ابن مسعود — **لم يقرأه قيدٌ قطّ**. فلا يصحّ
+    `valuate` (القيمةُ غيرُ مشهودةٍ في قيدٍ محكوم)، بل:
+    ١) متغيّرٌ معدودٌ جديدٌ دورُه `jawab` بقيمه، واسمُه ونصوصُ قيمه بلغتين (‏`provenance: machine` بصدق، INV-11)؛
+    ٢) **كلُّ قولٍ حيٍّ قولٌ جديدٌ R0** (INV-08) بالرمز نفسِه (أو بما في `recode`) والقيدِ نفسِه و`ruling.value`:
+       دعاواه الأصليّة على مواضعها نفسِها `disputed` بلا مدقّق، وبندُ طابورٍ «النموذج الثاني لم يوافق» فتلتقطه
+       الورقةُ العمياء؛ ودعاوى التعاضد لا تُنقل (شهدت على غير القيمة)، والقديمُ تُقاعَد دعاواه «أُعيد ترميزه: <الجديد>»؛
+    ٣) `drop_vars`: متغيّرٌ لا يقرؤه بعدها قولٌ حيّ يُوسم `dropped_var:` فلا يُشحن (‏`pack.drop_opinion_vars`)؛
+    ٤) ⛔ لا قولَ حيّاً يبقى بلا قيمة (حارسُ `value`): كلُّ قولٍ حيٍّ مذكورٌ في `recode` أو `drop` بسببه.
+    والمسألةُ تبقى محجوبةً حتى تُحكَّم الورقة ثم `release`."""
+    from .claims import JAWAB, VALUE_HUKMS
+    from .extract import HUKMS
+    from .recast import fresh_id
+    from .review import DISPUTE
+    out = {"recoded": [], "dropped": [], "vars": [], "texts": 0, "unlinked": []}
+    mf, m = store.find(op["masala"], "Masala")
+    why = str(op.get("why") or "").strip()
+    if m.get("status") == "retired":
+        raise SystemExit(f"{m['id']}: مسألةٌ متقاعدة")
+    if not why:
+        raise SystemExit(f"{m['id']}: `revalue` بلا سببٍ صريح")
+    spec = op.get("var") or {}
+    key = str(spec.get("key") or "")
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", key):
+        raise SystemExit(f"{m['id']}: مفتاحُ المتغيّر لاتينيٌّ صغير ({key!r})")
+    prefix = m["id"][len("masala:"):].split(".")
+    vid = f"var:{prefix[0]}.{prefix[1]}.{key}"
+    values = spec.get("values") or {}
+    if len(values) < 2 or not all(re.fullmatch(r"[a-z][a-z0-9_]*", v) for v in values):
+        raise SystemExit(f"{vid}: قيمتان فأكثر بمفاتيح لاتينية صغيرة")
+    name = spec.get("name") or {}
+    for lang in ("ar", "en"):
+        if not str(name.get(lang) or "").strip() or not all(str((t or {}).get(lang) or "").strip()
+                                                              for t in values.values()):
+            raise SystemExit(f"{vid}: اسمُ المتغيّر ونصُّ كلّ قيمةٍ بالعربية والإنجليزية (INV-11: مفتاح × لغة)")
+    recode, drops = op.get("recode") or {}, op.get("drop") or {}
+    live = [q for q in store.all("Qawl") if q["masala_id"] == m["id"] and _live(store, q)]
+    done = [q for q in live if isinstance(q["ruling"].get("value"), dict)]
+    if done and len(done) == len(live) and all(q["ruling"]["value"]["var"] == vid for q in done):
+        return out   # طُبّق من قبل
+    if done:
+        raise SystemExit(f"{m['id']}: أقوالٌ حيّةٌ لها قيمةٌ من قبل ({done[0]['id']}) — مسارُها `valuate`")
+    missing = sorted(q["id"] for q in live if q["id"] not in recode and q["id"] not in drops)
+    if missing:
+        raise SystemExit(f"{m['id']}: أقوالٌ حيّةٌ لم تُذكر في `recode` ولا `drop` — يبقى قولٌ بلا قيمة: {missing}")
+    for qid in list(recode) + list(drops):
+        if qid not in {q["id"] for q in live}:
+            raise SystemExit(f"{qid}: ليس قولاً حيّاً من أقوال {m['id']}")
+    # ١) المتغيّرُ ونصوصُه (أو هو موجودٌ بالقيم نفسِها من شوطٍ سابقٍ لم يكتمل)
+    try:
+        _, v = store.find(vid, "Variable")
+        if v.get("values") != list(values) or v.get("role") != JAWAB:
+            raise SystemExit(f"{vid}: موجودٌ بقيمٍ أو دورٍ آخر — لا يُعاد تعريفُه")
+    except SystemExit as e:
+        if "لا كيان" not in str(e):
+            raise
+        nk = f"text:{prefix[0]}.{prefix[1]}.{key}.name"
+        if vid in store.taken:
+            raise SystemExit(f"{vid}: معرّفٌ مستعملٌ من قبل (INV-08)")
+        store.taken.add(vid)
+        rows = [{"entity": "Variable", "id": vid, "name_key": nk, "type": "enum", "values": list(values), "role": JAWAB}]
+        for lang in ("ar", "en"):
+            rows.append(dict(_text(vid, nk, lang, name[lang].strip()), provenance="machine"))
+            for val, t in values.items():
+                rows.append(dict(_text(vid, f"{nk}.value.{val}", lang, t[lang].strip()), provenance="machine"))
+                out["texts"] += 1
+        store.files[mf] += rows
+        out["vars"].append(vid)
+    m["variables"] = sorted(set(m.get("variables", [])) | {vid})
+    # ٢) الأقوالُ الجديدة R0 بقيمتها
+    for qid, rs in recode.items():
+        _, q = store.find(qid, "Qawl")
+        val, hukm = rs.get("value"), rs.get("hukm", q["ruling"]["hukm"])
+        if val not in values:
+            raise SystemExit(f"{qid}: قيمةٌ ليست من قيم {vid}: {val!r}")
+        if hukm not in HUKMS or hukm not in VALUE_HUKMS:
+            raise SystemExit(f"{qid}: الرمز {hukm} لا يُقرن بقيمة جواب (المسموح: {'/'.join(sorted(VALUE_HUKMS))})")
+        if q.get("rationale_key"):
+            raise SystemExit(f"{qid}: للقول نصُّ تعليلٍ بُني على الترميز القديم — لا تفعله هذه الأداة")
+        lv = _live(store, q)
+        own = [k for k in lv if not _is_corroboration(k)]
+        if not own:
+            raise SystemExit(f"{qid}: لا دعوى أصليّةً حيّة (كلُّها تعاضد) — لا يُرمَّز قولٌ بلا موضعه")
+        nq = fresh_id(f"qawl:{m['id'][len('masala:'):]}.{q['madhhab']}", store.taken)
+        old = q["ruling"]["hukm"]
+        new_claims = []
+        for k in own:
+            ncid = "claim:" + hashlib.sha1(f"{k['locus_ids'][0]}|{nq}".encode()).hexdigest()[:16]
+            if ncid in store.taken:
+                raise SystemExit(f"{ncid}: معرّفُ دعوى مستعملٌ من قبل (INV-08)")
+            store.taken.add(ncid)
+            who = q.get("holder") or q["madhhab"]
+            new_claims.append(dict(
+                k, id=ncid, subject_ref=nq, statement=f"{who}: {hukm}", trust="R0", status="disputed",
+                verifier={"models": [], "agree": False},
+                extractor={"model": REFRAME_WRITER, "version": REVALUE_VERSION, "run": f"curate:{stamp}"},
+                history=[f"{stamp} {REFRAME_MARK} من {qid} ({old}←{hukm}، وقيمةُ الجواب {vid}={val} تُضاف الآن ولم "
+                         f"يقرأها قيدُه): {why} — ينتظر تحكيماً أعمى"]))
+        for k in lv:
+            _retire(k, stamp, f"{REFRAME_MARK}: {nq} ({old}←{hukm}={val}) — "
+                              + ("دعوى تعاضدٍ على الترميز القديم، تُعاد في جولة تعاضد" if _is_corroboration(k) else why))
+        nqr = dict(q, id=nq, ruling={"hukm": hukm, "conditions": q["ruling"]["conditions"],
+                                     "value": {"var": vid, "value": val}},
+                   claims=[k["id"] for k in new_claims], trust="R0")
+        store.files[mf] += new_claims + [nqr]
+        store.drop_table_rows(qid)
+        _, locus = store.find(new_claims[0]["locus_ids"][0], "Locus")
+        queue[:] = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") == qid)]
+        queue.append({"why": DISPUTE, "qawl": nq, "excerpt": locus.get("excerpt", ""), "recoded_from": qid,
+                      "model": REFRAME_WRITER,
+                      "verifier": {"agree": False, "why": "أُعيد ترميزُه بقيمة جوابٍ تُضاف الآن — يُحكَّم بورقةٍ عمياء"}})
+        out["recoded"].append((qid, nq))
+    # ٣) القولُ الذي لا قيمةَ له في المتغيّر: يُسقط ويُوسم (INV-12)
+    for qid, dwhy in drops.items():
+        _, q = store.find(qid, "Qawl")
+        if not str(dwhy or "").strip():
+            raise SystemExit(f"{qid}: `drop` بلا سبب")
+        for k in _live(store, q):
+            _retire(k, stamp, f"{REFRAME_MARK}: لا قيمةَ له في {vid} — {dwhy}")
+        store.drop_table_rows(qid)
+        queue[:] = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") == qid)]
+        m["tags"] = sorted(set(m.get("tags", [])) | {f"{UNFORMULATED}{qid}"})
+        out["dropped"].append(qid)
+    # ٤) متغيّرٌ لا يقرؤه قولٌ حيّ: يُوسم ولا يُحذف (الأقوالُ المتقاعدة تقرؤه، INV-08)
+    for dv in op.get("drop_vars") or []:
+        if dv not in m.get("variables", []):
+            raise SystemExit(f"{m['id']}: لا تقرأ {dv}")
+        if any(dv in expr_vars(q["ruling"]["conditions"]) for q in store.all("Qawl")
+               if q["masala_id"] == m["id"] and _live(store, q)):
+            raise SystemExit(f"{dv}: يقرؤه قولٌ حيٌّ في {m['id']} — لا يُوسم ساقطاً")
+        tag = f"{DROPPED_VAR}{dv}"
+        if tag not in m.get("tags", []):
+            m["tags"] = sorted(set(m.get("tags", [])) | {tag})
+    if out["recoded"] or out["dropped"]:
+        for f in EXPLAIN_FIELDS:
+            if m.pop(f, None):
+                out["unlinked"].append(f)
+    return out
+
+
 RELEASABLE = (HELD, "camp_lost:held")   # وحدهما يُنزعان بـ`release`؛ وما سواهما من الوسوم يبقى
 
 
@@ -583,6 +727,16 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             r = valuate(store, op, stamp)
             stats["valued"] += r["valued"]
             stats["value_texts"] += r["texts"]
+        elif kind == "revalue":
+            if not guarded:
+                guard_before, guarded = _guards(load(base)), True
+            r = revalue(store, op, stamp, queue)
+            stats["recoded"] += r["recoded"]
+            stats["dropped"] += r["dropped"]
+            stats["jawab_vars"] = stats.get("jawab_vars", []) + r["vars"]
+            stats["jawab_texts"] = stats.get("jawab_texts", 0) + r["texts"]
+            stats["unlinked"] += [(op["masala"], f) for f in r["unlinked"]]
+            touched |= {x for pair in r["recoded"] for x in pair} | set(r["dropped"])
         elif kind == "release":
             gone = release(store, op)
             if gone:
@@ -687,6 +841,10 @@ def _say(stats: dict) -> None:
         print(f"  حُذف متغيّرُ الرأي {v} من قيود الأقوال الحيّة (ووُسمت مسألتُه {DROPPED_VAR})")
     print(f"✓ سؤالُ القيمة: {stats['questions']} نصَّ سؤالٍ أُعيد · {len(stats['recoded'])} قولاً أُعيد ترميزه · "
           f"{len(stats['dropped'])} أُسقط · {stats['held']} مسألةً حُجبت ({HELD})")
+    for v in stats.get("jawab_vars", []):
+        print(f"  متغيّرُ جوابٍ جديد {v} (‏`revalue`) — وأقوالُه الجديدة R0 إلى الطابور")
+    if stats.get("jawab_texts"):
+        print(f"  {stats['jawab_texts']} نصَّ قيمةٍ جديداً بلغتين لمتغيّرات الجواب الجديدة (‏machine)")
     for q, val in stats.get("valued", []):
         print(f"  قيمةُ الجواب {q} = {val} (المعرّفُ نفسُه)")
     for m, tags in stats.get("released", []):
