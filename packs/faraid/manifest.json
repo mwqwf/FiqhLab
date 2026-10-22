@@ -4,58 +4,58 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "a555c3555ff01a1bca5db5634b6680d393117c1daba508484db0b6a6d6a96097"
+   "sha256": "fe98ee5812a4aaa5003a12a936540bbc604b1e0d8414ae9ef17a257ede5041c1"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "29ce6513ec04dee073c5dca9630fdf836481ac0fb5c3c0519833aba55fd8955a"
+   "sha256": "53b95521789517c6d45c58dd3c49ce5ffd32ab638994728c462b3e32205ee9a2"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "4c7ca15e4e38512f1d3c78a36f6eaf802396692516fabc499956bfb450661049"
+   "sha256": "cab398697bc10fdbd056b4c995684e9fea534a51fc4202701b0ff3be780ca29e"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "b4b41752dce43e2b0aefc0f05f71a66d2d536edf7ba1a721491f7b129d9172ee"
+   "sha256": "854b177b01ceb3123cbc76391355de1c92cb972b25b4629b21229b2cb50cbf9b"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "2ee08ea206b93d6c2fd2ffdc7ed5f3b99572f6fe92bef5c5e6b9f45cd495d35c"
+   "sha256": "fa54cd7f442376b5264ef95bae70579edecffe8b8b10a3fe0bfeb8ea597e32b9"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "22b52688b5d40738a1b6f92f50839fd1fa62e298ef948b0cb2526ad5d7971434"
+   "sha256": "ac9041b01da3ed67b18d446994d7877eae17e8b0df23e8f7e69fc93a6b53013f"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "1b20f41c68efa796857a2d7540a98d3d38e463e2c684d2183e810cb20cc037f1"
+   "sha256": "42c0b68c0bf6ece6fbead4c4102fd75781ca95ed911fa9f8f102dd1c9ce90cdf"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "cad4d884bebf3cf7250b56f60032a6f9224ec43ab564d6fbe567c7c394e41b6e"
+   "sha256": "282885c57be8707343e835c9ad3fab35f01b4cd31d32ba6cb3556800b7b6de25"
   }
  ],
  "counts": {
   "Bab": 1,
-  "Claim": 612,
+  "Claim": 614,
   "Dalil": 4,
-  "DecisionTable": 488,
+  "DecisionTable": 490,
   "Edge": 29,
-  "Locus": 479,
-  "Masala": 194,
+  "Locus": 481,
+  "Masala": 195,
   "Qaida": 2,
-  "Qawl": 488,
+  "Qawl": 490,
   "Sabab": 3,
   "Source": 17,
   "Term": 120,
-  "Text": 1332,
-  "Variable": 203
+  "Text": 1338,
+  "Variable": 204
  },
  "dev": false,
  "engine_min": 1,
  "id": "faraid",
  "license_ok": true,
- "sha256": "53d708ef42ae70213690e30daf2e90593648fe50ca114113d8c62dc481077203",
+ "sha256": "12f85d3203c4a45b2e1c9a86812222ef086b48049951f1e5334ae1b1896bd3e4",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -77,11 +77,11 @@
  ],
  "trust_histogram": {
   "R0": 58,
-  "R1": 951,
+  "R1": 955,
   "R2": 32,
   "R3": 59
  },
  "unformulated": 15,
- "value_question_held": 33,
+ "value_question_held": 32,
  "version": 1
 }
