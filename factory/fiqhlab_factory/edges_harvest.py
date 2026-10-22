@@ -26,6 +26,9 @@
 تشغيل:
   python -m fiqhlab_factory.edges_harvest harvest <pack> [<src-slug> …]   # حتميّ، بلا شبكة
   python -m fiqhlab_factory.edges_harvest verify <pack> [--limit N]        # يحتاج مفتاح المحقّق
+  أو بورقةٍ عمياء وثلاثة حكّام حين لا مفتاحَ للمحقّق (سابقة 2026-10-02، والآليةُ في `sabab.py`):
+  python -m fiqhlab_factory.edges_harvest export <pack> --out DIR --key KEY [--seed S] [--forged N]
+  python -m fiqhlab_factory.edges_harvest apply  <pack> --dir DIR --key KEY [--dry-run]
 """
 from __future__ import annotations
 
@@ -37,6 +40,7 @@ from pathlib import Path
 
 from .arabic import literal, normalize
 from .claims import ROOT, Corpus, load
+from . import sabab as _sb
 from .sabab import _loci_by_page
 from .trust import TARJIH_WORDS, excerpt_hash, load_store
 
@@ -273,54 +277,79 @@ def _context(r: dict, store: Path | None, n: int = 40) -> str:
     return ""
 
 
+def _askable(r: dict, c: Corpus, have: set) -> bool:
+    """أيُعرض المرشّحُ على المحقّق؟ — مربوطٌ بطرفين قائمين ولم تُكتب حافّتُه في موضعه."""
+    ends = [r.get("masala_id")] + ([r.get("target")] if r["kind"] == "exception" else [])
+    return r.get("scope") == "masala" and (r["source_id"], r["page"], r["excerpt"]) not in have \
+        and all(e and e in c.entities for e in ends)
+
+
+def _have(c: Corpus) -> set:
+    # الحسمُ بالموضع لا بالنصّ وحده: القاعدةُ نفسُها في صفحتين حافّتان لمسألتين
+    return {(loc["source_id"], loc.get("page"), normalize(loc["excerpt"])) for e in c.of("Edge")
+            if e.get("origin") != "computed" for k in e.get("claims", [])
+            for loc in (c.entities.get(i) for i in c.entities.get(k, {}).get("locus_ids", [])) if loc}
+
+
 def verify(pack: str, limit: int = 40, candidates: Path = CANDIDATES, root: Path = ROOT, ver=None,
-           store: Path | None = None) -> dict:
-    """يعرض المرشّحين المربوطين على المحقّق؛ الموافَقُ يُكتب دعوى وحافّة، والمرفوضُ إلى الطابور."""
+           store: Path | None = None, decide=None) -> dict:
+    """يعرض المرشّحين المربوطين على المحقّق؛ الموافَقُ يُكتب دعوى وحافّة، والمرفوضُ إلى الطابور.
+
+    ‏`decide(r) -> (ok, verdict, model) | None` يحلّ محلّ المحقّق حين يأتي الحكمُ من ورقةٍ عمياء
+    (`apply_sheet`) — **والمسارُ نفسُه** يكتب ويُرسل إلى الطابور؛ وما أعاد له `None` لا يُمسّ."""
     from .extract import append
-    if ver is None:
+    if ver is None and decide is None:
         from .llm import VERIFIER, Client
         ver = Client(VERIFIER)
     c = load(root / "claims")
     titles = {s["id"]: s["title"] for s in c.of("Source")}
     questions = {t["owner_ref"]: t["body"] for t in c.of("Text") if t.get("kind") == "question" and t["lang"] == "ar"}
-    # الحسمُ بالموضع لا بالنصّ وحده: القاعدةُ نفسُها في صفحتين حافّتان لمسألتين
-    have = {(loc["source_id"], loc.get("page"), normalize(loc["excerpt"])) for e in c.of("Edge")
-            if e.get("origin") != "computed" for k in e.get("claims", [])
-            for loc in (c.entities.get(i) for i in c.entities.get(k, {}).get("locus_ids", [])) if loc}
+    have = _have(c)
     queue = root / "qa" / "review_queue.jsonl"
-    judged = {(r.get("source_id"), r.get("page"), r.get("excerpt")) for r in (json.loads(ln) for ln in queue.read_text(encoding="utf-8").splitlines()
-                                         if ln.strip()) if r.get("why") == REJECTED} if queue.exists() else set()
+    judged = {(r.get("source_id"), r.get("page"), r.get("excerpt")) for r in _sb._queued(queue)
+              if r.get("why") == REJECTED}
     new: list[dict] = []
     stats = {"asked": 0, "accepted": 0, "rejected": 0, "skipped": 0}
     todo = [json.loads(ln) for ln in candidates.read_text(encoding="utf-8").splitlines() if ln.strip()] \
         if candidates.exists() else []
+    lifted: set = set()
     for r in todo:
         mid = r.get("masala_id")
-        # ما سبق حسمُه لا يُعاد (لا نداءَ مكرّرٌ على الحال نفسها)، ولا حافّةَ بلا طرفين قائمين
-        ends = [mid] + ([r.get("target")] if r["kind"] == "exception" else [])
         at = (r["source_id"], r["page"], r["excerpt"])
-        if r.get("scope") != "masala" or at in have or at in judged \
-                or any(not e or e not in c.entities for e in ends):
+        # ما سبق حسمُه لا يُعاد (لا نداءَ مكرّرٌ على الحال نفسها)، ولا حافّةَ بلا طرفين قائمين
+        if not _askable(r, c, have) or (at in judged and decide is None):
             stats["skipped"] += 1
             continue
-        if stats["asked"] >= limit:
-            break
-        stats["asked"] += 1
-        prompt = PROMPTS[r["kind"]].format(
-            title=titles.get(r["source_id"], r["source_id"]), excerpt=r["excerpt"], context=_context(r, store),
-            question=questions.get(mid, mid), target_question=questions.get(r.get("target") or "", r.get("target")),
-            dalil_ar=DALIL_AR[r.get("dalil_kind", "other")])
-        verdict, vmodel = ver.ask(prompt, tag=f"edge:{r['kind']}:{mid}")
-        v = verdict if isinstance(verdict, dict) else {}
-        if v.get("agree") is not True:
+        if decide is not None:
+            got = decide(r)
+            if got is None:
+                stats["skipped"] += 1
+                continue
+            stats["asked"] += 1
+            ok, v, vmodel = got
+        else:
+            if stats["asked"] >= limit:
+                break
+            stats["asked"] += 1
+            prompt = PROMPTS[r["kind"]].format(
+                title=titles.get(r["source_id"], r["source_id"]), excerpt=r["excerpt"], context=_context(r, store),
+                question=questions.get(mid, mid), target_question=questions.get(r.get("target") or "", r.get("target")),
+                dalil_ar=DALIL_AR[r.get("dalil_kind", "other")])
+            verdict, vmodel = ver.ask(prompt, tag=f"edge:{r['kind']}:{mid}")
+            v = verdict if isinstance(verdict, dict) else {}
+            ok = v.get("agree") is True
+        if not ok:
             stats["rejected"] += 1
-            append(queue, {"why": REJECTED, "kind": r["kind"], "masala": mid, "target": r.get("target"),
-                           "source_id": r["source_id"], "page": r["page"], "excerpt": r["excerpt"],
-                           "verifier": v, "model": vmodel})
-            judged.add(at)
+            if at not in judged:
+                append(queue, {"why": REJECTED, "kind": r["kind"], "masala": mid, "target": r.get("target"),
+                               "source_id": r["source_id"], "page": r["page"], "excerpt": r["excerpt"],
+                               "verifier": v, "model": vmodel})
+                judged.add(at)
             continue
         stats["accepted"] += 1
         have.add(at)
+        if at in judged:
+            lifted.add(at)
         slug = r["source_id"].split(":", 1)[1].replace("-", "_")
         new.extend(edge_rows(r, pack=pack, vmodel=vmodel, run=f"edges.{slug}"))
     if new:
@@ -328,7 +357,141 @@ def verify(pack: str, limit: int = 40, candidates: Path = CANDIDATES, root: Path
         f = root / "claims" / pack / "edges.jsonl"
         old = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()] if f.exists() else []
         f.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in _merge(old, new)), encoding="utf-8")
+    if lifted:
+        _sb._unqueue(queue, REJECTED, lambda q: (q.get("source_id"), q.get("page"), q.get("excerpt")) in lifted)
     return stats
+
+
+# ── الورقةُ العمياء (الآليةُ العامّة في `sabab.py`) ───────────────────────────────────────
+
+REL_AR = {"qaida": "قاعدة بُني عليها الحكم", "asl": "أصلُ الحكم (دليله)", "exception": "استثناء"}
+FLIP_DALIL = {"quran": "ijma", "hadith": "ijma", "ijma": "quran", "other": "ijma"}
+EDGE_BRIEF = """# تعليمات الحَكَم الأعمى — ورقة «حوافّ الخريطة» ({date})
+اقرأ `batch_01.json` وهذا الملفّ **وحدهما** — لا تقرأ أيَّ ملفٍّ آخر في المستودع.
+لكلّ بندٍ دعوى واحدة في `claim` عن علاقةٍ (`relation`) ينصّ عليها المقتطف (`excerpt`) في المسألة (`question`)،
+والصفحةُ كاملةً في `context` (نصٌّ مقروءٌ آلياً من الطبعة، فيه أخطاءُ قراءة؛ وقد يُقصّ المقتطفُ قبل نصٍّ مقتبسٍ يليه في الصفحة). **أركانُ القبول ثلاثة، وكلُّها شرط:**
+1. **المقتطف في هذه الصفحة:** موجودٌ حرفياً في `context` (مع تسامحٍ في أخطاء القراءة الآلية وفي الهمزات والتشكيل). مقتطفٌ ليس في الصفحة ⇒ ردّ، **ولو صدقت الدعوى في صفحةٍ أخرى**.
+2. **في هذه المسألة بعينها:** سياقُ الصفحة حول المقتطف يدلّ على أنّه في مسألة `question` نفسها (وفي الاستثناء: الحكمُ العامّ في `question` والمستثنى `target_question`).
+3. **العلاقةُ كما تقولها الدعوى بنوعها واتّجاهها:**
+   - **قاعدة:** المقتطف ينصّ على قاعدةٍ أو أصلٍ عامّ (استصحابُ العدم أو البقاء، «الأصلُ أن لا…») بُني عليه الحكم. حكايةُ قولٍ أو حكمٍ جزئيّ ليست قاعدة ⇒ ردّ.
+   - **أصلُ الحكم:** المقتطف يصرّح بأنّ أصل الحكم هو الدليل الذي يليه في الصفحة، **ونوعُ الدليل المذكور في الدعوى صحيح** (آية · حديث أو أثر · إجماع). آيةٌ وُصفت إجماعاً ⇒ ردّ.
+   - **استثناء:** المقتطف يصرّح بأنّ مسألة `target_question` مستثناةٌ من الحكم العامّ في مسألة `question`، **بهذا الاتّجاه**؛ فإن كانت الأولى هي المستثناة من الثانية ⇒ ردّ.
+- `accept` إن ثبتت الثلاثة؛ `reject` إن سقط واحدٌ منها؛ `abstain` فقط إن تعذّر الجزمُ حقاً بعد التحقّق (والتوقّفُ لا يُقبل به بند).
+- في الورقة بنودٌ **مزوّرةٌ عمداً** (نوعٌ أو اتّجاهٌ مقلوب · مقتطفٌ من مسألةٍ أو صفحةٍ أخرى · مقتطفٌ لا يصرّح بعلاقة)، ولا يُطبَّق شيءٌ إن مرّ منها ما يزيد على 15٪ عند أيّ حَكَم.
+- اكتب حكمك في هذا المجلّد باسم `judge_<حرفك>.json` (مثلاً `judge_A.json`): قائمة JSON بعدد البنود، كلُّ عنصرٍ `{{"id": "s001", "verdict": "accept|reject|abstain", "why": "سببٌ قصيرٌ بالعربية"}}`. احكم في **كلّ** البنود؛ بندٌ بلا حكمٍ يُسقط ورقتك كلَّها.
+"""
+
+
+def edge_ident(r: dict) -> str:
+    return _sb.ident([r["kind"], r["source_id"], r["page"], r["excerpt"], r.get("masala_id"), r.get("target"),
+                      r.get("dalil_kind")])
+
+
+def pending(pack: str, candidates: Path = CANDIDATES, root: Path = ROOT) -> list[dict]:
+    """ما كان `verify` سيسأل عنه — ومعه ما ردّه محقّقٌ سابقٌ إلى الطابور (يحسمه الحكّام حسمَ ثالث)."""
+    c = load(root / "claims")
+    have = _have(c)
+    todo = [json.loads(ln) for ln in candidates.read_text(encoding="utf-8").splitlines() if ln.strip()] \
+        if candidates.exists() else []
+    return [r for r in todo if _askable(r, c, have) and r["masala_id"].startswith(f"masala:{pack}.")]
+
+
+def _claim(kind: str, dalil: str | None) -> str:
+    if kind == "qaida":
+        return "المقتطف ينصّ على قاعدةٍ أو أصلٍ عامّ (كاستصحاب العدم أو البقاء) بُني عليه الحكم في هذه المسألة بعينها"
+    if kind == "asl":
+        return (f"المقتطف يصرّح بأنّ أصلَ الحكم في هذه المسألة بعينها هو الدليلُ المذكور بعده، ونوعُه: "
+                f"{DALIL_AR[dalil or 'other']} — لا أصلُ الكلمة في اللغة ولا أصلُ المسألة الحسابيّ")
+    return "المقتطف يصرّح بأنّ مسألةَ `target_question` مستثناةٌ من الحكم العامّ في مسألة `question` — لا أنّها قولٌ مخالف"
+
+
+def export_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
+                 store: Path | None = None, seed: int = 2210, forged: int = 12) -> dict:
+    """ورقةُ الحوافّ العمياء: المرشّحاتُ المنتظرة + مزوّراتٌ حتميّةٌ من ثلاثة أنواع بالتناوب."""
+    import random
+    c = load(root / "claims")
+    titles = {s["id"]: s["title"] for s in c.of("Source")}
+    questions = {t["owner_ref"]: t["body"] for t in c.of("Text") if t.get("kind") == "question" and t["lang"] == "ar"}
+    real = pending(pack, candidates, root)
+    if not real:
+        raise SystemExit("✗ لا مرشّحَ ينتظر التحقّق — لا ورقة")
+    every = [json.loads(ln) for ln in candidates.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    rnd = random.Random(seed)
+    ctx_cache: dict = {}
+
+    def ctx(sid, page):
+        if (sid, page) not in ctx_cache:
+            ctx_cache[(sid, page)] = _sb.page_context(sid, page, store)
+        return ctx_cache[(sid, page)]
+
+    def shown(kind, sid, page, mid, excerpt, dalil=None, target=None):
+        x = {"title": titles.get(sid, sid), "page": page, "relation": REL_AR[kind],
+             "question": questions.get(mid, mid)}
+        if kind == "exception":
+            x["target_question"] = questions.get(target, target)
+        x.update({"excerpt": excerpt, "claim": _claim(kind, dalil), "context": ctx(sid, page)})
+        return x
+
+    def of(r, **over):
+        r = dict(r, **over)
+        return shown(r["kind"], r["source_id"], r["page"], r["masala_id"], r.get("shown") or r["excerpt"],
+                     r.get("dalil_kind"), r.get("target"))
+
+    real_ids = {edge_ident(r) for r in real}
+    real_mids = {r["masala_id"] for r in real}
+    items = [("real", edge_ident(r), of(r)) for r in real]
+    # ١) نوعٌ أو اتّجاهٌ مقلوب: أصلٌ بنوع دليلٍ غيرِ نوعه · استثناءٌ معكوس · قاعدةٌ تُدّعى إجماعاً
+    linked = sorted((r for r in every if r.get("masala_id") in questions and r.get("scope") == "masala"),
+                    key=lambda r: (edge_ident(r) in real_ids, edge_ident(r)))
+    flips = []
+    for r in linked:
+        if r["kind"] == "asl":
+            flips.append(of(r, dalil_kind=FLIP_DALIL[r.get("dalil_kind", "other")]))
+        elif r["kind"] == "exception" and r.get("target") in questions:
+            flips.append(of(r, masala_id=r["target"], target=r["masala_id"]))
+        elif r["kind"] == "qaida" and "اجماع" not in r["excerpt"]:
+            flips.append(of(r, kind="asl", dalil_kind="ijma"))
+    rnd.shuffle(flips)
+    # ٢) مقتطفٌ من مسألةٍ أخرى: نصُّ قاعدةٍ أو أصلٍ حقيقيٌّ يُنسب إلى مسألةٍ في صفحةٍ ليس فيها
+    sids = sorted({r["source_id"] for r in every})
+    loci = [x for x in _sb.qawl_loci(c, sids, pack) if x[2] in questions and ctx(x[0], x[1])]
+    donors = sorted((r for r in every if r["kind"] in ("qaida", "asl")), key=lambda r: (r["kind"] != "qaida", edge_ident(r)))
+    strays, turn = [], 0
+    targets = sorted({(s, p, m) for s, p, m, _ in loci if m not in real_mids})
+    rnd.shuffle(targets)
+    for s, p, m in targets:
+        pool = [r for r in donors if r.get("masala_id") != m and r["excerpt"] not in normalize(ctx(s, p))]
+        if pool:
+            r = pool[turn % len(pool)]
+            turn += 1
+            strays.append(of(r, source_id=s, page=p, masala_id=m))
+    # ٣) مقتطفٌ لا يصرّح بعلاقة: قولٌ مستخرجٌ من الصفحة نفسها يُدّعى قاعدةً بُني عليها الحكم
+    plain = [x for x in loci if x[2] not in real_mids and len(x[3].split()) >= 5
+             and not any(w in normalize(x[3]).split() for w in ("الاصل", "الا", "لان", "قاعده", "والاصل"))]
+    rnd.shuffle(plain)
+    mute = [shown("qaida", s, p, m, ex) for s, p, m, ex in plain]
+    made = _sb._round_robin({"type": flips, "other_masala": strays, "no_relation": mute}, forged)
+    if len(made) < min(forged, 4):
+        raise SystemExit(f"✗ تعذّر بناءُ {forged} مزوّرة (بُني {len(made)}) — لا ورقةَ بلا مسطرة")
+    brief = EDGE_BRIEF.format(date=__import__("time").strftime("%Y-%m-%d"))
+    res = _sb.write_sheet(out, key_path, items + made, what="edges", pack=pack, seed=seed, brief=brief)
+    print(f"✓ ورقةُ الحوافّ العمياء: {res['real']} حقيقيّ + {res['forged']} مزوّرة ⇐ {out}")
+    return res
+
+
+def apply_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
+                threshold: float = _sb.PANEL_THRESHOLD, min_judges: int = _sb.PANEL_MIN,
+                dry_run: bool = False) -> dict:
+    """يعاير الحكّام، ثم — إن اجتازوا كلُّهم — يكتب المجمَعَ عليه عبر `verify` ويُرسل غيرَه إلى الطابور."""
+    rep, report_path = _sb.run_panel(sheet_dir, key_path, "edges", threshold, min_judges)
+    if not rep["pass"] or dry_run:
+        if rep["pass"]:
+            print("✓ (تجربة) " + ", ".join(f"{d['id']}: {'قبول' if d['ok'] else 'طابور'}"
+                                           for d in rep["decisions"].values()))
+        return _sb.finish_panel(rep, report_path, None, dry_run)
+    stats = verify(pack, candidates=candidates, root=root, decide=_sb.panel_decide(rep, edge_ident))
+    print(f"✓ طُبّقت ورقةُ الحوافّ: {stats}")
+    return _sb.finish_panel(rep, report_path, stats, False)
 
 
 # ── حارس الإصدار ──────────────────────────────────────────────────────────────────────────
@@ -366,10 +529,18 @@ def summary(rows: list[dict]) -> dict:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("harvest", "verify"):
+    if len(argv) < 2 or argv[0] not in ("harvest", "verify", "export", "apply"):
         print(__doc__)
         return 2
     cmd, pack = argv[0], argv[1]
+    opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    if cmd == "export":
+        export_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", 2210)),
+                     forged=int(opts.get("--forged", 12)))
+        return 0
+    if cmd == "apply":
+        r = apply_sheet(pack, Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
+        return 0 if r["pass"] else 1
     if cmd == "harvest":
         sources = argv[2:] or ["bidayat-al-mujtahid", "al-mughni"]
         rows = harvest(pack, sources)

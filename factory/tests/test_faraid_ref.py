@@ -21,17 +21,25 @@ def shares(heirs, m=None):
 
 class GoldenTest(unittest.TestCase):
     def test_golden_set_without_majhul(self):
-        n = 0
+        n = arham = 0
         for line in fd.GOLDEN.read_text(encoding="utf-8").splitlines():
             c = json.loads(line)
             if "majhul" in c:
                 continue                       # التقدير (Taqdir) خارج نطاق المرجع، معلَن
+            r = fr.solve(c["heirs"], c["madhhab"])
+            if r.out_of_scope == "arham":
+                arham += 1                     # توريثُ ذوي الأرحام خارج نطاق المرجع، معلَن
+                continue
             n += 1
-            r = shares(c["heirs"], c["madhhab"])
-            self.assertEqual(c["corrected"], r.corrected, c["id"])
+            self.assertTrue(r.solved, (c["id"], r.unsupported, r.out_of_scope))
+            # `compare: ratio`: الكتابُ يذكر العددَ قبل الاختصار — فالكسرُ هو الشرط لا عددُ السهام
+            if c.get("compare") != "ratio":
+                self.assertEqual(c["corrected"], r.corrected, c["id"])
             for h, v in c["shares"].items():
                 self.assertEqual(F(v, c["corrected"]), r.per_head[h], (c["id"], h))
-        self.assertEqual(60, n)
+        # ⛔ عتبةٌ لا عددٌ ثابت: الذهبيةُ تكبر بمواضعها (MW.3)، ونقصُها عن هذا يعني حذفاً صامتاً
+        self.assertGreaterEqual(n, 200)
+        self.assertEqual(3, arham)
 
 
 class BookCasesTest(unittest.TestCase):
