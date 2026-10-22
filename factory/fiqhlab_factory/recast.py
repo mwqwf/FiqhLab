@@ -55,7 +55,7 @@ from pathlib import Path
 
 from .arabic import normalize
 from .claims import ROOT, expr_vars, load, write_lock
-from .curate import REFRAME_MARK, REFRAME_VERSION
+from .curate import ADD_VAR_VERSION, REFRAME_MARK, REFRAME_VERSION, REVALUE_VERSION
 from .extract import HUKMS, MADHHABS, bind, bind_to_masala, claim_rows, slug
 from .reextract import pages_of
 from .review import DISPUTE, _rows
@@ -69,6 +69,8 @@ FINAL_WHY = "توقّف فيه الحكّام بعد إعادة الصياغة"
 FINAL_WHY_REFRAME = "توقّف فيه الحكّام بعد إعادة الترميز (‏`curate reframe`)"
 CURED = "زال العيب بإصلاحٍ آخر"    # حسمُ المُعاد الذي تقاعدت دعواه المسمّاةُ بغير recast (سطرُ سجلٍّ وحده)
 EXPLAIN_FIELDS = ("explain_simple_key", "explain_expert_key")   # كما في `retag` و`curate`
+ADD_VERSION = "recast.add.v1"   # كاتبُ المعسكر الساقط الذي لم يُكتب قطّ (‏`_plan_add`)
+ADD_MARK = "أُضيف معسكراً ساقطاً"  # سطرُ التاريخ في دعواه
 EXPLAIN_KINDS = ("explain_simple", "explain_expert")
 EDGE = 300                       # قربُ المقتطف من حدّ الصفحة (بأحرف النصّ المطبَّع) الذي تُضمّ له المجاورة
 OPS = ("eq", "ne", "in", "lt", "le", "gt", "ge", "has")
@@ -108,13 +110,13 @@ def _index(files: dict[Path, list[dict]]) -> dict[str, tuple[Path, dict]]:
 
 def last_verdicts(p: Paths) -> dict[str, tuple[str, str, str]]:
     """آخرُ حكمٍ للحكّام على كلّ قولٍ **حقيقيّ** في الأوراق العمياء: قول ← (الورقة، الحكم، السبب)."""
+    from .camps import sheet_verdicts   # الصيغتان: المفتاحُ في المجلّد أو بجواره (‏`<d>.key.json`)
     out: dict[str, tuple[str, str, str]] = {}
     for d in sorted(x for x in p.adjudication.glob("*") if x.is_dir()):
-        kf, vf = d / "key.json", d / "verdicts.json"
-        if not kf.exists() or not vf.exists():
+        sheet = sheet_verdicts(d)
+        if sheet is None:
             continue
-        key = json.loads(kf.read_text(encoding="utf-8")).get("items", {})
-        got = {v["id"]: v for v in json.loads(vf.read_text(encoding="utf-8"))}
+        key, got = sheet[0], {v["id"]: v for v in sheet[1]}
         for cid, item in key.items():
             if item.get("kind") == "real" and cid in got:
                 out[item["qawl"]] = (d.name, got[cid].get("verdict", ""), str(got[cid].get("why", "")))
@@ -125,7 +127,8 @@ def _reframe_born(k: dict) -> bool:
     """أهذه دعوى كتبها `curate reframe` لقولٍ جديد؟ بعلامتيه المسجّلتين لا بمعرّف القول: نسخةُ الكاتب في
     `extractor.version`، أو سطرُ التاريخ «<التاريخ> أُعيد ترميزه من <القديم> …» (أمّا دعوى القديم المتقاعدة
     فسطرُها «تقاعد: أُعيد ترميزه: …» فلا تُعدّ)."""
-    return (k.get("extractor") or {}).get("version") == REFRAME_VERSION or any(
+    # ومثلُه المولودُ من `curate add_var` بنسخة كاتبه: إن توقّف فيه الحكّامُ أسقطه `finalize` ولم يبقَ R0 أبداً
+    return (k.get("extractor") or {}).get("version") in (REFRAME_VERSION, REVALUE_VERSION, ADD_VAR_VERSION) or any(
         str(h).split(" ", 1)[-1].startswith(f"{REFRAME_MARK} من ") for h in k.get("history", []))
 
 
@@ -302,6 +305,18 @@ def page_window(locus: dict, pages: dict[int, list[dict]]) -> list[int]:
     return out
 
 
+def _claim_window(ix: dict, claim: dict, pages: dict[int, list[dict]]) -> list[int]:
+    """صفحاتُ الدعوى: نافذةُ موضعها الأوّل، ومعها صفحةُ الشطر الثاني إن كانت زوجَ حدّ (P-012 المرحلة 2) —
+    لا الأوّلُ وحده، فيرى الكاتبُ القائلَ الذي في أوّل التالية."""
+    first = ix[claim["locus_ids"][0]][1]
+    out = page_window(first, pages)
+    for li in claim.get("locus_ids", [])[1:2]:
+        lo = ix.get(li, (None, {}))[1]
+        if lo.get("source_id") == first.get("source_id") and lo.get("page") in pages and lo["page"] not in out:
+            out.append(lo["page"])
+    return sorted(out)
+
+
 def _stem(qid: str) -> str:
     return slug(qid[len("qawl:"):].replace(".", "_"))
 
@@ -388,7 +403,7 @@ def export(pack: str, out: Path, p: Paths | None = None, kitab: str | None = Non
         locus = ix[claim["locus_ids"][0]][1]
         segs = stores.setdefault(locus["source_id"], load_store(locus["source_id"], p.store))
         pages = pages_of(segs, kitab or locus["path"][0])
-        window = page_window(locus, pages)
+        window = _claim_window(ix, claim, pages)
         masala = ix[q["masala_id"]][1]
         vardefs = _vardefs(ix, masala)
         ar = {"hukm": hukm_ar, "var": {v["id"]: v["ar"] for v in vardefs},
@@ -571,6 +586,150 @@ def _guard_errors(p: Paths, with_lock: bool = False) -> list[str]:
     return out + (check_id_lock(c, p.base / "ids.lock") if with_lock else [])
 
 
+ADD_HELD = ("camp_lost:held", "value_question:held")   # المسألةُ التي يُضاف إليها قولٌ ساقطٌ لم يُكتب قطّ
+
+
+def _kitab_of(ix: dict, masala_id: str, source_id: str) -> str | None:
+    """كتابُ المسألة في هذا المصدر: من مواضع أقوالها القائمة (‏`path[0]`)، إن اتّفقت على واحد."""
+    books = {ix[li][1]["path"][0] for _, r in ix.values() if r.get("entity") == "Claim"
+             and ix.get(r.get("subject_ref"), (None, {}))[1].get("masala_id") == masala_id
+             for li in r.get("locus_ids", []) if li in ix and ix[li][1].get("source_id") == source_id
+             and ix[li][1].get("path")}
+    return books.pop() if len(books) == 1 else None
+
+
+def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores: dict, born_here: list,
+              sha: str, queue: list[dict], stamp: str, kitab: str | None = None) -> tuple[dict | None, list[str]]:
+    """**إضافةُ معسكرٍ ساقطٍ لم يُكتب قطّ** (P-012 المرحلة 2): مسألةٌ محجوبةٌ (‏`ADD_HELD`) سقط منها قولٌ عند
+    الاستخراج نفسِه (رُفض مقتطفُه فلم يُكتب له قولٌ يُعاد صياغتُه)، فيُكتب قولُه الآن **قولاً جديداً R0** من نصّ
+    المخزن بالشروط نفسِها (مقتطفٌ حرفيٌّ من متن المؤلف، والقيدُ بمحلّل الشروط، ولا تكرار) — ولا يُقاعَد شيء.
+
+    الجواب: `{"masala": …, "add": true, "source": "src:…", "page": N, "why": "…", "resolves": [<قول المسودّة في الطابور>],
+    "aqwal": [{who, madhhab, hukm, conditions, excerpt}]}`، وفي القول `excerpts: [آخرُ ص N، أوّلُ ص N+1]` بدل `excerpt`
+    حين تعبر الجملةُ الحدّ (زوجُ حدٍّ يحرسه `trust.pair_problem`). و`resolves` بنودُ مسودّاتٍ في الطابور رُفضت عند
+    الاستخراج لهذا المعسكر نفسِه: تخرج من الطابور إلى سجلّ recast بنصّها كاملاً (لا يُمحى أثر)."""
+    from .trust import pair_problem
+    errors: list[str] = []
+    mid = ans.get("masala", "")
+    m = ix.get(mid, (None, {}))[1]
+    why = str(ans.get("why") or "").strip()
+    if m.get("entity") != "Masala" or m.get("status") == "retired":
+        return None, [f"{where}: لا مسألةَ حيّةً بهذا المعرّف"]
+    if not mid.startswith(f"masala:{ans.get('_pack')}."):
+        return None, [f"{where}: المسألةُ ليست من حزمة {ans.get('_pack')}"]
+    if not set(m.get("tags", [])) & set(ADD_HELD):
+        return None, [f"{where}: لا يُضاف قولٌ إلا لمسألةٍ محجوبة ({' أو '.join(ADD_HELD)}) — وغيرُها مسارُه الاستخراج"]
+    if not why:
+        return None, [f"{where}: إضافةٌ بلا سببٍ صريح"]
+    sid, page = ans.get("source", ""), ans.get("page")
+    if not isinstance(page, int) or not sid.startswith("src:"):
+        return None, [f"{where}: `source` و`page` (عدد) إلزاميّان"]
+    segs = stores.setdefault(sid, load_store(sid, p.store))
+    book = kitab or ans.get("kitab") or _kitab_of(ix, mid, sid)
+    if not book:
+        return None, [f"{where}: لا يُعرف كتابُ المسألة في {sid} — اذكر `kitab`"]
+    pages = pages_of(segs, book)
+    if page not in pages:
+        return None, [f"{where}: لا متنَ للمؤلف في ص{page} من «{book}»"]
+    aqwal = ans.get("aqwal")
+    if not isinstance(aqwal, list) or not aqwal:
+        return None, [f"{where}: لا أقوال"]
+    rows, new_ids, items = [], [], []
+    for i, a in enumerate(aqwal, 1):
+        tag = f"{where} القول {i}"
+        bad: list[str] = []
+        if not isinstance(a, dict):
+            errors.append(f"{tag}: ليس كائناً")
+            continue
+        who = str(a.get("who") or "").strip()
+        madhhab, hukm = a.get("madhhab"), a.get("hukm")
+        parts = a.get("excerpts") if a.get("excerpts") is not None else [a.get("excerpt")]
+        if not who:
+            bad.append(f"{tag}: قائلٌ فارغ")
+        if madhhab not in MADHHABS:
+            bad.append(f"{tag}: مذهبٌ غيرُ مسموح {madhhab!r}")
+        if hukm not in HUKMS:
+            bad.append(f"{tag}: حكمٌ غيرُ مسموح {hukm!r}")
+        cond, cwhy = _resolve_cond(a.get("conditions"), m, ix)
+        if cond is None:
+            bad.append(f"{tag}: {cwhy}")
+        if not isinstance(parts, list) or len(parts) not in (1, 2) or not all(isinstance(x, str) for x in parts):
+            bad.append(f"{tag}: `excerpt` نصٌّ واحد، أو `excerpts` شطرا جملةٍ تعبر الحدّ (اثنان)")
+            parts = []
+        hits = []
+        for j, ex in enumerate(parts):
+            pg = page + j
+            words = len(normalize(ex).split())
+            # الشطرُ الثاني تمامُ جملةٍ عند رأس الصفحة («من فقهاء الأمصار مالك…»): ثلاثُ كلماتٍ تكفيه
+            if not 3 <= words <= 60:
+                bad.append(f"{tag}: المقتطف {words} كلمةً — المقبول من 3 إلى 60")
+                continue
+            hit = _find_segment(ex, pages, [pg], pg)
+            if hit is None:
+                bad.append(f"{tag}: المقتطف ليس حرفياً في مقطعٍ واحدٍ من متن المؤلف في ص{pg} (INV-01)")
+                continue
+            hits.append((ex, hit))
+        if bad:
+            errors += bad
+            continue
+        sig = _signature(madhhab, who, hukm, cond)
+        twin = next((x for x, sg in _active_signatures(ix, mid) if sg == sig), None) \
+            or next((x[0] for x, sg in born_here if sg == sig and x[1] == mid), None)
+        if twin:
+            errors.append(f"{tag}: يطابق قولاً نشطاً في المسألة نفسها ({twin}) — مكرَّرٌ لا معسكرٌ ساقط")
+            continue
+        born_here.append(((f"{mid} القول {i}", mid), sig))
+        nq = fresh_id(f"qawl:{mid[len('masala:'):]}.{madhhab}", taken)
+        loci = []
+        for ex, (pg, seg) in hits:
+            loc, cl, qw = claim_rows(qid=nq, mid=mid, madhhab=madhhab, holder=who, hukm=hukm, cond=cond,
+                                     excerpt=normalize(ex), page=pg, seg=seg, source_id=sid, model=WRITER,
+                                     run=f"recast:{stamp}", vmodel="", verdict=None, version=ADD_VERSION)[:3]
+            if (why_loc := verify_locus(loc, segs)):
+                errors.append(f"{tag}: {why_loc} (INV-01)")
+                break
+            loci.append(loc)
+            if len(loci) == 1:
+                claim, qawl = cl, qw
+        else:
+            claim["locus_ids"] = [x["id"] for x in loci]
+            if len(loci) == 2:
+                from .claims import Corpus
+                probe = Corpus()
+                for x in loci:
+                    probe.entities[x["id"]], probe.types[x["id"]] = x, "Locus"
+                if (pwhy := pair_problem(probe, claim, p.store, {sid: segs})):
+                    errors.append(f"{tag}: {pwhy}")
+                    taken.discard(nq)
+                    continue
+            if claim["id"] in taken:
+                errors.append(f"{tag}: معرّفُ الدعوى {claim['id']} مستعملٌ من قبل (INV-08)")
+                continue
+            taken.add(claim["id"])
+            claim["verifier"] = {"models": [], "agree": False}
+            claim["history"] = [f"{stamp} {ADD_MARK} في {mid} ({WRITER}، {ADD_VERSION}) — {why} — ينتظر تحكيماً أعمى"]
+            have = set(ix) | {r["id"] for r in rows}
+            rows += [x for x in loci if x["id"] not in have] + [claim, qawl]
+            new_ids.append(nq)
+            items.append({"why": DISPUTE, "qawl": nq, "excerpt": " … ".join(x["excerpt"] for x in loci),
+                          "added_to": mid, "model": WRITER,
+                          "verifier": {"agree": False,
+                                       "why": "معسكرٌ ساقطٌ كُتب من نصّ المخزن ولم يُدقَّق بعد — يُحكَّم بورقةٍ عمياء"}})
+            continue
+        taken.discard(nq)
+    drafts = []
+    for d in ans.get("resolves") or []:
+        hit = [r for r in queue if r.get("qawl") == d and r.get("why") != DISPUTE and isinstance(r.get("draft"), dict)]
+        if not hit or not d.startswith(f"qawl:{mid[len('masala:'):]}."):
+            errors.append(f"{where}: `resolves` {d}: لا مسودّةَ مرفوضةً بهذا القول من هذه المسألة في الطابور")
+            continue
+        drafts += hit
+    if errors:
+        return None, errors
+    return {"old": mid, "add": True, "drop": False, "why": why, "rows": rows, "new": new_ids, "items": items,
+            "file": ix[mid][0], "sha": sha, "drafts": drafts}, []
+
+
 def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = False,
            stamp: str | None = None, kitab: str | None = None) -> dict:
     p = p or Paths()
@@ -597,6 +756,22 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             continue
         qid = ans.get("qawl", "") if isinstance(ans, dict) else ""
         sha = hashlib.sha256(af.read_bytes()).hexdigest()[:16]   # بصمةُ الجواب كما كتبه الكاتب، للمراجعة
+        if isinstance(ans, dict) and ans.get("add") is True:
+            where = f"{af.name} ({ans.get('masala') or '؟'})"
+            done = [x for x in _rows(p.log) if x.get("add") and x.get("answer_sha") == sha]
+            if done:
+                skipped.append(ans.get("masala", ""))     # طُبّق من قبل بالجواب نفسِه: التكرارُ بلا أثر
+                continue
+            if ans.get("masala") in seen:
+                errors.append(f"{where}: جوابا إضافةٍ للمسألة نفسها — اجمعهما في جوابٍ واحد")
+                continue
+            seen.add(ans.get("masala"))
+            x, bad = _plan_add(p, dict(ans, _pack=pack), where, ix, taken, stores, born_here, sha, _rows(p.queue),
+                               stamp, kitab)
+            errors += bad
+            if x:
+                plan.append(x)
+            continue
         where = f"{af.name} ({qid or '؟'})"
         if qid in seen:
             errors.append(f"{where}: جوابان للقول نفسه")
@@ -635,7 +810,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
         sid = old_locus["source_id"]
         segs = stores.setdefault(sid, load_store(sid, p.store))
         pages = pages_of(segs, kitab or old_locus["path"][0])
-        window = page_window(old_locus, pages)
+        window = _claim_window(ix, claim, pages)
         masala = ix[q["masala_id"]][1]
         rows, new_ids, bad, items = [], [], [], []
         for i, a in enumerate(aqwal, 1):
@@ -704,7 +879,8 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
 
     if not errors and plan:
         errors += _contradictions(p, plan)
-    stats = {"recast": [(x["old"], x["new"]) for x in plan if not x["drop"]],
+    stats = {"recast": [(x["old"], x["new"]) for x in plan if not x["drop"] and not x.get("add")],
+             "added": [(x["old"], x["new"]) for x in plan if x.get("add")],
              "dropped": [x["old"] for x in plan if x["drop"]], "skipped": skipped, "errors": errors,
              "pending": sorted(set(todo) - seen - kids), "applied": False}
     if errors:
@@ -769,7 +945,8 @@ def _log(p: Paths, pack: str, plan: list[dict], stamp: str) -> None:
                                  **({"settled": True, "accepted": x.get("accepted", [])} if x.get("settle") else {}),
                                  **({"cured": True} if x.get("cured") else {}),
                                  **({"final": True} if x.get("final") else {}),
-                                 **({"unlinked": x["unlinked"]} if x.get("unlinked") else {})},
+                                 **({"unlinked": x["unlinked"]} if x.get("unlinked") else {}),
+                                 **({"add": True, "resolved_drafts": x.get("drafts", [])} if x.get("add") else {})},
                                 ensure_ascii=False) + "\n")
 
 
@@ -802,6 +979,9 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
     retired_now: dict[str, str] = {}   # دعوى تقاعدت في هذا الشوط ← قولُها القديم
     for x in plan:
         rows = files[x["file"]]
+        if x.get("add"):
+            rows += x["rows"]      # ⛔ الإضافةُ لا تُقاعد شيئاً: قولٌ جديدٌ بجوار أقوال مسألته
+            continue
         scan = f" — {x['requeue']['why']}" if x.get("requeue") else ""
         reason = (f"{MARK}: {'، '.join(x.get('accepted') or x['new'])}{scan}" if not x["drop"]
                   else f"{x.get('mark', MARK)} ثم أُسقط نهائياً: {x['why']}" if x.get("final")
@@ -833,6 +1013,9 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
         mine = {c for c, o in retired_now.items() if o == x["old"]}
         x["unlinked"] = [f"{u['masala']}:{u['field']}" for u in unlinked if mine & set(u["claims"])]
     queue = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") in olds)]
+    # مسودّاتُ المعسكر المضاف (رُفضت عند الاستخراج) تخرج من الطابور، ونصُّها كاملاً في سطر السجلّ (‏`_log`)
+    gone_drafts = [json.dumps(d, ensure_ascii=False, sort_keys=True) for x in plan for d in x.get("drafts", [])]
+    queue = [r for r in queue if json.dumps(r, ensure_ascii=False, sort_keys=True) not in gone_drafts]
     queue += [it for x in plan for it in x["items"]]   # يلتقطها `adjudicate export` في ورقةٍ عمياء عادية
 
     def restore(why: list[str]):
@@ -1043,6 +1226,7 @@ def _say(s: dict) -> str:
              f" · بلا جواب {len(s['pending'])}"]
     lines += [f"  {old} ⇐ {'، '.join(new)}" for old, new in s["recast"]]
     lines += [f"  {old} ⇐ أُسقط، وتُوسَم مسألتُه {UNFORMULATED}{old}" for old in s["dropped"]]
+    lines += [f"  أُضيف إلى {m}: {'، '.join(new)} (R0 إلى الطابور)" for m, new in s.get("added", [])]
     return "\n".join(lines)
 
 

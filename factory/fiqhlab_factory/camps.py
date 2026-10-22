@@ -112,15 +112,30 @@ def cause_of(claims: list[dict]) -> tuple[str, str]:
     return "other", next((h for k in claims for h in reversed(k.get("history", []))), "")
 
 
+def sheet_verdicts(d: Path) -> tuple[dict, list[dict]] | None:
+    """(بنودُ المفتاح، الأحكام) لورقةٍ عمياء في المجلّد `d`، أو None إن لم يكتمل لها مفتاحٌ وأحكام.
+
+    صيغتان: القديمةُ (‏`d/key.json` و`d/verdicts.json`)، والتي يكتبها `adjudicate export` منذ D-111 —
+    **المفتاحُ خارج المجلّد** (‏`<d>.key.json` بجواره، فلا يراه الحَكَم) والأحكامُ دفعاتٌ (‏`verdicts_*.json`).
+    ⛔ وكانت القراءةُ بالقديمة وحدها، فأحكامُ الأوراق منذ v7 لا يراها `recast` ولا كاشفُ المعسكرات: المتوقَّفُ
+    فيه بعد إعادة الصياغة لا يُسقطه `finalize`، ويُسمّى ساقطٌ «بلا حكمٍ عليه» وقد حُكم عليه."""
+    key = d / "key.json" if (d / "key.json").exists() else d.parent / f"{d.name}.key.json"
+    got = [d / "verdicts.json"] if (d / "verdicts.json").exists() else sorted(d.glob("verdicts_*.json"))
+    if not key.exists() or not got:
+        return None
+    items = json.loads(key.read_text(encoding="utf-8")).get("items", {})
+    return items, [v for f in got for v in json.loads(f.read_text(encoding="utf-8"))]
+
+
 def verdicts_by_qawl(adjudication: Path) -> dict[str, list[dict]]:
     """أحكامُ الأوراق العمياء على كلّ قولٍ حقيقيّ (لا المزوّرات): الورقةُ والحكمُ وسببُه."""
     out: dict[str, list[dict]] = {}
     for d in sorted(p for p in adjudication.glob("*") if p.is_dir()):
-        key, got = d / "key.json", d / "verdicts.json"
-        if not key.exists() or not got.exists():
+        sheet = sheet_verdicts(d)
+        if sheet is None:
             continue
-        items = json.loads(key.read_text(encoding="utf-8")).get("items", {})
-        for v in json.loads(got.read_text(encoding="utf-8")):
+        items, got = sheet
+        for v in got:
             it = items.get(v.get("id"), {})
             if it.get("kind") == "real":
                 out.setdefault(it["qawl"], []).append({"sheet": d.name, "verdict": v.get("verdict"),
@@ -190,7 +205,9 @@ def findings(c: Corpus, drafts: list[dict] = (), verdicts: dict | None = None, p
         # ⛔ قولٌ تقاعد وخَلَفُه حيٌّ في مسألته (أُعيد ترميزه أو صياغته، أو دُمج في مكرَّره) لم يسقط معسكرُه:
         #    ترميزُه القديمُ هو الخطأ، والخَلَفُ هو القولُ نفسُه مصحَّحاً. أمّا ما سقط بالشرح الكبير (D-131)
         #    أو بردّ حَكَم أو بإسقاطٍ مسبَّب — أو خَلَفُه ساقطٌ هو أيضاً — فساقطٌ حقاً.
-        after = successors(kind, line)
+        # ⛔ والخَلَفُ يُطلب في دعاوى القول كلِّها لا في أولاها: القولُ المستعادُ من الشرح (D-148) ثم المعادُ
+        #    ترميزُه دعواه الأولى «تقاعد: … الشرح الكبير» والثانيةُ «أُعيد ترميزه: <الخَلَف>»، فكان يُعدّ ساقطاً كذباً
+        after = list(dict.fromkeys(s for cl in claims for s in successors(*cause_of([cl])))) or successors(kind, line)
         if any(s in kept and ents.get(s, {}).get("masala_id") == q["masala_id"] for s in after):
             continue
         loci = [ents[li] for cl in claims for li in cl.get("locus_ids", []) if li in ents]

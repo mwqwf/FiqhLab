@@ -184,7 +184,9 @@ FAKE_HOLDERS: dict[str, tuple[str, ...]] = {
 POSITIVE = ("THABIT", "JAIZ", "WAJIB", "SAHIH", "SHART", "SABAB", "MANDUB", "MUBAH")
 NEGATIVE = ("MUNTAFI", "LA_YAJUZ", "HARAM", "BATIL", "FASID", "MANI", "MAKRUH")
 HUKMS = POSITIVE + NEGATIVE
-FORGE_KINDS = ("holder", "hukm", "condition", "excerpt")
+FORGE_KINDS = ("holder", "hukm", "condition", "excerpt", "value")
+# (‏`value`، P-012 المرحلة 2: قيمةٌ مبدَّلة — لا يحتملها إلا بندٌ له قيمةُ جواب، فلا تتغيّر مزوّراتُ غيره. ونسخةُ
+#  التزوير لا تُرفع: أنواعُها الأربعةُ القديمة كما هي حرفاً، والجديدُ لا يمسّ بنداً بلا قيمة.)
 # ⛔ نسخةُ التزوير: تُكتب في ترويسة الورقة، وورقةٌ زُوّرت بنسخةٍ أخرى **لا تُستأنف** بل تُسحب غيرُها
 # (فمزوّراتُها معطوبةٌ في ذاتها، ومحوُ أحكامها لا يصلحها). 1 = حذفُ القيد وحكمٌ بلا قطبيّة (faraid.v1)،
 # 2 = قلبُ القيد وحكمٌ معاكسُ القطبيّة (D-128).
@@ -224,10 +226,22 @@ _MULTI_VIEW = re.compile(r"روايت(?:ان|ين)|روايات|وجه(?:ان|ي
 _HOLDER_VIEW = re.compile(r"(?<![\u0621-\u064a])(?:روايه|القديم|الجديد)(?![\u0621-\u064a])")
 
 
+def say_value(row: dict, ar: dict) -> str:
+    """لفظُ قيمة الجواب (P-012): «نصيب أربعة» — أو "" لبندٍ بلا قيمة."""
+    v = row.get("value")
+    if not isinstance(v, dict):
+        return ""
+    return str(ar.get("val", {}).get((v.get("var"), v.get("value")), v.get("value")))
+
+
 def say_ruling(row: dict, ar: dict) -> str:
-    """سطرُ الحكم في الدعوى: في السؤال الثنائيّ **جوابٌ عنه**، وفي غيره «الحكم: …» (D-134)."""
+    """سطرُ الحكم في الدعوى: في السؤال الثنائيّ **جوابٌ عنه**، وفي غيره «الحكم: …» (D-134).
+    ⛔ وفي سؤال القيمة (P-012) الجوابُ هو القيمة: «أن الحكم: واجب، وجوابُه: نصيب أربعة» — والرمزُ وحده لا يقول شيئاً،
+    فقد قُبلت «شريك: واجب» بصرياً ولم تُعرض قيمتُها (b194). والبندُ بلا قيمةٍ لا يتغيّر سطرُه حرفاً."""
     code = hukm_of(row.get("statement", ""))
     word = say_hukm(code, ar) if code else "—"
+    if (val := say_value(row, ar)):
+        return f"أن الحكم: {word}، وجوابُه عن السؤال: «{val}»"
     if not binary_question(row.get("question", "")):
         return f"أن الحكم: {word}"
     if code in ANSWER:
@@ -569,6 +583,24 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict], ctx: dict 
         if not others:
             return False
         row["excerpt"] = rnd.choice(others)["excerpt"]
+        row.pop("excerpt2", None)   # شطرُ زوج الحدّ الثاني يتبع الأوّل: المقتطفُ كلُّه من غير هذه الصفحة
+        row.pop("page2", None)
+        return True
+    if kind == "value":
+        # ⛔ قيمةٌ أخرى من قيم المتغيّر نفسِه — لا يقولها في المسألة قولٌ حيٌّ آخر لهذا القائل أو مذهبه
+        v = row.get("value")
+        if not isinstance(v, dict):
+            return False
+        vals = ((ctx.get("vars") or {}).get(v.get("var")) or {}).get("values") or []
+        mine = _name_tokens(row.get("holder") or "")
+        taken = {(p.get("value") or {}).get("value") for p in pool if p.get("masala") == row.get("masala")
+                 and p.get("qawl") != row.get("qawl") and isinstance(p.get("value"), dict)
+                 and (mine & _name_tokens(p.get("holder") or "")
+                      or (row.get("madhhab") not in ("", "other") and p.get("madhhab") == row.get("madhhab")))}
+        alt = [x for x in vals if x != v.get("value") and x not in taken]
+        if not alt:
+            return False
+        row["value"] = {"var": v["var"], "value": rnd.choice(alt)}
         return True
     raise ValueError(kind)
 
@@ -597,8 +629,9 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
         row["_leaf"] = leaf_for(segs, row.get("excerpt", ""))
         # ⛔ والمجاورةُ كذلك قبل التزوير، بالمقتطف والقائل **الصحيحين**: فعرضُ صورتين لا يتعلّق
         #    بكون البند مزوَّراً، ولا تُعرف المزوّرةُ بعدد صورها (D-128).
-        row["_leaf2"] = neighbor_leaf(segs, row["_leaf"], row.get("excerpt", ""),
-                                      row.get("holder") or "", known.get(row.get("source", "")))
+        row["_leaf2"] = pair_leaf(row, by_page) if row.get("excerpt2") else \
+            neighbor_leaf(segs, row["_leaf"], row.get("excerpt", ""), row.get("holder") or "",
+                          known.get(row.get("source", "")))
         row["_archive"] = archive
 
     if ctx is None:
@@ -857,6 +890,11 @@ def neighbor_leaf(segments: list[dict], leaf: int | None, excerpt: str, holder: 
     return cand if known is None or cand in known else None
 
 
+def pair_leaf(row: dict, by_page: dict) -> int | None:
+    """ورقةُ شطر زوج الحدّ الثاني (P-012): ورقةُ مقتطفه الثاني في صفحته — صورةٌ ثانيةٌ لازمة لا مجاورةٌ تقديريّة."""
+    return leaf_for(by_page.get(row.get("page2")) or [], row.get("excerpt2", ""))
+
+
 def _leaf_texts(by_page: dict) -> dict[int, str]:
     """{الورقة: نصُّها المطبَّع في المخزن} — لفحص غياب العلَم المزوَّر عن الصفحة (D-134)."""
     parts: dict[int, list[str]] = {}
@@ -968,12 +1006,16 @@ def prompt_for(row: dict, title: str, ar: dict, two: bool) -> str:
     بلا سؤال: فالحالةُ نفسُها نصّاً وصورةً معرّفُها واحدٌ أينما بُنيت. و`two`: تُعرض معها المجاورة.
     """
     conds = say_expr(row.get("conditions"), ar)
+    excerpt = row.get("excerpt", "—")
+    if row.get("excerpt2"):
+        # زوجُ الحدّ (P-012): الجملةُ شطرُها في آخر الصفحة وتمامُها في أوّل التالية — يُعرضان معاً كما هما
+        excerpt += f"» ثم في أوّل الصفحة {row.get('page2', '؟')}: «{row['excerpt2']}"
     return PROMPT.format(title=title, page=row.get("page", "؟"), question=row.get("question", "—"),
                          neighbor=_neighbor_note(row) if two else "",
                          who=row.get("holder") or row.get("madhhab") or "—",
                          ruling=say_ruling(row, ar),
                          conditions=("، بقيد: " + conds) if conds else "",
-                         excerpt=row.get("excerpt", "—"))
+                         excerpt=excerpt)
 
 
 def _ask(client: Client, row: dict, title: str, image, ar: dict) -> tuple[str, str, str]:
@@ -1315,8 +1357,8 @@ def _census_row(item: dict, leaves: dict, known: dict) -> dict:
     archive, by_page = leaves.get(row.get("source", ""), ("", {}))
     segs = by_page.get(row.get("page")) or []
     row["_leaf"] = leaf_for(segs, row.get("excerpt", ""))
-    row["_leaf2"] = neighbor_leaf(segs, row["_leaf"], row.get("excerpt", ""), row.get("holder") or "",
-                                  known.get(row.get("source", "")))
+    row["_leaf2"] = pair_leaf(row, by_page) if row.get("excerpt2") else \
+        neighbor_leaf(segs, row["_leaf"], row.get("excerpt", ""), row.get("holder") or "", known.get(row.get("source", "")))
     row["_archive"] = archive
     row.update({"verdict": None, "by": "", "note": "", "batch": None, "batch_state": None})
     return row

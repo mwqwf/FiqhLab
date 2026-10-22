@@ -229,9 +229,64 @@ def live_loci(c: Corpus) -> set[str]:
             if li not in by or any(st != "retired" for st in by[li])}
 
 
+# ══ زوجُ الحدّ (P-012 المرحلة 2) ═════════════════════════════════════════════════════════════
+# جملةٌ واحدةٌ تعبر حدَّ الصفحة («… وبالتشريك قال» ص289 ‖ «من فقهاء الأمصار مالك والشافعي» ص290) لا يحملها
+# موضعٌ واحد (‏`verify_locus` يشترط مقطعاً واحداً)، فتُحمل **دعوى واحدة بموضعين متتاليين**. ⛔ وهذا بابُ انتقاءٍ
+# إن لم يُحرس: موضعان بعيدان يُجمعان فيُركَّب منهما قولٌ لا يقوله الكتاب. فالحارسُ حتميّ: الموضعان من مصدرٍ
+# واحدٍ وكتابٍ واحدٍ ومجلّدٍ واحد، في صفحتين متتاليتين، والأوّلُ في **آخر** آخرِ مقطعٍ من متن صفحته، والثاني في
+# **أوّل** أوّلِ مقطعٍ من متن التالية — كلٌّ في حدود `PAIR_EDGE` حرفاً مطبَّعاً من الحدّ.
+# ودعاوى التعاضد (‏`deterministic:corroborate*`) خارجه: مواضعُها شواهدُ مستقلّة لا شطرا جملة.
+PAIR_EDGE = 300
+
+
+def _is_corroboration(k: dict) -> bool:
+    return str((k.get("extractor") or {}).get("model", "")).startswith("deterministic:corroborate")
+
+
+def pair_problem(c: Corpus, k: dict, store: Path = STORE, cache: dict | None = None) -> str | None:
+    """None إن كانت مواضعُ الدعوى موضعاً واحداً أو زوجَ حدٍّ صحيحاً، وإلا سببُ الرفض."""
+    ids = k.get("locus_ids") or []
+    if len(ids) < 2 or _is_corroboration(k):
+        return None
+    if len(ids) != 2:
+        return f"دعوى بـ{len(ids)} مواضع ليست زوجَ حدّ (موضعان متتاليان وحدهما)"
+    a, b = (c.entities.get(i) for i in ids)
+    if not a or not b:
+        return None   # الإحالةُ المعلّقة يكشفها `check_references`
+    if a["source_id"] != b["source_id"] or a.get("vol") != b.get("vol") or a["path"][:1] != b["path"][:1]:
+        return "موضعا الزوج من مصدرين أو مجلّدين أو كتابين — ليسا شطري جملةٍ واحدة"
+    if a.get("page") is None or b.get("page") != a["page"] + 1:
+        return f"موضعا الزوج في الصفحتين {a.get('page')} و{b.get('page')} — والزوجُ صفحتان متتاليتان بالترتيب"
+    cache = {} if cache is None else cache
+    segs = cache.setdefault(a["source_id"], load_store(a["source_id"], store))
+    body = [s for s in segs if s.get("origin", "author") == "author" and s.get("path", [])[:1] == a["path"][:1]
+            and s.get("vol") == a.get("vol")]
+    first = [s for s in body if s.get("page") == a["page"]]
+    second = [s for s in body if s.get("page") == b["page"]]
+    if not first or not second:
+        return "لا متنَ للمؤلف في إحدى صفحتي الزوج"
+    tail, head = normalize(first[-1]["text"]), normalize(second[0]["text"])
+    na, nb = normalize(a["excerpt"]), normalize(b["excerpt"])
+    at = tail.rfind(na)
+    if at < 0 or len(tail) - (at + len(na)) > PAIR_EDGE:
+        return f"الموضعُ الأوّل ليس في آخر متن ص{a['page']} (‏{PAIR_EDGE} حرفاً من الحدّ) — ليس شطرَ جملةٍ تعبر الحدّ"
+    bt = head.find(nb)
+    if bt < 0 or bt > PAIR_EDGE:
+        return f"الموضعُ الثاني ليس في أوّل متن ص{b['page']} (‏{PAIR_EDGE} حرفاً من الحدّ) — ليس تمامَ الجملة"
+    return None
+
+
+def pair_guard(c: Corpus, store: Path = STORE) -> list[str]:
+    """كلُّ دعوى حيّةٍ بأكثر من موضع (غيرُ التعاضد) زوجُ حدٍّ صحيح — وإلا فهي انتقاءٌ من موضعين."""
+    cache: dict = {}
+    return [f"{k['id']}: {why}" for k in c.of("Claim") if k.get("status") != "retired"
+            and (why := pair_problem(c, k, store, cache))]
+
+
 def guard(c: Corpus, store: Path = STORE) -> list[str]:
     errors: list[str] = []
     ok = verified_loci(c, store)
+    errors += pair_guard(c, store)
     live = live_loci(c)
     # ⛔ دعوى حيّة مقتطفُها من غير متن المؤلف (حاشيةٌ أو كتابٌ آخر في الصفحة) خطأٌ هنا — لا يُعفى منه إلا
     #    موضعٌ كلُّ دعاواه متقاعدة (D-014؛ انظر `live_loci` و`retag`)

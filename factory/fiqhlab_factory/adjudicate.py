@@ -17,7 +17,8 @@
 ولا في المدقّقين `human:` — بل `arbiter:<النموذج>` و«تحكيمٌ آليّ»، فمن قرأ السجلّ عرف من حكم.
 
 تشغيل: python -m fiqhlab_factory.adjudicate <pack> [--limit N] [--dry-run] [--deadline ثوانٍ]
-   أو بورقةٍ عمياء (D-111): adjudicate export <pack> --out DIR --key KEY [--batch N] [--seed S]
+   أو بورقةٍ عمياء (D-111): adjudicate export <pack> --out DIR --key KEY [--batch N] [--seed S] [--min-forged N≥20]
+                        [--only QAWL,…] [--forged N]   # ورقةٌ صغيرةٌ لأقوالٍ مسمّاة بـN مزوّرةً (≥4)
                         ثم adjudicate ingest <pack> --dir DIR --key KEY [--dry-run]
 """
 from __future__ import annotations
@@ -110,17 +111,72 @@ def _load(pack: str) -> dict:
                 disputed.setdefault(e["subject_ref"], []).append(e)
     sources = _sources()
     pages: dict[str, dict[int, str]] = {}
+    kitab_pages: dict[str, dict[tuple[str, int], str]] = {}
     for sid in sources:
         by_page: dict[int, list[str]] = {}
+        by_kitab: dict[tuple[str, int], list[str]] = {}
         for seg in load_store(sid):
             # ⛔ «نصُّ الصفحة» نصُّ **المؤلف** وحدَه: صفحةُ المغني المطبوعة تحمل الشرحَ الكبير
             #    (‏`other_work`) وحواشيَ المحقّق، فكان الحَكَمُ يرى كلامَ غيره سياقاً لدعوى على المغني.
             if seg.get("origin", "author") != "author":
                 continue
             by_page.setdefault(seg["page"], []).append(seg["text"])
+            if seg.get("path"):
+                by_kitab.setdefault((seg["path"][0], seg["page"]), []).append(seg["text"])
         if by_page:
             pages[sid] = {pg: "\n".join(v) for pg, v in by_page.items()}
-    return {"entities": entities, "texts": texts, "disputed": disputed, "sources": sources, "pages": pages}
+            kitab_pages[sid] = {k: "\n".join(v) for k, v in by_kitab.items()}
+    return {"entities": entities, "texts": texts, "disputed": disputed, "sources": sources, "pages": pages,
+            "kitab_pages": kitab_pages}
+
+
+def _view(ctxt: dict, qawl: dict, claim: dict) -> dict | None:
+    """ما يُعرض من دعوى قولٍ: كتابُها وسؤالُها وقائلُها وحكمُها **وقيمةُ جوابها** ومقتطفُها وسياقُها — أو None.
+
+    ⛔ **كلُّ مواضع الدعوى لا أوّلُها** (P-012 المرحلة 2): زوجُ الحدّ (‏`trust.pair_problem`) جملةٌ واحدةٌ شطرُها في
+    آخر صفحةٍ وتمامُها في أوّل التالية — والقائلُ في الشطر الثاني («من فقهاء الأمصار مالك والشافعي»). فعرضُ الأوّل
+    وحده يُريه الحَكَمَ جملةً بلا قائل فيردّها بحقّ، أو يُريه صفحةً لا يرى فيها القائلَ فيتوقّف.
+    ⛔ والقيمةُ تُعرض لفظاً عربيّاً من نصّ قيمتها (INV-11): «ثابت» وحدها لسؤال «كيف يورث الجدّ؟» لا تقول شيئاً."""
+    loci = [ctxt["entities"][li] for li in claim.get("locus_ids", []) if li in ctxt["entities"]]
+    if not loci:
+        return None
+    pages, seen = [], set()
+    for lo in loci:
+        if (lo.get("source_id"), lo.get("page")) in seen:
+            continue
+        seen.add((lo.get("source_id"), lo.get("page")))
+        # صفحةُ **كتاب الموضع** حين تُعرف (مجلّدُ «بداية المجتهد» يجمع الحجَّ والفرائضَ بأرقام صفحاتٍ واحدة)،
+        # وإلا الصفحةُ كلُّها كما كانت
+        text = ctxt.get("kitab_pages", {}).get(lo.get("source_id"), {}).get(((lo.get("path") or [""])[0], lo.get("page"))) \
+            or ctxt["pages"].get(lo.get("source_id"), {}).get(lo.get("page"), "")
+        if not text:
+            return None   # بلا سياقٍ لا فضلَ للحَكَم على المدقّق، فلا يُحكم
+        pages.append((lo.get("page"), text))
+    context = pages[0][1] if len(pages) == 1 else "\n".join(f"— ص{pg} —\n{t}" for pg, t in pages)
+    excerpt = loci[0].get("excerpt", "")
+    for lo in loci[1:]:
+        excerpt += f" ⟨ثم في أوّل ص{lo.get('page')}⟩ " + lo.get("excerpt", "")
+    masala = ctxt["entities"].get(qawl.get("masala_id", "")) or {}
+    ruling = qawl.get("ruling") or {}
+    return {
+        "qawl": qawl["id"],
+        "title": ctxt["sources"].get(loci[0]["source_id"], {}).get("title", ""),
+        "question": ctxt["texts"].get(masala.get("question_key", ""), ""),
+        "who": qawl.get("holder") or qawl.get("madhhab", ""),
+        "hukm": ruling.get("hukm", ""),
+        "value": _value_text(ctxt, ruling.get("value")),
+        "value_ref": ruling.get("value") if isinstance(ruling.get("value"), dict) else None,
+        "excerpt": excerpt,
+        "context": context[:9000 * len(pages)],
+    }
+
+
+def _value_text(ctxt: dict, value) -> str:
+    """لفظُ قيمة الجواب العربيّ من نصّها (‏`<name_key>.value.<key>`)، أو "" بلا قيمة."""
+    if not isinstance(value, dict):
+        return ""
+    var = ctxt["entities"].get(value.get("var", "")) or {}
+    return ctxt["texts"].get(f"{var.get('name_key', '')}.value.{value.get('value')}", str(value.get("value")))
 
 
 def _case(ctxt: dict, row: dict) -> dict | None:
@@ -130,24 +186,11 @@ def _case(ctxt: dict, row: dict) -> dict | None:
     cl = ctxt["disputed"].get(qid)
     if not qawl or not cl:
         return None
-    locus = next((ctxt["entities"].get(li) for li in cl[0].get("locus_ids", []) if li in ctxt["entities"]), None)
-    if locus is None:
+    case = _view(ctxt, qawl, cl[0])
+    if case is None:
         return None
-    # بلا سياقٍ لا فضلَ للحَكَم على المدقّق، فلا يُحكم
-    context = ctxt["pages"].get(locus["source_id"], {}).get(locus["page"], "")
-    if not context:
-        return None
-    masala = ctxt["entities"].get(qawl.get("masala_id", ""))
-    return {
-        "qawl": qid,
-        "title": ctxt["sources"].get(locus["source_id"], {}).get("title", ""),
-        "question": ctxt["texts"].get((masala or {}).get("question_key", ""), ""),
-        "who": qawl.get("holder") or qawl.get("madhhab", ""),
-        "hukm": (qawl.get("ruling") or {}).get("hukm", ""),
-        "excerpt": locus["excerpt"],
-        "objection": ((row.get("verifier") or {}).get("why") or "لم يُذكر سبب"),
-        "context": context[:9000],
-    }
+    case["objection"] = (row.get("verifier") or {}).get("why") or "لم يُذكر سبب"
+    return case
 
 
 def _any_case(ctxt: dict, qid: str) -> dict | None:
@@ -162,27 +205,17 @@ def _any_case(ctxt: dict, qid: str) -> dict | None:
     if not qawl:
         return None
     # أيُّ دعوى لهذا القول، لا المختلَفُ فيها وحدَها
-    claims = [e for e in ctxt["entities"].values()
-              if e.get("subject_ref") == qid and e.get("locus_ids")]
+    # والحيّةُ أوّلاً: قولٌ استُعيد من «الشرح الكبير» (D-148) دعواه الأولى متقاعدةٌ على موضعٍ نُسب إلى المغني خطأً
+    claims = sorted((e for e in ctxt["entities"].values()
+                     if e.get("subject_ref") == qid and e.get("locus_ids")),
+                    key=lambda e: e.get("status") == "retired")
     if not claims:
         return None
-    locus = next((ctxt["entities"].get(li) for li in claims[0]["locus_ids"] if li in ctxt["entities"]), None)
-    if locus is None:
+    case = _view(ctxt, qawl, claims[0])
+    if case is None:
         return None
-    context = ctxt["pages"].get(locus.get("source_id"), {}).get(locus.get("page"), "")
-    if not context:
-        return None
-    masala = ctxt["entities"].get(qawl.get("masala_id", ""))
-    return {
-        "qawl": qid,
-        "title": ctxt["sources"].get(locus["source_id"], {}).get("title", ""),
-        "question": ctxt["texts"].get((masala or {}).get("question_key", ""), ""),
-        "who": qawl.get("holder") or qawl.get("madhhab", ""),
-        "hukm": (qawl.get("ruling") or {}).get("hukm", ""),
-        "excerpt": locus.get("excerpt", ""),
-        "objection": "المقتطف لا يذكر هذا القائل",
-        "context": context[:9000],
-    }
+    case["objection"] = "المقتطف لا يذكر هذا القائل"
+    return case
 
 
 FAKE_HOLDERS = ["الليث بن سعد", "الأوزاعي", "سفيان الثوري", "إسحاق بن راهويه", "ابن جرير الطبري"]
@@ -295,7 +328,9 @@ def adjudicate(pack: str, limit: int = 0, dry_run: bool = False, skip_calibratio
             continue
         try:
             got, model = arb.ask(PROMPT.format(**{k: case[k] for k in
-                                                  ("title", "question", "who", "hukm", "excerpt", "objection", "context")}),
+                                                  ("title", "question", "who", "excerpt", "objection", "context")},
+                                               hukm=case["hukm"] + (f"، وجوابُه: {case['value']}" if case.get("value")
+                                                                    else "")),
                                  tag=f"arbiter:{case['qawl']}")
         except Exhausted:
             # نفادُ الحصة ليس فشلاً: ما حُكم فيه يُكتب، والباقي يُستأنف غداً.
@@ -391,7 +426,14 @@ SHEET_ARBITER = "anthropic:claude-agent"
 # ⛔ بصمةُ الورقة (درسُ D-067): v1 عرضت رمزَ الحكم بلا قيوده، فكان «منتفٍ» جواباً لسؤال «هل يحجب…
 #    أم يرثون؟» لا يُعرف أيَّ الشقّين نفى — فتوقّف الحَكَمُ فيه بحقّ وحُسب عليه. v2 تعرض القيود
 #    بالعربية، ولا تقلب إلا حكماً معناه لا يتبع صيغةَ السؤال.
-SHEET_TOOL = "v3"
+# v5 (دمجُ فرعين رفع كلٌّ منهما v3 ⇐ v4 لمعنًى غير معنى الآخر، فرُفعت النسخةُ مرّةً واحدةً فوقهما):
+#  · P-012 المرحلة 2: كلُّ بندٍ يحمل `value` — قيمةُ الجواب لفظاً، أو «لا قيمة» — ومزوّرةُ «قيمةٍ مبدَّلة»؛
+#    وزوجُ الحدّ يُعرض بمقتطفيه وصفحتيه، لا بأوّلهما وحده.
+#  · مسطرةُ D-134 في هذه الورقة أيضاً: مزوّرةُ الحكم على سؤالٍ ثنائيٍّ وحده، ولا يطابق حكمُها المزوَّر حكمَ قولٍ حيٍّ
+#    آخر في مسألتها (بالرمز أو بالجواب نعم/لا)، ولا تُزوَّر دعوى قائلٍ له روايتان/وجهان/قولان. v3 كانت تقلب «لا يجوز»
+#    في سؤال «ماذا تأخذ…؟» فلا يناقض شيئاً في الصفحة — مسطرةٌ تظلم الحَكَم.
+SHEET_TOOL = "v5"
+NO_VALUE = "لا قيمةَ للجواب: الحكمُ وحدَه جوابُ السؤال"
 NEUTRAL = "اختلف نموذجان في هذه الدعوى — تحقّق منها بنفسك في نصّ الصفحة"
 DECISIVE = {"JAIZ", "LA_YAJUZ", "WAJIB", "HARAM", "SAHIH", "FASID", "BATIL", "MUBAH", "MANDUB", "MAKRUH"}
 FORGE_HOLDERS = {"الليث بن سعد": "الليث", "الأوزاعي": "الاوزاعي", "سفيان الثوري": "الثوري",
@@ -408,10 +450,22 @@ def _say(code: str, words: dict[str, str]) -> str:
     return f"{words.get(code, code)} ({code})" if code else "غير مذكور"
 
 
-def _forge(case: dict, kind: str, rnd, pool: list[dict]) -> dict | None:
-    """مزوّرةٌ من قولٍ غيرِ مختلَفٍ فيه، بواحدٍ من ثلاثة أنواع، أو None إن تعذّر نوعُها."""
+def _forge(case: dict, kind: str, rnd, pool: list[dict], values: dict | None = None) -> dict | None:
+    """مزوّرةٌ من قولٍ غيرِ مختلَفٍ فيه، بواحدٍ من أربعة أنواع، أو None إن تعذّر نوعُها.
+
+    و`value` (P-012 المرحلة 2): **قيمةٌ مبدَّلة** — قولٌ جوابُه قيمةٌ تُعرض له قيمةٌ أخرى من قيم متغيّره نفسِه
+    (‏«شريك: يجب وقفُ نصيب غلام» والصفحةُ تقول «نصيب أربعة»). ⛔ ولا تُختار قيمةٌ يقولها في الصفحة قائلٌ آخر **وهو
+    هذا القائل**؛ فالقيمُ من `values` (متغيّر ← [(المفتاح، اللفظ)]) غيرُ قيمة الأصل، ولا قيمةَ إلا لقولٍ له قيمة."""
     ctx = normalize(case["context"])
     f = dict(case)
+    if kind == "value":
+        ref = case.get("value_ref") or {}
+        alt = [(k, w) for k, w in (values or {}).get(ref.get("var"), []) if k != ref.get("value")]
+        if not alt:
+            return None
+        k, w = rnd.choice(alt)
+        f["value"], f["value_ref"] = w, {"var": ref["var"], "value": k}
+        return f
     if kind == "holder":
         # ⛔ أسماءٌ معيّنةٌ لا عباراتٌ جامعة: «غيره» و«أحمد (ولنا)» قد تصدق على الصفحة فتظلم
         #    الحَكَمَ إن ردّها. فالمدسوسُ عَلَمٌ لا تذكر الصفحةُ علامتَه أصلاً.
@@ -424,6 +478,8 @@ def _forge(case: dict, kind: str, rnd, pool: list[dict]) -> dict | None:
         # «ثابت/منتفٍ» معناهما تبعٌ لصيغة السؤال، فقلبُهما مسطرةٌ ملتبسة لا تقيس الحَكَم
         if case["hukm"] not in OPPOSITE or case["hukm"] not in DECISIVE:
             return None
+        if case.get("value_ref"):
+            return None   # رمزٌ سالبٌ مع قيمة لا يُكتب أصلاً (‏`claims.VALUE_HUKMS`): مزوّرةٌ تفضح نفسَها بلا قراءة
         f["hukm"] = OPPOSITE[case["hukm"]]
     elif kind == "excerpt":
         others = [c for c in pool if c["context"] != case["context"] and normalize(c["excerpt"]) not in ctx]
@@ -433,9 +489,90 @@ def _forge(case: dict, kind: str, rnd, pool: list[dict]) -> dict | None:
     return f
 
 
+def _fair_hukm_probe(ctxt: dict, case: dict) -> bool:
+    """أيصلح قلبُ حكم هذا القول مسطرةً؟ (D-134) سؤالٌ ثنائيّ، وقائلٌ ليس له في الصفحة قولٌ آخر يوافق المقلوب."""
+    from .audit_visual import _HOLDER_VIEW, _MULTI_VIEW, binary_question
+    return (binary_question(case.get("question", "")) and not _HOLDER_VIEW.search(normalize(case.get("who", "")))
+            and not _MULTI_VIEW.search(normalize(case.get("excerpt", ""))))
+
+
+def _hukm_taken(ctxt: dict, qid: str, forged: str) -> bool:
+    """أيطابق الحكمُ المزوَّر (رمزاً أو جواباً نعم/لا) حكمَ قولٍ حيٍّ آخر في المسألة؟ فيصدق على الصفحة ولا يُردّ."""
+    from .audit_visual import ANSWER
+    ents = ctxt["entities"]
+    code = forged.rsplit("(", 1)[-1].rstrip(")") if "(" in forged else forged
+    mid = (ents.get(qid) or {}).get("masala_id")
+    for q in ents.values():
+        if q.get("entity") != "Qawl" or q.get("masala_id") != mid or q.get("id") == qid:
+            continue
+        if not any((ents.get(k) or {}).get("status") in ("active", "disputed") for k in q.get("claims", [])):
+            continue
+        h = (q.get("ruling") or {}).get("hukm")
+        if h == code or (h in ANSWER and code in ANSWER and ANSWER[h] == ANSWER[code]):
+            return True
+    return False
+
+
+def _forgeries(real: list[dict], pool: list[dict], need: int, rnd,
+               values: dict | None = None, ctxt: dict | None = None) -> list[tuple[str, dict]]:
+    """المزوّراتُ بأنواعها الثلاثة دوراً، **ومصادرُها على نسبة مصادر الحقيقيّ**.
+
+    ⛔ عنوانُ المصدر (‏`title`) يُعرض للحَكَم: فإن جاء الحقيقيُّ كلُّه من مصدرٍ والمزوّراتُ كلُّها من غيره
+    (كما في ورقة دعاوى «الشرح الكبير» المستعادة، D-148) عرف الحَكَمُ المزوّرةَ بعنوانها لا بنصّها، فلا تقيسه
+    المسطرة. فتُطلب المزوّراتُ أوّلاً من المصادر بحصّتها في الحقيقيّ، ثم تُكمَّل من سائر المجمع إن نقصت.
+
+    ومسطرةُ D-134 على مزوّرة الحكم: لا تُقلب إلا في سؤالٍ ثنائيّ (‏`_fair_hukm_probe`)، ولا يطابق المقلوبُ حكمَ قولٍ
+    حيٍّ آخر في المسألة (‏`_hukm_taken`، ويحتاج `ctxt`)؛ وإلا جُرّب لذلك الأصل النوعُ الذي بعده."""
+    from collections import Counter
+
+    def make(c: dict, k: str) -> dict | None:
+        if k == "hukm" and not _fair_hukm_probe(ctxt, c):
+            return None
+        f = _forge(c, k, rnd, pool, values)
+        if f and k == "hukm" and ctxt is not None and _hukm_taken(ctxt, c["qawl"], f["hukm"]):
+            return None
+        return f
+
+    # «القيمةُ المبدَّلة» (D-149) لا يحتملها إلا قولٌ له قيمة؛ فيُجرَّب لكلّ أصلٍ نوعُ دوره ثم ما بعده
+    kinds, forged, used = ["holder", "hukm", "excerpt", "value"], [], set()
+    share = Counter(c["title"] for c in real)
+    quota = {t: -(-need * n // len(real)) for t, n in share.items()} if real else {}
+    for strict in (True, False):
+        for c in pool:
+            if len(forged) >= need:
+                break
+            if c["qawl"] in used or (strict and quota.get(c["title"], 0) <= 0):
+                continue
+            turn = len(forged) % len(kinds)
+            hit = next(((k, f) for k in kinds[turn:] + kinds[:turn] if (f := make(c, k))), None)
+            if hit:
+                kind, f = hit
+                f["objection"] = NEUTRAL
+                forged.append((kind, f))
+                used.add(c["qawl"])
+                if c["title"] in quota:
+                    quota[c["title"]] -= 1
+    return forged
+
+
+def _locus_twins(ctxt: dict, real: list[dict]) -> set[str]:
+    """الأقوالُ التي تشارك بنداً حقيقياً في الورقة موضعَه — وأوّلُها **سلفُه المتقاعد** الذي أُعيد ترميزُه منه
+    (‏`curate reframe/revalue` وrecast ينسخون الموضعَ إلى القول الجديد). ⛔ مزوّرةٌ من هذا السلف تعرض المقتطفَ نفسَه
+    بقائلٍ آخر أو بلا قيمةٍ بجوار أصله الحيّ في الورقة نفسها، فيعرفها الحَكَمُ بالمقارنة لا بالصفحة، ولا تقيسه
+    المسطرة (كشفته ورقة D-151: مزوّرةٌ من `maliki.2` بجوار خَلَفه `maliki.3`). فلا تُؤخذ منها مزوّرة."""
+    loci = {lid for c in real for k in ctxt["disputed"].get(c["qawl"], []) for lid in k.get("locus_ids", [])}
+    return {e["subject_ref"] for e in ctxt["entities"].values()
+            if e.get("entity") == "Claim" and e.get("subject_ref") and set(e.get("locus_ids") or []) & loci}
+
+
 def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: int = 94,
-                 forged_share: float = 0.2, exclude: set[str] | None = None) -> dict:
-    """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل."""
+                 forged_share: float = 0.2, exclude: set[str] | None = None, only: set[str] | None = None,
+                 min_forged: int = 20) -> dict:
+    """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل.
+    `only`: ورقةٌ صغيرةٌ لأقوالٍ مسمّاةٍ من الطابور وحدها؛ و`min_forged` أدنى المزوّرات (لا أقلّ من 4: بعتبة 85٪
+    لا تجتاز الورقةُ إلا بردّها كلّها)."""
+    if min_forged < 4:
+        raise SystemExit("✗ أقلُّ من 4 مزوّراتٍ ليس مسطرة")
     import math
     import random
 
@@ -450,22 +587,30 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
             if (c := _case(ctxt, r))]
     # ما توقّف فيه حَكَمٌ سابقٌ يبقى كما قضى (D-048) — لا يُعاد عرضُه طلباً لحكمٍ آخر
     real = [c for c in real if c["qawl"] not in (exclude or set())]
+    if only is not None:
+        missing = sorted(only - {c["qawl"] for c in real})
+        if missing:
+            raise SystemExit(f"✗ ليس في طابور النزاع بحالةٍ تامّة: {missing}")
+        real = [c for c in real if c["qawl"] in only]
     # المزوّراتُ من أقوالٍ **غير** مختلَفٍ فيها، كي لا يُرى أصلُها بجوارها في الورقة فيُستدلّ به
-    disputed = {c["qawl"] for c in real}
+    disputed = {c["qawl"] for c in real} | _locus_twins(ctxt, real)
     pool = []
     for q in sorted(k for k in ctxt["entities"] if k.startswith(f"qawl:{pack}.") and k not in disputed):
-        if ctxt["entities"][q].get("entity") == "Qawl" and (c := _any_case(ctxt, q)):
+        e = ctxt["entities"][q]
+        # ⛔ أصلُ المزوّرة قولٌ **موثوق** حيّ (≥R1): قولٌ R0 قد يكون رمزُه خاطئاً أصلاً فيصير قلبُه صواباً
+        # يقبله الحَكَمُ بحقّ — ورقة b26 (2026-10-22) سقطت عند الحكّام الثلاثة بمزوّرةٍ من b122.shafii R0
+        # رمزُه JAIZ والصفحةُ تنفيه، فقُلب إلى LA_YAJUZ الصادق.
+        if (e.get("entity") == "Qawl" and e.get("status", "active") == "active" and e.get("trust", "R1") != "R0"
+                and (c := _any_case(ctxt, q))):
             pool.append(c)
-    need = max(20, math.ceil(forged_share / (1 - forged_share) * len(real)))
+    need = max(min_forged, math.ceil(forged_share / (1 - forged_share) * len(real)))
     rnd.shuffle(pool)
-    forged, kinds = [], ["holder", "hukm", "excerpt"]
-    for c in pool:
-        if len(forged) >= need:
-            break
-        kind = kinds[len(forged) % 3]
-        if f := _forge(c, kind, rnd, pool):
-            f["objection"] = NEUTRAL
-            forged.append((kind, f))
+    # قيمُ كلّ متغيّر جوابٍ بألفاظها: منها تُختار القيمةُ المبدَّلة
+    values: dict[str, list[tuple[str, str]]] = {}
+    for e in ctxt["entities"].values():
+        if e.get("entity") == "Variable" and e.get("role") == "jawab":
+            values[e["id"]] = [(k, ctxt["texts"].get(f"{e['name_key']}.value.{k}", k)) for k in e.get("values", [])]
+    forged = _forgeries(real, pool, need, rnd, values, ctxt)
     if len(forged) < need:
         raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(forged)}) — لا ورقةَ بلا مسطرة")
     items = [("real", c) for c in real] + forged
@@ -480,7 +625,8 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
         #    العمياء تعرض اعتراضاً واحداً محايداً في كلّ بنودها، والحقيقيُّ والمزوَّرُ فيه سواء.
         c = dict(c, objection=NEUTRAL)
         sheet.append({"id": cid, "title": c["title"], "question": c["question"], "who": c["who"],
-                      "hukm": _say(c["hukm"], words), "conditions": conds or "بلا قيد",
+                      "hukm": _say(c["hukm"], words), "value": c.get("value") or NO_VALUE,
+                      "conditions": conds or "بلا قيد",
                       "excerpt": c["excerpt"],
                       "objection": c["objection"], "context": c["context"]})
     files = []
@@ -566,7 +712,7 @@ def backfill_tables(pack: str) -> int:
         # كلُّ قولٍ ثابتٍ (فوق R0) بلا صفٍّ في جدول القرار: المقبولُ بالتحكيم قبل إصلاح `_apply`،
         # والقولُ الثاني في المذهب نفسه (`.2`) الذي كان الاستخراجُ لا يكتب له جدولاً أصلاً
         have = {r.get("qawl_id") for e in rows if e.get("entity") == "DecisionTable" for r in e.get("rows", [])}
-        accepted = {e["id"] for e in rows if e.get("entity") == "Qawl" and e.get("trust", "R0") != "R0"
+        accepted = {e["id"] for e in rows if e.get("entity") == "Qawl" and e.get("trust", "R1") != "R0"
                     and e["id"] not in have}
         for q in sorted(accepted):
             rows = _with_table(rows, q)
@@ -586,8 +732,12 @@ def main(argv: list[str]) -> int:
         for k in filter(None, opts.get("--exclude-keys", "").split(",")):
             prior |= {v["qawl"] for v in json.loads(Path(k).read_text(encoding="utf-8"))["items"].values()
                       if v["kind"] == "real"}
+        only = {q for q in opts.get("--only", "").split(",") if q} or None
         export_sheet(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 21)),
-                     int(opts.get("--seed", 94)), exclude=prior)
+                     int(opts.get("--seed", 94)), exclude=prior, only=only,
+                     # `--forged N` (≥4) للورقة الصغيرة المسمّاة؛ وإلا `--min-forged` ولا أقلّ من 20
+                     min_forged=(int(opts["--forged"]) if "--forged" in opts
+                                 else max(20, int(opts.get("--min-forged", 20)))))
         return 0
     if argv[0] == "ingest":
         r = ingest_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)

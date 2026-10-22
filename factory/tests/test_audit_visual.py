@@ -52,6 +52,8 @@ class SampleTest(unittest.TestCase):
         import random
         p = pool()
         for kind in av.FORGE_KINDS:
+            if kind == "value":
+                continue   # القيمةُ المبدَّلة لا يحتملها إلا بندٌ له قيمةُ جواب (‏test_p012_phase2)
             row = next(dict(r) for r in p if isinstance(r.get("conditions"), dict) and "all" in r["conditions"])
             before = dict(row)
             # مزوّرةُ القائل تحتاج نصَّ الورقة لتختار علَماً غائباً عنه (D-134)
