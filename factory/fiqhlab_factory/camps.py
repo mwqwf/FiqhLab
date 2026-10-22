@@ -190,7 +190,9 @@ def findings(c: Corpus, drafts: list[dict] = (), verdicts: dict | None = None, p
         # ⛔ قولٌ تقاعد وخَلَفُه حيٌّ في مسألته (أُعيد ترميزه أو صياغته، أو دُمج في مكرَّره) لم يسقط معسكرُه:
         #    ترميزُه القديمُ هو الخطأ، والخَلَفُ هو القولُ نفسُه مصحَّحاً. أمّا ما سقط بالشرح الكبير (D-131)
         #    أو بردّ حَكَم أو بإسقاطٍ مسبَّب — أو خَلَفُه ساقطٌ هو أيضاً — فساقطٌ حقاً.
-        after = successors(kind, line)
+        # ⛔ والخَلَفُ يُطلب في دعاوى القول كلِّها لا في أولاها: القولُ المستعادُ من الشرح (D-148) ثم المعادُ
+        #    ترميزُه دعواه الأولى «تقاعد: … الشرح الكبير» والثانيةُ «أُعيد ترميزه: <الخَلَف>»، فكان يُعدّ ساقطاً كذباً
+        after = list(dict.fromkeys(s for cl in claims for s in successors(*cause_of([cl])))) or successors(kind, line)
         if any(s in kept and ents.get(s, {}).get("masala_id") == q["masala_id"] for s in after):
             continue
         loci = [ents[li] for cl in claims for li in cl.get("locus_ids", []) if li in ents]
