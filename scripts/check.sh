@@ -51,6 +51,13 @@ echo "== 2/3 اختبارات المصنع"
 #    والملفُّ منشورٌ فعلاً (قيس 2026-09-20: pom وmodule يردّان 200). فيُرفع العلمُ في CI.
 offline="--offline"
 [ -n "${CI:-}" ] && offline=""
+# وحاويةُ الجلسة السحابية تُعرف بوكيلها (العلامةُ نفسُها التي تختار مرآةَ Central)؛
+# قيس 2026-10-22: بـ`--offline` سقط الفحصُ في حاويةٍ نظيفة، وبدونه حُلّ AGP وkotlin-stdlib.
+[ -n "${HTTPS_PROXY:-}" ] && offline=""
+# ‏Robolectric يجلب `android-all` بنفسه من Central فيردّه 429 في الحاوية؛ فيُوجَّه إلى مرآة Google.
+if [ -n "${HTTPS_PROXY:-}" ] && [[ "${JAVA_TOOL_OPTIONS:-}" != *robolectric.dependency.repo.url* ]]; then
+  export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2"
+fi
 [ "${FIQHLAB_GRADLE_ONLINE:-}" = "1" ] && offline=""
 
 # MW.4 (P-015 A5): ناتجُ حلّال Kotlin على المسائل المولَّدة (كتبه `DifferentialExportTest` ضمن
