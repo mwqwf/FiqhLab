@@ -9,6 +9,7 @@ claim:02961e9c1e58c316
 claim:02bb18a359342ca1
 claim:02c1f96eb6fd5eef
 claim:02cef96dc29863e6
+claim:0307c48c36b59475
 claim:03200b05dfb74e19
 claim:03ccdb8a3b42e815
 claim:03d5036f1c4d946b
@@ -37,6 +38,7 @@ claim:0a6b16db5a26adcc
 claim:0afc128c939f3b68
 claim:0b782f2f2acc3bda
 claim:0b8c05895976efc1
+claim:0c70efd3b47c5240
 claim:0c8083947ea5fefb
 claim:0ca99c5faa3e3561
 claim:0d18fbf55e0aeec1
@@ -57,6 +59,7 @@ claim:0f9f5920ac5f3257
 claim:0ff8bbced053524a
 claim:103df4b5f2b7a617
 claim:10644c5d8f670921
+claim:10b09542ba01899d
 claim:10e31449bc040e93
 claim:10f28e83244caf99
 claim:1123419b1c164708
@@ -70,10 +73,12 @@ claim:129f0f000bed61d2
 claim:12dab8dd93619734
 claim:1307821943c2cdd1
 claim:132fe8e9a5874251
+claim:134f7a5cf379fa47
 claim:1364b11d04ef787f
 claim:13f1eadd19b5cd26
 claim:13f8b058059b6004
 claim:14125b613c21867a
+claim:141e45ea52c9228c
 claim:148cd56071059b37
 claim:148ce11718116206
 claim:14c300a0e39c9722
@@ -93,6 +98,7 @@ claim:16cf33c3ad6d8b2d
 claim:1714519e83ceae3c
 claim:171a509c722f6f50
 claim:17d268a88db9380d
+claim:1810ccadf26ece80
 claim:181aac9f92102f89
 claim:1823bbc4c5efeba6
 claim:18cc4276e23d81ea
@@ -103,6 +109,7 @@ claim:195c5662301107ec
 claim:19f3d1bf2cf84637
 claim:1a0df27e3b614508
 claim:1a59b2ae471d696e
+claim:1a6f9a8bf3a6c27f
 claim:1a993a8d94645e58
 claim:1ab153af408f6c0f
 claim:1b2ce754a9aa79ec
@@ -115,6 +122,7 @@ claim:1c8708966c391e82
 claim:1ceed286d3188d08
 claim:1cf272b76e6f19ef
 claim:1d0ea9e8ee5f8733
+claim:1d413df6a7ab5300
 claim:1d52a0daa847fec4
 claim:1dc3854808041d64
 claim:1dd6311f60d06374
@@ -199,7 +207,9 @@ claim:3242efc3b64e7b29
 claim:326d0eaea861f7f0
 claim:326d23fe6b63e906
 claim:326e7f643ca456cd
+claim:32a6d3e819e1d88e
 claim:32fbd51df6c1018b
+claim:33418f6b7a06913e
 claim:336bea7169237af3
 claim:33a518e73754abf3
 claim:33b10e3cefc52c3b
@@ -209,6 +219,7 @@ claim:342778ae762aa0fa
 claim:345ea6631426e57f
 claim:346a1748cc69cf85
 claim:349e4b838314cf80
+claim:34b6414c729f08ab
 claim:353af24c2f77308f
 claim:355d3b275edc7911
 claim:35901508e4152b88
@@ -241,6 +252,7 @@ claim:3bf44ee273e34d83
 claim:3c0617abf3c7f0e0
 claim:3c2bf6f866665436
 claim:3c5411bab1113b0a
+claim:3c935a346f9ab777
 claim:3d2c45dfc2ab92de
 claim:3d3e0f7cb7712166
 claim:3d7e3f41420e41a5
@@ -251,6 +263,7 @@ claim:3da454d7a72899de
 claim:3dde28370825a0b4
 claim:3e7b64dd64fda3f7
 claim:3eeee33a5167db0f
+claim:3ef01f46f481708b
 claim:3f71b5d62f9eae03
 claim:3fc9f51e8e52896f
 claim:3fcb735f6f6ffc26
@@ -276,6 +289,7 @@ claim:44c47c28acd5b8ef
 claim:44fd461c4ffbc391
 claim:45715a3809ce8f62
 claim:45d01d82d68ce065
+claim:464b8078c87fd5b3
 claim:467fa081aa214552
 claim:468ef12ffb471b5d
 claim:46904b2b03995474
@@ -287,6 +301,7 @@ claim:49afc520c1802642
 claim:4a071fbe1465f0e3
 claim:4a0e4e7ec7cecd39
 claim:4b331b4b80563da5
+claim:4bac7b39747dad85
 claim:4c04216f5c6d42ba
 claim:4c1149412c844dad
 claim:4c4ef4c10e14e1a1
@@ -329,6 +344,7 @@ claim:55b3c2ac6128bc01
 claim:560a1ce4c0c2f77c
 claim:56b31ca7cff595a8
 claim:56d6e110b2a9abe7
+claim:56e9c8ff82e1ca24
 claim:56eeb5872867fcfd
 claim:5765c2734c88737e
 claim:57813f81a82a5a5a
@@ -367,6 +383,8 @@ claim:5fc596a0a9b2df8a
 claim:60c1b216e09f2094
 claim:60c8b59329a4b397
 claim:622802a1afa97c15
+claim:6279513cad280570
+claim:6281c82627f3244b
 claim:62c56f0c602fabfe
 claim:62e9db04601ea265
 claim:63a2260cdfb67742
@@ -386,6 +404,7 @@ claim:664e8b3c5c61468f
 claim:664e996f213c0e14
 claim:6661b8c41f19672a
 claim:668db0ec0faeaa5b
+claim:66967757f7d4d05f
 claim:66cc7ab4d9072c79
 claim:6726a6e467522138
 claim:673fea02f028116a
@@ -399,9 +418,11 @@ claim:67f4091b7ad63a17
 claim:6806cf1d6a6b8a33
 claim:6853fc3a75816cf6
 claim:686b1174ba1bfdfb
+claim:68701b3bb112e1c1
 claim:687fc37560bb9838
 claim:68d4fea99329b5f8
 claim:6905e9f4d533d4a2
+claim:69fbfd700cd65f0e
 claim:6a4db1832da0eebc
 claim:6ab1a794d58d8101
 claim:6ae830198ef8a8cd
@@ -424,6 +445,7 @@ claim:6f7ec959a7849e4e
 claim:6f806df84c2aca35
 claim:6fa3dd8bc9874675
 claim:6fef69de29332a04
+claim:700d70ef07416ebb
 claim:703586e7e6f78c2a
 claim:704d6e7accc7b357
 claim:7067a5bff113834c
@@ -453,6 +475,7 @@ claim:76f1aa8e72f75306
 claim:77c080bb208a10e4
 claim:7895b41bcd4949a7
 claim:78d159ac5f676f46
+claim:78f40eb1ae822bc5
 claim:7923ba507cd5e9c9
 claim:797db84d1e3d9383
 claim:79bb1d11c9b7d7da
@@ -474,6 +497,7 @@ claim:7c7d49fb3b28d2d9
 claim:7c9422bd39bce3d9
 claim:7ca482c2c71cae91
 claim:7ca85a1d11995007
+claim:7cf8420aafa5a1b2
 claim:7d002ea5da92b87f
 claim:7d2e28fec550f8d2
 claim:7d805fd43abbae38
@@ -483,6 +507,7 @@ claim:7ea6deeafbd2a61f
 claim:7eb0146a9a892d9b
 claim:7ecc41e6214a0057
 claim:7f29c585be3ff0dc
+claim:7f2e43e5f61c34c9
 claim:8102332c04d3c5b8
 claim:812b9c35dc382ae2
 claim:8184f4e448ea310d
@@ -490,9 +515,11 @@ claim:8193e218ce5c9552
 claim:81ab545d92e36fec
 claim:81c5dae61e223ec5
 claim:81c8b5e59c75e250
+claim:81ed83fc1454a281
 claim:82066d94cb0afa3e
 claim:821b24a10936337b
 claim:8224ff9027e600fd
+claim:826fec72c8dfbdb8
 claim:8286ae6c967f5006
 claim:82ca0ec076c13028
 claim:82e03f3a04d94d27
@@ -509,6 +536,7 @@ claim:85ea3592f936da7f
 claim:85f9e4765076bdd5
 claim:8628170ab2bd5a84
 claim:86514e45f0a5dfc7
+claim:866d1acc5e26800c
 claim:867743632f12762e
 claim:86b11f8e471b4ff8
 claim:86bfe2be2f22c201
@@ -528,6 +556,7 @@ claim:896f6ea7b6f73000
 claim:89adbc2dceb65e28
 claim:8a14d442d46f9080
 claim:8a2c8ea3e2453f9a
+claim:8a4746154ebcb7b0
 claim:8aa899234ec31728
 claim:8af7dca36de86c06
 claim:8afc957771c8629f
@@ -560,7 +589,9 @@ claim:9136fe642f9a0338
 claim:913b83289e19840f
 claim:9149d68733500114
 claim:918abda083e90fd9
+claim:91e042d50bebcddf
 claim:91f42941127ed7bd
+claim:920221b01bcbb230
 claim:9206b123f274a969
 claim:920cf346c494c1c2
 claim:924f51d8e900a151
@@ -571,6 +602,7 @@ claim:93c29c82905f5e52
 claim:93f35e7ae2555d44
 claim:940121f1645ba184
 claim:9416b7d51e3fe3c3
+claim:946c0fd112f34394
 claim:9495e04f826bcf79
 claim:957dd33edae898f6
 claim:959e5343f2645187
@@ -611,9 +643,12 @@ claim:9f88189a89b249c2
 claim:9f8da253ec0885dd
 claim:9fc9f3e292a3d038
 claim:9fd24c7802ae8f5f
+claim:a0240c07e4cba69a
 claim:a03a20ffacb1906e
+claim:a0731232a8818163
 claim:a1043cd27f406305
 claim:a12537c246e2b879
+claim:a12cf8349921cf4f
 claim:a1878ba4ec4e281f
 claim:a18d142c0bc02787
 claim:a21d683741c554c0
@@ -639,6 +674,7 @@ claim:a6fced740855c996
 claim:a76b97c3f81636f5
 claim:a77bddbfbcad25b5
 claim:a77c0ad155cc7895
+claim:a78f8f66921cdd47
 claim:a81699878bf23d44
 claim:a83124f069f27cfb
 claim:a83d8597f3f303a6
@@ -685,7 +721,9 @@ claim:af7e022c80b44f2b
 claim:af8c18240ea36330
 claim:af94f21653adc06e
 claim:afe8bdc77210bb67
+claim:aff9f0a551ddbf41
 claim:b006897e77431347
+claim:b01e4f18eab4a63c
 claim:b0815133f2ce749b
 claim:b09474d0ffde9097
 claim:b0f4a9ba9229f581
@@ -701,6 +739,7 @@ claim:b208756f1bfde8b1
 claim:b285075de1f6f9a2
 claim:b28b552db59fbe47
 claim:b2947c1b5c3c3b3a
+claim:b2d8ab15686f62e8
 claim:b323a5dc4bbdc0d0
 claim:b33acce524b0eefe
 claim:b37086c14db893c6
@@ -712,6 +751,7 @@ claim:b3a4c04fadd26879
 claim:b3ba981555bf47d1
 claim:b3cfb3a415539fc1
 claim:b3e951d447a78e09
+claim:b3f8f2574f1612f0
 claim:b470f642283d6963
 claim:b4dadc8f399374a6
 claim:b51640e364db0410
@@ -733,6 +773,7 @@ claim:b88fe9ba7915c025
 claim:b89836f3bd44a7fb
 claim:b89961818b1fbfe4
 claim:b8c9f55d7a2abc73
+claim:b90907fec98a1af5
 claim:b90ca5264a17f0c0
 claim:b91f0c094ee05839
 claim:b930377f84547207
@@ -745,17 +786,20 @@ claim:b9dd671516a2edb6
 claim:ba2ed1b1b9a85b43
 claim:ba5c81e9604b568d
 claim:ba840793777b6df6
+claim:bae20a6f1dd829ca
 claim:bae260e90ef60856
 claim:baf0bdf0a872f3a4
 claim:bb002a02ea7ab05d
 claim:bb01d88aa72600df
 claim:bb39add5435646e6
+claim:bba31ed53bf2ce23
 claim:bbb48d31decbc1eb
 claim:bbe10db88cf5af8a
 claim:bc2ac386413559f4
 claim:bdca7776ea947522
 claim:bdebfbff2e5488e1
 claim:be212090f25cccf1
+claim:bec9817f5d5aea73
 claim:bed100c11dbbf767
 claim:bed3cb2f0826b269
 claim:beda3152c46ba47d
@@ -774,6 +818,7 @@ claim:c15ea9b4877eb452
 claim:c161ac25fa00cf86
 claim:c1adfbba86e6c157
 claim:c24244466c626a68
+claim:c25af29630720e4e
 claim:c276d4e7a14a7006
 claim:c28767fd1c350fd0
 claim:c28b668ca5f606a1
@@ -815,6 +860,7 @@ claim:ccd136293f737c4d
 claim:ccecc484964fbe72
 claim:ccf27f9a9d6f584e
 claim:cd22db5aefedbf35
+claim:cd30444d85036fb4
 claim:cd825d214c72dde6
 claim:cd86766b41f3e6c9
 claim:cdb8d6ae37b9f864
@@ -841,6 +887,7 @@ claim:d224062dfa650b10
 claim:d232f9dfca91ba8e
 claim:d28647cb61b4704b
 claim:d29f0f29875025b7
+claim:d2b2d01aaba914d4
 claim:d35e7155dfa1da36
 claim:d3b398c7a9b945dd
 claim:d3d97de1ff365aea
@@ -855,13 +902,16 @@ claim:d5634c41f3aff1f1
 claim:d57c38f43c65f098
 claim:d584ca91d67f0ceb
 claim:d5d5d7dc98e5a9e7
+claim:d5ec07ae3ee6c249
 claim:d632ec3002f28213
+claim:d646a4dc14e44b35
 claim:d76fe429ddcbde45
 claim:d81e497a6f16fa3f
 claim:d897acd274ffd0aa
 claim:d8d499ae03d649cf
 claim:d8deb3da01a1c0f3
 claim:d8f63c97da6854f7
+claim:dac38fbd39e915c4
 claim:dad788444e7ddb68
 claim:dae27a8ef118f025
 claim:dae6de9ac77bf380
@@ -886,7 +936,9 @@ claim:df5b2bba925a3664
 claim:df7ff904b48ef2da
 claim:df8bb9864775bdcd
 claim:dfbce3f62ab6130c
+claim:dfe44aa2709590c1
 claim:e01bf25f63b66a85
+claim:e01ff7e6c783a2ed
 claim:e03118fc55abbd5a
 claim:e033317ba8db4b29
 claim:e097e106f03ddd08
@@ -960,6 +1012,7 @@ claim:ed1f37699a917b78
 claim:ed6e68dcd93da30a
 claim:eda5fd68c3a5755b
 claim:edaca4c44f3f2a59
+claim:ee11e1ceda62a7b2
 claim:ee72a1bc00a7781c
 claim:ee77f1ccecddabaa
 claim:eea667e4ff30ac8b
@@ -1014,6 +1067,7 @@ claim:f886bd4b93cb701c
 claim:f89f137da33126ad
 claim:f8a8f0dba798a32b
 claim:f97bca6958581774
+claim:f9b555d83c5bedd5
 claim:f9be90e100aeef69
 claim:f9f478026085b122
 claim:f9fa997cbb2e5bcf
@@ -1033,6 +1087,7 @@ claim:fed4c1ec55b72339
 claim:ff04daf6c157b1fb
 claim:ff394743d20e29ed
 claim:ff3c59d98ed366da
+claim:ffc026e9fdd01c82
 dalil:faraid.352f114cb523
 dalil:faraid.3fb35db4c7de
 dalil:faraid.6bdbdbdbc46c
@@ -1056,6 +1111,7 @@ loc:07207d268ed96b41
 loc:0746f12c35c6c83c
 loc:079e0a4c9ec7d9ff
 loc:07f3a8e84642260b
+loc:084786f4e42128a7
 loc:08cf3c01059784a6
 loc:0912e02131361da1
 loc:0a255b873f285aab
@@ -1063,11 +1119,13 @@ loc:0aa0d1d1a3438c66
 loc:0aad4e12ec5cf655
 loc:0ab6ae70246bade1
 loc:0b0a3400c9c82e8a
+loc:0b2d48f1ff11bf82
 loc:0b43690241aa9053
 loc:0ba97ece7fb42f12
 loc:0be4f940636ade0a
 loc:0bed02aaac7c8aba
 loc:0c6b5da00528ac11
+loc:0c8e6fc8b573b7e6
 loc:0ca0c754a47967f3
 loc:0cb162b2b1dd4266
 loc:0de3c15ba8873de2
@@ -1175,6 +1233,7 @@ loc:313f16280fa83978
 loc:31489f14b9b3378a
 loc:31c88d5b2b928ed0
 loc:31ec9c0e31370a3b
+loc:32ae3aee0976962e
 loc:32d079d2e355c463
 loc:3320d78aa29938ab
 loc:334b0ad3b79cf27d
@@ -1182,6 +1241,7 @@ loc:33d7f4592b680c0f
 loc:344c7d9e6f3bdcdf
 loc:34575c81040067d0
 loc:348a30a61e0288b8
+loc:3506994e9d285db1
 loc:352f114cb523246f
 loc:36847db13724e772
 loc:36db05e6ce463db3
@@ -1193,6 +1253,7 @@ loc:38b22c36790f8648
 loc:3905b7d297e68d06
 loc:391df7d617c9b21c
 loc:398767c550b36b69
+loc:39930ed3fc1a136b
 loc:3a6284833fd8eee8
 loc:3b289de3d175c8bb
 loc:3b2da1242823e66b
@@ -1205,6 +1266,7 @@ loc:3e2eeb67d4eb6758
 loc:3e45577fcef0a23b
 loc:3e5c1eb60967d891
 loc:3fb35db4c7de7818
+loc:3fc86943fdd9c4a4
 loc:3fce71acb3fb6209
 loc:3fedbd48c9ffff8b
 loc:41257be3af2d092e
@@ -1215,6 +1277,7 @@ loc:41f6dc2fb8787abe
 loc:425fe99192ac4f69
 loc:42b9393427cecb28
 loc:44066b51d9d8ab14
+loc:4417f177591b4fb4
 loc:4428c36426553861
 loc:44753e3b6557765e
 loc:44b6bf6a98f2a3a1
@@ -1255,6 +1318,8 @@ loc:519333b8c356dcf0
 loc:51b7f427ebd6837d
 loc:5224d745e36119c1
 loc:525718173cfb59d9
+loc:525baf69a50315ef
+loc:525d049b89e0dbf7
 loc:52642b0021540362
 loc:52ada8b0ab5b427f
 loc:52fac8714e54611e
@@ -1264,7 +1329,9 @@ loc:5471b2778652f220
 loc:553387477d84c5ac
 loc:555d57aa65bbbd52
 loc:55da57e68a5314b6
+loc:563f52d2591d1b9a
 loc:56e268c8ae6fc0c8
+loc:57a8100a0e614a4a
 loc:58193d03e9a80593
 loc:5827403ada046d41
 loc:584a0a6193f5c14f
@@ -1281,6 +1348,7 @@ loc:5995aafc8513d0ca
 loc:59faecddfafcdacd
 loc:5a70722c767d0f50
 loc:5a80fef3e7d816ac
+loc:5adafcd08284a330
 loc:5b0deb093e4ed7e4
 loc:5bc340265c35b0b0
 loc:5bef7708f54f64c3
@@ -1292,6 +1360,7 @@ loc:5e05295fcda93840
 loc:5e20cc3ca0fc7d37
 loc:5ee41c03d48d8436
 loc:5f28313777646ba6
+loc:5f31aa7274c2aabf
 loc:5f46097987804ae6
 loc:5f4b7d504177517f
 loc:605482498b6d0673
@@ -1299,6 +1368,7 @@ loc:6130ff729fcea88e
 loc:613a84bb460fb0b2
 loc:6159f69342ac8898
 loc:61ce68fcaca7c575
+loc:622ab961a39ddf73
 loc:6267b1db6fb4e485
 loc:629c7c7bcf5ef263
 loc:62d5b3ad3905facc
@@ -1312,6 +1382,7 @@ loc:6543e11c0d1ef52c
 loc:6544d6604681e14d
 loc:655c303184cb7d3d
 loc:65d3e2fbf135f360
+loc:65da9af6f8a807e0
 loc:666c1dd8c7a8be1e
 loc:670d3ecc75966eed
 loc:671f818013a8eea4
@@ -1348,6 +1419,7 @@ loc:727db227772ff8a4
 loc:72fe3833d2526636
 loc:735db109e399a1b2
 loc:73cab4bc941e3525
+loc:73e9acce592eaeb9
 loc:752181e74930e21c
 loc:75be98ce047cac49
 loc:75e5cf32d4495c6f
@@ -1370,6 +1442,7 @@ loc:792602541361c260
 loc:797a863b6368d708
 loc:79924fb71ea35d28
 loc:79be0ebdfedc39b0
+loc:7a4631c325aa0c34
 loc:7a648c33911654e0
 loc:7a90d59b24e58cd8
 loc:7aa03b0c10fdee53
@@ -1379,6 +1452,7 @@ loc:7bf7b535ced67471
 loc:7bf831f7914e2431
 loc:7c0e0a67e07db32c
 loc:7ce336fcac1b8e6d
+loc:7d27bad2e31ac13f
 loc:7d4153a82f78b5c6
 loc:7e63f7f9ee8021ba
 loc:7f23ea99699b365c
@@ -1416,6 +1490,7 @@ loc:88f797fd16608fe2
 loc:89a11b0ce3308495
 loc:89b08cbd8479fb2a
 loc:8a9c89aa313180a2
+loc:8aae5838ef29e6ca
 loc:8b5fc5b43ea13ee3
 loc:8bb1b5718357d5ef
 loc:8bdfb84908117e2d
@@ -1436,6 +1511,7 @@ loc:908ece247b261fbf
 loc:91169a1906ec2d53
 loc:91f5c3ffce5a513a
 loc:92164d518b283d77
+loc:921bf6fc46d27abd
 loc:921c444c570846b5
 loc:9266dc2fb3f87e8c
 loc:93be68fe06f88b3a
@@ -1448,6 +1524,7 @@ loc:950fa26c1f013b7a
 loc:951e373886a3b18e
 loc:95a408729e9078e7
 loc:95d5df048562851c
+loc:96535bbf31cd1b25
 loc:96a9c3011332767d
 loc:9723918b3a442af0
 loc:972c9f13dd4e478e
@@ -1455,6 +1532,7 @@ loc:98208b95b5dfd71b
 loc:98e9b9aa631d594a
 loc:98f1fc66011b025f
 loc:99ddadbe8a230cb0
+loc:9a52b8fbfee3e679
 loc:9a6b298951763e39
 loc:9ae3c608685e7307
 loc:9b3f5529c3f59611
@@ -1466,6 +1544,7 @@ loc:9c8c6952dccb8351
 loc:9d48645823ab9b30
 loc:9d7eb914141dff3b
 loc:9dcd64ad3422d36f
+loc:9e69d58eaf4d5e18
 loc:9e7af946c1d42568
 loc:9f86a16527655274
 loc:9fed67938a675619
@@ -1488,6 +1567,7 @@ loc:a7cc04a896f305cb
 loc:a7f826b845cdb9c2
 loc:a8cf9c3b338149e1
 loc:a9c79eaec5fb2619
+loc:aa3f91de06b43e22
 loc:aa74691f693a01e1
 loc:aab7764f4903827b
 loc:ac11c49e46d5c72a
@@ -1510,6 +1590,7 @@ loc:b17377b7a5a17361
 loc:b176e52c488b88ee
 loc:b208d1d974c2aedd
 loc:b2c258c0d87edecc
+loc:b2f8e69fa3fd918c
 loc:b3d19593f42ff308
 loc:b48790b57d020b1f
 loc:b4e562cd5d3e57b0
@@ -1541,6 +1622,7 @@ loc:bd82764ad7fcf336
 loc:beabd047ddcacf57
 loc:bee86a30d5c0ef5b
 loc:bf31024d981f758c
+loc:bf919d11e6625a2c
 loc:c0dcd697f1767d27
 loc:c18db533ad025dca
 loc:c1ba8ba7c23ab538
@@ -1559,6 +1641,7 @@ loc:c436dbffedf18419
 loc:c4adaa261be57c17
 loc:c4ae9168ceb9150f
 loc:c4d617797f3ed72e
+loc:c4e8b4329d139f40
 loc:c52e3b69de242583
 loc:c58e3ecb51a4a69c
 loc:c5cd16cf53f8ee2d
@@ -1569,6 +1652,7 @@ loc:c6c62bdc771aead0
 loc:c711ca0ff5bb081a
 loc:c7312b9e349b2f26
 loc:c75e099c20927e30
+loc:c7f2514c67715b87
 loc:c8073dcbe4c897a5
 loc:c81a7d4419a9f241
 loc:c82da8dc73105d4b
@@ -1580,6 +1664,7 @@ loc:ca8a81443e56bcb6
 loc:cada3af0e0ed6249
 loc:cadc3fff3ffd324c
 loc:cc4b435474c972b5
+loc:cc511cdfb4dc96e6
 loc:cc732463f970b85c
 loc:cc7f224c3864b504
 loc:cc8683a75dc2805f
@@ -1639,8 +1724,11 @@ loc:deed13f0b9498e1b
 loc:df38b7f60f2f4503
 loc:df93408fb9de839f
 loc:dfae7349aeca3002
+loc:dfcbad85ceeacbd6
 loc:e012aa37769eb84c
 loc:e035ea63a12a8e9e
+loc:e03da8d2428b8465
+loc:e09597b3160dbe23
 loc:e10f1a61424f0e75
 loc:e1b1dee6b5c84b55
 loc:e2730a9f3c231b99
@@ -1653,6 +1741,7 @@ loc:e3a878dae4935df0
 loc:e3bebf8fe639f199
 loc:e41711c0bc416225
 loc:e50d6a4207ba7ede
+loc:e55792c2054ed210
 loc:e5ee4fdeeaee443c
 loc:e68a58d3de4ac8a0
 loc:e6f414c6c5343a89
@@ -1673,15 +1762,18 @@ loc:ea605402c3d364dd
 loc:eaf08f41ee3931d7
 loc:eb3a31cc020704ae
 loc:ebe9f6dcb1199e30
+loc:ec3b8cdfc4326c7f
 loc:ec3efb20dce84703
 loc:eca499169b06f957
 loc:ecf3727e3c3ade89
 loc:ed072e773628bf9f
 loc:ed421dd00d711fc3
 loc:ed94afc01bb240d5
+loc:edcdb431ca03ee45
 loc:eeb27a39b6379a8b
 loc:eec0974954e0f19b
 loc:eeed34553ceab57f
+loc:ef290446e2c59e08
 loc:efd0f143228e4c7f
 loc:efff5f565541bcfe
 loc:f005cfc80ddfa7ef
@@ -1694,6 +1786,7 @@ loc:f1383c5d4e9ea86a
 loc:f142d86ddb7394e4
 loc:f24edb3d0486240f
 loc:f2563fe3ba13f501
+loc:f2f902d766569cc6
 loc:f33ea426f22946f1
 loc:f38715c2ee3ea98d
 loc:f411984ed059e87d
@@ -1704,11 +1797,13 @@ loc:f534b97838fa6996
 loc:f53a71ad6904c39e
 loc:f595112adbd074b9
 loc:f60d6b58fbfa8a41
+loc:f67112ac6ac382ba
 loc:f6aa2741e0320335
 loc:f6ad29d127253c61
 loc:f70c848f0d5b50d0
 loc:f7771c9faa5b9259
 loc:f7d926b46df2b932
+loc:f7e48a18b8620b29
 loc:f8e9e44f65c1abe6
 loc:f93c88bf1f33f3af
 loc:f9b1328d1c82c164
@@ -2130,9 +2225,13 @@ qawl:faraid.b134.fetus_life_proof_for_inheritance.hanafi
 qawl:faraid.b134.fetus_life_proof_for_inheritance.hanbali
 qawl:faraid.b134.fetus_life_proof_for_inheritance.shafii
 qawl:faraid.b134.fetus_partial_emergence_crying.hanafi
+qawl:faraid.b134.fetus_partial_emergence_crying.hanafi.2
 qawl:faraid.b134.fetus_partial_emergence_crying.hanbali
 qawl:faraid.b134.fetus_partial_emergence_crying.hanbali.2
+qawl:faraid.b134.fetus_partial_emergence_crying.hanbali.3
+qawl:faraid.b134.fetus_partial_emergence_crying.hanbali.4
 qawl:faraid.b134.fetus_partial_emergence_crying.shafii
+qawl:faraid.b134.fetus_partial_emergence_crying.shafii.2
 qawl:faraid.b134.mubaddad_inheritance.hanafi
 qawl:faraid.b134.mubaddad_inheritance.maliki
 qawl:faraid.b134.mubaddad_inheritance.maliki.2
@@ -2234,6 +2333,7 @@ qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.hanbali.4
 qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.shafii
 qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.shafii.2
 qawl:faraid.b162.tawaruth_alkuffar_ma_ittihad_addin.other
+qawl:faraid.b162.tawaruth_alkuffar_ma_ittihad_addin.other.2
 qawl:faraid.b166.apostate_estate_destination.hanafi
 qawl:faraid.b166.apostate_estate_destination.hanbali
 qawl:faraid.b166.inheritance_different_kufr_religions.hanafi
@@ -2678,8 +2778,12 @@ qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other
 qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other.2
 qawl:faraid.b34.ibn_mulaanah_bint_wa_asabat_alumm.other
 qawl:faraid.b34.ibn_mulaanah_bint_wa_asabat_alumm.other.2
+qawl:faraid.b34.ibn_mulaanah_bint_wa_asabat_alumm.other.3
+qawl:faraid.b34.ibn_mulaanah_bint_wa_asabat_alumm.other.4
 qawl:faraid.b34.ibn_mulaanah_umm_wa_umm_ab.other
 qawl:faraid.b34.ibn_mulaanah_umm_wa_umm_ab.other.2
+qawl:faraid.b34.ibn_mulaanah_umm_wa_umm_ab.other.3
+qawl:faraid.b34.ibn_mulaanah_umm_wa_umm_ab.other.4
 qawl:faraid.b46.fard_al_ibnatayn.other
 qawl:faraid.b46.fard_al_ibnatayn.other.2
 qawl:faraid.b46.radd_ala_ahl_al_furood.hanafi
@@ -2746,6 +2850,7 @@ qawl:faraid.b62.al_mushtarakah.shafii
 qawl:faraid.b62.hajb_al_jadd_by_father_only.other
 qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other
 qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other.2
+qawl:faraid.b62.ibn_ibn_amm_akh_li_umm.other.3
 qawl:faraid.b62.jadd_hajb_bani_al_ikhwah_wa_walad_al_umm.other
 qawl:faraid.b62.jadd_hajb_bani_al_ikhwah_wa_walad_al_umm.other.2
 qawl:faraid.b62.jadd_hajb_bani_al_ikhwah_wa_walad_al_umm.other.3
