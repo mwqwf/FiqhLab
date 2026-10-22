@@ -596,7 +596,12 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
     disputed = {c["qawl"] for c in real} | _locus_twins(ctxt, real)
     pool = []
     for q in sorted(k for k in ctxt["entities"] if k.startswith(f"qawl:{pack}.") and k not in disputed):
-        if ctxt["entities"][q].get("entity") == "Qawl" and (c := _any_case(ctxt, q)):
+        e = ctxt["entities"][q]
+        # ⛔ أصلُ المزوّرة قولٌ **موثوق** حيّ (≥R1): قولٌ R0 قد يكون رمزُه خاطئاً أصلاً فيصير قلبُه صواباً
+        # يقبله الحَكَمُ بحقّ — ورقة b26 (2026-10-22) سقطت عند الحكّام الثلاثة بمزوّرةٍ من b122.shafii R0
+        # رمزُه JAIZ والصفحةُ تنفيه، فقُلب إلى LA_YAJUZ الصادق.
+        if (e.get("entity") == "Qawl" and e.get("status", "active") == "active" and e.get("trust", "R1") != "R0"
+                and (c := _any_case(ctxt, q))):
             pool.append(c)
     need = max(min_forged, math.ceil(forged_share / (1 - forged_share) * len(real)))
     rnd.shuffle(pool)
@@ -707,7 +712,7 @@ def backfill_tables(pack: str) -> int:
         # كلُّ قولٍ ثابتٍ (فوق R0) بلا صفٍّ في جدول القرار: المقبولُ بالتحكيم قبل إصلاح `_apply`،
         # والقولُ الثاني في المذهب نفسه (`.2`) الذي كان الاستخراجُ لا يكتب له جدولاً أصلاً
         have = {r.get("qawl_id") for e in rows if e.get("entity") == "DecisionTable" for r in e.get("rows", [])}
-        accepted = {e["id"] for e in rows if e.get("entity") == "Qawl" and e.get("trust", "R0") != "R0"
+        accepted = {e["id"] for e in rows if e.get("entity") == "Qawl" and e.get("trust", "R1") != "R0"
                     and e["id"] not in have}
         for q in sorted(accepted):
             rows = _with_table(rows, q)

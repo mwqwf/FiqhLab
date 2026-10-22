@@ -164,6 +164,21 @@ class SmallSheetTest(unittest.TestCase):
         self.assertEqual((1, 6), (r["real"], r["forged"]))
         self.assertEqual(["qawl:faraid.p0.hanbali"], [v["qawl"] for v in key.values() if v["kind"] == "real"])
 
+    def test_an_r0_qawl_is_never_the_base_of_a_forgery(self):
+        # ورقة b26 (2026-10-22): أصلٌ R0 رمزُه خاطئٌ أصلاً، فقلبُه صار صواباً قبله الحكّامُ الثلاثةُ بحقّ
+        base = self.ctxt
+
+        def ctxt():
+            c = base()
+            for i in range(2, 9):
+                c["entities"][f"qawl:faraid.p{i}.hanbali"]["trust"] = "R0"
+            return c
+        self.ctxt = ctxt
+        _, key = self.export(only={"qawl:faraid.p0.hanbali"}, min_forged=4)
+        bases = {v["qawl"] for v in key.values() if v["kind"] != "real"}
+        self.assertTrue(bases)
+        self.assertFalse(bases & {f"qawl:faraid.p{i}.hanbali" for i in range(2, 9)}, bases)
+
     def test_refuses_fewer_than_four_forgeries_and_an_absent_qawl(self):
         with self.assertRaises(SystemExit):
             self.export(only={"qawl:faraid.p0.hanbali"}, min_forged=3)
