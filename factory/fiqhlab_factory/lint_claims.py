@@ -65,6 +65,13 @@ SOURCES = ("al-mughni", "bidayat-al-mujtahid")
 # ─────────────────────────────── المخزن ───────────────────────────────
 
 
+
+def claim_excerpt(c, k: dict) -> str:
+    """مقتطفُ الدعوى كاملاً: مقتطفُ موضعها، أو شطرا زوج الحدّ متّصلين (P-012 المرحلة 2) — لا أوّلُهما وحده."""
+    from .trust import _is_corroboration   # مواضعُ التعاضد شواهدُ مستقلّة لا شطرا جملة: أوّلُها وحده كما كان
+    ids = (k.get("locus_ids") or [])[:1 if _is_corroboration(k) else 2]
+    return " ".join(c.entities[li]["excerpt"] for li in ids if li in c.entities)
+
 def load_store(base: Path | None = None) -> dict[tuple[str, int], list[str]]:
     """(المصدر، الصفحة) ← نصوصُ مقاطع المؤلّف مطبَّعةً. ‏`other_work`/`modern_addition` لا تُثبت شيئاً."""
     base = base or STORE
@@ -616,7 +623,7 @@ def hukm_class(c: Corpus, pack: str | None = None) -> dict:
             hits.append({"claim": k["id"], "qawl": q["id"], "masala": mid, "question": qt, "verb": verb, "class": cls,
                          "rule": rule, "allowed": sorted(allowed) if allowed else [],
                          "holder": q.get("holder"), "hukm": h, "trust": q.get("trust"),
-                         "page": (L0 or {}).get("page"), "excerpt": (L0 or {}).get("excerpt")})
+                         "page": (L0 or {}).get("page"), "excerpt": claim_excerpt(c, k)})
     return {"hits": hits, "census": census}
 
 
@@ -875,7 +882,7 @@ def exception_conflicts(c: Corpus, store: dict, pack: str | None = None) -> list
             L0 = c.entities.get(k["locus_ids"][0]) if k.get("locus_ids") else None
             if not L0:
                 continue
-            n = normalize(L0["excerpt"])
+            n = normalize(claim_excerpt(c, k))   # زوجُ الحدّ: الجملةُ بشطريها لا أوّلُها وحده
             # (أ)
             for where, text in (("holder", normalize(q.get("holder") or "")), ("excerpt", n)):
                 for i, x in _excepted(text):

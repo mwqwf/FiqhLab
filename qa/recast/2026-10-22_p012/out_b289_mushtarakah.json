@@ -1,0 +1,26 @@
+{
+ "masala": "masala:faraid.b289.al_masalah_al_mushtarakah",
+ "add": true,
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code (P-012 المرحلة 2)، لا نموذجُ استخراجٍ خارجيّ؛ والأقوالُ R0 حتى تُحكَّم بورقةٍ عمياء",
+ "source": "src:bidayat-al-mujtahid",
+ "page": 289,
+ "why": "P-012 المرحلة 2: معسكرُ التشريك («وبالتشريك قال ‖ من فقهاء الأمصار مالك والشافعي والثوري») يعبر حدَّ ص289/290 فرُفض مقتطفُه الواحد عند الاستخراج، وبقي «لا يُشرَّك» وحده فحُجبت المسألة camp_lost:held — يُحمل الآن زوجَ حدٍّ (آخرُ ص289 + أوّلُ ص290)",
+ "resolves": [
+  "qawl:faraid.b289.al_masalah_al_mushtarakah.maliki",
+  "qawl:faraid.b289.al_masalah_al_mushtarakah.shafii"
+ ],
+ "aqwal": [
+  {"who": "مالك", "madhhab": "maliki", "hukm": "THABIT",
+   "conditions": {"var": "surat_al_faridah", "op": "eq", "value": true},
+   "excerpts": ["فكانوا يشركون الاخوة للاب والام في الثلث مع الاخوة للام يقتسمونه بينهم للذكر مثل حظ الاثنين وبالتشريك قال",
+                "من فقهاء الأمصار مالك والشافعي والثوري"]},
+  {"who": "الشافعي", "madhhab": "shafii", "hukm": "THABIT",
+   "conditions": {"var": "surat_al_faridah", "op": "eq", "value": true},
+   "excerpts": ["فكانوا يشركون الاخوة للاب والام في الثلث مع الاخوة للام يقتسمونه بينهم للذكر مثل حظ الاثنين وبالتشريك قال",
+                "من فقهاء الأمصار مالك والشافعي والثوري"]},
+  {"who": "الثوري", "madhhab": "other", "hukm": "THABIT",
+   "conditions": {"var": "surat_al_faridah", "op": "eq", "value": true},
+   "excerpts": ["فكانوا يشركون الاخوة للاب والام في الثلث مع الاخوة للام يقتسمونه بينهم للذكر مثل حظ الاثنين وبالتشريك قال",
+                "من فقهاء الأمصار مالك والشافعي والثوري"]}
+ ]
+}

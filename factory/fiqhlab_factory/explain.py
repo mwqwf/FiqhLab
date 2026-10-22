@@ -266,7 +266,8 @@ def shows_dispute(sents: list[tuple[str, list[str]]], facts: dict) -> bool:
     """يُذكر الخلافُ بلفظه، أو بقولين فأكثر مختلفَي الحكم تُحال الجملُ إلى دعاواهما."""
     if _mentions_dispute(" ".join(s for s, _ in sents)):
         return True
-    cited = {facts["claim_hukm"].get(i) for _, ids in sents for i in ids} - {None}
+    by = facts.get("claim_answer") or facts["claim_hukm"]
+    cited = {by.get(i) for _, ids in sents for i in ids} - {None}
     return len(cited) >= 2
 
 
@@ -577,6 +578,13 @@ def facts_for(c: Corpus, m: str, qs: list[dict], ctx: dict) -> dict:
                       "rank_in_madhhab": q.get("rank_in_madhhab", "unknown"),
                       "trust": q["trust"], "trust_ar": TRUST_AR.get(q["trust"], ""),
                       "claims": active(q.get("claims", []))})
+        # ⛔ قيمةُ الجواب (P-012): «ثابت» لسؤال «كيف يورث الجدّ؟» لا يقول شيئاً، فالقيمةُ حقيقةٌ يجوز للشرح أن
+        #    يقولها ويجب ألّا يخالفها. وتُضاف **حين توجد وحدها** فلا تتغيّر حقائقُ مسألةٍ بلا قيمة ولا بصمتُها.
+        if isinstance(q["ruling"].get("value"), dict):
+            v = q["ruling"]["value"]
+            nk = (c.entities.get(v["var"]) or {}).get("name_key", "")
+            vt = ctx["texts"].get(f"{nk}.value.{v['value']}", {})
+            aqwal[-1] |= {"value": v["value"], "value_ar": vt.get("ar", v["value"]), "value_en": vt.get("en", "")}
     sabab = [{"id": s["id"], "type": s["type"], "type_ar": SABAB_AR.get(s["type"], s["type"]),
               "claims": active(s.get("claims", []))}
              for s in sorted(ctx["sabab"].get(m, []), key=lambda s: s["id"])]
@@ -603,10 +611,12 @@ def facts_for(c: Corpus, m: str, qs: list[dict], ctx: dict) -> dict:
                           "def": {lg: d.get("student") or next(iter(d.values()), "")
                                   for lg, d in (t.get("def") or {}).items()}})
     hukms = sorted({q["hukm"] for q in aqwal})
+    # الخلافُ بالرمز والقيمة معاً (‏`claims.ruling_key`): أقوالٌ كلُّها «ثابت» بثلاث قيمٍ خلافٌ لا اتفاق
+    answers = {q["hukm"] + (f"={q['value']}" if "value" in q else "") for q in aqwal}
     facts = {
         "pack": me["bab_id"].split(":", 1)[1].split(".")[0], "masala": m,
         "title": title, "question": question,
-        "disputed": len(hukms) > 1, "hukms": hukms,
+        "disputed": len(answers) > 1, "hukms": hukms,
         "aqwal": aqwal, "sabab": sabab,
         "allowed_claims": sorted(claim_hukm), "claim_hukm": claim_hukm,
         "allowed_names": sorted({q["holder"] for q in aqwal if q["holder"]} | {q["madhhab_ar"] for q in aqwal
@@ -615,6 +625,10 @@ def facts_for(c: Corpus, m: str, qs: list[dict], ctx: dict) -> dict:
         "terms": terms, "limits": dict(MAX_CHARS),
         "write_to": f"{slug(m)}.explain.json",
     }
+    if any("value" in q for q in aqwal):
+        # جوابُ كلّ دعوى (الرمز والقيمة): به يُعرف ذكرُ الخلاف وإخفاؤه في سؤال القيمة — ولا يُضاف لغيره
+        facts["claim_answer"] = {x["id"]: q["hukm"] + (f"={q['value']}" if "value" in q else "")
+                                 for q in aqwal for x in q["claims"]}
     facts["facts_sha"] = _sha(facts)
     return facts
 
@@ -981,7 +995,7 @@ def _forge_hide(sents, facts, lang, rnd, words):
     """قولٌ محذوفٌ يُخفي الخلاف: تبقى جملُ حكمٍ واحدٍ وحده، وتُحذف ألفاظُ الخلاف وسببُه."""
     if not facts["disputed"]:
         return None
-    ch = facts["claim_hukm"]
+    ch = facts.get("claim_answer") or facts["claim_hukm"]
     groups = Counter(h for _s, ids in sents for h in {ch.get(i) for i in ids} - {None})
     if not groups:
         return None
@@ -998,6 +1012,7 @@ def _sheet_facts(f: dict) -> dict:
     return {"question": f["question"], "title": f["title"],
             "aqwal": [{"holder": q["holder"], "madhhab": q["madhhab_ar"], "hukm": q["hukm_ar"],
                        "hukm_en": q["hukm_en"], "conditions": q["conditions_ar"], "trust": q["trust_ar"],
+                       **({"value": q["value_ar"], "value_en": q["value_en"]} if "value" in q else {}),
                        "claims": [{"id": x["id"], "statement": x["statement_ar"],
                                    "loci": [{k: lo[k] for k in ("source", "vol", "page", "excerpt")} for lo in x["loci"]]}
                                   for x in q["claims"]]} for q in f["aqwal"]],

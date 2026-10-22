@@ -22,12 +22,27 @@ def term(db: sqlite3.Connection, id_: str, lang: str) -> str:
     return t["ar"] if lang == "ar" else t.get("gloss", {}).get(lang, t["ar"])  # العربي متاح دائماً (INV-11)
 
 
+def value_text(db: sqlite3.Connection, ruling: dict, lang: str, level: str = "student") -> str | None:
+    """لفظُ قيمة الجواب (P-012 · D-147) من نصّ قيمتها `<name_key>.value.<key>` — أو None بلا قيمة.
+    ⛔ ولا يُعرض مفتاحُها اللاتينيّ بدلاً من نصٍّ غائب (INV-11): غيابُه عطبُ حزمةٍ يكشفه حارسُها."""
+    v = ruling.get("value")
+    if not isinstance(v, dict):
+        return None
+    var = _entity(db, v["var"])
+    return text_for(db, f"{var['name_key']}.value.{v['value']}", lang, level)
+
+
 def render_qawl(db: sqlite3.Connection, qawl_id: str, lang: str, level: str = "student") -> str:
     q = _entity(db, qawl_id)
     m = _entity(db, q["masala_id"])
     pattern = _entity(db, f"tpl:qawl.{lang}")["pattern"]
-    return pattern.format(
-        madhhab=term(db, f"term:madhhab.{q['madhhab']}", lang),
-        hukm=term(db, f"term:hukm.{q['ruling']['hukm'].lower()}", lang),
-        question=text_for(db, m["question_key"], lang, level),
-    )
+    hukm = term(db, f"term:hukm.{q['ruling']['hukm'].lower()}", lang)
+    val = value_text(db, q["ruling"], lang, level)
+    if val is None and isinstance(q["ruling"].get("value"), dict):
+        raise KeyError(f"{qawl_id}: نصُّ قيمة الجواب غائبٌ في الحزمة بلغة {lang}")
+    fields = {"madhhab": term(db, f"term:madhhab.{q['madhhab']}", lang), "hukm": hukm,
+              "question": text_for(db, m["question_key"], lang, level), "value": val or ""}
+    if val and "{value}" not in pattern:
+        # قالبٌ قديمٌ بلا خانة القيمة: الجوابُ يلي الحكمَ بين قوسين — «واجب (نصيب أربعة)» — ولا يسقط
+        fields["hukm"] = f"{hukm} ({val})"
+    return pattern.format(**fields)
