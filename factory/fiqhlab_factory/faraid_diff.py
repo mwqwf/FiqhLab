@@ -153,7 +153,10 @@ def load_problems():
         if line.strip():
             c = json.loads(line)
             if "majhul" not in c:
-                probs.append({"id": c["id"], "heirs": c["heirs"]})
+                p = {"id": c["id"], "heirs": c["heirs"]}
+                if c.get("wasait"):
+                    p["wasait"] = c["wasait"]          # عددُ المُدلى بهم لفروع ذوي الأرحام
+                probs.append(p)
     return probs
 
 
@@ -173,9 +176,9 @@ def kotlin_view(row, heirs):
     }
 
 
-def diff_one(heirs, m, row):
+def diff_one(heirs, m, row, wasait=None):
     """قائمةُ الفروق بين التنفيذين لمسألةٍ ومذهب، أو `None` إن كانت خارج نطاق المرجع."""
-    py = fr.solve(heirs, m)
+    py = fr.solve(heirs, m, wasait)
     if py.out_of_scope:
         return None
     kv = kotlin_view(row, heirs)
@@ -259,10 +262,11 @@ def run_compare(kotlin_path=KOTLIN_OUT, report_path=REPORT):
             if row is None:
                 unknown.append((p, m, [("missing", "لا صفَّ من Kotlin", None)]))
                 continue
-            if {h: k for h, k in row.get("h", {}).items() if k > 0} != {h: k for h, k in p["heirs"].items() if k > 0}:
+            if ({h: k for h, k in row.get("h", {}).items() if k > 0} != {h: k for h, k in p["heirs"].items() if k > 0}
+                    or row.get("w", {}) != p.get("wasait", {})):
                 unknown.append((p, m, [("stale", "صفُّ Kotlin لمسألةٍ أخرى: ناتجٌ قديم", row.get("h"))]))
                 continue
-            d = diff_one(p["heirs"], m, row)
+            d = diff_one(p["heirs"], m, row, p.get("wasait"))
             if d is None:
                 stats["excluded"] += 1
                 continue

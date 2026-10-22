@@ -26,7 +26,7 @@ class GoldenTest(unittest.TestCase):
             c = json.loads(line)
             if "majhul" in c:
                 continue                       # التقدير (Taqdir) خارج نطاق المرجع، معلَن
-            r = fr.solve(c["heirs"], c["madhhab"])
+            r = fr.solve(c["heirs"], c["madhhab"], c.get("wasait"))
             if r.out_of_scope == "arham":
                 arham += 1                     # توريثُ ذوي الأرحام خارج نطاق المرجع، معلَن
                 continue
@@ -147,6 +147,31 @@ class BookCasesTest(unittest.TestCase):
         self.assertEqual(27, r.corrected)
         r = shares({"HUSBAND": 1, "FULL_SISTER": 2, "MAT_SIBLING": 2, "MOTHER": 1})
         self.assertEqual(10, r.corrected)
+
+    def test_arham_bil_wasait(self):
+        # «ثلاث بنات أخ وثلاث بني أخت … إن كانا من أب أو من أبوين فلبنات الأخ الثلثان ولبني الأخت الثلث
+        # وتصح من تسعة عند المنزّلين» (المغني ص101)
+        e = {"BROTHER_DAUGHTER": 3, "SISTER_SON": 3}
+        self.assertEqual("arham", fr.solve(e, "HANBALI").out_of_scope)       # بلا المُدلى بهم: كما كان
+        one = {"FULL_BROTHER": 1, "FULL_SISTER": 1}
+        r = fr.solve(e, "HANBALI", one)
+        self.assertEqual((9, F(2, 9), F(1, 9)), (r.corrected, r.per_head["BROTHER_DAUGHTER"], r.per_head["SISTER_SON"]))
+        self.assertEqual(frozenset({fr.K_ARHAM_TANZIL}), r.khilaf)
+        r = fr.solve(e, "HANBALI", {"FULL_BROTHER": 3, "FULL_SISTER": 3})
+        self.assertEqual((F(2, 9), F(1, 9)), (r.per_head["BROTHER_DAUGHTER"], r.per_head["SISTER_SON"]))
+        r = fr.solve(e, "HANBALI", {"FULL_BROTHER": 1, "FULL_SISTER": 3})
+        self.assertEqual((15, F(2, 15), F(1, 5)), (r.corrected, r.per_head["BROTHER_DAUGHTER"], r.per_head["SISTER_SON"]))
+        r = fr.solve(dict(e, HUSBAND=1), "HANBALI", one)
+        self.assertEqual((18, F(1, 2), F(1, 9), F(1, 18)),
+                         (r.corrected, r.per_head["HUSBAND"], r.per_head["BROTHER_DAUGHTER"], r.per_head["SISTER_SON"]))
+        self.assertEqual("DHAWU_AL_ARHAM", fr.solve(e, "HANBALI", {"FULL_BROTHER": 1, "FULL_SISTER": 2}).unsupported)
+        self.assertEqual("DHAWU_AL_ARHAM", fr.solve(e, None, one).unsupported)
+        self.assertEqual("arham", fr.solve(e, "HANAFI", one).out_of_scope)
+        r = fr.solve(e, "MALIKI", one)
+        self.assertEqual((F(1), F(0), 1), (r.bayt_al_mal, r.per_head["SISTER_SON"], r.corrected))
+        for bad in ({"FULL_BROTHER": 4}, {"FULL_BROTHER": 0}, {"MOTHER": 1}, {"DAUGHTER": 1}):
+            with self.assertRaises(ValueError):
+                fr.solve(e, "HANBALI", bad)
 
     def test_scope(self):
         self.assertEqual("arham", fr.solve({"WIFE": 1, "DAUGHTER_SON": 1}, "HANAFI").out_of_scope)
