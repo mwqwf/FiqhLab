@@ -55,7 +55,7 @@ from pathlib import Path
 
 from .arabic import normalize
 from .claims import ROOT, expr_vars, load, write_lock
-from .curate import REFRAME_MARK, REFRAME_VERSION
+from .curate import ADD_VAR_VERSION, REFRAME_MARK, REFRAME_VERSION
 from .extract import HUKMS, MADHHABS, bind, bind_to_masala, claim_rows, slug
 from .reextract import pages_of
 from .review import DISPUTE, _rows
@@ -125,7 +125,8 @@ def _reframe_born(k: dict) -> bool:
     """أهذه دعوى كتبها `curate reframe` لقولٍ جديد؟ بعلامتيه المسجّلتين لا بمعرّف القول: نسخةُ الكاتب في
     `extractor.version`، أو سطرُ التاريخ «<التاريخ> أُعيد ترميزه من <القديم> …» (أمّا دعوى القديم المتقاعدة
     فسطرُها «تقاعد: أُعيد ترميزه: …» فلا تُعدّ)."""
-    return (k.get("extractor") or {}).get("version") == REFRAME_VERSION or any(
+    # ومثلُه المولودُ من `curate add_var` بنسخة كاتبه: إن توقّف فيه الحكّامُ أسقطه `finalize` ولم يبقَ R0 أبداً
+    return (k.get("extractor") or {}).get("version") in (REFRAME_VERSION, ADD_VAR_VERSION) or any(
         str(h).split(" ", 1)[-1].startswith(f"{REFRAME_MARK} من ") for h in k.get("history", []))
 
 

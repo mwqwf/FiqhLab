@@ -93,5 +93,63 @@ class IngestTest(unittest.TestCase):
         self.assertNotIn(adj.model_family(adj.SHEET_ARBITER), used)
 
 
+class SmallSheetTest(unittest.TestCase):
+    """ورقةٌ صغيرةٌ لأقوالٍ مسمّاة (‏`--only` و`--forged`): لا يدخلها غيرُها من الطابور، ومزوّراتُها ≥4."""
+
+    question = "هل يرث الجد مع الإخوة؟"
+
+    def ctxt(self):
+        ents, disputed, pages = {"masala:faraid.m": {"entity": "Masala", "id": "masala:faraid.m",
+                                                     "question_key": "text:m.q"}}, {}, {"src:s": {}}
+        for i in range(14):
+            q, li = f"qawl:faraid.p{i}.hanbali", f"loc:p{i}"
+            hukm = "THABIT" if i < 2 else "JAIZ"
+            ents[q] = {"entity": "Qawl", "id": q, "masala_id": "masala:faraid.m", "holder": "أحمد", "claims": [f"claim:p{i}"],
+                       "ruling": {"hukm": hukm, "conditions": {"const": True}}}
+            ents[f"claim:p{i}"] = {"entity": "Claim", "id": f"claim:p{i}", "subject_ref": q, "locus_ids": [li],
+                                   "status": "disputed" if i < 2 else "active"}
+            ents[li] = {"entity": "Locus", "id": li, "source_id": "src:s", "page": i,
+                        "excerpt": f"قال أحمد في المسالة {i}"}
+            pages["src:s"][i] = f"قال أحمد في المسالة {i} كلاما طويلا"
+            if i < 2:
+                disputed[q] = [ents[f"claim:p{i}"]]
+        return {"entities": ents, "texts": {"text:m.q": self.question}, "disputed": disputed, "sources": {"src:s": {"title": "ك"}},
+                "pages": pages}
+
+    def export(self, **kw):
+        tmp = Path(tempfile.mkdtemp())
+        rows = [{"why": adj.DISPUTE, "qawl": f"qawl:faraid.p{i}.hanbali"} for i in range(2)]
+        from fiqhlab_factory import audit_visual
+        with mock.patch.object(adj, "_load", lambda pack: self.ctxt()), \
+                mock.patch.object(adj, "_rows", lambda p: rows), \
+                mock.patch.object(audit_visual, "_arabic", lambda c=None: {"hukm": {}}), \
+                mock.patch.object(audit_visual, "say_expr", lambda e, ar: ""):
+            r = adj.export_sheet("faraid", tmp / "sheet", tmp / "sheet.key.json", seed=3, **kw)
+        return r, json.loads((tmp / "sheet.key.json").read_text(encoding="utf-8"))["items"]
+
+    def test_only_the_named_qawl_with_few_forgeries(self):
+        r, key = self.export(only={"qawl:faraid.p0.hanbali"}, min_forged=6)
+        self.assertEqual((1, 6), (r["real"], r["forged"]))
+        self.assertEqual(["qawl:faraid.p0.hanbali"], [v["qawl"] for v in key.values() if v["kind"] == "real"])
+
+    def test_refuses_fewer_than_four_forgeries_and_an_absent_qawl(self):
+        with self.assertRaises(SystemExit):
+            self.export(only={"qawl:faraid.p0.hanbali"}, min_forged=3)
+        with self.assertRaises(SystemExit):
+            self.export(only={"qawl:faraid.p9.hanbali"}, min_forged=6)
+
+    def test_no_hukm_forgery_on_a_value_question(self):
+        # D-134: «ماذا تأخذ…؟» لا جوابَ له بنعم أو لا، فقلبُ حكمه لا يناقض الصفحة — فلا مزوّرةَ حكمٍ ولا ورقة
+        self.question = "ماذا تأخذ الجدة مع الإخوة؟"
+        with self.assertRaises(SystemExit):
+            self.export(only={"qawl:faraid.p0.hanbali"}, min_forged=6)
+
+    def test_forged_hukm_must_not_match_another_live_qawl(self):
+        c = self.ctxt()
+        self.assertTrue(adj._hukm_taken(c, "qawl:faraid.p5.hanbali", "THABIT"), "p0 حيٌّ بـ«ثابت»")
+        self.assertTrue(adj._hukm_taken(c, "qawl:faraid.p5.hanbali", "SAHIH"), "الجوابُ نعم كـ«ثابت»")
+        self.assertFalse(adj._hukm_taken(c, "qawl:faraid.p5.hanbali", "LA_YAJUZ"))
+
+
 if __name__ == "__main__":
     unittest.main()

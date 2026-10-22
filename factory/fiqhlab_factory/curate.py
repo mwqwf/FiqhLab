@@ -38,6 +38,17 @@
   وإلا رُدّت الملفّات كما كانت بأسماء ما نطق. ⛔ ولا يُغني عن التعداد البصريّ: الدعاوى المرفوعةُ عنها الحجبُ
   خارج الورقة الشاملة فتمنع `audit_gate` البناءَ حتى تُحكَم.
 
+- **إضافةُ متغيّرٍ شرطيّ** (‏`add_var`، بعد D-147): قولٌ مركّبٌ يفصّل حكمَه بواقعةٍ ليست من متغيّرات مسألته
+  («إن فرّق بينهما بعد أن تلاعنا ثلاثاً وقعت الفرقة… وإن فرّق قبل ذلك لم تقع») فرُدّت دعواه برمزٍ واحد. يُضاف
+  متغيّرٌ منطقيٌّ جديد (معرّفُه من باب المسألة وقطعتها، ونصّا اسمه بلغتيه `machine` بصدق، ودورُه واقعةٌ
+  `shart`/`mani`/`sabab` — لا `jawab`) ⇐ ثم **كلُّ قولٍ يقرؤه قولٌ جديدٌ R0** (‏`recast.fresh_id`، INV-08) على
+  **موضعٍ قائمٍ** لدعوى في المسألة نفسها بمقتطفه الحرفيّ (لا موضعَ جديد هنا، INV-01)، ودعواه `disputed` بلا مدقّق
+  وبندُ طابورٍ «النموذج الثاني لم يوافق» ⇐ ورقةٌ عمياء. والسلفُ المسمّى (‏`succeeds`) لا يُمسّ ولا يُقبل إن بقيت له
+  دعوى حيّة (ذاك `reframe`). ⛔ **والأقوالُ الحيّة الأخرى لا تُمسّ:** قيدٌ لا يقرأ المتغيّر يصدق على قيمتيه معاً
+  كما كان، فلا يتغيّر معناها؛ ويُمتحن الجديدُ **كأنه قُبل** والمسألةُ كأنّ حجبها رُفع: الاتّساقُ، ومتغيّرُ الرأي
+  (لا يصير الجديدُ مفرِّقاً للقائلين بحكمٍ واحد فيوهم اتفاقاً)، والتفصيلُ والقائلُ وصنفُ الرمز — وإلا رُدّت الملفّات.
+  ولا يرفع الحجبَ: ذاك `release` بعد التحكيم.
+
 ⛔ **والرتبةُ لا تُكتب باليد:** بعد كل تطبيقٍ تُحسب للأقوال الملموسة بـ`trust.compute_rank` وحده
 (لا تُرفع رتبةُ غيرها)، ويُكتب صفُّ جدول القرار للقول الجديد الذي فوق R0.
 ⛔ **وإن فسدت المدوّنة رُدّت الملفّات كما كانت.** والتطبيقُ معادٌ بلا أثر (idempotent).
@@ -70,6 +81,8 @@ REFRAME_VERSION = "curate.reframe.v1"
 REFRAME_MARK = "أُعيد ترميزه"       # علامةُ التقاعد في `history`
 EXPLAIN_FIELDS = ("explain_simple_key", "explain_expert_key")
 DROPPED_VAR = "dropped_var:"        # متغيّرُ رأيٍ حُذف من قيود الأقوال الحيّة بـ`reframe`؛ لا يُشحن مع المسألة
+ADD_VAR_VERSION = "curate.add_var.v1"   # نسخةُ كاتب القول الجديد في `extractor.version`: بها يعدّه `recast.born` مولوداً
+ADD_VAR_MARK = "وُلد بإضافة المتغيّر"     # علامةُ ميلاده في `history`
 
 
 class Store:
@@ -486,6 +499,132 @@ def valuate(store: Store, op: dict, stamp: str) -> dict:
     return out
 
 
+ADD_VAR_ROLES = ("shart", "mani", "sabab")   # دورُ الواقعة في المخطط («condition» = `shart`)؛ و`jawab` لـ`valuate` وحده
+
+
+def add_var(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
+    """متغيّرٌ شرطيٌّ منطقيٌّ جديدٌ في مسألة، وأقوالٌ جديدةٌ R0 تقرؤه على مواضعَ قائمة (انظر رأس الوحدة)."""
+    from .extract import HUKMS, MADHHABS
+    from .recast import fresh_id
+    from .review import DISPUTE
+    out = {"var": None, "added": []}
+    mf, m = store.find(op["masala"], "Masala")
+    if m.get("status") == "retired":
+        raise SystemExit(f"{m['id']}: مسألةٌ متقاعدة — لا يُضاف إليها متغيّر")
+    why = str(op.get("why") or "").strip()
+    if not why:
+        raise SystemExit(f"{m['id']}: `add_var` بلا سببٍ صريح")
+    var = str(op.get("var") or "")
+    stem = m["id"][len("masala:"):].split(".")
+    if not var.startswith("var:" + ".".join(stem[:2]) + ".") or not re.fullmatch(r"var:[a-z0-9_.]+", var):
+        raise SystemExit(f"{var!r}: معرّفُ المتغيّر من باب مسألته وقطعتها (var:{'.'.join(stem[:2])}.<اسم>)")
+    if op.get("type", "bool") != "bool":
+        raise SystemExit(f"{var}: `add_var` يضيف متغيّراً منطقياً (bool) وحده — المعدودُ يحتاج نصوصَ قيمٍ بلفظ المقتطف")
+    role = op.get("role", "shart")
+    if role not in ADD_VAR_ROLES:
+        raise SystemExit(f"{var}: الدورُ {role!r} ليس دورَ واقعة ({'/'.join(ADD_VAR_ROLES)}) — والجوابُ بـ`valuate`")
+    names = {lang: str(op.get(f"name_{lang}") or "").strip() for lang in ("ar", "en")}
+    if not all(names.values()):
+        raise SystemExit(f"{var}: اسمُ المتغيّر بلغتيه شرط (INV-11: مفتاح × لغة)")
+    specs = op.get("qawls") or []
+    if not specs:
+        raise SystemExit(f"{var}: متغيّرٌ لا يقرؤه قولٌ جديد لا معنى له — اذكر `qawls`")
+    key = f"text:{var[len('var:'):]}.name"
+    # ١) المتغيّر: جديدٌ لم يُستعمل قطّ (INV-08)، أو هو نفسُه من تطبيقٍ سابق (الإعادةُ بلا أثر)
+    if var in store.taken:
+        f_, old = store.find(var, "Variable")
+        if var not in m.get("variables", []) or old.get("type") != "bool" or old.get("role") != role:
+            raise SystemExit(f"{var}: معرّفٌ مستعملٌ من قبل (INV-08) — اختر غيره")
+        _, t = store.find(f"{key}.ar", "Text")
+        if t["body"] != names["ar"]:
+            raise SystemExit(f"{var}: موجودٌ باسمٍ آخر «{t['body']}» — لا يُعاد تعريفُه")
+    else:
+        rows = [{"entity": "Variable", "id": var, "name_key": key, "type": "bool", "role": role},
+                _text(var, key, "ar", names["ar"]), _text(var, key, "en", names["en"])]
+        store.taken |= {r["id"] for r in rows}
+        m["variables"] = sorted(set(m.get("variables", [])) | {var})
+        i = store.files[mf].index(m)
+        store.files[mf][i + 1:i + 1] = rows
+        out["var"] = var
+    mvars = set(m["variables"])
+    # ٢) الأقوال: كلُّ قولٍ جديدٌ R0 بمعرّفٍ جديد ودعوى `disputed` على موضعٍ قائمٍ في مسألته
+    cited = {li for q in store.all("Qawl") if q["masala_id"] == m["id"]
+             for cid in q.get("claims", []) for li in store.find(cid, "Claim")[1].get("locus_ids", [])}
+    for spec in specs:
+        madhhab, hukm, cond = spec.get("madhhab"), spec.get("hukm"), spec.get("conditions")
+        holder, lid = str(spec.get("holder") or "").strip(), spec.get("locus")
+        if madhhab not in MADHHABS or hukm not in HUKMS:
+            raise SystemExit(f"{var}: مذهبٌ أو حكمٌ غيرُ مسموح ({madhhab!r}, {hukm!r})")
+        if not holder:
+            raise SystemExit(f"{var}: قائلُ القول الجديد مفقود — يُكتب كما في المقتطف")
+        if not isinstance(cond, dict) or var not in expr_vars(cond):
+            raise SystemExit(f"{var}: قيدُ القول الجديد لا يقرأ المتغيّر الجديد — ليس هذا عملَ `add_var`")
+        if expr_vars(cond) - mvars:
+            raise SystemExit(f"{var}: القيدُ يقرأ ما ليس من متغيّرات {m['id']}: {sorted(expr_vars(cond) - mvars)}")
+        if lid not in cited:
+            raise SystemExit(f"{lid}: ليس موضعاً قائماً لدعوى في {m['id']} — لا يُكتب قولٌ على موضعٍ لم تُسند إليه مسألتُه")
+        _, locus = store.find(lid, "Locus")
+        if spec.get("rank") is not None and spec["rank"] not in RANKS_FROM_TEXT:
+            raise SystemExit(f"{var}: الرتبةُ في المذهب من نصّ المقتطف: {RANKS_FROM_TEXT} وحدها")
+        ruling = {"hukm": hukm, "conditions": cond}
+        same = [q for q in store.all("Qawl") if q["masala_id"] == m["id"] and q["madhhab"] == madhhab
+                and q.get("holder") == holder and q["ruling"] == ruling
+                and any(lid in store.find(c, "Claim")[1].get("locus_ids", []) for c in q.get("claims", []))]
+        if same:
+            if not any(_live(store, q) for q in same):
+                raise SystemExit(f"{same[0]['id']}: القولُ نفسُه كُتب من قبل ثم سقط — لا يُعاد بمعرّفٍ جديد")
+            continue   # طُبّق من قبل
+        succ = spec.get("succeeds")
+        if succ:
+            _, oq = store.find(succ, "Qawl")
+            if oq["masala_id"] != m["id"] or oq["madhhab"] != madhhab:
+                raise SystemExit(f"{succ}: ليس سلفاً لهذا القول (مسألةٌ أو مذهبٌ آخر)")
+            if _live(store, oq):
+                raise SystemExit(f"{succ}: للسلف دعوى حيّة — تغييرُ رمزه بـ`reframe` لا `add_var`")
+        nq = fresh_id(f"qawl:{m['id'][len('masala:'):]}.{madhhab}", store.taken)
+        ncid = "claim:" + hashlib.sha1(f"{lid}|{nq}".encode()).hexdigest()[:16]   # كما في `claim_rows`
+        if ncid in store.taken:
+            raise SystemExit(f"{ncid}: معرّفُ دعوى مستعملٌ من قبل (INV-08)")
+        store.taken.add(ncid)
+        claim = {"entity": "Claim", "id": ncid, "kind": "attribution", "subject_ref": nq,
+                 "statement": f"{holder}: {hukm}", "locus_ids": [lid],
+                 "extractor": {"model": REFRAME_WRITER, "version": ADD_VAR_VERSION, "run": f"curate:{stamp}"},
+                 "verifier": {"models": [], "agree": False}, "trust": "R0", "status": "disputed",
+                 "history": [f"{stamp} {ADD_VAR_MARK} {var}" + (f" خلفاً لـ{succ}" if succ else "")
+                             + f": {why} — ينتظر تحكيماً أعمى"]}
+        nqr = {"entity": "Qawl", "id": nq, "masala_id": m["id"], "madhhab": madhhab, "holder": holder,
+               "rank_in_madhhab": spec.get("rank") or "unknown", "ruling": ruling, "trust": "R0", "claims": [ncid]}
+        store.files[mf] += [claim, nqr]
+        queue.append({"why": DISPUTE, "qawl": nq, "excerpt": locus.get("excerpt", ""), "added_var": var,
+                      **({"succeeds": succ} if succ else {}), "model": REFRAME_WRITER,
+                      "verifier": {"agree": False, "why": f"قولٌ جديدٌ بقيدٍ على متغيّرٍ أُضيف إلى مسألته ({var}) — "
+                                                          "يُحكَّم بورقةٍ عمياء"}})
+        out["added"].append(nq)
+    if out["added"]:
+        for f in EXPLAIN_FIELDS:   # الشرحُ بُني على أقوالها قبل التفصيل
+            m.pop(f, None)
+    return out
+
+
+def _add_var_lines(c, store_: dict, masail: set[str], fresh: set[str]) -> list[str]:
+    """حرّاسُ الصياغة على الأقوال الجديدة **كأنها قُبلت** — والمسألةُ كأنّ حجبها رُفع (الحرّاسُ تتخطّى المحجوبة):
+    متغيّرُ الرأي (لا يصير المتغيّرُ الجديدُ مفرِّقاً للقائلين بحكمٍ واحد)، والتفصيلُ والقائلُ وصنفُ الرمز للجديد.
+    ⛔ والأقوالُ التي لا تقرأ المتغيّر لا تُمسّ: تصدق على قيمتيه معاً كما كانت تصدق قبله."""
+    from . import lint_claims, value_questions
+    for q in fresh:
+        c.entities[q] = dict(c.entities[q], trust="R1")
+        for k in c.entities[q].get("claims", []):
+            c.entities[k] = dict(c.entities[k], status="active", trust="R1")
+    for mid in masail:
+        tags = [t for t in c.entities[mid].get("tags", []) if not str(t).endswith(":held")]
+        c.entities[mid] = dict(c.entities[mid], tags=tags)
+    out = [x for x in value_questions.guard(c) if any(x.startswith(f"{mid}:") for mid in masail)]
+    # حرّاسُ البناء أنفسُهم بإعفاءاتهم (لا نسخةٌ منها)، مقصورةً على أسطر الأقوال الجديدة
+    lines = (lint_claims.split_rulings_guard(c, store_) + lint_claims.guard(c, store_)
+             + lint_claims.hukm_class_guard(c))
+    return out + [x for x in lines if any(x.startswith(f"{q}:") for q in fresh)]
+
+
 RELEASABLE = (HELD, "camp_lost:held")   # وحدهما يُنزعان بـ`release`؛ وما سواهما من الوسوم يبقى
 
 
@@ -547,8 +686,9 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
     q_before = qpath.read_text(encoding="utf-8") if qpath.exists() else None
     stats = {"rehomed": [], "duplicates": 0, "retired_masail": 0, "ranks": 0, "split_vars": 0,
              "questions": 0, "recoded": [], "dropped": [], "unlinked": [], "held": 0, "vars": [],
-             "valued": [], "value_texts": 0, "released": []}
+             "valued": [], "value_texts": 0, "released": [], "added_vars": [], "added": []}
     touched: set[str] = set()
+    added_in: set[str] = set()   # مسائلُ `add_var`: حرّاسُ صياغتها على الجديد كأنه قُبل
     guarded = False   # إعادةُ الترميز والحجبُ يمرّان بحرّاس الترجمة والثقة والاتّساق قبل أن يُقبلا
     for op in ops:
         kind = op["op"]
@@ -583,6 +723,14 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             r = valuate(store, op, stamp)
             stats["valued"] += r["valued"]
             stats["value_texts"] += r["texts"]
+        elif kind == "add_var":
+            if not guarded:
+                guard_before, guarded = _guards(load(base)), True
+            r = add_var(store, op, stamp, queue)
+            stats["added_vars"] += [r["var"]] if r["var"] else []
+            stats["added"] += r["added"]
+            added_in.add(op["masala"])
+            touched |= set(r["added"])
         elif kind == "release":
             gone = release(store, op)
             if gone:
@@ -628,7 +776,10 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
         restore(c.errors)
     if guarded:
         fresh = [e for e in _guards(c) if e not in guard_before]
-        fresh += _as_accepted(load(base), {n for _, n in stats["recoded"]})
+        fresh += _as_accepted(load(base), {n for _, n in stats["recoded"]} | set(stats["added"]))
+        if stats["added"]:
+            from .lint_claims import load_store as lint_store
+            fresh += _add_var_lines(load(base), lint_store(), added_in, set(stats["added"]))
         if fresh:
             restore(fresh)
     if stats["released"]:
@@ -691,6 +842,10 @@ def _say(stats: dict) -> None:
         print(f"  قيمةُ الجواب {q} = {val} (المعرّفُ نفسُه)")
     for m, tags in stats.get("released", []):
         print(f"  رُفع الحجبُ عن {m}: {' · '.join(tags)}")
+    for v in stats.get("added_vars", []):
+        print(f"  أُضيف المتغيّر {v}")
+    for q in stats.get("added", []):
+        print(f"  قولٌ جديد {q} (R0 إلى الطابور)")
     print(f"✓ قيمةُ الجواب: {len(stats.get('valued', []))} قولاً · {stats.get('value_texts', 0)} نصَّ قيمةٍ صُحّح · "
           f"{len(stats.get('released', []))} مسألةً رُفع حجبُها")
     for q, r in stats["ranks_now"].items():
