@@ -2,7 +2,6 @@ package app.fiqhlab
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import app.fiqhlab.engine.ExerciseGen
 import app.fiqhlab.engine.PackLoader
 import app.fiqhlab.engine.str
 import org.junit.Assert.assertEquals
@@ -54,7 +53,7 @@ class HolderSentencesTest {
             }
             for (q in data.graph.qawlsOf(id)) {
                 val name = qawlName(data, "en", q.str("id"), cited)
-                check("${q.str("id")} header", "${bidi(lead(name))}: ${data.texts.hukm(ExerciseGen.rulingOf(q), "en")}")
+                check("${q.str("id")} header", "${bidi(lead(name))}: ${data.texts.ruling(q, "en")}")
             }
         }
         assertTrue("لا جداولَ قرارٍ في الحزمة", scopes > 0)

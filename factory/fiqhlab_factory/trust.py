@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 from .arabic import literal, normalize
-from .claims import Corpus
+from .claims import Corpus, ruling_key
 
 STORE = Path(__file__).resolve().parents[1] / "store"
 RANKS = ["R0", "R1", "R2", "R3", "R3+", "R4"]
@@ -187,7 +187,8 @@ def consistency(c: Corpus) -> list[str]:
         for (madhhab, holder, _src, _cond), same in groups.items():
             # ولا يُنذَر بقولٍ لم يُحسم بعد (R0/مختلفٌ فيه): المسوّدة ليست دعوى
             same = [q for q in same if q.get("trust") != "R0"]
-            hukms = {q["ruling"]["hukm"] for q in same}
+            # الرمزُ والقيمةُ معاً (P-012): «واجب: نصيب أربعة» و«واجب: نصيب ذكر» لقائلٍ واحد تناقض
+            hukms = {ruling_key(q["ruling"]) for q in same}
             if len(hukms) > 1 and all(q.get("rank_in_madhhab", "unknown") == "unknown" for q in same):
                 who = holder or madhhab
                 ids = tuple(q["id"] for q in same)

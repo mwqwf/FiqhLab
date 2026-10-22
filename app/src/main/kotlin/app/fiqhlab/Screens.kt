@@ -135,12 +135,13 @@ private fun rawCondition(q: Entity): Any? = (q["ruling"] as? Map<String, Any?>)?
  * تفاضلٌ عند قائلٍ وتسويةٌ عند آخر، كلاهما «جائز») — فيُعرض كلُّ قولٍ منسوباً بقيده.
  */
 fun agreesInHukmAndCondition(qawls: List<Entity>): Boolean =
-    qawls.isNotEmpty() && qawls.map { ExerciseGen.rulingOf(it) }.distinct().size == 1 &&
+    // ⛔ بالمفتاح المركّب (الرمز والقيمة، P-012): «واجب: نصيب أربعة» و«واجب: نصيب ذكر» ليسا اتفاقاً
+    qawls.isNotEmpty() && qawls.map { ExerciseGen.rulingKey(it) }.distinct().size == 1 &&
         qawls.map { rawCondition(it) }.distinct().size == 1
 
 /** حكمٌ واحدٌ وقيودٌ مختلفة: لا تمرينَ «حكمٍ على واقعة» فيها — جوابُه واحدٌ أيّاً كانت «الواقعة» (D-128). */
 fun sameHukmSplitCondition(qawls: List<Entity>): Boolean =
-    qawls.size > 1 && qawls.map { ExerciseGen.rulingOf(it) }.distinct().size == 1 && !agreesInHukmAndCondition(qawls)
+    qawls.size > 1 && qawls.map { ExerciseGen.rulingKey(it) }.distinct().size == 1 && !agreesInHukmAndCondition(qawls)
 
 /**
  * مجموعاتُ سطرِ الخلاف في الخلاصة (أمر المالك: التبسيط): الأقوالُ مجموعةً بحسب الحكم، فيُقال
@@ -151,7 +152,7 @@ fun sameHukmSplitCondition(qawls: List<Entity>): Boolean =
  *    كلُّ قولٍ منسوباً بقيده. والقيودُ هنا في ملاحظة «ولكلّ قول شروطه» وبطاقات الأقوال.
  */
 fun khilafGroups(qawls: List<Entity>): List<List<Entity>> =
-    qawls.groupBy { ExerciseGen.rulingOf(it) }.values.toList()
+    qawls.groupBy { ExerciseGen.rulingKey(it) }.values.toList()   // الرمزُ والقيمة معاً (P-012)
 
 /** عطفُ الأسماء بقالبَي اللغة: `more` لما قبل الأخير و`last` للأخير («أ وب وج» / «A, B and C»). */
 fun joinNames(names: List<String>, more: String, last: String): String =
@@ -306,7 +307,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
 
         // الميسَّر: لا ترجيح ولا إخفاء للخلاف (INV-12)، وبعبارة «الأقوال المدخلة» لا «اتفقوا» ما لم تحمله دعوى
         Section(stringResource(R.string.summary))
-        val hukms = qawls.map { ExerciseGen.rulingOf(it) }.distinct()
+        val hukms = qawls.map { ExerciseGen.rulingKey(it) }.distinct()   // الرمزُ والقيمة معاً (P-012)
         val words = Texts.Words(stringResource(R.string.w_and), stringResource(R.string.w_or), stringResource(R.string.w_not),
             stringResource(R.string.yes), stringResource(R.string.no))
         val shared = remember(id) { t.sharedConditions(qawls) }
@@ -318,7 +319,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
         val namesLast = stringResource(R.string.names_last)
         ui.madhhab?.let { mine ->
             qawls.firstOrNull { it.str("madhhab") == mine }?.let {
-                Text(stringResource(R.string.your_madhhab, t.madhhab(mine, ui.lang), t.hukm(ExerciseGen.rulingOf(it), ui.lang)) +
+                Text(stringResource(R.string.your_madhhab, t.madhhab(mine, ui.lang), t.ruling(it, ui.lang)) +
                     cond(it).takeIf { c -> c.isNotEmpty() }?.let { c -> " — " + withCond.format(c) }.orEmpty())
             }
         }
@@ -328,22 +329,22 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
         // يأخذ البديلَ العامّ واسمُه العربيُّ في سطرٍ مستقلٍّ مقتبس — لا حرفَ عربيّاً وسط جملةٍ إنجليزية (D-143)
         val cited = stringResource(R.string.scope_other)
         val name: (app.fiqhlab.engine.Entity) -> String = { q -> qawlName(data, ui.lang, q.str("id"), cited) }
-        val attributed = qawls.joinToString(" · ") { "${bidi(lead(name(it)))}: ${t.hukm(ExerciseGen.rulingOf(it), ui.lang)}" }
+        val attributed = qawls.joinToString(" · ") { "${bidi(lead(name(it)))}: ${t.ruling(it, ui.lang)}" }
         when {
             qawls.isEmpty() -> Text(t.hukm("UNKNOWN", ui.lang))
             // ⛔ «الأقوال المدخلة كلها» لا تُقال إلا إذا اتّحد الحكمُ **والقيد** (D-128)؛ وحكمٌ واحدٌ بقيودٍ
             //    مختلفة يُعرض منسوباً إلى قائله بقيده، فلا يوهم اتفاقاً
             agreesInHukmAndCondition(qawls) && !unformulated ->
-                Text(stringResource(R.string.all_entered, t.hukm(hukms[0], ui.lang)))
+                Text(stringResource(R.string.all_entered, t.ruling(qawls[0], ui.lang)))
             hukms.size == 1 && !unformulated -> Text(qawls.joinToString(" · ") { q ->
-                "${bidi(lead(name(q)))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}" +
+                "${bidi(lead(name(q)))}: ${t.ruling(q, ui.lang)}" +
                     cond(q).takeIf { it.isNotEmpty() }?.let { " — " + withCond.format(it) }.orEmpty()
             })
             // وما بقي يُعرض منسوباً إلى قائله لا مجمَلاً، فلا يُفهم منه اتفاق
             hukms.size == 1 -> Text(attributed)
             // الخلافُ مجموعاً بالحكم: «حرام عند أ وب · جائز عند ج» بترتيب أوّل ظهور (لا ترجيح)
             else -> Text(stringResource(R.string.khilaf) + " " + khilafGroups(qawls).joinToString(" · ") { grp ->
-                hukmAt.format(t.hukm(ExerciseGen.rulingOf(grp[0]), ui.lang),
+                hukmAt.format(t.ruling(grp[0], ui.lang),
                     joinNames(grp.map { bidi(name(it)) }.distinct(), namesMore, namesLast))
             })
         }
@@ -366,7 +367,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                     Column(Modifier.padding(Spacing.m)) {
                         // القائلُ وحكمُه — بلا تكرار نصّ السؤال المعروض في رأس الصفحة (قالبُ الحزمة
                         // `tpl:qawl` يُلحقه لسياقاتٍ أخرى كالموقع)؛ والاسمُ معزولُ الاتجاه
-                        Text("${bidi(lead(name(q)))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}",
+                        Text("${bidi(lead(name(q)))}: ${t.ruling(q, ui.lang)}",
                             style = MaterialTheme.typography.titleSmall)
                         // واسمُه العربيُّ كما في الكتاب إن لم يُترجم: سطرٌ مستقلٌّ مقتبس (D-143)
                         t.holderOriginal(q.str("id"), ui.lang)?.let { Text(quoted(it), style = MaterialTheme.typography.bodyMedium) }
@@ -435,7 +436,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             qawls.forEach { q ->
                 Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xxs)) {
                     Text(bidi(lead(name(q))), Modifier.weight(1f))
-                    Text(t.hukm(ExerciseGen.rulingOf(q), ui.lang), Modifier.weight(1f))
+                    Text(t.ruling(q, ui.lang), Modifier.weight(1f))
                     Text(codeText("rank", q.str("rank_in_madhhab")), Modifier.weight(1f))
                     // ⛔ لا رمزَ ثقةٍ خامٍ (R0/R3+) للقارئ (INV-11): اسمُه بلغته كما في بطاقة القول
                     Text(codeText("trust", q.str("trust").replace("+", "_plus")), Modifier.weight(1f))
@@ -452,7 +453,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                 claims.forEach { c ->
                     // ⛔ لا يُعرض `statement` الخام: فيه رمزُ الحكم لاتينياً («أحمد: MUNTAFI»)،
                     // والرمزُ لا يُعرض للقارئ (INV-11). يُبنى السطرُ من صاحب القول وحكمه المترجَم.
-                    Text("${bidi(lead(name(q)))}: ${t.hukm(ExerciseGen.rulingOf(q), ui.lang)}")
+                    Text("${bidi(lead(name(q)))}: ${t.ruling(q, ui.lang)}")
                     c.strs("locus_ids").mapNotNull { data.graph[it] }.forEach { l ->
                         Text("${bidi(l.strs("path").joinToString(" > "))} · ${locusRef(l["vol"], l["page"])}",
                              style = MaterialTheme.typography.bodySmall)

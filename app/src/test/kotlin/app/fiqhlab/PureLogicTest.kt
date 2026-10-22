@@ -228,6 +228,21 @@ class PureLogicTest {
         assertTrue(!agreesInHukmAndCondition(emptyList()))
     }
 
+    // ── P-012 · D-147: الرمزُ والقيمة معاً — «واجب: نصيب أربعة» و«واجب: نصيب ذكر» ليسا اتفاقاً ──
+    private fun valued(id: String, value: String) =
+        """{"entity": "Qawl", "id": "$id", "masala_id": "masala:m", "madhhab": "other", "ruling": {"hukm": "WAJIB", "conditions": {"const": true}, "value": {"var": "var:v", "value": "$value"}}}"""
+
+    @Test fun `اتفاق كاذب بقيم مختلفة`() {
+        val g = graph(valued("qawl:a", "four"), valued("qawl:b", "one"), valued("qawl:c", "four"))
+        val qs = g.qawlsOf("masala:m")
+        assertTrue("حكمٌ واحدٌ وقيدٌ واحدٌ وقيمتان: ليس اتفاقاً", !agreesInHukmAndCondition(qs))
+        assertTrue("ولا «حكمٌ واحدٌ بقيودٍ مختلفة»: هو خلافٌ ظاهر", !sameHukmSplitCondition(qs))
+        assertEquals(listOf(listOf("qawl:a", "qawl:c"), listOf("qawl:b")), khilafGroups(qs).map { grp -> grp.map { it.str("id") } })
+        assertTrue("تمرينُ الحكم يُخرج «واجب» وحده والجوابُ القيمة", !hukmExerciseAllowed(g, "masala:m"))
+        val same = graph(valued("qawl:a", "four"), valued("qawl:b", "four"))
+        assertTrue("القيمةُ نفسُها اتفاق", agreesInHukmAndCondition(same.qawlsOf("masala:m")))
+    }
+
     @Test fun `المختبر لا يولد تمرين حكم لمسألة اتحد حكمها واختلف قيدها`() {
         assertTrue("تمرينُ حكمٍ جوابُه واحدٌ أيّاً كانت الواقعة", !hukmExerciseAllowed(fixture, opinionVar))
         val gen = app.fiqhlab.engine.ExerciseGen(fixture, app.fiqhlab.engine.Evaluators(), 1)

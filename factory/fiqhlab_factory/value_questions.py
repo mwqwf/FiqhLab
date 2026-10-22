@@ -136,9 +136,42 @@ def scan(c: Corpus, pack: str | None = None) -> list[dict]:
 
 
 def guard(c: Corpus) -> list[str]:
-    """حارسُ الشحن: لا تُشحن مسألةٌ متغيّرُها هو الرأي (أو واقعتان متقابلتان بحكمٍ واحد) — تُصاغ أو تُحجب."""
+    """حارسُ الشحن: لا تُشحن مسألةٌ متغيّرُها هو الرأي (أو واقعتان متقابلتان بحكمٍ واحد) — تُصاغ أو تُحجب
+    أو يُنقل الجوابُ إلى `ruling.value` (‏`curate valuate`، P-012)."""
     return [f"{f['masala']}: المتغيّرُ {f['var']} يفرّق القائلين ولا يغيّر الحكم ({f['hukm']}) — سؤالُ قيمةٍ "
             f"لم يُصَغ ثنائياً (‏`curate reframe … drop_var`) ولم يُحجب (‏`curate hold`)" for f in scan(c)]
+
+
+def valued(c: Corpus, mid: str) -> bool:
+    """مسألةٌ صيغ جوابُها قيمةً (P-012): كلُّ أقوالها الحيّة لها `ruling.value` — فسؤالُها «ما/كم/كيف» جوابُه
+    القيمة لا نعم/لا، ولا يُعدّ سؤالاً غيرَ ثنائيٍّ بحكمٍ ثنائيّ (‏`lint_claims.nonbinary`/`no_hal`)."""
+    qs = [q for q in c.of("Qawl") if q.get("masala_id") == mid and _live(c, q)]
+    return bool(qs) and all(isinstance((q.get("ruling") or {}).get("value"), dict) for q in qs)
+
+
+def value_guard(c: Corpus) -> list[str]:
+    """حارسُ الشحن لقيمة الجواب (P-012 · D-147) فوق التحقّق البنيويّ في `claims.check_values`:
+    مسألةٌ لها متغيّرُ جواب (أو قولٌ حيٌّ بقيمة) **وقولٌ حيٌّ بلا قيمة** لا تُشحن — يُعرض ذاك «واجب» بلا جواب
+    بجانب «واجب: نصيب أربعة» فيوهم اتفاقاً أو يُسقط الجواب. ومتغيّرُ الجواب لا يُعرض واقعةً في مسألةٍ أخرى."""
+    from .claims import JAWAB
+    jawab = {v["id"] for v in c.of("Variable") if v.get("role") == JAWAB}
+    out = []
+    for m in c.of("Masala"):
+        if m.get("status") == "retired":
+            continue
+        qs = [q for q in c.of("Qawl") if q.get("masala_id") == m["id"] and _live(c, q)]
+        has = [q for q in qs if isinstance((q.get("ruling") or {}).get("value"), dict)]
+        mine = jawab & set(m.get("variables", []))
+        if not (has or mine):
+            continue
+        for q in qs:
+            if q not in has:
+                out.append(f"{q['id']}: قولٌ حيٌّ بلا قيمة جواب في مسألةٍ جوابُها قيمة ({', '.join(sorted(mine)) or 'value'}) — "
+                           f"‏`curate valuate` أو قولٌ جديدٌ R0 بورقةٍ عمياء (P-012)")
+        used = {q["ruling"]["value"]["var"] for q in has}
+        if len(used) > 1:
+            out.append(f"{m['id']}: أقوالُها الحيّة تجيب بمتغيّرَي جوابٍ مختلفين {sorted(used)} (P-012)")
+    return out
 
 
 def main(argv: list[str]) -> int:

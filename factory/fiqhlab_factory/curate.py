@@ -27,6 +27,17 @@
 - **حجبُ سؤال قيمةٍ لم يُصَغ بعد** (‏`hold`): وسمُ `value_question:held` في `tags` ⇐ `pack` يُخرجها من
   الحزمة ويعدّها في البيان (‏`value_question_held`)، وحارسٌ يمنع تسرّبها. طريقُها P-012.
 
+- **قيمةُ الجواب** (‏`valuate`، P-012 · D-147): سؤالُ قيمةٍ («ما مقدار ما يوقف للحمل؟») رمّز المستخرجُ جوابَه
+  قيداً على متغيّرٍ معدود (‏`reserved_shares = four_children`) والرمزُ واحدٌ للجميع. يُنقل الجوابُ من القيد إلى
+  `ruling.value = {var, value}` ويصير دورُ المتغيّر `jawab`، ويُحذف من قيد كلّ قولٍ حيٍّ ومن صفّ جدوله.
+  ⛔ **قاعدةُ المعرّف (INV-08):** القيمةُ هنا **مشهودةٌ في القيد المحكوم نفسِه** فالقولُ هو هو: المعرّفُ نفسُه وسطرٌ في
+  `history` كلّ دعوى حيّة، ولا R0 ولا طابور. أمّا قيمةٌ تُضاف الآن لقولٍ لم يقرأ المتغيّر فقولٌ جديد R0 بورقةٍ
+  عمياء (المرحلة 2) — فترفضه هذه الأداة. ونصوصُ القيم تُصحَّح بلفظ المقتطف (‏`value_texts`) بـ`machine` بصدق.
+- **رفعُ الحجب** (‏`release`): يُنزع `value_question:held` و`camp_lost:held` (لا غيرُهما) **إن سكتت الحرّاسُ** عن
+  المسألة بعد نزعه: متغيّرُ الرأي وبنيةُ القيمة والمعسكرُ الساقط والسؤالُ المركّب وصنفُ الرمز والتفصيلُ والقائل.
+  وإلا رُدّت الملفّات كما كانت بأسماء ما نطق. ⛔ ولا يُغني عن التعداد البصريّ: الدعاوى المرفوعةُ عنها الحجبُ
+  خارج الورقة الشاملة فتمنع `audit_gate` البناءَ حتى تُحكَم.
+
 ⛔ **والرتبةُ لا تُكتب باليد:** بعد كل تطبيقٍ تُحسب للأقوال الملموسة بـ`trust.compute_rank` وحده
 (لا تُرفع رتبةُ غيرها)، ويُكتب صفُّ جدول القرار للقول الجديد الذي فوق R0.
 ⛔ **وإن فسدت المدوّنة رُدّت الملفّات كما كانت.** والتطبيقُ معادٌ بلا أثر (idempotent).
@@ -402,6 +413,112 @@ def hold(store: Store, op: dict) -> tuple[bool, list[str]]:
     return True, [f for f in EXPLAIN_FIELDS if m.pop(f, None)]
 
 
+def valuate(store: Store, op: dict, stamp: str) -> dict:
+    """جوابُ سؤال القيمة من القيد إلى `ruling.value` بالمعرّف نفسه (انظر رأس الوحدة)."""
+    from .claims import VALUE_HUKMS, JAWAB, ruling_key
+    from .value_questions import admits
+    out = {"valued": [], "texts": 0}
+    mf, m = store.find(op["masala"], "Masala")
+    var = op.get("var")
+    why = str(op.get("why") or "").strip()
+    if m.get("status") == "retired":
+        raise SystemExit(f"{m['id']}: مسألةٌ متقاعدة — لا تُقيَّم")
+    if not why:
+        raise SystemExit(f"{m['id']}: `valuate` بلا سببٍ صريح")
+    if var not in m.get("variables", []):
+        raise SystemExit(f"{m['id']}: لا تقرأ {var}")
+    _, v = store.find(var, "Variable")
+    if v.get("type") != "enum" or not v.get("values"):
+        raise SystemExit(f"{var}: متغيّرُ الجواب معدودٌ بقيمٍ مسمّاة وحده (النوع {v.get('type')})")
+    live = [q for q in store.all("Qawl") if q["masala_id"] == m["id"] and _live(store, q)]
+    if not live:
+        raise SystemExit(f"{m['id']}: لا قولَ حيّاً — لا جوابَ يُقيَّم")
+    c = load(store.base)
+    plan = {}
+    for q in live:
+        r = q["ruling"]
+        if isinstance(r.get("value"), dict):
+            if r["value"].get("var") != var:
+                raise SystemExit(f"{q['id']}: له قيمةٌ على متغيّرٍ آخر {r['value'].get('var')}")
+            continue   # طُبّق من قبل
+        if var not in expr_vars(r["conditions"]):
+            raise SystemExit(f"{q['id']}: قيدُه لا يقرأ {var} — قيمتُه غيرُ مشهودة في قيده، فهي قولٌ جديدٌ R0 "
+                             f"بورقةٍ عمياء (المرحلة 2 من P-012) لا `valuate`")
+        if r["hukm"] not in VALUE_HUKMS:
+            raise SystemExit(f"{q['id']}: الرمز {r['hukm']} لا يُقرن بقيمة جواب (المسموح: {'/'.join(sorted(VALUE_HUKMS))})")
+        vals = admits(c, m, r["conditions"], var)
+        if len(vals) != 1:
+            raise SystemExit(f"{q['id']}: يقبل من {var} {vals!r} — لا قيمةَ واحدةً هي جوابه")
+        nc = _without_var(r["conditions"], var, vals[0])
+        if nc == {"const": False}:
+            raise SystemExit(f"{q['id']}: قيدُه بعد نقل {var} لا يصدق أبداً")
+        plan[q["id"]] = (q, vals[0], nc)
+    other = [x for x in store.all("Qawl") if x["masala_id"] != m["id"] and _live(store, x)
+             and var in expr_vars(x["ruling"]["conditions"])]
+    if other:
+        raise SystemExit(f"{var}: تقرؤه مسألةٌ أخرى ({other[0]['id']}) واقعةً — لا يصير جواباً هنا")
+    for qid, (q, val, nc) in plan.items():
+        old = ruling_key(q["ruling"])
+        q["ruling"] = dict(q["ruling"], conditions=nc, value={"var": var, "value": val})
+        for k in _live(store, q):
+            k["history"] = k.get("history", []) + [
+                f"{stamp} قيمةُ الجواب: {var}={val} نُقلت من القيد إلى ruling.value ({old}) — المعرّفُ نفسُه: "
+                f"القيمةُ مشهودةٌ في قيده المحكوم (P-012 · D-147): {why}"]
+        for t in store.all("DecisionTable"):
+            if t["masala_id"] == m["id"] and any(x.get("qawl_id") == qid for x in t["rows"]):
+                t["rows"] = [dict(x, when=_without_var(x["when"], var, val)) if x.get("qawl_id") == qid else x
+                             for x in t["rows"]]
+        out["valued"].append((qid, val))
+    if v.get("role") != JAWAB:
+        v["role"] = JAWAB
+    for val, langs in (op.get("value_texts") or {}).items():
+        if val not in v["values"]:
+            raise SystemExit(f"{var}: نصٌّ لقيمةٍ ليست من قيمه «{val}»")
+        for lang, body in langs.items():
+            body = str(body or "").strip()
+            _, t = store.find(f"{v['name_key']}.value.{val}.{lang}", "Text")
+            if body and t["body"] != body:
+                t["body"], t["provenance"] = body, "machine"   # ⛔ لا `machine+verified`: لم يشهد عليه محقّق
+                out["texts"] += 1
+    if out["valued"]:
+        for f in EXPLAIN_FIELDS:   # الشرحُ بُني على أنّ الجوابَ قيد
+            m.pop(f, None)
+    return out
+
+
+RELEASABLE = (HELD, "camp_lost:held")   # وحدهما يُنزعان بـ`release`؛ وما سواهما من الوسوم يبقى
+
+
+def release(store: Store, op: dict) -> list[str]:
+    """ينزع وسمَي الحجب عن المسألة؛ وسكوتُ الحرّاس يُمتحن بعد الكتابة في `apply` (‏`_release_guards`)."""
+    _, m = store.find(op["masala"], "Masala")
+    if not str(op.get("why") or "").strip():
+        raise SystemExit(f"{m['id']}: `release` بلا سببٍ صريح")
+    gone = [t for t in m.get("tags", []) if t in RELEASABLE]
+    if gone:
+        m["tags"] = [t for t in m["tags"] if t not in RELEASABLE]
+        if not m["tags"]:
+            m.pop("tags")
+    return gone
+
+
+def _release_guards(base: Path, pack: str, masail: list[str], queue: list[dict]) -> list[str]:
+    """ما ينطق به حرّاسُ الصياغة عن المسائل المرفوع حجبُها — على مدوّنة الحزمة كما يبنيها `pack` (بلا التدقيق:
+    الدعاوى المرفوعةُ خارج ورقته حتماً، وذلك شرطٌ تالٍ يمنع البناء لا الرفع)."""
+    from . import lint_claims, value_questions
+    from .camps import guard as camp_guard
+    from .pack import pack_corpus
+    c = pack_corpus(pack, base)
+    raw = load(base)
+    ids = set(masail) | {q["id"] for q in raw.of("Qawl") if q["masala_id"] in masail}
+    ids |= {k for q in raw.of("Qawl") if q["masala_id"] in masail for k in q.get("claims", [])}
+    store_ = lint_claims.load_store()
+    lines = (value_questions.guard(raw) + value_questions.value_guard(raw) + camp_guard(c, queue)
+             + lint_claims.compound_questions_guard(c) + lint_claims.hukm_class_guard(c)
+             + lint_claims.split_rulings_guard(c, store_) + lint_claims.guard(c, store_))
+    return [x for x in lines if any(re.search(rf"{re.escape(i)}(?![\w-]|\.\w)", x) for i in ids)]
+
+
 def _as_accepted(c, fresh: set[str]) -> list[str]:
     """حارسُ الاتّساق يتخطّى R0: فيُمتحن الجديدُ **كأنه قُبل** (كما في `recast`)، وإلا مرّ الآن واحمرّ بعد التحكيم."""
     from .trust import consistency
@@ -429,7 +546,8 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
     before = {f: f.read_text(encoding="utf-8") for f in store.files}
     q_before = qpath.read_text(encoding="utf-8") if qpath.exists() else None
     stats = {"rehomed": [], "duplicates": 0, "retired_masail": 0, "ranks": 0, "split_vars": 0,
-             "questions": 0, "recoded": [], "dropped": [], "unlinked": [], "held": 0, "vars": []}
+             "questions": 0, "recoded": [], "dropped": [], "unlinked": [], "held": 0, "vars": [],
+             "valued": [], "value_texts": 0, "released": []}
     touched: set[str] = set()
     guarded = False   # إعادةُ الترميز والحجبُ يمرّان بحرّاس الترجمة والثقة والاتّساق قبل أن يُقبلا
     for op in ops:
@@ -459,6 +577,16 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             stats["unlinked"] += [(op["masala"], f) for f in r["unlinked"]]
             stats["vars"] += r["vars"]
             touched |= {x for pair in r["recoded"] for x in pair} | set(r["dropped"])
+        elif kind == "valuate":
+            if not guarded:
+                guard_before, guarded = _guards(load(base)), True
+            r = valuate(store, op, stamp)
+            stats["valued"] += r["valued"]
+            stats["value_texts"] += r["texts"]
+        elif kind == "release":
+            gone = release(store, op)
+            if gone:
+                stats["released"].append((op["masala"], gone))
         elif kind == "hold":
             if not guarded:
                 guard_before, guarded = _guards(load(base)), True
@@ -503,6 +631,9 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
         fresh += _as_accepted(load(base), {n for _, n in stats["recoded"]})
         if fresh:
             restore(fresh)
+    if stats["released"]:
+        if loud := _release_guards(base, pack, [m for m, _ in stats["released"]], queue):
+            restore(["لا يُرفع الحجبُ والحرّاسُ تنطق:"] + loud)
     qpath.parent.mkdir(parents=True, exist_ok=True)
     qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in queue), encoding="utf-8")
     stats["ranks_now"] = {q: c.entities[q]["trust"] for q in sorted(touched) if q in c.entities}
@@ -556,6 +687,12 @@ def _say(stats: dict) -> None:
         print(f"  حُذف متغيّرُ الرأي {v} من قيود الأقوال الحيّة (ووُسمت مسألتُه {DROPPED_VAR})")
     print(f"✓ سؤالُ القيمة: {stats['questions']} نصَّ سؤالٍ أُعيد · {len(stats['recoded'])} قولاً أُعيد ترميزه · "
           f"{len(stats['dropped'])} أُسقط · {stats['held']} مسألةً حُجبت ({HELD})")
+    for q, val in stats.get("valued", []):
+        print(f"  قيمةُ الجواب {q} = {val} (المعرّفُ نفسُه)")
+    for m, tags in stats.get("released", []):
+        print(f"  رُفع الحجبُ عن {m}: {' · '.join(tags)}")
+    print(f"✓ قيمةُ الجواب: {len(stats.get('valued', []))} قولاً · {stats.get('value_texts', 0)} نصَّ قيمةٍ صُحّح · "
+          f"{len(stats.get('released', []))} مسألةً رُفع حجبُها")
     for q, r in stats["ranks_now"].items():
         print(f"  {r}  {q}")
 
