@@ -492,9 +492,10 @@
      "enum": [
       "shart",
       "mani",
-      "sabab"
+      "sabab",
+      "jawab"
      ],
-     "description": "دور الواقعة في الحكم (قالب 2)"
+     "description": "دور الواقعة في الحكم (قالب 2)؛ و`jawab` (P-012): ليس واقعةً بل جوابُ سؤال القيمة — تُكتب قيمتُه في `Ruling.value` ولا يُقرأ في قيد"
     }
    },
    "additionalProperties": false
@@ -511,6 +512,25 @@
     },
     "conditions": {
      "$ref": "#/$defs/Expr"
+    },
+    "value": {
+     "type": "object",
+     "description": "اختياريّ (P-012): جوابُ سؤال القيمة — قيمةٌ من `values` متغيّرٍ معدودٍ دورُه `jawab` من متغيّرات المسألة؛ الرمزُ جهةٌ والقيمةُ هي الجواب",
+     "required": [
+      "var",
+      "value"
+     ],
+     "properties": {
+      "var": {
+       "type": "string",
+       "pattern": "^var:[a-z0-9]+([._-][a-z0-9]+)*$"
+      },
+      "value": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "additionalProperties": false
     }
    },
    "additionalProperties": false

@@ -56,6 +56,7 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT, Corpus, load
 from .explain import FIGURES
+from .value_questions import valued
 
 STORE = ROOT / "factory" / "store"
 HEADER = re.compile(r"المغني والشرح الكبير")
@@ -505,7 +506,7 @@ def nonbinary(c: Corpus, pack: str | None = None) -> list[dict]:
             continue
         qt = ar.get(m.get("question_key", ""), "")
         kind = question_kind(qt)
-        if not kind:
+        if not kind or valued(c, mid):   # P-012: جوابُه قيمةٌ في `ruling.value` لا نعم/لا — فليس غيرَ ثنائيٍّ بحكمٍ ثنائيّ
             continue
         hs = sorted({q["ruling"]["hukm"] for q in qs})
         tier = "primary" if kind == "wh" and set(hs) & BINARY_HUKMS else ("hukm" if kind == "hukm" else "secondary")
@@ -1292,6 +1293,8 @@ def compound_questions(c: Corpus, pack: str | None = None) -> dict:
         census["masail"] += 1
         qt = ar.get((c.entities.get(mid) or {}).get("question_key", ""), "")
         rules = compound_rules(qt)
+        if rules and valued(c, mid):   # P-012: «ما/كم…» بلا «هل» جوابُه القيمة؛ وما سوى `no_hal` يبقى نافذاً
+            rules = [r for r in rules if r["rule"] != "no_hal"]
         if not rules:
             continue
         held = _is_held(c, mid)

@@ -46,7 +46,7 @@ import sys
 import time
 from pathlib import Path
 
-from .claims import ROOT, Corpus, load
+from .claims import ROOT, Corpus, load, ruling_key
 
 UNFORMULATED = "unformulated:"   # الوسمُ نفسُه في `recast` و`explain` والواجهة
 CAMP_HELD = "camp_lost:held"     # حجبُ مسألةٍ فقدت معسكراً (المعيار أ/ب/ج) — على نسق `value_question:held`
@@ -197,7 +197,7 @@ def findings(c: Corpus, drafts: list[dict] = (), verdicts: dict | None = None, p
         fallen.setdefault(q["masala_id"], []).append({
             "qawl": k, "source": "corpus", "madhhab": q.get("madhhab"), "holder": q.get("holder", ""),
             "hukm": (q.get("ruling") or {}).get("hukm"), "conditions": (q.get("ruling") or {}).get("conditions"),
-            "cause": kind, "detail": line, "successors": after,
+            "key": ruling_key(q.get("ruling")), "cause": kind, "detail": line, "successors": after,
             "excerpt": loci[0].get("excerpt", "") if loci else "", "excerpts": _excerpts(ents, claims),
             "page": loci[0].get("page") if loci else None, "verdicts": verdicts.get(k, [])})
     for r in drafts:
@@ -219,8 +219,9 @@ def findings(c: Corpus, drafts: list[dict] = (), verdicts: dict | None = None, p
         left = remaining.get(mid, [])
         if not left:
             continue
-        hukms = sorted({(q.get("ruling") or {}).get("hukm") for q in left})
-        lost = [f for f in fallen[mid] if f["hukm"] and f["hukm"] not in hukms]
+        # المعسكرُ بالرمز والقيمة معاً (P-012): ساقطٌ بقيمةٍ أخرى معسكرٌ ساقطٌ ولو اتّحد الرمز
+        hukms = sorted({ruling_key(q.get("ruling")) for q in left})
+        lost = [f for f in fallen[mid] if f["hukm"] and f.get("key", f["hukm"]) not in hukms]
         if not lost:
             continue
         m = c.entities.get(mid, {})

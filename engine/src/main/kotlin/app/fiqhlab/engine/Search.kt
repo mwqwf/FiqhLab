@@ -128,6 +128,20 @@ class Texts(private val g: Graph) {
 
     fun hukm(code: String, lang: String) = term("term:hukm.${code.lowercase()}", lang)
 
+    /** نصُّ قيمة المتغيّر المعدود بمفتاحه المشتقّ من مفتاح اسمه (INV-11)، وإلا القيمةُ نفسُها. */
+    fun valueLabel(variable: String, value: Any?, lang: String): String =
+        g[variable]?.strOrNull("name_key")?.let { text("$it.value.$value", lang) } ?: value.toString()
+
+    /**
+     * الحكمُ المعروض: الرمزُ، ومعه قيمةُ الجواب إن كانت (P-012) — «واجب: نصيب أربعة». ⛔ لا يُعرض الرمزُ وحده
+     * لقولٍ جوابُه قيمة: «واجب» بلا القيمة جوابٌ عن سؤالٍ لم يُسأل، ويوهم اتفاقَ من اختلفوا في القيمة.
+     */
+    fun ruling(hukm: String, valueVar: String?, value: String?, lang: String): String =
+        hukm(hukm, lang) + if (valueVar != null && value != null) ": " + valueLabel(valueVar, value, lang) else ""
+
+    fun ruling(qawl: Entity, lang: String): String =
+        ExerciseGen.valueOf(qawl).let { ruling(ExerciseGen.rulingOf(qawl), it?.first, it?.second, lang) }
+
     /** عنوان أي كيان له مفتاح اسم أو عنوان. */
     fun label(ref: String, lang: String, level: String = "student"): String {
         val e = g[ref] ?: return text(ref, lang, level) ?: ref
@@ -162,9 +176,7 @@ class Texts(private val g: Graph) {
             val name = label(e.variable, lang)
             // قيمةُ المتغيّر المعدود نصٌّ بمفتاحه لا رمزٌ لاتينيّ خام (INV-11): كانت تُعرض `ziyada`
             // مفتاح قيمة المعدود مشتقٌّ من مفتاح اسم المتغيّر نفسه، فلا يُفترض شكلُ المعرّف
-            val nameKey = g[e.variable]?.strOrNull("name_key")
-            fun enumLabel(v: Any?): String =
-                nameKey?.let { text("$it.value.$v", lang) } ?: v.toString()
+            fun enumLabel(v: Any?): String = valueLabel(e.variable, v, lang)
             val value = when (e.value) {
                 true -> w.yes
                 false -> w.no
@@ -193,7 +205,7 @@ class Texts(private val g: Graph) {
         // صاحبُ القول كما سمّاه الكتاب أولى من اسم المذهب: «الخرقي» لا «الحنابلة» (D-021)
         return pattern
             .replace("{madhhab}", holderName(qawlId, lang) ?: cited ?: label(qawlId, lang))
-            .replace("{hukm}", hukm(ExerciseGen.rulingOf(q), lang))
+            .replace("{hukm}", ruling(q, lang))   // ومعه قيمةُ الجواب (P-012)
             .replace("{question}", text(m.strOrNull("question_key") ?: m.str("title_key"), lang, level) ?: "")
     }
 }
