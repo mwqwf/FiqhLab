@@ -249,6 +249,7 @@ claim:43f00b2d0d1656c7
 claim:444e5a029b675b6f
 claim:4466275bc931f15f
 claim:448f26aa82bbc9a6
+claim:4493bf815cd3c7e4
 claim:44c47c28acd5b8ef
 claim:44fd461c4ffbc391
 claim:45715a3809ce8f62
@@ -291,6 +292,7 @@ claim:52d7251590d31e3c
 claim:530e6b296a5b7939
 claim:534258da4a3aa0ea
 claim:534d7bdcae460767
+claim:53bdad208385de79
 claim:542103fb1117a53d
 claim:54b6bc937e07ef16
 claim:55023ae51e0944d3
@@ -352,6 +354,7 @@ claim:65604e4b6509f0e8
 claim:65d45d54df09fc76
 claim:65f0aed6fb3b057b
 claim:6635a6b7e932906b
+claim:6644d82c232207c9
 claim:664e8b3c5c61468f
 claim:664e996f213c0e14
 claim:6661b8c41f19672a
@@ -400,6 +403,7 @@ claim:70d78a3e0365d0de
 claim:70dbe702e783e223
 claim:70e2fb383eeae76a
 claim:70e5cb7490fbdbf9
+claim:714315e283c6d923
 claim:71d97ad4f1a64925
 claim:727b1cb528df6bc8
 claim:72f053738415628d
@@ -504,6 +508,7 @@ claim:8e0c8cedd9def654
 claim:8e23d81ffa2755e3
 claim:8e545776ea381990
 claim:8e8dd38f7855d6cd
+claim:8f24f04e292e702d
 claim:8f357f84c0658206
 claim:8f3c68a9206ce2e1
 claim:8f5c4dee50e9fc5e
@@ -519,6 +524,7 @@ claim:90e1a6d20d9e04b1
 claim:90f3ee312e6b3806
 claim:90f46c01a5e498e8
 claim:9136fe642f9a0338
+claim:913b83289e19840f
 claim:9149d68733500114
 claim:91f42941127ed7bd
 claim:9206b123f274a969
@@ -666,6 +672,7 @@ claim:b3cfb3a415539fc1
 claim:b3e951d447a78e09
 claim:b470f642283d6963
 claim:b4dadc8f399374a6
+claim:b51640e364db0410
 claim:b53cff94fb80f8d0
 claim:b58b9a2285f36b70
 claim:b5b7d1b96fe71dd1
@@ -908,6 +915,7 @@ claim:f122e0d5813cfd62
 claim:f136d12861eea082
 claim:f139887027dca5c5
 claim:f14373bb4d8fc51f
+claim:f14f56d4d8a90092
 claim:f1aff4e57fd5cbb2
 claim:f1b1c8887a26e44f
 claim:f1d96503ceae4510
@@ -960,6 +968,10 @@ claim:fed4c1ec55b72339
 claim:ff04daf6c157b1fb
 claim:ff394743d20e29ed
 claim:ff3c59d98ed366da
+dalil:faraid.352f114cb523
+dalil:faraid.3fb35db4c7de
+dalil:faraid.6bdbdbdbc46c
+dalil:faraid.e276c59dc476
 loc:0034fe1c820c56f1
 loc:012936be39b92d42
 loc:0155ec3bb75f5253
@@ -1090,6 +1102,7 @@ loc:33d7f4592b680c0f
 loc:344c7d9e6f3bdcdf
 loc:34575c81040067d0
 loc:348a30a61e0288b8
+loc:352f114cb523246f
 loc:36847db13724e772
 loc:36db05e6ce463db3
 loc:37660d4bf315a2c2
@@ -1107,6 +1120,7 @@ loc:3d30f6340ea3e93d
 loc:3e2eeb67d4eb6758
 loc:3e45577fcef0a23b
 loc:3e5c1eb60967d891
+loc:3fb35db4c7de7818
 loc:3fedbd48c9ffff8b
 loc:41257be3af2d092e
 loc:41bd3569f9d1d1ce
@@ -1164,6 +1178,7 @@ loc:584a0a6193f5c14f
 loc:586cc0eb59a7d6f5
 loc:587e5a49f15a0aab
 loc:58efd06256397ec2
+loc:595785408c819629
 loc:598012182d0b9d96
 loc:5984ea63ddcccd0c
 loc:5995676c59053b6b
@@ -1210,6 +1225,7 @@ loc:6a64338b67f8e6ed
 loc:6a95610d36d44575
 loc:6aba37019e665e02
 loc:6bcd0792f4c58878
+loc:6bdbdbdbc46c8e35
 loc:6bdc70435fae81a4
 loc:6c26d752eea50d04
 loc:6c34771dcce7da66
@@ -1243,6 +1259,7 @@ loc:7655d6941612a166
 loc:7695661537d7a54f
 loc:76d19f29fa35f699
 loc:76f75aa0bf651ec1
+loc:77b16fb8e53809aa
 loc:77bfe359b5feb8d2
 loc:77f22e21e3229116
 loc:78109a291848a781
@@ -1316,6 +1333,7 @@ loc:902d7f32e18f3719
 loc:908ece247b261fbf
 loc:91169a1906ec2d53
 loc:91f5c3ffce5a513a
+loc:92164d518b283d77
 loc:921c444c570846b5
 loc:9266dc2fb3f87e8c
 loc:93be68fe06f88b3a
@@ -1455,6 +1473,7 @@ loc:cadc3fff3ffd324c
 loc:cc4b435474c972b5
 loc:cc732463f970b85c
 loc:cc7f224c3864b504
+loc:cc8683a75dc2805f
 loc:ccba1f8e3a698728
 loc:cd51d9328a0d4ba0
 loc:cd7cfa01de0909dc
@@ -1513,6 +1532,7 @@ loc:e035ea63a12a8e9e
 loc:e10f1a61424f0e75
 loc:e1b1dee6b5c84b55
 loc:e2730a9f3c231b99
+loc:e276c59dc4767d2e
 loc:e2c1d867b4dc2ced
 loc:e2d02f3853e146f9
 loc:e30390c1f11bb0df
@@ -1848,6 +1868,8 @@ masala:faraid.b94.taswiya_wa_tafdil_awlad_dhawil_arham
 masala:faraid.b98.ibn_bint_ibn_wa_bint_ibn_bint
 masala:faraid.b98.ibn_ukht_wa_bint_ukht
 masala:faraid.b98.taswiyah_walad_al_umm_thakar_untha
+qaida:faraid.3b3e4b693742
+qaida:faraid.dfa245d984e5
 qawl:faraid.b10.fard_albint_alalwahida.other
 qawl:faraid.b10.fard_banat_alibn_ma_albint.other
 qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other
@@ -2716,6 +2738,8 @@ qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other
 qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.2
 qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.3
 qawl:faraid.b98.taswiyah_walad_al_umm_thakar_untha.other.4
+sabab:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn
+sabab:faraid.b289.hajb_al_jadd_lil_ikhwah
 sabab:faraid.b301.mirath_al_qatil
 src:al-ikhtiyarat-al-fiqhiyya
 src:al-insaf
@@ -4729,6 +4753,8 @@ text:faraid.b98.taswiyah_walad_al_umm_thakar_untha.q.ar
 text:faraid.b98.taswiyah_walad_al_umm_thakar_untha.q.en
 text:faraid.b98.taswiyah_walad_al_umm_thakar_untha.title.ar
 text:faraid.b98.taswiyah_walad_al_umm_thakar_untha.title.en
+text:qaida.faraid.3b3e4b693742.ar
+text:qaida.faraid.dfa245d984e5.ar
 var:faraid.b10.bint_count
 var:faraid.b10.has_banat_ibn
 var:faraid.b10.has_female_degree
