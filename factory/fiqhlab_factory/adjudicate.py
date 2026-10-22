@@ -515,6 +515,16 @@ def _forgeries(real: list[dict], pool: list[dict], need: int, rnd,
     return forged
 
 
+def _locus_twins(ctxt: dict, real: list[dict]) -> set[str]:
+    """الأقوالُ التي تشارك بنداً حقيقياً في الورقة موضعَه — وأوّلُها **سلفُه المتقاعد** الذي أُعيد ترميزُه منه
+    (‏`curate reframe/revalue` وrecast ينسخون الموضعَ إلى القول الجديد). ⛔ مزوّرةٌ من هذا السلف تعرض المقتطفَ نفسَه
+    بقائلٍ آخر أو بلا قيمةٍ بجوار أصله الحيّ في الورقة نفسها، فيعرفها الحَكَمُ بالمقارنة لا بالصفحة، ولا تقيسه
+    المسطرة (كشفته ورقة D-151: مزوّرةٌ من `maliki.2` بجوار خَلَفه `maliki.3`). فلا تُؤخذ منها مزوّرة."""
+    loci = {lid for c in real for k in ctxt["disputed"].get(c["qawl"], []) for lid in k.get("locus_ids", [])}
+    return {e["subject_ref"] for e in ctxt["entities"].values()
+            if e.get("entity") == "Claim" and e.get("subject_ref") and set(e.get("locus_ids") or []) & loci}
+
+
 def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: int = 94,
                  forged_share: float = 0.2, exclude: set[str] | None = None, min_forged: int = 20) -> dict:
     """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل."""
@@ -533,7 +543,7 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
     # ما توقّف فيه حَكَمٌ سابقٌ يبقى كما قضى (D-048) — لا يُعاد عرضُه طلباً لحكمٍ آخر
     real = [c for c in real if c["qawl"] not in (exclude or set())]
     # المزوّراتُ من أقوالٍ **غير** مختلَفٍ فيها، كي لا يُرى أصلُها بجوارها في الورقة فيُستدلّ به
-    disputed = {c["qawl"] for c in real}
+    disputed = {c["qawl"] for c in real} | _locus_twins(ctxt, real)
     pool = []
     for q in sorted(k for k in ctxt["entities"] if k.startswith(f"qawl:{pack}.") and k not in disputed):
         if ctxt["entities"][q].get("entity") == "Qawl" and (c := _any_case(ctxt, q)):
