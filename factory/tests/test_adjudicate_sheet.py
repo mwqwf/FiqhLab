@@ -51,6 +51,21 @@ class ForgeTest(unittest.TestCase):
         self.assertEqual(20, len(got))
         self.assertGreaterEqual(sum(f["title"] == "الشرح الكبير" for _, f in got), 4)
 
+    def test_no_forgery_from_a_retired_ancestor_sharing_the_real_items_locus(self):
+        """⛔ D-151: السلفُ المتقاعد (‏`revalue`/`reframe` ينسخان موضعه) يعرض المقتطفَ نفسَه بجوار خَلَفه في الورقة."""
+        ents = {
+            "claim:new": {"entity": "Claim", "subject_ref": "qawl:faraid.m.maliki.3", "locus_ids": ["loc:a"],
+                          "status": "disputed"},
+            "claim:old": {"entity": "Claim", "subject_ref": "qawl:faraid.m.maliki.2", "locus_ids": ["loc:a"],
+                          "status": "retired"},
+            "claim:far": {"entity": "Claim", "subject_ref": "qawl:faraid.n.hanafi", "locus_ids": ["loc:b"],
+                          "status": "active"},
+        }
+        ctxt = {"entities": ents, "disputed": {"qawl:faraid.m.maliki.3": [ents["claim:new"]]}}
+        twins = adj._locus_twins(ctxt, [{"qawl": "qawl:faraid.m.maliki.3"}])
+        self.assertIn("qawl:faraid.m.maliki.2", twins)
+        self.assertNotIn("qawl:faraid.n.hanafi", twins)
+
     def test_excerpt_forgery_is_not_on_the_page(self):
         other = dict(CASE, context="نص آخر لا صلة له", excerpt="للزوج النصف مع عدم الولد")
         f = adj._forge(CASE, "excerpt", random.Random(1), [CASE, other])

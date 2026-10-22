@@ -1,0 +1,13 @@
+{
+ "masala": "masala:faraid.b190.talaq_mubham_mowt_qabla_bayan",
+ "add": true,
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code (D-151)، لا نموذجُ استخراجٍ خارجيّ؛ والقولُ R0 حتى يُحكَّم بورقةٍ عمياء",
+ "source": "src:al-sharh-al-kabir",
+ "page": 192,
+ "why": "D-151: معسكرُ مالك («يطلقن كلهن ولا ميراث لهن»، الشرح الكبير ص192) سقط من المسألة: قولُه القديم maliki رُمِّز THABIT على سؤالٍ ثنائيّ فكشف مسحُ D-128 قطبيّتَه (qa/recast_requeue.jsonl)، ثم تقاعدت دعواه بـretag (المقتطف من الشرح لا من متن المغني) فلم يستعده sharh_store لعيبه المسجَّل؛ والسؤالُ الآن سؤالُ قيمةٍ فعيبُ القطبيّة يزول بقيمة الجواب — يُكتب قولُه من نصّ المخزن R0 ثم تُضاف قيمتُه بـcurate revalue",
+ "aqwal": [
+  {"who": "مالك", "madhhab": "maliki", "hukm": "THABIT",
+   "conditions": {"var": "divorce_unspecified_and_husband_died", "op": "eq", "value": true},
+   "excerpt": "وقال مالك يطلقن كلهن ولا ميراث لهن"}
+ ]
+}
