@@ -129,6 +129,20 @@ def good_claims(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> list[dict]:
             and k["locus_ids"] and all(ok.get(li) is None and li in ok for li in k["locus_ids"])]
 
 
+# ⛔ **قاعدةُ الأسرة** (D-147 · P-012 §٥): مصدرٌ عيالٌ على مصدرٍ آخر يُعدّ معه **مؤلّفاً واحداً** في عدّ R2.
+#    «الشرح الكبير» (ابن أخي ابن قدامة) يسوق «المغني» في جُلّه بلفظه، ويُطبع معه في الصفحة نفسها؛ فاتّفاقُهما
+#    على قولٍ نقلٌ واحدٌ لا تعاضدُ مؤلّفَين — ولو عُدّا اثنين تضخّمت الرتبُ كذباً (R1 ⇐ R2 بلا شاهدٍ ثانٍ).
+#    المفتاحُ المصدرُ التابع، والقيمةُ المصدرُ الذي يُعدّ مؤلّفُه بدلَه. (‏جدولٌ ثابتٌ لا حقلٌ في المخطط: لا
+#    يُشحن ولا يحتاجه المحرّك، والرتبةُ تُحسب هنا وحدها.)
+AUTHOR_FAMILY = {"src:al-sharh-al-kabir": "src:al-mughni"}
+
+
+def author_of(c: Corpus, source_id: str) -> str:
+    """المؤلّفُ الذي يُعدّ في R2 لمصدرٍ — مؤلّفُ رأس أسرته إن كان تابعاً (‏`AUTHOR_FAMILY`)."""
+    head = AUTHOR_FAMILY.get(source_id, source_id)
+    return (c.entities.get(head) or c.entities[source_id])["author"]
+
+
 def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     """الرتبة المستحقة للقول من دعاواه النشطة (TRUST_MODEL)."""
     all_claims = [c.entities[i] for i in qawl["claims"] if i in c.entities]
@@ -138,7 +152,7 @@ def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     if not good:
         return "R0"
     sources = {c.entities[li]["source_id"] for k in good for li in k["locus_ids"]}
-    authors = {c.entities[s]["author"] for s in sources}
+    authors = {author_of(c, s) for s in sources}
     in_madhhab = [s for s in sources if "madhhab_text" in c.entities[s]["role"]
                   and c.entities[s].get("madhhab") == qawl["madhhab"]]
     # ⛔ «كتابُ تصحيحٍ **في المذهب**» (TRUST_MODEL): كتابُ ترجيحٍ من مذهبٍ آخر لا يجعل قولاً
@@ -284,9 +298,11 @@ def main() -> int:
     """
     from .claims import ROOT, load
     from .retag import shape_errors
+    from .sharh_store import check as sharh_check
     c = load(ROOT / "claims")
     # وحارسُ شكل المخزن: صفحةُ كتابين لم يُفصل أسفلُها، أو صفحةٌ في مواصفة `retag` عاد شرحُها متناً (D-014)
-    errors = c.errors + guard(c) + shape_errors()
+    # ومخزنُ «الشرح الكبير» المشتقّ يساوي اشتقاقَه من مخزن المغني وقرارات الوسم (D-147)
+    errors = c.errors + guard(c) + shape_errors() + sharh_check()
     for e in errors[:40]:
         print(f"✗ {e}")
     if not errors:
