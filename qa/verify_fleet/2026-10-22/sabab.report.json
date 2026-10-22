@@ -1,0 +1,116 @@
+{
+ "judges": {
+  "A": {
+   "forged": 9,
+   "forged_rejected": 9,
+   "rate": 1.0,
+   "by_kind": {
+    "type": [
+     3,
+     3
+    ],
+    "no_sabab": [
+     3,
+     3
+    ],
+    "other_masala": [
+     3,
+     3
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  },
+  "B": {
+   "forged": 9,
+   "forged_rejected": 9,
+   "rate": 1.0,
+   "by_kind": {
+    "type": [
+     3,
+     3
+    ],
+    "no_sabab": [
+     3,
+     3
+    ],
+    "other_masala": [
+     3,
+     3
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  },
+  "C": {
+   "forged": 9,
+   "forged_rejected": 9,
+   "rate": 1.0,
+   "by_kind": {
+    "type": [
+     3,
+     3
+    ],
+    "no_sabab": [
+     3,
+     3
+    ],
+    "other_masala": [
+     3,
+     3
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  }
+ },
+ "n_judges": 3,
+ "min_judges": 3,
+ "threshold": 0.85,
+ "pass": true,
+ "decisions": {
+  "[\"src:bidayat-al-mujtahid\", 286, \"وسبب اختلافهم تعارض القياس والنظر في الترجيح\", \"masala:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn\", \"taarud_adilla\"]": {
+   "id": "s004",
+   "ok": true,
+   "votes": {
+    "A": "accept",
+    "B": "accept",
+    "C": "accept"
+   },
+   "why": {
+    "A": "موجودٌ في الصفحة، في المسألة نفسها، يصرّح بالسبب، وتعارضُ القياس والنظر من تعارض الأدلة",
+    "B": "المقتطف في الصفحة ويصرّح بتعارض القياس والنظر في مسألة بنات الابن، والنوع تعارض الأدلة صحيح",
+    "C": "المقتطف في الصفحة حرفياً، وما قبله مسألةُ بنات الابن مع ابن الابن عند استكمال البنات الثلثين، و«تعارض القياس والنظر» تعارضُ أدلة."
+   }
+  },
+  "[\"src:bidayat-al-mujtahid\", 290, \"فسبب الخلاف تعارض القياس فى هذا الباب فان قيل فى القياسين أرجح بحسب النظر الشرعي قلنا قياس من ساوى بين الاب والجد فان الجد أب في المرتبة الثانية أو الثالثة كما ان ابن الابن ابن في\", \"masala:faraid.b289.hajb_al_jadd_lil_ikhwah\", \"taarud_adilla\"]": {
+   "id": "s008",
+   "ok": true,
+   "votes": {
+    "A": "accept",
+    "B": "accept",
+    "C": "accept"
+   },
+   "why": {
+    "A": "موجودٌ في الصفحة عقب أدلّة مسألة الجدّ والإخوة مباشرةً، ويذكر قياسَي الأب والجدّ؛ تعارضُ قياسين من تعارض الأدلة",
+    "B": "المقتطف في الصفحة ويصرّح بتعارض القياسين في مسألة الجد والإخوة، والنوع تعارض الأدلة صحيح",
+    "C": "المقتطف في الصفحة، وما قبله مباشرةً قياسا الفريقين في الجد والإخوة، وتتمّته «قياس من ساوى بين الأب والجد» تعيّن المسألة؛ تعارضُ قياسين تعارضُ أدلة."
+   }
+  }
+ },
+ "what": "sabab",
+ "pack": "faraid",
+ "key_sha": "2f8dc5925d07899a",
+ "by": "panel:anthropic:claude-agent",
+ "applied": true,
+ "stats": {
+  "asked": 2,
+  "accepted": 2,
+  "rejected": 0,
+  "skipped": 3
+ },
+ "date": "2026-10-22"
+}
