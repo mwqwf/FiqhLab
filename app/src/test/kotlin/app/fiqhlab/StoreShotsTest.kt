@@ -1,14 +1,23 @@
 package app.fiqhlab
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import app.fiqhlab.engine.PackLoader
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -44,7 +53,7 @@ class StoreShotsTest {
         File(root, if (lang == "ar") "store_assets/screenshots" else "store_assets/screenshots_$lang").also { it.mkdirs() }
 
     @Composable
-    private fun Screen(lang: String, body: @Composable (Loaded, UiState) -> Unit) {
+    private fun Screen(lang: String, pro: Boolean, body: @Composable (Loaded, UiState) -> Unit) {
         val ctx = LocalContext.current.localized(lang)
         // لقطاتُ المتجر من الحزمة الحقيقية المشحونة لا من حزمة التطوير (تدقيق Play: لا يُعرض ما لن يُشحن).
         // وتُحمَّل بمسارها مباشرةً: سردُ جذر الأصول في Robolectric يعيد فارغاً فيرجع الاختيارُ إلى `dev`.
@@ -55,19 +64,38 @@ class StoreShotsTest {
             Loaded(m, g)
         }
         check(!data.manifest.dev) { "لقطاتُ المتجر تُلتقط من حزمةٍ حقيقية — ابنِ packs/faraid أوّلاً" }
-        val ui = UiState(Prefs(ctx)).also { it.lang = lang; it.plan = app.fiqhlab.engine.Plan.PRO }
+        // ⛔ تدقيق Play (الملاحظتان 66 و17): اللقطاتُ بالخطة المجانية كما يراها مَن نزّل التطبيق،
+        // ولا تُلتقط بالاشتراك إلا لقطةُ ميزةٍ مدفوعة، وعليها وسمٌ ظاهرٌ داخل الصورة (`pro_only`).
+        val plan = if (pro) app.fiqhlab.engine.Plan.PRO else app.fiqhlab.engine.Plan.FREE
+        val ui = UiState(Prefs(ctx)).also { it.lang = lang; it.plan = plan }
         CompositionLocalProvider(
             LocalContext provides ctx,
             LocalResources provides ctx.resources,
             LocalLayoutDirection provides if (lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
         ) {
-            FiqhTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) { body(data, ui) } } }
+            FiqhTheme {
+                Surface(Modifier.fillMaxSize()) {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxWidth().weight(1f)) { body(data, ui) }
+                        if (pro) Text(
+                            "★ " + stringResource(R.string.pro_only),
+                            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(vertical = 14.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
         }
     }
 
-    private fun shot(lang: String, n: Int, name: String, body: @Composable (Loaded, UiState) -> Unit): File {
+    private fun shot(
+        lang: String, n: Int, name: String, pro: Boolean = false,
+        body: @Composable (Loaded, UiState) -> Unit,
+    ): File {
         val f = File(dir(lang), "%02d-%s.png".format(n, name))
-        captureRoboImage(f.path) { Screen(lang, body) }
+        captureRoboImage(f.path) { Screen(lang, pro, body) }
         return f.also(::opaque)
     }
 
@@ -129,7 +157,7 @@ class StoreShotsTest {
                 MasalaScreen(d, u, d.masailOf(d.babs.first()["id"] as String).first()["id"] as String, {}, {})
             },
             shot(lang, 3, "lab") { d, u -> LabScreen(d, u, null, false, {}, {}, seed = 7) },
-            shot(lang, 4, "level-map") { d, u -> practised(d, u); LevelMap(d, u) {} },
+            shot(lang, 4, "level-map", pro = true) { d, u -> practised(d, u); LevelMap(d, u) {} },
             shot(lang, 5, "settings") { d, u -> SettingsTab(d, u) {} },
             shot(lang, 6, "onboarding") { d, u -> Onboarding(d, u) },
         )
