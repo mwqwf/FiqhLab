@@ -38,6 +38,7 @@ claim:0a6b16db5a26adcc
 claim:0afc128c939f3b68
 claim:0b782f2f2acc3bda
 claim:0b8c05895976efc1
+claim:0bbe461b15a32787
 claim:0c70efd3b47c5240
 claim:0c8083947ea5fefb
 claim:0ca99c5faa3e3561
@@ -2603,6 +2604,7 @@ qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other
 qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other.2
 qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint.other.3
 qawl:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.hanafi
+qawl:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.hanafi.2
 qawl:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.other
 qawl:faraid.b26.tawarith_al_mutalainayn_qabl_tafriq_al_hakim.hanafi
 qawl:faraid.b26.tawarith_al_mutalainayn_qabl_tafriq_al_hakim.maliki
@@ -4181,6 +4183,8 @@ text:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.q.ar
 text:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.q.en
 text:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.title.ar
 text:faraid.b26.tafriq_al_hakim_qabl_tamam_al_lian.title.en
+text:faraid.b26.talaana_thalathan.name.ar
+text:faraid.b26.talaana_thalathan.name.en
 text:faraid.b26.tawarith_al_mutalainayn_qabl_tafriq_al_hakim.q.ar
 text:faraid.b26.tawarith_al_mutalainayn_qabl_tafriq_al_hakim.q.en
 text:faraid.b26.tawarith_al_mutalainayn_qabl_tafriq_al_hakim.title.ar
@@ -5186,6 +5190,7 @@ var:faraid.b26.judge_separated
 var:faraid.b26.lian_completed
 var:faraid.b26.presence_of_daughter
 var:faraid.b26.shares_exceed_estate
+var:faraid.b26.talaana_thalathan
 var:faraid.b283.daughters_count
 var:faraid.b283.heir_type
 var:faraid.b283.inheritance_method

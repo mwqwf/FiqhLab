@@ -18,6 +18,7 @@
 
 تشغيل: python -m fiqhlab_factory.adjudicate <pack> [--limit N] [--dry-run] [--deadline ثوانٍ]
    أو بورقةٍ عمياء (D-111): adjudicate export <pack> --out DIR --key KEY [--batch N] [--seed S] [--min-forged N≥20]
+                        [--only QAWL,…] [--forged N]   # ورقةٌ صغيرةٌ لأقوالٍ مسمّاة بـN مزوّرةً (≥4)
                         ثم adjudicate ingest <pack> --dir DIR --key KEY [--dry-run]
 """
 from __future__ import annotations
@@ -425,9 +426,13 @@ SHEET_ARBITER = "anthropic:claude-agent"
 # ⛔ بصمةُ الورقة (درسُ D-067): v1 عرضت رمزَ الحكم بلا قيوده، فكان «منتفٍ» جواباً لسؤال «هل يحجب…
 #    أم يرثون؟» لا يُعرف أيَّ الشقّين نفى — فتوقّف الحَكَمُ فيه بحقّ وحُسب عليه. v2 تعرض القيود
 #    بالعربية، ولا تقلب إلا حكماً معناه لا يتبع صيغةَ السؤال.
-SHEET_TOOL = "v4"
-# (‏v3 ⇐ v4 · P-012 المرحلة 2: كلُّ بندٍ يحمل `value` — قيمةُ الجواب لفظاً، أو «لا قيمة» — ومزوّرةُ «قيمةٍ مبدَّلة»؛
-#  وزوجُ الحدّ يُعرض بمقتطفيه وصفحتيه، لا بأوّلهما وحده.)
+# v5 (دمجُ فرعين رفع كلٌّ منهما v3 ⇐ v4 لمعنًى غير معنى الآخر، فرُفعت النسخةُ مرّةً واحدةً فوقهما):
+#  · P-012 المرحلة 2: كلُّ بندٍ يحمل `value` — قيمةُ الجواب لفظاً، أو «لا قيمة» — ومزوّرةُ «قيمةٍ مبدَّلة»؛
+#    وزوجُ الحدّ يُعرض بمقتطفيه وصفحتيه، لا بأوّلهما وحده.
+#  · مسطرةُ D-134 في هذه الورقة أيضاً: مزوّرةُ الحكم على سؤالٍ ثنائيٍّ وحده، ولا يطابق حكمُها المزوَّر حكمَ قولٍ حيٍّ
+#    آخر في مسألتها (بالرمز أو بالجواب نعم/لا)، ولا تُزوَّر دعوى قائلٍ له روايتان/وجهان/قولان. v3 كانت تقلب «لا يجوز»
+#    في سؤال «ماذا تأخذ…؟» فلا يناقض شيئاً في الصفحة — مسطرةٌ تظلم الحَكَم.
+SHEET_TOOL = "v5"
 NO_VALUE = "لا قيمةَ للجواب: الحكمُ وحدَه جوابُ السؤال"
 NEUTRAL = "اختلف نموذجان في هذه الدعوى — تحقّق منها بنفسك في نصّ الصفحة"
 DECISIVE = {"JAIZ", "LA_YAJUZ", "WAJIB", "HARAM", "SAHIH", "FASID", "BATIL", "MUBAH", "MANDUB", "MAKRUH"}
@@ -484,14 +489,49 @@ def _forge(case: dict, kind: str, rnd, pool: list[dict], values: dict | None = N
     return f
 
 
+def _fair_hukm_probe(ctxt: dict, case: dict) -> bool:
+    """أيصلح قلبُ حكم هذا القول مسطرةً؟ (D-134) سؤالٌ ثنائيّ، وقائلٌ ليس له في الصفحة قولٌ آخر يوافق المقلوب."""
+    from .audit_visual import _HOLDER_VIEW, _MULTI_VIEW, binary_question
+    return (binary_question(case.get("question", "")) and not _HOLDER_VIEW.search(normalize(case.get("who", "")))
+            and not _MULTI_VIEW.search(normalize(case.get("excerpt", ""))))
+
+
+def _hukm_taken(ctxt: dict, qid: str, forged: str) -> bool:
+    """أيطابق الحكمُ المزوَّر (رمزاً أو جواباً نعم/لا) حكمَ قولٍ حيٍّ آخر في المسألة؟ فيصدق على الصفحة ولا يُردّ."""
+    from .audit_visual import ANSWER
+    ents = ctxt["entities"]
+    code = forged.rsplit("(", 1)[-1].rstrip(")") if "(" in forged else forged
+    mid = (ents.get(qid) or {}).get("masala_id")
+    for q in ents.values():
+        if q.get("entity") != "Qawl" or q.get("masala_id") != mid or q.get("id") == qid:
+            continue
+        if not any((ents.get(k) or {}).get("status") in ("active", "disputed") for k in q.get("claims", [])):
+            continue
+        h = (q.get("ruling") or {}).get("hukm")
+        if h == code or (h in ANSWER and code in ANSWER and ANSWER[h] == ANSWER[code]):
+            return True
+    return False
+
+
 def _forgeries(real: list[dict], pool: list[dict], need: int, rnd,
-               values: dict | None = None) -> list[tuple[str, dict]]:
+               values: dict | None = None, ctxt: dict | None = None) -> list[tuple[str, dict]]:
     """المزوّراتُ بأنواعها الثلاثة دوراً، **ومصادرُها على نسبة مصادر الحقيقيّ**.
 
     ⛔ عنوانُ المصدر (‏`title`) يُعرض للحَكَم: فإن جاء الحقيقيُّ كلُّه من مصدرٍ والمزوّراتُ كلُّها من غيره
     (كما في ورقة دعاوى «الشرح الكبير» المستعادة، D-148) عرف الحَكَمُ المزوّرةَ بعنوانها لا بنصّها، فلا تقيسه
-    المسطرة. فتُطلب المزوّراتُ أوّلاً من المصادر بحصّتها في الحقيقيّ، ثم تُكمَّل من سائر المجمع إن نقصت."""
+    المسطرة. فتُطلب المزوّراتُ أوّلاً من المصادر بحصّتها في الحقيقيّ، ثم تُكمَّل من سائر المجمع إن نقصت.
+
+    ومسطرةُ D-134 على مزوّرة الحكم: لا تُقلب إلا في سؤالٍ ثنائيّ (‏`_fair_hukm_probe`)، ولا يطابق المقلوبُ حكمَ قولٍ
+    حيٍّ آخر في المسألة (‏`_hukm_taken`، ويحتاج `ctxt`)؛ وإلا جُرّب لذلك الأصل النوعُ الذي بعده."""
     from collections import Counter
+
+    def make(c: dict, k: str) -> dict | None:
+        if k == "hukm" and not _fair_hukm_probe(ctxt, c):
+            return None
+        f = _forge(c, k, rnd, pool, values)
+        if f and k == "hukm" and ctxt is not None and _hukm_taken(ctxt, c["qawl"], f["hukm"]):
+            return None
+        return f
 
     # «القيمةُ المبدَّلة» (D-149) لا يحتملها إلا قولٌ له قيمة؛ فيُجرَّب لكلّ أصلٍ نوعُ دوره ثم ما بعده
     kinds, forged, used = ["holder", "hukm", "excerpt", "value"], [], set()
@@ -504,7 +544,7 @@ def _forgeries(real: list[dict], pool: list[dict], need: int, rnd,
             if c["qawl"] in used or (strict and quota.get(c["title"], 0) <= 0):
                 continue
             turn = len(forged) % len(kinds)
-            hit = next(((k, f) for k in kinds[turn:] + kinds[:turn] if (f := _forge(c, k, rnd, pool, values))), None)
+            hit = next(((k, f) for k in kinds[turn:] + kinds[:turn] if (f := make(c, k))), None)
             if hit:
                 kind, f = hit
                 f["objection"] = NEUTRAL
@@ -516,8 +556,13 @@ def _forgeries(real: list[dict], pool: list[dict], need: int, rnd,
 
 
 def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: int = 94,
-                 forged_share: float = 0.2, exclude: set[str] | None = None, min_forged: int = 20) -> dict:
-    """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل."""
+                 forged_share: float = 0.2, exclude: set[str] | None = None, only: set[str] | None = None,
+                 min_forged: int = 20) -> dict:
+    """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل.
+    `only`: ورقةٌ صغيرةٌ لأقوالٍ مسمّاةٍ من الطابور وحدها؛ و`min_forged` أدنى المزوّرات (لا أقلّ من 4: بعتبة 85٪
+    لا تجتاز الورقةُ إلا بردّها كلّها)."""
+    if min_forged < 4:
+        raise SystemExit("✗ أقلُّ من 4 مزوّراتٍ ليس مسطرة")
     import math
     import random
 
@@ -532,6 +577,11 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
             if (c := _case(ctxt, r))]
     # ما توقّف فيه حَكَمٌ سابقٌ يبقى كما قضى (D-048) — لا يُعاد عرضُه طلباً لحكمٍ آخر
     real = [c for c in real if c["qawl"] not in (exclude or set())]
+    if only is not None:
+        missing = sorted(only - {c["qawl"] for c in real})
+        if missing:
+            raise SystemExit(f"✗ ليس في طابور النزاع بحالةٍ تامّة: {missing}")
+        real = [c for c in real if c["qawl"] in only]
     # المزوّراتُ من أقوالٍ **غير** مختلَفٍ فيها، كي لا يُرى أصلُها بجوارها في الورقة فيُستدلّ به
     disputed = {c["qawl"] for c in real}
     pool = []
@@ -545,7 +595,7 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
     for e in ctxt["entities"].values():
         if e.get("entity") == "Variable" and e.get("role") == "jawab":
             values[e["id"]] = [(k, ctxt["texts"].get(f"{e['name_key']}.value.{k}", k)) for k in e.get("values", [])]
-    forged = _forgeries(real, pool, need, rnd, values)
+    forged = _forgeries(real, pool, need, rnd, values, ctxt)
     if len(forged) < need:
         raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(forged)}) — لا ورقةَ بلا مسطرة")
     items = [("real", c) for c in real] + forged
@@ -667,8 +717,12 @@ def main(argv: list[str]) -> int:
         for k in filter(None, opts.get("--exclude-keys", "").split(",")):
             prior |= {v["qawl"] for v in json.loads(Path(k).read_text(encoding="utf-8"))["items"].values()
                       if v["kind"] == "real"}
+        only = {q for q in opts.get("--only", "").split(",") if q} or None
         export_sheet(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 21)),
-                     int(opts.get("--seed", 94)), exclude=prior, min_forged=max(20, int(opts.get("--min-forged", 20))))
+                     int(opts.get("--seed", 94)), exclude=prior, only=only,
+                     # `--forged N` (≥4) للورقة الصغيرة المسمّاة؛ وإلا `--min-forged` ولا أقلّ من 20
+                     min_forged=(int(opts["--forged"]) if "--forged" in opts
+                                 else max(20, int(opts.get("--min-forged", 20)))))
         return 0
     if argv[0] == "ingest":
         r = ingest_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
