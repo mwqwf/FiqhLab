@@ -63,17 +63,31 @@ object DhawuAlArham {
         MOTHER to "rahm:tanzil_umm", FATHER to "rahm:tanzil_ab",
     )
     /** الواسطةُ التي قد تتعدّد ولا تُعرف من التركة: بنتٌ أو بنتان؟ أختٌ أو أختان؟ */
-    private val MULTI_INTERMEDIARY = setOf(DAUGHTER, FULL_SISTER, FULL_BROTHER)
+    val MULTI_INTERMEDIARY = setOf(DAUGHTER, FULL_SISTER, FULL_BROTHER)
 
     val PART_CODES = listOf("rahm:qaraba", "rahm:qaraba_jihat_al_ab", "rahm:qaraba_jihat_al_umm") + TANZIL_CODE.values
 
     private val OUT = Solution(unsupported = Unsupported.DHAWU_AL_ARHAM)
 
-    /** تركةٌ ليس فيها إلا ذوو أرحامٍ مدعومون وأحدُ الزوجين أو لا أحد. */
-    fun solve(c: Map<Heir, Int>, madhhab: Madhhab?): Solution {
+    /**
+     * تركةٌ ليس فيها إلا ذوو أرحامٍ مدعومون وأحدُ الزوجين أو لا أحد.
+     *
+     * `wasait` (اختياريّ): **عددُ المُدلى بهم** في كلّ واسطةٍ تتعدّد (`MULTI_INTERMEDIARY`): كم بنتاً أو
+     * أختاً أو أخاً يُدلي بهم مَن في التركة من فروعهم — «ثلاث بنات أخ» من أخٍ واحدٍ أم من ثلاثة؟ ولا
+     * يُستعمل إلا عند أهل التنزيل، ولا يكفي وحده إلا إذا عيّن القسمةَ على الوسائط: واسطةٌ واحدةٌ للكلّ
+     * (`1`)، أو لكلّ فرعٍ واسطتُه (`= عددهم`)؛ وما بينهما (ثلاثةٌ من أختين) لا يُعرف مَن لأيّتهما فيُعلن.
+     * وبلا هذا الحقل يبقى الإعلانُ كما كان (R-04: لا تقريب).
+     */
+    fun solve(c: Map<Heir, Int>, madhhab: Madhhab?, wasait: Map<Heir, Int> = emptyMap()): Solution {
         require(c.keys.all { it.isRahm || it.isSpouse }) { "ذوو الأرحام لا يُقسَم لهم مع وارثٍ غير الزوجين" }
         val n = { h: Heir -> c[h] ?: 0 }
         val present = ALL.filter { n(it) > 0 }
+        // ⛔ المُدلى بهم مدخلٌ لا يُصحَّح: واسطةٌ بلا فرعٍ في التركة، أو أكثرُ من فروعها، محالٌ يُرفض
+        for ((via, w) in wasait) {
+            val k = TANZIL.firstOrNull { it.first == via && via in MULTI_INTERMEDIARY }?.second?.sumOf { n(it) }
+                ?: throw IllegalArgumentException("واسطةٌ لا يُعدّ لها المُدلى بهم: $via")
+            require(w in 1..k) { "عددُ المُدلى بهم من $via ($w) خارج 1..$k" }
+        }
         if (madhhab == null) return OUT
         val parts = mutableListOf<Part>()
         fun add(code: String, share: Fraction, members: List<Heir>, equal: Boolean) {
@@ -134,17 +148,24 @@ object DhawuAlArham {
                     else -> mat
                 }
                 // ⛔ أولادُ بنتٍ أو أختٍ أو أخٍ بعددٍ: «قسمتَ المال بين أمهاتهنّ على عددهنّ» (7/97)،
-                // وعددُ الوسائط لا تحمله التركة. فيُقبل إذا لم يُغيّر الجوابَ: صنفٌ منفردٌ فيه اثنان.
+                // وعددُ الوسائط لا تحمله التركة. فيُقبل إذا لم يُغيّر الجوابَ: صنفٌ منفردٌ فيه اثنان؛
+                // أو إذا سُمّي عددُ المُدلى بهم (`wasait`) فعيّن القسمة: واحدٌ للكلّ أو لكلٍّ واسطتُه —
+                // «ثلاث بنات أخ وثلاث بني أخت … إن كانا من أب أو من أبوين فلبنات الأخ الثلثان ولبني
+                // الأخت الثلث وتصح من تسعة عند المنزّلين» (المغني ص101).
                 for ((via, who) in lines) if (via in MULTI_INTERMEDIARY) {
                     val k = who.sumOf { n(it) }
-                    if (k > 1 && (lines.size > 1 || k > 2)) return OUT
+                    val w = wasait[via]
+                    if (w == null) {
+                        if (k > 1 && (lines.size > 1 || k > 2)) return OUT
+                    } else if (w != 1 && w != k) return OUT
                 }
-                // المسألةُ المفترضة: الوسائطُ ورثةً، كلٌّ واحد — تُحلّ بالحلّال نفسه على مذهب أحمد
-                val hyp = Faraid.solve(lines.keys.associateWith { 1 }, Madhhab.HANBALI)
+                // المسألةُ المفترضة: الوسائطُ ورثةً بعددهم المسمّى (وإلا فواحد) — تُحلّ بالحلّال نفسه على مذهب أحمد
+                val hyp = Faraid.solve(lines.keys.associateWith { wasait[it] ?: 1 }, Madhhab.HANBALI)
                 if (!hyp.solved) return OUT
                 for ((via, who0) in lines) {
                     val who = if (via == MOTHER) umm else who0
-                    val f = Fraction((hyp.sharesPerHead[via] ?: 0), hyp.corrected)
+                    // نصيبُ الوسائط كلِّهم في الجهة (رأسٌ × عددُهم)، ثم يُسوّى بين فروعهم
+                    val f = Fraction((hyp.sharesPerHead[via] ?: 0) * (wasait[via] ?: 1), hyp.corrected)
                     if (f.isZero) {
                         // حُجبت الواسطةُ في المسألة المفترضة (الأبُ يحجب الإخوة): فيُحجب مَن أدلى بها
                         // بمن يُدلي بحاجبها — «فإن كان مكان الخالة عمّة حجبت بنتَ الأخ» (7/88)

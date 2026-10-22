@@ -21,6 +21,7 @@ import app.fiqhlab.packs.faraid.Madhhab.MALIKI
 import app.fiqhlab.packs.faraid.Madhhab.SHAFII
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -32,11 +33,11 @@ import org.junit.Test
  */
 class DhawuAlArhamTest {
 
-    private fun s(e: Estate, m: Madhhab?) = Faraid.solve(e, m)
+    private fun s(e: Estate, m: Madhhab?, w: Map<Heir, Int> = emptyMap()) = Faraid.solve(e, m, w)
 
     /** يتحقّق من المصحّ وسهم كلّ رأسٍ ومن أنّ المجموع = المصحّ. */
-    private fun check(e: Estate, m: Madhhab, corrected: Long, shares: Map<Heir, Int>, bayt: Long = 0) {
-        val x = s(e, m)
+    private fun check(e: Estate, m: Madhhab, corrected: Long, shares: Map<Heir, Int>, bayt: Long = 0, w: Map<Heir, Int> = emptyMap()) {
+        val x = s(e, m, w)
         assertTrue("$m لم تُحلّ $e: ${x.unsupported}", x.solved)
         assertEquals("$m المصحّ في $e", corrected, x.corrected)
         for ((h, v) in shares) assertEquals("$m سهم $h في $e", v.toLong(), x.sharesPerHead[h] ?: 0L)
@@ -47,8 +48,8 @@ class DhawuAlArhamTest {
             (x.sharesPerHead[h] ?: 0) > 0 || x.blocked.any { it.heir == h } || h in x.excluded)
     }
 
-    private fun out(e: Estate, m: Madhhab?) =
-        assertEquals("$m: كان ينبغي أن تُعلن $e", Unsupported.DHAWU_AL_ARHAM, s(e, m).unsupported)
+    private fun out(e: Estate, m: Madhhab?, w: Map<Heir, Int> = emptyMap()) =
+        assertEquals("$m: كان ينبغي أن تُعلن $e $w", Unsupported.DHAWU_AL_ARHAM, s(e, m, w).unsupported)
 
     // ── بلا مذهب: تُعلن ولا تُقرَّب ─────────────────────────────────────────────
     @Test fun `بلا مذهب تُعلن ولا يُقال لا وارث`() {
@@ -252,6 +253,38 @@ class DhawuAlArhamTest {
         check(mapOf(DAUGHTER_DAUGHTER to 2), HANBALI, 2, mapOf(DAUGHTER_DAUGHTER to 1))
         // والحنفية لا يتأثّرون به: الأصولُ بناتٌ كلُّهن ⇒ بالأبدان ٢:١ ⇒ من ٤: ابن ٢، بنتان ١ و١
         check(mapOf(DAUGHTER_SON to 1, DAUGHTER_DAUGHTER to 2), HANAFI, 4, mapOf(DAUGHTER_SON to 2, DAUGHTER_DAUGHTER to 1))
+    }
+
+    /**
+     * **عددُ المُدلى بهم مسمّى** (`wasait`): «ثلاث بنات أخ وثلاث بني أخت … وإن كانا من أب أو من أبوين
+     * فلبنات الأخ الثلثان ولبني الأخت الثلث وتصح من تسعة عند المنزّلين» (المغني ص101).
+     * أخٌ وأختٌ شقيقان ⇒ ٢:١ ⇒ ثلثان بين ثلاث بنات الأخ (٢ لكلٍّ من ٩) وثلثٌ بين ثلاثة بني الأخت (١ لكلّ).
+     * ومن ثلاثة إخوةٍ وثلاث أخواتٍ (لكلٍّ ولدٌ) فالجوابُ نفسُه: ستّةٌ وثلاثة. ومن أخٍ واحدٍ وثلاث
+     * أخوات: ٢:٣ ⇒ من ١٥: لكلّ بنت أخٍ ٢ ولكلّ ابن أختٍ ٣.
+     * ⛔ وثلاثةٌ من أختين لا يُعرف مَن لأيّتهما ⇒ يُعلن. والحنفيةُ (أبو يوسف ومحمد) يُعلَنون كما كانوا،
+     * ومالكٌ والشافعيّ لا يورّثون. ومُدلىً بهم أكثرُ من الفروع، أو واسطةٌ غيرُ متعدّدة، محالٌ يُرفض.
+     */
+    @Test fun `عدد المدلى بهم المسمى يقسم بالتنزيل`() = wasaitNamed()
+
+    private fun wasaitNamed() {
+        val e = mapOf(BROTHER_DAUGHTER to 3, SISTER_SON to 3)
+        out(e, HANBALI)                                             // بلا المُدلى بهم: كما كان
+        val one = mapOf(Heir.FULL_BROTHER to 1, Heir.FULL_SISTER to 1)
+        check(e, HANBALI, 9, mapOf(BROTHER_DAUGHTER to 2, SISTER_SON to 1), w = one)
+        check(e, HANBALI, 9, mapOf(BROTHER_DAUGHTER to 2, SISTER_SON to 1), w = mapOf(Heir.FULL_BROTHER to 3, Heir.FULL_SISTER to 3))
+        check(e, HANBALI, 15, mapOf(BROTHER_DAUGHTER to 2, SISTER_SON to 3), w = mapOf(Heir.FULL_BROTHER to 1, Heir.FULL_SISTER to 3))
+        // ومع الزوج: له النصف كاملاً والباقي بينهم كما لو انفردوا ⇒ من ١٨: ٩ و(٢ لكلّ بنت أخ) و(١ لكلّ ابن أخت)
+        check(e + (HUSBAND to 1), HANBALI, 18, mapOf(HUSBAND to 9, BROTHER_DAUGHTER to 2, SISTER_SON to 1), w = one)
+        out(e, HANBALI, mapOf(Heir.FULL_BROTHER to 1, Heir.FULL_SISTER to 2))   // ثلاثةٌ من أختين
+        out(e, HANAFI, one)
+        out(e, null, one)
+        check(e, MALIKI, 1, mapOf(), bayt = 1, w = one)
+        // ثلاثُ بنات بنتٍ من بنتٍ واحدة مع خال: بنتٌ ½ وأمٌّ ⅙ ⇒ ٣:١ ⇒ من ٤: ١ لكلّ بنت بنت و١ للخال
+        check(mapOf(DAUGHTER_DAUGHTER to 3, MAT_UNCLE to 1), HANBALI, 4, mapOf(DAUGHTER_DAUGHTER to 1, MAT_UNCLE to 1),
+            w = mapOf(DAUGHTER to 1))
+        for (bad in listOf(mapOf(Heir.FULL_BROTHER to 4), mapOf(Heir.FULL_BROTHER to 0), mapOf(Heir.MOTHER to 1), mapOf(DAUGHTER to 1))) {
+            try { s(e, HANBALI, bad); fail("قُبل مُدلىً بهم محال: $bad") } catch (_: IllegalArgumentException) {}
+        }
     }
 
     @Test fun `الشرح يسمي الخلاف ويقول علة الحجب`() {

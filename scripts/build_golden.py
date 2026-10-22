@@ -392,6 +392,14 @@ UKHT_INF = "أما الاخت اذا انفردت فإن لها النصف وا�
 C("أخت شقيقة منفردة عند المالكية", "FS", "MALIKI", 2, "FS1", BIDAYA, 288, UKHT_INF, "لها النصف، والفضل لبيت المال", BAYT)
 C("أختان شقيقتان منفردتان عند الشافعية", "FS2", "SHAFII", 3, "FS1", BIDAYA, 288, UKHT_INF, "لهما الثلثان، والفضل لبيت المال", BAYT)
 
+# ─────────────────────────── ذوو الأرحام بعدد المُدلى بهم (`wasait`) ───────────────────────────
+# ⛔ تُضاف آخراً: المعرّفات تُعطى بالترتيب فلا يتغيّر معرّفُ ما قبلها (INV-08).
+# «إن كانا»: أخٌ واحدٌ وأختٌ واحدة يُدلي بهما الجميع ⇒ `wasait` = FB1 FS1.
+C("ثلاث بنات أخ وثلاثة بني أخت لأبوين", "BD3 SisS3", H, 9, "BD2 SisS1", MUGHNI, 101,
+  "ثلاث بنات أخ وثلاث بني اخت ان كانا من ام فالمال بينهم على عددهم وان كانا من أب أو من ابوين فلبنات الاخ "
+  "الثاثان ولبني الاخت الثلث وتصح من تسعة عند المنزلايين",
+  "التنزيل: الأخ والأخت الشقيقان ٢:١، ثم يُسوّى بين فروع كلٍّ منهما", wasait="FB FS")
+
 
 def shares_of(spec):
     return {AB[t[:len(t.rstrip("0123456789"))]]: int(t[len(t.rstrip("0123456789")):]) for t in spec.split()}
@@ -415,6 +423,8 @@ def main(write):
         r = {"id": f"g{n:03d}", "name": c["name"], "heirs": parse(c["heirs"]), "madhhab": c["m"],
              "corrected": c["corrected"], "shares": shares_of(c["shares"])}
         ex = dict(c["extra"])
+        if "wasait" in ex:
+            r["wasait"] = parse(ex.pop("wasait"))      # عددُ المُدلى بهم لفروع ذوي الأرحام
         for k in ("majhul", "yurja", "majhul_share", "mawquf"):
             if k in ex:
                 r[k] = ex.pop(k)
@@ -433,7 +443,7 @@ def main(write):
     print(f"المجموع {len(rows)} · بمواضع {located} · جديد {len(NEW)} · مربوط من القائم {len(LINK)}")
     if write:
         # الموضعُ آخرَ السطر: قارئا Kotlin يقرآن الحقول الأولى بتعبيراتٍ نمطيّة
-        order = ["id", "name", "heirs", "madhhab", "corrected", "shares", "majhul", "yurja", "majhul_share", "mawquf",
+        order = ["id", "name", "heirs", "wasait", "madhhab", "corrected", "shares", "majhul", "yurja", "majhul_share", "mawquf",
                  "compare", "book", "note", "stated", "locus", "attribution"]
         out = []
         for r in rows:

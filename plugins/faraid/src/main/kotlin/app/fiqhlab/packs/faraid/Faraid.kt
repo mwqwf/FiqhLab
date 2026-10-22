@@ -66,7 +66,7 @@ object Faraid {
      * `madhhab == null`: كل موضع خلافٍ يُعلن `Unsupported`. وبمذهبٍ مسمّى يُحسم بقوله، ويُسجَّل
      * رمز الموضع في `Solution.khilaf` ليُحال في الشرح إلى دعواه (M5.2).
      */
-    fun solve(estate: Estate, madhhab: Madhhab? = null): Solution {
+    fun solve(estate: Estate, madhhab: Madhhab? = null, wasait: Map<Heir, Int> = emptyMap()): Solution {
         validate(estate)
         val c = estate.filterValues { it > 0 }
         if (c.isEmpty()) return Solution(unsupported = Unsupported.NO_HEIRS)
@@ -87,7 +87,8 @@ object Faraid {
         val arham = c.keys.filter { it.isRahm }
         if (arham.isNotEmpty()) {
             val regular = c.filterKeys { !it.isRahm }
-            if (regular.keys.all { it.isSpouse }) return DhawuAlArham.solve(c, madhhab)
+            // `wasait`: عددُ المُدلى بهم لفروع ذوي الأرحام (انظر `DhawuAlArham.solve`)؛ لا معنى له مع وارثٍ غيرهم
+            if (regular.keys.all { it.isSpouse }) return DhawuAlArham.solve(c, madhhab, wasait)
             val s = solve(regular, madhhab)
             if (!s.solved) return s
             // الحاجبُ يُسمّى بوارثٍ آخذٍ فعلاً غيرِ الزوجين (لا يُقال «حجبه» مَن لم يأخذ)
