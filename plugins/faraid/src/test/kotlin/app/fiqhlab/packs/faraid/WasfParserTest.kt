@@ -76,7 +76,11 @@ class WasfParserTest {
         assertEquals(all.size, all.map { it.text }.toSet().size)
     }
 
-    @Test fun `دقّة الملء 100٪ واسترجاع ≥90٪ وكلّ سؤالٍ متوقَّع يُسأل`() {
+    // ⛔ الجسمُ في دالّةٍ باسمٍ لاتينيّ: الدوالُّ المضمَّنة (`groupingBy`…) داخل دالّةٍ باسمٍ عربيّ تولّد أصنافاً
+    //    بأسماءٍ عربيّة تسقط بـ`NoClassDefFoundError` حين لا يكون ترميزُ نظام الملفات UTF-8 (كما في `DifferentialExportTest`).
+    @Test fun `دقّة الملء 100٪ واسترجاع ≥90٪ وكلّ سؤالٍ متوقَّع يُسأل`() = measureCorpus()
+
+    private fun measureCorpus() {
         var gold = 0; var made = 0; var right = 0
         var askGold = 0; var askHit = 0
         val bySrc = mutableMapOf<String, IntArray>()          // المصدر ⇐ [متوقَّع، صحيح]

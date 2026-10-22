@@ -57,7 +57,7 @@ class ExerciseGen(private val g: Graph, private val ev: Evaluators, seed: Int) {
 
     /** كل الوقائع الممكنة لمسألة (متغيّراتها قليلة بطبعها)، مرتّبة عشوائياً بالبذرة. */
     private fun scenarios(masalaId: String): Sequence<Facts> {
-        val vars = g.require(masalaId).strs("variables")
+        val vars = factVariables(g, masalaId)   // متغيّرُ الجواب ليس واقعةً تُفرض (P-012)
         val domains = vars.map { domain(g.require(it)) }
         if (domains.any { it.isEmpty() }) return emptySequence()
         var all: List<Facts> = listOf(emptyMap())
@@ -91,14 +91,15 @@ class ExerciseGen(private val g: Graph, private val ev: Evaluators, seed: Int) {
         val decisive = WhatIf.decisive(g, ev, masalaId, scope, f)
         if (decisive.isEmpty()) return null
         val own = g.require(masalaId).strs("variables").toSet()
-        val foreign = g.of("Variable").map { it.str("id") }.filter { it !in own }.shuffled(rnd).take(2)
+        val foreign = g.of("Variable").filter { it.strOrNull("role") != JAWAB }.map { it.str("id") }
+            .filter { it !in own }.shuffled(rnd).take(2)
         val shown = f + foreign.associateWith { v -> domain(g.require(v)).firstOrNull() }
         return ex(Kind.FACTS, masalaId, scope, shown, emptyMap(), shown.keys, Answer.Choice(decisive), multi = true)
     }
 
     // 2. شرط أم مانع أم سبب (من دور المتغيّر المنصوص في الرسم)
     fun shartManiSabab(variableId: String): Exercise? {
-        val role = g.require(variableId).strOrNull("role") ?: return null
+        val role = g.require(variableId).strOrNull("role")?.takeIf { it in FACT_ROLES } ?: return null   // لا `jawab`
         return ex(Kind.SHART_MANI_SABAB, null, null, emptyMap(), mapOf("variable" to variableId),
             listOf("shart", "mani", "sabab"), Answer.Choice(setOf(role)))
     }
@@ -157,15 +158,18 @@ class ExerciseGen(private val g: Graph, private val ev: Evaluators, seed: Int) {
     // 8. نسبة القول إلى مذهبه: من قال بهذا الحكم؟
     fun attribution(masalaId: String): Exercise? {
         val qs = g.qawlsOf(masalaId)
-        val byHukm = qs.groupBy { rulingOf(it) }
+        // ⛔ بالمفتاح المركّب (الرمز والقيمة، P-012): «واجب: نصيب أربعة» و«واجب: نصيب ذكر» قولان لا قولٌ واحد
+        val byHukm = qs.groupBy { rulingKey(it) }
         if (byHukm.size < 2) return null // لا خلاف فلا سؤال نسبة
-        val hukm = byHukm.keys.shuffled(rnd).first()
+        val key = byHukm.keys.shuffled(rnd).first()
+        val sample = byHukm.getValue(key).first()
         // الخيارُ هو المذهبُ إن انفرد فيه قولٌ واحد، وإلا فالقولُ نفسُه: قائلو `other` (الجمهور، ابن مسعود…)
         // أو روايتا مذهبٍ قد يختلفون، فلو جُمعوا في خيارٍ واحدٍ لصُحّح نسبةُ حكمٍ إلى من قال بنقيضه
         val perMadhhab = qs.groupingBy { it.str("madhhab") }.eachCount()
         fun key(q: Entity) = q.str("madhhab").takeIf { perMadhhab[it] == 1 } ?: q.str("id")
-        return ex(Kind.ATTRIBUTION, masalaId, null, emptyMap(), mapOf("hukm" to hukm),
-            qs.map(::key).distinct(), Answer.Choice(byHukm.getValue(hukm).mapTo(HashSet(), ::key)),
+        val focus = mapOf("hukm" to rulingOf(sample)) + (valueOf(sample)?.let { (v, x) -> mapOf("value_var" to v, "value" to x) } ?: emptyMap())
+        return ex(Kind.ATTRIBUTION, masalaId, null, emptyMap(), focus,
+            qs.map(::key).distinct(), Answer.Choice(byHukm.getValue(key).mapTo(HashSet(), ::key)),
             multi = true)
     }
 
@@ -202,5 +206,27 @@ class ExerciseGen(private val g: Graph, private val ev: Evaluators, seed: Int) {
 
         @Suppress("UNCHECKED_CAST")
         fun rulingOf(qawl: Entity): String = (qawl["ruling"] as Map<String, Any?>)["hukm"] as String
+
+        /** دورُ متغيّر الجواب (P-012): قيمتُه في `ruling.value` لا في قيد، فليس واقعةً تُفرض ولا تُغيَّر. */
+        const val JAWAB = "jawab"
+        val FACT_ROLES = setOf("shart", "mani", "sabab")
+
+        /** قيمةُ الجواب (`ruling.value`): (المتغيّر، القيمة)، أو null لقولٍ جوابُه الرمزُ وحده. */
+        @Suppress("UNCHECKED_CAST")
+        fun valueOf(qawl: Entity): Pair<String, String>? {
+            val v = (qawl["ruling"] as? Map<String, Any?>)?.get("value") as? Map<String, Any?> ?: return null
+            val variable = v["var"] as? String ?: return null
+            return variable to (v["value"]?.toString() ?: return null)
+        }
+
+        /**
+         * مفتاحُ الحكم المركّب: الرمزُ والقيمة معاً (كـ`claims.ruling_key` في المصنع). به يُقال «اتفاق» أو «خلاف»
+         * ويُجمع القائلون — ⛔ لا بالرمز وحده، وإلا صار «واجب: نصيب أربعة» و«واجب: نصيب ذكر» اتفاقاً كاذباً.
+         */
+        fun rulingKey(qawl: Entity): String = rulingOf(qawl) + (valueOf(qawl)?.let { (v, x) -> "=$v:$x" } ?: "")
+
+        /** متغيّراتُ المسألة التي هي **وقائع** (بلا متغيّر الجواب): منها تُبنى الوقائعُ و«ماذا لو؟». */
+        fun factVariables(g: Graph, masalaId: String): List<String> =
+            g.require(masalaId).strs("variables").filter { g[it]?.strOrNull("role") != JAWAB }
     }
 }

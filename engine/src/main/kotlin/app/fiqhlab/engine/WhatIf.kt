@@ -16,7 +16,8 @@ object WhatIf {
 
     fun changes(graph: Graph, ev: Evaluators, masalaId: String, scope: String, facts: Facts): List<Change> {
         val before = ev.evaluate(graph, masalaId, scope, facts)
-        return graph.require(masalaId).strs("variables").flatMap { vid ->
+        // متغيّرُ الجواب (P-012) ليس واقعةً: تغييرُه لا يُسأل عنه «ماذا لو؟»
+        return ExerciseGen.factVariables(graph, masalaId).flatMap { vid ->
             alternatives(graph.require(vid), facts[vid]).map { alt ->
                 Change(vid, facts[vid], alt, before, ev.evaluate(graph, masalaId, scope, facts + (vid to alt)))
             }

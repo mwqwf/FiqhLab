@@ -162,6 +162,7 @@ RELEASE_CHECK_NAMES = {
     "unformulated": "مسائلُ أُسقط منها قولٌ لم يُصَغ وتحمل شرحاً", "drift": "شروحٌ انحرفت عن حقائق مسألتها",
     "value_held": "مسائلُ سؤالِ قيمةٍ محجوبة (D-128)",
     "opinion_var": "مسائلُ متغيّرُها الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ) — تُحجب أو تُعاد صياغتُها",
+    "value": "أقوالٌ بلا قيمةٍ في مسألةٍ جوابُها قيمة (P-012 · D-147)",
     "quran": "لفظٌ قرآنيٌّ لا يطابق المرجع (INV-14)",
     "faraid_khilaf_coverage": "جسرُ الخلاف: ربطٌ إلى معرّفٍ غائب أو قولٍ دون R2 (MW.0 · A8)",
 }
@@ -182,6 +183,7 @@ def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
     from .recast import held
     from .review import QUEUE, _rows
     from .value_questions import guard as opinion_var_guard
+    from .value_questions import value_guard
     return {
         "trust": guard(c), "enum_values": enum_value_texts(c), "hukm_terms": hukm_terms(c),
         "edges": edges_guard(c), "tables": table_guard(c), "explain_ship": explain_ship_guard(c),
@@ -195,6 +197,7 @@ def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
         "recast_held": [f"{r['qawl']}: {r['why']} — ينتظر بديلاً محكَّماً (‏recast)" for r in held(pack_id)],
         "value_held": held_guard(c),     # ⛔ ولا مسألةُ سؤالِ قيمةٍ محجوبة (‏`value_question:held`، D-128)
         "opinion_var": opinion_var_guard(c),  # ⛔ ولا متغيّرٌ هو الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ ولم يُحجب)
+        "value": value_guard(c),         # ⛔ ولا قولٌ حيٌّ بلا قيمةٍ في مسألةٍ جوابُها قيمة (P-012 · D-147)
         # ⛔ ولا مسألةٌ فقدت معسكراً فبقي فيها حكمٌ واحدٌ مع شذوذٍ أو إجماعٍ ساقطٍ أو مذهبٍ غائب (D-130 §٤)
         "camps": camp_guard(c, _rows(QUEUE)),
         "holder": holder_guard(c),       # D-134 · الإعفاءُ في qa/lint/holder_exempt.jsonl

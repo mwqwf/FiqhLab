@@ -46,9 +46,12 @@ fun today(): Long = java.time.LocalDate.now().toEpochDay()
 fun practicableMasail(g: app.fiqhlab.engine.Graph, ids: List<String>): List<String> =
     ids.filterNot { isUnformulated(g[it]) }
 
-/** أيُولَّد «الحكمُ على متن» لهذه المسألة؟ لا إن اتّحد فيها الحكمُ واختلف القيد (D-128). */
+/**
+ * أيُولَّد «الحكمُ على متن» لهذه المسألة؟ لا إن اتّحد فيها الحكمُ واختلف القيد (D-128)، ولا إن كان جوابُها
+ * قيمةً (P-012): جدولُ القرار يُخرج الرمزَ وحده («واجب») والجوابُ هو القيمة، فالتمرينُ يُعلّم ما لم يُسأل.
+ */
 fun hukmExerciseAllowed(g: app.fiqhlab.engine.Graph, masalaId: String): Boolean =
-    !sameHukmSplitCondition(g.qawlsOf(masalaId))
+    g.qawlsOf(masalaId).let { qs -> !sameHukmSplitCondition(qs) && qs.none { ExerciseGen.valueOf(it) != null } }
 
 /**
  * جلسة تدريب (M6.3): تمارين من المحرك العام على مسألة أو على كل المسائل، أو موجّهة لأضعف المهارات
@@ -206,7 +209,8 @@ fun prompt(data: Loaded, ui: UiState, ex: Exercise): String {
         Kind.WHAT_IF -> stringResource(R.string.q_what_if, t.label(ex.focus["variable"] as String, ui.lang), valueText(ex.focus["to"]), scope)
         Kind.ISTIDLAL_ORDER -> stringResource(R.string.q_order)
         Kind.SABAB_TYPE -> stringResource(R.string.q_sabab)
-        Kind.ATTRIBUTION -> stringResource(R.string.q_attribution, t.hukm(ex.focus["hukm"] as String, ui.lang))
+        Kind.ATTRIBUTION -> stringResource(R.string.q_attribution,
+            t.ruling(ex.focus["hukm"] as String, ex.focus["value_var"] as String?, ex.focus["value"] as String?, ui.lang))
         Kind.QAIDA_APPLY -> stringResource(R.string.q_qaida, t.label(ex.focus["qaida"] as String, ui.lang))
         Kind.USUL_TAGGING -> stringResource(R.string.q_usul)
         Kind.STEPWISE -> stringResource(R.string.q_steps)

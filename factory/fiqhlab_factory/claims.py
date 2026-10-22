@@ -16,6 +16,20 @@ ROOT = Path(__file__).resolve().parents[2]
 # الكيانات بلا id خاص بها تُفهرس بمفتاح مشتق (لا تدخل سجل المعرّفات)
 _DERIVED = {"DecisionTable": lambda e: f"table:{e['masala_id']}@{e['source_scope']}",
             "Edge": lambda e: f"edge:{e['from']}>{e['type']}>{e['to']}"}
+# P-012 · D-147: الرموزُ التي تصحّ مع قيمة الجواب (‏`Ruling.value`) — جهةٌ موجبةٌ يُقال معها «بكذا»:
+# «يجب وقفُ نصيب أربعة»، «يثبت له كذا». ⛔ ولا يصحّ رمزٌ سالب (لا يجوز/منتفٍ/حرام/باطل/فاسد/مكروه) ولا
+# رمزُ علاقة (شرط/مانع/سبب) ولا المجهول: «لا يجب نصيبُ أربعة» نفيٌ لا جواب، فلا يُقرن بقيمة.
+VALUE_HUKMS = frozenset({"WAJIB", "MANDUB", "MUBAH", "JAIZ", "SAHIH", "THABIT"})
+JAWAB = "jawab"   # دورُ متغيّر الجواب: يُكتب في `Ruling.value` ولا يُقرأ في قيد (القيودُ للوقائع وحدها)
+
+
+def ruling_key(ruling: dict | None) -> str:
+    """مفتاحُ الحكم المركّب (P-012): الرمزُ والقيمة معاً — قولان بـWAJIB وقيمتين مختلفتين ليسا متّفقين."""
+    r = ruling or {}
+    v = r.get("value")
+    return str(r.get("hukm")) + (f"={v.get('var')}:{v.get('value')}" if isinstance(v, dict) else "")
+
+
 # صفوفُ جسورٍ تسكن مجلّد الدعاوى وليست كياناتِ رسمٍ تُشحن: يحرسها حارسُها لا المخطط
 # (‏`KhilafLink` في `claims/faraid/khilaf_map.jsonl` ← `faraid_khilaf`، MW.0 · D-144)
 BRIDGE_ENTITIES = {"KhilafLink"}
@@ -119,6 +133,47 @@ def check_references(c: Corpus) -> list[str]:
                 stray = expr_vars(cond) - set(m["variables"])
                 if stray:
                     errors.append(f"{key_of(t, e)}: متغيّرات ليست من المسألة {sorted(stray)}")
+    return errors + check_values(c)
+
+
+def _live_qawl(c: Corpus, q: dict) -> bool:
+    """قولٌ حيّ: له دعوى غيرُ متقاعدة، أو لا دعوى له أصلاً (مثبّتات). المتقاعدُ تاريخٌ لا يُمتحن بالبنية الجديدة."""
+    ks = [c.entities.get(k) for k in q.get("claims", [])]
+    return not ks or any(k is None or k.get("status") != "retired" for k in ks)
+
+
+def check_values(c: Corpus) -> list[str]:
+    """التحقّقُ البنيويّ لقيمة الجواب (P-012 · D-147) — خطأُ تحميلٍ لا حارسُ شحن:
+    القيمةُ من متغيّرٍ معدودٍ دورُه `jawab` من متغيّرات المسألة، ومن `values`، برمزٍ من `VALUE_HUKMS`؛
+    ومتغيّرُ الجواب لا يقرؤه قيدُ قولٍ حيٍّ ولا صفُّ جدول قرار (القيودُ للوقائع، والجوابُ ليس واقعة)."""
+    errors: list[str] = []
+    jawab = {k for k, t in c.types.items() if t == "Variable" and c.entities[k].get("role") == JAWAB}
+    for q in c.of("Qawl"):
+        r = q.get("ruling") or {}
+        v = r.get("value")
+        m = c.entities.get(q.get("masala_id", "")) or {}
+        if isinstance(v, dict):
+            var, val = v.get("var"), v.get("value")
+            ent = c.entities.get(var) if c.types.get(var) == "Variable" else None
+            if ent is None:
+                errors.append(f"{q['id']}: قيمةُ الجواب على متغيّرٍ غائب {var}")
+            else:
+                if var not in m.get("variables", []):
+                    errors.append(f"{q['id']}: قيمةُ الجواب على {var} وليس من متغيّرات مسألته")
+                if ent.get("role") != JAWAB or ent.get("type") != "enum":
+                    errors.append(f"{q['id']}: قيمةُ الجواب على {var} ودورُه ليس {JAWAB} أو نوعُه ليس enum")
+                if val not in (ent.get("values") or []):
+                    errors.append(f"{q['id']}: قيمةُ الجواب «{val}» ليست من قيم {var} {ent.get('values')}")
+            if r.get("hukm") not in VALUE_HUKMS:
+                errors.append(f"{q['id']}: الرمز {r.get('hukm')} لا يُقرن بقيمة جواب (المسموح: {'/'.join(sorted(VALUE_HUKMS))})")
+        if jawab and _live_qawl(c, q) and (read := expr_vars(r.get("conditions") or {"const": True}) & jawab):
+            errors.append(f"{q['id']}: قيدُه يقرأ متغيّرَ الجواب {sorted(read)} — القيودُ للوقائع وحدها (P-012)")
+    for tb in c.of("DecisionTable"):
+        live = {r["qawl_id"] for r in tb["rows"] if r.get("qawl_id") in c.entities
+                and _live_qawl(c, c.entities[r["qawl_id"]])}
+        for row in tb["rows"]:
+            if row.get("qawl_id") in live and (read := expr_vars(row["when"]) & jawab):
+                errors.append(f"{key_of('DecisionTable', tb)}: صفٌّ يقرأ متغيّرَ الجواب {sorted(read)} (P-012)")
     return errors
 
 

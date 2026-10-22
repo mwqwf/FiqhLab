@@ -29,6 +29,8 @@ class GoldenSetTest {
         val corrected: Long, val shares: Map<Heir, Long>, val located: Boolean,
         val majhul: Majhul? = null, val majhulShare: Long = 0, val mawquf: Long = 0,
         val ratio: Boolean = false, val line: String = "",
+        /** `wasait` (اختياريّ): عددُ المُدلى بهم لفروع ذوي الأرحام (`DhawuAlArham.solve`). */
+        val wasait: Map<Heir, Int> = emptyMap(),
     )
 
     private fun root(): File =
@@ -44,7 +46,7 @@ class GoldenSetTest {
         fun numOr0(key: String): Long = Regex("\"$key\"\\s*:\\s*(\\d+)").find(line)?.groupValues?.get(1)?.toLong() ?: 0
         fun bool(key: String): Boolean? = Regex("\"$key\"\\s*:\\s*(true|false)").find(line)?.groupValues?.get(1)?.toBoolean()
         fun map(key: String): Map<Heir, Long> {
-            val body = Regex("\"$key\"\\s*:\\s*\\{([^}]*)}").find(line)!!.groupValues[1]
+            val body = Regex("\"$key\"\\s*:\\s*\\{([^}]*)}").find(line)?.groupValues?.get(1) ?: return emptyMap()
             return Regex("\"([A-Z_]+)\"\\s*:\\s*(\\d+)").findAll(body)
                 .associate { Heir.valueOf(it.groupValues[1]) to it.groupValues[2].toLong() }
         }
@@ -60,6 +62,7 @@ class GoldenSetTest {
             },
             majhulShare = numOr0("majhul_share"), mawquf = numOr0("mawquf"),
             ratio = str("compare") == "ratio", line = line,
+            wasait = map("wasait").mapValues { it.value.toInt() },
         )
     }
 
@@ -91,7 +94,7 @@ class GoldenSetTest {
                 if (t.total(c.heirs) != t.jamia) failures += "${c.id} ${c.name}: السهام لا تستوفي الجامعة"
                 continue
             }
-            val s = Faraid.solve(c.heirs, c.madhhab)
+            val s = Faraid.solve(c.heirs, c.madhhab, c.wasait)
             if (!s.solved) {
                 failures += "${c.id} ${c.name}: لم تُحلّ (${s.unsupported})"
                 continue

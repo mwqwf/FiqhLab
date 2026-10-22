@@ -16,7 +16,10 @@
 - المذاهب الأربعة (`HANAFI` · `MALIKI` · `SHAFII` · `HANBALI`)، و`None` = بلا مذهب: كلُّ موضع خلافٍ يُعلن
   برمز `Unsupported` نفسه الذي يستعمله الحلّال، ولا يُرجَّح.
 - ذوو الأرحام: يُعطَون صفراً متى كان في التركة وارثٌ بالنسب غيرُ الزوجين (الردُّ وبيتُ المال مقدَّمان
-  عليهم بالإجماع على الترتيب)؛ وأمّا توريثُهم (لا وارثَ غيرُ الزوجين) فخارج النطاق: `out_of_scope="arham"`.
+  عليهم بالإجماع على الترتيب)؛ وأمّا توريثُهم (لا وارثَ غيرُ الزوجين) فخارج النطاق: `out_of_scope="arham"`،
+  **إلا** فروعَ البنت والأخت والأخ الشقيقين إذا سُمّي عددُ المُدلى بهم (`wasait`): يُحسبون هنا بالتنزيل عند
+  الحنابلة من القاعدة نفسها («يُنزَّل كلُّ واحدٍ منزلةَ من يُدلي به»)، وبيتُ المال عند مالكٍ والشافعيّ، ويُعلَن
+  بلا مذهب؛ وقرابةُ الحنفية خارج النطاق بعدُ.
 - الحملُ والمفقودُ والخنثى برموزها المجرّدة تُعلَن كما في الحلّال؛ والتقديرُ بجهةٍ مسمّاة (`Taqdir`) خارج
   النطاق، وكذا المناسخة.
 """
@@ -61,6 +64,15 @@ K_JADDA_TARITH = "khilaf:jadda_tarith_maa_ibniha"
 K_JADDA_MAHJUBA = "khilaf:jadda_mahjuba_bi_ibniha"
 K_RADD = "khilaf:radd_ala_ahl_al_furud"
 K_BAYT_AL_MAL = "khilaf:al_fadil_li_bayt_al_mal"
+K_ARHAM_TANZIL = "khilaf:tawrith_al_arham_bil_tanzil"
+K_ARHAM_LA_YARITHUN = "khilaf:al_arham_la_yarithun"
+
+# ذوو الأرحام بالواسطة التي قد تتعدّد: الواسطة ← فروعُها في رموز الحلّال
+WASAIT_LINES = {
+    "DAUGHTER": ("DAUGHTER_SON", "DAUGHTER_DAUGHTER"),
+    "FULL_SISTER": ("SISTER_SON", "SISTER_DAUGHTER"),
+    "FULL_BROTHER": ("BROTHER_DAUGHTER",),
+}
 
 
 @dataclass
@@ -110,8 +122,12 @@ class _Group:
         return sum(self.weights[h] * k for h, k in self.members.items())
 
 
-def solve(estate, madhhab=None):
-    """حلّ التركة على مذهبٍ مسمّى أو بلا مذهب (`None`)."""
+def solve(estate, madhhab=None, wasait=None):
+    """حلّ التركة على مذهبٍ مسمّى أو بلا مذهب (`None`).
+
+    `wasait` (اختياريّ): الواسطةُ ← عددُ المُدلى بهم من فروع ذوي الأرحام فيها (كم أخاً تُدلي به بناتُ الأخ).
+    لا يُنظر فيه إلا حين لا وارثَ غيرُ الزوجين.
+    """
     if madhhab is not None and madhhab not in MADHAHIB:
         raise ValueError(f"مذهبٌ غير معروف: {madhhab}")
     e = validate(estate)
@@ -126,6 +142,8 @@ def solve(estate, madhhab=None):
     if arham:
         nasab = {h: k for h, k in e.items() if h not in ARHAM}
         if all(h in SPOUSES for h in nasab):
+            if wasait:
+                return _arham_bil_wasait(e, madhhab, wasait)
             return Result(out_of_scope="arham")
         # لا يرث ذو رحمٍ مع ذي فرضٍ (غير الزوجين) ولا عصبة: الردُّ أو بيتُ المال مقدَّمٌ عليه
         r = solve(nasab, madhhab)
@@ -133,6 +151,62 @@ def solve(estate, madhhab=None):
             r.per_head.update({h: F(0) for h in arham})
         return r
     return _solve_nasab(e, madhhab)
+
+
+def _arham_bil_wasait(e, m, wasait):
+    """فروعُ البنت والأخت والأخ بعدد المُدلى بهم المسمّى — مكتوبٌ من القاعدة لا من `DhawuAlArham.kt`.
+
+    التنزيل: تُفرض الوسائطُ ورثةً بعددهم فتُحلّ مسألتُهم، فما أصاب كلَّ جهةٍ قُسم بين فروعها بالسويّة؛ وهذا
+    لا يصحّ إلا إذا عُرف ما لكلّ فرعٍ من واسطته: واسطةٌ واحدةٌ للكلّ، أو لكلّ فرعٍ واسطة. ومع أحد الزوجين:
+    فرضُه كاملاً، والباقي بينهم كما لو انفردوا.
+    """
+    arham = {h: k for h, k in e.items() if h in ARHAM}
+    line_of = {c: via for via, cs in WASAIT_LINES.items() for c in cs}
+    count = {via: sum(arham.get(c, 0) for c in cs) for via, cs in WASAIT_LINES.items()}
+    for via, w in wasait.items():
+        if via not in WASAIT_LINES or not 1 <= w <= count[via]:
+            raise ValueError(f"عددُ المُدلى بهم محال: {via}={w}")
+    if any(h not in line_of for h in arham):
+        return Result(out_of_scope="arham")
+    lines = {via: k for via, k in count.items() if k > 0}
+    # الفرعُ الواحد واسطتُه واحدةٌ ضرورةً؛ وغيرُه بلا عددٍ مسمّى خارج النطاق هنا
+    w = {via: wasait.get(via, 1 if k == 1 else None) for via, k in lines.items()}
+    if None in w.values():
+        return Result(out_of_scope="arham")
+    if m is None:
+        return Result(unsupported="DHAWU_AL_ARHAM")
+    if m == "HANAFI":
+        return Result(out_of_scope="arham")           # القرابة: أبو يوسف بالأبدان ومحمدٌ بالأصول
+    per_head = {h: F(0) for h in e}
+    spouse = F(0)
+    if e.get("HUSBAND"):
+        spouse = F(1, 2)
+        per_head["HUSBAND"] = spouse
+    elif e.get("WIFE"):
+        spouse = F(1, 4)
+        per_head["WIFE"] = spouse / e["WIFE"]
+    rest = 1 - spouse
+    bayt = F(0)
+    if m in ("MALIKI", "SHAFII"):
+        bayt, khilaf = rest, {K_ARHAM_LA_YARITHUN}     # لا يرثون، والفاضلُ لبيت المال
+    else:
+        if any(w[via] not in (1, k) for via, k in lines.items()):
+            return Result(unsupported="DHAWU_AL_ARHAM")   # لا يُعرف كم فرعاً لكلّ واسطة
+        hyp = _solve_nasab(dict(w), "HANBALI")
+        if not hyp.solved:
+            return Result(out_of_scope="arham")
+        for via, k in lines.items():
+            jiha = hyp.per_head.get(via, F(0)) * w[via]
+            if jiha == 0:
+                return Result(out_of_scope="arham")
+            for c in WASAIT_LINES[via]:
+                if arham.get(c):
+                    per_head[c] = rest * jiha / k         # بالسويّة بين الذكر والأنثى عند أحمد
+        khilaf = {K_ARHAM_TANZIL}
+    corrected = 1
+    for v in list(per_head.values()) + [bayt]:
+        corrected = lcm(corrected, v.denominator)
+    return Result(per_head=per_head, bayt_al_mal=bayt, corrected=corrected, khilaf=frozenset(khilaf))
 
 
 def _solve_nasab(e, m):
