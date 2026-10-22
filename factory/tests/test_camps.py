@@ -91,12 +91,20 @@ class LostCamp(unittest.TestCase):
                        "2026-09-30 تقاعد: أُعيد ترميزه: qawl:faraid.m01.maliki (WAJIB←MANDUB) — D-128")
         rows += fallen("masala:faraid.m02", "qawl:faraid.m02.other.2", "FASID",
                        "2026-09-30 تقاعد: المقتطف من الشرح الكبير لا من متن المغني — D-014 (ص46، `retag`)")
+        # D-148: دعواه الأولى تقاعدت بالشرح، ثم استُعيدت دعوى ثانية وأُعيد ترميزُها وخَلَفُه حيّ ⇒ لم يسقط
+        rows += fallen("masala:faraid.m02", "qawl:faraid.m02.maliki.7", "MUBAH",
+                       "2026-09-30 تقاعد: المقتطف من الشرح الكبير لا من متن المغني — D-014 (ص46، `retag`)")
+        again = dict(rows[-2], id="claim:m02.maliki.8",
+                     history=[f"2026-10-22 تقاعد: أُعيد ترميزه: {live} (WAJIB←MUBAH) — D-140"])
+        rows[-1] = dict(rows[-1], claims=rows[-1]["claims"] + [again["id"]])
+        rows.insert(len(rows) - 1, again)
         _write(self.part, rows)
         m02 = {x["masala"]: x for x in camps.scan("faraid", self.p)}["masala:faraid.m02"]
         got = {f["qawl"].rsplit(".", 2)[-1] if f["qawl"][-1].isdigit() else f["qawl"].rsplit(".", 1)[-1]: f["cause"]
                for f in m02["lost"]}
         self.assertNotIn("hanbali", got, "المُعاد ترميزُه وخَلَفُه حيّ عُدّ معسكراً ساقطاً")
         self.assertNotIn("zahiri", got, "المُعادةُ صياغتُه وأحدُ خَلَفيه حيّ عُدّ معسكراً ساقطاً")
+        self.assertNotIn("7", got, "المستعادُ من الشرح ثم المُعادُ ترميزُه وخَلَفُه حيّ عُدّ ساقطاً (D-148)")
         self.assertEqual("reframe", got.get("3"), "خَلَفٌ ساقطٌ لا يُعفي")
         self.assertEqual("reframe", got.get("other"), "خَلَفٌ في مسألةٍ أخرى لا يُعفي")
         self.assertEqual("sharh_kabir", got.get("2"))

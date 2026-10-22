@@ -34,6 +34,23 @@ class ForgeTest(unittest.TestCase):
         # «ثابت/منتفٍ» تبعٌ لصيغة السؤال: قلبُه مسطرةٌ ملتبسة (سقوط v1)
         self.assertIsNone(adj._forge(CASE, "hukm", random.Random(1), []))
 
+    def test_forgeries_follow_the_sources_of_the_real_items(self):
+        """⛔ D-148: حقيقيٌّ كلُّه من «الشرح الكبير» ومزوّراتٌ كلُّها من «المغني» = مسطرةٌ يُعرف مزوَّرُها بعنوانه."""
+        real = [dict(CASE, qawl=f"qawl:faraid.r{i}", title="الشرح الكبير") for i in range(10)]
+        def case(tag, i, title):
+            return dict(CASE, qawl=f"qawl:faraid.{tag}{i}", title=title, hukm="LA_YAJUZ",
+                        excerpt=f"نص {tag} {i}", context=f"صفحة {tag} {i} قال أحمد")
+        pool = [case("m", i, "المغني") for i in range(30)] + [case("s", i, "الشرح الكبير") for i in range(30)]
+        random.Random(3).shuffle(pool)
+        got = adj._forgeries(real, pool, 20, random.Random(1))
+        self.assertEqual(20, len(got))
+        self.assertEqual({"الشرح الكبير"}, {f["title"] for _, f in got}, "المزوّراتُ من غير مصدر الحقيقيّ")
+        # وإن لم يكفِ مصدرُ الحقيقيّ كُمّلت من غيره ولا تنقص المسطرة
+        few = [p for p in pool if p["title"] == "المغني"] + [p for p in pool if p["title"] != "المغني"][:5]
+        got = adj._forgeries(real, few, 20, random.Random(1))
+        self.assertEqual(20, len(got))
+        self.assertGreaterEqual(sum(f["title"] == "الشرح الكبير" for _, f in got), 4)
+
     def test_excerpt_forgery_is_not_on_the_page(self):
         other = dict(CASE, context="نص آخر لا صلة له", excerpt="للزوج النصف مع عدم الولد")
         f = adj._forge(CASE, "excerpt", random.Random(1), [CASE, other])

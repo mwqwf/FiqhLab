@@ -204,8 +204,10 @@ def _any_case(ctxt: dict, qid: str) -> dict | None:
     if not qawl:
         return None
     # أيُّ دعوى لهذا القول، لا المختلَفُ فيها وحدَها
-    claims = [e for e in ctxt["entities"].values()
-              if e.get("subject_ref") == qid and e.get("locus_ids")]
+    # والحيّةُ أوّلاً: قولٌ استُعيد من «الشرح الكبير» (D-148) دعواه الأولى متقاعدةٌ على موضعٍ نُسب إلى المغني خطأً
+    claims = sorted((e for e in ctxt["entities"].values()
+                     if e.get("subject_ref") == qid and e.get("locus_ids")),
+                    key=lambda e: e.get("status") == "retired")
     if not claims:
         return None
     case = _view(ctxt, qawl, claims[0])
@@ -482,6 +484,37 @@ def _forge(case: dict, kind: str, rnd, pool: list[dict], values: dict | None = N
     return f
 
 
+def _forgeries(real: list[dict], pool: list[dict], need: int, rnd,
+               values: dict | None = None) -> list[tuple[str, dict]]:
+    """المزوّراتُ بأنواعها الثلاثة دوراً، **ومصادرُها على نسبة مصادر الحقيقيّ**.
+
+    ⛔ عنوانُ المصدر (‏`title`) يُعرض للحَكَم: فإن جاء الحقيقيُّ كلُّه من مصدرٍ والمزوّراتُ كلُّها من غيره
+    (كما في ورقة دعاوى «الشرح الكبير» المستعادة، D-148) عرف الحَكَمُ المزوّرةَ بعنوانها لا بنصّها، فلا تقيسه
+    المسطرة. فتُطلب المزوّراتُ أوّلاً من المصادر بحصّتها في الحقيقيّ، ثم تُكمَّل من سائر المجمع إن نقصت."""
+    from collections import Counter
+
+    # «القيمةُ المبدَّلة» (D-149) لا يحتملها إلا قولٌ له قيمة؛ فيُجرَّب لكلّ أصلٍ نوعُ دوره ثم ما بعده
+    kinds, forged, used = ["holder", "hukm", "excerpt", "value"], [], set()
+    share = Counter(c["title"] for c in real)
+    quota = {t: -(-need * n // len(real)) for t, n in share.items()} if real else {}
+    for strict in (True, False):
+        for c in pool:
+            if len(forged) >= need:
+                break
+            if c["qawl"] in used or (strict and quota.get(c["title"], 0) <= 0):
+                continue
+            turn = len(forged) % len(kinds)
+            hit = next(((k, f) for k in kinds[turn:] + kinds[:turn] if (f := _forge(c, k, rnd, pool, values))), None)
+            if hit:
+                kind, f = hit
+                f["objection"] = NEUTRAL
+                forged.append((kind, f))
+                used.add(c["qawl"])
+                if c["title"] in quota:
+                    quota[c["title"]] -= 1
+    return forged
+
+
 def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: int = 94,
                  forged_share: float = 0.2, exclude: set[str] | None = None, min_forged: int = 20) -> dict:
     """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل."""
@@ -512,19 +545,7 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
     for e in ctxt["entities"].values():
         if e.get("entity") == "Variable" and e.get("role") == "jawab":
             values[e["id"]] = [(k, ctxt["texts"].get(f"{e['name_key']}.value.{k}", k)) for k in e.get("values", [])]
-    # النوعُ بالتناوب، ولكلّ نوعٍ أوّلُ بندٍ لم يُستعمل يحتمله. ⛔ ونوعٌ لا يحتمله بندٌ باقٍ يخرج من التناوب ولا
-    # يوقف الورقة: «القيمةُ المبدَّلة» لا يحتملها إلا قولٌ له قيمة (قليلٌ)، وكلُّ قولٍ أصلٌ لمزوّرةٍ واحدةٍ لا أكثر.
-    forged, used, active = [], set(), ["holder", "hukm", "excerpt", "value"]
-    while len(forged) < need and active:
-        kind = active[len(forged) % len(active)]
-        hit = next(((i, f) for i, c in enumerate(pool) if i not in used and (f := _forge(c, kind, rnd, pool, values))),
-                   None)
-        if hit is None:
-            active.remove(kind)
-            continue
-        used.add(hit[0])
-        hit[1]["objection"] = NEUTRAL
-        forged.append((kind, hit[1]))
+    forged = _forgeries(real, pool, need, rnd, values)
     if len(forged) < need:
         raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(forged)}) — لا ورقةَ بلا مسطرة")
     items = [("real", c) for c in real] + forged
