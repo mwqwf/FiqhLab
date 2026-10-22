@@ -1,57 +1,57 @@
 {
  "audit": "machine",
- "camp_lost_held": 13,
+ "camp_lost_held": 11,
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "90f11a8520cb8edf71c0689630c531d2e85e5fb6e0a9f5ff4aa314531693a934"
+   "sha256": "7f916fea5398d30e5ff48c952caba02b6fa566f921d03ff89d877abfa6e781ff"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "c86349322061e4a1b59b8b43eb91af6759afef90867bc7dac1ceead4931b1a10"
+   "sha256": "ea80a417f7f041a223ae9182f4144c994521888c4dbe41ecc230aef7a02acfe7"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "fc9a8282ab55eeb0924331c23541733aa5cde9c158332ee8b6a8eeb8ab3e933b"
+   "sha256": "4649e2b0a76d0e885914aa9b5f6e229ca43e7e11afb3b6b0dfde28d48f90ff35"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "c9071bd24ce03ef1708db88b5529365aef37342641b00a2bd1c496f4bac54191"
+   "sha256": "8c578de55e1185b3f7402e96782d3c740695aeced74ce1a610bb8a9611df2168"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "44091f3e3af79d7e8eb30842e5f85b2d4df6a5ecc48115191fbf57063d47637e"
+   "sha256": "0ea23f9d1813b55f12af884cb8c07a1ebd9b09d5fb178df1c0a00f6f8c4d098d"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "f3754dd0701f51ecab23e3e5ca5cb0fac5752d4a3f252ccc9331cb44fce849d6"
+   "sha256": "ccd91ec657d8d1969a65829aec171880ddd05fc1f049821024a07cd9e166beb5"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "6e5c0ab0b4359337d8a6349ee89a475605a710dedd15de2c161dda6aa66b12c2"
+   "sha256": "06f4ffe0cd898de6ba4a4833adafd3e24439ec9571da4f03707fa963da0439fb"
   }
  ],
  "counts": {
   "Bab": 1,
-  "Claim": 514,
+  "Claim": 533,
   "Dalil": 4,
-  "DecisionTable": 416,
+  "DecisionTable": 425,
   "Edge": 27,
-  "Locus": 408,
-  "Masala": 174,
+  "Locus": 418,
+  "Masala": 176,
   "Qaida": 2,
-  "Qawl": 416,
+  "Qawl": 425,
   "Sabab": 3,
   "Source": 17,
   "Term": 120,
-  "Text": 1120,
-  "Variable": 171
+  "Text": 1138,
+  "Variable": 176
  },
  "dev": false,
  "engine_min": 1,
  "id": "faraid",
  "license_ok": true,
- "sha256": "96883b80acdc0a4b82b90ae5c728ae3894e308ef1e605075f9fa16d319630e3b",
+ "sha256": "616544e11ed4931b8a940ff69eda5d1baa4cca84397a1ec526c78898a925da0c",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -72,10 +72,10 @@
   "src:zad-al-maad"
  ],
  "trust_histogram": {
-  "R0": 38,
-  "R1": 817,
-  "R2": 30,
-  "R3": 45
+  "R0": 46,
+  "R1": 834,
+  "R2": 31,
+  "R3": 47
  },
  "unformulated": 14,
  "value_question_held": 33,
