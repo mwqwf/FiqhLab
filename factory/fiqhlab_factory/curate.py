@@ -49,6 +49,10 @@
   (لا يصير الجديدُ مفرِّقاً للقائلين بحكمٍ واحد فيوهم اتفاقاً)، والتفصيلُ والقائلُ وصنفُ الرمز — وإلا رُدّت الملفّات.
   ولا يرفع الحجبَ: ذاك `release` بعد التحكيم.
 
+- **قسمةُ سؤال وصفٍ محجوب** (D-151 §٤ ← D-160): «ما حالاتُ…؟» لا يُجاب برمز ⇐ `new_masala` يكتب مسألةَ «هل»
+  جديدةً محجوبةً (‏`value_question:held` · `split_from:`) بنصّيها بلغتين بلا قول، وأقوالُها بـ`recast ingest` (`add`)؛
+  ثم `split_masala` يُقاعد الأصلَ بوسم `split_into:` لكلّ مسألةٍ قامت مقامه، ودعاوى أقواله R0 بسببها.
+
 ⛔ **والرتبةُ لا تُكتب باليد:** بعد كل تطبيقٍ تُحسب للأقوال الملموسة بـ`trust.compute_rank` وحده
 (لا تُرفع رتبةُ غيرها)، ويُكتب صفُّ جدول القرار للقول الجديد الذي فوق R0.
 ⛔ **وإن فسدت المدوّنة رُدّت الملفّات كما كانت.** والتطبيقُ معادٌ بلا أثر (idempotent).
@@ -198,6 +202,115 @@ def retire_masala(store: Store, op: dict, stamp: str) -> bool:
     m["status"] = "retired"
     m["tags"] = sorted(set(m.get("tags", [])) | {f"merged_into:{op['into']}"})
     return True
+
+
+SPLIT_FROM = "split_from:"   # وسمُ المسألة الجديدة المولودة من قسمة مسألة وصفٍ محجوبة (D-160)
+SPLIT_INTO = "split_into:"   # وسمُ مسألة الوصف المتقاعدة: كلُّ مسألة «هل» قامت مقامها
+SPLIT_RETIRED_ITEM = "بند متقاعد: مسألتُه قُسمت مسائلَ «هل» (D-160)"
+
+
+def _masala_file(store: Store, mid: str, name: str | None) -> Path:
+    """ملفُّ المسألة الجديدة: المسمّى (‏`file`) من ملفّات الحزمة، وإلا الملفُّ الوحيدُ الذي فيه مسائلُ قطعتها."""
+    if name:
+        hit = [f for f in store.files if f.name == name]
+        if not hit:
+            raise SystemExit(f"{mid}: لا ملفَّ {name} في claims/{store.pack}")
+        return hit[0]
+    prefix = mid.rsplit(".", 1)[0] + "."
+    hit = sorted({f for f, rows in store.files.items() for r in rows
+                  if r.get("entity") == "Masala" and r["id"].startswith(prefix)})
+    if len(hit) != 1:
+        raise SystemExit(f"{mid}: لا يُعرف ملفُّ قطعته ({len(hit)} ملفّاً بمسائل {prefix}…) — اذكر `file`")
+    return hit[0]
+
+
+def new_masala(store: Store, op: dict) -> bool:
+    """**مسألة «هل» جديدةٌ من قسمة مسألة وصفٍ محجوبة** (D-151 §٤ ← D-160): سؤالُ «ما حالاتُ…؟» لا يُجاب برمز،
+    وصياغتُه ثنائياً تجمع أحوالاً في سؤالٍ واحدٍ مركّب ⇐ تُقسم مسائلَ «هل» كلٌّ منها سؤالٌ واحد. تُكتب المسألةُ
+    بنصّي عنوانها وسؤالها بلغتين (‏`machine` بصدق) **محجوبةً** (‏`value_question:held`) ووسمِ `split_from:<الأصل>`،
+    بلا قولٍ ولا متغيّر؛ وأقوالُها بعدُ `recast ingest` بجوابٍ `add` (مقتطفٌ حرفيٌّ من المخزن، INV-01) ثم ورقةٌ عمياء،
+    ورفعُ الحجب لـ`release` بعد التحكيم. ⛔ الأصلُ محجوبٌ، والمعرّفُ لم يُستعمل قطّ (INV-08)، والسؤالُ يمرّ بقواعد
+    المركّب (‏`lint_claims.compound_rules`، D-141) — وإلا رُفض. والتكرارُ بلا أثر."""
+    from .lint_claims import compound_rules
+    mid, old = op["masala"], op["split_from"]
+    if not str(op.get("why") or "").strip():
+        raise SystemExit(f"{mid}: `new_masala` بلا سببٍ صريح")
+    _, om = store.find(old, "Masala")
+    have = [r for r in store.all("Masala") if r["id"] == mid]
+    if have:
+        if f"{SPLIT_FROM}{old}" in have[0].get("tags", []):
+            return False      # طُبّق من قبل
+        raise SystemExit(f"{mid}: مسألةٌ قائمةٌ ليست من قسمة {old}")
+    if HELD not in om.get("tags", []) or om.get("status") == "retired":
+        raise SystemExit(f"{old}: لا يُقسم إلا سؤالُ وصفٍ محجوبٌ حيّ ({HELD})")
+    if not mid.startswith(f"masala:{store.pack}."):
+        raise SystemExit(f"{mid}: ليست من حزمة {store.pack}")
+    stem = mid[len("masala:"):]
+    tk, qk = f"text:{stem}.title", f"text:{stem}.q"
+    ids = [mid] + [f"{k}.{lang}" for k in (tk, qk) for lang in ("ar", "en")]
+    if taken := [i for i in ids if i in store.taken]:
+        raise SystemExit(f"{mid}: معرّفٌ استُعمل من قبل {taken} (INV-08)")
+    title, question = op.get("title") or {}, op.get("question") or {}
+    if not all(str(d.get(lang) or "").strip() for d in (title, question) for lang in ("ar", "en")):
+        raise SystemExit(f"{mid}: العنوانُ والسؤالُ بلغتين (ar · en) إلزاميّان")
+    if bad := compound_rules(question["ar"]):
+        raise SystemExit(f"{mid}: السؤالُ ليس «هل» بسيطاً: {bad} (D-141)")
+    f = _masala_file(store, mid, op.get("file"))
+
+    def text(key: str, kind: str, lang: str, body: str) -> dict:
+        return {"entity": "Text", "id": f"{key}.{lang}", "key": key, "owner_ref": mid, "kind": kind, "lang": lang,
+                "level": "student", "body": body.strip(), "provenance": "machine", "source_lang": "ar"}
+    m = {"entity": "Masala", "id": mid, "bab_id": om["bab_id"], "title_key": tk, "question_key": qk,
+         "status": "active", "variables": [], "tags": sorted({HELD, f"{SPLIT_FROM}{old}"})}
+    store.files[f] += [m] + [text(k, kind, lang, d[lang]) for k, kind, d in ((tk, "title", title),
+                                                                        (qk, "question", question))
+                             for lang in ("ar", "en")]
+    store.taken |= set(ids)
+    return True
+
+
+def split_masala(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
+    """**تقاعدُ مسألة الوصف المقسومة** (D-160): تصير `retired` بوسم `split_into:<م>` لكلّ مسألة «هل» قامت مقامها
+    (جديدةٍ من `new_masala` أو قائمةٍ تسأل الحالَ نفسَه)، وتُقاعَد دعاوى أقوالها الحيّة بسببٍ صريح ويُرفع صفُّ
+    جدولها، وبندُ نزاعها في الطابور يصير بنداً متقاعداً. ⛔ لا تُقسم إلا مسألةٌ محجوبة (لا يُشحن منها شيء)، ولا يُقاعَد
+    بالقسمة قولٌ مقبول (فوق R0): ذاك يُنقل بـ`rehome` أو يُقاعَد مكرَّراً بـ`duplicate` أولاً."""
+    _, m = store.find(op["masala"], "Masala")
+    why = str(op.get("why") or "").strip()
+    into = op.get("into") or []
+    out = {"retired": False, "claims": [], "qawls": []}
+    if not why:
+        raise SystemExit(f"{m['id']}: `split_masala` بلا سببٍ صريح")
+    if not isinstance(into, list) or not into or len(set(into)) != len(into) or m["id"] in into:
+        raise SystemExit(f"{m['id']}: `into` قائمةُ مسائلَ مختلفةٍ غيرِها")
+    if m.get("status") == "retired":
+        if {f"{SPLIT_INTO}{i}" for i in into} <= set(m.get("tags", [])):
+            return out        # طُبّق من قبل
+        raise SystemExit(f"{m['id']}: متقاعدةٌ من قبل بغير هذه القسمة")
+    if HELD not in m.get("tags", []):
+        raise SystemExit(f"{m['id']}: لا تُقسم إلا مسألةٌ محجوبة ({HELD})")
+    for i in into:
+        _, im = store.find(i, "Masala")
+        if im.get("status") == "retired":
+            raise SystemExit(f"{i}: لا تُقسم مسألةٌ إلى مسألةٍ متقاعدة")
+    alive = [q for q in store.all("Qawl") if q["masala_id"] == m["id"] and _live(store, q)]
+    if hi := [q["id"] for q in alive if q.get("trust", "R0") != "R0"]:
+        raise SystemExit(f"{m['id']}: قولٌ مقبولٌ لا يُقاعَد بالقسمة {hi} — انقله (`rehome`) أو قاعده مكرَّراً أولاً")
+    reason = f"قُسمت مسألتُه {m['id']} مسائلَ «هل»: {'، '.join(into)} — {why}"
+    for q in alive:
+        for k in _live(store, q):
+            _retire(k, stamp, reason)
+            out["claims"].append(k["id"])
+        store.drop_table_rows(q["id"])
+        out["qawls"].append(q["id"])
+        for r in queue:
+            if r.get("qawl") == q["id"] and r.get("why") == "النموذج الثاني لم يوافق":
+                r.update(why=SPLIT_RETIRED_ITEM, was="النموذج الثاني لم يوافق", split_into=into)
+    m["status"] = "retired"
+    m["tags"] = sorted(set(m.get("tags", [])) | {f"{SPLIT_INTO}{i}" for i in into})
+    for f in EXPLAIN_FIELDS:
+        m.pop(f, None)
+    out["retired"] = True
+    return out
 
 
 def set_rank(store: Store, op: dict) -> bool:
@@ -853,6 +966,17 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
                 touched.add(op["qawl"])
         elif kind == "retire_masala":
             stats["retired_masail"] += retire_masala(store, op, stamp)
+        elif kind == "new_masala":
+            if not guarded:
+                guard_before, guarded = _guards(load(base)), True
+            if new_masala(store, op):
+                stats.setdefault("new_masail", []).append((op["split_from"], op["masala"]))
+        elif kind == "split_masala":
+            r = split_masala(store, op, stamp, queue)
+            if r["retired"]:
+                stats.setdefault("split_masail", []).append((op["masala"], op["into"], r["claims"]))
+                stats["retired_masail"] += 1
+                touched |= set(r["qawls"])
         elif kind == "rank":
             stats["ranks"] += set_rank(store, op)
         elif kind == "split_var":
@@ -1010,6 +1134,10 @@ def _say(stats: dict) -> None:
         print(f"  أُضيف المتغيّر {v}")
     for q in stats.get("added", []):
         print(f"  قولٌ جديد {q} (R0 إلى الطابور)")
+    for old, new in stats.get("new_masail", []):
+        print(f"  مسألةٌ جديدةٌ محجوبة {new} (من قسمة {old})")
+    for old, into, claims in stats.get("split_masail", []):
+        print(f"  قُسمت {old} ⇐ {'، '.join(into)} (تقاعدت {len(claims)} دعوى)")
     print(f"✓ قيمةُ الجواب: {len(stats.get('valued', []))} قولاً · {stats.get('value_texts', 0)} نصَّ قيمةٍ صُحّح · "
           f"{len(stats.get('released', []))} مسألةً رُفع حجبُها")
     for q, r in stats["ranks_now"].items():
