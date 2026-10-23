@@ -522,6 +522,7 @@ claim:761e4b8f2a4bc9f9
 claim:76583f9d42fa1afb
 claim:76d7e57d2e45f22c
 claim:76f1aa8e72f75306
+claim:772f061901585dcc
 claim:77c080bb208a10e4
 claim:7895b41bcd4949a7
 claim:78d159ac5f676f46
@@ -2709,7 +2710,11 @@ qawl:faraid.b202.yithbat_nasab_wal_mirath_biiqrar_yaghtub_almuqir.hanbali
 qawl:faraid.b202.yithbat_nasab_wal_mirath_biiqrar_yaghtub_almuqir.other
 qawl:faraid.b206.acknowledging_two_brothers_consecutively_by_sole_son.hanbali
 qawl:faraid.b206.acknowledging_two_brothers_consecutively_by_sole_son.hanbali.2
+<<<<<<< HEAD
 qawl:faraid.b206.estate_division_with_missing_heir.hanafi
+=======
+qawl:faraid.b206.acknowledging_two_brothers_consecutively_by_sole_son.hanbali.3
+>>>>>>> origin/b206-holder
 qawl:faraid.b206.estate_division_with_missing_heir.hanbali
 qawl:faraid.b206.estate_division_with_missing_heir.hanbali.2
 qawl:faraid.b206.estate_division_with_missing_heir.other
