@@ -58,10 +58,13 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT, Corpus, load
 from .explain import FIGURES
+from .ingest import RUNNING_HEADER_RE
 from .value_questions import valued
 
 STORE = ROOT / "factory" / "store"
-HEADER = re.compile(r"المغني والشرح الكبير")
+# ترويسةُ الصفحة بقاعدة الإدخال نفسها (`ingest.RUNNING_HEADER_RE`): تلتقط رسمَ «المغنى» بالألف المقصورة وتفاوتَ
+# المسافات — كان هنا نمطٌ حرفيٌّ «المغني والشرح الكبير» يفوته ثلاثةُ رؤوسٍ باقيةٍ في النصّ (المغني ص74 وص104 وص189)
+HEADER = RUNNING_HEADER_RE
 # ‏`al-mughni-supp`: تصويرُ الطبعة نفسها لص122 وص123 من ج7 (D-157) — مفتاحُه مستقلّ، فلا تُقرأ مجاورتُه من مخزن المغني
 SOURCES = ("al-mughni", "bidayat-al-mujtahid", "al-mughni-supp")
 

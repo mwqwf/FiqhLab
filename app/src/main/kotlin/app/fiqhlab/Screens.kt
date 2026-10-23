@@ -84,6 +84,44 @@ fun skillParts(key: String): Pair<String, String> {
  * (\u200f\u0643\u0627\u0646 \u064a\u064f\u0639\u0631\u0636 \u00ab0/61\u00bb \u0644\u0645\u0635\u062f\u0631\u064d \u0628\u0644\u0627 \u0645\u062c\u0644\u064e\u0651\u062f \u2014 \u0631\u0642\u0645\u064c \u0644\u0627 \u0645\u0639\u0646\u0649 \u0644\u0647 \u064a\u0648\u0647\u0645 \u0627\u0644\u0642\u0627\u0631\u0626\u064e \u0628\u0645\u062c\u0644\u064e\u0651\u062f\u064d \u0623\u0648\u0644.)
  * \u0648\u0627\u0644\u0631\u0642\u0645\u064f \u0627\u0644\u0639\u0634\u0631\u064a\u064f\u0651 \u064a\u064f\u0642\u0635\u0651: \u0635\u0641\u062d\u0629\u064c \u00ab61.0\u00bb \u0644\u064a\u0633\u062a \u0635\u0641\u062d\u0629\u064b \u0641\u064a \u0643\u062a\u0627\u0628.
  */
+/**
+ * مسارُ الموضع للعرض وحده: «كتاب > باب». ⛔ لا يُمسّ `path` المحفوظ في الحزمة ولا معرّفاتُ المواضع.
+ *
+ * عناوينُ المتن في الطبعة تُطبع «(مسئلة) قال (والجدة ترث…)»، والعنوانُ المقروء يحمل أقواسَها مقلوبةً أو مبتورة:
+ * «مسئلة ) ( والوارث ثلاثة…» (لقطة المسألة 02-masala، 2026-10-23). فالقوسُ اليتيم (إغلاقٌ بلا فتحٍ قبله، أو فتحٌ
+ * بلا إغلاقٍ بعده) يصير فاصلاً «: » بين ما حوله، وتُنزع حولَه النقطُ والفواصل؛ والمتطابقُ يبقى، والعنوانُ المحاطُ
+ * كلُّه بقوسين أو بزخرفة «٭» يُجرَّد منهما. فيصير «مسئلة: والوارث ثلاثة ذوو فرض وعصبات وذوو رحم».
+ */
+fun displayPath(path: List<String>): String = path.map(::displaySegment).filter { it.isNotEmpty() }.joinToString(" > ")
+
+fun displaySegment(segment: String): String {
+    var s = segment.trim('٭', '*', ' ')
+    val open = ArrayDeque<Int>()
+    val orphan = mutableSetOf<Int>()
+    s.forEachIndexed { i, ch ->
+        if (ch == '(') open.addLast(i)
+        else if (ch == ')') { if (open.isEmpty()) orphan += i else open.removeLast() }
+    }
+    orphan += open
+    if (orphan.isEmpty()) {
+        while (s.length >= 2 && s.first() == '(' && closingOf(s) == s.length - 1) s = s.substring(1, s.length - 1).trim()
+        return s.trim()
+    }
+    val pieces = mutableListOf(StringBuilder())
+    s.forEachIndexed { i, ch -> if (i in orphan) pieces += StringBuilder() else pieces.last().append(ch) }
+    return pieces.map { it.toString().trim(' ', '.', ':', '،', '؛') }.filter { it.isNotEmpty() }.joinToString(": ")
+}
+
+/** موضعُ القوس المغلق لأوّل قوسٍ في النصّ، أو -1. */
+private fun closingOf(s: String): Int {
+    var depth = 0
+    s.forEachIndexed { i, ch ->
+        if (ch == '(') depth++ else if (ch == ')') depth--
+        if (depth == 0) return i
+    }
+    return -1
+}
+
 fun locusRef(vol: Any?, page: Any?): String {
     fun num(x: Any?): String? = when (x) {
         null -> null
@@ -383,7 +421,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                             val loci = q.strs("claims").mapNotNull { data.graph[it] }
                                 .flatMap { it.strs("locus_ids") }.mapNotNull { data.graph[it] }
                             (loci.firstOrNull { it.strOrNull("excerpt") != null } ?: loci.firstOrNull())?.let { l ->
-                                Text("${bidi(l.strs("path").joinToString(" > "))} · ${locusRef(l["vol"], l["page"])}",
+                                Text("${bidi(displayPath(l.strs("path")))} · ${locusRef(l["vol"], l["page"])}",
                                     Modifier.padding(top = Spacing.xs), style = MaterialTheme.typography.bodySmall)
                                 // المقتطف العربيّ الأصليّ في كلّ لغة (INV-11)
                                 l.strOrNull("excerpt")?.let { Text(quoted(it), style = MaterialTheme.typography.bodyMedium) }
@@ -455,7 +493,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                     // والرمزُ لا يُعرض للقارئ (INV-11). يُبنى السطرُ من صاحب القول وحكمه المترجَم.
                     Text("${bidi(lead(name(q)))}: ${t.ruling(q, ui.lang)}")
                     c.strs("locus_ids").mapNotNull { data.graph[it] }.forEach { l ->
-                        Text("${bidi(l.strs("path").joinToString(" > "))} · ${locusRef(l["vol"], l["page"])}",
+                        Text("${bidi(displayPath(l.strs("path")))} · ${locusRef(l["vol"], l["page"])}",
                              style = MaterialTheme.typography.bodySmall)
                         l.strOrNull("excerpt")?.let { Text(quoted(it)) } // المقتطف العربي الأصلي في كل لغة (INV-11)
                     }

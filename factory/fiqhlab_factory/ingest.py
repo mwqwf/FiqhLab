@@ -24,11 +24,27 @@ RUNNING_HEADER_RE = re.compile(r"المغن[يى]\s*والشرح\s*الكبير"
 # وتوقيعُ الملزمة أسفلَ أوّل صفحاتها: «( الجزء السابع )» ورقمُها «( V )» (‏٧ مقروءاً لاتينيّاً) — المغني ص49 وص161 وص177
 SIGNATURE_RE = re.compile(r"^الجزء\s+\S+$")
 ARABIC_LETTER_RE = re.compile(r"[\u0621-\u064A]")
+# سطرُ متنٍ يبدأ بحرفٍ عربيٍّ غيرِ مقوَّس ثم يفتح قوساً لآيةٍ أو اقتباسٍ فيه نصّ: «والزوجة ثبت بقوله تعالى ( ولهن الربع مما تركتم )»
+INLINE_QUOTE_RE = re.compile(r"^[\u0621-\u064A][^()﴿﴾]*?[(﴿]\s*[^()﴿﴾\s]")
 
 
-def heading(line: str) -> tuple[str, str] | None:
+def inline_quote(line: str) -> bool:
+    """السطرُ متنٌ فيه اقتباسٌ مقوَّسٌ لا عنوان (عيب ص63 من المغني، 2026-10-23).
+
+    `heading` يعدّ السطرَ القصيرَ الذي فيه قوسٌ «مؤطّراً» إذا لم يزد على نصّه المجرَّد بأكثر من حرفين، فسطرُ
+    «والزوجة ثبت بقوله تعالى ( ولهن الربع مما تركتم )» — وآخرُه قوسُ الآية — صار باباً ومسارَ ما يليه.
+    والعنوانُ المؤطَّر يُفتح بقوسه أو زخرفته؛ أمّا سطرٌ أوّلُه نصٌّ غيرُ مقوَّس وأوّلُ قوسٍ فيه فتحٌ يليه نصّ
+    فاقتباسٌ في أثناء الكلام. ⛔ يُستثنى ما أوّلُه كلمةٌ بنيويّة («فصل ( في كذا )»، «باب …»: `STRUCTURAL_RE`)،
+    وما بعد الزخرفة «ه» يُفحص كذلك. ولا يمسّ رأسَ الصفحة («موضوع (المغني والشرح الكبير)») فيُفحص بعده.
+    """
+    core = ORNAMENT_RE.match(line.strip()).group(1).strip()
+    return bool(INLINE_QUOTE_RE.match(core)) and not STRUCTURAL_RE.match(core)
+
+
+def heading(line: str, aside_guard: bool = True) -> tuple[str, str] | None:
     """(kind, title) إن كان السطر عنواناً: kitab لـ«كتاب …»، وbab لما أحاطته أقواس أو نجوم أو زخرفة،
-    وheader لرأس الصفحة الجاري (`running_header`): يُطوى من النصّ كالعنوان ولا يغيّر المسار."""
+    وheader لرأس الصفحة الجاري (`running_header`): يُطوى من النصّ كالعنوان ولا يغيّر المسار.
+    `aside_guard=False` = سلوكُ ما قبل إصلاح الاقتباس المقوَّس (`inline_quote`) — لـ`repath` وحده."""
     raw = line.strip()
     inner = re.sub(r"[\s0-9٠-٩۰-۹]+$", "", ORNAMENT_RE.match(raw).group(1).strip(FRAME)).strip(FRAME)
     if not inner or inner.startswith("بسم الله") or re.search(r"[0-9٠-٩۰-۹]", inner):
@@ -39,7 +55,11 @@ def heading(line: str) -> tuple[str, str] | None:
     if framed and len(inner.split()) <= 10 and raw.lstrip(FRAME + "ه")[:1] and inner and not inner.endswith(("?", "؟")):
         stripped = raw.strip(FRAME + "ه ")
         if stripped == inner or len(stripped) - len(inner) <= 2:
-            return ("header" if running_header(inner) else "bab"), inner
+            if running_header(inner):
+                return "header", inner
+            if aside_guard and inline_quote(raw):
+                return None
+            return "bab", inner
     return None
 
 
@@ -96,13 +116,14 @@ def page_number(label: str) -> int | None:
 
 def segments(pages: list[dict], margin_origin: str = "modern_addition",
              pinned: dict[int, int] | None = None, quote_guard: bool = True,
-             header_guard: bool = True) -> list[dict]:
+             header_guard: bool = True, aside_guard: bool = True) -> list[dict]:
     """يحوّل الصفحات المرتبة إلى مقاطع؛ العناوين تغيّر المسار، والمقطع = ما بين عنوانين في الصفحة.
 
     `pinned` = {الورقة: الصفحةُ المطبوعة المتحقَّقة بصرياً} من `qa/repaginate.jsonl` (D-154): تُقدَّم على الإزاحة.
     `quote_guard=False` = سلوكُ ما قبل 2026-10-23 (تتمّةُ القوس عنوان) — لا يستعمله إلا `repath` ليتحقّق أنّ
     وصفةَ الإدخال تعيد المخزنَ القائمَ بايتاً ببايت قبل أن يستبدله.
     `header_guard=False` = سلوكُ ما قبل إصلاح رأس الصفحة (2026-10-23): الرأسُ الجاري عنوانُ باب — لـ`repath` كذلك.
+    `aside_guard=False` = سلوكُ ما قبل إصلاح الاقتباس المقوَّس (`inline_quote`، ص63 من المغني) — لـ`repath` كذلك.
     """
     kitab, bab = "مقدمة", ""
     out: list[dict] = []
@@ -133,7 +154,7 @@ def segments(pages: list[dict], margin_origin: str = "modern_addition",
         for line in (p.get("body") or "").splitlines():
             if not line.strip():
                 continue
-            h = heading(line)
+            h = heading(line, aside_guard)
             if h and h[0] == "header" and not header_guard:
                 h = ("bab", h[1])
             if h and not (quote_guard and h[0] in ("bab", "header") and continues_quote(line, prev, depth)):
