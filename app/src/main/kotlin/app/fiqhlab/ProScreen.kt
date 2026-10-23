@@ -48,10 +48,10 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
     // إشعارُ زيارةٍ سابقة لا يُعرض كأنه جوابُ الآن: يُمسح عند فتح الشاشة
     LaunchedEffect(Unit) { billing.clearNotice(); billing.refresh(ui.prefs) }
     LaunchedEffect(plan) { ui.plan = plan }      // الشراء يظهر أثره في كل الشاشات بلا إعادة تشغيل
-    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
-        TextButton(back) { Text(stringResource(R.string.back)) }
-        Title(stringResource(R.string.pro_title))
-        Text(stringResource(R.string.plan_label, codeText("plan", plan.name.lowercase())))
+    Page(stringResource(R.string.pro_title), back) { pad ->
+    Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
+        Spacer(Modifier.height(Spacing.l))
+        NoticeBar(stringResource(R.string.plan_label, codeText("plan", plan.name.lowercase())))
 
         Section(stringResource(R.string.pro_free_forever))
         Feature.entries.filter { !it.pro && it.shipped }.forEach { Text("• " + codeText("feature", it.name.lowercase())) }
@@ -85,6 +85,8 @@ fun ProScreen(ui: UiState, back: () -> Unit) {
         Text(stringResource(R.string.terms_body))
         Spacer(Modifier.height(Spacing.s))
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(Spacing.xl))
+    }
     }
 }
 

@@ -139,6 +139,7 @@ fun Context.findActivity(): Activity? =
 
 sealed interface Screen {
     data object Tabs : Screen
+    data class Bab(val id: String) : Screen
     data class Masala(val id: String) : Screen
     data class Lab(val masalaId: String?, val targeted: Boolean = false) : Screen
     data object Faraid : Screen
@@ -185,20 +186,26 @@ private fun AppBody(data: Loaded, ui: UiState) {
     BackHandler(stack.size > 1) { back() }
     if (data.manifest.dev) DevBanner()
     when (val s = stack.last()) {
+        is Screen.Bab -> BabScreen(data, ui, s.id, go, back)
         is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
         is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
         Screen.Faraid -> FaraidScreen(ui, back)
         Screen.Pro -> ProScreen(ui, back)
-        Screen.Tabs -> Scaffold(bottomBar = {
-            NavigationBar {
-                TABS.forEachIndexed { i, (label, icon) ->
-                    // الوسمُ ظاهرٌ بجوار الأيقونة، فلا وصفَ مكرّراً لقارئ الشاشة
-                    NavigationBarItem(selected = tab == i, onClick = { tab = i },
-                        icon = { Icon(painterResource(icon), contentDescription = null) },
-                        label = { Text(stringResource(label)) })
+        // الهيكلُ الجذريّ (نمط «منبر» و«مصحفك»): شريطٌ علويٌّ بعنوان التبويب (والمرجعُ باسم التطبيق)،
+        // وشريطٌ سفليٌّ بتبويباتٍ موسومةٍ دائماً، ولا سهمَ رجوعٍ في الجذر
+        Screen.Tabs -> Scaffold(
+            topBar = { AppBar(stringResource(if (tab == 0) R.string.app_name else TABS[tab].first)) },
+            bottomBar = {
+                NavigationBar {
+                    TABS.forEachIndexed { i, (label, icon) ->
+                        // الوسمُ ظاهرٌ بجوار الأيقونة، فلا وصفَ مكرّراً لقارئ الشاشة
+                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, alwaysShowLabel = true,
+                            icon = { Icon(painterResource(icon), contentDescription = null) },
+                            label = { Text(stringResource(label)) })
+                    }
                 }
-            }
-        }) { pad ->
+            },
+        ) { pad ->
             Column(Modifier.padding(pad)) {
                 when (tab) {
                     0 -> ReferenceTab(data, ui, go)

@@ -449,4 +449,16 @@
     <string name="update_reason_network_cut">انقطعت الشبكة أثناء التنزيل</string>
     <string name="update_reason_chunk_hash">جزءٌ منزَّل لا يطابق بصمته فرُفض</string>
     <string name="update_reason_graph_hash">المحتوى المركَّب لا يطابق بصمة البيان فرُفض</string>
+    <string name="start_session_hint">خمسة تمارين من كل الأبواب</string>
+    <string name="practice_mistakes_hint">على أضعف مهاراتك</string>
+    <string name="page_ref">ص %1$s</string>
+    <string name="vol_page_ref">ج %1$s ص %2$s</string>
+    <plurals name="masail_count">
+        <item quantity="zero">لا مسائل</item>
+        <item quantity="one">مسألة واحدة</item>
+        <item quantity="two">مسألتان</item>
+        <item quantity="few">%d مسائل</item>
+        <item quantity="many">%d مسألة</item>
+        <item quantity="other">%d مسألة</item>
+    </plurals>
 </resources>

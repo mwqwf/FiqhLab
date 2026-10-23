@@ -3,6 +3,6 @@
      التطبيق فوق Compose، وتومض النافذةُ بيضاءَ في الوضع الداكن. اللونُ خلفيةُ FiqhTheme (Theme.kt). -->
 <resources>
     <style name="Theme.FiqhLab" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#FAF7F0</item>
+        <item name="android:windowBackground">#F8F6F1</item>
     </style>
 </resources>

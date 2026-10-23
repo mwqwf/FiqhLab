@@ -152,7 +152,7 @@ Reference and search are free and unlimited, with daily exercises. Pro unlocks u
 | الأيقونة 512 | `store_assets/icon_512_rgba.png` | `python scripts/gen_store_assets.py` (من المصدر المعتمد ببصمته، بلا شبكة) |
 | الغلاف 1024×500 | `store_assets/feature_1024x500.png` | الأمر نفسه |
 | أيقونة التطبيق | `app/src/main/res/mipmap-*/ic_launcher.png` | الأمر نفسه (ويُشار إليها في البيان) |
-| ست لقطات 1080×1920 (نسبة 1.78 ≤ 2:1) | `store_assets/screenshots/01…06` | `StoreShotsTest` بـ`FIQHLAB_RECORD=1 ./gradlew :app:testDebugUnitTest` — من حزمة faraid المشحونة، بحالة المجاني إلا `04` (2026-10-22) |
+| ست لقطات 1080×1920 (نسبة 1.78 ≤ 2:1) | `store_assets/screenshots/01…06` | `StoreShotsTest` بـ`FIQHLAB_RECORD=1 ./gradlew :app:testDebugUnitTest` — من حزمة faraid المشحونة، بحالة المجاني إلا `04` (أُعيدت 2026-10-23 بالهويّة الجديدة D-173) |
 | ست لقطات إنجليزية 1080×1920 RGB لصفحة en-US | `store_assets/screenshots_en/01…06` | `StoreShotsTest` نفسه (`sixEnglishStoreShotsFromTheShippedPack`) من حزمة faraid المشحونة — ⛔ لا من `qa/screenshots` (حزمة dev) |
 
 **ما تعرضه اللقطات بالترتيب** (كما يلتقطها `StoreShotsTest` بأسماء ملفّاتها): (١) `01-reference` تبويب المرجع
