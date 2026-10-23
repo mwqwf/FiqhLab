@@ -8,11 +8,11 @@
   },
   {
    "path": "chunks/g.001",
-   "sha256": "120723063c60f5161d0e831428686d04ee13be2624d98b75a885f7ec56f55b16"
+   "sha256": "66fd70ecd89fa7a30992b1a28583b56e781df72b1d167d93dc57e62aa4b6a52a"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "219806b16441eafb8f1c70fba013f466a2de6b0d11993cd55ab9961f0a088873"
+   "sha256": "40505fe8265a6c7f06f881ce8b18407cbdfbe3f7e92f05b511bd9d0842821966"
   },
   {
    "path": "chunks/g.003",
@@ -55,7 +55,7 @@
  "engine_min": 1,
  "id": "faraid",
  "license_ok": true,
- "sha256": "4b064c7c5f996bb20a78848df1a9e55f3e45c3ec58b8d7600ed0992934593fa0",
+ "sha256": "1274cf2fe0b948a8a505e19a75504b29d0d9fc26a0a16ab1a5d75a8db86c9a4c",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
