@@ -759,6 +759,16 @@ class NeighborPageTest(unittest.TestCase):
         self.assertTrue(any(x["neighbor_of"] for x in need))
 
 
+    def test_the_second_half_of_a_boundary_pair_is_fetched_too(self):
+        """claim:a2b5d3c9ff3312c3 (b206، ص209/210): ورقةُ الشطر الثاني (‏`page2`/`excerpt2`) لم تكن تُجلب فبقي بلا صورة."""
+        leaves = {"src:al-mughni": ("arch", {209: [{"leaf": 213, "text": "قال محمد بن الحسن القول قول من المال في يده"}],
+                                             210: [{"leaf": 214, "text": "فانه لا ينبغى للقاضي أن يحول المال عن موضعه"}]})}
+        r = {"claim": "claim:x", "source": "src:al-mughni", "page": 209, "holder": "محمد بن الحسن",
+             "excerpt": "القول قول من المال في يده", "page2": 210, "excerpt2": "لا ينبغى للقاضي أن يحول المال"}
+        need = av.leaves_needed("faraid", pool=[r], leaves=leaves, base=Path("/nonexistent"))
+        self.assertIn(214, {x["leaf"] for x in need})
+
+
 class D134ForgeryTest(unittest.TestCase):
     """⛔⛔ D-134: مزوّراتٌ مرّت في faraid.v2 وهي صادقةٌ على الصفحة أو على سؤالٍ لا يُجاب بنعم/لا — عطبُ المسطرة.
     كلُّ اختبارٍ هنا مبنيٌّ على حالةٍ قُرئت بعينها في الورقة، ويُطبَّق على النوع كلّه لا على الحالة."""

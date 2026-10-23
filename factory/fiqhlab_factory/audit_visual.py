@@ -917,7 +917,10 @@ def leaves_needed(pack: str, pool: list[dict] | None = None, leaves: dict | None
         # والمجاورةُ عند حدّ الصفحة (D-128) تُجلب مع ورقة الموضع، فالمزوّدُ الملفّيّ لا يبلغ الشبكة
         nb = neighbor_leaf(segs, leaf, r.get("excerpt", ""), r.get("holder") or "", known.get(r.get("source", "")),
                            body.get(r.get("source", "")), supp.get(r.get("source", "")))
-        for lf, own in ((leaf, 1), (nb, 0)):
+        # وزوجُ الحدّ (‏`page2`/`excerpt2`): ورقةُ شطره الثاني تُعرض مع الموضع، فتُجلب معه
+        lf2 = (leaf_for(by_page.get(r.get("page2")) or [], r.get("excerpt2", ""))
+               if r.get("page2") is not None and r.get("excerpt2") else None)
+        for lf, own in ((leaf, 1), (nb, 0), (lf2, 1)):
             if lf is None or is_supp(lf):   # المكمِّلةُ مودَعةٌ في المستودع ببصمتها، لا تُجلب من أرشيف المصدر
                 continue
             key = (archive, lf)
