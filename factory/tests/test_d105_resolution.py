@@ -243,7 +243,14 @@ class CorpusAfterResolution(unittest.TestCase):
             m = self.c.entities[f"masala:faraid.{old}"]
             self.assertEqual("retired", m["status"])
             self.assertIn(f"merged_into:masala:faraid.{kept}", m["tags"])
-            self.assertEqual("active", self.c.entities[f"masala:faraid.{kept}"]["status"])
+            # الباقيةُ قد تُدمج بعدُ في توأمٍ أوفى (D-1xx-held-g1: b58 ⇐ b295): تُتبع السلسلةُ حتى مسألةٍ حيّة
+            k, seen = self.c.entities[f"masala:faraid.{kept}"], set()
+            while k["status"] == "retired" and k["id"] not in seen:
+                seen.add(k["id"])
+                nxt = [t[len("merged_into:"):] for t in k.get("tags", []) if t.startswith("merged_into:")]
+                self.assertEqual(1, len(nxt), f"{k['id']}: متقاعدةٌ بلا مسألةٍ باقيةٍ واحدة")
+                k = self.c.entities[nxt[0]]
+            self.assertEqual("active", k["status"])
 
     def test_no_condition_reads_a_value_its_variable_does_not_declare(self):
         """التصادمان المقيسان (ص78 وص292) لا يعودان."""
