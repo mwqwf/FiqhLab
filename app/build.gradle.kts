@@ -13,8 +13,9 @@ android {
         applicationId = "com.ali.fiqhlab"
         minSdk = 23
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.2.2"
+        // 0.3.0 (6): هويّةٌ بصريّة جديدة (D-173) وتقليصُ الحجم بـR8 (D-174)؛ 0.2.2 (5) لم يُرفع.
+        versionCode = 6
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -33,6 +34,18 @@ android {
     }
 
     buildFeatures { compose = true }
+
+    // ⚖️ الخفّة (D-174): كان الإصدارُ يُشحن بلا R8 فيحمل 24 م.ب من dex خام (10.2 م.ب APK). التقليصُ
+    //    والتحسينُ يحذفان ما لا يُستدعى من Compose والفوترة والمكتبات. ولا انعكاسَ في الشيفرة (المحلّل
+    //    `engine.Json` يدويّ)، والنصوصُ المقروءة بالاسم محفوظةٌ في `res/raw/keep.xml`، وقواعدُ الفوترة
+    //    تأتي مع مكتبتها؛ وأرقامُ الأسطر تبقى لقراءة تتبّع الأعطال (`proguard-rules.pro`).
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
 
     // MC.6: لقطاتٌ على JVM بـRobolectric — تحتاج موارد أندرويد في اختبار الوحدة.
     // ⛔ وRoborazzi **معطَّلٌ افتراضاً** (‏`captureRoboImage` لا تكتب شيئاً) حتى يُطلب صراحةً
