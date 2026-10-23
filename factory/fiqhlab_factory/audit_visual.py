@@ -19,6 +19,7 @@
   python -m fiqhlab_factory.audit_visual run <ورقة> [--limit N]
   python -m fiqhlab_factory.audit_visual report <ورقة>
   python -m fiqhlab_factory.audit_visual census <pack> [--dry-run] [--provider <مجلد>]   # التعدادُ الشامل (D-141)
+  python -m fiqhlab_factory.audit_visual census-recheck <pack> [--claims ID,…] [--reason "…"] [--restore ID,…] [--open-only] [--dry-run]   # D-152
   python -m fiqhlab_factory.audit_visual leaves <pack>                  # الأوراقُ المطلوبة للجلب المسبق
   python -m fiqhlab_factory.audit_visual fetch-leaves <pack> [--workers 4] [--timeout 60] [--deadline 600]
 
@@ -1372,6 +1373,37 @@ def _withdraw(row: dict, reason: str) -> None:
                 "_case": None, "legacy": None})
 
 
+def _forgery_for(chunk: list[str], real: dict, sources: list[str], rnd: random.Random, start: int,
+                 used_forge: set, pool: list[dict], ctx: dict) -> dict | None:
+    """مزوّرةُ دفعةٍ واحدة (التعدادُ ومراجعتُه بالمسطرة نفسها): من بندٍ له صورةٌ ليس في الدفعة ولا من مسألةِ أحد
+    بنودها، والنوعُ بالتناوب من `start`، وزوجُ (الأصل، النوع) لا يتكرّر. أو None إن تعذّرت."""
+    masalas = {real[c].get("masala") for c in chunk}
+    cands = [c for c in sources if c not in chunk and real[c].get("masala") not in masalas]
+    for off in range(len(FORGE_KINDS)):
+        kind = FORGE_KINDS[(start + off) % len(FORGE_KINDS)]
+        for c in rnd.sample(cands, len(cands)):
+            if (c, kind) in used_forge:
+                continue
+            f = {k: v for k, v in real[c].items() if k not in ("withdrawn", "legacy", "rechecks")}
+            if forge(f, kind, rnd, pool, ctx):
+                f.update({"_forge": kind, "forged_from": c, "verdict": None, "by": "", "note": "",
+                          "file_sha256": None})
+                used_forge.add((c, kind))
+                return f
+    return None
+
+
+def _page_texts(real: dict, leaves: dict) -> dict:
+    """نصُّ المخزن لورقة كلّ بندٍ وما حولها — تحتاجه مزوّرةُ القائل (D-134)."""
+    texts = {src: _leaf_texts(bp) for src, (_, bp) in leaves.items()}
+    page_text = {}
+    for c, r in real.items():
+        lt, lf = texts.get(r.get("source", ""), {}), r.get("_leaf")
+        if lf is not None and lt.get(lf):
+            page_text[c] = " ".join(lt.get(x, "") for x in {lf, lf - 1, lf + 1, r.get("_leaf2")} if x is not None)
+    return page_text
+
+
 def census(pack: str, provider: Path | None = None, out_dir: Path | None = None, dry_run: bool = False,
            pool: list[dict] | None = None, leaves_index: dict | None = None, fetch=None,
            titles: dict | None = None, ar: dict | None = None, ctx: dict | None = None,
@@ -1492,13 +1524,7 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     used_forge = {(r.get("forged_from"), r.get("_forge")) for r in rows if r.get("_forge")}
     if ctx is None:
         ctx = _forge_ctx(base) if given is None else _pool_ctx(pool)
-    texts = {src: _leaf_texts(bp) for src, (_, bp) in leaves.items()}
-    page_text = {}
-    for c, r in real.items():
-        lt, lf = texts.get(r.get("source", ""), {}), r.get("_leaf")
-        if lf is not None and lt.get(lf):
-            page_text[c] = " ".join(lt.get(x, "") for x in {lf, lf - 1, lf + 1, r.get("_leaf2")} if x is not None)
-    ctx = {**ctx, "page_text": page_text}
+    ctx = {**ctx, "page_text": _page_texts(real, leaves)}
     sources = [c for c in sorted(now) if now[c][0]]   # بنودٌ لها صورة: منها تُصنع المزوّرة
     writes: list[tuple[str, str, list[bytes], str]] = []
     for i in range(0, len(need), CENSUS_REAL):
@@ -1506,23 +1532,7 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
         label = f"k{nxt:03d}"
         nxt += 1
         rnd = random.Random(f"census:{pack}:{label}")
-        masalas = {real[c].get("masala") for c in chunk}
-        cands = [c for c in sources if c not in chunk and real[c].get("masala") not in masalas]
-        forged = None
-        for off in range(len(FORGE_KINDS)):
-            kind = FORGE_KINDS[(nxt + off) % len(FORGE_KINDS)]
-            for c in rnd.sample(cands, len(cands)):
-                if (c, kind) in used_forge:
-                    continue
-                f = {k: v for k, v in real[c].items() if k not in ("withdrawn", "legacy")}
-                if forge(f, kind, rnd, pool, ctx):
-                    forged = f
-                    f.update({"_forge": kind, "forged_from": c, "verdict": None, "by": "", "note": "",
-                              "file_sha256": None})
-                    used_forge.add((c, kind))
-                    break
-            if forged:
-                break
+        forged = _forgery_for(chunk, real, sources, rnd, nxt, used_forge, pool, ctx)
         if forged is None:
             raise SystemExit(f"✗ لم تُصنع مزوّرةٌ للدفعة {label} — دفعةٌ بلا معايرةٍ لا تُعرض، ووقفُها أسلم")
         fcid, fimg, fprompt = _case_of(forged, leaves, titles, ar, fetch)
@@ -1568,6 +1578,279 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     return stats
 
 
+# ─────────────────────────────── مراجعةُ حكم التعداد (D-152) ───────────────────────────────
+# ⛔⛔ التعدادُ يأخذ أوّلَ حكمٍ لكلّ حالة، ولا يُعاد سؤالُ حكمٍ من دفعةٍ موثوقة (لا تسوّقَ للأحكام). لكنّ المدقّق
+# يخطئ، وقد يشهد نصُّ المخزن للدعوى بخلاف حكمه. فالمراجعةُ **بابٌ ضيّقٌ بأمرٍ صريحٍ وسببٍ مسجَّل**، لا تمحو الحكمَ
+# الأوّل (يبقى في `rechecks[].prior` وفي `withdrawn` إن نُقض)، ولا تنقضه إلا **بحكمين مستقلّين متّفقين من دفعتين
+# موثوقتين مختلفتين** (ملفّا أجوبةٍ مختلفان)؛ وإن اختلفا بقي الحكمُ الأوّل. ودفعتُها كدفعة التعداد: أربعُ حقيقيّاتٍ
+# (الدعاوى المراجَعة ومعها «حشوٌ» من دعاوى حُكم لها `correct` موثوقاً، لا يُمسّ حكمُها) ومزوّرةٌ جديدة.
+RECHECK_ROUNDS = audit.RECHECK_ROUNDS
+
+
+def recheck_path(pack: str, out: Path | None = None) -> Path:
+    """سجلُّ دفعات المراجعة: صفٌّ لكلّ حالةٍ فيها (المراجَعة · الحشو · المزوّرة بـ`_forge`) — ⛔ لا يُقرأ قبل الاستيراد."""
+    return (out or AUDITS) / f"{pack}.recheck.jsonl"
+
+
+def recheck_case(label: str, cid: str) -> str:
+    """معرّفُ حالة المراجعة: الحالةُ نفسُها (التعليمةُ والصورةُ اللتان يراهما الوكيلُ لا تتغيّران) في دفعة مراجعةٍ
+    بعينها — فلا يُعاد إليها حكمُ التعداد المخزّن (المزوّدُ يقبل أوّلَ حكمٍ لكلّ معرّف)."""
+    return hashlib.sha256(f"recheck:{label}:{cid}".encode("utf-8")).hexdigest()[:16]
+
+
+def _settled(r: dict) -> bool:
+    """حكمُ تعدادٍ مستقرّ: من دفعةٍ موثوقة، أو حكمٌ مخزّنٌ موثوق، أو مراجعةٌ مقبولة."""
+    return r.get("verdict") in VERDICTS and r.get("batch_state") in ("trusted", "legacy", "recheck")
+
+
+def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "", restore: list[str] | None = None,
+                   provider: Path | None = None, out_dir: Path | None = None, dry_run: bool = False,
+                   pool: list[dict] | None = None, leaves_index: dict | None = None, fetch=None,
+                   titles: dict | None = None, ar: dict | None = None, ctx: dict | None = None,
+                   base: Path | None = None, rank: bool = True, build: bool = True) -> dict:
+    """مراجعةُ أحكام التعداد لدعاوى بعينها (D-152) — حتميّةٌ بلا نموذج، كلَّ مرّةٍ بالترتيب:
+
+    (١) تُسوّى دفعاتُ المراجعة المفتوحة التي اكتملت أجوبتُها: موثوقةٌ إن حكم فيها ملفٌّ واحد وفيها مزوّرةٌ كُشفت؛
+    (٢) مراجعةٌ لها دورتان موثوقتان (الأوليان): متّفقتان ⇐ **تُقبل** (يُنقض الحكمُ الأوّل أو يُثبت، والأوّلُ أثرٌ)،
+        مختلفتان ⇐ **تُرفض** ويبقى الحكمُ الأوّل؛ ودورةٌ غيرُ موثوقة لا يُقبل منها شيءٌ وتُعوَّض بدفعةٍ جديدة؛
+    (٣) `claims` تُطرح أحكامُها للمراجعة بـ`reason` (لازم)، ولا يُطرح إلا حكمٌ مستقرّ لا مراجعةَ مفتوحةً عليه؛
+    (٤) لكلّ مراجعةٍ مفتوحة ما ينقصها من الدورات دفعاتٌ جديدة `rNNN`، وتُكتب حالاتُها موسومةً للمزوّد؛
+        (و`build=False` ‏— `--open-only` — يطرح ولا يبني، لتُطرح دعاوى بأسبابٍ مختلفة ثم تُجمع في دفعاتٍ واحدة)؛
+    (٥) `restore`: دعوى متقاعدةٌ قُبلت مراجعتُها `correct` ⇐ تعود `active` (وغيرُ ذلك يُرفض). ⛔ لا تعود دعوى
+        بغير هذا الأمر الصريح، فلا تُشحن قبل حكمٍ موثوق: ما دامت متقاعدةً لا تدخل الحزمةَ بأيّ طريق (ولا العيّنة).
+    """
+    from .file_provider import verdicts, write_case
+    out = out_dir or AUDITS
+    d = provider or Path(os.environ.get("FIQHLAB_FILE_PROVIDER") or ROOT / "ops" / "file_provider")
+    if not d.is_absolute():
+        d = Path.cwd() / d
+    path = audit.census_path(pack, out)
+    if not path.exists():
+        raise SystemExit(f"✗ لا ورقةَ تعدادٍ {path.name} — المراجعةُ لحكمٍ قائم")
+    head, rows = read_sheet(path)
+    if (head.get("tool"), head.get("forgery"), head.get("auditor")) != (TOOL, FORGERY, AUDITOR):
+        raise SystemExit(f"✗ ورقةُ التعداد {path.name} بآلةٍ أخرى — لا تُراجع بآلةٍ غير آلتها (D-128)")
+    lpath = recheck_path(pack, out)
+    if lpath.exists():
+        lhead, ledger = read_sheet(lpath)
+    else:
+        lhead = {"_audit": pack, "kind": "recheck", "tool": TOOL, "forgery": FORGERY, "auditor": AUDITOR,
+                 "rounds": RECHECK_ROUNDS, "census": path.name, "created": time.strftime("%Y-%m-%d"),
+                 "howto": "census-recheck ثم file_provider export --only r ثم وكيلٌ لكلّ دفعة ثم import ثم "
+                          "census-recheck — ولا تقرأ هذا السجلَّ ولا حالاتِه قبل الاستيراد (فيه _forge)"}
+        ledger = []
+    store = verdicts(d)
+    real = {r["claim"]: r for r in rows if not r.get("_forge")}
+    today = time.strftime("%Y-%m-%d")
+    stats = {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0,
+             "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+
+    # (١) تسويةُ دفعات المراجعة المفتوحة
+    groups: dict[str, list[dict]] = {}
+    for m in ledger:
+        if m.get("state") == "open":
+            groups.setdefault(m["batch"], []).append(m)
+    for label, members in sorted(groups.items()):
+        got = [store.get(m["_case"]) for m in members]
+        if not all(got):
+            stats["waiting_batches"] += 1
+            continue
+        for m, g in zip(members, got):
+            m.update({"verdict": g["verdict"], "note": g.get("why", ""), "file_sha256": g.get("file_sha256")})
+        ok = audit._batch_ok(members)
+        forged = [m for m in members if m.get("_forge")]
+        for m in members:
+            m["state"] = "trusted" if ok else "untrusted"
+        stats["settled_trusted" if ok else "settled_untrusted"] += 1
+        for m in members:
+            if m.get("role") != "target":
+                continue
+            rq = (real[m["claim"]].get("rechecks") or [None])[-1]
+            for x in (rq or {}).get("rounds") or []:
+                if x.get("batch") == label:
+                    x.update({"state": m["state"], "verdict": m["verdict"], "note": m["note"],
+                              "file_sha256": m["file_sha256"], "forged": len(forged),
+                              "forged_caught": sum(1 for f in forged if f.get("verdict") == "wrong")})
+
+    # (٢) حسمُ المراجعات التي اكتملت دورتاها الموثوقتان
+    for c, r in sorted(real.items()):
+        if not audit.recheck_open(r):
+            continue
+        rq = r["rechecks"][-1]
+        good = [x for x in rq["rounds"] if x.get("state") == "trusted"][:RECHECK_ROUNDS]
+        if len(good) < RECHECK_ROUNDS:
+            continue
+        vs = {x["verdict"] for x in good}
+        rq["closed"] = today
+        if len(vs) != 1 or len({x.get("file_sha256") for x in good}) != RECHECK_ROUNDS \
+                or any(x.get("_cid") != r.get("_cid") for x in good):
+            rq.update({"state": "rejected",
+                       "why": "حكمان غيرُ متّفقين (أو ملفٌّ واحدٌ أو حالةٌ أخرى) من دفعتي المراجعة ⇒ يبقى الحكمُ الأوّل"})
+            stats["rejected"] += 1
+            continue
+        v = vs.pop()
+        prior = rq["prior"]
+        if v != prior.get("verdict"):
+            r.setdefault("withdrawn", []).append(
+                {k: prior.get(k) for k in ("batch", "batch_state", "verdict", "note", "file_sha256", "_case")}
+                | {"reason": f"نقضته مراجعةُ التعداد (D-152) بحكمين متّفقين «{v}»: {rq['reason']}"})
+        rq.update({"state": "accepted", "verdict": v})
+        r.update({"verdict": v, "by": f"machine:{MODEL_TAG}", "batch_state": "recheck",
+                  "note": " · ".join(x.get("note", "") for x in good)})
+        stats["accepted"] += 1
+
+    # (٣) طلباتُ المراجعة الجديدة
+    for c in claims or []:
+        r = real.get(c)
+        if r is None:
+            raise SystemExit(f"✗ {c} ليست في ورقة التعداد {path.name}")
+        if not reason.strip():
+            raise SystemExit("✗ لا مراجعةَ بلا سببٍ مسجَّل (--reason)")
+        if audit.recheck_open(r):
+            print(f"→ {c}: مراجعتُه مفتوحةٌ أصلاً — لا تُفتح ثانية")
+            continue
+        if not _settled(r):
+            raise SystemExit(f"✗ {c}: لا حكمَ مستقرّاً يُراجع (الحكمُ {r.get('verdict')} · {r.get('batch_state')}) — "
+                             "التعدادُ يُكمله أوّلاً")
+        r.setdefault("rechecks", []).append({
+            "state": "open", "reason": reason.strip(), "opened": today, "rounds": [],
+            "prior": {k: r.get(k) for k in ("verdict", "note", "batch", "batch_state", "_case", "_cid", "file_sha256")}})
+        stats["opened"] += 1
+
+    # (٤) دفعاتُ المراجعة الناقصة
+    leaves = leaves_index if leaves_index is not None else _leaves()
+    titles = titles if titles is not None else _titles()
+    ar = ar if ar is not None else _arabic()
+    if fetch is None:
+        def fetch(a, lf):
+            return fetch_leaf(a, lf, network=False)
+    want: dict[str, int] = {}
+    cases_now: dict[str, tuple] = {}
+    for c, r in sorted(real.items()):
+        if not build or not audit.recheck_open(r):
+            continue
+        live = [x for x in r["rechecks"][-1]["rounds"] if x.get("state") in ("open", "trusted")]
+        if RECHECK_ROUNDS - len(live) > 0:
+            cid, img, prompt = _case_of(r, leaves, titles, ar, fetch)
+            if cid is None or cid != r.get("_cid"):
+                raise SystemExit(f"✗ {c}: الحالةُ اليوم غيرُ التي حُكم فيها ({prompt if cid is None else cid}) — "
+                                 "فالمراجعةُ لا تشهد لحكمها؛ يُعاد في التعداد لا هنا")
+            want[c] = RECHECK_ROUNDS - len(live)
+            cases_now[c] = (cid, img, prompt)
+    writes: list[tuple[str, str, list[bytes], str]] = []
+    if want:
+        given = pool
+        pool = pool if pool is not None else audit.items(pack, base=base)
+        in_pool = {x["claim"] for x in pool}
+        if ctx is None:
+            ctx = _forge_ctx(base) if given is None else _pool_ctx(pool)
+        ctx = {**ctx, "page_text": _page_texts(real, leaves)}
+        # الحشوُ والمزوّراتُ من دعاوى الحزمة اليوم ذواتِ الصورة؛ والحشوُ محكومٌ `correct` موثوقاً، فلا يُستدلّ به على شيء
+        sources = sorted(c for c in in_pool if c in real and not audit.recheck_open(real[c])
+                         and _case_of(real[c], leaves, titles, ar, fetch)[0] == real[c].get("_cid"))
+        used_forge = {(r.get("forged_from"), r.get("_forge")) for r in rows + ledger if r.get("_forge")}
+        used_fill = {m["claim"] for m in ledger if m.get("role") == "filler"}
+        labels = [int(m["batch"][1:]) for m in ledger if str(m.get("batch") or "").startswith("r")]
+        nxt = max(labels, default=0) + 1
+        while any(want.values()):
+            targets = sorted(c for c, n in want.items() if n > 0)[:CENSUS_REAL]
+            for c in targets:
+                want[c] -= 1
+            label = f"r{nxt:03d}"
+            nxt += 1
+            rnd = random.Random(f"recheck:{pack}:{label}")
+            masalas = {real[c].get("masala") for c in targets}
+            fill = [c for c in sources if c not in want and real[c].get("verdict") == "correct"
+                    and _settled(real[c]) and real[c].get("masala") not in masalas and c not in used_fill]
+            fillers = sorted(rnd.sample(fill, min(len(fill), CENSUS_REAL - len(targets))))
+            used_fill.update(fillers)
+            chunk = targets + fillers
+            forged = _forgery_for(chunk, real, sources, rnd, nxt, used_forge, pool, ctx)
+            if forged is None:
+                raise SystemExit(f"✗ لم تُصنع مزوّرةٌ لدفعة المراجعة {label} — لا تُعرض دفعةٌ بلا معايرة")
+            fcid, fimg, fprompt = _case_of(forged, leaves, titles, ar, fetch)
+            if fcid is None:
+                raise SystemExit(f"✗ مزوّرةُ دفعة المراجعة {label} بلا صورة — لا تُعرض")
+            members = [{"batch": label, "role": "target" if c in targets else "filler", "claim": c,
+                        "_cid": real[c]["_cid"]} for c in chunk]
+            fm = {k: v for k, v in forged.items() if k not in ("batch", "batch_state", "_case")}
+            fm.update({"batch": label, "role": "forged", "_cid": fcid})
+            members.insert(rnd.randrange(len(members) + 1), fm)
+            for m in members:
+                m.update({"_case": recheck_case(label, m["_cid"]), "state": "open", "verdict": None,
+                          "file_sha256": None})
+                if m["role"] == "forged":
+                    img, prompt = fimg, fprompt
+                else:
+                    _, img, prompt = cases_now.get(m["claim"]) or _case_of(real[m["claim"]], leaves, titles, ar, fetch)
+                writes.append((m["_case"], prompt, img, label))
+                if m["role"] == "target":
+                    real[m["claim"]]["rechecks"][-1]["rounds"].append(
+                        {"batch": label, "_case": m["_case"], "_cid": m["_cid"], "state": "open", "verdict": None})
+            ledger += members
+            stats["new_batches"] += 1
+    stats["cases_written"] = len(writes)
+
+    # (٥) الاستعادةُ الصريحة
+    back: list[tuple[str, dict]] = []
+    for c in restore or []:
+        r = real.get(c)
+        rq = ((r or {}).get("rechecks") or [None])[-1]
+        if not r or not rq or rq.get("state") != "accepted" or r.get("verdict") != "correct" or not audit._recheck_ok(r):
+            raise SystemExit(f"✗ {c}: لا تُستعاد — لا مراجعةَ مقبولةً بحكمين متّفقين «correct» من دفعتين موثوقتين")
+        back.append((c, rq))
+
+    if dry_run:
+        print(f"تجربةٌ جافّة (لا كتابة) — مراجعة {pack}: {json.dumps(stats, ensure_ascii=False)}")
+        return stats
+    if back:
+        stats["restored"] = _restore_claims(back, base, rank)
+    for cid, prompt, img, label in writes:
+        write_case(d, cid, prompt, img, batch=label)
+    _write(path, head, rows)
+    if ledger:
+        _write(lpath, lhead, ledger)
+    print(f"✓ مراجعةُ التعداد {path.name}: {json.dumps(stats, ensure_ascii=False)}")
+    for c, r in sorted(real.items()):
+        for rq in r.get("rechecks") or []:
+            if rq["state"] == "open" or rq.get("closed") == today:
+                done = sum(1 for x in rq["rounds"] if x.get("state") == "trusted")
+                print(f"  {c}: {rq['state']} · الحكمُ الأوّل {rq['prior'].get('verdict')} · دوراتٌ موثوقة {done}/"
+                      f"{RECHECK_ROUNDS} ({', '.join(x['batch'] + ':' + str(x.get('state')) for x in rq['rounds'])})"
+                      + (f" ⇒ {rq.get('verdict')}" if rq["state"] == "accepted" else ""))
+    return stats
+
+
+def _restore_claims(back: list[tuple[str, dict]], base: Path | None, rank: bool) -> int:
+    """يعيد الدعاوى المتقاعدة إلى `active` بسطر تاريخٍ يسمّي المراجعة، ثم يُعاد احتسابُ الرتب (‏`trust.reindex`)."""
+    root = base or ROOT / "claims"
+    want = dict(back)
+    done = 0
+    for f in sorted(root.rglob("*.jsonl")):
+        rows = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+        touched = False
+        for e in rows:
+            if e.get("entity") != "Claim" or e.get("id") not in want:
+                continue
+            if e.get("status") != "retired":
+                print(f"→ {e['id']}: ليست متقاعدة ({e.get('status')}) — لا استعادة")
+                continue
+            rq = want[e["id"]]
+            e["status"] = "active"
+            e.setdefault("history", []).append(
+                f"{time.strftime('%Y-%m-%d')} استُعيدت: مراجعةُ التعداد البصريّ (D-152) قبلت «correct» بحكمين متّفقين "
+                f"من دفعتين موثوقتين ({', '.join(x['batch'] for x in rq['rounds'] if x.get('state') == 'trusted')}) "
+                f"بدل الحكم الأوّل «{rq['prior'].get('verdict')}» ({rq['prior'].get('batch')}) — {rq['reason']}")
+            touched = True
+            done += 1
+        if touched:
+            f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    if done and rank:
+        from .trust import reindex
+        reindex(base)
+    return done
+
+
 MODEL_TAG = "file:claude-session"
 
 
@@ -1582,6 +1865,12 @@ def main(argv: list[str]) -> int:
     elif cmd == "census":
         prov = opts.get("--provider")
         census(args[0], Path(prov) if prov else None, dry_run="--dry-run" in args)
+    elif cmd == "census-recheck":
+        prov = opts.get("--provider")
+        ids = [x for x in (opts.get("--claims") or "").split(",") if x]
+        back = [x for x in (opts.get("--restore") or "").split(",") if x]
+        census_recheck(args[0], ids, opts.get("--reason", ""), back, Path(prov) if prov else None,
+                       dry_run="--dry-run" in args, build="--open-only" not in args)
     elif cmd == "cycle":
         # ⛔ لا يُرجع رمزَ فشلٍ حين لا تجتاز الورقة: عدمُ الاجتياز حكمٌ صحيح، والبوّابةُ
         # تمنع الشحنَ وحدَها. ولو أفشل الخطَّ اليوميّ لأوقف خطواتٍ لا علاقةَ لها بالتدقيق.
