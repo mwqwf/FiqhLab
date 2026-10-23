@@ -1,0 +1,296 @@
+"""إعادةُ بناء مسارات المخزن بقاعدة العناوين المصحَّحة في `ingest` — حتميٌّ، والمقتطفاتُ والمعرّفاتُ لا تُمسّ.
+
+**العلّة (2026-10-23، ص7 من الشرح الكبير):** المتنُ المشروح يُطبع بين قوسين ويلتفّ على أسطر، فكان
+`ingest.heading` يعدّ سطرَ تتمّته القصيرَ المنتهيَ بـ«)» عنواناً «مؤطّراً»: فيبتر المقطعَ عند آخر السطر
+السابق («… وهي مع ذكور»)، ويُسقط سطرَ التتمّة من النصّ، ويجعله `path` لكلّ ما يليه حتى العنوان التالي.
+وأُصلحت القاعدة (`ingest.continues_quote`)؛ وهذه الأداةُ تعيد المخازنَ القائمةَ بها بلا إعادة قراءة.
+
+**`apply`** (الكلُّ أو لا شيء، ومعادٌ بلا أثر)، لكلّ مخزنٍ في `RECIPES`:
+  ١. الوصفةُ (ملفّاتُ القراءة الخام + وسمُ الهامش + الصفحاتُ المثبّتة `repaginate.pins` + مواصفةُ إعادة الوسم
+     `retag.plan`) **بالقاعدة القديمة** (`quote_guard=False`) تعيد المخزنَ القائم بايتاً ببايت — وإلا رُفض
+     (فلا يُستبدل مخزنٌ حُرّر بعد إدخاله بغير أداته).
+  ٢. الوصفةُ نفسُها بالقاعدة الجديدة = المخزنُ الجديد. ⛔ ويُشترط أنّ نصّه هو نصُّ القديم حرفاً مضافاً إليه
+     أسطرُ التتمّة المسترجَعة وحدها (كلُّ سطرٍ مضافٍ يعدّه `heading` عنواناً، وبترتيبه)، والصفحاتُ والأوراقُ
+     والأصولُ لكلّ سطرٍ قديمٍ كما كانت.
+  ٣. المخازنُ المشتقّة (‏«الشرح الكبير» من `other_work` المغني، D-148) تُعاد بـ`sharh_store.derive`.
+  ٣ب. مقطعُ مخزنٍ منسوخٍ باليد (‏`FOLLOWERS`: ص122 من المغني، D-157) مسارُه لم يعد في أصله ⇐ مسارُ آخر مقطعٍ
+     من الأصل قبل صفحته — فقد أخذه من جواره يومَ نُسخ.
+  ٤. كلُّ موضعٍ (‏`Locus` في `claims/` وموضعُ الذهبيّة `locus`/`attribution` في `qa/fixtures/faraid_golden`)
+     على أحد هذه المصادر مسارُه لم يعد في المخزن الجديد ⇐ مسارُ المقطع الوحيد الذي فيه مقتطفُه على صفحته.
+     ⛔ المعرّفُ والمقتطفُ وبصمتُه والصفحةُ لا تُمسّ (INV-08)؛ ومسارٌ ملتبسٌ أو مفقودٌ ⇐ رفض؛ وموضعٌ كان
+     يتحقّق (`trust.verify_locus`) يجب أن يتحقّق بعد.
+  ٥. سطرٌ لكلّ تغييرٍ في `qa/repath_log.jsonl` (إلحاقيّ).
+
+**`check`** (يجري في `trust`): `plan` لا يجد ما يغيّره.
+
+تشغيل: python -m fiqhlab_factory.repath apply [--dry-run]
+       python -m fiqhlab_factory.repath check
+"""
+from __future__ import annotations
+
+import glob
+import json
+import os
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from .arabic import normalize
+from .claims import ROOT
+
+STORE = Path(__file__).resolve().parents[1] / "store"
+CLAIMS = ROOT / "claims"
+GOLDEN = ROOT / "qa" / "fixtures" / "faraid_golden" / "cases.jsonl"
+LOG = ROOT / "qa" / "repath_log.jsonl"
+# المخزنُ ⇐ (أنماطُ القراءة الخام نسبةً إلى STORE، وسمُ الهامش) — كما أُدخل (docs/LOCAL_TASKS.md · D-148)
+RECIPES = {
+    "al-mughni": (("raw/mughni7_split_*.jsonl",), "other_work"),
+    "bidayat-al-mujtahid": (("raw/bidaya1909_gemini_*.jsonl",), "modern_addition"),
+}
+DERIVED = {"al-mughni": ("al-sharh-al-kabir",)}
+# مخزنٌ منسوخٌ باليد ⇐ أصلُه الذي أخذ مسارَه من جواره فيه (D-157)
+FOLLOWERS = {"al-mughni-supp": "al-mughni"}
+
+
+def _rows(path: Path) -> list[dict]:
+    return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()] \
+        if path.exists() else []
+
+
+def _dump(rows: list[dict]) -> str:
+    return "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+
+
+def _write_atomic(path: Path, text: str) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _pages(store_dir: Path, patterns: tuple[str, ...]) -> list[dict]:
+    from .ocr_gemini import shape
+    pages = [json.loads(ln) for pat in patterns for f in sorted(glob.glob(str(store_dir / pat)))
+             for ln in Path(f).read_text(encoding="utf-8").splitlines() if ln.strip()]
+    return [{**p, **shape(p)} for p in pages]
+
+
+def rebuild(name: str, pages: list[dict], margin: str, quote_guard: bool, store_dir: Path,
+            retag_spec: Path | None = None) -> list[dict]:
+    """المخزنُ كما تبنيه أدواتُه: `ingest.segments` ثم مواصفةُ إعادة الوسم (في مجلّدٍ مؤقّت)."""
+    from . import ingest, retag
+    from .repaginate import pins
+    segs = ingest.segments(pages, margin, pins(name), quote_guard=quote_guard)
+    spec = [r for r in _rows(retag_spec or retag.SPEC) if r.get("store") == name]
+    if not spec:
+        return segs
+    with tempfile.TemporaryDirectory() as tmp:
+        Path(tmp, f"{name}.jsonl").write_text(_dump(segs), encoding="utf-8")
+        stores, _ = retag.plan(spec, Path(tmp))
+    return stores.get(name) or segs
+
+
+def _lines(segs: list[dict]) -> list[tuple]:
+    return [(s.get("page"), s.get("leaf"), s.get("origin"), ln) for s in segs for ln in s["text"].split("\n")]
+
+
+def text_problem(old: list[dict], new: list[dict]) -> str | None:
+    """None إن كان نصُّ الجديد = نصَّ القديم + أسطرَ عناوينَ مسترجَعةً وحدها (الشرط ٢)."""
+    from .ingest import heading
+    a, b = _lines(old), _lines(new)
+    i = 0
+    for ln in b:
+        if i < len(a) and ln == a[i]:
+            i += 1
+        elif not heading(ln[3]):
+            return f"سطرٌ جديدٌ ليس سطرَ عنوانٍ مسترجَعاً: ص{ln[0]} «{ln[3][:60]}»"
+    return None if i == len(a) else f"سقط من النصّ القديم سطرٌ: ص{a[i][0]} «{a[i][3][:60]}»"
+
+
+def _prefix(path: list, segs: list[dict]) -> bool:
+    return any(s["path"][:len(path)] == path for s in segs)
+
+
+def new_path(locus: dict, segs: list[dict]) -> list | None:
+    """مسارُ المقطع الوحيد (متنُ المؤلّف أوّلاً) الذي فيه المقتطفُ على صفحة الموضع، وإلا None."""
+    needle = normalize(locus["excerpt"])
+    hits = [s for s in segs if s.get("page") == locus.get("page") and needle in normalize(s["text"])]
+    for pool in ([s for s in hits if s.get("origin", "author") == "author"], hits):
+        paths = {tuple(s["path"]) for s in pool}
+        if len(paths) == 1:
+            return list(next(iter(paths)))
+        if len(paths) > 1:
+            return None
+    return None
+
+
+def plan(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLDEN,
+         retag_spec: Path | None = None, recipes: dict = RECIPES, followers: dict = FOLLOWERS) -> dict:
+    """ما سيُكتب — يرفع `ValueError` قبل أيّ كتابة إن لم تنطبق الشروط."""
+    from .sharh_store import derive
+    from .trust import verify_locus
+
+    errs: list[str] = []
+    old_by: dict[str, list[dict]] = {}
+    new_by: dict[str, list[dict]] = {}
+    changes: list[dict] = []
+    for name, (patterns, margin) in recipes.items():
+        cur = _rows(store_dir / f"{name}.jsonl")
+        pages = _pages(store_dir, patterns)
+        if not pages:
+            errs.append(f"{name}: لا قراءةَ خامّ في {patterns}")
+            continue
+        new = rebuild(name, pages, margin, True, store_dir, retag_spec)
+        if _dump(new) == _dump(cur):
+            old_by[name] = new_by[name] = cur   # أُعيد من قبل: لا تغيير في المخزن، وتُفحص المواضعُ وحدها
+            for dn in DERIVED.get(name, ()):
+                old_by[dn] = new_by[dn] = _rows(store_dir / f"{dn}.jsonl")
+            continue
+        if _dump(rebuild(name, pages, margin, False, store_dir, retag_spec)) != _dump(cur):
+            errs.append(f"{name}: الوصفةُ بالقاعدة القديمة لا تعيد المخزنَ القائم — حُرّر بغير أداته؟ لا يُستبدل")
+            continue
+        if p := text_problem(cur, new):
+            errs.append(f"{name}: {p}")
+            continue
+        old_by[name], new_by[name] = cur, new
+        gone = sorted({tuple(s["path"]) for s in cur} - {tuple(s["path"]) for s in new})
+        if gone:
+            changes.append({"op": "store", "store": name, "segments": [len(cur), len(new)],
+                            "false_headings": [" > ".join(g) for g in gone]})
+        for dn in DERIVED.get(name, ()):
+            with tempfile.TemporaryDirectory() as tmp:
+                Path(tmp, f"{name}.jsonl").write_text(_dump(new), encoding="utf-8")
+                kw = {"spec_path": retag_spec} if retag_spec else {}
+                got, _ = derive(Path(tmp), **kw)
+            old_by[dn], new_by[dn] = _rows(store_dir / f"{dn}.jsonl"), got
+            if _dump(got) != _dump(old_by[dn]):
+                changes.append({"op": "store", "store": dn, "derived_from": name,
+                                "segments": [len(old_by[dn]), len(got)]})
+    if errs:
+        raise ValueError("؛ ".join(errs))
+
+    # ٣ب. المخازنُ المنسوخةُ باليد لصفحاتٍ غابت من مسح أصلها (D-157: ص122 من المغني) أخذت مسارَها من جوارها في
+    #     الأصل يومَ نُسخت؛ فمسارٌ لم يعد في الأصل ⇐ مسارُ آخر مقطعٍ من الأصل قبل صفحته (ونصُّه لا يُمسّ).
+    for fn, parent in followers.items():
+        if parent not in new_by:
+            continue
+        rows = _rows(store_dir / f"{fn}.jsonl")
+        paths = {tuple(s["path"]) for s in new_by[parent]}
+        out = [dict(s) for s in rows]
+        for s in out:
+            if tuple(s["path"]) in paths or s.get("page") is None:
+                continue
+            before = [p for p in new_by[parent] if p.get("page") is not None and p["page"] < s["page"]]
+            if not before:
+                errs.append(f"{fn}: ص{s['page']} بمسارٍ ليس في {parent} ولا مقطعَ قبلها فيه")
+                continue
+            to = max(before, key=lambda p: (p["page"], p.get("leaf") or 0))["path"]
+            changes.append({"op": "store", "store": fn, "follows": parent, "page": s["page"],
+                            "from": s["path"], "to": to})
+            s["path"] = list(to)
+        old_by[fn], new_by[fn] = rows, out
+    if errs:
+        raise ValueError("؛ ".join(errs))
+
+    def migrate(where: str, loc: dict) -> bool:
+        name = (loc.get("source_id") or "").split(":", 1)[-1]
+        if name not in new_by or not loc.get("path") or _prefix(loc["path"], new_by[name]):
+            return False
+        to = new_path(loc, new_by[name])
+        if to is None:
+            errs.append(f"{where}: مسارُه «{' > '.join(loc['path'])}» سقط ولا مقطعَ وحيدٌ فيه مقتطفُه على ص{loc.get('page')}")
+            return False
+        was = verify_locus(loc, old_by[name])
+        now = verify_locus({**loc, "path": to}, new_by[name])
+        if was is None and now is not None:
+            errs.append(f"{where}: كان يتحقّق ولا يتحقّق بالمسار الجديد: {now}")
+            return False
+        changes.append({"op": "locus", "where": where, "source": loc["source_id"], "page": loc.get("page"),
+                        "from": loc["path"], "to": to, "verified": now is None})
+        loc["path"] = to
+        return True
+
+    files: dict[Path, list[dict]] = {}
+    for f in sorted(claims_dir.rglob("*.jsonl")):
+        rows = _rows(f)
+        hit = False
+        for r in rows:
+            if r.get("entity") == "Locus":
+                hit |= migrate(r["id"], r)
+        if hit:
+            files[f] = rows
+    rows = _rows(golden)
+    hit = False
+    for r in rows:
+        for key in ("locus", "attribution"):
+            if isinstance(r.get(key), dict) and r[key].get("excerpt"):
+                hit |= migrate(f"{r.get('id')}.{key}", r[key])
+    if hit:
+        files[golden] = rows
+    if errs:
+        raise ValueError("؛ ".join(errs))
+    return {"stores": {n: s for n, s in new_by.items() if _dump(s) != _dump(old_by[n])}, "files": files,
+            "changes": changes}
+
+
+def apply(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLDEN, log: Path | None = LOG,
+          dry_run: bool = False, stamp: str | None = None, **kw) -> list[dict]:
+    got = plan(store_dir, claims_dir, golden, **kw)
+    if dry_run or not got["changes"]:
+        return got["changes"]
+    for name, segs in got["stores"].items():
+        _write_atomic(store_dir / f"{name}.jsonl", _dump(segs))
+    for f, rows in got["files"].items():
+        _write_atomic(f, _dump(rows))
+    if log is not None:
+        stamp = stamp or time.strftime("%Y-%m-%d")
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a", encoding="utf-8") as fh:
+            for c in got["changes"]:
+                fh.write(json.dumps({"date": stamp, "why": "تتمّةُ قوسٍ قُرئت عنواناً (ingest.continues_quote)", **c},
+                                    ensure_ascii=False) + "\n")
+    return got["changes"]
+
+
+def check(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLDEN) -> list[str]:
+    """حارسُ الرجوع (يجري في `trust`): المخازنُ ومواضعُها كما تبنيها القاعدةُ المصحَّحة — فإعادةُ إدخالٍ بالقاعدة
+    القديمة، أو موضعٌ جديدٌ بمسار عنوانٍ زائف، تُرى ولا تمرّ."""
+    try:
+        changes = plan(store_dir, claims_dir, golden)["changes"]
+    except ValueError as e:
+        return [f"repath: {e}"]
+    return [f"repath: {c.get('store') or c.get('where')}: تتمّةُ قوسٍ مقروءةٌ عنواناً — شغّل: python -m fiqhlab_factory.repath apply"
+            for c in changes]
+
+
+def main(argv: list[str]) -> int:
+    if argv and argv[0] == "check":
+        errs = check()
+        for e in errs:
+            print(f"✗ {e}")
+        print("✓ repath: المساراتُ بالقاعدة المصحَّحة" if not errs else "")
+        return 1 if errs else 0
+    if not argv or argv[0] != "apply":
+        print(__doc__)
+        return 2
+    try:
+        changes = apply(dry_run="--dry-run" in argv)
+    except ValueError as e:
+        print(f"✗ لا يُكتب شيء: {e}", file=sys.stderr)
+        return 1
+    for c in changes:
+        if c["op"] == "store" and c.get("follows"):
+            print(f"• {c['store']} ص{c['page']}: «{' > '.join(c['from'])}» ⇐ «{' > '.join(c['to'])}»")
+        elif c["op"] == "store":
+            print(f"• {c['store']}: مقاطع {c['segments'][0]} ⇐ {c['segments'][1]}"
+                  + (f" · عناوينُ زائفة {len(c['false_headings'])}" if c.get("false_headings") else ""))
+            for h in c.get("false_headings", []):
+                print(f"    − {h}")
+    loci = [c for c in changes if c["op"] == "locus"]
+    print(f"• مواضعُ أُعيد مسارُها: {len(loci)} (متحقَّقٌ منها {sum(c['verified'] for c in loci)})")
+    print("(تجربة — لم يُكتب شيء)" if "--dry-run" in argv else "✓ كُتب")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

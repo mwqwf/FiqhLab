@@ -36,19 +36,52 @@ def heading(line: str) -> tuple[str, str] | None:
     return None
 
 
+SENTENCE_END = (".", ":", "؟", "?", "!", "»")
+STRUCTURAL_RE = re.compile(r"(?:مسئلة|مسألة|فصل|الفصل|باب|الباب|كتاب|الركن|القول)\b")
+
+
+def paren_depth(line: str, depth: int = 0) -> int:
+    """عمقُ الأقواس الهلاليّة المفتوحة بعد السطر (لا ينزل عن صفر: قوسُ إغلاقٍ زائدٌ لا يُبقي ديناً)."""
+    for ch in line:
+        if ch == "(":
+            depth += 1
+        elif ch == ")" and depth:
+            depth -= 1
+    return depth
+
+
+def continues_quote(line: str, prev: str, depth: int) -> bool:
+    """السطرُ تتمّةُ قوسٍ فُتح قبله لا عنوان (عيب ص7 من الشرح الكبير، 2026-10-23).
+
+    المتنُ المشروح يُطبع بين قوسين ويلتفّ على أسطر: «(وللأب ثلاثة أحوال … وهي مع ذكور» ثم
+    «الولد أو ولد الابن … ومن معه )». فالسطرُ الثاني قصيرٌ وفيه قوسٌ فعدّه `heading` عنواناً «مؤطّراً»،
+    فبُتر المقطعُ عند «ذكور» وصار ما بعده `path` لكلّ ما يليه. والتتمّةُ: قوسٌ مفتوحٌ قبلها (`depth`)،
+    وأوّلُ قوسٍ فيها إغلاق، والسطرُ السابق لم ينته بفاصلة جملة (فعنوانُ «الباب الرابع )» بعد جملةٍ
+    تامّةٍ يبقى عنواناً وإن بقي قبله قوسٌ مفتوحٌ من خطأ قراءة).
+    """
+    first = next((ch for ch in line if ch in "()"), "")
+    if depth <= 0 or first != ")" or prev.rstrip().endswith(SENTENCE_END):
+        return False
+    # «مسئلة ) قال ( …» سقط قوسُ فتحه قبل «مسئلة»: فاتحةُ مسألةٍ لا تتمّة
+    return not STRUCTURAL_RE.match(line.strip().lstrip(FRAME + "ه"))
+
+
 def page_number(label: str) -> int | None:
     m = re.search(r"\d+", (label or "").translate(_DIGITS))
     return int(m.group()) if m else None
 
 
 def segments(pages: list[dict], margin_origin: str = "modern_addition",
-             pinned: dict[int, int] | None = None) -> list[dict]:
+             pinned: dict[int, int] | None = None, quote_guard: bool = True) -> list[dict]:
     """يحوّل الصفحات المرتبة إلى مقاطع؛ العناوين تغيّر المسار، والمقطع = ما بين عنوانين في الصفحة.
 
     `pinned` = {الورقة: الصفحةُ المطبوعة المتحقَّقة بصرياً} من `qa/repaginate.jsonl` (D-154): تُقدَّم على الإزاحة.
+    `quote_guard=False` = سلوكُ ما قبل 2026-10-23 (تتمّةُ القوس عنوان) — لا يستعمله إلا `repath` ليتحقّق أنّ
+    وصفةَ الإدخال تعيد المخزنَ القائمَ بايتاً ببايت قبل أن يستبدله.
     """
     kitab, bab = "مقدمة", ""
     out: list[dict] = []
+    depth, prev = 0, ""  # القوسُ المفتوح يعبر الأسطرَ والصفحات (تتمّةُ المتن المشروح أوّلَ الصفحة التالية)
     # رقم الصفحة المطبوع يُقرأ خطأً أحياناً، والمجلد قد يضمّ جزأين بترقيمين؛ فالمرجع إزاحة الأغلبية
     # بين الورقة والصفحة في الجوار (±10 أوراق)، والمخالف لها يُصحَّح بها
     reads = {p["leaf"]: page_number(p.get("page_label", "")) for p in pages}
@@ -73,14 +106,17 @@ def segments(pages: list[dict], margin_origin: str = "modern_addition",
                 buf.clear()
 
         for line in (p.get("body") or "").splitlines():
-            if h := heading(line):
+            if not line.strip():
+                continue
+            if (h := heading(line)) and not (quote_guard and h[0] == "bab" and continues_quote(line, prev, depth)):
                 flush()
                 if h[0] == "kitab":
                     kitab, bab = h[1], ""
                 else:
                     bab = h[1]
-            elif line.strip():
+            else:
                 buf.append(line.strip())
+            depth, prev = paren_depth(line, depth), line
         flush()
         if (p.get("margin") or "").strip():
             out.append({"path": [kitab] + ([bab] if bab else []), "page": page, "leaf": p["leaf"],
