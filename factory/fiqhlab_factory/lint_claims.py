@@ -40,6 +40,10 @@
 ٧. **الحكمُ المفصَّل** (‏`split_rulings`): في نافذةٍ ضيّقة حول المقتطف («،» لا تقطعها) علامةُ تفصيلٍ تمسّه («إن كان … وإن…»،
    «فإن … وإلا»، «إن … وإن لم»، «بـX/بغير X»، «في حال … وفي حال»، «إمّا … وإمّا»)، والقولُ بلا قيد أو بقيدٍ ثابت أو بقيدٍ لا يشترك
    اسمُ متغيّره مع ألفاظ الفرعين. ويصير **حارسَ بناء** (‏`split_rulings_guard`) — لا يُربط هنا.
+   **ملحقُ D-169** (‏`qa/audits/D139_criterion.md` §ملحق): يُستوفى التفصيلُ بلا قيد في حالتين حتميّتين ضيّقتين —
+   (أ) ‏`jawab_value`: القولُ يقرأ قيمةَ متغيّرِ جواب (‏`ruling.value`، D-147) نصُّها نفسُه شطران (علامةُ تفصيل، أو «فإن لم»
+   بعد جملةٍ رئيسة) وكلُّ علامةٍ في النصّ يرد رأسا فرعيها في ألفاظ القيمة؛ (ب) ‏`split_shard`: المسألةُ شقٌّ من قسمة
+   (‏`split_from:`) وفي شقٍّ آخرَ مشحونٍ معها قولُ القائل نفسِه تمسّه علامةُ التفصيل نفسُها من موضعٍ آخر في الصفحة نفسها.
 
 **D-141 (بعد الورقة البصرية السادسة) — كاشفٌ ثامن، معيارُه في `qa/audits/D141_criterion.md`:**
 ٨. **السؤالُ المركّب** (‏`compound_questions`): سؤالٌ يجمع محمولين لا يصحّ لهما رمزٌ واحد — فعلان بعد «هل» («يرث أو يورث»،
@@ -1088,7 +1092,8 @@ def _shares(a: set[str], b: set[str]) -> bool:
 
 
 def split_markers(toks: list[str]) -> list[dict]:
-    """[{kind, lo, hi, vocab}] لكلّ علامة تفصيلٍ في الكلمات (مطبَّعة) — lo/hi مدى الفرعين بالكلمات (المعيار §٧)."""
+    """[{kind, lo, hi, vocab, a, b}] لكلّ علامة تفصيلٍ في الكلمات (مطبَّعة) — lo/hi مدى الفرعين بالكلمات (المعيار §٧)،
+    وa/b ألفاظُ رأسَي الفرعين كلٌّ وحده (‏b فارغٌ في «وإلا»: فرعُه الثاني نفيُ الأوّل) — تقرؤهما قاعدةُ قيمة الجواب (D-169)."""
     w = [t.strip("،,:()«»") for t in toks]
     out = []
 
@@ -1107,11 +1112,12 @@ def split_markers(toks: list[str]) -> list[dict]:
                 u, un = w[j], (w[j + 1] if j + 1 < len(w) else "")
                 if lam_first and u in {"وان", "فان", "واذا"} and un == "لم":
                     out.append({"kind": "shart_lam", "lo": i, "hi": j + 1,
-                                "vocab": head_vocab(i) + head_vocab(j, 2)})
+                                "vocab": head_vocab(i) + head_vocab(j, 2), "a": head_vocab(i), "b": head_vocab(j, 2)})
                     break
                 if first and (u in _SECOND or u in _OTHERWISE):
-                    out.append({"kind": "shart", "lo": i, "hi": j,
-                                "vocab": head_vocab(i) + ([] if u in _OTHERWISE else head_vocab(j))})
+                    b_ = [] if u in _OTHERWISE else head_vocab(j)
+                    out.append({"kind": "shart", "lo": i, "hi": j, "vocab": head_vocab(i) + b_,
+                                "a": head_vocab(i), "b": b_})
                     break
         # bi_ghayr: «بـX» أو X … «بغير/بلا/من غير X»
         g = None
@@ -1124,7 +1130,7 @@ def split_markers(toks: list[str]) -> list[dict]:
             if len(x) >= 3 and x not in SPLIT_STOP:
                 for j in range(max(0, g[0] - SPLIT_GAP), g[0]):
                     if _bare(w[j]) == x and not (j and w[j - 1] in _GHAYR):
-                        out.append({"kind": "bi_ghayr", "lo": j, "hi": g[1], "vocab": [x]})
+                        out.append({"kind": "bi_ghayr", "lo": j, "hi": g[1], "vocab": [x], "a": [x], "b": [x]})
                         break
         # hal: «في حال/حاله/حال» … «وفي حال/وحال»
         if t in _HAL1:
@@ -1132,13 +1138,14 @@ def split_markers(toks: list[str]) -> list[dict]:
                 if (w[j] in _HAL2) or (w[j] in {"وفي", "وفى"} and j + 1 < len(w) and w[j + 1] in _HAL1):
                     k = j + (1 if w[j] in {"وفي", "وفى"} else 0)
                     out.append({"kind": "hal", "lo": i - (1 if i and w[i - 1] in {"في", "فى"} else 0), "hi": k,
-                                "vocab": head_vocab(i) + head_vocab(k)})
+                                "vocab": head_vocab(i) + head_vocab(k), "a": head_vocab(i), "b": head_vocab(k)})
                     break
         # imma: «اما» … «واما»
         if t == "اما":
             for j in range(i + 1, min(len(w), i + 1 + SPLIT_GAP)):
                 if w[j] == "واما":
-                    out.append({"kind": "imma", "lo": i, "hi": j, "vocab": head_vocab(i) + head_vocab(j)})
+                    out.append({"kind": "imma", "lo": i, "hi": j, "vocab": head_vocab(i) + head_vocab(j),
+                                "a": head_vocab(i), "b": head_vocab(j)})
                     break
     return out
 
@@ -1198,17 +1205,65 @@ def _cond_rule(cond) -> tuple[str, set[str]]:
     return ("other_var", vs) if vs else ("none", set())
 
 
+# فرعٌ ثانٍ منفيّ في نصّ القيمة: «… فإن لم يوالِ أحداً كان ولاؤه للمسلمين» — الفرعُ الأوّل هو الجملةُ الرئيسة قبله
+_NEG_SECOND = {"ان", "وان", "فان", "اذا", "واذا", "فاذا"}
+
+
+def _value_text(c: Corpus, q: dict) -> str | None:
+    """نصُّ قيمة الجواب العربيّ مطبَّعاً (‏`ruling.value` على متغيّرٍ دورُه `jawab`، D-147) — أو None."""
+    val = (q.get("ruling") or {}).get("value") or {}
+    v = c.entities.get(val.get("var") or "") or {}
+    if v.get("role") != "jawab" or not v.get("name_key") or val.get("value") is None:
+        return None
+    key = f"{v['name_key']}.value.{val['value']}"
+    body = " ".join(t["body"] for t in c.of("Text") if t.get("key") == key and t.get("lang") == "ar")
+    return normalize(body) or None
+
+
+def value_spells_split(value_text: str, markers: list[dict]) -> bool:
+    """قاعدةُ قيمة الجواب (D-169): التفصيلُ مستوفىً بالقيمة إن كان نصُّها نفسُه تفصيلاً بشطرين — علامةُ تفصيلٍ فيه
+    (‏`split_markers`)، أو فرعٌ ثانٍ منفيّ («فإن لم/وإن لم») بعد جملةٍ رئيسة — **وكلُّ** علامةٍ في النصّ يرد رأسا فرعيها
+    في ألفاظ القيمة (‏`_shares` على ‏a ثم ‏b؛ و‏b الفارغُ في «وإلا» يكفيه شطرُ القيمة الثاني). ⛔ قيمةٌ عنوانٌ مبهم
+    («تفصيل أهل العراق») لا تستوفي: ليس في نصّها شطرٌ يقرؤه المستخدم."""
+    toks = value_text.split()
+    w = [t.strip("،,:()«»") for t in toks]
+    two = bool(split_markers(toks)) or any(t in _NEG_SECOND and i + 1 < len(w) and w[i + 1] == "لم"
+                                           for i, t in enumerate(w) if i)
+    if not two or not markers:
+        return False
+    vv = _vocab(toks)
+    return all(_shares(_vocab(mk.get("a") or []), vv) and (not mk.get("b") or _shares(_vocab(mk["b"]), vv))
+               for mk in markers)
+
+
+def _split_siblings(c: Corpus, mid: str) -> set[str]:
+    """شقوقُ القسمة الأخرى: الأصلُ من وسم `split_from:` والشقوقُ من وسوم `split_into:` على الأصل، سوى المسألة نفسها.
+    الأصلُ متقاعدٌ محجوبٌ فتُسقطه مدوّنةُ الحزمة (‏`pack_corpus`) ⇐ يُقرأ من لقطتها قبل الإسقاط (‏`origin`)؛
+    والشقُّ الآخر يُشترط في المدوّنة نفسها (مشحوناً معها، لا محجوباً)."""
+    out = set()
+    whole = getattr(getattr(c, "origin", None), "entities", None) or c.entities
+    for t in (c.entities.get(mid) or {}).get("tags") or []:
+        if str(t).startswith("split_from:"):
+            src = whole.get(str(t)[len("split_from:"):]) or {}
+            out |= {str(x)[len("split_into:"):] for x in src.get("tags") or [] if str(x).startswith("split_into:")}
+    out.discard(mid)
+    return {x for x in out if (c.entities.get(x) or {}).get("status") != "retired"}
+
+
 def split_rulings(c: Corpus, store: dict, pack: str | None = None) -> dict:
-    """كلُّ دعوى حيّةٍ في نافذة مقتطفها علامةُ تفصيلٍ تمسّه، وقولُها بلا قيد أو بقيدٍ ثابت أو بقيدٍ لا يقرأ متغيّرَ التفصيل."""
+    """كلُّ دعوى حيّةٍ في نافذة مقتطفها علامةُ تفصيلٍ تمسّه، وقولُها بلا قيد أو بقيدٍ ثابت أو بقيدٍ لا يقرأ متغيّرَ التفصيل
+    — إلا ما استوفته قيمةُ الجواب (‏`value_spells_split`) أو شقُّ القسمة الآخر (‏`jawab_value` و‏`split_shard`، D-169)."""
     names = _var_names(c)
     hits = []
-    census = {"marked": 0, "by_rule": {"none": 0, "const": 0, "other_var": 0, "split_var": 0},
-              "by_kind": {}, "unlocated": []}
+    census = {"marked": 0, "by_rule": {"none": 0, "const": 0, "other_var": 0, "split_var": 0,
+                                       "jawab_value": 0, "split_shard": 0},
+              "by_kind": {}, "unlocated": [], "jawab_value_ids": [], "split_shard_ids": []}
+    marked = []   # (المسألة، القائل مطبَّعاً، الصفحة، النوافذ، الموضع) لكلّ دعوى معلَّمة — لقاعدة الشقّ
     for mid, rows in sorted(_live_by_masala(c, pack).items()):
         m = c.entities.get(mid) or {}
         mvars = list(m.get("variables") or [])
         for k, q in rows:
-            found = []   # (العلامة، النافذة، inside، الموضع، الصفحة)
+            found = []   # (العلامة، النافذة، inside، الموضع، الصفحة، (المصدر، النوع، مداها في نصّ الصفحات))
             located = False
             for li in k.get("locus_ids") or []:
                 L = c.entities.get(li)
@@ -1231,7 +1286,7 @@ def split_rulings(c: Corpus, store: dict, pack: str | None = None) -> dict:
                         a, b = mk["lo"] + lo, mk["hi"] + lo
                         if b < ea or a >= eb:
                             continue   # شرطُ التماسّ: التفصيلُ لا يمسّ المقتطف
-                        found.append((mk, " ".join(toks[lo:hi]), ea <= a and b < eb, li, p))
+                        found.append((mk, " ".join(toks[lo:hi]), ea <= a and b < eb, li, p, (s, mk["kind"], a, b)))
                 if found:
                     break
             if not located:
@@ -1239,13 +1294,19 @@ def split_rulings(c: Corpus, store: dict, pack: str | None = None) -> dict:
             if not found:
                 continue
             census["marked"] += 1
+            marked.append((mid, normalize(q.get("holder") or ""), found[0][4], {x[5] for x in found}, found[0][3]))
             rule, vs = _cond_rule(q["ruling"].get("conditions"))
             vocab = set().union(*(_vocab(mk["vocab"]) for mk, *_ in found))
             if rule == "other_var" and any(_shares(vocab, _vocab(names.get(v, "").split())) for v in vs):
                 census["by_rule"]["split_var"] += 1
                 continue
+            vt = _value_text(c, q)
+            if vt and value_spells_split(vt, [mk for mk, *_ in found]):
+                census["by_rule"]["jawab_value"] += 1
+                census["jawab_value_ids"].append(k["id"])
+                continue
             census["by_rule"][rule] += 1
-            mk, win, inside, li, p = found[0]
+            mk, win, inside, li, p, _ = found[0]
             census["by_kind"][mk["kind"]] = census["by_kind"].get(mk["kind"], 0) + 1
             sv = next((v for v in mvars if _shares(vocab, _vocab(names.get(v, "").split()))), None)
             hits.append({"claim": k["id"], "qawl": q["id"], "masala": mid, "holder": q.get("holder"),
@@ -1254,8 +1315,24 @@ def split_rulings(c: Corpus, store: dict, pack: str | None = None) -> dict:
                          "marker": mk["kind"], "markers": sorted({x["kind"] for x, *_ in found}),
                          "where": "inside" if inside else "context", "vocab": sorted(vocab), "split_var": sv,
                          "masala_vars": {v: names.get(v, "") for v in mvars},
-                         "locus": li, "page": p, "excerpt": (c.entities.get(li) or {}).get("excerpt"), "window": win})
-    return {"hits": hits, "census": census}
+                         "locus": li, "page": p, "excerpt": (c.entities.get(li) or {}).get("excerpt"), "window": win,
+                         "_key": (normalize(q.get("holder") or ""), p, {x[5] for x in found}, li)})
+    # قاعدةُ الشقّ (D-169): المسألةُ شقٌّ من قسمة، وفي شقٍّ آخر منها قولُ **القائل نفسِه** على **الصفحة نفسِها** تمسّه
+    # **علامةُ التفصيل نفسُها** (نوعُها ومداها في نصّ الصفحات) **من موضعٍ آخر** — فالتفصيلُ هو الفرقُ بين الشقّين،
+    # وكلُّ شقٍّ اقتطع حالتَه لسؤاله. ⛔ موضعٌ واحدٌ منسوخٌ في الشقّين لا يستوفي: لا دليلَ أنّ كلّ شقٍّ أخذ حالة.
+    kept = []
+    for h in hits:
+        holder, p, wins, li = h.pop("_key")
+        sib = _split_siblings(c, h["masala"])
+        if holder and sib and any(m2 in sib and h2 == holder and p2 == p and (w2 & wins) and l2 != li
+                                  for m2, h2, p2, w2, l2 in marked):
+            census["by_rule"][h["rule"]] -= 1
+            census["by_kind"][h["marker"]] -= 1
+            census["by_rule"]["split_shard"] += 1
+            census["split_shard_ids"].append(h["claim"])
+            continue
+        kept.append(h)
+    return {"hits": kept, "census": census}
 
 
 SPLIT_EXEMPT = ROOT / "qa" / "lint" / "split_exempt.jsonl"
@@ -1497,6 +1574,7 @@ def main(argv: list[str]) -> int:
     cs = sr["census"]
     print(f"٧ الحكمُ المفصَّل: {len(sr['hits'])} · بعلامة تفصيل {cs['marked']} · بلا قيد {cs['by_rule']['none']} · ثابت "
           f"{cs['by_rule']['const']} · متغيّرٌ آخر {cs['by_rule']['other_var']} · مقيَّدٌ بمتغيّر التفصيل {cs['by_rule']['split_var']}"
+          f" · مستوفىً بقيمة الجواب {cs['by_rule']['jawab_value']} · بشقّ القسمة {cs['by_rule']['split_shard']}"
           f" · غيرُ محدَّد الموضع {len(cs['unlocated'])}")
     for x in sr["hits"]:
         print(f"   {x['claim']} [{x['rule']}/{x['marker']}/{x['where']}] {x['hukm']} «{x['holder']}» "
