@@ -625,6 +625,129 @@ class SplitRulings(unittest.TestCase):
         self.assertEqual(L.split_rulings_guard(c, s, exempt=set()), [])
 
 
+def _put(c: Corpus, t: str, e: dict) -> None:
+    c.entities[e["id"]] = e
+    c.types[e["id"]] = t
+
+
+def _jawab(c: Corpus, qid: str, values: dict[str, str], pick: str, vid: str = "var:m1.jawab") -> None:
+    """متغيّرُ جوابٍ معدود (D-147) بنصوص قيمه، ويقرأ القولُ قيمةً منه في ‏`ruling.value`."""
+    _put(c, "Variable", {"id": vid, "name_key": f"text:{vid}.name", "type": "enum", "values": sorted(values),
+                         "role": "jawab"})
+    for v, body in values.items():
+        _put(c, "Text", {"id": f"text:{vid}.name.value.{v}.ar", "key": f"text:{vid}.name.value.{v}", "lang": "ar",
+                         "body": body})
+    c.entities[qid]["ruling"]["value"] = {"var": vid, "value": pick}
+
+
+class SplitByValue(unittest.TestCase):
+    """D-168 (أ): التفصيلُ مستوفىً بقيمة الجواب إن كان نصُّ القيمة نفسُه شطرين يردان في رأسَي فرعي النصّ."""
+    EX = SplitRulings.EX
+
+    def run_on(self, values, pick, excerpt=None, page=None):
+        c = corpus([{"holder": "أبو حنيفة", "hukm": "WAJIB", "excerpt": excerpt or self.EX}], question=SplitRulings.Q)
+        _jawab(c, "qawl:faraid.m1.q0", values, pick)
+        return L.split_rulings(c, store({10: page or ("فصل " + (excerpt or self.EX) + ". ولنا أنه أقر")}))
+
+    def test_value_spelling_both_branches_is_silent(self):
+        r = self.run_on({"tafsil": "إن كان الدفع بحكم حاكم دفع إلى الثاني نصف ما بقي في يده، "
+                                   "وإن دفعه بغير حاكم دفع إليه ثلث جميع المال", "la": "لا يلزمه شيء"}, "tafsil")
+        self.assertEqual(r["hits"], [])
+        self.assertEqual((r["census"]["by_rule"]["jawab_value"], r["census"]["jawab_value_ids"]), (1, ["claim:c0"]))
+
+    def test_opaque_label_value_still_fires(self):
+        """طفرة b154 (أهل العراق): القيمةُ عنوانٌ مبهم «تفصيل أبي حنيفة» — لا شطرَ فيه يقرؤه المستخدم."""
+        r = self.run_on({"tafsil": "تفصيل أبي حنيفة", "la": "لا يلزمه شيء"}, "tafsil")
+        self.assertEqual([x["claim"] for x in r["hits"]], ["claim:c0"])
+
+    def test_value_with_one_branch_only_still_fires(self):
+        """قيمةٌ تحمل حالةً واحدة («نصف ما بقي») بلا شرط ⇐ حكمٌ واحدٌ لحالين."""
+        r = self.run_on({"nisf": "يدفع إلى الثاني نصف ما بقي في يده", "la": "لا يلزمه شيء"}, "nisf")
+        self.assertEqual(len(r["hits"]), 1)
+
+    def test_value_conditional_on_other_words_still_fires(self):
+        """قيمةٌ شرطيّةٌ بشطرين لكنّ ألفاظَها لا تمسّ رأسَي فرعي النصّ ⇐ ليست هي التفصيل."""
+        r = self.run_on({"x": "إن كان وارثاً أخذ النصف وإن لم يكن وارثاً فلا شيء له", "la": "لا يلزمه شيء"}, "x")
+        self.assertEqual(len(r["hits"]), 1)
+
+    def test_negative_second_branch_value_b304(self):
+        """صورة b304 (السائبة): «له أن يجعل ولاءه حيث شاء وإن لم يوالِ أحداً كان ولاؤه للمسلمين» والقيمةُ بلفظها."""
+        ex = "وقالت طائفة له أن يجعل ولاءه حيث شاء وإن لم يوال أحداً كان ولاؤه للمسلمين وبه قال الليث"
+        r = self.run_on({"haythu": "يجعل ولاءه حيث شاء، فإن لم يوالِ أحداً كان ولاؤه للمسلمين",
+                         "muslimin": "للمسلمين"}, "haythu", excerpt=ex)
+        self.assertEqual(r["hits"], [])
+
+    def test_value_on_non_jawab_var_is_ignored(self):
+        c = corpus([{"holder": "أبو حنيفة", "hukm": "WAJIB", "excerpt": self.EX}], question=SplitRulings.Q)
+        _jawab(c, "qawl:faraid.m1.q0", {"t": "إن كان الدفع بحكم حاكم دفع نصف ما بقي، وإن دفعه بغير حاكم دفع ثلث المال"},
+               "t")
+        c.entities["var:m1.jawab"]["role"] = "fact"
+        self.assertEqual(len(L.split_rulings(c, store({10: "فصل " + self.EX + ". ولنا"}))["hits"]), 1)
+
+    def test_value_spells_split_unit(self):
+        toks = normalize("فإن كان عالماً بذلك فلا شيء له وإلا رجع عليه").split()
+        mks = L.split_markers(toks)
+        self.assertTrue(L.value_spells_split(normalize("إن كان عالماً فلا شيء له، وإلا رجع عليه"), mks))
+        self.assertFalse(L.value_spells_split(normalize("رجع عليه"), mks))
+        self.assertFalse(L.value_spells_split(normalize("إن كان عالماً فلا شيء له"), []))
+
+
+class SplitByShard(unittest.TestCase):
+    """D-168 (ب): المسألةُ شقٌّ من قسمة (‏`split_from:`/`split_into:`) وفي الشقّ الآخر قولُ القائل نفسِه على الصفحة
+    نفسِها تمسّه علامةُ التفصيل نفسُها من موضعٍ آخر ⇐ التفصيلُ هو الفرقُ بين الشقّين."""
+    PAGE = ("والرواية الثانية أنه إذا ملك ما يؤدي فقد صار حراً يرث ويورث فإذا مات له من يرثه ورث وإن مات أدي بقية "
+            "كتابته والباقي لورثته. ولنا ما روى أبو داود")
+    EX_A = "والرواية الثانية أنه إذا ملك ما يؤدي فقد صار حراً يرث ويورث فإذا مات له من يرثه ورث"
+    EX_B = "والرواية الثانية أنه إذا ملك ما يؤدي فقد صار حراً يرث ويورث فإذا مات له من يرثه ورث وإن مات أدي بقية كتابته"
+
+    def build(self, ex_b=None, same_locus=False, holder_b="أحمد", sibling=True, retired=False):
+        c = Corpus()
+        _put(c, "Masala", {"id": "masala:faraid.p", "status": "retired",
+                           "tags": ["split_into:masala:faraid.a", "split_into:masala:faraid.b", "value_question:held"]})
+        for m, ex, h in (("a", self.EX_A, "أحمد"), ("b", ex_b or self.EX_B, holder_b)):
+            if m == "b" and not sibling:
+                continue
+            _put(c, "Masala", {"id": f"masala:faraid.{m}", "status": "retired" if (m == "b" and retired) else "active",
+                               "tags": ["split_from:masala:faraid.p"], "variables": []})
+            lid = "loc:a" if same_locus else f"loc:{m}"
+            _put(c, "Locus", {"id": lid, "source_id": "src:al-mughni", "page": 10,
+                              "excerpt": self.EX_A if same_locus else ex, "path": []})
+            _put(c, "Claim", {"id": f"claim:{m}", "kind": "attribution", "subject_ref": f"qawl:faraid.{m}.q",
+                              "locus_ids": [lid], "status": "active", "extractor": {"model": "m"}})
+            _put(c, "Qawl", {"id": f"qawl:faraid.{m}.q", "masala_id": f"masala:faraid.{m}", "madhhab": "hanbali",
+                             "holder": h, "ruling": {"hukm": "THABIT", "conditions": {"const": True}},
+                             "trust": "R1", "claims": [f"claim:{m}"]})
+        return L.split_rulings(c, store({10: self.PAGE}))
+
+    def test_two_shards_carry_the_two_cases_b130(self):
+        r = self.build()
+        self.assertEqual(r["hits"], [])
+        self.assertEqual(sorted(r["census"]["split_shard_ids"]), ["claim:a", "claim:b"])
+        self.assertEqual(r["census"]["by_rule"]["const"], 0)
+
+    def test_sibling_missing_or_retired_still_fires(self):
+        """الشقُّ الآخر محجوبٌ (خارج مدوّنة الحزمة) أو متقاعد ⇐ لا يحمل حالتَه ⇐ ينطق."""
+        self.assertEqual([x["claim"] for x in self.build(sibling=False)["hits"]], ["claim:a"])
+        self.assertIn("claim:a", [x["claim"] for x in self.build(retired=True)["hits"]])
+
+    def test_other_holder_in_sibling_still_fires(self):
+        self.assertEqual(len(self.build(holder_b="الشافعي")["hits"]), 2)
+
+    def test_one_locus_copied_into_both_shards_still_fires(self):
+        """موضعٌ واحدٌ منسوخٌ في الشقّين: لا دليلَ أنّ كلّ شقٍّ اقتطع حالة."""
+        self.assertEqual(len(self.build(same_locus=True)["hits"]), 2)
+
+    def test_parent_read_from_pack_origin(self):
+        """مدوّنةُ الحزمة تُسقط الأصلَ المتقاعد: يُقرأ وسمُ ‏`split_into:` من لقطة ‏`origin`."""
+        c = Corpus()
+        _put(c, "Masala", {"id": "masala:faraid.a", "status": "active", "tags": ["split_from:masala:faraid.p"]})
+        _put(c, "Masala", {"id": "masala:faraid.b", "status": "active", "tags": ["split_from:masala:faraid.p"]})
+        c.origin = Corpus(entities={"masala:faraid.p": {"id": "masala:faraid.p",
+                                                        "tags": ["split_into:masala:faraid.a",
+                                                                 "split_into:masala:faraid.b"]}})
+        self.assertEqual(L._split_siblings(c, "masala:faraid.a"), {"masala:faraid.b"})
+
+
 class CompoundQuestions(unittest.TestCase):
     """الكاشف الثامن (D-141، المعيار qa/audits/D141_criterion.md): السؤالُ المركّب — طفراتُ المعيار ثم الحارس."""
 
