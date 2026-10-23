@@ -8,6 +8,8 @@
 **والعلّةُ الثانية (2026-10-23، لقطة المسألة):** رأسُ الصفحة الجاري «(المغني والشرح الكبير) <موضوع>» كان
 عنوانَ باب، فصار مسارَ ~60 موضعاً («كتاب الفرائض > المغني والشرح الكبير · 11»). والقاعدةُ `ingest.running_header`
 تطويه كما كان وتُبقي المسارَ آخرَ عنوانٍ حقيقيّ قبله؛ والنصُّ لا يتغيّر حرفاً (الرأسُ كان مطويّاً من قبل).
+**والثالثة (2026-10-23، ص63 من المغني):** سطرُ متنٍ فيه آيةٌ مقوَّسة («والزوجة ثبت بقوله تعالى ( ولهن الربع
+مما تركتم )») كان باباً؛ والقاعدةُ `ingest.inline_quote` تردّه إلى النصّ (فيُسترجع سطرُه كأسطر التتمّة).
 وكلُّ قاعدةٍ أُصلحت لها وصفةٌ قديمة في `LEGACY`: أوّلُ وصفةٍ تعيد المخزنَ القائم تثبت أنه بُني بأداته.
 
 **`apply`** (الكلُّ أو لا شيء، ومعادٌ بلا أثر)، لكلّ مخزنٍ في `RECIPES`:
@@ -55,11 +57,16 @@ RECIPES = {
 }
 DERIVED = {"al-mughni": ("al-sharh-al-kabir",)}
 # القاعدةُ الجارية، والقواعدُ القديمة (الأحدثُ أوّلاً) وعلّةُ كلٍّ منها في السجلّ
-RULES = {"quote_guard": True, "header_guard": True}
+RULES = {"quote_guard": True, "header_guard": True, "aside_guard": True}
 WHY_HEADER = "رأسُ الصفحة الجاري قُرئ عنواناً (ingest.running_header)"
 WHY_QUOTE = "تتمّةُ قوسٍ قُرئت عنواناً (ingest.continues_quote)"
-LEGACY = (({"quote_guard": True, "header_guard": False}, WHY_HEADER),
-          ({"quote_guard": False, "header_guard": False}, f"{WHY_QUOTE}؛ و{WHY_HEADER}"))
+WHY_ASIDE = "سطرُ متنٍ فيه اقتباسٌ مقوَّسٌ قُرئ عنواناً (ingest.inline_quote)"
+# (الأقلُّ اختلافاً عن الجارية أوّلاً: فعلّةُ السجلّ أضيقُ ما يفسّر المخزنَ القائم)
+LEGACY = (({"quote_guard": True, "header_guard": True, "aside_guard": False}, WHY_ASIDE),
+          ({"quote_guard": True, "header_guard": False, "aside_guard": True}, WHY_HEADER),
+          ({"quote_guard": True, "header_guard": False, "aside_guard": False}, f"{WHY_HEADER}؛ و{WHY_ASIDE}"),
+          ({"quote_guard": False, "header_guard": False, "aside_guard": False},
+           f"{WHY_QUOTE}؛ و{WHY_HEADER}؛ و{WHY_ASIDE}"))
 # مخزنٌ منسوخٌ باليد ⇐ أصلُه الذي أخذ مسارَه من جواره فيه (D-157)
 FOLLOWERS = {"al-mughni-supp": "al-mughni"}
 
@@ -113,7 +120,7 @@ def text_problem(old: list[dict], new: list[dict]) -> str | None:
     for ln in b:
         if i < len(a) and ln == a[i]:
             i += 1
-        elif not heading(ln[3]):
+        elif not heading(ln[3], aside_guard=False):   # العنوانُ بالقاعدة القديمة: الاقتباسُ المقوَّس كان منها
             return f"سطرٌ جديدٌ ليس سطرَ عنوانٍ مسترجَعاً: ص{ln[0]} «{ln[3][:60]}»"
     return None if i == len(a) else f"سقط من النصّ القديم سطرٌ: ص{a[i][0]} «{a[i][3][:60]}»"
 
