@@ -41,8 +41,12 @@ def page_number(label: str) -> int | None:
     return int(m.group()) if m else None
 
 
-def segments(pages: list[dict], margin_origin: str = "modern_addition") -> list[dict]:
-    """يحوّل الصفحات المرتبة إلى مقاطع؛ العناوين تغيّر المسار، والمقطع = ما بين عنوانين في الصفحة."""
+def segments(pages: list[dict], margin_origin: str = "modern_addition",
+             pinned: dict[int, int] | None = None) -> list[dict]:
+    """يحوّل الصفحات المرتبة إلى مقاطع؛ العناوين تغيّر المسار، والمقطع = ما بين عنوانين في الصفحة.
+
+    `pinned` = {الورقة: الصفحةُ المطبوعة المتحقَّقة بصرياً} من `qa/repaginate.jsonl` (D-154): تُقدَّم على الإزاحة.
+    """
     kitab, bab = "مقدمة", ""
     out: list[dict] = []
     # رقم الصفحة المطبوع يُقرأ خطأً أحياناً، والمجلد قد يضمّ جزأين بترقيمين؛ فالمرجع إزاحة الأغلبية
@@ -56,6 +60,10 @@ def segments(pages: list[dict], margin_origin: str = "modern_addition") -> list[
     for p in sorted(pages, key=lambda r: r["leaf"]):
         read, off = reads[p["leaf"]], local_offset(p["leaf"])
         page = p["leaf"] + off if off is not None and (read is None or read - p["leaf"] != off) else read
+        # ⛔ D-154: ورقةٌ مكرّرةٌ في المسح وأخرى ساقطة تجعل القراءةَ الصحيحةَ مخالفةً للإزاحة فتُصحَّح خطأً
+        #    (المغني ج7: الورقتان 126 و127 = ص124 وص125 صارتا ص122 وص123) — فالمتحقَّقُ بصرياً يُقدَّم
+        if pinned and p["leaf"] in pinned:
+            page = pinned[p["leaf"]]
         buf: list[str] = []
 
         def flush():
@@ -97,7 +105,8 @@ def main(argv: list[str]) -> int:
     pages = [json.loads(ln) for pat in patterns for f in glob.glob(pat)
              for ln in Path(f).read_text(encoding="utf-8").splitlines() if ln.strip()]
     pages = [{**p, **shape(p)} for p in pages]  # سطور قديمة قبل توحيد الشكل
-    segs = segments(pages, margin_origin)
+    from .repaginate import pins
+    segs = segments(pages, margin_origin, pins(name))
     out = STORE / f"{name}.jsonl"
     # ⛔⛔ الإدخالُ يكتب المخزنَ كلَّه من جديد. فإدخالُ مجلَّدٍ آخر من الكتاب نفسه (أبوابُ الصلاة من ج1
     #    بعد الفرائض من ج6) كان سيمحو الفرائضَ صامتاً وعليها دعاوى مقفلة. فيُرفض ما لم يُطلب `--replace`.
