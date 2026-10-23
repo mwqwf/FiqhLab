@@ -116,6 +116,22 @@ class Reframe(unittest.TestCase):
         self.assertEqual(before, {f: f.read_text(encoding="utf-8") for f in (self.root / "faraid").glob("*.jsonl")})
         self.assertEqual(1, len(_jsonl(self.queue)))
 
+    def test_replaying_onto_a_masala_retired_after_its_reframe_is_a_no_op(self):
+        # b46.fard_al_ibnatayn: أُعيدت صياغتُها ثم دُمجت، فإعادةُ الخطّة كاملةً لا تنقطع عندها
+        self.apply([self.op()])
+        rows = _jsonl(self.part)
+        for r in rows:
+            if r.get("id") == M:
+                r["status"] = "retired"
+        _write(self.part, rows)
+        before = self.part.read_text(encoding="utf-8")
+        again = self.apply([self.op()])
+        self.assertEqual(([], 0), (again["recoded"], again["questions"]))
+        self.assertEqual(before, self.part.read_text(encoding="utf-8"))
+        # ⛔ ونصٌّ لم يُطبَّق على مسألةٍ متقاعدة يبقى رفضاً
+        with self.assertRaises(SystemExit):
+            self.apply([self.op(question_ar="هل فرضُ البنتين الثلثان دائماً؟")])
+
     def test_refusals_leave_the_files_as_they_were(self):
         snap = self.part.read_text(encoding="utf-8")
         bad = [
