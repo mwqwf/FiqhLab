@@ -269,6 +269,12 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
     out = {"question": 0, "recoded": [], "dropped": [], "unlinked": [], "vars": []}
     mf, m = store.find(op["masala"], "Masala")
     if m.get("status") == "retired":
+        # إعادةُ الخطّة كاملةً: عمليةٌ طُبّقت قبل أن تتقاعد مسألتُها (b46 دُمجت بعد إعادة صياغتها) — نصُّ السؤال
+        # بلغتيه هو نصُّها بعينه، فلا شيء يُعاد؛ وما سواه رفضٌ كما كان
+        done = all(store.find(f"{m['question_key']}.{lang}", "Text")[1]["body"]
+                   == str(op.get(f"question_{lang}") or "").strip() for lang in ("ar", "en"))
+        if done:
+            return out
         raise SystemExit(f"{m['id']}: مسألةٌ متقاعدة — لا يُعاد ترميزها")
     why = str(op.get("why") or "").strip()
     if not why:
