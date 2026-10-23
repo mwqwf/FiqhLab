@@ -12,6 +12,10 @@
 مما تركتم )») كان باباً؛ والقاعدةُ `ingest.inline_quote` تردّه إلى النصّ (فيُسترجع سطرُه كأسطر التتمّة).
 وكلُّ قاعدةٍ أُصلحت لها وصفةٌ قديمة في `LEGACY`: أوّلُ وصفةٍ تعيد المخزنَ القائم تثبت أنه بُني بأداته.
 
+**والرابعة (2026-10-23):** رأسُ الصفحة الطويل (موضوعُه فوق 70 حرفاً أو 10 كلمات، أو فيه رقمُ الصفحة) لم يكن
+يُطوى فبقي سطرُه في النصّ (107 أسطر في متن المغني)؛ والقاعدةُ `ingest.long_running_header` تطويه، فينقص النصُّ
+بهذه الأسطر وحدها (‏`text_problem`) والمساراتُ والمقتطفاتُ كما هي.
+
 **`apply`** (الكلُّ أو لا شيء، ومعادٌ بلا أثر)، لكلّ مخزنٍ في `RECIPES`:
   ١. الوصفةُ (ملفّاتُ القراءة الخام + وسمُ الهامش + الصفحاتُ المثبّتة `repaginate.pins` + مواصفةُ إعادة الوسم
      `retag.plan`) **بإحدى القواعد القديمة** (`LEGACY`) تعيد المخزنَ القائم بايتاً ببايت — وإلا رُفض
@@ -41,6 +45,7 @@ import os
 import sys
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 
 from .arabic import normalize
@@ -57,16 +62,23 @@ RECIPES = {
 }
 DERIVED = {"al-mughni": ("al-sharh-al-kabir",)}
 # القاعدةُ الجارية، والقواعدُ القديمة (الأحدثُ أوّلاً) وعلّةُ كلٍّ منها في السجلّ
-RULES = {"quote_guard": True, "header_guard": True, "aside_guard": True}
+RULES = {"quote_guard": True, "header_guard": True, "aside_guard": True, "long_header_guard": True}
 WHY_HEADER = "رأسُ الصفحة الجاري قُرئ عنواناً (ingest.running_header)"
 WHY_QUOTE = "تتمّةُ قوسٍ قُرئت عنواناً (ingest.continues_quote)"
 WHY_ASIDE = "سطرُ متنٍ فيه اقتباسٌ مقوَّسٌ قُرئ عنواناً (ingest.inline_quote)"
-# (الأقلُّ اختلافاً عن الجارية أوّلاً: فعلّةُ السجلّ أضيقُ ما يفسّر المخزنَ القائم)
-LEGACY = (({"quote_guard": True, "header_guard": True, "aside_guard": False}, WHY_ASIDE),
-          ({"quote_guard": True, "header_guard": False, "aside_guard": True}, WHY_HEADER),
-          ({"quote_guard": True, "header_guard": False, "aside_guard": False}, f"{WHY_HEADER}؛ و{WHY_ASIDE}"),
-          ({"quote_guard": False, "header_guard": False, "aside_guard": False},
-           f"{WHY_QUOTE}؛ و{WHY_HEADER}؛ و{WHY_ASIDE}"))
+WHY_LONG = "رأسُ الصفحة الجاري الطويلُ بقي في النصّ (ingest.long_running_header)"
+# (الأقلُّ اختلافاً عن الجارية أوّلاً: فعلّةُ السجلّ أضيقُ ما يفسّر المخزنَ القائم). وكلُّ قاعدةٍ قبل الرأس الطويل
+# بوجهيه: مخزنٌ لا رأسَ طويلاً فيه تعيده القاعدتان، فيُقدَّم وجهُه الأضيق (بلا WHY_LONG)
+_OLD = (({"quote_guard": True, "header_guard": True, "aside_guard": False}, WHY_ASIDE),
+        ({"quote_guard": True, "header_guard": False, "aside_guard": True}, WHY_HEADER),
+        ({"quote_guard": True, "header_guard": False, "aside_guard": False}, f"{WHY_HEADER}؛ و{WHY_ASIDE}"),
+        ({"quote_guard": False, "header_guard": False, "aside_guard": False},
+         f"{WHY_QUOTE}؛ و{WHY_HEADER}؛ و{WHY_ASIDE}"))
+LEGACY = tuple(sorted(
+    [({**RULES, "long_header_guard": False}, WHY_LONG)]
+    + [({**r, "long_header_guard": True}, w) for r, w in _OLD]
+    + [({**r, "long_header_guard": False}, f"{w}؛ و{WHY_LONG}") for r, w in _OLD],
+    key=lambda rw: sum(rw[0][k] != RULES[k] for k in RULES)))
 # مخزنٌ منسوخٌ باليد ⇐ أصلُه الذي أخذ مسارَه من جواره فيه (D-157)
 FOLLOWERS = {"al-mughni-supp": "al-mughni"}
 
@@ -113,16 +125,34 @@ def _lines(segs: list[dict]) -> list[tuple]:
 
 
 def text_problem(old: list[dict], new: list[dict]) -> str | None:
-    """None إن كان نصُّ الجديد = نصَّ القديم + أسطرَ عناوينَ مسترجَعةً وحدها (الشرط ٢)."""
+    """None إن كان نصُّ الجديد = نصَّ القديم + أسطرَ عناوينَ مسترجَعةً − أسطرَ رؤوسٍ طويلةٍ مطويّة، وحدها (الشرط ٢).
+
+    ⛔ السطرُ الساقطُ من القديم لا يُقبل إلا رأسَ صفحةٍ طويلاً لم يكن يُطوى (`ingest.long_running_header` وكان
+    `heading` بالقاعدة القديمة لا يعدّه عنواناً) — فلا يُغطّي سقوطَ سطرِ متنٍ ولا سطرٍ آخرَ من الرأس."""
     from .ingest import heading
     a, b = _lines(old), _lines(new)
+
+    def folded(ln: tuple) -> bool:
+        return _folded(ln[3])
+
     i = 0
     for ln in b:
+        while i < len(a) and ln != a[i] and folded(a[i]):
+            i += 1
         if i < len(a) and ln == a[i]:
             i += 1
-        elif not heading(ln[3], aside_guard=False):   # العنوانُ بالقاعدة القديمة: الاقتباسُ المقوَّس كان منها
+        elif not heading(ln[3], aside_guard=False, long_header=False):   # العنوانُ بالقاعدة القديمة
             return f"سطرٌ جديدٌ ليس سطرَ عنوانٍ مسترجَعاً: ص{ln[0]} «{ln[3][:60]}»"
+    while i < len(a) and folded(a[i]):
+        i += 1
     return None if i == len(a) else f"سقط من النصّ القديم سطرٌ: ص{a[i][0]} «{a[i][3][:60]}»"
+
+
+def _folded(text: str) -> bool:
+    """سطرُ رأسٍ على طرفه اسمُ الطبعة (`ingest.long_running_header`) — يُطوى بالقاعدة الجارية، فإن كان في النصّ
+    القديم فلأنّ القديمة لم تطوه: طويلاً، أو قصيراً عدّه `continues_quote` تتمّةَ قوس (ص207 من المغني)."""
+    from .ingest import long_running_header
+    return long_running_header(text)
 
 
 def _prefix(path: list, segs: list[dict]) -> bool:
@@ -186,9 +216,12 @@ def plan(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLD
         old_by[name], new_by[name] = cur, new
         why_by[name] = why
         gone = sorted({tuple(s["path"]) for s in cur} - {tuple(s["path"]) for s in new})
-        if gone:
+        # أسطرُ الرأس الطويل المطويّة: نقصُ النصّ وحده تغييرٌ يُكتب ويُسجَّل وإن لم يسقط مسار
+        folded = sum(n for ln, n in (Counter(_lines(cur)) - Counter(_lines(new))).items() if _folded(ln[3]))
+        if gone or folded:
             changes.append({"op": "store", "why": why, "store": name, "segments": [len(cur), len(new)],
-                            "false_headings": [" > ".join(g) for g in gone]})
+                            **({"false_headings": [" > ".join(g) for g in gone]} if gone else {}),
+                            **({"folded_headers": folded} if folded else {})})
         for dn in DERIVED.get(name, ()):
             with tempfile.TemporaryDirectory() as tmp:
                 Path(tmp, f"{name}.jsonl").write_text(_dump(new), encoding="utf-8")
@@ -211,6 +244,12 @@ def plan(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLD
         paths = {tuple(s["path"]) for s in new_by[parent]}
         out = [dict(s) for s in rows]
         for s in out:
+            # رأسُ الصفحة الطويل في نصّ المنسوخ (‏«١٢٢ أحكام ميراث ابن الملاعنة (المغني والشرح الكبير)») يُطوى كما في أصله
+            keep = [ln for ln in s["text"].split("\n") if not _folded(ln)]
+            if keep and len(keep) < len(s["text"].split("\n")):
+                changes.append({"op": "store", "why": WHY_LONG, "store": fn, "follows": parent, "page": s["page"],
+                                "folded_headers": len(s["text"].split("\n")) - len(keep)})
+                s["text"] = "\n".join(keep)
             if tuple(s["path"]) in paths or s.get("page") is None:
                 continue
             before = [p for p in new_by[parent] if p.get("page") is not None and p["page"] < s["page"]]
@@ -316,11 +355,14 @@ def main(argv: list[str]) -> int:
         print(f"✗ لا يُكتب شيء: {e}", file=sys.stderr)
         return 1
     for c in changes:
-        if c["op"] == "store" and c.get("follows"):
+        if c["op"] == "store" and c.get("follows") and c.get("folded_headers"):
+            print(f"• {c['store']} ص{c['page']}: رؤوسٌ طويلةٌ طُويت {c['folded_headers']}")
+        elif c["op"] == "store" and c.get("follows"):
             print(f"• {c['store']} ص{c['page']}: «{' > '.join(c['from'])}» ⇐ «{' > '.join(c['to'])}»")
         elif c["op"] == "store":
             print(f"• {c['store']}: مقاطع {c['segments'][0]} ⇐ {c['segments'][1]}"
-                  + (f" · عناوينُ زائفة {len(c['false_headings'])}" if c.get("false_headings") else ""))
+                  + (f" · عناوينُ زائفة {len(c['false_headings'])}" if c.get("false_headings") else "")
+                  + (f" · رؤوسٌ طويلةٌ طُويت {c['folded_headers']}" if c.get("folded_headers") else ""))
             for h in c.get("false_headings", []):
                 print(f"    − {h}")
     loci = [c for c in changes if c["op"] == "locus"]
