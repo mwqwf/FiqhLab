@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from fiqhlab_factory import curate, pack, trust, value_questions
-from fiqhlab_factory.claims import load
+from fiqhlab_factory.claims import Corpus, load
 from fiqhlab_factory.review import DISPUTE
 from tests.test_audit import pack_dir
 from tests.test_d105_resolution import _jsonl, _write
@@ -371,3 +371,32 @@ class OpinionVariable(unittest.TestCase):
         self.assertFalse([k for k in p.entities if k.startswith("text:m01.")], "نصوصُ المسألة وشرحُها خارج الحزمة")
         self.assertNotIn(JUMHUR, p.entities)
         self.assertEqual([], value_questions.guard(p) + pack.held_guard(p))
+
+
+class OpinionVariableInValuedMasala(unittest.TestCase):
+    """مسألةٌ جوابُها قيمة (P-012 · D-147): الحكمُ هو الرمزُ **والقيمة** (‏`claims.ruling_key`). قولان THABIT
+    بقيمتين مختلفتين يفرّقهما متغيّرٌ آخر: الحكمُ يتغيّر بقيمة المتغيّر، فليس «متغيّرَ رأيٍ لا يغيّر الحكم»؛
+    وبقيمةٍ واحدةٍ يبقى متغيّرَ رأي."""
+
+    J, V, MV = "var:t.amount", "var:t.side", "masala:t.m1"
+
+    def corpus(self, va: str, vb: str) -> Corpus:
+        c = Corpus()
+
+        def put(t, e):
+            c.entities[e["id"]], c.types[e["id"]] = e, t
+        put("Variable", {"id": self.J, "type": "enum", "role": "jawab", "values": ["half", "third"]})
+        put("Variable", {"id": self.V, "type": "enum", "values": ["a", "b"]})
+        put("Masala", {"id": self.MV, "variables": [self.J, self.V], "tags": []})
+        for qid, side, val in (("qawl:t.m1.a", "a", va), ("qawl:t.m1.b", "b", vb)):
+            put("Qawl", {"id": qid, "masala_id": self.MV, "claims": [f"claim:{side}"], "ruling": {
+                "hukm": "THABIT", "conditions": {"var": self.V, "op": "eq", "value": side},
+                "value": {"var": self.J, "value": val}}})
+        return c
+
+    def test_different_values_mean_the_variable_changes_the_answer(self):
+        self.assertEqual([], value_questions.scan(self.corpus("half", "third")))
+
+    def test_same_value_is_still_an_opinion_variable(self):
+        (f,) = value_questions.scan(self.corpus("half", "half"))
+        self.assertEqual((self.MV, self.V, "THABIT"), (f["masala"], f["var"], f["hukm"]))

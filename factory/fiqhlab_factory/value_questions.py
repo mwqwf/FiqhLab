@@ -5,7 +5,7 @@
 (‏`division_rule = tafdil` لقولٍ و`taswiya` لآخر)، والحكمُ واحدٌ للجميع. فتقول الواجهة «الأقوال المدخلة كلها:
 جائز»، ويُسأل المتعلّم في المختبر عن «واقعةٍ» هي في الحقيقة اختيارُ المذهب.
 
-**التوقيع الحتميّ** (لا قائمةَ أسماءٍ ولا ألفاظ): في مسألةٍ حيّةٍ كلُّ أقوالها الحيّة **بحكمٍ واحد** وقيودُها
+**التوقيع الحتميّ** (لا قائمةَ أسماءٍ ولا ألفاظ): في مسألةٍ حيّةٍ كلُّ أقوالها الحيّة **بحكمٍ واحد** (الرمزُ والقيمة معاً، ‏`claims.ruling_key`) وقيودُها
 مختلفة، متغيّرٌ `V` من متغيّراتها بحيث:
   ١. كلُّ قولٍ يقبل من قيم `V` مجموعةً **غيرَ فارغةٍ ولا كاملة** (يقرؤه قيداً حقيقياً)؛
   ٢. والمجموعاتُ إمّا متطابقةٌ أو متباينة (‏`V` يقسم الأقوالَ معسكراتٍ)، ومعسكران فأكثر؛
@@ -25,7 +25,7 @@ import itertools
 import json
 import sys
 
-from .claims import ROOT, Corpus, load
+from .claims import ROOT, Corpus, load, ruling_key
 
 
 def holds(e: dict, facts: dict) -> bool:
@@ -109,7 +109,8 @@ def scan(c: Corpus, pack: str | None = None) -> list[dict]:
         m = c.entities.get(mid)
         if not m or m.get("status") == "retired" or len(qs) < 2:
             continue
-        if len({q["ruling"]["hukm"] for q in qs}) != 1:
+        # الحكمُ هو الرمزُ والقيمة (‏`ruling_key`، D-147 §٥): قولان THABIT بقيمتين مختلفتين حكمان لا حكمٌ واحد
+        if len({ruling_key(q["ruling"]) for q in qs}) != 1:
             continue
         conds = [q["ruling"]["conditions"] for q in qs]
         if len({json.dumps(x, sort_keys=True) for x in conds}) < 2:
