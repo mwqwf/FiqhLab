@@ -1,0 +1,569 @@
+{
+ "name_polarity": [
+  {
+   "masala": "masala:faraid.b138.waqf_al_baqi_lil_haml",
+   "qawl": "qawl:faraid.b138.waqf_al_baqi_lil_haml.other",
+   "holder": "قولهم جميعاً",
+   "var": "var:faraid.b138.fetus_inherits_if_male_only",
+   "name": "كون الحمل لا يرث إلا أن يكون ذكراً",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain",
+   "qawl": "qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other",
+   "holder": "الشعبي",
+   "var": "var:faraid.b142.ikhtilal_kamal_al_hurriyyah_fi_akhawayn",
+   "name": "عدم كمال الحرية في اثنين من الإخوة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain",
+   "qawl": "qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other.2",
+   "holder": "الخبري وابن اللبان",
+   "var": "var:faraid.b142.ikhtilal_kamal_al_hurriyyah_fi_akhawayn",
+   "name": "عدم كمال الحرية في اثنين من الإخوة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain",
+   "qawl": "qawl:faraid.b142.hajb_al_umm_bil_ikhwa_al_mubaddain.other.3",
+   "holder": "الخبري",
+   "var": "var:faraid.b142.ikhtilal_kamal_al_hurriyyah_fi_akhawayn",
+   "name": "عدم كمال الحرية في اثنين من الإخوة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud",
+   "qawl": "qawl:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud.hanafi",
+   "holder": "أبو حنيفة",
+   "var": "var:faraid.b178.nikah_without_witnesses",
+   "name": "كون النكاح بغير شهود",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": true,
+   "name_negative": false
+  },
+  {
+   "masala": "masala:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud",
+   "qawl": "qawl:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud.shafii",
+   "holder": "الشافعي",
+   "var": "var:faraid.b178.nikah_without_witnesses",
+   "name": "كون النكاح بغير شهود",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": true,
+   "name_negative": false
+  },
+  {
+   "masala": "masala:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud",
+   "qawl": "qawl:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud.other",
+   "holder": "زفر",
+   "var": "var:faraid.b178.nikah_without_witnesses",
+   "name": "كون النكاح بغير شهود",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": true,
+   "name_negative": false
+  },
+  {
+   "masala": "masala:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud",
+   "qawl": "qawl:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud.other.2",
+   "holder": "اللؤلؤي",
+   "var": "var:faraid.b178.nikah_without_witnesses",
+   "name": "كون النكاح بغير شهود",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": true,
+   "name_negative": false
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.hanbali",
+   "holder": "الخرقي وأحمد في أظهر الروايتين",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.hanafi",
+   "holder": "أبو حنيفة وأصحابه",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.maliki",
+   "holder": "مالك",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.shafii",
+   "holder": "الشافعي",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.other",
+   "holder": "الأوزاعي",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b70.fard_for_sole_sisters_with_grandfather",
+   "qawl": "qawl:faraid.b70.fard_for_sole_sisters_with_grandfather.other",
+   "holder": "زيد",
+   "var": "var:faraid.b70.sole_sisters_with_grandfather",
+   "name": "كون الأخوات متفردات بلا إخوة ذكور مع الجد",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b70.fard_for_sole_sisters_with_grandfather",
+   "qawl": "qawl:faraid.b70.fard_for_sole_sisters_with_grandfather.other.2",
+   "holder": "علي وابن مسعود",
+   "var": "var:faraid.b70.sole_sisters_with_grandfather",
+   "name": "كون الأخوات متفردات بلا إخوة ذكور مع الجد",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b289.hajb_al_jadd_lil_ikhwah",
+   "qawl": "qawl:faraid.b289.hajb_al_jadd_lil_ikhwah.hanafi",
+   "holder": "أبو حنيفة",
+   "var": "var:faraid.b289.wujud_al_jadd",
+   "name": "وجود الجد مع عدم الأب",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b289.hajb_al_jadd_lil_ikhwah",
+   "qawl": "qawl:faraid.b289.hajb_al_jadd_lil_ikhwah.zahiri",
+   "holder": "داود",
+   "var": "var:faraid.b289.wujud_al_jadd",
+   "name": "وجود الجد مع عدم الأب",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b289.hajb_al_jadd_lil_ikhwah",
+   "qawl": "qawl:faraid.b289.hajb_al_jadd_lil_ikhwah.other",
+   "holder": "علي بن أبي طالب وزيد بن ثابت وابن مسعود",
+   "var": "var:faraid.b289.wujud_al_jadd",
+   "name": "وجود الجد مع عدم الأب",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b295.al_radd_ala_dhawi_al_furood",
+   "qawl": "qawl:faraid.b295.al_radd_ala_dhawi_al_furood.maliki",
+   "holder": "مالك",
+   "var": "var:faraid.b295.surplus_after_furood",
+   "name": "بقاء فضلة من التركة بعد استيفاء الفروض مع عدم وجود عاصب",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b295.al_radd_ala_dhawi_al_furood",
+   "qawl": "qawl:faraid.b295.al_radd_ala_dhawi_al_furood.shafii",
+   "holder": "الشافعي",
+   "var": "var:faraid.b295.surplus_after_furood",
+   "name": "بقاء فضلة من التركة بعد استيفاء الفروض مع عدم وجود عاصب",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  },
+  {
+   "masala": "masala:faraid.b295.al_radd_ala_dhawi_al_furood",
+   "qawl": "qawl:faraid.b295.al_radd_ala_dhawi_al_furood.other",
+   "holder": "جل الصحابة وفقهاء العراق من الكوفيين والبصريين",
+   "var": "var:faraid.b295.surplus_after_furood",
+   "name": "بقاء فضلة من التركة بعد استيفاء الفروض مع عدم وجود عاصب",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "id_negative": false,
+   "name_negative": true
+  }
+ ],
+ "excerpt_contradiction": [
+  {
+   "masala": "masala:faraid.b126.lihaq_nasab_ibn_mulaanah_ikdhab_nafsahi_after_death",
+   "qawl": "qawl:faraid.b126.lihaq_nasab_ibn_mulaanah_ikdhab_nafsahi_after_death.hanafi",
+   "holder": "أبو حنيفة",
+   "var": "var:faraid.b126.is_twin_and_other_alive",
+   "name": "كون الميت أحد توأمين والآخر حي",
+   "op": "eq",
+   "value": false,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 127,
+   "hit": [
+    "الميت",
+    "ميت "
+   ],
+   "excerpt": "وقال ابو حنيفة لا يلحق النسب بعد موته إلا أن يكونا توأمين مات أحدهما وأكذب نفسه والآخر باق فيلحقه نسب الباقي والميت"
+  },
+  {
+   "masala": "masala:faraid.b14.mirath_al_umm_al_thuluth_inda_adam_al_far_wal_jam",
+   "qawl": "qawl:faraid.b14.mirath_al_umm_al_thuluth_inda_adam_al_far_wal_jam.other",
+   "holder": "أهل العلم (إجماع)",
+   "var": "var:faraid.b14.adam_al_walad_wa_walad_al_ibn",
+   "name": "عدم الولد وولد الابن",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 16,
+   "hit": [
+    "الولد",
+    "ولد "
+   ],
+   "excerpt": "عدم الولد وولد الابن من الذكور والاناث . ( والثاني ) عدم الابنين فصاعدا من الاخوة والاخوات من أى الجهات كانوا ذكورا أو اناثا أو ذكور أو اناثا فلها في هذه الحال الثلث بلا خلاف نعلمه بين أهل العلم",
+   "negated_name": true
+  },
+  {
+   "masala": "masala:faraid.b18.umariyatan_mother_share",
+   "qawl": "qawl:faraid.b18.umariyatan_mother_share.other.2",
+   "holder": "عبد الله بن عباس وشريح وعلي (في رواية)",
+   "var": "var:faraid.b18.has_children_or_siblings",
+   "name": "وجود ولد أو جمع من الإخوة للميت",
+   "op": "eq",
+   "value": false,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 21,
+   "hit": [
+    "لولد",
+    "ولد",
+    "ولد "
+   ],
+   "excerpt": "وجعل ابن عباس ثلث المال كله الام في المسئلتين لان الله تعالى فرض لها الثلث عند عدم الولد والاخوة وليس هنا ولد وأخرة ويروى ذلك عن علي وروي ذلك عن شريح"
+  },
+  {
+   "masala": "masala:faraid.b26.tawarith_al_mutalainayn_qabl_tafriq_al_hakim",
+   "qawl": "qawl:faraid.b26.tawarith_al_mutalainayn_qabl_tafriq_al_hakim.hanafi",
+   "holder": "أبو حنيفة وصاحباه",
+   "var": "var:faraid.b26.judge_separated",
+   "name": "فرّق الحاكم بينهما",
+   "op": "eq",
+   "value": false,
+   "weak": false,
+   "source": "src:al-sharh-al-kabir",
+   "page": 27,
+   "hit": [
+    "فرق",
+    "فرق "
+   ],
+   "excerpt": "يتوارثان مالم يفرق الحاكم وهو قول أبي حنيفة وصاحبيه لان النبي صلى الله عليه وسلم فرق بين المتلاعنين"
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.hanbali",
+   "holder": "الخرقي وأحمد في أظهر الروايتين",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 46,
+   "hit": [
+    "فاضل",
+    "فاضل ",
+    "لفاضل"
+   ],
+   "excerpt": "ويرد على كل أهل الفرائض على قدر ميراثهم الا الزوج والزوجة ) وجملة ذلك أن الميت إذا لم يخلف وارثا الا ذوي فروض ولا يستوعب المال كالبنات والاخوات والجدات فان الفاضل عن ذوي الفروض يرد عليهم",
+   "negated_name": true
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.hanafi",
+   "holder": "أبو حنيفة وأصحابه",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 46,
+   "hit": [
+    "فاضل",
+    "فاضل ",
+    "لفاضل"
+   ],
+   "excerpt": "فان الفاضل عن ذوي الفروض يرد عليهم على قدر فروضهم إلا الزوج والزوجة روي ذلك عن عمر وعلي وابن مسعود وابن عباس رضي الله عنهم وحكي ذلك عن الحسن وابن سيرين وشريح وعطاء ومجاهد والثوري وأبي حنيفة وأصحابه",
+   "negated_name": true
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.maliki",
+   "holder": "مالك",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 47,
+   "hit": [
+    "فاضل",
+    "فاضل ",
+    "لفاضل"
+   ],
+   "excerpt": "الفاضل عن ذوي الفروض لبيت المال ولا يرد على أحد فوق فرضه وبه قال مالك والأوزاعي والشافعي",
+   "negated_name": true
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.shafii",
+   "holder": "الشافعي",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 47,
+   "hit": [
+    "فاضل",
+    "فاضل ",
+    "لفاضل"
+   ],
+   "excerpt": "الفاضل عن ذوي الفروض لبيت المال ولا يرد على أحد فوق فرضه وبه قال مالك والأوزاعي والشافعي",
+   "negated_name": true
+  },
+  {
+   "masala": "masala:faraid.b46.radd_ala_ahl_al_furood",
+   "qawl": "qawl:faraid.b46.radd_ala_ahl_al_furood.other",
+   "holder": "الأوزاعي",
+   "var": "var:faraid.b46.surplus_after_fard",
+   "name": "وجود فاضل من التركة بعد أصحاب الفروض مع عدم العصبة",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 47,
+   "hit": [
+    "فاضل",
+    "فاضل ",
+    "لفاضل"
+   ],
+   "excerpt": "الفاضل عن ذوي الفروض لبيت المال ولا يرد على أحد فوق فرضه وبه قال مالك والأوزاعي والشافعي",
+   "negated_name": true
+  },
+  {
+   "masala": "masala:faraid.b50.jaddah_share_without_mother",
+   "qawl": "qawl:faraid.b50.jaddah_share_without_mother.other.3",
+   "holder": "ابن عباس",
+   "var": "var:faraid.b50.has_mother",
+   "name": "وجود الأم للميت",
+   "op": "eq",
+   "value": false,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 52,
+   "hit": [
+    "الام"
+   ],
+   "excerpt": "وحكى غيره رواية شاذة عن ابن عباس انها بمنزلة الام لانها تدلي بها فقامت مقامها"
+  },
+  {
+   "masala": "masala:faraid.b6.banat_al_ibn_manzilat_al_banat",
+   "qawl": "qawl:faraid.b6.banat_al_ibn_manzilat_al_banat.other",
+   "holder": "أهل العلم",
+   "var": "var:faraid.b6.has_direct_daughters",
+   "name": "وجود بنات الصلب",
+   "op": "eq",
+   "value": false,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 7,
+   "hit": [
+    "بنات",
+    "بنات ",
+    "لبنات"
+   ],
+   "excerpt": "أجمع أهل العلم على أن بنات الابن بمنزلة البنات عند عدمهن في ارثهن وحجبهن لمن يحجبه البنات"
+  },
+  {
+   "masala": "masala:faraid.b6.suqut_banat_al_ibn_bi",
+   "qawl": "qawl:faraid.b6.suqut_banat_al_ibn_bi.other",
+   "holder": "عامة العلماء",
+   "var": "var:faraid.b6.has_agnate_grandson",
+   "name": "وجود ذكر يعصبهن (ابن ابن في درجتهن أو أنزل)",
+   "op": "eq",
+   "value": false,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 9,
+   "hit": [
+    "ذكر",
+    "ذكر "
+   ],
+   "excerpt": "أجمع أهل العلم على أن بنات الصلب متى استكملن الثلثين سقط بنات الابن مالم يكن بازائهن أو أسفل منهن ذكر يعصبهن"
+  },
+  {
+   "masala": "masala:faraid.b70.fard_for_sole_sisters_with_grandfather",
+   "qawl": "qawl:faraid.b70.fard_for_sole_sisters_with_grandfather.other.2",
+   "holder": "علي وابن مسعود",
+   "var": "var:faraid.b70.sole_sisters_with_grandfather",
+   "name": "كون الأخوات متفردات بلا إخوة ذكور مع الجد",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "source": "src:al-mughni",
+   "page": 73,
+   "hit": [
+    "اخوات "
+   ],
+   "excerpt": "فأما ان كن أخوات متفردات فان عليا وابن مسعود يفرضان لهن فروضهن ثم يعطيان الجد ما بقي",
+   "negated_name": true
+  },
+  {
+   "masala": "masala:faraid.b289.hajb_al_jadd_lil_ikhwah",
+   "qawl": "qawl:faraid.b289.hajb_al_jadd_lil_ikhwah.other",
+   "holder": "علي بن أبي طالب وزيد بن ثابت وابن مسعود",
+   "var": "var:faraid.b289.wujud_al_jadd",
+   "name": "وجود الجد مع عدم الأب",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "source": "src:bidayat-al-mujtahid",
+   "page": 290,
+   "hit": [
+    "الجد"
+   ],
+   "excerpt": "واتفق على بن أبي طالب رضى الله عنه و زيد بن ثابت وابن مسعود على توريث الاخوة مع الجد الا أنهم اختلفوا فى كيفية ذلك",
+   "negated_name": true
+  },
+  {
+   "masala": "masala:faraid.b292.ijma_two_grandmothers_share",
+   "qawl": "qawl:faraid.b292.ijma_two_grandmothers_share.other",
+   "holder": "إجماع الصحابة والعلماء",
+   "var": "var:faraid.b292.absence_of_mother_and_father",
+   "name": "فقد الأم وفقد الأب",
+   "op": "eq",
+   "value": true,
+   "weak": false,
+   "source": "src:bidayat-al-mujtahid",
+   "page": 293,
+   "hit": [
+    "الام"
+   ],
+   "excerpt": "وأجمعوا على ان للجدة أم الام السدس مع عدم الام وأن للجدة أيضاً أم الاب عند فقد الاب السدس فان اجتمعا كان السدس بينهما",
+   "negated_name": true
+  },
+  {
+   "masala": "masala:faraid.b301.al_hukm_bi_al_qafah",
+   "qawl": "qawl:faraid.b301.al_hukm_bi_al_qafah.other",
+   "holder": "الكوفيون وأكثر أهل العراق",
+   "var": "var:faraid.b301.has_firash",
+   "name": "وجود فراش لأحدهما",
+   "op": "eq",
+   "value": false,
+   "weak": false,
+   "source": "src:bidayat-al-mujtahid",
+   "page": 301,
+   "hit": [
+    "فراش",
+    "فراش ",
+    "لفراش",
+    "للفراش"
+   ],
+   "excerpt": "وأما الكوفيون فقالوا الاصل أن لا يحكم لاحد المتنازعين فى الولد الا ان يكون هناك فراش لقوله عليه السلام الولد للفراش"
+  },
+  {
+   "masala": "masala:faraid.b304.bay_al_wala_wa_hibatuh",
+   "qawl": "qawl:faraid.b304.bay_al_wala_wa_hibatuh.other",
+   "holder": "إجماع الفقهاء",
+   "var": "var:faraid.b304.is_saibah",
+   "name": "هل الولاء ولاء سائبة؟",
+   "op": "eq",
+   "value": false,
+   "weak": false,
+   "source": "src:bidayat-al-mujtahid",
+   "page": 304,
+   "hit": [
+    "الولاء",
+    "ولاء "
+   ],
+   "excerpt": "وأجمعوا على أنه لا يجوز بيع الولاء ولا هبته لثبوت نهيه عليه الصلاة والسلام عن ذلك الا ولاء السائبة ."
+  }
+ ],
+ "audit_note": [],
+ "stats": {
+  "bool_leaves": 665,
+  "bool_vars": 216,
+  "name_polarity": 21,
+  "excerpt_contradiction": 17,
+  "audit_note": 0
+ }
+}
