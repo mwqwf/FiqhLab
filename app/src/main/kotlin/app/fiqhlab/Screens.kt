@@ -19,7 +19,9 @@ import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -259,8 +261,11 @@ fun <T> Chips(options: List<T>, selected: (T) -> Boolean, label: @Composable (T)
 @Composable
 fun Onboarding(data: Loaded, ui: UiState) {
     Column(Modifier.padding(Spacing.screen).verticalScroll(rememberScrollState())) {
-        // رأسُ الترحيب على نمط «حول» في التطبيقين: الاسمُ كبيراً بلون الهويّة والشعارُ تحته
-        Text(stringResource(R.string.app_name), Modifier.padding(top = Spacing.l), style = MaterialTheme.typography.headlineMedium,
+        // رأسُ الترحيب على نمط «حول» في التطبيقين: الشعارُ ثم الاسمُ كبيراً بلون الهويّة ثم السطرُ التعريفيّ
+        Spacer(Modifier.height(Spacing.l))
+        androidx.compose.foundation.Image(painterResource(R.drawable.lubab_logo), contentDescription = null,
+            Modifier.size(72.dp).clip(Radius.l))
+        Text(stringResource(R.string.app_name), Modifier.padding(top = Spacing.s), style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary)
         Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         GroupTitle(stringResource(R.string.pick_language))
@@ -334,7 +339,7 @@ fun BabScreen(data: Loaded, ui: UiState, babId: String, go: (Screen) -> Unit, ba
     Page(data.texts.label(babId, ui.lang), back) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
             val masail = data.masailOf(babId)
-            if (masail.isEmpty()) EmptyState(stringResource(R.string.no_results))
+            if (masail.isEmpty()) EmptyState(pluralResource(R.plurals.masail_count, 0))
             masail.forEach { m -> ListRow(data.texts.label(m.str("id"), ui.lang)) { go(Screen.Masala(m.str("id"))) } }
             Spacer(Modifier.height(Spacing.xl))
         }
@@ -369,9 +374,11 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
     val plan = ui.plan
     Page(t.label(id, ui.lang, lens), back) { pad ->
     Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
-        // السؤالُ عنوانُ المحتوى (العنوانُ نفسُه في الشريط): خطٌّ أكبر وبلون الهويّة
+        // اسمُ المسألة كاملاً في رأس المحتوى (الشريطُ يقصّه في سطر)، ثم السؤالُ بلون الهويّة
+        Text(t.label(id, ui.lang, lens), Modifier.padding(top = Spacing.l).semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall)
         t.text(m.strOrNull("question_key"), ui.lang, lens)?.let {
-            Text(it, Modifier.padding(top = Spacing.l), style = MaterialTheme.typography.titleMedium,
+            Text(it, Modifier.padding(top = Spacing.xs), style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary)
         }
 
@@ -616,7 +623,7 @@ fun LevelMap(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
                 Column(Modifier.padding(Spacing.l)) {
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text(data.texts.label(bab.str("id"), ui.lang), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                        Text(digits("${(mastery * 100).toInt()}%", ui.lang), style = MaterialTheme.typography.labelLarge,
+                        Text(digits(stringResource(R.string.percent, (mastery * 100).toInt()), ui.lang), style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary)
                     }
                     LinearProgressIndicator(progress = { mastery.toFloat() },
@@ -642,7 +649,7 @@ fun LevelMap(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
                     .map { (k, n) -> codeText("err", k.removePrefix("err:")) to n }
                     .joinToString(" · ") { (name, n) -> name + " " + bidi(digits("×$n", ui.lang)) }
                 ListRow(title, codeText("kind", kind) + (if (errs.isNotEmpty()) " · $errs" else ""),
-                    trailing = digits("${(s.mastery * 100).toInt()}%", ui.lang))
+                    trailing = digits(stringResource(R.string.percent, (s.mastery * 100).toInt()), ui.lang))
             }
         }
     }
@@ -665,7 +672,7 @@ fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (S
         MadhhabPicker(data, ui)
         HorizontalDivider(Modifier.padding(top = Spacing.l), color = MaterialTheme.colorScheme.outlineVariant)
         GroupTitle(stringResource(R.string.pro_title))
-        ListRow(stringResource(R.string.pro_title), stringResource(R.string.plan_label, codeText("plan", ui.plan.name.lowercase()))) { go(Screen.Pro) }
+        ListRow(stringResource(R.string.plan_label, codeText("plan", ui.plan.name.lowercase())), stringResource(R.string.pro_open)) { go(Screen.Pro) }
 
         // الطيُّ يُخفي ولا يحذف: التحديثُ والنسخُ الاحتياطيُّ ومبدّلُ الحزم كلُّها هنا بنقرةٍ واحدة
         val advState = stringResource(if (advanced) R.string.state_expanded else R.string.state_collapsed)
@@ -684,6 +691,8 @@ fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (S
 
         // «حول» على نمط التطبيقين: الاسمُ عنواناً والشعارُ تحته، ثم الإصدارُ والحزمةُ والتدقيقُ صفوفاً
         GroupTitle(stringResource(R.string.about))
+        androidx.compose.foundation.Image(painterResource(R.drawable.lubab_logo), contentDescription = null,
+            Modifier.padding(bottom = Spacing.s).size(56.dp).clip(Radius.m))
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // رقمُ إصدار التطبيق من الحزمة المثبَّتة نفسها، فلا يُنسى تحديثُه عند رفع versionName

@@ -457,4 +457,6 @@
         <item quantity="one">%d topic</item>
         <item quantity="other">%d topics</item>
     </plurals>
+    <string name="pro_open">Open subscription and privacy</string>
+    <string name="percent">%1$d%%</string>
 </resources>
