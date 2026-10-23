@@ -20,6 +20,9 @@
    أو بورقةٍ عمياء (D-111): adjudicate export <pack> --out DIR --key KEY [--batch N] [--seed S] [--min-forged N≥20]
                         [--only QAWL,…] [--forged N]   # ورقةٌ صغيرةٌ لأقوالٍ مسمّاة بـN مزوّرةً (≥4)
                         ثم adjudicate ingest <pack> --dir DIR --key KEY [--dry-run]
+   وإعادةُ تحكيمٍ مضبوطة (D-171): adjudicate rejudge <pack> --qawl QAWL --sheet DIR --key KEY --why "…" [--dry-run]
+                        # قولٌ ردّته ورقةٌ بحَكَمٍ **واحدٍ أقلّيةٍ** بين ثلاثةٍ فأكثر ⇐ خَلَفٌ R0 بمعرّفٍ جديدٍ في طابور
+                        # النزاع لورقةٍ عمياء جديدة؛ مرّةً واحدةً للقول، ولا يُمسّ الحكمُ القديم ولا دعواه
 """
 from __future__ import annotations
 
@@ -722,6 +725,153 @@ def backfill_tables(pack: str) -> int:
     return added
 
 
+# ---------------------------------------------------------------------------------------------
+# إعادةُ تحكيمٍ مضبوطة (D-171)
+# ---------------------------------------------------------------------------------------------
+REJUDGE_LOG = ROOT / "qa" / "rejudge_log.jsonl"
+REJUDGE_MARK = "خَلَفُ إعادةِ تحكيم"   # علامةُ المولود في `history` دعواه: بها يُعرف فلا يُعاد ثانيةً
+REJUDGE_VERSION = "adjudicate.rejudge.v1"
+REJUDGE_MIN_JUDGES = 3
+
+
+def _sheet_votes(sheet: Path, cid: str) -> dict[str, str]:
+    """أحكامُ حكّام الورقة (‏`judge_<حرف>.json`) على بندٍ واحد: حرفٌ ← حكم."""
+    votes: dict[str, str] = {}
+    for f in sorted(sheet.glob("judge_*.json")):
+        tag = f.stem[len("judge_"):]
+        for v in json.loads(f.read_text(encoding="utf-8")):
+            if v.get("id") == cid:
+                votes[tag] = v.get("verdict") if v.get("verdict") in ("accept", "reject", "abstain") else "abstain"
+    return votes
+
+
+def rejudge_eligibility(rows: list[dict], qid: str, key: dict, sheet: Path, log_rows: list[dict]) -> tuple[dict | None, list[str]]:
+    """الشروطُ الحتميّةُ كلُّها، أو أسبابُ الردّ. يعيد (القول، الدعوى المتقاعدة، البند، الأصوات) عند الصلاحيّة.
+
+    ⛔ ليس باباً لطلب حكمٍ آخر على ما حُسم (D-048/D-114): يُقبل فقط ما ردّته الورقةُ لأنّ **حَكَماً واحداً
+    أقلّيةً** بين ثلاثةٍ فأكثر ردّه والباقون قبلوه (قاعدةُ الإجماع في دمج الأحكام)، ومرّةً واحدةً للقول."""
+    why: list[str] = []
+    ents = {r["id"]: r for r in rows if r.get("id")}
+    q = ents.get(qid)
+    if not q or q.get("entity") != "Qawl":
+        return None, [f"لا قولَ بالمعرّف {qid}"]
+    if q.get("status", "active") != "active" or q.get("trust", "R0") != "R0":
+        why.append("القولُ ليس R0 حيّاً")
+    claims = [r for r in rows if r.get("entity") == "Claim" and r.get("subject_ref") == qid]
+    if any(c.get("status") != "retired" for c in claims):
+        why.append("للقول دعوى غيرُ متقاعدة — ليس مردوداً")
+    rej = [c for c in claims if c.get("status") == "retired" and c.get("history")
+           and "تحكيمٌ آليّ" in c["history"][-1] and "reject" in c["history"][-1]]
+    if not rej:
+        why.append("لا دعوى تقاعدت بحكم ورقةٍ (آخرُ سطرٍ في تاريخها «تحكيمٌ آليّ … reject»)")
+    if any(REJUDGE_MARK in h for c in claims for h in c.get("history", [])):
+        why.append("القولُ نفسُه خَلَفُ إعادةِ تحكيم — لا تُعاد ثانيةً")
+    if any(r.get("old") == qid for r in log_rows):
+        why.append("أُعيد تحكيمُ هذا القول من قبل — مرّةٌ واحدة")
+    cid = next((c for c, v in key.get("items", {}).items() if v.get("qawl") == qid and v.get("kind") == "real"), None)
+    if not cid:
+        return None, why + ["القولُ ليس بنداً حقيقياً في مفتاح هذه الورقة"]
+    votes = _sheet_votes(sheet, cid)
+    n = len(votes)
+    if n < REJUDGE_MIN_JUDGES:
+        why.append(f"في الورقة {n} حكّام — المطلوب {REJUDGE_MIN_JUDGES} فأكثر (ملفّات judge_*.json)")
+    rejects = sum(v == "reject" for v in votes.values())
+    accepts = sum(v == "accept" for v in votes.values())
+    if not (rejects == 1 and accepts == n - 1 and n >= REJUDGE_MIN_JUDGES):
+        why.append(f"الأصواتُ {dict(sorted(votes.items()))}: لا تُعاد إلا بردّ حَكَمٍ واحدٍ وقبول الباقين كلِّهم")
+    merged = next((v for f in sorted(sheet.glob("verdicts_*.json"))
+                   for v in json.loads(f.read_text(encoding="utf-8")) if v.get("id") == cid), None)
+    if not merged or merged.get("verdict") != "reject":
+        why.append("الحكمُ المدمجُ في الورقة ليس ردّاً")
+    if why:
+        return None, why
+    return {"qawl": q, "claim": rej[-1], "cid": cid, "votes": votes}, []
+
+
+def rejudge(pack: str, qid: str, sheet: Path, key_path: Path, why: str, dry_run: bool = False) -> dict:
+    """قولٌ ردّته ورقةٌ عمياء بحَكَمٍ واحدٍ أقلّيةٍ ⇐ **خَلَفٌ R0 بمعرّفٍ جديد** (INV-08) على الموضع نفسه، دعواه
+    `disputed` وبندُه في طابور النزاع، فيلتقطه `adjudicate export --only` في ورقةٍ عمياء جديدة لحكّامٍ جدد.
+    لا يُمسّ القديمُ ولا حكمُه ولا دعواه (السجلُّ يبقى)؛ والمدوّنةُ تُفحص قبلُ وبعدُ وتُردّ عند خطأٍ جديد."""
+    from .claims import check_id_lock, load, write_lock
+    from .recast import fresh_id
+    from .trust import guard
+    why = why.strip()
+    if not why:
+        raise SystemExit("✗ إعادةُ تحكيمٍ بلا سببٍ صريح (‏`--why`)")
+    key = json.loads(key_path.read_text(encoding="utf-8"))
+    log_rows = [json.loads(ln) for ln in REJUDGE_LOG.read_text(encoding="utf-8").splitlines() if ln.strip()] \
+        if REJUDGE_LOG.exists() else []
+    files = {f: [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+             for f in _claim_files(pack)}
+    rows = [r for rs in files.values() for r in rs]
+    ok, bad = rejudge_eligibility(rows, qid, key, sheet, log_rows)
+    if not ok:
+        raise SystemExit("✗ لا تُعاد:\n  " + "\n  ".join(bad))
+    base = ROOT / "claims"
+    lock = base / "ids.lock"
+    taken = set(lock.read_text(encoding="utf-8").split()) if lock.exists() else set()
+    taken |= {r["id"] for r in rows if r.get("id")}
+    old_q, old_c = ok["qawl"], ok["claim"]
+    stem = qid.rsplit(".", 1)[0] if qid.rsplit(".", 1)[-1].isdigit() else qid
+    nq = fresh_id(stem, taken)
+    lid = old_c["locus_ids"][0]
+    import hashlib
+    ncid = "claim:" + hashlib.sha1(f"{lid}|{nq}".encode()).hexdigest()[:16]
+    if ncid in taken:
+        raise SystemExit(f"✗ معرّفُ الدعوى {ncid} مستعملٌ من قبل (INV-08)")
+    stamp = time.strftime("%Y-%m-%d")
+    votes = " · ".join(f"{k}: {v}" for k, v in sorted(ok["votes"].items()))
+    claim = {"entity": "Claim", "id": ncid, "kind": old_c.get("kind", "attribution"), "subject_ref": nq,
+             "statement": old_c.get("statement", ""), "locus_ids": list(old_c["locus_ids"]),
+             "extractor": {"model": SHEET_ARBITER, "version": REJUDGE_VERSION, "run": f"rejudge:{stamp}"},
+             "verifier": {"models": [], "agree": False}, "trust": "R0", "status": "disputed",
+             "history": [f"{stamp} {REJUDGE_MARK} لـ{qid} ({sheet.name}: {votes}): {why} — ينتظر ورقةً عمياء جديدة"]}
+    qawl = {k: v for k, v in old_q.items() if k not in ("id", "claims", "trust", "status")}
+    qawl.update({"id": nq, "trust": "R0", "claims": [ncid]})
+    qfile = next(f for f, rs in files.items() if any(r.get("id") == qid for r in rs))
+    item = {"why": DISPUTE, "qawl": nq, "excerpt": next((r.get("excerpt", "") for r in rows if r.get("id") == lid), ""),
+            "rejudge_of": qid, "model": SHEET_ARBITER,
+            "verifier": {"agree": False, "why": f"ردّه حَكَمٌ واحدٌ أقلّيةً في {sheet.name} — يُعاد في ورقةٍ عمياء جديدة"}}
+    rec = {"date": stamp, "pack": pack, "old": qid, "new": nq, "claim": ncid, "sheet": sheet.name,
+           "key": str(key_path), "votes": ok["votes"], "why": why, "by": SHEET_ARBITER}
+    print(f"✓ صالحٌ للإعادة: {qid} ⇐ {nq} (الدعوى {ncid}) — الأصوات {votes}")
+    if dry_run:
+        print("— تجربةٌ جافّة: لم يُكتب شيء")
+        return rec
+    snap = {f: f.read_text(encoding="utf-8") for f in files}
+    q_before = QUEUE.read_text(encoding="utf-8") if QUEUE.exists() else None
+    lock_before = lock.read_text(encoding="utf-8") if lock.exists() else None
+    c0 = load(base)
+    before = set(c0.errors + ([] if c0.errors else guard(c0)) + check_id_lock(c0, lock))
+
+    def restore(msg: list[str]):
+        for f, t in snap.items():
+            f.write_text(t, encoding="utf-8")
+        for path, t in ((QUEUE, q_before), (lock, lock_before)):
+            if t is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_text(t, encoding="utf-8")
+        raise SystemExit("✗ ظهر في المدوّنة خطأٌ جديد فرُدّت الملفّات:\n  " + "\n  ".join(msg[:10]))
+
+    rows_q = files[qfile] + [claim, qawl]
+    qfile.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in rows_q), encoding="utf-8")
+    queue = _rows(QUEUE) + [item]
+    QUEUE.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in queue), encoding="utf-8")
+    c1 = load(base)
+    if c1.errors:
+        restore(c1.errors)
+    write_lock(c1, lock)
+    fresh = [e for e in c1.errors + guard(c1) + check_id_lock(c1, lock) if e not in before]
+    if fresh:
+        restore(fresh)
+    REJUDGE_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with REJUDGE_LOG.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    print(f"✓ كُتب الخَلَف {nq} في {qfile.name} وبندُه في الطابور؛ التالي: adjudicate export {pack} --only {nq} --forged 6")
+    return rec
+
+
 def main(argv: list[str]) -> int:
     if not argv or argv[0] in ("-h", "--help") or "--help" in argv:
         print(__doc__)
@@ -742,6 +892,10 @@ def main(argv: list[str]) -> int:
     if argv[0] == "ingest":
         r = ingest_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
         return 0 if r["calibration"]["pass"] else 1
+    if argv[0] == "rejudge":
+        rejudge(argv[1], opts["--qawl"], Path(opts["--sheet"]), Path(opts["--key"]), opts.get("--why", ""),
+                dry_run="--dry-run" in argv)
+        return 0
     adjudicate(argv[0], int(opts.get("--limit", 0)), "--dry-run" in argv,
                deadline=float(opts.get("--deadline", 0)))
     return 0

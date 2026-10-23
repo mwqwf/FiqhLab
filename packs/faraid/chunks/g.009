@@ -1,3 +1,6 @@
+{"entity": "Variable", "id": "var:faraid.b126.has_fard_sharer", "name_key": "text:faraid.b126.has_fard_sharer.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.has_two_kinship_links", "name_key": "text:faraid.b126.has_two_kinship_links.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.is_denied_twin", "name_key": "text:faraid.b126.is_denied_twin.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b126.is_ibn_mulaanah", "name_key": "text:faraid.b126.is_ibn_mulaanah.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b126.is_twin_and_other_alive", "name_key": "text:faraid.b126.is_twin_and_other_alive.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b126.is_walad_zina", "name_key": "text:faraid.b126.is_walad_zina.name", "role": "sabab", "type": "bool"}
