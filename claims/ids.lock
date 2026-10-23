@@ -708,6 +708,7 @@ claim:9b51a6f304741c5b
 claim:9c52e49797903826
 claim:9c5b538ff4dc3f6e
 claim:9d01a7bbdb32dd3e
+claim:9da097af2ca0a935
 claim:9de1d27c371182c5
 claim:9e44b598a2a433c8
 claim:9e5266253fbe3b34
@@ -723,6 +724,7 @@ claim:a0731232a8818163
 claim:a1043cd27f406305
 claim:a12537c246e2b879
 claim:a12cf8349921cf4f
+claim:a17ba831ed4eb1df
 claim:a1878ba4ec4e281f
 claim:a18d142c0bc02787
 claim:a21d683741c554c0
@@ -2467,6 +2469,8 @@ qawl:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.other
 qawl:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.other.2
 qawl:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.other.3
 qawl:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.other.4
+qawl:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.other.5
+qawl:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.other.6
 qawl:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.shafii
 qawl:faraid.b154.migdar_ma_yadfauhu_al_warith_al_muqir_lil_muqar_bih.hanafi
 qawl:faraid.b154.migdar_ma_yadfauhu_al_warith_al_muqir_lil_muqar_bih.hanafi.2
@@ -3886,6 +3890,8 @@ text:faraid.b150.tajahud_baynahuma.name.ar
 text:faraid.b150.tajahud_baynahuma.name.en
 text:faraid.b150.tasdeeq_ihdahun.name.ar
 text:faraid.b150.tasdeeq_ihdahun.name.en
+text:faraid.b154.dafa_ila_al_awwal_bi_qada.name.ar
+text:faraid.b154.dafa_ila_al_awwal_bi_qada.name.en
 text:faraid.b154.dam_siham.name.ar
 text:faraid.b154.dam_siham.name.en
 text:faraid.b154.gamm_siham_al_muqar_bih_ila_al_muqir_ind_abu_hanifa.q.ar
@@ -3900,8 +3906,12 @@ text:faraid.b154.iqrar_after_denial.name.value.dafa_nisf_baqi.ar
 text:faraid.b154.iqrar_after_denial.name.value.dafa_nisf_baqi.en
 text:faraid.b154.iqrar_after_denial.name.value.dafa_thuluth_biyadih.ar
 text:faraid.b154.iqrar_after_denial.name.value.dafa_thuluth_biyadih.en
+text:faraid.b154.iqrar_after_denial.name.value.nisf_ma_baqi_fi_yadih.ar
+text:faraid.b154.iqrar_after_denial.name.value.nisf_ma_baqi_fi_yadih.en
 text:faraid.b154.iqrar_after_denial.name.value.tafsil_ahl_iraq.ar
 text:faraid.b154.iqrar_after_denial.name.value.tafsil_ahl_iraq.en
+text:faraid.b154.iqrar_after_denial.name.value.thuluth_jami_al_mal.ar
+text:faraid.b154.iqrar_after_denial.name.value.thuluth_jami_al_mal.en
 text:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.q.ar
 text:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.q.en
 text:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar.title.ar
@@ -5492,6 +5502,7 @@ var:faraid.b150.jahd_al_akhar
 var:faraid.b150.ma_takhudhuhu_al_saghira_bad_al_tasdiq
 var:faraid.b150.tajahud_baynahuma
 var:faraid.b150.tasdeeq_ihdahun
+var:faraid.b154.dafa_ila_al_awwal_bi_qada
 var:faraid.b154.dam_siham
 var:faraid.b154.iqrar_after_denial
 var:faraid.b154.tariqat_al_dafa

@@ -1,3 +1,42 @@
+{"entity": "Variable", "id": "var:faraid.b126.is_ibn_mulaanah", "name_key": "text:faraid.b126.is_ibn_mulaanah.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.is_twin_and_other_alive", "name_key": "text:faraid.b126.is_twin_and_other_alive.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.is_walad_zina", "name_key": "text:faraid.b126.is_walad_zina.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b130.is_father_bought_and_freed", "name_key": "text:faraid.b130.is_father_bought_and_freed.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b130.is_prisoner_alive", "name_key": "text:faraid.b130.is_prisoner_alive.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b130.is_slave", "name_key": "text:faraid.b130.is_slave.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b130.life_indicator", "name_key": "text:faraid.b130.life_indicator.name", "role": "jawab", "type": "enum", "values": ["crying_sneezing_breathing", "movement_or_spasm_only"]}
+{"entity": "Variable", "id": "var:faraid.b134.emerged_part", "name_key": "text:faraid.b134.emerged_part.name", "type": "enum", "values": ["full", "partial"]}
+{"entity": "Variable", "id": "var:faraid.b134.freedom_degree", "name_key": "text:faraid.b134.freedom_degree.name", "role": "shart", "type": "enum", "values": ["none", "partial", "full"]}
+{"entity": "Variable", "id": "var:faraid.b134.has_other_life_signs", "name_key": "text:faraid.b134.has_other_life_signs.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b134.has_sound", "name_key": "text:faraid.b134.has_sound.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b134.separated_dead", "name_key": "text:faraid.b134.separated_dead.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b138.qismat_al_mal_bayn_ibn_nisfuhu_hurr_wa_ibn_ibn", "name_key": "text:faraid.b138.qismat_al_mal_bayn_ibn_nisfuhu_hurr_wa_ibn_ibn.name", "role": "jawab", "type": "enum", "values": ["al_mal_baynahuma", "li_ibn_al_ibn_al_rub"]}
+{"entity": "Variable", "id": "var:faraid.b138.son_half_free_with_free_grandson", "name_key": "text:faraid.b138.son_half_free_with_free_grandson.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b14.adam_al_walad_wa_walad_al_ibn", "name_key": "text:faraid.b14.adam_al_walad_wa_walad_al_ibn.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b14.adam_ithnayn_fa_saaidan_ikhwah", "name_key": "text:faraid.b14.adam_ithnayn_fa_saaidan_ikhwah.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b14.wujud_ibn_aw_ibn_ibn", "name_key": "text:faraid.b14.wujud_ibn_aw_ibn_ibn.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b142.ikhtilal_kamal_al_hurriyyah_fi_akhawayn", "name_key": "text:faraid.b142.ikhtilal_kamal_al_hurriyyah_fi_akhawayn.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b142.iqrar_bad_al_waratha_duna_thubut_nasab", "name_key": "text:faraid.b142.iqrar_bad_al_waratha_duna_thubut_nasab.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b142.iqrar_jami_al_waratha", "name_key": "text:faraid.b142.iqrar_jami_al_waratha.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b142.ma_yalzamu_al_muqirra_dafuhu", "name_key": "text:faraid.b142.ma_yalzamu_al_muqirra_dafuhu.name", "role": "jawab", "type": "enum", "values": ["fadl_ma_fi_yadihi", "muqasamat_ma_fi_yadihi", "la_shay_fi_al_zahir"]}
+{"entity": "Variable", "id": "var:faraid.b146.acknowledged_excludes_acknowledger", "name_key": "text:faraid.b146.acknowledged_excludes_acknowledger.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b146.denied_by_first", "name_key": "text:faraid.b146.denied_by_first.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b146.is_mushkil", "name_key": "text:faraid.b146.is_mushkil.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b146.tariqat_tawrith_al_khuntha", "name_key": "text:faraid.b146.tariqat_tawrith_al_khuntha.name", "role": "jawab", "type": "enum", "values": ["nisf_al_mirathayn", "aswa_al_halayn", "al_yaqin_wa_al_waqf"]}
+{"entity": "Variable", "id": "var:faraid.b150.jahd_al_akhar", "name_key": "text:faraid.b150.jahd_al_akhar.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b150.ma_takhudhuhu_al_saghira_bad_al_tasdiq", "name_key": "text:faraid.b150.ma_takhudhuhu_al_saghira_bad_al_tasdiq.name", "role": "jawab", "type": "enum", "values": ["tamam_ma_aqarrat_laha_bihi", "imsak_ma_ukhidha_laha_minha"]}
+{"entity": "Variable", "id": "var:faraid.b150.tajahud_baynahuma", "name_key": "text:faraid.b150.tajahud_baynahuma.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b150.tasdeeq_ihdahun", "name_key": "text:faraid.b150.tasdeeq_ihdahun.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b154.dafa_ila_al_awwal_bi_qada", "name_key": "text:faraid.b154.dafa_ila_al_awwal_bi_qada.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b154.dam_siham", "name_key": "text:faraid.b154.dam_siham.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b154.iqrar_after_denial", "name_key": "text:faraid.b154.iqrar_after_denial.name", "role": "jawab", "type": "enum", "values": ["adam_ilzam", "dafa_nisf_baqi", "dafa_thuluth_biyadih", "tafsil_ahl_iraq", "nisf_ma_baqi_fi_yadih", "thuluth_jami_al_mal"]}
+{"entity": "Variable", "id": "var:faraid.b158.intentional_killing", "name_key": "text:faraid.b158.intentional_killing.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b158.islam_before_division", "name_key": "text:faraid.b158.islam_before_division.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b162.ittihad_addin_bayn_alkuffar", "name_key": "text:faraid.b162.ittihad_addin_bayn_alkuffar.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b162.qatl_bihaqq_aw_ghayr_madhmun", "name_key": "text:faraid.b162.qatl_bihaqq_aw_ghayr_madhmun.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b162.qatl_khata", "name_key": "text:faraid.b162.qatl_khata.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b166.deceased_is_kafir", "name_key": "text:faraid.b166.deceased_is_kafir.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b166.different_religions", "name_key": "text:faraid.b166.different_religions.name", "role": "mani", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b166.heir_is_muslim", "name_key": "text:faraid.b166.heir_is_muslim.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b170.ikhtilaf_diyar", "name_key": "text:faraid.b170.ikhtilaf_diyar.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b170.islam_qabla_qisma", "name_key": "text:faraid.b170.islam_qabla_qisma.name", "type": "bool"}
