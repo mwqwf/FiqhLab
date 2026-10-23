@@ -21,7 +21,7 @@
 
 ⛔ **لا نداءَ نموذجٍ في هذا الملفّ:** الحكمُ لأسطول وكلاءٍ خارجيّ يقرأ الدفعات (D-111).
 
-تشغيل: python -m fiqhlab_factory.corroborate_sheet export <pack> --out DIR --key KEY [--seed S] [--batch N]
+تشغيل: python -m fiqhlab_factory.corroborate_sheet export <pack> --out DIR --key KEY [--seed S] [--batch N] [--exclude-keys K1,K2]
        python -m fiqhlab_factory.corroborate_sheet ingest <pack> --dir DIR --key KEY [--dry-run]
 """
 from __future__ import annotations
@@ -228,8 +228,9 @@ def _forgeries(c, cands: dict, need: int, rnd: random.Random) -> list[tuple[str,
 
 def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 20, seed: int = 101,
                  forged_share: float = 0.2, base: Path = ROOT, store: Path = STORE,
-                 a_src: str = A_SRC, b_src: str = B_SRC) -> dict:
-    """ورقةُ التعاضد العمياء: دفعاتٌ لا يفرّق فيها شيءٌ الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل."""
+                 a_src: str = A_SRC, b_src: str = B_SRC, exclude: set[tuple[str, str]] | None = None) -> dict:
+    """ورقةُ التعاضد العمياء: دفعاتٌ لا يفرّق فيها شيءٌ الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل.
+    `exclude`: أزواجُ (أ، ب) حُكم فيها في أوراقٍ سابقة (‏`--exclude-keys`) — لا تُعرض ثانيةً طلباً لحكمٍ آخر (D-048)."""
     if key_path.resolve().is_relative_to(out.resolve()):
         raise SystemExit("✗ المفتاحُ داخل مجلّد الدفعات فيراه الحَكَم — ضعه خارجه")
     rnd = random.Random(seed)
@@ -238,7 +239,10 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 20, seed: in
         raise SystemExit("✗ مدوّنة معطوبة:\n" + "\n".join(c.errors[:5]))
     ctx = _context(c, store)
     cands = candidates(c, ctx["ok"], a_src, b_src)
-    real = [("real", a, b, None) for a, b, _ in cands["real"] if a.startswith(f"qawl:{pack}.")]
+    real = [("real", a, b, None) for a, b, _ in cands["real"] if a.startswith(f"qawl:{pack}.")
+            and (a, b) not in (exclude or set())]
+    if not real:
+        raise SystemExit("✗ لا زوجَ جديداً لم يُحكم فيه")
     # ⛔ «≥ 20٪ من الورقة» لا «20٪ من الحقيقيّ»: المزوّرات/(الحقيقيّ+المزوّرات) ≥ forged_share
     need = max(20, math.ceil(forged_share / (1 - forged_share) * len(real)))
     forged = _forgeries(c, {k: [x for x in v if x[0].startswith(f"qawl:{pack}.")] for k, v in cands.items()},
@@ -487,8 +491,12 @@ def main(argv: list[str]) -> int:
         return 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
     if argv[0] == "export":
+        prior: set[tuple[str, str]] = set()
+        for k in filter(None, opts.get("--exclude-keys", "").split(",")):
+            prior |= {(v["a"], v["b"]) for v in json.loads(Path(k).read_text(encoding="utf-8"))["items"].values()
+                      if v["kind"] == "real"}
         export_sheet(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 20)),
-                     int(opts.get("--seed", 101)))
+                     int(opts.get("--seed", 101)), exclude=prior)
         return 0
     r = ingest_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
     return 0 if r["calibration"]["pass"] else 1
