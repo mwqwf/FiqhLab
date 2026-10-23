@@ -43,7 +43,7 @@
 
 ## §٢ مستوى الـSDK وحدود Play الزمنية
 - `targetSdk = 36` (Android 16): يوافق حدَّ Play لتطبيقٍ جديدٍ أو تحديث منذ **2026-08-31**. والحدُّ التالي (API 37) متوقّعٌ في أغسطس 2027 — يرفعه الحارسُ (`MIN_TARGET_SDK`) حينها فيُنبّه. ✅
-- `minSdk = 23` يوافق Billing 8 وCompose. ✅
+- `minSdk = 24` (كان 23): «الحماية التلقائية» في Play ترفض ما دون 24 — الشوط 40029174298، 2026-10-23؛ ويوافق Billing 8 وCompose. ✅
 - **صفحات 16 ك.ب** (إلزاميّةٌ للتطبيقات ذات المكتبات الأصلية المستهدِفة Android 15+ منذ 2025-11-01): شيفرتُنا بلا مكتبةٍ أصلية، لكن Compose (`androidx.graphics:graphics-path`) يحمل `libandroidx.graphics.path.so`. ✅ **قيس 2026-10-01** على `bundleRelease` و`assembleRelease` (BOM 2026.06.00، AGP الحاليّ):
   | المكتبة | مقاطع LOAD (`readelf -lW`) | موضعُها في APK (`zipalign -c -P 16 -v 4`) |
   |---|---|---|
