@@ -21,6 +21,11 @@ ORNAMENT_RE = re.compile(r"^(?:ه\s+)?(.*?)(?:\s+ه)?$")  # الزخرفة حو�
 # رأسُ الصفحة الجاري: اسمُ الطبعة يطبعه الناشرُ أعلى كلّ صفحة («(المغني والشرح الكبير) <موضوع الصفحة>»
 # أو وحده) — ليس عنوانَ باب (عيب 2026-10-23: صار `path` لنحو 60 موضعاً، «كتاب الفرائض > المغني والشرح الكبير»)
 RUNNING_HEADER_RE = re.compile(r"المغن[يى]\s*والشرح\s*الكبير")
+# والرأسُ الطويلُ (موضوعُه يتجاوز 70 حرفاً أو 10 كلمات، أو فيه رقمُ الصفحة) لم يكن «مؤطّراً» فبقي في النصّ:
+# أوّلُ السطر اسمُ الطبعة مغلَقاً بقوسه («(المغني والشرح الكبير) <موضوع> ٣»)، أو آخرُه مفتوحاً بقوسه
+# («٤٦ <موضوع> ( المغني والشرح الكبير )») — ورقمُ الصفحة قبله أو بعده (`long_running_header`، 2026-10-23)
+_N = r"[\s0-9٠-٩۰-۹]*"
+LONG_HEADER_RE = re.compile(rf"^{_N}\(?\s*{RUNNING_HEADER_RE.pattern}\s*\)|\(\s*{RUNNING_HEADER_RE.pattern}\s*\)?{_N}$")
 # وتوقيعُ الملزمة أسفلَ أوّل صفحاتها: «( الجزء السابع )» ورقمُها «( V )» (‏٧ مقروءاً لاتينيّاً) — المغني ص49 وص161 وص177
 SIGNATURE_RE = re.compile(r"^الجزء\s+\S+$")
 ARABIC_LETTER_RE = re.compile(r"[\u0621-\u064A]")
@@ -41,12 +46,25 @@ def inline_quote(line: str) -> bool:
     return bool(INLINE_QUOTE_RE.match(core)) and not STRUCTURAL_RE.match(core)
 
 
-def heading(line: str, aside_guard: bool = True) -> tuple[str, str] | None:
+def long_running_header(line: str) -> bool:
+    """السطرُ رأسُ صفحةٍ جارٍ مهما طال: يبدأ باسم الطبعة مغلَقاً بقوسه أو ينتهي به مفتوحاً بقوسه (`LONG_HEADER_RE`).
+
+    ⛔ عيب 2026-10-23: `heading` لا يعدّ السطرَ «مؤطّراً» إلا إن لم يزد نصُّه على 70 حرفاً و10 كلمات ولا رقمَ فيه،
+    فبقي 107 رؤوسٍ في نصّ متن المغني (منها «المغنى» ص74 وص104 وص189 التي فاتت نمطَ `lint_claims` الحرفيّ).
+    واسمُ الطبعة لا يقع في كلام المؤلّف، والقوسُ الملاصقُ له على طرف السطر شرطٌ فلا يُطوى سطرٌ ذُكر فيه في أثنائه.
+    """
+    return bool(LONG_HEADER_RE.search(line.strip()))
+
+
+def heading(line: str, aside_guard: bool = True, long_header: bool = True) -> tuple[str, str] | None:
     """(kind, title) إن كان السطر عنواناً: kitab لـ«كتاب …»، وbab لما أحاطته أقواس أو نجوم أو زخرفة،
-    وheader لرأس الصفحة الجاري (`running_header`): يُطوى من النصّ كالعنوان ولا يغيّر المسار.
-    `aside_guard=False` = سلوكُ ما قبل إصلاح الاقتباس المقوَّس (`inline_quote`) — لـ`repath` وحده."""
+    وheader لرأس الصفحة الجاري (`running_header`، والطويلُ `long_running_header`): يُطوى من النصّ ولا يغيّر المسار.
+    `aside_guard=False` = سلوكُ ما قبل إصلاح الاقتباس المقوَّس (`inline_quote`) — لـ`repath` وحده.
+    `long_header=False` = سلوكُ ما قبل طيّ الرأس الطويل (`long_running_header`) — لـ`repath` وحده."""
     raw = line.strip()
     inner = re.sub(r"[\s0-9٠-٩۰-۹]+$", "", ORNAMENT_RE.match(raw).group(1).strip(FRAME)).strip(FRAME)
+    if long_header and long_running_header(raw):
+        return "header", inner
     if not inner or inner.startswith("بسم الله") or re.search(r"[0-9٠-٩۰-۹]", inner):
         return None  # البسملة وتذييل الصفحة ليسا عناوين
     framed = any(ch in raw for ch in "()*﴿﴾") and len(inner) <= 70
@@ -116,7 +134,7 @@ def page_number(label: str) -> int | None:
 
 def segments(pages: list[dict], margin_origin: str = "modern_addition",
              pinned: dict[int, int] | None = None, quote_guard: bool = True,
-             header_guard: bool = True, aside_guard: bool = True) -> list[dict]:
+             header_guard: bool = True, aside_guard: bool = True, long_header_guard: bool = True) -> list[dict]:
     """يحوّل الصفحات المرتبة إلى مقاطع؛ العناوين تغيّر المسار، والمقطع = ما بين عنوانين في الصفحة.
 
     `pinned` = {الورقة: الصفحةُ المطبوعة المتحقَّقة بصرياً} من `qa/repaginate.jsonl` (D-154): تُقدَّم على الإزاحة.
@@ -124,6 +142,7 @@ def segments(pages: list[dict], margin_origin: str = "modern_addition",
     وصفةَ الإدخال تعيد المخزنَ القائمَ بايتاً ببايت قبل أن يستبدله.
     `header_guard=False` = سلوكُ ما قبل إصلاح رأس الصفحة (2026-10-23): الرأسُ الجاري عنوانُ باب — لـ`repath` كذلك.
     `aside_guard=False` = سلوكُ ما قبل إصلاح الاقتباس المقوَّس (`inline_quote`، ص63 من المغني) — لـ`repath` كذلك.
+    `long_header_guard=False` = سلوكُ ما قبل طيّ الرأس الطويل (`long_running_header`) — لـ`repath` كذلك.
     """
     kitab, bab = "مقدمة", ""
     out: list[dict] = []
@@ -154,10 +173,13 @@ def segments(pages: list[dict], margin_origin: str = "modern_addition",
         for line in (p.get("body") or "").splitlines():
             if not line.strip():
                 continue
-            h = heading(line, aside_guard)
+            h = heading(line, aside_guard, long_header_guard)
             if h and h[0] == "header" and not header_guard:
                 h = ("bab", h[1])
-            if h and not (quote_guard and h[0] in ("bab", "header") and continues_quote(line, prev, depth)):
+            # ورأسُ الطبعة على طرف السطر لا يكون تتمّةَ قوس («المغني والشرح الكبير) فروع في ميراث المفقود» ص207
+            # أوّلُ قوسٍ فيه إغلاقٌ بعد قوسٍ مفتوح فبقي نصّاً): يُطوى (`long_header_guard`)
+            edge = long_header_guard and h and h[0] == "header" and long_running_header(line)
+            if h and (edge or not (quote_guard and h[0] in ("bab", "header") and continues_quote(line, prev, depth))):
                 if h[0] == "header":   # رأسُ الصفحة: يُطوى من النصّ كما كان، ولا يقطع المقطعَ ولا يغيّر المسار
                     depth, prev = paren_depth(line, depth), line
                     continue

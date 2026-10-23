@@ -292,5 +292,104 @@ class InlineQuoteTest(unittest.TestCase):
             self.assertEqual([], repath.apply(log=None, **kw), "التشغيلُ الثاني غيّر شيئاً")
 
 
+class LongHeaderTest(unittest.TestCase):
+    """رأسُ الصفحة الطويل يُطوى مهما طال (2026-10-23): موضوعُه فوق 70 حرفاً أو 10 كلمات أو فيه رقمُ الصفحة
+    فلم يكن «مؤطّراً» عند `heading`، فبقي 107 أسطرٍ في نصّ متن المغني (منها «المغنى» ص74 وص104 وص189)
+    وسطرٌ في المخزن المكمِّل ص122."""
+    BAB = "*( باب ميراث الجد )*"
+    LONG = ("(المغني والشرح الكبير) حكم ما اذا غرق أخوان أحدهما مولى زيد والآخر مولى عمرو",   # كلماتٌ فوق 10
+            "(المغنى والشرح الكبير) حكم ما اذا غرق أخوان أحدهما مولى زيد والآخر مولى عمرو",    # ص189
+            "حكم ما إذا كان بنت أخ لام وبنت ابن أخ لاب (المغنى والشرح الكبير)",              # ص104
+            "٤٢\tالقسمة على قراريط الدينار\t( المغني والشرح الكبير )",                        # رقمُ الصفحة أوّلَه
+            "( المغني والشرح الكبير ) فروع تتعلق بالميراث في النكاح الفاسد ٢١٥",              # ورقمُها آخرَه
+            "حكم ما اذا كان أربع إخوة قتل أكبرهم الثاني إلخ (المغني والشرح الكبير",           # قوسُ الإغلاق ساقط
+            "المغني والشرح الكبير) فروع في ميراث المفقود وأحكامها")                           # قوسُ الفتح ساقط
+
+    def test_long_headers_are_folded(self):
+        from fiqhlab_factory.ingest import long_running_header
+        for ln in self.LONG:
+            self.assertTrue(long_running_header(ln), ln)
+            self.assertEqual("header", (heading(ln) or ("",))[0], ln)
+            segs = segments([_page(70, f"{self.BAB}\nأوّلُ الكلام .\n{ln}\nتتمّةُ الكلام .")])
+            self.assertEqual([("مقدمة", "باب ميراث الجد")], [tuple(s["path"]) for s in segs], ln)
+            self.assertEqual("أوّلُ الكلام .\nتتمّةُ الكلام .", segs[0]["text"], ln)
+
+    def test_old_rule_reproduces_the_defect(self):
+        for ln in self.LONG[:5]:   # (السطران الأخيران قصيران: كانت القاعدةُ القديمة تطويهما)
+            self.assertIsNone(heading(ln, long_header=False), ln)
+            segs = segments([_page(70, f"{self.BAB}\n{ln}\nكلام .")], long_header_guard=False)
+            self.assertIn(ln.strip(), segs[0]["text"])
+
+    def test_the_edition_name_mid_line_is_not_a_header(self):
+        """أضيقُ قاعدة: الاسمُ على طرف السطر ملاصقاً قوسَه — لا في أثنائه، ولا بلا قوس."""
+        from fiqhlab_factory.ingest import long_running_header
+        for ln in ("قال صاحب المغني والشرح الكبير في هذا الموضع كذا",
+                   "ذكره في (المغني والشرح الكبير) وغيره من كتب المذهب",
+                   "المغني والشرح الكبير كتابان", "باب ميراث الجد", "( القول في الجد )"):
+            self.assertFalse(long_running_header(ln), ln)
+
+
+    def test_no_running_header_line_left_in_author_text(self):
+        from fiqhlab_factory.ingest import RUNNING_HEADER_RE
+        for name in ("al-mughni", "al-mughni-supp", "bidayat-al-mujtahid"):
+            for s in load_store(f"src:{name}"):
+                if s.get("origin", "author") == "author":
+                    bad = [ln for ln in s["text"].split("\n") if RUNNING_HEADER_RE.search(ln)]
+                    self.assertEqual([], bad, f"{name} ص{s['page']}")
+
+    def test_text_problem_admits_only_folded_header_lines(self):
+        pages = [_page(70, f"{self.BAB}\nأوّلُ الكلام .\n{self.LONG[0]}\nتتمّةُ الكلام .")]
+        old, new = segments(pages, long_header_guard=False), segments(pages)
+        self.assertIsNone(repath.text_problem(old, new))
+        self.assertIn("سقط", repath.text_problem(old, [dict(new[0], text="أوّلُ الكلام .")]))
+        # ⛔ لا يسقط إلا سطرٌ على طرفه اسمُ الطبعة: لا سطرُ متن، ولا سطرٌ ذُكر الاسمُ في أثنائه
+        for ln in ("أوّلُ الكلام .", "ذكره في (المغني والشرح الكبير) وغيره من كتب المذهب"):
+            self.assertFalse(repath._folded(ln), ln)
+
+    def test_header_after_an_open_quote_is_folded(self):
+        """ص207 من المغني: «المغني والشرح الكبير) فروع في ميراث المفقود وأحكامها» بعد قوسٍ مفتوح أوّلُ قوسٍ فيه
+        إغلاقٌ فعدّه `continues_quote` تتمّةً فبقي نصّاً — ورأسُ الطبعة على طرف السطر لا يكون تتمّة."""
+        ln = self.LONG[-1]
+        pages = [_page(70, f"{self.BAB}\nقال ( والمفقود يوقف ماله"), _page(71, f"{ln}\nحتى يعلم موته فيقسم بين ورثته .")]
+        self.assertIn(ln, "\n".join(s["text"] for s in segments(pages, long_header_guard=False)))
+        segs = segments(pages)
+        self.assertEqual("قال ( والمفقود يوقف ماله\nحتى يعلم موته فيقسم بين ورثته .", "\n".join(s["text"] for s in segs))
+        self.assertEqual({("مقدمة", "باب ميراث الجد")}, {tuple(s["path"]) for s in segs})
+        old = segments(pages, long_header_guard=False)
+        self.assertIsNone(repath.text_problem(old, segs))
+
+    def test_apply_folds_store_and_follower_text_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            pages = [_page(70, f"{self.BAB}\nأوّلُ الكلام .\n{self.LONG[0]}\nتتمّةُ الكلام .", "66"),
+                     _page(71, f"{self.LONG[2]}\nفذهب أبو بكر الصديق إلى أنه يحجبهم .", "67")]
+            _write(d / "store" / "raw" / "x_0.jsonl", pages)
+            old = segments(pages, long_header_guard=False)
+            _write(d / "store" / "x.jsonl", old)
+            _write(d / "store" / "x-supp.jsonl",
+                   [{"path": ["مقدمة", "باب ميراث الجد"], "page": 68, "leaf": 68, "origin": "author",
+                     "text": "١٢٢ أحكام ميراث ابن الملاعنة (المغني والشرح الكبير)\nنصُّ المكمِّل ."}])
+            excerpt = "فذهب أبو بكر الصديق إلى أنه يحجبهم"
+            loc = {"entity": "Locus", "id": "loc:dddddddddddddddd", "source_id": "src:x",
+                   "path": ["مقدمة", "باب ميراث الجد"], "page": 67, "excerpt": excerpt,
+                   "excerpt_hash": excerpt_hash(excerpt)}
+            _write(d / "claims" / "faraid" / "x.jsonl", [loc])
+            _write(d / "golden.jsonl", [])
+            (d / "retag.jsonl").write_text("", encoding="utf-8")
+            kw = dict(store_dir=d / "store", claims_dir=d / "claims", golden=d / "golden.jsonl",
+                      retag_spec=d / "retag.jsonl", recipes={"x": (("raw/x_*.jsonl",), "modern_addition")},
+                      followers={"x-supp": "x"})
+            changes = repath.apply(log=d / "log.jsonl", stamp="2026-10-23", **kw)
+            self.assertTrue(changes and all(c["why"] == repath.WHY_LONG for c in changes))
+            self.assertEqual([2, 1], [c["folded_headers"] for c in changes])
+            new = load_store("src:x", d / "store")
+            self.assertEqual([(s["path"], s["page"]) for s in old], [(s["path"], s["page"]) for s in new])
+            self.assertNotIn("الشرح الكبير", "\n".join(s["text"] for s in new))
+            self.assertEqual("نصُّ المكمِّل .", load_store("src:x-supp", d / "store")[0]["text"])
+            self.assertEqual(loc, json.loads((d / "claims" / "faraid" / "x.jsonl").read_text(encoding="utf-8")))
+            self.assertIsNone(verify_locus(loc, new))
+            self.assertEqual([], repath.apply(log=None, **kw), "التشغيلُ الثاني غيّر شيئاً")
+
+
 if __name__ == "__main__":
     unittest.main()
