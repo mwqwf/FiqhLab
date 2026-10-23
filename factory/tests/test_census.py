@@ -269,6 +269,59 @@ class CensusTest(unittest.TestCase):
         self.assertEqual(0, st["legacy_reused"], "سجلٌّ لا يُعرف منه أين المزوّرات لا يُوثق به")
         self.assertGreater(st["legacy_untrusted"], 0)
 
+    # ── D-153: آلةٌ جديدةٌ في المجاورة وحدها لا تطرح أحكامَ التعداد، ولا يُمسّ إلا ما تغيّرت مجاورتُه بأمرٍ صريح ──
+    def test_a_neighbor_only_tool_change_keeps_every_verdict_and_refreshes_only_on_request(self):
+        p = pool(8)
+        self.census(p)
+        self.agent()
+        self.census(p)
+        self.assertTrue(self.status(p)["complete"])
+        path = audit.census_path("faraid", self.out)
+        head, rows = av.read_sheet(path)
+        head["tool"] = "v7"                       # ورقةٌ حُكم فيها بالآلة السابقة
+        av._write(path, head, rows)
+        before = {r["claim"]: r["_leaf2"] for r in rows if not r.get("_forge")}
+        self.assertEqual(4, before[p[5]["claim"]], "المقتطفُ في أوّل ورقته ⇐ السابقة")
+        # المسحُ مكرَّرٌ حول الدعوى 5: مقتطفُها في ورقةٍ أخرى من المتن
+        dup = {pg: [dict(s) for s in ss] for pg, ss in LEAVES["src:al-mughni"][1].items()}
+        dup[150] = [{"leaf": 50, "text": "قال أحمد نصُّ المقتطف رقم 5"}]
+        leaves = {"src:al-mughni": ("arch", dup)}
+
+        def run(**kw):
+            return av.census("faraid", provider=self.d, out_dir=self.out, pool=p, leaves_index=leaves,
+                             fetch=fetch, titles={}, ar={}, legacy_sheets=[], **kw)
+
+        st = run()
+        self.assertEqual((1, 0, 0, 0), (st["neighbor_stale"], st["neighbor_refreshed"], st["changed"],
+                                        st["new_batches"]), "يُعدّ ولا يُمسّ")
+        head, rows = av.read_sheet(path)
+        self.assertEqual(av.TOOL, head["tool"])
+        self.assertEqual("v7", head["tool_history"][-1]["tool"], "وأثرُ الآلة السابقة يبقى")
+        self.assertTrue(self.status(p)["complete"], "لا حكمَ طُرح")
+        st = run(refresh_neighbors=True)
+        self.assertEqual((1, 1, 1, 1), (st["neighbor_stale"], st["neighbor_refreshed"], st["changed"],
+                                        st["new_batches"]))
+        rows = {r["claim"]: r for r in av.read_sheet(path)[1] if not r.get("_forge")}
+        r5 = rows[p[5]["claim"]]
+        self.assertIsNone(r5["_leaf2"], "لا مجاورة")
+        self.assertEqual(4, r5["neighbor_was"][-1]["leaf2"])
+        self.assertEqual("correct", r5["withdrawn"][-1]["verdict"], "الحكمُ المطروح أثرٌ لا يُمحى")
+        self.assertEqual("open", r5["batch_state"])
+        for c, r in rows.items():
+            if c != p[5]["claim"]:
+                self.assertEqual(("correct", before[c]), (r["verdict"], r["_leaf2"]), f"{c} لم يُمسّ")
+        self.assertEqual(0, run()["neighbor_stale"])
+
+    def test_a_sheet_of_an_unrelated_older_tool_is_still_refused(self):
+        p = pool(8)
+        self.census(p)
+        path = audit.census_path("faraid", self.out)
+        head, rows = av.read_sheet(path)
+        head["tool"] = "v6"
+        av._write(path, head, rows)
+        with self.assertRaisesRegex(SystemExit, "بآلةٍ أخرى"):
+            self.census(p)
+
 
 class PromptTest(unittest.TestCase):
     """معرّفُ الحالة في التعداد يُحسب من التعليمة نفسِها التي يرسلها `run` — دالّةٌ واحدة، فلا تفترقان."""
