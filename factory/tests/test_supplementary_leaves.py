@@ -39,6 +39,12 @@ class RegistryTest(unittest.TestCase):
         self.assertEqual(("112370", 123), (e["substitute"]["item"], e["substitute"]["pdf_page"]))
         self.assertTrue(e["substitute"]["file"].endswith("/07_16684.pdf"))
         self.assertIn("أبو الزناد", e["verified"])
+        e = entries["supp:al-mughni:j7:p122"]
+        self.assertEqual((122, [], [125], 122), (e["page"], e["prev_of"], e["next_of"], e["substitute"]["pdf_page"]))
+        self.assertIn("والرواية الثانية", e["verified"])
+        ix = av.supp_index(av._leaves())["src:al-mughni"]
+        self.assertEqual({"prev": {126: KEY}, "next": {125: "supp:al-mughni:j7:p122"}}, ix,
+                         "تُفهرس على أرشيف المسح المسجَّل نفسه")
 
     def test_the_registry_does_not_touch_any_locus(self):
         """⛔ لا مصدرَ ولا موضعَ ولا مقتطفَ يُشير إلى المكمِّلة أو إلى عنصر التصوير."""
@@ -202,6 +208,24 @@ class SuppRecheckTest(unittest.TestCase):
         self.assertEqual(("wrong", 2, before["_cid"]), (r["verdict"], r["_leaf2"], r["_cid"]),
                          "الحكمُ الأوّل باقٍ على الحالة التي رآها مدقّقُه")
         self.assertTrue(r["rechecks"][-1]["neighbor"]["reverted"])
+
+    def test_the_new_case_shows_todays_page_and_a_rejection_restores_the_old_one(self):
+        """D-154: صفُّ التعداد يحمل رقمَ الصفحة الذي عُرض يومَ الحكم؛ والحالةُ الجديدة برقم الموضع اليوم."""
+        path = audit.census_path("faraid", self.out)
+        head, rows = av.read_sheet(path)
+        for r in rows:
+            if r.get("claim") == self.target and not r.get("_forge"):
+                r["page"] = 999   # رقمٌ قديمٌ لا يحمل الورقةَ في المخزن
+        av._write(path, head, rows)
+        with mock.patch.object(av, "_locus_page", return_value=103):
+            self.recheck([self.target], refresh=True)
+        r = self.row(self.target)
+        self.assertEqual((103, "supp:t:1"), (r["page"], r["_leaf2"]))
+        self.assertEqual((999, 103), (r["rechecks"][-1]["neighbor"]["page_was"], r["rechecks"][-1]["neighbor"]["page_now"]))
+        self.agent({"r001": "correct", "r002": "wrong"})
+        self.recheck()
+        r = self.row(self.target)
+        self.assertEqual((999, 2), (r["page"], r["_leaf2"]), "الرفضُ يعيد الحالةَ التي حُكم فيها كلَّها")
 
     def test_refresh_needs_named_claims_and_a_changed_neighbor(self):
         with self.assertRaises(SystemExit):

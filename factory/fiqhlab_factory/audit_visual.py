@@ -1875,6 +1875,8 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
             if rq.get("neighbor"):
                 # ⛔ D-155: الحكمُ الأوّل باقٍ على الحالة التي رآها مدقّقُه، فتعود مجاورتُها ومعرّفُها
                 r.update({"_leaf2": rq["neighbor"]["was"], "_cid": rq["neighbor"]["cid_was"]})
+                if "page_was" in rq["neighbor"]:
+                    r["page"] = rq["neighbor"]["page_was"]
                 rq["neighbor"]["reverted"] = today
             stats["rejected"] += 1
             continue
@@ -1916,16 +1918,21 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
         if refresh_neighbors:
             known = {src: _known(bp) for src, (_, bp) in leaves.items()}
             body = {src: _author_texts(bp) for src, (_, bp) in leaves.items()}
-            nb = _census_neighbor(r, leaves, known, body, supp_index(leaves))
+            # ⛔ D-154: رقمُ الصفحة في صفّ التعداد ما عُرض يومَ الحكم؛ والحالةُ الجديدة تُعرض برقم موضعها اليوم (المطبوعِ في الورقة)
+            page = _locus_page(c, base)
+            new = {**r, "page": page} if page is not None else dict(r)
+            nb = _census_neighbor(new, leaves, known, body, supp_index(leaves))
             if nb == r.get("_leaf2"):
                 raise SystemExit(f"✗ {c}: مجاورتُه بالآلة الحاضرة هي التي حُكم بها ({nb}) — لا حاجةَ إلى --refresh-neighbors")
-            cid, _, why = _case_of({**r, "_leaf2": nb}, leaves, titles, ar, fetch)
+            cid, _, why = _case_of({**new, "_leaf2": nb}, leaves, titles, ar, fetch)
             if cid is None:
                 raise SystemExit(f"✗ {c}: الحالةُ بالمجاورة الجديدة {nb} لا تُبنى ({why})")
             rq["neighbor"] = {"was": r.get("_leaf2"), "now": nb, "cid_was": r.get("_cid"), "tool": TOOL}
+            if new.get("page") != r.get("page"):
+                rq["neighbor"].update({"page_was": r.get("page"), "page_now": new["page"]})
             r.setdefault("neighbor_was", []).append({"leaf2": r.get("_leaf2"), "tool": TOOL, "date": today,
                                                      "via": "census-recheck"})
-            r.update({"_leaf2": nb, "_cid": cid})
+            r.update({"_leaf2": nb, "_cid": cid, "page": new.get("page")})
         r.setdefault("rechecks", []).append(rq)
         stats["opened"] += 1
 
@@ -2025,6 +2032,15 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
                       f"{RECHECK_ROUNDS} ({', '.join(x['batch'] + ':' + str(x.get('state')) for x in rq['rounds'])})"
                       + (f" ⇒ {rq.get('verdict')}" if rq["state"] == "accepted" else ""))
     return stats
+
+
+def _locus_page(claim: str, base: Path | None = None):
+    """صفحةُ الموضع الأوّل للدعوى في المدوّنة اليوم (ولو كانت مسألتُها محجوبة)، أو None إن لم تُعرف."""
+    from .claims import load
+    c = load(base or ROOT / "claims")
+    k = c.entities.get(claim) or {}
+    loc = c.entities.get((k.get("locus_ids") or [""])[0]) or {}
+    return loc.get("page")
 
 
 def _restore_claims(back: list[tuple[str, dict]], base: Path | None, rank: bool) -> int:
