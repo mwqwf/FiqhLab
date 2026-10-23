@@ -99,6 +99,37 @@ class TaqdirTest {
         assertEquals(listOf(SON), t.laHadd)
     }
 
+    private fun share(t: TaqdirSolution, h: Heir) = Fraction(t.given.getValue(h), t.jamia).toString()
+
+    @Test fun `مثال المغني ص195 — امرأةٌ حاملٌ وبنت — للمرأة الثمن، وللبنت خمس الباقي، ولا شيء لها في المشهور عن الشافعي`() {
+        // «امرأة حامل وبنت للمرأة الثمن والبنت خمس الباقي … ولا يدفع اليها شيء في المشهور عن الشافعي»
+        // — المغني ص195. البنتُ «شريكةُ» الحمل (ص194: «لا يدفع إلى شركائه شيء لأن الحمل لا حدّ له»)،
+        // والمرأةُ ممّن ينقصه الحمل فتُعطى أقلَّ ما يصيبها (الثمن) عند الجميع.
+        val e = mapOf(WIFE to 1, DAUGHTER to 1)
+        val h = Taqdir.solve(e, hamlWalad, Madhhab.HANBALI)
+        assertEquals("1/8", share(h, WIFE))
+        assertEquals("7/40", share(h, DAUGHTER))   // خُمس الباقي (7/8 ÷ 5)
+        val s = Taqdir.solve(e, hamlWalad, Madhhab.SHAFII)
+        assertEquals("1/8", share(s, WIFE))
+        assertEquals("0", share(s, DAUGHTER))
+        assertEquals(listOf(DAUGHTER), s.laHadd)
+    }
+
+    @Test fun `مثال المغني ص196 — أبوان وامرأةٌ حامل — ثلاثةٌ وثمانيةٌ من سبعةٍ وعشرين، ولا يُحرم من ثبت أقلُّه`() {
+        // «فاذا خلف أبوين وامرأة حاملا فللمرأة ثلاثة من سبعة وعشرين وللابوين ثمانية منها ويوقف ستة عشر،
+        // ويستوى ههنا قول من وقف نصيب أربعة» — المغني ص196. والأبوان والمرأة ليسوا شركاءَ الحمل:
+        // أقلُّهم ثابتٌ بالعول من بنتين فصاعداً، فلا يدخلون في «لا حدّ له» عند الشافعية.
+        val e = mapOf(Heir.FATHER to 1, MOTHER to 1, WIFE to 1)
+        for (m in listOf(Madhhab.HANBALI, Madhhab.SHAFII)) {
+            val t = Taqdir.solve(e, hamlWalad, m)
+            assertEquals("$m", "1/9", share(t, WIFE))            // 3/27
+            assertEquals("$m", "4/27", share(t, Heir.FATHER))
+            assertEquals("$m", "4/27", share(t, MOTHER))
+            assertEquals("$m", "16/27", Fraction(t.mawquf, t.jamia).toString())
+            assertTrue("$m", t.laHadd.isEmpty())
+        }
+    }
+
     @Test fun `وعند المالكية تؤخَّر القسمة كلّها`() {
         val t = Taqdir.solve(zawjaWaIbn, hamlWalad, Madhhab.MALIKI)
         check(t, zawjaWaIbn, 1, mapOf(WIFE to 0, SON to 0), 0, 1)
