@@ -61,6 +61,22 @@ class PureLogicTest {
         assertEquals("", locusRef(null, null))
     }
 
+    @Test fun `مسار الموضع يعرض بلا أقواس مقلوبة أو مبتورة`() {
+        // لقطة 02-masala (2026-10-23): «كتاب الفرائض > مسئلة ) ( والوارث ثلاثة…»
+        assertEquals("كتاب الفرائض > مسئلة: والوارث ثلاثة ذوو فرض وعصبات وذوو رحم",
+            displayPath(listOf("كتاب الفرائض", "مسئلة ) ( والوارث ثلاثة ذوو فرض وعصبات وذوو رحم")))
+        assertEquals("مسئلة: قال: والجدة ترث وابنها حي", displaySegment("مسئلة ) قال ( والجدة ترث وابنها حي"))
+        assertEquals("فصل: قال رحمه الله: وللبنت الواحدة النصف", displaySegment("فصل ) قال رحمه الله ( وللبنت الواحدة النصف"))
+        assertEquals("الباب الثالث: في معرفة شروط هذه الطهارة", displaySegment("الباب الثالث ) . في معرفة شروط هذه الطهارة"))
+        assertEquals("الفصل الاول: في القصر", displaySegment("الفصل الاول ) .. في القصر"))
+        assertEquals("كتاب الوديعة", displaySegment("كتاب الوديعة )"))
+        assertEquals("الفصل الاول", displaySegment("٭( الفصل الاول )٭"))
+        // المتطابقُ يبقى، والسليمُ لا يتغيّر
+        assertEquals("قوله تعالى (فاسعوا الى ذكر الله) وقالوا", displaySegment("قوله تعالى (فاسعوا الى ذكر الله) وقالوا"))
+        assertEquals("باب في الحجب", displaySegment("باب في الحجب"))
+        assertEquals("كتاب الفرائض > باب الجدات", displayPath(listOf("كتاب الفرائض", "باب الجدات")))
+    }
+
     // ── تصفية الخطوات بالعدسة (INV-12: تُنقص التفصيل ولا تُخفي خلافاً) ──
     private val steps = listOf(
         Explained("faraid_step_khilaf", listOf("x"), khilaf = Khilaf.RADD),

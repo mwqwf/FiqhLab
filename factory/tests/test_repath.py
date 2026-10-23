@@ -228,5 +228,69 @@ class RepathHeaderTest(unittest.TestCase):
             self.assertEqual([], repath.apply(log=None, **kw), "التشغيلُ الثاني غيّر شيئاً")
 
 
+class InlineQuoteTest(unittest.TestCase):
+    """سطرُ متنٍ فيه آيةٌ مقوَّسة ليس عنواناً (2026-10-23، ص63 من المغني): «والزوجة ثبت بقوله تعالى ( ولهن
+    الربع مما تركتم )» صار مسارَ ص63–64. ومسحُ الوصفتين: سطرٌ في المغني وخمسةٌ في بداية المجتهد."""
+    P63 = "والزوجة ثبت بقوله تعالى ( ولهن الربع مما تركتم )"
+    BAB = "*( باب ميراث الزوجين )*"
+
+    def _pages(self):
+        return [_page(67, f"{self.BAB}\nوالزوج ثبت ميراثه بقوله تعالى ( ولكم نصف ما ترك أزواجكم )\n{self.P63}\nوهذا مجمع عليه .", "63")]
+
+    def test_p63_is_text_not_heading(self):
+        self.assertIsNone(heading(self.P63))
+        segs = segments(self._pages())
+        self.assertEqual([["مقدمة", "باب ميراث الزوجين"]], [s["path"] for s in segs])
+        self.assertIn(self.P63, segs[0]["text"])
+
+    def test_old_rule_reproduces_the_defect(self):
+        self.assertEqual(("bab", "والزوجة ثبت بقوله تعالى ( ولهن الربع مما تركتم"), heading(self.P63, aside_guard=False))
+        segs = segments(self._pages(), aside_guard=False)
+        self.assertEqual(["مقدمة", "والزوجة ثبت بقوله تعالى ( ولهن الربع مما تركتم"], segs[-1]["path"])
+
+    def test_same_shape_elsewhere(self):
+        for ln in ("تعالى (فاسعوا الى ذكر الله) وقالوا هو الخطبة .", "الشهير بـ ( ابن رشد الحفيد ) المتوفى",
+                   "الشهير ﴿ بابن رشد الحفيد ﴾ المتوفى", "ه والزوجة ثبت بقوله تعالى ( ولهن الربع مما تركتم ) ه"):
+            self.assertIsNone(heading(ln), ln)
+
+    def test_real_headings_stay(self):
+        """المؤطَّرُ يُفتح بقوسه، وما أوّلُه كلمةٌ بنيويّة يبقى، والقوسُ الأوّلُ إغلاقاً يبقى، ورأسُ الصفحة يبقى رأساً."""
+        for ln, want in (("*( باب ميراث الجد )*", "bab"), ("( القول في الجد )", "bab"),
+                         ("مسئلة ) قال ( والجدة ترث وابنها حي )", "bab"), ("فصل ( في الرد )", "bab"),
+                         ("مسألة ) ( وإن استغرقت الفروض المال فلا شيء للعصبة )", "bab"),
+                         ("الباب الخامس ﴿", "bab"), ("بيان من يرث من الرجال والنساء ( المغني والشرح الكبير )", "header")):
+            self.assertEqual(want, (heading(ln) or ("",))[0], ln)
+
+    def test_no_inline_quote_path_left_in_any_store(self):
+        from fiqhlab_factory.ingest import inline_quote
+        for name in ("al-mughni", "al-sharh-al-kabir", "bidayat-al-mujtahid", "al-mughni-supp"):
+            for s in load_store(f"src:{name}"):
+                self.assertFalse(any(inline_quote(t + " )") for t in s["path"][1:]), f"{name} ص{s['page']}: {s['path']}")
+
+    def test_apply_moves_loci_with_the_aside_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            pages = self._pages() + [_page(68, "وللزوجة الربع إن لم يكن ولد .", "64")]
+            _write(d / "store" / "raw" / "x_0.jsonl", pages)
+            _write(d / "store" / "x.jsonl", segments(pages, aside_guard=False))
+            excerpt = "وللزوجة الربع إن لم يكن ولد"
+            loc = {"entity": "Locus", "id": "loc:cccccccccccccccc", "source_id": "src:x",
+                   "path": ["مقدمة", "والزوجة ثبت بقوله تعالى ( ولهن الربع مما تركتم"], "page": 64,
+                   "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)}
+            _write(d / "claims" / "faraid" / "x.jsonl", [loc])
+            _write(d / "golden.jsonl", [])
+            (d / "retag.jsonl").write_text("", encoding="utf-8")
+            kw = dict(store_dir=d / "store", claims_dir=d / "claims", golden=d / "golden.jsonl",
+                      retag_spec=d / "retag.jsonl", recipes={"x": (("raw/x_*.jsonl",), "modern_addition")},
+                      followers={})
+            changes = repath.apply(log=d / "log.jsonl", stamp="2026-10-23", **kw)
+            self.assertTrue(changes and all(c["why"] == repath.WHY_ASIDE for c in changes))
+            got = json.loads((d / "claims" / "faraid" / "x.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(["مقدمة", "باب ميراث الزوجين"], got["path"])
+            self.assertEqual({k: v for k, v in loc.items() if k != "path"}, {k: v for k, v in got.items() if k != "path"})
+            self.assertIn(self.P63, load_store("src:x", d / "store")[0]["text"], "سطرُ الآية لم يُسترجع نصّاً")
+            self.assertEqual([], repath.apply(log=None, **kw), "التشغيلُ الثاني غيّر شيئاً")
+
+
 if __name__ == "__main__":
     unittest.main()

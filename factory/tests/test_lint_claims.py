@@ -591,3 +591,23 @@ class HikayaHeadTest(unittest.TestCase):
         from fiqhlab_factory.lint_claims import split_holder
         from fiqhlab_factory.arabic import normalize
         self.assertEqual([normalize("ابن المنذر")], split_holder(normalize("بحكاية ابن المنذر")))
+
+
+class HeaderTest(unittest.TestCase):
+    """ترويسةُ الصفحة تُنزع بقاعدة الإدخال نفسها (2026-10-23): رسمُ «المغنى» بالألف المقصورة كان يفوت النمطَ الحرفيّ."""
+
+    def test_header_is_the_ingest_rule(self):
+        from fiqhlab_factory.ingest import RUNNING_HEADER_RE
+        self.assertIs(RUNNING_HEADER_RE, L.HEADER)
+
+    def test_maqsura_header_is_stripped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = [{"path": ["كتاب الفرائض"], "page": 104, "origin": "author",
+                     "text": "قال ابن\nحكم ما إذا كان بنت أخ لام وبنت ابن أخ لاب (المغنى والشرح الكبير)\nمسعود"},
+                    {"path": ["كتاب الفرائض"], "page": 105, "origin": "author",
+                     "text": "( المغني  والشرح الكبير ) حكم\nوهو قول زيد"}]
+            Path(tmp, "al-mughni.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                                                    encoding="utf-8")
+            st = L.load_store(Path(tmp))
+        self.assertEqual([normalize("قال ابن\nمسعود")], st[("al-mughni", 104)])
+        self.assertEqual([normalize("وهو قول زيد")], st[("al-mughni", 105)])
