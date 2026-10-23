@@ -81,15 +81,19 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # (‏v9 ⇐ v10 · D-156: صفحةٌ مكرَّرةٌ في المسح (نسختان نصّاهما متطابقان إلا فروقَ الـOCR) تُعرض **أولى نسختيها** بدلَ «لا صورة»
 # — ص124/ص125 من المغني ج7 (الأوراق 126/128 و127/129). ولا يتغيّر عرضُ بندٍ كانت ورقتُه تتعيّن؛ وصفُّ التعداد الذي تغيّر
 # المعروضُ له من المدوّنة يُبنى حالةً جديدةً ويُطرح حكمُه أثراً.)
-TOOL = "v10"
+# (‏v10 ⇐ v11 · D-158: صورةُ المصدر المكمِّل `src:al-mughni-supp` (D-157) تُعرض **صورةَ الموضع** لدعاواه — ورقتُها معرّفُ
+# المكمِّلة (‏`supp:…`) ومجاورتُها من السجلّ (ص121 من المسح سابقةً لص122، وص123 المكمِّلة تاليةً). وكانت بنودُه بلا صورة؛
+# ولا يتغيّر عرضُ بندٍ من مصدرٍ آخر حرفاً.)
+TOOL = "v11"
 # ⛔ آلاتٌ سابقةٌ **تُستأنف بها ورقةُ التعداد ومراجعتُه** لأنّ الفرقَ بينها وبين `TOOL` في المجاورة وحدها: كلُّ صفٍّ يحمل
 #    مجاورتَه (‏`_leaf2`) ومعرّفَ حالته (‏`_cid` = بصمةُ التعليمة والصور)، فحكمُه مربوطٌ بما رآه المدقّقُ بعينه، والصفُّ الذي
 #    لم تتغيّر مجاورتُه يُعرض حرفاً كما عُرض. وما تغيّرت مجاورتُه لا يُمسّ إلا بـ`--refresh-neighbors` صريحاً (D-153).
 #    ⛔ وورقةُ العيّنة (‏`cycle`) خارجه: تبقى بآلتها وحدها (D-128).
-TOOL_COMPAT = ("v7", "v8", "v9")
+TOOL_COMPAT = ("v7", "v8", "v9", "v10")
 # سببُ كلّ ترقيةٍ يُكتب في `tool_history` لورقةٍ تُستأنف (‏`_upgrade_head`)
 TOOL_WHY = {"v8": "المجاورةُ وحدها (D-153)", "v9": "المجاورةُ وحدها: الأوراقُ المكمِّلة (D-155)",
-            "v10": "ورقةُ الصفحة المكرَّرة في المسح (D-156): لا يتغيّر عرضُ بندٍ كانت ورقتُه تتعيّن"}
+            "v10": "ورقةُ الصفحة المكرَّرة في المسح (D-156): لا يتغيّر عرضُ بندٍ كانت ورقتُه تتعيّن",
+            "v11": "صورةُ المصدر المكمِّل لدعاواه (D-158): لا يتغيّر عرضُ بندٍ من مصدرٍ آخر"}
 LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المجلوبة مسبقاً (شوط `critical`)
 # ⛔ D-155: سجلُّ الأوراق المكمِّلة — صفحةٌ مطبوعةٌ غائبةٌ من المسح المسجَّل، صورتُها من تصويرٍ للطبعة نفسها. تُعرض **صورةً
 #    مجاورةً وحدها** في التدقيق البصريّ؛ ولا تُغيّر مصدرَ موضعٍ ولا مقتطفَه ولا مخزنَه، ولا تُقرأ نصّاً.
@@ -150,8 +154,40 @@ def supplement_image(key: str, path: Path | None = None, root: Path | None = Non
 
 
 def _fetch_neighbor(fetch, archive: str, leaf2) -> bytes:
-    """صورةُ المجاورة: ورقةٌ مكمِّلة (D-155) من سجلّها، وإلا ورقةُ المسح بـ`fetch`."""
+    """صورةُ الورقة (الموضع أو المجاورة): ورقةٌ مكمِّلة (D-155 · D-158) من سجلّها ببصمتها، وإلا ورقةُ المسح بـ`fetch`."""
     return supplement_image(leaf2) if is_supp(leaf2) else fetch(archive, leaf2)
+
+
+def supp_neighbor(key: str, way: str, path: Path | None = None) -> int | str | None:
+    """مجاورةُ ورقةٍ مكمِّلةٍ هي صورةُ الموضع (D-158) من السجلّ وحده: ‏`prev` ⇐ ورقةُ المسح التي هي تاليتُها (‏`next_of`)،
+    و`next` ⇐ التي هي سابقتُها (‏`prev_of`)، وإلا فالمكمِّلةُ ذاتُ الصفحة المجاورة من المصدر والأرشيف والجزء نفسه —
+    ص122: السابقةُ الورقة 125 (= ص121) والتاليةُ `supp:…p123`. ولا تخمينَ بترتيب المسح: ما لم يسجّله السجلُّ لا مجاورة."""
+    reg = supplements(path)
+    e = reg.get(key)
+    if e is None:
+        return None
+    scan = e.get("next_of") if way == "prev" else e.get("prev_of")
+    if scan:
+        return int(scan[0]) if len(scan) == 1 else None
+    page = e["page"] + (-1 if way == "prev" else 1)
+    return next((k for k, x in reg.items() if (x["source"], x["archive"], x.get("volume"), x["page"])
+                 == (e["source"], e["archive"], e.get("volume"), page)), None)
+
+
+def _supp_books(path: Path | None = None) -> dict[str, tuple[str, dict[int, list[dict]]]]:
+    """D-158: المصدرُ المكمِّل (‏`src:al-mughni-supp`، D-157) ليس في `books.json` (لا مسحَ له يُجلب): أوراقُه صفوفُ السجلّ،
+    فمقطعُ المخزن يُفهرس بمعرّف مكمِّلته (‏`supp`) ورقةً، وأرشيفُه أرشيفُ المسح المسجَّل الذي تكمّله (فمجاورتُه من المسح
+    تُجلب منه). ⛔ مقطعٌ بلا صفٍّ في السجلّ أو بصفحةٍ غيرِ صفحته لا يُفهرس (‏`trust.supp_check` يحرسه أحمرَ في البناء)."""
+    from .trust import SUPP_SOURCE, load_store
+    reg = supplements(path)
+    archive, by_page = "", {}
+    for seg in load_store(SUPP_SOURCE):
+        e = reg.get(seg.get("supp") or "")
+        if e is None or e["page"] != seg.get("page") or (archive and e["archive"] != archive):
+            continue
+        archive = e["archive"]
+        by_page.setdefault(seg["page"], []).append({**seg, "leaf": e["id"]})
+    return {SUPP_SOURCE: (archive, by_page)} if by_page else {}
 
 
 # عائلةُ المدقّق **لم تستخرج ولم تتحقق ولم تحكم** (D-050 · D-108): وكلاءُ Claude داخل الجلسة عبر
@@ -727,7 +763,7 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     page_text = {}
     for row in picked:
         lt, lf = texts.get(row.get("source", ""), {}), row.get("_leaf")
-        if lf is not None and lt.get(lf):
+        if lf is not None and not is_supp(lf) and lt.get(lf):
             page_text[row["claim"]] = " ".join(lt.get(x, "") for x in {lf, lf - 1, lf + 1, row.get("_leaf2")}
                                                if x is not None)
     ctx = {**ctx, "page_text": page_text}
@@ -743,7 +779,9 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
             kind = FORGE_KINDS[(j + off) % len(FORGE_KINDS)]
             # `forge` لا يمسّ البندَ إن لم يحتمل النوع، فتُجرَّب البنودُ بالترتيب الحتميّ حتى يحتمله أحدُها
             # ⛔ D-155: ولا يُزوَّر بندٌ مجاورتُه مكمِّلة — نصُّها ليس في المخزن، فلا يُضمن غيابُ العلَم المزوَّر عنها (D-134)
+            # ⛔ D-158: ولا بندٌ صورتُه مكمِّلة (لا تُعرف المكمِّلةُ من التزوير، ولا ورقتاه حولها في ترتيب المسح)
             idx = next((i for i in order if i not in used and not is_supp(picked[i].get("_leaf2"))
+                        and not is_supp(picked[i].get("_leaf"))
                         and forge(picked[i], kind, rnd, pool, ctx)), None)
             if idx is not None:
                 used.add(idx)
@@ -792,6 +830,7 @@ def _leaves() -> dict[str, tuple[str, dict[int, list[dict]]]]:
             if seg.get("leaf") is not None:
                 by_page.setdefault(seg["page"], []).append(seg)
         out[b["source_id"]] = (b["archive"], by_page)
+    out.update(_supp_books())
     return out
 
 
@@ -1033,11 +1072,14 @@ def neighbor_leaf(segments: list[dict], leaf: int | None, excerpt: str, holder: 
     who = _words(holder) - _HOLDER_STOP
     absent = bool(who) and not any(w in text for w in who)
     if at < NEIGHBOR_EDGE or absent:
-        way, cand = "prev", leaf - 1
+        way = "prev"
     elif at + len(ex) > len(text) - NEIGHBOR_EDGE:
-        way, cand = "next", leaf + 1
+        way = "next"
     else:
         return None
+    if is_supp(leaf):   # صورةُ الموضع ورقةٌ مكمِّلة (D-158): مجاورتُها من السجلّ وحده
+        return supp_neighbor(leaf, way)
+    cand = leaf - 1 if way == "prev" else leaf + 1
     if (key := ((supp or {}).get(way) or {}).get(leaf)):
         return key
     if texts and any(_occurs(t, ex) for lf, t in texts.items() if lf != leaf):
@@ -1162,7 +1204,12 @@ def _neighbor_note(row: dict) -> str:
     lf, lf2 = row.get("_leaf"), row.get("_leaf2")
     if lf is None or lf2 is None:
         return ""
-    if is_supp(lf2):
+    if is_supp(lf):
+        # ⛔ D-158: صورةُ الموضع مكمِّلة — الجهةُ من السجلّ (مكمِّلةٌ بصفحةٍ أصغر، أو ورقةُ مسحٍ هي تاليتُها)
+        reg = supplements()
+        e = reg.get(lf) or {}
+        prev = (reg.get(lf2) or {}).get("page", 0) < e.get("page", 0) if is_supp(lf2) else lf2 in (e.get("next_of") or [])
+    elif is_supp(lf2):
         # ⛔ D-155: جهةُ المكمِّلة من سجلّها؛ والسطرُ نفسُه حرفاً كمجاورة المسح — فلا يُعرف البندُ بها (ولا تُزوَّر بنودُها)
         e = supplements().get(lf2) or {}
         prev = lf in (e.get("prev_of") or [])
@@ -1249,7 +1296,7 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
     # فانقطاعُ الشوط عند السقف لا يضيّع ما حُكم فيه.
     def work(item):
         row, archive, leaf = item
-        image = fetch(archive, leaf)
+        image = _fetch_neighbor(fetch, archive, leaf)
         if row.get("_leaf2") is not None and leaf == row.get("_leaf"):
             # ⛔ مجاورةٌ غائبة ⇒ لا حكم (يُلتقط عطباً في بنده فيُعدّ `no_image`): لا تُعرض ورقةٌ واحدة
             #    على موضعٍ يعبر الحدّ فيُحكم «unclear» على دعوى صحيحة، أو «correct» بنصفها.
@@ -1464,7 +1511,7 @@ def _case_of(row: dict, leaves: dict, titles: dict, ar: dict, fetch) -> tuple[st
         return None, [], "لم تتعيّن ورقةُ هذه الصفحة بيقين — لا يُحكم فيها"
     two = row.get("_leaf2") is not None and leaf == row.get("_leaf")
     try:
-        images = [fetch(archive, leaf)] + ([_fetch_neighbor(fetch, archive, row["_leaf2"])] if two else [])
+        images = [_fetch_neighbor(fetch, archive, leaf)] + ([_fetch_neighbor(fetch, archive, row["_leaf2"])] if two else [])
     except (OSError, RuntimeError) as e:
         return None, [], f"الورقةُ غائبة: {e}"
     try:
@@ -1620,7 +1667,7 @@ def _forgery_for(chunk: list[str], real: dict, sources: list[str], rnd: random.R
     masalas = {real[c].get("masala") for c in chunk}
     # ⛔ D-155: ولا من بندٍ مجاورتُه مكمِّلة — نصُّها ليس في المخزن، فلا يُضمن غيابُ العلَم المزوَّر عنها (D-134)
     cands = [c for c in sources if c not in chunk and real[c].get("masala") not in masalas
-             and not is_supp(real[c].get("_leaf2"))]
+             and not is_supp(real[c].get("_leaf2")) and not is_supp(real[c].get("_leaf"))]
     for off in range(len(FORGE_KINDS)):
         kind = FORGE_KINDS[(start + off) % len(FORGE_KINDS)]
         for c in rnd.sample(cands, len(cands)):
@@ -1641,7 +1688,7 @@ def _page_texts(real: dict, leaves: dict) -> dict:
     page_text = {}
     for c, r in real.items():
         lt, lf = texts.get(r.get("source", ""), {}), r.get("_leaf")
-        if lf is not None and lt.get(lf):
+        if lf is not None and not is_supp(lf) and lt.get(lf):
             page_text[c] = " ".join(lt.get(x, "") for x in {lf, lf - 1, lf + 1, r.get("_leaf2")} if x is not None)
     return page_text
 

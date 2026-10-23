@@ -191,6 +191,67 @@ class SuppNeighborTest(unittest.TestCase):
         self.assertIsNone(av._forgery_for(["a"], real, ["a", "b"], random.Random(1), 0, set(), [], {}))
 
 
+class SuppSourceImageTest(unittest.TestCase):
+    """D-158 §٢: دعاوى المصدر المكمِّل (‏`src:al-mughni-supp`) تُعرض صورتُها من السجلّ ببصمتها، ومجاورتُها من السجلّ."""
+    HANAFI = "claim:e97d6ae40a6e10e5"
+    P122, P123 = "supp:al-mughni:j7:p122", KEY
+
+    def setUp(self):
+        from fiqhlab_factory.claims import load
+        self.c = load(ROOT / "claims")
+        self.leaves = av._leaves()
+
+    def row(self, cid: str) -> dict:
+        k = self.c.entities[cid]
+        L, q = self.c.entities[k["locus_ids"][0]], self.c.entities[k["subject_ref"]]
+        r = {"claim": cid, "source": L["source_id"], "page": L["page"], "excerpt": L["excerpt"],
+             "holder": q.get("holder"), "madhhab": q.get("madhhab"), "statement": k["statement"], "question": "س"}
+        known = {s: av._known(bp) for s, (_, bp) in self.leaves.items()}
+        body = {s: av._author_texts(bp) for s, (_, bp) in self.leaves.items()}
+        return av._census_row(r, self.leaves, known, body, av.supp_index(self.leaves))
+
+    def test_the_supp_source_is_indexed_by_its_registry_rows(self):
+        archive, by_page = self.leaves[trust.SUPP_SOURCE]
+        self.assertEqual(self.leaves["src:al-mughni"][0], archive, "أرشيفُ المسح الذي تكمّله: منه تُجلب مجاورتُه")
+        self.assertEqual({122: {self.P122}}, {p: {s["leaf"] for s in v} for p, v in by_page.items()})
+        self.assertEqual(av.supp_index({"src:al-mughni": self.leaves["src:al-mughni"]}), av.supp_index(self.leaves),
+                         "ولا يمسّ فهرسَ المكمِّلات مجاورةً لبنود المسح")
+
+    def test_b118_hanafi_claim_gets_its_page_and_the_real_previous_page(self):
+        """ص122: الصورةُ المكمِّلة نفسُها، والسابقةُ الورقة 125 (= ص121 من المسح المسجَّل) — آخرُها «ففيه روايتان…»."""
+        r = self.row(self.HANAFI)
+        self.assertEqual((self.P122, 125), (r["_leaf"], r["_leaf2"]))
+        cid, imgs, prompt = av._case_of(r, self.leaves, {}, {}, lambda a, lf: av.fetch_leaf(a, lf, network=False))
+        self.assertIsNotNone(cid, prompt)
+        self.assertEqual(av.supplement_image(self.P122), imgs[0])
+        self.assertEqual((ROOT / "qa/audits/leaves/al-mughni/125.jpg").read_bytes(), imgs[1])
+        self.assertIn("السابقةُ لها", prompt)
+
+    def test_registry_neighbors_of_a_supp_page(self):
+        self.assertEqual(125, av.supp_neighbor(self.P122, "prev"))
+        self.assertEqual(self.P123, av.supp_neighbor(self.P122, "next"))
+        self.assertEqual(self.P122, av.supp_neighbor(self.P123, "prev"))
+        self.assertEqual(126, av.supp_neighbor(self.P123, "next"))
+        self.assertIsNone(av.supp_neighbor("supp:none", "prev"))
+        note = av._neighbor_note
+        self.assertEqual(note({"_leaf": 126, "_leaf2": 125}), note({"_leaf": self.P122, "_leaf2": 125}))
+        self.assertEqual(note({"_leaf": 126, "_leaf2": 125}), note({"_leaf": self.P123, "_leaf2": self.P122}))
+        self.assertEqual(note({"_leaf": 125, "_leaf2": 126}), note({"_leaf": self.P122, "_leaf2": self.P123}))
+        self.assertEqual(note({"_leaf": 125, "_leaf2": 126}), note({"_leaf": self.P123, "_leaf2": 126}))
+
+    def test_no_leaves_to_fetch_and_no_forgery_from_a_supp_page(self):
+        import random
+        real = {"a": {"masala": "m1", "_leaf": 5, "_leaf2": None}, "b": {"masala": "m2", "_leaf": self.P122}}
+        self.assertIsNone(av._forgery_for(["a"], real, ["a", "b"], random.Random(1), 0, set(), [], {}))
+        r = self.row(self.HANAFI)
+        need = av.leaves_needed("faraid", pool=[r], leaves=self.leaves)
+        self.assertEqual([125], [x["leaf"] for x in need], "المكمِّلةُ مودَعةٌ لا تُجلب؛ والمجاورةُ من المسح")
+
+    def test_tool_is_raised_and_the_previous_resumes(self):
+        self.assertEqual("v11", av.TOOL)
+        self.assertIn("v10", av.TOOL_COMPAT)
+
+
 class SuppRecheckTest(unittest.TestCase):
     """`census-recheck --refresh-neighbors`: دعوى حُكم فيها بلا المجاورة الحقيقيّة تُراجع على الحالة الجديدة."""
 
