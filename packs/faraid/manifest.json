@@ -4,48 +4,48 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "0cb50f63f7829882f2a76791a59e732a650d5de5807532933f9f04da6c331f60"
+   "sha256": "e97688b7445e5f5e2bad808106867950bce7795be09519a3bb192c9701347623"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "c7ad4b3fb619fa2bc39ef066e8541f221095f205737476c1a157dd49358717e9"
+   "sha256": "70c9acff8841aebcf2e61e9eacd623f85d9c429850cc82cbf747f5f2a51fc4f8"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "e9cafce3f56159ae7b795087a11ef230450c5508c22b5b4f8d9f65c2fcbbcaa8"
+   "sha256": "172cc92bd80e2b6eaa17368acb0157e6c3d684ec389fee90450a52ee88e60287"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "e6baf57c03775066e9abfab50d8c7a8d1e3ed8dc88f495774347748c859b467f"
+   "sha256": "35bec018a8b885781187e1e2bba6f5f8271a2bdc7481c13549882a3ba4da395e"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "2456f705d2ae29d65605dfd54675f679ace7874cf76c7fda5099959c99e7bd42"
+   "sha256": "4f0e070b362d2309829123ef155f184312ac342986dc62ed57d66d34198a079b"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "3bfaf96539563d7a27ca4c20a68f3d53fd57b7009c1ded0dcee5eca7532b283b"
+   "sha256": "721807261166bf907b545619b70c9dd5f6e8dc15be9600382f2592574d34d098"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "6c698813c39a480f3a356a2eb5b78cf192eeab920d08da73bdcd0470c96b49d8"
+   "sha256": "e9b2a9e58bc47b348d2e897e2bce2518a182afbc47d73609ad6eae6b94c3784b"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "e6e8e29a390ae59d84a4fd64fe3d4a865cc96c16f998a55e9195cca6a92e8887"
+   "sha256": "a3767ca0c807b95b36f0374e803026598ef15841f4818568e14b00fd94ca4ca6"
   },
   {
    "path": "chunks/g.008",
-   "sha256": "8cbce71a34c6ca2db9b53d64dc0749910291da7606c0f014fd268141226d7352"
+   "sha256": "c09e9dc55196343678f98a00fbd2d61b85a497ddd205517713407ba386ec0ce6"
   },
   {
    "path": "chunks/g.009",
-   "sha256": "77135d279f30ede5d397dcf8a12375bb089eb7b05f1f2d116b516c7ed02ce2b4"
+   "sha256": "8bedcf0c914ace038d9e998aa7e038faae181a642e6d86476156b51c54f02e44"
   }
  ],
  "counts": {
   "Bab": 1,
-  "Claim": 717,
+  "Claim": 731,
   "Dalil": 4,
   "DecisionTable": 589,
   "Edge": 34,
@@ -63,7 +63,7 @@
  "engine_min": 1,
  "id": "faraid",
  "license_ok": true,
- "sha256": "932641370e2d108cb26164289855412aca91e13275e6f8103ff26cc3cd929b0f",
+ "sha256": "932c403a4fa943bb5274fab9e6a9316ddc9feb88aae7ea22145cd2ec3bb6af65",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -86,9 +86,9 @@
  ],
  "trust_histogram": {
   "R0": 59,
-  "R1": 1150,
-  "R2": 33,
-  "R3": 64
+  "R1": 1145,
+  "R2": 43,
+  "R3": 73
  },
  "unformulated": 17,
  "value_question_held": 2,

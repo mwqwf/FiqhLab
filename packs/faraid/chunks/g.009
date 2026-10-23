@@ -1,3 +1,17 @@
+{"entity": "Variable", "id": "var:faraid.b114.presence_of_maternal_grandfather", "name_key": "text:faraid.b114.presence_of_maternal_grandfather.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b114.simultaneous_more_urine", "name_key": "text:faraid.b114.simultaneous_more_urine.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b114.single_urination_outlet", "name_key": "text:faraid.b114.single_urination_outlet.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b114.tariqat_tawrith_al_khuntha", "name_key": "text:faraid.b114.tariqat_tawrith_al_khuntha.name", "role": "jawab", "type": "enum", "values": ["nisf_al_mirathayn", "aswa_al_halayn", "al_yaqin_wa_al_waqf", "al_dawa"]}
+{"entity": "Variable", "id": "var:faraid.b118.death_after_liaan_before_separation", "name_key": "text:faraid.b118.death_after_liaan_before_separation.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b118.multiple_khunthas", "name_key": "text:faraid.b118.multiple_khunthas.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b118.tamam_liaan_wa_tafriq", "name_key": "text:faraid.b118.tamam_liaan_wa_tafriq.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b122.absence_of_asabah", "name_key": "text:faraid.b122.absence_of_asabah.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b122.has_am_wa_khal", "name_key": "text:faraid.b122.has_am_wa_khal.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b122.has_bint_and_asabah", "name_key": "text:faraid.b122.has_bint_and_asabah.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b122.mustahiq_baqi_mal_ibn_al_mulaana", "name_key": "text:faraid.b122.mustahiq_baqi_mal_ibn_al_mulaana.name", "role": "jawab", "type": "enum", "values": ["lil_khal", "lil_umm_kulluhu", "li_bayt_al_mal"]}
+{"entity": "Variable", "id": "var:faraid.b126.claimed_by_adulterer", "name_key": "text:faraid.b126.claimed_by_adulterer.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.father_recanted_after_death", "name_key": "text:faraid.b126.father_recanted_after_death.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.hadd_established", "name_key": "text:faraid.b126.hadd_established.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b126.has_fard_sharer", "name_key": "text:faraid.b126.has_fard_sharer.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b126.has_two_kinship_links", "name_key": "text:faraid.b126.has_two_kinship_links.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b126.is_denied_twin", "name_key": "text:faraid.b126.is_denied_twin.name", "role": "sabab", "type": "bool"}

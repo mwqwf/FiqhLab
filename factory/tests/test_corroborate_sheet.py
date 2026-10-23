@@ -266,6 +266,14 @@ class CandidatesTest(Base):
                                         {"madhhab": "other", "holder": "بعض العلماء"}))
 
 
+class ExcludeTest(Base):
+    def test_judged_pairs_are_not_exported_again(self):
+        """`--exclude-keys` (D-048): زوجٌ حُكم فيه في ورقةٍ سابقة لا يُعرض ثانيةً طلباً لحكمٍ آخر."""
+        with self.assertRaises(SystemExit):
+            cs.export_sheet(P, self.dir, self.key, base=self.base, store=self.store, exclude={(A1, B1)})
+        self.assertFalse(self.key.exists())
+
+
 class LegacyRunTest(Base):
     def test_old_corroborate_refuses_to_touch_locked_ids(self):
         with mock.patch.object(corroborate, "ROOT", self.base):
