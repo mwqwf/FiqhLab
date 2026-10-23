@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import copy
+import difflib
 import hashlib
 import json
 import math
@@ -77,12 +78,18 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # المستقلّ لا يُحتسب من حدّها. وما سوى المجاورة لا يتغيّر حرفاً.)
 # (‏v8 ⇐ v9 · D-155: المجاورةُ الحقيقيّةُ الغائبةُ من المسح تُعرض من **ورقةٍ مكمِّلة** مسجَّلة (‏`SUPPLEMENTS`: صورةٌ من تصويرٍ
 # للطبعة نفسها ببصمتها) — b122: ص123 قبل الورقة 126. وما سوى المجاورة لا يتغيّر حرفاً، ولا ورقةَ بلا مكمِّلةٍ تتغيّر مجاورتُها.)
-TOOL = "v9"
+# (‏v9 ⇐ v10 · D-156: صفحةٌ مكرَّرةٌ في المسح (نسختان نصّاهما متطابقان إلا فروقَ الـOCR) تُعرض **أولى نسختيها** بدلَ «لا صورة»
+# — ص124/ص125 من المغني ج7 (الأوراق 126/128 و127/129). ولا يتغيّر عرضُ بندٍ كانت ورقتُه تتعيّن؛ وصفُّ التعداد الذي تغيّر
+# المعروضُ له من المدوّنة يُبنى حالةً جديدةً ويُطرح حكمُه أثراً.)
+TOOL = "v10"
 # ⛔ آلاتٌ سابقةٌ **تُستأنف بها ورقةُ التعداد ومراجعتُه** لأنّ الفرقَ بينها وبين `TOOL` في المجاورة وحدها: كلُّ صفٍّ يحمل
 #    مجاورتَه (‏`_leaf2`) ومعرّفَ حالته (‏`_cid` = بصمةُ التعليمة والصور)، فحكمُه مربوطٌ بما رآه المدقّقُ بعينه، والصفُّ الذي
 #    لم تتغيّر مجاورتُه يُعرض حرفاً كما عُرض. وما تغيّرت مجاورتُه لا يُمسّ إلا بـ`--refresh-neighbors` صريحاً (D-153).
 #    ⛔ وورقةُ العيّنة (‏`cycle`) خارجه: تبقى بآلتها وحدها (D-128).
-TOOL_COMPAT = ("v7", "v8")
+TOOL_COMPAT = ("v7", "v8", "v9")
+# سببُ كلّ ترقيةٍ يُكتب في `tool_history` لورقةٍ تُستأنف (‏`_upgrade_head`)
+TOOL_WHY = {"v8": "المجاورةُ وحدها (D-153)", "v9": "المجاورةُ وحدها: الأوراقُ المكمِّلة (D-155)",
+            "v10": "ورقةُ الصفحة المكرَّرة في المسح (D-156): لا يتغيّر عرضُ بندٍ كانت ورقتُه تتعيّن"}
 LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المجلوبة مسبقاً (شوط `critical`)
 # ⛔ D-155: سجلُّ الأوراق المكمِّلة — صفحةٌ مطبوعةٌ غائبةٌ من المسح المسجَّل، صورتُها من تصويرٍ للطبعة نفسها. تُعرض **صورةً
 #    مجاورةً وحدها** في التدقيق البصريّ؛ ولا تُغيّر مصدرَ موضعٍ ولا مقتطفَه ولا مخزنَه، ولا تُقرأ نصّاً.
@@ -700,7 +707,9 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     for row in picked:
         archive, by_page = leaves.get(row.get("source", ""), ("", {}))
         segs = by_page.get(row.get("page")) or []
-        row["_leaf"] = leaf_for(segs, row.get("excerpt", ""))
+        row["_leaf"], dups = leaf_pick(segs, row.get("excerpt", ""))
+        if dups:
+            row["_leaf_dups"] = dups    # ⛔ D-156: أولى نسخٍ مكرَّرةٍ في المسح — يُعلَم بها
         # ⛔ والمجاورةُ كذلك قبل التزوير، بالمقتطف والقائل **الصحيحين**: فعرضُ صورتين لا يتعلّق
         #    بكون البند مزوَّراً، ولا تُعرف المزوّرةُ بعدد صورها (D-128).
         row["_leaf2"] = pair_leaf(row, by_page) if row.get("excerpt2") else \
@@ -919,23 +928,50 @@ def fetch_leaves(pack: str, workers: int = WORKERS, timeout: int = 60, deadline:
     return stats
 
 
+# ⛔ D-156: نسختا الصفحة الواحدة في مسحٍ مكرَّر (المغني ج7: الورقتان 126/128 = ص124، و127/129 = ص125) نصّاهما في
+# المخزن متطابقان إلا فروقَ الـOCR (نسبةُ التشابه 0.98)، ونصّا صفحتين مختلفتين بالرقم نفسه من مجلَّدين لا يتقاربان
+# (‏≈0.3). فما بلغ هذا الحدَّ نسختان من صفحةٍ واحدة، وما دونه التباسٌ لا يُحسم.
+DUP_SCAN_RATIO = 0.9
+
+
+def _dup_scans(segments: list[dict], hits: set[int]) -> bool:
+    """هل أوراقُ `hits` كلُّها نسخٌ مكرَّرةٌ في المسح من صفحةٍ واحدة (نصُّ كلٍّ منها في الصفحة كنصّ أولاها)؟"""
+    text = {lf: normalize(" ".join(s.get("text", "") for s in segments if s.get("leaf") == lf)) for lf in hits}
+    first, *rest = sorted(hits)
+    return all(difflib.SequenceMatcher(None, text[first], text[lf], autojunk=False).ratio() >= DUP_SCAN_RATIO
+               for lf in rest)
+
+
+def leaf_pick(segments: list[dict], excerpt: str) -> tuple[int | None, list[int]]:
+    """(ورقةُ المقتطف، ونسخُها المكرَّرةُ الأخرى في المسح التي لم تُختر) — انظر `leaf_for`."""
+    if not segments:
+        return None, []
+    leaves = {s["leaf"] for s in segments}
+    if len(leaves) == 1:
+        return leaves.pop(), []
+    want = normalize(excerpt or "")
+    if not want:
+        return None, []
+    hits = {s["leaf"] for s in segments if want in normalize(s.get("text", ""))}
+    if len(hits) == 1:
+        return hits.pop(), []
+    if len(hits) > 1 and _dup_scans(segments, hits):
+        first, *rest = sorted(hits)
+        return first, rest
+    return None, []
+
+
 def leaf_for(segments: list[dict], excerpt: str) -> int | None:
     """ورقةُ الصفحة التي **فيها هذا المقتطف بعينه** — وهو الفيصلُ حين تتكرّر الصفحةُ بالمجلَّدات.
 
     ⛔ وإن لم يُعيَّن بيقين (لا مقطعَ يحوي المقتطف، أو حواه أكثرُ من ورقة) ⇒ **None**: فبندٌ
     لا نعرف ورقتَه لا يُعرض على المدقّق أصلاً — وصورةٌ خاطئةٌ أسوأُ من لا صورة، لأنها تُنتج
     حكماً واثقاً على غير محلّه.
+    ⛔ D-156: إلا أن تكون الأوراقُ التي حوته **نسخاً مكرَّرةً في المسح من الصفحة نفسها** (نصوصُها في الصفحة متطابقةٌ
+    إلا فروقَ الـOCR، ‏`DUP_SCAN_RATIO`) ⇒ **أولاها في المسح** حتمياً: الصورتان صورةُ صفحةٍ واحدة فلا خطأ في اختيار
+    إحداهما. ويُعلَم بالنسخ الأخرى في الصفّ (‏`_leaf_dups`، من `leaf_pick`).
     """
-    if not segments:
-        return None
-    leaves = {s["leaf"] for s in segments}
-    if len(leaves) == 1:
-        return leaves.pop()
-    want = normalize(excerpt or "")
-    if not want:
-        return None
-    hits = {s["leaf"] for s in segments if want in normalize(s.get("text", ""))}
-    return hits.pop() if len(hits) == 1 else None
+    return leaf_pick(segments, excerpt)[0]
 
 
 # ⛔ حدُّ الصفحة (D-128): موضعٌ يبدأ في أوّل هذا القدر من نصّ ورقته أو ينتهي في آخره قد يعبر الحدّ —
@@ -1504,12 +1540,69 @@ def _census_neighbor(row: dict, leaves: dict, known: dict, body: dict, supp: dic
 def _census_row(item: dict, leaves: dict, known: dict, body: dict | None = None, supp: dict | None = None) -> dict:
     row = dict(item)
     archive, by_page = leaves.get(row.get("source", ""), ("", {}))
-    segs = by_page.get(row.get("page")) or []
-    row["_leaf"] = leaf_for(segs, row.get("excerpt", ""))
-    row["_leaf2"] = _census_neighbor(row, leaves, known, body or {}, supp)
-    row["_archive"] = archive
+    _place(row, archive, by_page, leaves, known, body or {}, supp)
     row.update({"verdict": None, "by": "", "note": "", "batch": None, "batch_state": None})
     return row
+
+
+def _place(row: dict, archive: str, by_page: dict, leaves: dict, known: dict, body: dict, supp: dict | None) -> None:
+    """ورقةُ الصفّ ومجاورتُه بالآلة الحاضرة من حقول دعواه — ونسخُ ورقته المكرَّرةُ في المسح إن وُجدت (D-156)."""
+    row["_leaf"], dups = leaf_pick(by_page.get(row.get("page")) or [], row.get("excerpt", ""))
+    if dups:
+        row["_leaf_dups"] = dups
+    else:
+        row.pop("_leaf_dups", None)
+    row["_leaf2"] = _census_neighbor(row, leaves, known, body, supp)
+    row["_archive"] = archive
+
+
+# ⛔ D-156: حقولُ صفّ التعداد التي يكتبها التعدادُ نفسُه — وما سواها (ما لا يبدأ بـ`_`) حقولُ الدعوى من المدوّنة.
+_ROW_OWN = {"verdict", "note", "by", "batch", "batch_state", "file_sha256", "legacy", "withdrawn", "rechecks",
+            "neighbor_was", "shown_was", "forged_from"}
+
+
+def _claim_fields(row: dict) -> dict:
+    return {k: v for k, v in row.items() if not k.startswith("_") and k not in _ROW_OWN}
+
+
+def _shown(row: dict, titles: dict, ar: dict) -> tuple:
+    """ما يُعرض على المدقّق من الصفّ: (التعليمةُ حرفاً، ورقةُ الصورة، المجاورة) — بلا صور ولا شبكة."""
+    try:
+        prompt = prompt_for(row, titles.get(row.get("source", ""), ""), ar, row.get("_leaf2") is not None)
+    except (TypeError, ValueError) as e:
+        prompt = f"✗ {type(e).__name__}: {e}"
+    return prompt, row.get("_leaf"), row.get("_leaf2")
+
+
+def shown_drift(row: dict, item: dict, leaves: dict, titles: dict, ar: dict) -> dict | None:
+    """⛔ D-156: هل تغيّر ما يُعرض لهذا الصفّ لو بُني اليوم من بند المدوّنة `item`؟ ⇒ {حقل: قيمتُه في الصفّ} لما اختلف
+    من حقول الدعوى، أو None إن بقيت التعليمةُ حرفاً وورقةُ الصورة كما هما.
+
+    الصفُّ يحمل حقولَ الدعوى **يومَ أُضيف**، و`_case_of` يبني منه الحالةَ فيطابق معرّفُها معرّفَه دائماً — فتغيّرُ المدوّنة
+    (رقمُ الصفحة بعد D-154، أو السؤال أو القائل أو الحكم أو القيد أو المقتطف) لا يُرى، ويبقى حكمٌ على حالةٍ غيرِ التي
+    تُعرض اليوم. فتُبنى التعليمةُ من حقول اليوم بورقة الصفّ ومجاورته وتُقارن حرفاً، وتُقارن الورقةُ بورقة اليوم.
+    ⛔ ولا يُعدّ تغيّرٌ في حقلٍ لا يُعرض (‏`trust` · `verifier_agree`…): التعليمةُ والصورةُ حرفاً كما هما ⇒ None.
+    """
+    today = {k: v for k, v in item.items() if k not in ("verdict", "note")}
+    cand = {k: v for k, v in row.items() if k not in _claim_fields(row)} | today
+    by_page = leaves.get(cand.get("source", ""), ("", {}))[1]
+    leaf = leaf_for(by_page.get(cand.get("page")) or [], cand.get("excerpt", ""))
+    if _shown(cand, titles, ar)[0] == _shown(row, titles, ar)[0] and leaf == row.get("_leaf"):
+        return None
+    mine = _claim_fields(row)
+    return {k: mine.get(k) for k in sorted(set(mine) | set(today)) if mine.get(k) != today.get(k)}
+
+
+def _rebuild(row: dict, item: dict, was: dict, leaves: dict, known: dict, body: dict, supp: dict | None) -> None:
+    """يبني الصفَّ على حقول دعواه اليوم (ورقةً ومجاورةً بالآلة الحاضرة)، ويُبقي القديمَ أثراً في `shown_was` (D-156).
+    ⛔ الحكمُ لا يُمسّ هنا: يطرحه (٢ب) لأنّ معرّفَ الحالة تغيّر، فيبقى في `withdrawn`."""
+    row.setdefault("shown_was", []).append({"fields": was, "leaf": row.get("_leaf"), "leaf2": row.get("_leaf2"),
+                                            "cid": row.get("_cid"), "tool": TOOL, "date": time.strftime("%Y-%m-%d")})
+    for k in _claim_fields(row):
+        del row[k]
+    row.update({k: v for k, v in item.items() if k not in ("verdict", "note")})
+    archive, by_page = leaves.get(row.get("source", ""), ("", {}))
+    _place(row, archive, by_page, leaves, known, body, supp)
 
 
 def _withdraw(row: dict, reason: str) -> None:
@@ -1564,7 +1657,7 @@ def _upgrade_head(head: dict) -> None:
     if head.get("tool") != TOOL:
         head.setdefault("tool_history", []).append(
             {"tool": head.get("tool"), "until": time.strftime("%Y-%m-%d"),
-             "why": f"{head.get('tool')} ⇐ {TOOL}: المجاورةُ وحدها (D-153) — وأحكامُ الصفوف مربوطةٌ بمعرّف حالتها"})
+             "why": f"{head.get('tool')} ⇐ {TOOL}: {TOOL_WHY.get(TOOL, '')} — وأحكامُ الصفوف مربوطةٌ بمعرّف حالتها"})
         head["tool"] = TOOL
 
 
@@ -1580,6 +1673,9 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     (٣) ما بقي بلا حكمٍ يُعاد له حكمُه المخزّن **إن جاء من دفعةٍ موثوقة** (‏`legacy_trust`)؛ (٤) وما بقي بعدها
     يُقسم دفعاتٍ جديدةً من أربعٍ حقيقيّاتٍ ومزوّرةٍ جديدة، وتُكتب حالاتُها موسومةً بدفعتها.
     و`dry_run` يحسب كلَّ ذلك ولا يكتب شيئاً (لا الورقةَ ولا الحالاتِ ولا السجلّ).
+    ⛔ D-156: والصفُّ القائمُ الذي تغيّر ما يُعرض له **من المدوّنة** (التعليمةُ حرفاً — رقمُ الصفحة أو السؤال أو القائل أو
+    الحكم أو القيد أو المقتطف — أو ورقةُ الصورة، ‏`shown_drift`) يُبنى حالةً جديدة (‏`shown_rebuilt`، والقديمُ في `shown_was`)
+    فيطرح (٢ب) حكمَه أثراً ويُعدّ `changed`؛ وما لا يُعرض لا يُحسب. وما عليه مراجعةٌ مفتوحة يُعدّ (‏`shown_held`) ولا يُمسّ.
     ⛔ الصفُّ القائمُ يبقى بمجاورته التي حُكم بها؛ و`neighbor_stale` عددُ الصفوف التي تختار لها الآلةُ الحاضرة مجاورةً
     غيرَها، و`refresh_neighbors` (‏`--refresh-neighbors`) يعيد حسابَها لها وحدها فيُطرح حكمُها بالخطوة (٢ب) (D-153).
     ⛔ لا ينتظر حسمَ الطابور كما ينتظره `cycle`: التعدادُ تزايديّ — ما يدخل الحزمةَ بعده يُضاف ويُدقَّق وحده.
@@ -1615,7 +1711,8 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     store = verdicts(d)
     stats = {"population": len(pool), "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0,
              "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0,
-             "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0}
+             "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0,
+             "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
     body = {src: _author_texts(bp) for src, (_, bp) in leaves.items()}
     supp = supp_index(leaves)
 
@@ -1629,6 +1726,14 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
             rows.append(r)
             real[item["claim"]] = r
             stats["added"] += 1
+        elif (was := shown_drift(r, item, leaves, titles, ar)) is not None:
+            # ⛔ D-156: ما يُعرض لهذا الصفّ اليوم غيرُ ما حُكم عليه ⇐ حالةٌ جديدة، ويطرح (٢ب) الحكمَ القديم أثراً.
+            #    ولا ما عليه مراجعةٌ مفتوحة: يُعدّ ولا يُمسّ حتى تُسوّى.
+            if audit.recheck_open(r):
+                stats["shown_held"] += 1
+            else:
+                _rebuild(r, item, was, leaves, known, body, supp)
+                stats["shown_rebuilt"] += 1
         elif r.get("_leaf") is not None and (nb := _census_neighbor(r, leaves, known, body, supp)) != r.get("_leaf2"):
             # ⛔ D-153: مجاورةٌ حُكم بها وتختار الآلةُ الحاضرةُ غيرَها — لا تُمسّ إلا بأمرٍ صريح، ولا ما عليه مراجعةٌ مفتوحة
             stats["neighbor_stale"] += 1
@@ -1637,6 +1742,8 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
                                                          "date": time.strftime("%Y-%m-%d")})
                 r["_leaf2"] = nb
                 stats["neighbor_refreshed"] += 1
+        if r.get("_leaf_dups"):
+            stats["dup_leaf"] += 1     # ⛔ D-156: ورقتُه أولى نسخٍ مكرَّرةٍ في المسح — يُعلَم ولا يُخفى
         now[item["claim"]] = _case_of(r, leaves, titles, ar, fetch)
 
     # (٢) تسويةُ الدفعات المفتوحة
@@ -1665,7 +1772,9 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     for claim, (cid, _, _) in now.items():
         r = real[claim]
         if r.get("verdict") in VERDICTS and r.get("_cid") != cid:
-            _withdraw(r, "تغيّرت الحالةُ (النصُّ أو الصورة) بعد الحكم")
+            _withdraw(r, "تغيّرت الحالةُ (النصُّ أو الصورة) بعد الحكم"
+                      + (" — المعروضُ اليوم من المدوّنة غيرُه (D-156)" if r.get("shown_was")
+                         and r["shown_was"][-1].get("cid") == r.get("_cid") else ""))
             stats["changed"] += 1
 
     # (٣) الأحكامُ المخزّنةُ الموثوقة من الأوراق السابقة

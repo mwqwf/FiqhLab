@@ -312,6 +312,54 @@ class CensusTest(unittest.TestCase):
                 self.assertEqual(("correct", before[c]), (r["verdict"], r["_leaf2"]), f"{c} لم يُمسّ")
         self.assertEqual(0, run()["neighbor_stale"])
 
+    # ── D-156: ما تغيّر عرضُه من المدوّنة يُطرح حكمُه ويُبنى حالةً جديدة — ولا يُطرح غيرُه ──
+    def test_a_claim_whose_shown_page_changed_in_the_corpus_loses_only_its_verdict(self):
+        p = pool(8)
+        self.census(p)
+        self.agent()
+        self.census(p)
+        self.assertTrue(self.status(p)["complete"])
+        before = {r["claim"]: r for r in self.rows() if not r.get("_forge")}
+        today = [dict(x) for x in p]
+        today[3]["page"] = 150                      # رقمُ الصفحة صُحّح في المدوّنة (كـD-154)، والورقةُ هي هي
+        today[5]["trust"] = "R2"                    # حقلٌ لا يُعرض: لا يُطرح به حكم
+        leaves = {"src:al-mughni": ("arch", {**LEAVES["src:al-mughni"][1], 150: LEAVES["src:al-mughni"][1][103]})}
+
+        def run(**kw):
+            return av.census("faraid", provider=self.d, out_dir=self.out, pool=today, leaves_index=leaves,
+                             fetch=fetch, titles={}, ar={}, legacy_sheets=[], **kw)
+
+        st = run(dry_run=True)
+        self.assertEqual((1, 1, 1), (st["changed"], st["shown_rebuilt"], st["new_batches"]), "التجربةُ الجافّةُ تعدّه")
+        self.assertEqual(before, {r["claim"]: r for r in self.rows() if not r.get("_forge")}, "ولا تكتب")
+        st = run()
+        self.assertEqual((1, 1, 1), (st["changed"], st["shown_rebuilt"], st["new_batches"]))
+        rows = {r["claim"]: r for r in self.rows() if not r.get("_forge")}
+        r3 = rows[p[3]["claim"]]
+        self.assertEqual(150, r3["page"], "الصفُّ على حقول اليوم")
+        self.assertEqual(3, r3["_leaf"], "والورقةُ هي هي")
+        self.assertEqual({"page": 103}, r3["shown_was"][-1]["fields"], "والقديمُ أثرٌ لا يُمحى")
+        self.assertEqual(before[p[3]["claim"]]["_cid"], r3["shown_was"][-1]["cid"])
+        self.assertEqual("correct", r3["withdrawn"][-1]["verdict"], "الحكمُ المطروح أثرٌ")
+        self.assertEqual(("open", None), (r3["batch_state"], r3["verdict"]))
+        self.assertNotEqual(before[p[3]["claim"]]["_cid"], r3["_cid"], "حالةٌ جديدة")
+        for c, r in rows.items():
+            if c != p[3]["claim"]:
+                self.assertEqual(("correct", before[c]["_cid"]), (r["verdict"], r["_cid"]), f"{c} لم يُمسّ")
+        self.assertEqual("MUNTAFI", rows[p[5]["claim"]]["statement"].split(": ")[-1])
+        self.assertEqual(0, run()["changed"], "ولا يُطرح مرّةً ثانية")
+
+    def test_a_duplicate_scan_page_gets_its_first_leaf_in_a_new_row(self):
+        p = pool(8)
+        segs = {**LEAVES["src:al-mughni"][1]}
+        body = "قال أحمد نصُّ المقتطف رقم 2 " + "وهذا نصٌّ يملأ الصفحة " * 10
+        segs[102] = [{"leaf": 9, "text": "رأس " + body}, {"leaf": 2, "text": body}]
+        st = av.census("faraid", provider=self.d, out_dir=self.out, pool=p, fetch=fetch, titles={}, ar={},
+                       legacy_sheets=[], leaves_index={"src:al-mughni": ("arch", segs)})
+        self.assertEqual((0, 1), (st["no_image"], st["dup_leaf"]))
+        r = next(r for r in self.rows() if r.get("claim") == p[2]["claim"] and not r.get("_forge"))
+        self.assertEqual((2, [9]), (r["_leaf"], r["_leaf_dups"]))
+
     def test_a_sheet_of_an_unrelated_older_tool_is_still_refused(self):
         p = pool(8)
         self.census(p)
