@@ -1,5 +1,6 @@
-Version 0.2.2:
-• New identity: astrolabe logo and adaptive icon.
-• The subscription page now tells you the result of "Restore purchases" and of pending payments.
-• More accurate wording: the reason for a disagreement is shown where the book states it, and clearer notes on billing connections.
+Version 0.3.0:
+• New look: colours, Amiri type, clearer navigation, chapter cards, and native digits.
+• Much lighter: the app is under a third of its previous size.
+• Page numbers shown with the book title, and full topic names.
+• The subscription page reports "Restore purchases" and pending payments.
 • Content machine-checked against scans of the printed edition; not yet human-reviewed.
