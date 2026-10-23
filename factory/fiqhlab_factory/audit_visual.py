@@ -18,7 +18,7 @@
   python -m fiqhlab_factory.audit_visual sample <pack> [--n 100] [--seed 1]
   python -m fiqhlab_factory.audit_visual run <ورقة> [--limit N]
   python -m fiqhlab_factory.audit_visual report <ورقة>
-  python -m fiqhlab_factory.audit_visual census <pack> [--dry-run] [--provider <مجلد>]   # التعدادُ الشامل (D-141)
+  python -m fiqhlab_factory.audit_visual census <pack> [--dry-run] [--provider <مجلد>] [--refresh-neighbors]   # التعدادُ الشامل (D-141 · D-153)
   python -m fiqhlab_factory.audit_visual census-recheck <pack> [--claims ID,…] [--reason "…"] [--restore ID,…] [--open-only] [--dry-run]   # D-152
   python -m fiqhlab_factory.audit_visual leaves <pack>                  # الأوراقُ المطلوبة للجلب المسبق
   python -m fiqhlab_factory.audit_visual fetch-leaves <pack> [--workers 4] [--timeout 60] [--deadline 600]
@@ -72,7 +72,15 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # (‏v6 ⇐ v7 · D-134: في السؤال الثنائيّ يُعرض الحكمُ **جواباً عنه** («جوابُ السؤال: نعم (ثابت)») لكلّ البنود حقيقيّها
 # ومزوّرها — «الحكمُ: ثابت» المجرّدُ قُرئ «القولُ ثابتٌ في الصفحة»، فمرّت به مزوّرةٌ صريحة في faraid.v2:
 # «والنسبةُ إلى أبي حنيفة ثابتة» والصفحةُ تعدّه فيمن لا يرث (‏claim:8286ae6c967f5006).)
-TOOL = "v7"
+# (‏v7 ⇐ v8 · D-153: المجاورةُ لا تُعرض إن وُجد مقتطفُ الموضع في ورقةٍ أخرى من متن المصدر (مسحٌ مكرَّرٌ حوله، فالورقةُ
+# السابقة/التالية في المسح ليست الصفحةَ السابقة/التالية — b122: عُرضت ص121 على أنها ما قبل ص124)، ومقطعُ الرأس
+# المستقلّ لا يُحتسب من حدّها. وما سوى المجاورة لا يتغيّر حرفاً.)
+TOOL = "v8"
+# ⛔ آلاتٌ سابقةٌ **تُستأنف بها ورقةُ التعداد ومراجعتُه** لأنّ الفرقَ بينها وبين `TOOL` في المجاورة وحدها: كلُّ صفٍّ يحمل
+#    مجاورتَه (‏`_leaf2`) ومعرّفَ حالته (‏`_cid` = بصمةُ التعليمة والصور)، فحكمُه مربوطٌ بما رآه المدقّقُ بعينه، والصفُّ الذي
+#    لم تتغيّر مجاورتُه يُعرض حرفاً كما عُرض. وما تغيّرت مجاورتُه لا يُمسّ إلا بـ`--refresh-neighbors` صريحاً (D-153).
+#    ⛔ وورقةُ العيّنة (‏`cycle`) خارجه: تبقى بآلتها وحدها (D-128).
+TOOL_COMPAT = ("v7",)
 LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المجلوبة مسبقاً (شوط `critical`)
 
 
@@ -624,6 +632,7 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     # في المصادر ذاتِ المجلَّدات. فتُحفظ الورقةُ في البند وهو بعدُ صحيح، ويقرؤها `run`.
     leaves = leaves_index if leaves_index is not None else _leaves()
     known = {src: _known(bp) for src, (_, bp) in leaves.items()}
+    body = {src: _author_texts(bp) for src, (_, bp) in leaves.items()}
     for row in picked:
         archive, by_page = leaves.get(row.get("source", ""), ("", {}))
         segs = by_page.get(row.get("page")) or []
@@ -632,7 +641,7 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
         #    بكون البند مزوَّراً، ولا تُعرف المزوّرةُ بعدد صورها (D-128).
         row["_leaf2"] = pair_leaf(row, by_page) if row.get("excerpt2") else \
             neighbor_leaf(segs, row["_leaf"], row.get("excerpt", ""), row.get("holder") or "",
-                          known.get(row.get("source", "")))
+                          known.get(row.get("source", "")), body.get(row.get("source", "")))
         row["_archive"] = archive
 
     if ctx is None:
@@ -781,6 +790,7 @@ def leaves_needed(pack: str, pool: list[dict] | None = None, leaves: dict | None
     leaves = leaves if leaves is not None else _leaves()
     slugs = _slugs()
     known = {src: _known(bp) for src, (_, bp) in leaves.items()}
+    body = {src: _author_texts(bp) for src, (_, bp) in leaves.items()}
     seen: dict[tuple[str, int], dict] = {}
     for r in pool:
         archive, by_page = leaves.get(r.get("source", ""), ("", {}))
@@ -789,7 +799,8 @@ def leaves_needed(pack: str, pool: list[dict] | None = None, leaves: dict | None
         if not archive or leaf is None:
             continue
         # والمجاورةُ عند حدّ الصفحة (D-128) تُجلب مع ورقة الموضع، فالمزوّدُ الملفّيّ لا يبلغ الشبكة
-        nb = neighbor_leaf(segs, leaf, r.get("excerpt", ""), r.get("holder") or "", known.get(r.get("source", "")))
+        nb = neighbor_leaf(segs, leaf, r.get("excerpt", ""), r.get("holder") or "", known.get(r.get("source", "")),
+                           body.get(r.get("source", "")))
         for lf, own in ((leaf, 1), (nb, 0)):
             if lf is None:
                 continue
@@ -864,21 +875,55 @@ def leaf_for(segments: list[dict], excerpt: str) -> int | None:
 # الكلام في التالية. فيُحكم «unclear» على دعوى صحيحةٍ لأن نصفَها في ورقةٍ لم تُعرض. ~250 حرفاً ≈ سطران.
 NEIGHBOR_EDGE = 250
 _HOLDER_STOP = {"روايه", "قول", "عنه", "شذت", "العلماء", "اجماع", "وجه", "القديم", "الجديد"}
+# ⛔ D-153: سطرُ الرأس (عنوانُ الصفحة الجاري) الذي فصله المخزنُ مقطعاً مستقلاً — سطرٌ واحدٌ قصيرٌ في أوّل الورقة —
+# ليس من المتن، فلا يُحتسب من حدّ `NEIGHBOR_EDGE` (ورقةُ b122: «أحكام ميراث ابن الملاعنة» وحده مقطعٌ من 24 حرفاً).
+# والرأسُ المدمجُ في أوّل سطرٍ من مقطع المتن لا يُميَّز حتمياً من سطر متنٍ قصير، فيبقى محسوباً كما كان.
+HEADER_MAX = 90
+
+
+def _body_text(segments: list[dict], leaf: int, excerpt: str = "") -> str:
+    """نصُّ الورقة المطبَّع بلا مقاطع الرأس المستقلّة في أوّلها (D-153)."""
+    segs = [s for s in segments if s.get("leaf") == leaf]
+    ex = normalize(excerpt or "")
+    while len(segs) > 1:
+        t = segs[0].get("text", "")
+        n = normalize(t)
+        if "\n" in t.strip() or len(n) > HEADER_MAX or (ex and ex in n):
+            break
+        segs = segs[1:]
+    return normalize(" ".join(s.get("text", "") for s in segs))
+
+
+def _occurs(hay: str, needle: str) -> bool:
+    """`needle` في `hay` كلماتٍ تامّة (لا «رقم 2» داخل «رقم 20»)."""
+    i = hay.find(needle)
+    while i >= 0:
+        j = i + len(needle)
+        if (i == 0 or not hay[i - 1].isalnum()) and (j == len(hay) or not hay[j].isalnum()):
+            return True
+        i = hay.find(needle, i + 1)
+    return False
 
 
 def neighbor_leaf(segments: list[dict], leaf: int | None, excerpt: str, holder: str = "",
-                  known: set | None = None) -> int | None:
+                  known: set | None = None, texts: dict | None = None) -> int | None:
     """الورقةُ المجاورة التي تُعرض مع ورقة الموضع، أو None.
 
     السابقةُ إن بدأ المقتطفُ في أوّل الورقة أو لم يُذكر القائلُ فيها أصلاً (فالنسبةُ قبل الحدّ)،
     والتاليةُ إن انتهى في آخرها. و`known` أوراقُ المخزن: مجاورةٌ ليست فيه لا تُطلب (حدُّ الباب أو لوحة).
+    و`texts` ‏({ورقة: نصُّها المطبَّع} للمصدر كلّه، ‏`_leaf_texts`): إن وُجد المقتطفُ في ورقةٍ أخرى فالمسحُ مكرَّرٌ
+    حول الموضع، و«الورقةُ السابقة/التالية» في ترتيب المسح ليست الصفحةَ السابقة/التالية يقيناً ⇐ **لا مجاورة**
+    والحكمُ على الورقة وحدها (D-153 · b122: المسحُ 125=ص121 · 126=ص124 · 127=ص125 · 128=ص124 · 129=ص125،
+    وص122–123 ليستا فيه، فكانت تُعرض ص121 على أنها ما قبل الموضع).
     """
     if leaf is None or not segments:
         return None
-    text = normalize(" ".join(s.get("text", "") for s in segments if s.get("leaf") == leaf))
+    text = _body_text(segments, leaf, excerpt)
     ex = normalize(excerpt or "")
     at = text.find(ex) if ex else -1
     if at < 0:
+        return None
+    if texts and any(_occurs(t, ex) for lf, t in texts.items() if lf != leaf):
         return None
     who = _words(holder) - _HOLDER_STOP
     absent = bool(who) and not any(w in text for w in who)
@@ -902,6 +947,20 @@ def _leaf_texts(by_page: dict) -> dict[int, str]:
     for segs in by_page.values():
         for s in segs:
             if s.get("leaf") is not None:
+                parts.setdefault(s["leaf"], []).append(s.get("text", ""))
+    return {lf: normalize(" ".join(t)) for lf, t in parts.items()}
+
+
+def _author_texts(by_page: dict) -> dict[int, str]:
+    """{الورقة: نصُّ **متن المؤلف** فيها مطبَّعاً} — لكشف تكرار المسح حول الموضع (D-153).
+
+    ⛔ متنُ المؤلف وحده: «الشرح الكبير» في أسفل صفحات المغني ينقل عباراتِه حرفاً في ورقةٍ أخرى، فعدُّه
+    كان يجعل كلَّ عبارةٍ نقلها الشارحُ «مسحاً مكرَّراً» وليس كذلك (أربعُ دعاوى في الفرائض).
+    """
+    parts: dict[int, list[str]] = {}
+    for segs in by_page.values():
+        for s in segs:
+            if s.get("leaf") is not None and s.get("origin", "author") == "author":
                 parts.setdefault(s["leaf"], []).append(s.get("text", ""))
     return {lf: normalize(" ".join(t)) for lf, t in parts.items()}
 
@@ -1353,13 +1412,21 @@ def legacy_trust(provider: Path, sheets: list[Path], leaves: dict, titles: dict,
     return out, stats
 
 
-def _census_row(item: dict, leaves: dict, known: dict) -> dict:
+def _census_neighbor(row: dict, leaves: dict, known: dict, body: dict) -> int | None:
+    """الصورةُ الثانية لصفّ التعداد بالآلة الحاضرة: شطرُ زوج الحدّ، أو المجاورةُ عند حدّ الصفحة."""
+    by_page = leaves.get(row.get("source", ""), ("", {}))[1]
+    if row.get("excerpt2"):
+        return pair_leaf(row, by_page)
+    return neighbor_leaf(by_page.get(row.get("page")) or [], row.get("_leaf"), row.get("excerpt", ""),
+                         row.get("holder") or "", known.get(row.get("source", "")), body.get(row.get("source", "")))
+
+
+def _census_row(item: dict, leaves: dict, known: dict, body: dict | None = None) -> dict:
     row = dict(item)
     archive, by_page = leaves.get(row.get("source", ""), ("", {}))
     segs = by_page.get(row.get("page")) or []
     row["_leaf"] = leaf_for(segs, row.get("excerpt", ""))
-    row["_leaf2"] = pair_leaf(row, by_page) if row.get("excerpt2") else \
-        neighbor_leaf(segs, row["_leaf"], row.get("excerpt", ""), row.get("holder") or "", known.get(row.get("source", "")))
+    row["_leaf2"] = _census_neighbor(row, leaves, known, body or {})
     row["_archive"] = archive
     row.update({"verdict": None, "by": "", "note": "", "batch": None, "batch_state": None})
     return row
@@ -1404,10 +1471,26 @@ def _page_texts(real: dict, leaves: dict) -> dict:
     return page_text
 
 
+def _census_machine(head: dict) -> bool:
+    """ورقةُ تعدادٍ (أو سجلُّ مراجعته) بالآلة الحاضرة أو بآلةٍ تُستأنف بها (‏`TOOL_COMPAT`)."""
+    return (head.get("tool") in (TOOL, *TOOL_COMPAT), head.get("forgery"), head.get("auditor")) == \
+        (True, FORGERY, AUDITOR)
+
+
+def _upgrade_head(head: dict) -> None:
+    """رأسُ ورقةٍ بآلةٍ سابقةٍ تُستأنف: يُكتب بالحاضرة، ويبقى أثرُ السابقة (لا يُمحى أثر)."""
+    if head.get("tool") != TOOL:
+        head.setdefault("tool_history", []).append(
+            {"tool": head.get("tool"), "until": time.strftime("%Y-%m-%d"),
+             "why": f"{head.get('tool')} ⇐ {TOOL}: المجاورةُ وحدها (D-153) — وأحكامُ الصفوف مربوطةٌ بمعرّف حالتها"})
+        head["tool"] = TOOL
+
+
 def census(pack: str, provider: Path | None = None, out_dir: Path | None = None, dry_run: bool = False,
            pool: list[dict] | None = None, leaves_index: dict | None = None, fetch=None,
            titles: dict | None = None, ar: dict | None = None, ctx: dict | None = None,
-           base: Path | None = None, legacy_sheets: list[Path] | None = None) -> dict:
+           base: Path | None = None, legacy_sheets: list[Path] | None = None,
+           refresh_neighbors: bool = False) -> dict:
     """يبني ورقةَ التعداد `qa/audits/<pack>.census.jsonl` أو يسوّيها، ويكتب الحالاتِ المنتظرة للمزوّد الملفّيّ.
 
     كلَّ مرّة: (١) صفٌّ حقيقيٌّ لكلّ دعوى تُشحن اليوم (والجديدُ يُضاف، وما تغيّر نصُّه أو صورتُه يُطرح حكمُه)؛
@@ -1415,6 +1498,8 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     (٣) ما بقي بلا حكمٍ يُعاد له حكمُه المخزّن **إن جاء من دفعةٍ موثوقة** (‏`legacy_trust`)؛ (٤) وما بقي بعدها
     يُقسم دفعاتٍ جديدةً من أربعٍ حقيقيّاتٍ ومزوّرةٍ جديدة، وتُكتب حالاتُها موسومةً بدفعتها.
     و`dry_run` يحسب كلَّ ذلك ولا يكتب شيئاً (لا الورقةَ ولا الحالاتِ ولا السجلّ).
+    ⛔ الصفُّ القائمُ يبقى بمجاورته التي حُكم بها؛ و`neighbor_stale` عددُ الصفوف التي تختار لها الآلةُ الحاضرة مجاورةً
+    غيرَها، و`refresh_neighbors` (‏`--refresh-neighbors`) يعيد حسابَها لها وحدها فيُطرح حكمُها بالخطوة (٢ب) (D-153).
     ⛔ لا ينتظر حسمَ الطابور كما ينتظره `cycle`: التعدادُ تزايديّ — ما يدخل الحزمةَ بعده يُضاف ويُدقَّق وحده.
     """
     from .file_provider import verdicts, write_case
@@ -1441,13 +1526,15 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
                 "howto": "census ثم file_provider export ثم وكيلٌ لكلّ دفعة ثم import ثم census — ولا تُحرّر الورقة "
                          "بيدك ولا تقرأ حقل _forge قبل الحكم"}
         rows = []
-    if (head.get("tool"), head.get("forgery"), head.get("auditor")) != (TOOL, FORGERY, AUDITOR):
+    if not _census_machine(head):
         raise SystemExit(f"✗ ورقةُ التعداد {path.name} بآلةٍ أخرى ({head.get('tool')}/{head.get('forgery')}) — "
                          "لا تُخلط أحكامُ آلتين (D-128)")
+    _upgrade_head(head)
     store = verdicts(d)
     stats = {"population": len(pool), "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0,
              "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0,
-             "new_batches": 0, "new_forged": 0, "cases_written": 0}
+             "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0}
+    body = {src: _author_texts(bp) for src, (_, bp) in leaves.items()}
 
     # (١) صفوفُ دعاوى اليوم ومعرّفاتُ حالاتها الآن
     real = {r["claim"]: r for r in rows if not r.get("_forge")}
@@ -1455,10 +1542,18 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     for item in pool:
         r = real.get(item["claim"])
         if r is None:
-            r = _census_row(item, leaves, known)
+            r = _census_row(item, leaves, known, body)
             rows.append(r)
             real[item["claim"]] = r
             stats["added"] += 1
+        elif r.get("_leaf") is not None and (nb := _census_neighbor(r, leaves, known, body)) != r.get("_leaf2"):
+            # ⛔ D-153: مجاورةٌ حُكم بها وتختار الآلةُ الحاضرةُ غيرَها — لا تُمسّ إلا بأمرٍ صريح، ولا ما عليه مراجعةٌ مفتوحة
+            stats["neighbor_stale"] += 1
+            if refresh_neighbors and not audit.recheck_open(r):
+                r.setdefault("neighbor_was", []).append({"leaf2": r.get("_leaf2"), "tool": TOOL,
+                                                         "date": time.strftime("%Y-%m-%d")})
+                r["_leaf2"] = nb
+                stats["neighbor_refreshed"] += 1
         now[item["claim"]] = _case_of(r, leaves, titles, ar, fetch)
 
     # (٢) تسويةُ الدفعات المفتوحة
@@ -1628,11 +1723,13 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
     if not path.exists():
         raise SystemExit(f"✗ لا ورقةَ تعدادٍ {path.name} — المراجعةُ لحكمٍ قائم")
     head, rows = read_sheet(path)
-    if (head.get("tool"), head.get("forgery"), head.get("auditor")) != (TOOL, FORGERY, AUDITOR):
+    if not _census_machine(head):
         raise SystemExit(f"✗ ورقةُ التعداد {path.name} بآلةٍ أخرى — لا تُراجع بآلةٍ غير آلتها (D-128)")
+    _upgrade_head(head)
     lpath = recheck_path(pack, out)
     if lpath.exists():
         lhead, ledger = read_sheet(lpath)
+        _upgrade_head(lhead)
     else:
         lhead = {"_audit": pack, "kind": "recheck", "tool": TOOL, "forgery": FORGERY, "auditor": AUDITOR,
                  "rounds": RECHECK_ROUNDS, "census": path.name, "created": time.strftime("%Y-%m-%d"),
@@ -1864,7 +1961,8 @@ def main(argv: list[str]) -> int:
         sample(args[0], int(opts.get("--n", 0)), int(opts.get("--seed", 1)))
     elif cmd == "census":
         prov = opts.get("--provider")
-        census(args[0], Path(prov) if prov else None, dry_run="--dry-run" in args)
+        census(args[0], Path(prov) if prov else None, dry_run="--dry-run" in args,
+               refresh_neighbors="--refresh-neighbors" in args)
     elif cmd == "census-recheck":
         prov = opts.get("--provider")
         ids = [x for x in (opts.get("--claims") or "").split(",") if x]
