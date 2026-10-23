@@ -50,6 +50,10 @@
   كما كان، فلا يتغيّر معناها؛ ويُمتحن الجديدُ **كأنه قُبل** والمسألةُ كأنّ حجبها رُفع: الاتّساقُ، ومتغيّرُ الرأي
   (لا يصير الجديدُ مفرِّقاً للقائلين بحكمٍ واحد فيوهم اتفاقاً)، والتفصيلُ والقائلُ وصنفُ الرمز — وإلا رُدّت الملفّات.
   ولا يرفع الحجبَ: ذاك `release` بعد التحكيم.
+  **وفي مسألةٍ جوابُها قيمة** (D-1xx-b154-iraq): كلُّ قولٍ جديدٍ يحمل `value` من متغيّر جوابها (وإلا رُفض: حارسُ
+  `value`)، وقيمٌ تُضاف الآن لأقوالٍ جديدة بـ`jawab_values` بنصّيها بلغتين (‏`machine`). و**`replace`**: قولٌ حيٌّ
+  يفصّل نصُّه حكمَه بالواقعة الجديدة («إن كان دفع بقضاء … وإن كان بغير قضاء …») يخلفه قولان جديدان يسمّيانه
+  `succeeds` ⇐ تُقاعَد دعاواه «أُعيد ترميزه: قسمه المتغيّر إلى …» كما في `reframe`، ولا يُستبدَل قولٌ بلا خَلَف.
 
 - **قسمةُ سؤال وصفٍ محجوب** (D-151 §٤ ← D-160): «ما حالاتُ…؟» لا يُجاب برمز ⇐ `new_masala` يكتب مسألةَ «هل»
   جديدةً محجوبةً (‏`value_question:held` · `split_from:`) بنصّيها بلغتين بلا قول، وأقوالُها بـ`recast ingest` (`add`)؛
@@ -848,9 +852,16 @@ def add_var(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
         store.files[mf][i + 1:i + 1] = rows
         out["var"] = var
     mvars = set(m["variables"])
+    # ١ب) مسألةٌ جوابُها قيمة (P-012): كلُّ قولٍ جديدٍ يحمل `value` من متغيّر جوابها، وقيمٌ تُضاف الآن (‏`jawab_values`)
+    #     تُكتب بنصّيها — جديدةٌ لأقوالٍ جديدةٍ R0 بورقةٍ عمياء، فلا تُشترط مشهودةً في قيدٍ محكوم (ذاك `valuate`)
+    from .claims import JAWAB, VALUE_HUKMS
+    jawab = sorted(x for x in mvars if (store.find(x, "Variable")[1].get("role") == JAWAB))
+    replace = list(op.get("replace") or [])
+    _add_jawab_values(store, m, mf, jawab, specs, op.get("jawab_values") or {})
     # ٢) الأقوال: كلُّ قولٍ جديدٌ R0 بمعرّفٍ جديد ودعوى `disputed` على موضعٍ قائمٍ في مسألته
     cited = {li for q in store.all("Qawl") if q["masala_id"] == m["id"]
              for cid in q.get("claims", []) for li in store.find(cid, "Claim")[1].get("locus_ids", [])}
+    heirs: dict[str, list[str]] = {}   # السلفُ المستبدَل ⇐ أخلافُه (‏`replace`)
     for spec in specs:
         madhhab, hukm, cond = spec.get("madhhab"), spec.get("hukm"), spec.get("conditions")
         holder, lid = str(spec.get("holder") or "").strip(), spec.get("locus")
@@ -868,20 +879,35 @@ def add_var(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
         if spec.get("rank") is not None and spec["rank"] not in RANKS_FROM_TEXT:
             raise SystemExit(f"{var}: الرتبةُ في المذهب من نصّ المقتطف: {RANKS_FROM_TEXT} وحدها")
         ruling = {"hukm": hukm, "conditions": cond}
+        val = spec.get("value")
+        if jawab and val is None:
+            raise SystemExit(f"{var}: {m['id']} جوابُها قيمة ({', '.join(jawab)}) — القولُ الجديد بلا `value` "
+                             f"يُعرض حكماً بلا جواب (حارسُ `value`، D-147)")
+        if val is not None:
+            if not isinstance(val, dict) or val.get("var") not in jawab:
+                raise SystemExit(f"{var}: قيمةُ الجواب من متغيّر جواب المسألة وحده ({', '.join(jawab) or 'لا متغيّرَ جواب'})")
+            if val.get("value") not in (store.find(val["var"], "Variable")[1].get("values") or []):
+                raise SystemExit(f"{var}: «{val.get('value')}» ليست من قيم {val['var']} (أضفها بـ`jawab_values`)")
+            if hukm not in VALUE_HUKMS:
+                raise SystemExit(f"{var}: الرمز {hukm} لا يُقرن بقيمة جواب (المسموح: {'/'.join(sorted(VALUE_HUKMS))})")
+            ruling["value"] = {"var": val["var"], "value": val["value"]}
         same = [q for q in store.all("Qawl") if q["masala_id"] == m["id"] and q["madhhab"] == madhhab
                 and q.get("holder") == holder and q["ruling"] == ruling
                 and any(lid in store.find(c, "Claim")[1].get("locus_ids", []) for c in q.get("claims", []))]
         if same:
             if not any(_live(store, q) for q in same):
                 raise SystemExit(f"{same[0]['id']}: القولُ نفسُه كُتب من قبل ثم سقط — لا يُعاد بمعرّفٍ جديد")
+            if spec.get("succeeds") in replace:
+                heirs.setdefault(spec["succeeds"], []).append(same[0]["id"])
             continue   # طُبّق من قبل
         succ = spec.get("succeeds")
         if succ:
             _, oq = store.find(succ, "Qawl")
             if oq["masala_id"] != m["id"] or oq["madhhab"] != madhhab:
                 raise SystemExit(f"{succ}: ليس سلفاً لهذا القول (مسألةٌ أو مذهبٌ آخر)")
-            if _live(store, oq):
-                raise SystemExit(f"{succ}: للسلف دعوى حيّة — تغييرُ رمزه بـ`reframe` لا `add_var`")
+            if _live(store, oq) and succ not in replace:
+                raise SystemExit(f"{succ}: للسلف دعوى حيّة — تغييرُ رمزه بـ`reframe` لا `add_var` "
+                                 f"(أو `replace` إن قسمه المتغيّرُ الجديد أقوالاً)")
         nq = fresh_id(f"qawl:{m['id'][len('masala:'):]}.{madhhab}", store.taken)
         ncid = "claim:" + hashlib.sha1(f"{lid}|{nq}".encode()).hexdigest()[:16]   # كما في `claim_rows`
         if ncid in store.taken:
@@ -901,10 +927,61 @@ def add_var(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
                       "verifier": {"agree": False, "why": f"قولٌ جديدٌ بقيدٍ على متغيّرٍ أُضيف إلى مسألته ({var}) — "
                                                           "يُحكَّم بورقةٍ عمياء"}})
         out["added"].append(nq)
+        if succ in replace:
+            heirs.setdefault(succ, []).append(nq)
+    # ٣) السلفُ المستبدَل (‏`replace`): قولٌ حيٌّ يفصّل نصُّه حكمَه بالواقعة الجديدة فقسمه المتغيّرُ أقوالاً — تُقاعَد
+    #    دعاواه بسببه وأسماءِ أخلافه (كما في `reframe`/`revalue`)، ويُحذف صفُّ جدوله وبندُ طابوره. ⛔ ولا يُستبدَل
+    #    قولٌ لم يخلفه قولٌ جديدٌ واحدٌ على الأقلّ، ولا قولٌ من مسألةٍ أخرى.
+    out["replaced"] = []
+    for qid in replace:
+        _, oq = store.find(qid, "Qawl")
+        if oq["masala_id"] != m["id"]:
+            raise SystemExit(f"{qid}: `replace` لقولٍ من مسألةٍ أخرى")
+        if not heirs.get(qid):
+            raise SystemExit(f"{qid}: `replace` بلا خَلَفٍ يسمّيه `succeeds` — لا يُقاعَد قولٌ بلا قولٍ يحمل حالَه")
+        lv = _live(store, oq)
+        if not lv:
+            continue   # طُبّق من قبل
+        for k in lv:
+            _retire(k, stamp, f"{REFRAME_MARK}: قسمه المتغيّرُ {var} إلى {' · '.join(heirs[qid])} — {why}")
+        store.drop_table_rows(qid)
+        queue[:] = [r for r in queue if not (r.get("why") == DISPUTE and r.get("qawl") == qid)]
+        out["replaced"].append(qid)
     if out["added"]:
         for f in EXPLAIN_FIELDS:   # الشرحُ بُني على أقوالها قبل التفصيل
             m.pop(f, None)
     return out
+
+
+def _add_jawab_values(store: Store, m: dict, mf: Path, jawab: list[str], specs: list[dict], add: dict) -> list[str]:
+    """قيمُ جوابٍ **تُضاف الآن** لأقوال `add_var` الجديدة (P-012 · D-147 §٣): مفتاحٌ لاتينيٌّ صغير بنصّيه بلغتين
+    (‏`machine` بصدق، INV-11) في متغيّر جواب المسألة. ⛔ لا تُضاف قيمةٌ لا يحملها قولٌ جديدٌ في الخطّة نفسِها، ولا بمعرّف
+    نصٍّ مستعمل؛ والمضافةُ من قبل تُتخطّى (الإعادةُ بلا أثر)."""
+    if not add:
+        return []
+    if len(jawab) != 1:
+        raise SystemExit(f"{m['id']}: `jawab_values` لمسألةٍ لها متغيّرُ جوابٍ واحد (لها {jawab or 'لا شيء'})")
+    _, v = store.find(jawab[0], "Variable")
+    used = {(s.get("value") or {}).get("value") for s in specs if (s.get("value") or {}).get("var") == v["id"]}
+    done = []
+    for val, langs in add.items():
+        if val in (v.get("values") or []):
+            continue
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", str(val)):
+            raise SystemExit(f"{v['id']}: مفتاحُ القيمة لاتينيٌّ صغير ({val!r})")
+        if val not in used:
+            raise SystemExit(f"{v['id']}: القيمة «{val}» لا يحملها قولٌ جديدٌ في الخطّة — لا تُضاف قيمةٌ بلا قائل")
+        if not all(str((langs or {}).get(lang) or "").strip() for lang in ("ar", "en")):
+            raise SystemExit(f"{v['id']}: نصُّ القيمة «{val}» بالعربية والإنجليزية (INV-11: مفتاح × لغة)")
+        key = f"{v['name_key']}.value.{val}"
+        ids = [f"{key}.{lang}" for lang in ("ar", "en")]
+        if taken := [i for i in ids if i in store.taken]:
+            raise SystemExit(f"{v['id']}: معرّفُ نصٍّ مستعملٌ من قبل {taken} (INV-08)")
+        store.taken |= set(ids)
+        store.files[mf] += [_text(v["id"], key, lang, str(langs[lang]).strip()) for lang in ("ar", "en")]
+        v["values"] = list(v.get("values") or []) + [val]
+        done.append(val)
+    return done
 
 
 def _add_var_lines(c, store_: dict, masail: set[str], fresh: set[str]) -> list[str]:
@@ -920,6 +997,9 @@ def _add_var_lines(c, store_: dict, masail: set[str], fresh: set[str]) -> list[s
         tags = [t for t in c.entities[mid].get("tags", []) if not str(t).endswith(":held")]
         c.entities[mid] = dict(c.entities[mid], tags=tags)
     out = [x for x in value_questions.guard(c) if any(x.startswith(f"{mid}:") for mid in masail)]
+    # وبنيةُ القيمة (حارسُ `value`): مسألةٌ جوابُها قيمة لا يبقى فيها قولٌ حيٌّ بلا قيمة، ولا متغيّرا جواب
+    stems = tuple(f"qawl:{mid[len('masala:'):]}." for mid in masail) + tuple(f"{mid}:" for mid in masail)
+    out += [x for x in value_questions.value_guard(c) if x.startswith(stems)]
     # حرّاسُ البناء أنفسُهم بإعفاءاتهم (لا نسخةٌ منها)، مقصورةً على أسطر الأقوال الجديدة
     lines = (lint_claims.split_rulings_guard(c, store_) + lint_claims.guard(c, store_)
              + lint_claims.hukm_class_guard(c))
@@ -1053,7 +1133,8 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             stats["added_vars"] += [r["var"]] if r["var"] else []
             stats["added"] += r["added"]
             added_in.add(op["masala"])
-            touched |= set(r["added"])
+            touched |= set(r["added"]) | set(r.get("replaced", []))
+            stats["replaced"] = stats.get("replaced", []) + r.get("replaced", [])
         elif kind == "release":
             gone = release(store, op)
             if gone:
@@ -1173,6 +1254,8 @@ def _say(stats: dict) -> None:
         print(f"  أُضيف المتغيّر {v}")
     for q in stats.get("added", []):
         print(f"  قولٌ جديد {q} (R0 إلى الطابور)")
+    for q in stats.get("replaced", []):
+        print(f"  تقاعدت دعاوى {q}: قسمه المتغيّرُ الجديد أقوالاً")
     for old, new in stats.get("new_masail", []):
         print(f"  مسألةٌ جديدةٌ محجوبة {new} (من قسمة {old})")
     for old, into, claims in stats.get("split_masail", []):
