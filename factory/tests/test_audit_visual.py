@@ -884,7 +884,8 @@ class RealCorpusForgeryTest(unittest.TestCase):
         page_text = {}
         for r in items:
             lf = av.leaf_for(leaves.get(r["source"], ("", {}))[1].get(r["page"]) or [], r["excerpt"])
-            if lf is not None:
+            # الورقةُ المكمِّلة (‏`supp:…`) لا نصَّ مسحٍ حولها — كما يتركها `sample` و`_page_texts` (D-157)
+            if lf is not None and not av.is_supp(lf):
                 page_text[r["claim"]] = " ".join(texts[r["source"]].get(x, "") for x in (lf - 1, lf, lf + 1))
         ctx = {**ctx, "page_text": page_text}
         cond = hukm = holder = 0
