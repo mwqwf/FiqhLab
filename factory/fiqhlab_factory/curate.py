@@ -33,6 +33,8 @@
   ⛔ **قاعدةُ المعرّف (INV-08):** القيمةُ هنا **مشهودةٌ في القيد المحكوم نفسِه** فالقولُ هو هو: المعرّفُ نفسُه وسطرٌ في
   `history` كلّ دعوى حيّة، ولا R0 ولا طابور. أمّا قيمةٌ تُضاف الآن لقولٍ لم يقرأ المتغيّر فقولٌ جديد R0 بورقةٍ
   عمياء (المرحلة 2) — فترفضه هذه الأداة. ونصوصُ القيم تُصحَّح بلفظ المقتطف (‏`value_texts`) بـ`machine` بصدق.
+  وقيمةٌ كتبها المستخرجُ في القيد المحكوم وأسقطها من `values` (فلا يصدق القيدُ أبداً) تُضاف بـ`add_values` بنصّيها —
+  مشهودةٌ بحرفها في القيد، فلا قولَ جديد (D-1xx-held-g3).
 - **رفعُ الحجب** (‏`release`): يُنزع `value_question:held` و`camp_lost:held` (لا غيرُهما) **إن سكتت الحرّاسُ** عن
   المسألة بعد نزعه: متغيّرُ الرأي وبنيةُ القيمة والمعسكرُ الساقط والسؤالُ المركّب وصنفُ الرمز والتفصيلُ والقائل.
   وإلا رُدّت الملفّات كما كانت بأسماء ما نطق. ⛔ ولا يُغني عن التعداد البصريّ: الدعاوى المرفوعةُ عنها الحجبُ
@@ -565,7 +567,11 @@ def valuate(store: Store, op: dict, stamp: str) -> dict:
     live = [q for q in store.all("Qawl") if q["masala_id"] == m["id"] and _live(store, q)]
     if not live:
         raise SystemExit(f"{m['id']}: لا قولَ حيّاً — لا جوابَ يُقيَّم")
+    added = _add_values(store, m, v, live, op.get("add_values") or {})
+    out["added_values"] = added
     c = load(store.base)
+    if var in c.entities:   # المحمّلُ يقرأ القرص؛ والقيمُ المضافةُ الآن في الذاكرة وحدها حتى الكتابة
+        c.entities[var] = dict(c.entities[var], values=list(v["values"]))
     plan = {}
     for q in live:
         r = q["ruling"]
@@ -616,6 +622,38 @@ def valuate(store: Store, op: dict, stamp: str) -> dict:
         for f in EXPLAIN_FIELDS:   # الشرحُ بُني على أنّ الجوابَ قيد
             m.pop(f, None)
     return out
+
+
+def _add_values(store: Store, m: dict, v: dict, live: list[dict], add: dict) -> list[str]:
+    """**قيمٌ مشهودةٌ في القيد غائبةٌ عن `values`** (‏`add_values` في `valuate`، D-1xx-held-g3): المستخرجُ كتب في قيد
+    قولٍ محكومٍ قيمةً لمتغيّرٍ معدودٍ (‏`pregnancy_duration_years = one_year`) ولم يكتبها في قيمه، فلا يصدق القيدُ أبداً
+    و`admits` يردّه فارغاً. القيمةُ **مشهودةٌ في القيد المحكوم نفسِه** (حرفُها فيه) فتُضاف إلى `values` بنصّيها بلغتين
+    (‏`machine` بصدق، INV-11) ولا قولَ جديد. ⛔ لا تُضاف قيمةٌ لا يقرؤها قيدُ قولٍ حيٍّ من المسألة، ولا بمفتاحٍ غير
+    لاتينيٍّ صغير، ولا بلا نصّين. والمضافةُ من قبل تُتخطّى (التكرارُ بلا أثر)."""
+    from .value_questions import _literals
+    if not add:
+        return []
+    seen = {x for q in live for x in _literals(q["ruling"]["conditions"], v["id"])}
+    mf, _ = store.find(m["id"], "Masala")
+    done = []
+    for val, langs in add.items():
+        if val in (v.get("values") or []):
+            continue
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", str(val)):
+            raise SystemExit(f"{v['id']}: مفتاحُ القيمة لاتينيٌّ صغير ({val!r})")
+        if val not in seen:
+            raise SystemExit(f"{v['id']}: القيمة «{val}» لا يقرؤها قيدُ قولٍ حيٍّ في {m['id']} — ليست مشهودةً فلا تُضاف هنا")
+        if not all(str((langs or {}).get(lang) or "").strip() for lang in ("ar", "en")):
+            raise SystemExit(f"{v['id']}: نصُّ القيمة «{val}» بالعربية والإنجليزية (INV-11: مفتاح × لغة)")
+        key = f"{v['name_key']}.value.{val}"
+        ids = [f"{key}.{lang}" for lang in ("ar", "en")]
+        if taken := [i for i in ids if i in store.taken]:
+            raise SystemExit(f"{v['id']}: معرّفُ نصٍّ مستعملٌ من قبل {taken} (INV-08)")
+        store.taken |= set(ids)
+        store.files[mf] += [_text(v["id"], key, lang, str(langs[lang]).strip()) for lang in ("ar", "en")]
+        v["values"] = list(v.get("values") or []) + [val]
+        done.append(val)
+    return done
 
 
 REVALUE_VERSION = "curate.revalue.v1"   # كاتبُ قيمة الجواب المضافة الآن (‏`revalue`) — يُسجَّل في `extractor` بصدق
@@ -997,6 +1035,7 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             r = valuate(store, op, stamp)
             stats["valued"] += r["valued"]
             stats["value_texts"] += r["texts"]
+            stats["added_values"] = stats.get("added_values", []) + [(op["var"], x) for x in r.get("added_values", [])]
         elif kind == "revalue":
             if not guarded:
                 guard_before, guarded = _guards(load(base)), True

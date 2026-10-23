@@ -130,6 +130,45 @@ class ValueAnswer(unittest.TestCase):
         self.assertIn("المرحلة 2", str(cm.exception))
         self.assertEqual(before, self.part.read_text(encoding="utf-8"))
 
+    def _value_outside_enum(self):
+        """قيدُ C يقرأ قيمةً كتبها المستخرجُ ولم يكتبها في `values` (عيبُ b298.akthar_zaman_al_haml)."""
+        rows = _jsonl(self.part)
+        for r in rows:
+            if r.get("id") == C:
+                r["ruling"]["conditions"] = {"var": VAR, "op": "eq", "value": "six"}
+            if r.get("entity") == "DecisionTable" and r["rows"][0]["qawl_id"] == C:
+                r["rows"][0]["when"] = {"var": VAR, "op": "eq", "value": "six"}
+        _write(self.part, rows)
+
+    def test_valuate_adds_a_value_witnessed_in_the_condition(self):
+        self._value_outside_enum()
+        with self.assertRaises(SystemExit) as cm:
+            self.apply([VALUATE])
+        self.assertIn(C, str(cm.exception), "بلا add_values: القيدُ لا يصدق أبداً فلا قيمةَ واحدة")
+        op = dict(VALUATE, add_values={"six": {"ar": "نصيب ستة", "en": "Six shares"}})
+        s = self.apply([op])
+        self.assertEqual([(VAR, "six")], s["added_values"])
+        e = self.ent()
+        self.assertEqual(["two", "four", "one", "six"], e[VAR]["values"])
+        self.assertEqual({"var": VAR, "value": "six"}, e[C]["ruling"]["value"])
+        self.assertEqual(("R1", "active"), (e[C]["trust"], e["claim:hanbali"]["status"]), "المعرّفُ نفسُه بلا R0")
+        self.assertEqual(("نصيب ستة", "machine"), (e["text:amount.name.value.six.ar"]["body"],
+                                                 e["text:amount.name.value.six.ar"]["provenance"]))
+        self.assertEqual([], load(self.root).errors)
+        before = self.part.read_text(encoding="utf-8")
+        self.assertEqual([], self.apply([op])["added_values"], "معادٌ بلا أثر")
+        self.assertEqual(before, self.part.read_text(encoding="utf-8"))
+
+    def test_add_values_refuses_a_value_no_condition_reads(self):
+        self._value_outside_enum()
+        before = self.part.read_text(encoding="utf-8")
+        for add, why in (({"six": {"ar": "ستة", "en": "six"}, "nine": {"ar": "تسعة", "en": "nine"}}, "ليست مشهودةً"),
+                         ({"six": {"ar": "ستة"}}, "بالعربية والإنجليزية")):
+            with self.assertRaises(SystemExit) as cm:
+                self.apply([dict(VALUATE, add_values=add)])
+            self.assertIn(why, str(cm.exception))
+            self.assertEqual(before, self.part.read_text(encoding="utf-8"))
+
     def test_valuate_refuses_a_negative_code(self):
         rows = _jsonl(self.part)
         for r in rows:

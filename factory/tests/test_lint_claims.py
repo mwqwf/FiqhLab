@@ -209,6 +209,89 @@ class Riwaya(unittest.TestCase):
         self.assertEqual(self.fires(a, {120: "ففيه روايتان", 121: "إحداهما لا يتوارثان"}), 2)
 
 
+class SharhHolder(unittest.TestCase):
+    """«الشرح الكبير» (D-148) في `SOURCES`: قائلُ دعواه يُثبَت من نصّ الشرح المعروض في موضعه — كان غائباً فتخطّى
+    `guard` دعاواه كلَّها صامتاً («لا نصَّ للورقة»)، وعُرفُ «روايتان/وعنه» فيه عُرفُ المغني (D-158)."""
+    SRC = "al-sharh-al-kabir"
+
+    def test_sharh_store_is_read(self):
+        self.assertIn(self.SRC, L.SOURCES)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / f"{self.SRC}.jsonl").write_text(json.dumps(
+                {"page": 27, "origin": "author", "path": [], "text": "لم يتوارثا وهو قول مالك وزفر"},
+                ensure_ascii=False) + "\n", encoding="utf-8")
+            s = L.load_store(Path(d))
+        self.assertEqual(s[(self.SRC, 27)], [normalize("لم يتوارثا وهو قول مالك وزفر")])
+        ok = corpus([{"holder": "مالك وزفر", "source": self.SRC, "page": 27, "excerpt": "لم يتوارثا"}])
+        self.assertEqual(L.holders(ok, s) + L.guard(ok, s, exempt=set()), [])
+        bad = corpus([{"holder": "مالك والطبري", "source": self.SRC, "page": 27, "excerpt": "لم يتوارثا"}])
+        self.assertEqual([h["missing"] for h in L.holders(bad, s)], [["الطبري"]])
+        self.assertEqual(len(L.guard(bad, s, exempt=set())), 1)
+
+    def test_unread_source_is_not_skipped_silently(self):
+        """⛔ مصدرٌ له مخزنٌ في `store/` لا يقرؤه الحارس يُسقط البناء بسطرٍ صريح — لا يُتخطّى كما تُخطّي الشرحُ من قبل؛
+        ومصدرٌ بلا مخزنٍ أصلاً (مدوّنةُ اختبار) يبقى «لا نصَّ فلا حكم» كما كان."""
+        c = corpus([{"holder": "مالك", "source": "kitab-majhul", "page": 5, "excerpt": "لا يرث"}])
+        old = L.STORE
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                L.STORE = Path(d)
+                self.assertEqual(L.guard(c, {}, exempt=set()), [])
+                (Path(d) / "kitab-majhul.jsonl").write_text("", encoding="utf-8")
+                g = L.guard(c, {}, exempt=set())
+        finally:
+            L.STORE = old
+        self.assertEqual(len(g), 1)
+        self.assertIn("ليس في `lint_claims.SOURCES`", g[0])
+
+    def test_riwaya_convention_holds_in_the_sharh(self):
+        """ص117 من الشرح: «ففيه روايتان ( احداهما ) هو بينهما بالسوية» بلا اسم ⇐ روايتا أحمد؛ والمسندةُ لغيره لا تُثبته."""
+        a = {"holder": "رواية عن أحمد", "madhhab": "hanbali", "source": self.SRC, "page": 117,
+             "excerpt": "( احداهما ) هو بينهما بالسوية ايضا"}
+        page = "وان كان من اب او من ابوين ففيه روايتان ( احداهما ) هو بينهما بالسوية ايضا"
+        c, s = corpus([a]), store({117: page}, self.SRC)
+        self.assertEqual(L.holders(c, s) + L.guard(c, s, exempt=set()), [])
+        s2 = store({117: "وقال أبو حنيفة فيه روايتان ( احداهما ) هو بينهما بالسوية ايضا"}, self.SRC)
+        self.assertEqual(len(L.guard(c, s2, exempt=set())), 1)
+
+    def test_every_sharh_locus_page_has_text(self):
+        """على المدوّنة والمخزن الحقيقيّين: لا موضعَ للشرح بلا نصٍّ يقرؤه الحارس (فلا تخطّيَ صامتاً)."""
+        if not (L.STORE / f"{self.SRC}.jsonl").exists():
+            self.skipTest("لا مخزن")
+        from fiqhlab_factory.claims import load
+        c, s = load(L.ROOT / "claims"), L.load_store()
+        loci = [x for x in c.of("Locus") if x["source_id"] == f"src:{self.SRC}"]
+        self.assertTrue(loci)
+        self.assertEqual([x["id"] for x in loci if not L._page(s, self.SRC, x["page"]).strip()], [])
+
+
+class HolderQualifiers(unittest.TestCase):
+    """قيودٌ في حقل القائل كانت تُقرأ أعلاماً فتُعلَّم غائبةً (عطبُ قراءةٍ للقائل في الحارس، لا غيابٌ في الصفحة)."""
+
+    def test_qualifiers_are_not_names(self):
+        for holder, names in (("أحمد بن حنبل (المذهب)", ["احمد بن حنبل"]),
+                              ("أحمد (على توجيه أبي بكر)", ["احمد", "ابي بكر"]),
+                              ("أحمد (توجيه أبي بكر)", ["احمد", "ابي بكر"]),
+                              ("ابن عباس والمعزو لمعاذ", ["ابن عباس", "معاذ"]),
+                              ("مالك وزفر وفي إحدى الروايات", ["مالك", "زفر"]),
+                              ("في رواية عن أحمد", ["احمد"]),
+                              ("في إحدى الروايتين عن أحمد", ["احمد"])):
+            self.assertEqual(L.split_holder(holder), names, holder)
+
+    def test_the_named_person_is_still_required(self):
+        """⛔ نزعُ القيد لا يُعفي العلَمَ بعده: «(على توجيه أبي بكر)» يطلب «أبا بكر»، و«المعزو لمعاذ» يطلب «معاذ»."""
+        c = corpus([{"holder": "أحمد (على توجيه أبي بكر)", "excerpt": "يقرع بينهما"}])
+        self.assertEqual([h["missing"] for h in L.holders(c, store({10: "قال أحمد يقرع بينهما"}))], [["ابي بكر"]])
+        c = corpus([{"holder": "ابن عباس والمعزو لمعاذ", "excerpt": "لا يحجب الأم"}])
+        self.assertEqual([h["missing"] for h in L.holders(c, store({10: "وقال ابن عباس لا يحجب الأم"}))], [["معاذ"]])
+
+    def test_bare_madhhab_still_fires(self):
+        """«المذهب» قائلاً وحدَه (لا قيداً بين قوسين) لا يُثبت علَماً كما كان — يُعلَّم ويُصنَّف باليد."""
+        self.assertEqual(L.split_holder("المذهب / عن علي رضي الله عنه")[0], "المذهب")
+        c = corpus([{"holder": "المذهب", "madhhab": "hanbali", "excerpt": "أخرجت بالقرعة"}])
+        self.assertEqual(len(L.guard(c, store({10: "ولنا أخرجت بالقرعة"}), exempt=set())), 1)
+
+
 class CutExceptions(unittest.TestCase):
     def test_exception_after_excerpt_fires(self):
         """طفرة 7a6b8b8f: «في قول الجميع» ثم «إلا الثوري»."""
