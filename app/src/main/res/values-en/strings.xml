@@ -37,6 +37,7 @@
     <string name="khilaf_unformulated">Other opinions on this question have not yet been stated here as a single ruling; this list is not exhaustive.</string>
     <string name="opinions">Opinions</string>
     <string name="rationale">Rationale: %1$s</string>
+    <string name="dalil_cited">Evidence as cited by the author: %1$s</string>
     <string name="sabab">Cause of disagreement: %1$s</string>
     <string name="compare">Comparison</string>
     <string name="loci">Sources and excerpts</string>

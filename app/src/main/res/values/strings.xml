@@ -37,6 +37,7 @@
     <string name="khilaf_unformulated">في المسألة أقوالٌ أخرى لم تُصَغ عندنا بحكمٍ واحد، فليس ما هنا حصراً.</string>
     <string name="opinions">الأقوال</string>
     <string name="rationale">العلّة: %1$s</string>
+    <string name="dalil_cited">الدليل كما ساقه المؤلف: %1$s</string>
     <string name="sabab">سبب الخلاف: %1$s</string>
     <string name="compare">المقارنة</string>
     <string name="loci">المواضع والمقتطفات</string>

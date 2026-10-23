@@ -5,6 +5,7 @@ claim:012740b651f80f75
 claim:0147af58c4f262bc
 claim:014da60c58a4c453
 claim:01deeefbb5d0b285
+claim:0230144c4ced8a18
 claim:02961e9c1e58c316
 claim:02bb18a359342ca1
 claim:02c1f96eb6fd5eef
@@ -121,6 +122,7 @@ claim:193dc17f82965be2
 claim:195c5662301107ec
 claim:19f3d1bf2cf84637
 claim:1a0df27e3b614508
+claim:1a48b2f504f4a785
 claim:1a59b2ae471d696e
 claim:1a6f9a8bf3a6c27f
 claim:1a993a8d94645e58
@@ -346,6 +348,7 @@ claim:4dbf5106504c7f3c
 claim:4df2ecf0ac708961
 claim:4e0bc4c2c35b25bb
 claim:4e35899dd941fc30
+claim:4e4664279f0b5191
 claim:4ec56bbd1e473923
 claim:4f0c704a104c3c29
 claim:4f6f79697fc1456d
@@ -515,6 +518,7 @@ claim:70d78a3e0365d0de
 claim:70dbe702e783e223
 claim:70e2fb383eeae76a
 claim:70e5cb7490fbdbf9
+claim:7130e83eddbf82cf
 claim:714315e283c6d923
 claim:71d97ad4f1a64925
 claim:727b1cb528df6bc8
@@ -611,6 +615,7 @@ claim:85f9e4765076bdd5
 claim:8628170ab2bd5a84
 claim:86282af2fe01dec3
 claim:86514e45f0a5dfc7
+claim:8655223bc4f2cae9
 claim:866d1acc5e26800c
 claim:867743632f12762e
 claim:86b11f8e471b4ff8
@@ -879,6 +884,7 @@ claim:b94954041e2e1651
 claim:b96d6d994b1d5c57
 claim:b9812946672bd75c
 claim:b9a07c63bbe7822c
+claim:b9a615945a256233
 claim:b9b281bdaf1100d4
 claim:b9dd671516a2edb6
 claim:ba2ed1b1b9a85b43
@@ -895,8 +901,10 @@ claim:bba31ed53bf2ce23
 claim:bbb48d31decbc1eb
 claim:bbe10db88cf5af8a
 claim:bc2ac386413559f4
+claim:bce4a1f9171fbf6c
 claim:bdca7776ea947522
 claim:bdebfbff2e5488e1
+claim:bdf7268b19de9726
 claim:be212090f25cccf1
 claim:bea3084ea677b2d5
 claim:bec9817f5d5aea73
@@ -1152,6 +1160,7 @@ claim:efac5a35e5fe7e10
 claim:efba326b2a0562e5
 claim:f04fd2ddbd32f439
 claim:f08502e7ce9489a8
+claim:f0d9e4b668fc51f8
 claim:f0f6f3b30800c5ac
 claim:f122e0d5813cfd62
 claim:f136d12861eea082
@@ -1226,12 +1235,31 @@ dalil:faraid.352f114cb523
 dalil:faraid.3fb35db4c7de
 dalil:faraid.6bdbdbdbc46c
 dalil:faraid.e276c59dc476
+dalil:faraid.hadith.0349e06f577a
+dalil:faraid.hadith.197402e87a83
+dalil:faraid.hadith.63d66f3f11f8
+dalil:faraid.hadith.7e0718b1f82b
+dalil:faraid.hadith.9245c8c68916
+dalil:faraid.hadith.b385c606f778
+dalil:faraid.hadith.ca13ac2dea0f
+dalil:faraid.hadith.d01dced42966
+dalil:faraid.hadith.d51c3c9d56dc
+istidlal:faraid.b114.khuntha_urination_outlet_ijma.other.b3e0bbcd
+istidlal:faraid.b166.inheriting_muslim_from_kafir.hanafi.7e510bd4
+istidlal:faraid.b170.islam_kafir_qabla_qismat_mirath.shafii.5b12edd4
+istidlal:faraid.b198.khuruj_bad_al_walad_hayan_thuma_infisaluhu_mayitan.hanafi.5b900416
+istidlal:faraid.b206.mafqud_non_hazardous_waiting_period.other.5.f02a28ee
+istidlal:faraid.b301.al_hukm_bi_al_qafah.other.94e33469
+istidlal:faraid.b46.radd_ala_ahl_al_furood.hanbali.b925cda3
+istidlal:faraid.b82.mirath_dhawi_al_arham.zahiri.89a30461
+istidlal:faraid.b90.taqdim_rad_ala_dawi_al_arham.other.79d7d2cd
 loc:0034fe1c820c56f1
 loc:012936be39b92d42
 loc:0155ec3bb75f5253
 loc:021174d9379985aa
 loc:022dca93f4f10ee1
 loc:02c0a189ef514603
+loc:0349e06f577a5eef
 loc:042fd995590c3db3
 loc:049b24014ae25a83
 loc:04d4c2a4113296f5
@@ -1299,6 +1327,7 @@ loc:184af5b298c20360
 loc:18d8719c623a60d2
 loc:191fef5e22ce2b33
 loc:19625d0d84d9876a
+loc:197402e87a831b12
 loc:19eb22cad6aa02a9
 loc:1a17d5b06a90d480
 loc:1a3d44f7607799b1
@@ -1513,6 +1542,7 @@ loc:622ab961a39ddf73
 loc:6267b1db6fb4e485
 loc:629c7c7bcf5ef263
 loc:62d5b3ad3905facc
+loc:63d66f3f11f80268
 loc:63e3f284db11dfc6
 loc:63e9423de30ea9f7
 loc:643ec47a21e8591c
@@ -1596,6 +1626,7 @@ loc:7c0e0a67e07db32c
 loc:7ce336fcac1b8e6d
 loc:7d27bad2e31ac13f
 loc:7d4153a82f78b5c6
+loc:7e0718b1f82b03c7
 loc:7e63f7f9ee8021ba
 loc:7f23ea99699b365c
 loc:7fb8071b0408b6ce
@@ -1657,6 +1688,7 @@ loc:91f5c3ffce5a513a
 loc:92164d518b283d77
 loc:921bf6fc46d27abd
 loc:921c444c570846b5
+loc:9245c8c6891673d3
 loc:9266dc2fb3f87e8c
 loc:93be68fe06f88b3a
 loc:94134d6eedfd38af
@@ -1736,6 +1768,7 @@ loc:b208d1d974c2aedd
 loc:b22acf3f286c43fe
 loc:b2c258c0d87edecc
 loc:b2f8e69fa3fd918c
+loc:b385c606f778578e
 loc:b3d19593f42ff308
 loc:b48790b57d020b1f
 loc:b4e562cd5d3e57b0
@@ -1804,6 +1837,7 @@ loc:c81a7d4419a9f241
 loc:c82da8dc73105d4b
 loc:c8909a3e269477a9
 loc:c9f9a91719d4eb2b
+loc:ca13ac2dea0fd616
 loc:ca2153a2a87411e9
 loc:ca7a13a2a773121c
 loc:ca8a81443e56bcb6
@@ -1830,6 +1864,7 @@ loc:ce9616d2b7a7cc5f
 loc:cefab1d52e59edee
 loc:cf818a747ead0b13
 loc:d00dae2cf6ffb9b4
+loc:d01dced4296670ce
 loc:d05c6aab14308be0
 loc:d082f14867c2438b
 loc:d087f312c23d9e53
@@ -1844,6 +1879,7 @@ loc:d2a6cbd047511da9
 loc:d31b7f7558b71d9e
 loc:d39a3c57ef0ce73f
 loc:d462360f4cb208e9
+loc:d51c3c9d56dc38e3
 loc:d56089d246c54a57
 loc:d58157c192972fcf
 loc:d634eb713180f3e1
@@ -5440,6 +5476,15 @@ text:faraid.b98.taswiyah_walad_al_umm_thakar_untha.title.ar
 text:faraid.b98.taswiyah_walad_al_umm_thakar_untha.title.en
 text:qaida.faraid.3b3e4b693742.ar
 text:qaida.faraid.dfa245d984e5.ar
+text:wajh.faraid.hadith.0349e06f577a.ar
+text:wajh.faraid.hadith.197402e87a83.ar
+text:wajh.faraid.hadith.63d66f3f11f8.ar
+text:wajh.faraid.hadith.7e0718b1f82b.ar
+text:wajh.faraid.hadith.9245c8c68916.ar
+text:wajh.faraid.hadith.b385c606f778.ar
+text:wajh.faraid.hadith.ca13ac2dea0f.ar
+text:wajh.faraid.hadith.d01dced42966.ar
+text:wajh.faraid.hadith.d51c3c9d56dc.ar
 var:faraid.b10.bint_count
 var:faraid.b10.has_banat_ibn
 var:faraid.b10.has_female_degree
