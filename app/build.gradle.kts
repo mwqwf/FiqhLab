@@ -11,7 +11,8 @@ android {
     defaultConfig {
         // ⚠️ معرّف المتجر دائم بعد النشر. ثُبِّت 2026-09-30 على com.ali.fiqhlab لأن app.fiqhlab محجوز في Play، ويبقى namespace كما هو.
         applicationId = "com.ali.fiqhlab"
-        minSdk = 23
+        // ⛔ 24 لا 23: «الحماية التلقائية» في Play (مفعّلة على التطبيق) ترفض الحزمة دون 24 — الشوط 40029174298 (2026-10-23)
+        minSdk = 24
         targetSdk = 36
         // 0.3.0 (6): هويّةٌ بصريّة جديدة (D-173) وتقليصُ الحجم بـR8 (D-174)؛ 0.2.2 (5) لم يُرفع.
         versionCode = 6
