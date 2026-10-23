@@ -65,9 +65,11 @@ class Holders(unittest.TestCase):
         self.assertEqual(L.holders(c, store({10: "فذهب أبو عبد الله إلى توريث ثلاث جدات"})), [])
 
     def test_unnamed_madhhab_is_not_attested(self):
-        """قاعدةٌ واحدة: «ففيه روايتان» و«ولنا» لا تُثبتان «أحمد» (D-021)."""
+        """«ولنا» لا تُثبت «أحمد» (D-021)؛ و«ففيه روايتان» تُثبته بعُرف المغني وحده (D-158، ‏`Riwaya` أدناه)."""
+        c = corpus([{"holder": "أحمد", "madhhab": "hanbali", "excerpt": "ولنا انه عبد"}])
+        self.assertEqual(len(L.holders(c, store({10: "وقال مالك لا يرث. ولنا انه عبد"}))), 1)
         c = corpus([{"holder": "أحمد (في إحدى الروايتين)", "madhhab": "hanbali", "excerpt": "ففيه روايتان"}])
-        self.assertEqual(len(L.holders(c, store({10: "ففيه روايتان احداهما لا يرث ولنا انه عبد"}))), 1)
+        self.assertEqual(L.holders(c, store({10: "ففيه روايتان احداهما لا يرث ولنا انه عبد"})), [])
 
     def test_other_work_does_not_attest(self):
         """اسمٌ لا يرد إلا في «الشرح الكبير» (‏`other_work`) لا يُثبَت."""
@@ -131,6 +133,80 @@ class Holders(unittest.TestCase):
     def test_retired_claims_are_ignored(self):
         c = corpus([{"holder": "الطبري", "excerpt": "ع", "status": "retired"}])
         self.assertEqual(L.holders(c, store({10: "لا شيء"})), [])
+
+
+class Riwaya(unittest.TestCase):
+    """D-158: في متن المغني «ففيه روايتان/رواية/وعنه» بلا اسمٍ = روايةٌ عن أحمد — قاعدةٌ ضيّقة على نسق `_matn`."""
+    # ص121 من ج7 كما في المخزن (مقطع المؤلّف)، والقولُ الحنبليّ في b118 بمقتطفه وقائله
+    P121 = ("وان ماتت هي بعد ايمان لزوج ورثها في قول جميعهم إلا الشافعي رضي الله عنه ، وإن تم اللعان بينهما\n"
+            "فت أحدهما قبل تفريق الحاكم بينهما ففيه روايتان\n"
+            "( احداهما ، لا يتوارثان وهو قول مالك وزفر ، وروي نحو ذلك عن لزهري وربيعة والاوزاعي")
+    B118 = {"holder": "رواية عن أحمد", "madhhab": "hanbali", "hukm": "MUNTAFI", "page": 121,
+            "excerpt": "وإن تم اللعان بينهما فت أحدهما قبل تفريق الحاكم بينهما ففيه روايتان ( احداهما ، لا يتوارثان"}
+
+    def fires(self, a: dict, pages: dict, src: str = "al-mughni") -> int:
+        c = corpus([a])
+        s = store(pages, src)
+        return len(L.holders(c, s)) + len(L.guard(c, s, exempt=set()))
+
+    def test_b118_real_case_passes(self):
+        """b118: «احمد» لا يرد في ص121 ولا مجاورتيها، و«ففيه روايتان» في المقتطف بلا اسمٍ يُسند إليه."""
+        self.assertEqual(self.fires(self.B118, {121: self.P121}), 0)
+
+    def test_b118_in_the_real_store(self):
+        """على المدوّنة والمخزن الحقيقيّين: لا يُعلَّم `qawl:…b118…hanbali`، ولا يتغيّر سواه بهذه القاعدة."""
+        if not (L.STORE / "al-mughni.jsonl").exists():
+            self.skipTest("لا مخزن")
+        from fiqhlab_factory.claims import load
+        c, s = load(L.ROOT / "claims"), L.load_store()
+        q = "qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.hanbali"
+        self.assertTrue(L._riwaya(s, c.entities["loc:819cb5ab9d19f0ee"]))
+        self.assertNotIn(q, [h["qawl"] for h in L.holders(c, s)])
+
+    def test_riwaya_in_the_previous_sentence(self):
+        a = {"holder": "أحمد", "madhhab": "hanbali", "excerpt": "لا يرث"}
+        self.assertEqual(self.fires(a, {10: "ومن أعتق بعضه ففيه روايتان. إحداهما لا يرث"}), 0)
+        a = {"holder": "رواية عن أحمد", "madhhab": "hanbali", "excerpt": "يرث بقدر ما فيه من الحرية"}
+        self.assertEqual(self.fires(a, {10: "وعنه رواية أخرى يرث بقدر ما فيه من الحرية"}), 0)
+
+    def test_supp_page_with_agreeing_names_passes(self):
+        """«(والرواية الثانية) يتوارثان … وهو قول أبي حنيفة» في ص122 المكمِّلة: الموافقون بعد «وهو قول» لا يُسند إليهم."""
+        a = {"holder": "رواية عن أحمد", "madhhab": "hanbali", "page": 122, "source": "al-mughni-supp",
+             "excerpt": "( والرواية الثانية ) يتوارثان مالم يفرق الحاكم بينهما"}
+        p = {122: "( والرواية الثانية ) يتوارثان مالم يفرق الحاكم بينهما وهو قول أبي حنيفة وصاحبيه"}
+        self.assertEqual(self.fires(a, p, "al-mughni-supp"), 0)
+
+    def test_riwaya_attributed_to_another_fires(self):
+        """⛔ الروايةُ مسندةٌ لغير أحمد: لا تُثبته."""
+        a = {"holder": "أحمد", "madhhab": "hanbali", "excerpt": "لا يتوارثان"}
+        for page in ("وعن مالك روايتان. إحداهما لا يتوارثان",
+                     "وفيه رواية عن الشافعي لا يتوارثان",
+                     "وقال أبو حنيفة فيه روايتان إحداهما لا يتوارثان",
+                     "وقال الشافعي لا يرث، وعنه أنه لا يتوارثان"):
+            self.assertEqual(self.fires(a, {10: page}), 2, page)
+
+    def test_excerpt_naming_another_fires(self):
+        a = {"holder": "أحمد", "madhhab": "hanbali", "excerpt": "وقال الشافعي لا يتوارثان"}
+        self.assertEqual(self.fires(a, {10: "ففيه روايتان. وقال الشافعي لا يتوارثان"}), 2)
+
+    def test_only_hanbali_ahmad_in_the_mughni_matn(self):
+        """لا لغير الحنبليّ، ولا لعلَمٍ غير أحمد، ولا في «بداية المجتهد»، ولا في «الشرح الكبير» (‏`other_work`)."""
+        self.assertEqual(self.fires(dict(self.B118, madhhab="other"), {121: self.P121}), 2)
+        self.assertEqual(self.fires(dict(self.B118, holder="الخلال"), {121: self.P121}), 2)
+        self.assertEqual(self.fires(dict(self.B118, source="bidayat-al-mujtahid"), {121: self.P121},
+                                   "bidayat-al-mujtahid"), 2)
+        with tempfile.TemporaryDirectory() as d:
+            rows = [{"page": 121, "origin": "author", "text": "وقال مالك لا يرث"},
+                    {"page": 121, "origin": "other_work", "text": self.P121}]
+            (Path(d) / "al-mughni.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                                                     encoding="utf-8")
+            s = L.load_store(Path(d))
+        self.assertEqual(len(L.holders(corpus([self.B118]), s)), 1)
+
+    def test_riwaya_on_the_previous_page_is_not_enough(self):
+        """الجملةُ السابقة في الصفحة نفسها وحدها (‏«ففيه روايتان» آخرَ ص120 لا تُثبت مقتطفاً أوّلَ ص121)."""
+        a = {"holder": "أحمد", "madhhab": "hanbali", "page": 121, "excerpt": "إحداهما لا يتوارثان"}
+        self.assertEqual(self.fires(a, {120: "ففيه روايتان", 121: "إحداهما لا يتوارثان"}), 2)
 
 
 class CutExceptions(unittest.TestCase):

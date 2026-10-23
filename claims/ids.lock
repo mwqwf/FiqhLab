@@ -1025,6 +1025,7 @@ claim:e9004035d527d7be
 claim:e9128e7bfb5bf841
 claim:e91ab1b58c1e2acf
 claim:e96b4e2d083a0cba
+claim:e97d6ae40a6e10e5
 claim:e97dd65da6423a48
 claim:e99c564ffdc1034b
 claim:ea81b21aefbd3fa8
@@ -1334,6 +1335,7 @@ loc:482365946dd87be9
 loc:484d1d67ce36a7e7
 loc:48bb3159dcb28377
 loc:48d2e995e4b6bd9c
+loc:496c0b8e32a6deee
 loc:49caae1b68ca0767
 loc:49e18e7a70eff7f0
 loc:4ab8ba30559049e4
@@ -2203,6 +2205,7 @@ qawl:faraid.b118.khuntha_multiple_inheritance_method.other
 qawl:faraid.b118.khuntha_multiple_inheritance_method.other.2
 qawl:faraid.b118.khuntha_multiple_inheritance_method.other.3
 qawl:faraid.b118.khuntha_multiple_inheritance_method.other.4
+qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.hanafi
 qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.hanbali
 qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.maliki
 qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.other
@@ -3061,6 +3064,7 @@ src:al-ikhtiyarat-al-fiqhiyya
 src:al-insaf
 src:al-kharshi
 src:al-mughni
+src:al-mughni-supp
 src:al-muhadhdhab
 src:al-muhalla
 src:al-sharh-al-kabir

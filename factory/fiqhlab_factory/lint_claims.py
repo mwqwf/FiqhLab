@@ -13,6 +13,8 @@
    ورودها: تلزمها قرينةُ علَم (قال/عن/مذهب/قول قبلها، أو «بن»/«رضي» بعدها، أو علَمٌ مجاورٌ في سردٍ بالواو).
    **قاعدةُ المذهب (تُطبَّق على الجميع):** قولٌ حنبليٌّ قائلُه «أحمد» في المغني يُثبَت بألقابه
    (أحمد، أبو عبد الله، إمامنا، ابن حنبل) وحدها — «ولنا» و«المذهب» لا تُثبت علَماً، فيُعلَّم ويُصنَّف باليد.
+   **إلا عُرفَ ابن قدامة (D-158، ‏`_riwaya`):** «ففيه روايتان/رواية/وعنه» بلا اسمٍ آخر يُسند إليه في متن المغني
+   (المقتطفُ أو جملتُه السابقة في الصفحة نفسها) روايةٌ عن أحمد — كاصطلاح المتن للخرقي (‏`_matn`).
    وهو وحده يصير **حارسَ بناء** (‏`guard`) بعد التنظيف.
 ٢. **الاستثناءُ المقطوع** (‏`cut_exceptions`): المقتطفُ يتبعه في نصّ المخزن خلال خمس كلماتٍ «إلا/إلا أن/إلا ما/
    غير/سوى/لكن/خلافاً/ما عدا/خلا» — فيُنسب الحكمُ إلى من استُثني منه (‏`7a6b8b8f`: «في قول الجميع» ← «إلا الثوري»).
@@ -60,7 +62,8 @@ from .value_questions import valued
 
 STORE = ROOT / "factory" / "store"
 HEADER = re.compile(r"المغني والشرح الكبير")
-SOURCES = ("al-mughni", "bidayat-al-mujtahid")
+# ‏`al-mughni-supp`: تصويرُ الطبعة نفسها لص122 وص123 من ج7 (D-157) — مفتاحُه مستقلّ، فلا تُقرأ مجاورتُه من مخزن المغني
+SOURCES = ("al-mughni", "bidayat-al-mujtahid", "al-mughni-supp")
 
 # ─────────────────────────────── المخزن ───────────────────────────────
 
@@ -326,6 +329,70 @@ def _matn(store: dict, locus: dict) -> bool:
     return any(MATN.search(t[max(0, m.start() - 400):m.start()]) for m in re.finditer(re.escape(n), t))
 
 
+# عُرفُ ابن قدامة في متن المغني (D-158): «ففيه روايتان» و«رواية» و«وعنه» بلا اسمٍ = روايةٌ عن أحمد
+MUGHNI = ("al-mughni", "al-mughni-supp")
+RIWAYA = re.compile(r"(?<![\w])[وف]?(?:ال)?(?:روايه|روايتان|روايتين)(?![\w])|(?<![\w])[وف]عنه(?![\w])")
+CLAUSE_END = re.compile(r"[.،,؛:()«»!؟]")
+SENTENCE_END = re.compile(r"[.؛!؟]")
+# ما بعدها موافقون في الحكم لا مَن تُسند إليه الرواية («(إحداهما) لا يتوارثان وهو قول مالك»)
+AGREE = re.compile(r"(?<![\w])(?:وهو|وهذا|وهي) (?:قول|مذهب|اختيار)(?![\w])|(?<![\w])وبه قال(?![\w])")
+_AHMAD = {x for v in variants("احمد") for x in v.split()}
+
+
+def _named_other(text: str) -> bool:
+    """في النصّ علَمٌ غيرُ أحمد، أو «عن» يتبعها غيرُ أحمد — فالروايةُ قد تُسند إليه."""
+    toks = text.split()
+    for i, t in enumerate(toks):
+        if t == "عن" and i + 1 < len(toks) and toks[i + 1].strip("،,.:؛()«»") not in _AHMAD | {"ابي", "ابو"}:
+            return True
+        b = t[1:] if t[:1] in "وفبل" and len(t) > 3 and t[1:] in _NAME_TOKENS else t
+        if b in _NAME_TOKENS and b not in _AHMAD:
+            if b in AMBIGUOUS:
+                m = re.search(rf"(?<![\w]){re.escape(t)}(?![\w])", text)
+                if not (m and _cued(text, m.start(), m.end())):
+                    continue
+            return True
+    return False
+
+
+def _clause(t: str, i: int, j: int) -> str:
+    """الجزءُ الذي فيه [i, j) بين فواصل الجملة، مقطوعاً عند أوّل «وهو قول…» بعده."""
+    lo = max([m.end() for m in CLAUSE_END.finditer(t, 0, i)] or [0])
+    m = CLAUSE_END.search(t, j)
+    hi = m.start() if m else len(t)
+    a = AGREE.search(t, j, hi)
+    return t[lo:a.start() if a else hi]
+
+
+def _riwaya(store: dict, locus: dict) -> bool:
+    """قولٌ حنبليٌّ قائلُه أحمد من متن المغني (D-158): لفظُ «روايتان/رواية/وعنه» في المقتطف أو الجملة السابقة له في
+    الصفحة نفسها، ولا علَمَ آخرَ في جزئه (ولا في سابقه لـ«وعنه» لأنّ ضميرها يعود على مذكور) ولا في المقتطف.
+    مقاطعُ المؤلّف وحدها (‏`load_store`)، فلا يدخل «الشرح الكبير»؛ ولا كتابٌ غيرُ المغني."""
+    s = _src(locus)
+    if s not in MUGHNI:
+        return False
+    t = _page(store, s, locus["page"])
+    n = normalize(locus["excerpt"])
+    for m in re.finditer(re.escape(n), t):
+        cut = AGREE.search(n)
+        if _named_other(n[:cut.start()] if cut else n):
+            continue
+        ends = [x.end() for x in SENTENCE_END.finditer(t, 0, m.start())]
+        lo = ends[-2] if len(ends) >= 2 else 0
+        lo = max(lo, m.start() - 400)
+        for r in RIWAYA.finditer(t, lo, m.end()):
+            part = _clause(t, r.start(), r.end())
+            if _named_other(part):
+                continue
+            if r.group().lstrip("وف").startswith("عنه"):
+                plo = max([x.end() for x in CLAUSE_END.finditer(t, 0, r.start())] or [0])
+                prev = t[max([x.end() for x in CLAUSE_END.finditer(t, 0, max(plo - 1, 0))] or [0]):plo]
+                if _named_other(prev):
+                    continue
+            return True
+    return False
+
+
 # ─────────────────────────────── ١. إثباتُ القائل ───────────────────────────────
 
 
@@ -356,7 +423,8 @@ def holders(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
             for L in loci:
                 s, p = _src(L), L["page"]
                 here = attest(n, _page(store, s, p))
-                if here == "ok" or (n == "الخرقي" and _matn(store, L)):
+                if here == "ok" or (n == "الخرقي" and _matn(store, L)) or (
+                        q.get("madhhab") == "hanbali" and normalize(n) == "احمد" and _riwaya(store, L)):
                     best = "ok"
                     break
                 near = attest(n, _pages(store, s, p), fuzzy=False)

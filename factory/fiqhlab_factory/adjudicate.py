@@ -723,9 +723,9 @@ def backfill_tables(pack: str) -> int:
 
 
 def main(argv: list[str]) -> int:
-    if not argv:
+    if not argv or argv[0] in ("-h", "--help") or "--help" in argv:
         print(__doc__)
-        return 2
+        return 0 if argv else 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
     if argv[0] == "export":
         prior = set()

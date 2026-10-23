@@ -1,0 +1,3 @@
+{"entity": "Variable", "id": "var:faraid.b94.is_same_origin", "name_key": "text:faraid.b94.is_same_origin.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b98.is_maternal_sibling_descendant", "name_key": "text:faraid.b98.is_maternal_sibling_descendant.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b98.is_nearer_to_heir", "name_key": "text:faraid.b98.is_nearer_to_heir.name", "role": "sabab", "type": "bool"}
