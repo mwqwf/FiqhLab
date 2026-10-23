@@ -596,6 +596,70 @@ class NeighborPageTest(unittest.TestCase):
                           "مجاورةٌ ليست في المخزن لا تُطلب")
         self.assertIsNone(av.neighbor_leaf(self.segs(self.BODY), 50, ex, "", known), "مقتطفٌ ليس فيها")
 
+    # ── D-153 ──
+    B122 = "ومالك وأهل المدينة والشافعي وأبو حنيفة وصاحباه، وأهل البصرة الا أن أبا حنيفة وأهل البصرة جعلوا " \
+           "الرد وذوي الارحام أحق من بيت المال"
+
+    def b122(self):
+        """مقاطعُ المخزن كما هي لمسح المغني حول b122: الورقةُ 126 (ص124 مطبوعةً، والمخزنُ يسمّيها 122) رأسُها مقطعٌ
+        مستقلّ، ومتنُها يبدأ بالموضع؛ و128 نسخةٌ ثانيةٌ منها في المسح، و125 = ص121 (ص122–123 ليستا في المسح)،
+        وأسفلَ كلّ ورقةٍ «الشرح الكبير» (`other_work`)."""
+        lines = (self.B122 + "\nلان الميراث انما ثبت بالنص ولا نص في توريث الام أكثر من الثلث " + self.BODY)
+        sharh = {"origin": "other_work", "text": "العلم فعلى هذا ينبغي أن تكون الجهات ثلاثة " + self.BODY}
+        segs = {
+            125: [{"origin": "author", "text": "( المغني والشرح الكبير ) أحكام ميراث ابن الملاعنة ۱۲۱\nولا دبر "
+                                                + self.BODY + " كالرضاع"}],
+            126: [{"origin": "author", "text": "أحكام ميراث ابن الملاعنة"}, {"origin": "author", "text": lines}, sharh],
+            127: [{"origin": "author", "text": "الاخرى لها الباقي بالتعصيب " + self.BODY}],
+            128: [{"origin": "author", "text": "أحكام ميراث ابن الملاعنة\n" + lines}, sharh],
+            129: [{"origin": "author", "text": "الابراها الباقي بالعصبة " + self.BODY}],
+        }
+        by_page = {lf - 4: [dict(s, leaf=lf, page=lf - 4) for s in ss] for lf, ss in segs.items()}
+        return by_page
+
+    def test_b122_the_previous_scan_leaf_is_not_the_previous_page(self):
+        by_page = self.b122()
+        segs, known = by_page[122], set(range(125, 130))
+        leaf = av.leaf_for(segs, self.B122)
+        self.assertEqual(126, leaf)
+        self.assertEqual(125, av.neighbor_leaf(segs, leaf, self.B122, "الشافعي", known),
+                         "بلا نصّ المصدر (آلة v7): السابقةُ في المسح — ص121 لا تحمل صدرَ الجملة")
+        self.assertIsNone(av.neighbor_leaf(segs, leaf, self.B122, "الشافعي", known, av._author_texts(by_page)),
+                          "المقتطفُ في ورقةٍ أخرى من المتن (128) ⇐ المسحُ مكرَّرٌ حوله ⇐ لا مجاورة، والحكمُ على الورقة وحدها")
+        # ونسختُه الثانية (128) كذلك: سابقتُها 127 هي ص125 لا ص123
+        self.assertIsNone(av.neighbor_leaf(by_page[124], 128, self.B122, "الشافعي", known, av._author_texts(by_page)))
+
+    def test_the_commentary_quoting_the_author_is_not_a_duplicate_scan(self):
+        by_page = self.b122()
+        by_page[123] = [dict(s, leaf=127, page=123) for s in
+                        [{"origin": "author", "text": "الاخرى لها الباقي " + self.BODY},
+                         {"origin": "other_work", "text": "وقال الشارح " + self.B122}]]
+        del by_page[124]
+        segs = by_page[122]
+        self.assertNotIn(127, [lf for lf, t in av._author_texts(by_page).items() if self.B122[:10] in t])
+        self.assertEqual(125, av.neighbor_leaf(segs, 126, self.B122, "الشافعي", set(range(125, 130)),
+                                               av._author_texts(by_page)),
+                         "عبارةٌ نقلها «الشرح الكبير» في ورقةٍ أخرى ليست نسخةً من المسح")
+
+    def test_a_separate_running_header_segment_is_not_counted_in_the_edge(self):
+        ex = "فللأخت النصف والباقي للعصبة"
+        known = {49, 50, 51}
+        lead = "ق" * 230 + " "
+        head = {"leaf": 50, "text": "باب ميراث الأخوات مع البنات ( المغني والشرح الكبير ) ۱۲۳"}
+        body = {"leaf": 50, "text": lead + ex + " " + self.BODY}
+        self.assertEqual(49, av.neighbor_leaf([head, body], 50, ex, "", known),
+                         "الموضعُ بعد 231 حرفاً من المتن: في حدّه ولو سبقه رأسٌ من 50 حرفاً")
+        self.assertIsNone(av.neighbor_leaf([dict(head, text=head["text"] + "\n" + "ك" * 40), body], 50, ex, "", known),
+                          "مقطعٌ أوّلُ من أكثر من سطرٍ متنٌ لا رأس — يبقى محسوباً")
+        self.assertIsNone(av.neighbor_leaf([{"leaf": 50, "text": head["text"] + "\n" + lead + ex + " " + self.BODY}],
+                                           50, ex, "", known),
+                          "والرأسُ المدمجُ في أوّل مقطع المتن لا يُميَّز حتمياً فيبقى محسوباً كما كان")
+
+    def test_a_duplicate_is_matched_on_whole_words(self):
+        self.assertTrue(av._occurs("قال احمد نص المقتطف رقم 2 ثم", "نص المقتطف رقم 2"))
+        self.assertFalse(av._occurs("قال احمد نص المقتطف رقم 20", "نص المقتطف رقم 2"))
+        self.assertFalse(av._occurs("ونص المقتطف رقم 2", "نص المقتطف رقم 2"))
+
     def edge_pool(self):
         p = pool()
         for i, r in enumerate(p):
