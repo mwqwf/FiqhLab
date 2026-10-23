@@ -134,7 +134,37 @@ def good_claims(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> list[dict]:
 #    على قولٍ نقلٌ واحدٌ لا تعاضدُ مؤلّفَين — ولو عُدّا اثنين تضخّمت الرتبُ كذباً (R1 ⇐ R2 بلا شاهدٍ ثانٍ).
 #    المفتاحُ المصدرُ التابع، والقيمةُ المصدرُ الذي يُعدّ مؤلّفُه بدلَه. (‏جدولٌ ثابتٌ لا حقلٌ في المخطط: لا
 #    يُشحن ولا يحتاجه المحرّك، والرتبةُ تُحسب هنا وحدها.)
-AUTHOR_FAMILY = {"src:al-sharh-al-kabir": "src:al-mughni"}
+AUTHOR_FAMILY = {"src:al-sharh-al-kabir": "src:al-mughni",
+                 # ‏الصفحتان المكمِّلتان (D-157) هما المغني نفسُه من تصويرٍ آخر للطبعة: لا مؤلّفَ ثانيَ فيهما
+                 "src:al-mughni-supp": "src:al-mughni"}
+
+# ⛔ **مصدرُ الموضع المكمِّل** (D-157): تصويرُ دار الكتاب العربي عن طبعة المنار مقبولٌ للصفحتين الغائبتين من المسح
+#    المسجَّل **وحدهما** — فلا مقطعَ في مخزنه ولا موضعَ عليه إلا فيهما، وكلُّ مقطعٍ منسوخٌ بكاتبه وصورتُه ببصمتها
+#    في سجلّ الأوراق المكمِّلة (D-155). يحرسه `supp_check` في `main`.
+SUPP_SOURCE = "src:al-mughni-supp"
+SUPP_PAGES = {7: {122, 123}}
+
+
+def supp_check(c: Corpus, store: Path = STORE, registry: Path | None = None) -> list[str]:
+    """حارسُ D-157: مخزنُ المصدر المكمِّل ومواضعُه في الصفحتين المأذونتين وحدهما، وكلُّ مقطعٍ موسومٌ بكاتبه وصورته."""
+    reg = registry or Path(__file__).resolve().parents[1] / "data" / "supplementary_leaves.json"
+    leaves = {e["id"]: e for e in json.loads(reg.read_text(encoding="utf-8")).get("leaves", [])} if reg.exists() else {}
+    errors: list[str] = []
+    allowed = {p for ps in SUPP_PAGES.values() for p in ps}
+    for i, s in enumerate(load_store(SUPP_SOURCE, store), 1):
+        where = f"مخزن {SUPP_SOURCE} المقطع {i}"
+        e = leaves.get(s.get("supp") or "")
+        if s.get("page") not in SUPP_PAGES.get(s.get("volume"), set()):
+            errors.append(f"{where}: ج{s.get('volume')} ص{s.get('page')} خارج الصفحتين المأذونتين (D-157)")
+        if not s.get("transcribed_by"):
+            errors.append(f"{where}: بلا `transcribed_by` (من نسخه؟)")
+        if not e or (e.get("volume"), e.get("page"), e.get("image"), e.get("image_sha256")) != \
+                (s.get("volume"), s.get("page"), s.get("image"), s.get("image_sha256")):
+            errors.append(f"{where}: لا يطابق صفَّه في سجلّ الأوراق المكمِّلة (الجزء/الصفحة/الصورة/البصمة)")
+    for loc in c.of("Locus"):
+        if loc.get("source_id") == SUPP_SOURCE and loc.get("page") not in allowed:
+            errors.append(f"{loc['id']}: موضعٌ على {SUPP_SOURCE} في ص{loc.get('page')} — لا يجوز لغير ص122 وص123 (D-157)")
+    return errors
 
 
 def author_of(c: Corpus, source_id: str) -> str:
@@ -360,7 +390,8 @@ def main() -> int:
     # وحارسُ شكل المخزن: صفحةُ كتابين لم يُفصل أسفلُها، أو صفحةٌ في مواصفة `retag` عاد شرحُها متناً (D-014)
     # ومخزنُ «الشرح الكبير» المشتقّ يساوي اشتقاقَه من مخزن المغني وقرارات الوسم (D-148)
     # وترقيمُ الأوراق التي كرّرها المسحُ (D-154): لا ترجع صفحةٌ مصحَّحةٌ إلى رقم الإزاحة في المخزن ولا في المواضع
-    errors = c.errors + guard(c) + shape_errors() + sharh_check() + repaginate_check()
+    # ومصدرُ الموضع المكمِّل في صفحتيه المأذونتين وحدهما (D-157)
+    errors = c.errors + guard(c) + shape_errors() + sharh_check() + repaginate_check() + supp_check(c)
     for e in errors[:40]:
         print(f"✗ {e}")
     if not errors:
