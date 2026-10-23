@@ -100,8 +100,9 @@ fun LabHome(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
         val targetedOk = Capabilities.allows(plan, Feature.TARGETED_PRACTICE)
         val cards = buildList {
             add(Triple(R.string.start_session, R.string.start_session_hint) { go(Screen.Lab(null)) })
+            // الميزةُ المدفوعة لا تُخفى (INV-12) ولا تُعرض زرّاً أصمّ: النقرُ يفتح صفحةَ الاشتراك
             add(Triple(R.string.practice_mistakes, if (targetedOk) R.string.practice_mistakes_hint else R.string.pro_only) {
-                if (targetedOk) go(Screen.Lab(null, targeted = true)) })
+                if (targetedOk) go(Screen.Lab(null, targeted = true)) else go(Screen.Pro) })
             // مختبر المواريث: حزمة التطوير وحدها حتى M5.3 (D-027)
             if (data.manifest.dev) add(Triple(R.string.faraid_title, R.string.faraid_dev_only) { go(Screen.Faraid) })
         }

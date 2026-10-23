@@ -461,4 +461,6 @@
         <item quantity="many">%d مسألة</item>
         <item quantity="other">%d مسألة</item>
     </plurals>
+    <string name="pro_open">افتح صفحة الاشتراك والخصوصية</string>
+    <string name="percent">%1$d%%</string>
 </resources>

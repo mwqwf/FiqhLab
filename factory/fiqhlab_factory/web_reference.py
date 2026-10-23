@@ -40,7 +40,7 @@ PLACEHOLDERS = ("developer_name", "contact_email", "issues_url", "effective_date
 CSS = """
 :root{color-scheme:light dark;--fg:#1b1b1b;--bg:#fdfcf8;--mute:#5d5d5d;--line:#d9d4c7;--card:#fff;--accent:#2f5d50}
 @media (prefers-color-scheme:dark){:root{--fg:#ecebe6;--bg:#161615;--mute:#a9a8a2;--line:#3a3934;--card:#1f1f1d;--accent:#8cc7b3}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.75 system-ui,"Noto Naskh Arabic","Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.75 "Amiri","Noto Naskh Arabic",system-ui,"Segoe UI",serif}
 main,header,footer{max-width:46rem;margin:0 auto;padding:0 16px}header{padding-top:16px}
 a{color:var(--accent)}h1{font-size:1.6rem;line-height:1.3}h2{font-size:1.2rem;margin-top:2rem}
 nav{display:flex;gap:1rem;flex-wrap:wrap;font-size:.95rem}
@@ -49,7 +49,7 @@ nav{display:flex;gap:1rem;flex-wrap:wrap;font-size:.95rem}
 .qawl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;margin:.8rem 0}
 .badge{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 .6rem;font-size:.85rem;margin-inline-start:.4rem}
 .meta,.cond,.loc{color:var(--mute);font-size:.92rem}
-blockquote{margin:.4rem 0;padding:.3rem .8rem;border-inline-start:3px solid var(--line);font-family:"Noto Naskh Arabic","Amiri",serif}
+blockquote{margin:.4rem 0;padding:.3rem .8rem;border-inline-start:3px solid var(--line);font-family:"Amiri","Noto Naskh Arabic",serif}
 footer{margin-top:3rem;padding-bottom:2rem;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem}
 .notice{font-weight:700;color:var(--fg)}ul{padding-inline-start:1.4rem}
 """.strip()
