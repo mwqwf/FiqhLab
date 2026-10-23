@@ -532,6 +532,7 @@ claim:7eb0146a9a892d9b
 claim:7ecc41e6214a0057
 claim:7f29c585be3ff0dc
 claim:7f2e43e5f61c34c9
+claim:7fd7a8f7830303dc
 claim:8102332c04d3c5b8
 claim:812b9c35dc382ae2
 claim:8184f4e448ea310d
@@ -1775,6 +1776,7 @@ loc:df38b7f60f2f4503
 loc:df93408fb9de839f
 loc:dfae7349aeca3002
 loc:dfcbad85ceeacbd6
+loc:dffdc140c3f0313a
 loc:e012aa37769eb84c
 loc:e035ea63a12a8e9e
 loc:e03da8d2428b8465
@@ -2028,6 +2030,7 @@ masala:faraid.b286.masalat_algharrawayn
 masala:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn
 masala:faraid.b286.mirath_bint_alibn_ma_bint_sulb_wahida
 masala:faraid.b286.mustahiqq_sudus_alumm_almahjub
+masala:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith
 masala:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih
 masala:faraid.b289.al_masalah_al_mushtarakah
 masala:faraid.b289.hajb_al_ikhwah_li_ab_bil_ashqa
@@ -2690,6 +2693,7 @@ qawl:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn.other.2
 qawl:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn.zahiri
 qawl:faraid.b286.mirath_bint_alibn_ma_bint_sulb_wahida.other
 qawl:faraid.b286.mirath_bint_alibn_ma_bint_sulb_wahida.other.2
+qawl:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith.other
 qawl:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.other
 qawl:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.other.2
 qawl:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.other.3
@@ -4386,6 +4390,10 @@ text:faraid.b286.mustahiqq_sudus_alumm_almahjub.title.ar
 text:faraid.b286.mustahiqq_sudus_alumm_almahjub.title.en
 text:faraid.b286.tarak_abawayn_wa_ikhwah.name.ar
 text:faraid.b286.tarak_abawayn_wa_ikhwah.name.en
+text:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith.q.ar
+text:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith.q.en
+text:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith.title.ar
+text:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith.title.en
 text:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.q.ar
 text:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.q.en
 text:faraid.b286.tasib_ibn_alibn_man_laysat_fi_darajatih.title.ar
