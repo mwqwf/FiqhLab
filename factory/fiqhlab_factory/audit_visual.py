@@ -19,7 +19,7 @@
   python -m fiqhlab_factory.audit_visual run <ورقة> [--limit N]
   python -m fiqhlab_factory.audit_visual report <ورقة>
   python -m fiqhlab_factory.audit_visual census <pack> [--dry-run] [--provider <مجلد>] [--refresh-neighbors]   # التعدادُ الشامل (D-141 · D-153)
-  python -m fiqhlab_factory.audit_visual census-recheck <pack> [--claims ID,…] [--reason "…"] [--restore ID,…] [--open-only] [--dry-run]   # D-152
+  python -m fiqhlab_factory.audit_visual census-recheck <pack> [--claims ID,…] [--reason "…"] [--refresh-neighbors] [--restore ID,…] [--open-only] [--dry-run]   # D-152 · D-155
   python -m fiqhlab_factory.audit_visual leaves <pack>                  # الأوراقُ المطلوبة للجلب المسبق
   python -m fiqhlab_factory.audit_visual fetch-leaves <pack> [--workers 4] [--timeout 60] [--deadline 600]
 
@@ -75,13 +75,76 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # (‏v7 ⇐ v8 · D-153: المجاورةُ لا تُعرض إن وُجد مقتطفُ الموضع في ورقةٍ أخرى من متن المصدر (مسحٌ مكرَّرٌ حوله، فالورقةُ
 # السابقة/التالية في المسح ليست الصفحةَ السابقة/التالية — b122: عُرضت ص121 على أنها ما قبل ص124)، ومقطعُ الرأس
 # المستقلّ لا يُحتسب من حدّها. وما سوى المجاورة لا يتغيّر حرفاً.)
-TOOL = "v8"
+# (‏v8 ⇐ v9 · D-155: المجاورةُ الحقيقيّةُ الغائبةُ من المسح تُعرض من **ورقةٍ مكمِّلة** مسجَّلة (‏`SUPPLEMENTS`: صورةٌ من تصويرٍ
+# للطبعة نفسها ببصمتها) — b122: ص123 قبل الورقة 126. وما سوى المجاورة لا يتغيّر حرفاً، ولا ورقةَ بلا مكمِّلةٍ تتغيّر مجاورتُها.)
+TOOL = "v9"
 # ⛔ آلاتٌ سابقةٌ **تُستأنف بها ورقةُ التعداد ومراجعتُه** لأنّ الفرقَ بينها وبين `TOOL` في المجاورة وحدها: كلُّ صفٍّ يحمل
 #    مجاورتَه (‏`_leaf2`) ومعرّفَ حالته (‏`_cid` = بصمةُ التعليمة والصور)، فحكمُه مربوطٌ بما رآه المدقّقُ بعينه، والصفُّ الذي
 #    لم تتغيّر مجاورتُه يُعرض حرفاً كما عُرض. وما تغيّرت مجاورتُه لا يُمسّ إلا بـ`--refresh-neighbors` صريحاً (D-153).
 #    ⛔ وورقةُ العيّنة (‏`cycle`) خارجه: تبقى بآلتها وحدها (D-128).
-TOOL_COMPAT = ("v7",)
+TOOL_COMPAT = ("v7", "v8")
 LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المجلوبة مسبقاً (شوط `critical`)
+# ⛔ D-155: سجلُّ الأوراق المكمِّلة — صفحةٌ مطبوعةٌ غائبةٌ من المسح المسجَّل، صورتُها من تصويرٍ للطبعة نفسها. تُعرض **صورةً
+#    مجاورةً وحدها** في التدقيق البصريّ؛ ولا تُغيّر مصدرَ موضعٍ ولا مقتطفَه ولا مخزنَه، ولا تُقرأ نصّاً.
+SUPPLEMENTS = Path(__file__).resolve().parents[1] / "data" / "supplementary_leaves.json"
+SUPP_PREFIX = "supp:"
+SUPP_ROOT = ROOT   # مسارُ `image` في السجلّ نسبيٌّ إلى جذر المستودع
+
+
+def is_supp(leaf2) -> bool:
+    """مجاورةٌ من ورقةٍ مكمِّلة (معرّفُها نصٌّ `supp:…`) لا ورقةٌ من المسح المسجَّل."""
+    return isinstance(leaf2, str) and leaf2.startswith(SUPP_PREFIX)
+
+
+def supplements(path: Path | None = None) -> dict[str, dict]:
+    """{معرّف المكمِّلة: صفُّها} من السجلّ، بعد فحص حقوله. ⛔ صفٌّ ناقصٌ يوقف الأداة: مجاورةٌ بلا سببٍ ولا بصمةٍ لا تُعرض."""
+    p = path or SUPPLEMENTS
+    if not p.exists():
+        return {}
+    out: dict[str, dict] = {}
+    for e in json.loads(p.read_text(encoding="utf-8")).get("leaves", []):
+        miss = [k for k in ("id", "source", "archive", "page", "edition", "image", "image_sha256", "reason", "verified",
+                            "substitute") if not e.get(k)]
+        sub = e.get("substitute") or {}
+        miss += [f"substitute.{k}" for k in ("item", "file", "pdf_page") if not sub.get(k)]
+        if miss or not str(e.get("id", "")).startswith(SUPP_PREFIX) or not (e.get("prev_of") or e.get("next_of")):
+            raise SystemExit(f"✗ ورقةٌ مكمِّلةٌ ناقصة في {p.name}: {e.get('id')} {miss}")
+        if e["id"] in out:
+            raise SystemExit(f"✗ ورقةٌ مكمِّلةٌ مكرَّرة في {p.name}: {e['id']}")
+        out[e["id"]] = e
+    return out
+
+
+def supp_index(leaves: dict, path: Path | None = None) -> dict[str, dict[str, dict[int, str]]]:
+    """{المصدر: {"prev": {ورقة المسح: معرّف المكمِّلة}, "next": {…}}} — للمكمِّلات التي أرشيفُها أرشيفُ المصدر المسجَّل."""
+    out: dict[str, dict[str, dict[int, str]]] = {}
+    for e in supplements(path).values():
+        if leaves.get(e["source"], ("", {}))[0] != e["archive"]:
+            continue
+        ix = out.setdefault(e["source"], {"prev": {}, "next": {}})
+        for way, key in (("prev", "prev_of"), ("next", "next_of")):
+            for lf in e.get(key) or []:
+                ix[way][int(lf)] = e["id"]
+    return out
+
+
+def supplement_image(key: str, path: Path | None = None, root: Path | None = None) -> bytes:
+    """صورةُ المكمِّلة ⛔ مطابقةً لبصمتها المسجَّلة، وإلا `FileNotFoundError` (فلا تُعرض ولا يُحكم: `no_image`)."""
+    e = supplements(path).get(key)
+    if e is None:
+        raise FileNotFoundError(f"ورقةٌ مكمِّلةٌ غيرُ مسجَّلة: {key}")
+    img = (root or SUPP_ROOT) / e["image"]
+    if not img.exists():
+        raise FileNotFoundError(f"صورةُ المكمِّلة غائبة: {img}")
+    data = img.read_bytes()
+    if hashlib.sha256(data).hexdigest() != e["image_sha256"]:
+        raise FileNotFoundError(f"صورةُ المكمِّلة {key} لا تطابق بصمتَها المسجَّلة — لا تُعرض")
+    return data
+
+
+def _fetch_neighbor(fetch, archive: str, leaf2) -> bytes:
+    """صورةُ المجاورة: ورقةٌ مكمِّلة (D-155) من سجلّها، وإلا ورقةُ المسح بـ`fetch`."""
+    return supplement_image(leaf2) if is_supp(leaf2) else fetch(archive, leaf2)
 
 
 # عائلةُ المدقّق **لم تستخرج ولم تتحقق ولم تحكم** (D-050 · D-108): وكلاءُ Claude داخل الجلسة عبر
@@ -633,6 +696,7 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
     leaves = leaves_index if leaves_index is not None else _leaves()
     known = {src: _known(bp) for src, (_, bp) in leaves.items()}
     body = {src: _author_texts(bp) for src, (_, bp) in leaves.items()}
+    supp = supp_index(leaves)
     for row in picked:
         archive, by_page = leaves.get(row.get("source", ""), ("", {}))
         segs = by_page.get(row.get("page")) or []
@@ -641,7 +705,8 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
         #    بكون البند مزوَّراً، ولا تُعرف المزوّرةُ بعدد صورها (D-128).
         row["_leaf2"] = pair_leaf(row, by_page) if row.get("excerpt2") else \
             neighbor_leaf(segs, row["_leaf"], row.get("excerpt", ""), row.get("holder") or "",
-                          known.get(row.get("source", "")), body.get(row.get("source", "")))
+                          known.get(row.get("source", "")), body.get(row.get("source", "")),
+                          supp.get(row.get("source", "")))
         row["_archive"] = archive
 
     if ctx is None:
@@ -668,7 +733,9 @@ def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
         for off in range(len(FORGE_KINDS)):
             kind = FORGE_KINDS[(j + off) % len(FORGE_KINDS)]
             # `forge` لا يمسّ البندَ إن لم يحتمل النوع، فتُجرَّب البنودُ بالترتيب الحتميّ حتى يحتمله أحدُها
-            idx = next((i for i in order if i not in used and forge(picked[i], kind, rnd, pool, ctx)), None)
+            # ⛔ D-155: ولا يُزوَّر بندٌ مجاورتُه مكمِّلة — نصُّها ليس في المخزن، فلا يُضمن غيابُ العلَم المزوَّر عنها (D-134)
+            idx = next((i for i in order if i not in used and not is_supp(picked[i].get("_leaf2"))
+                        and forge(picked[i], kind, rnd, pool, ctx)), None)
             if idx is not None:
                 used.add(idx)
                 picked[idx]["_forge"] = kind      # ⛔ عمياء: `run` لا يُرسل هذا الحقل إلى النموذج
@@ -791,6 +858,7 @@ def leaves_needed(pack: str, pool: list[dict] | None = None, leaves: dict | None
     slugs = _slugs()
     known = {src: _known(bp) for src, (_, bp) in leaves.items()}
     body = {src: _author_texts(bp) for src, (_, bp) in leaves.items()}
+    supp = supp_index(leaves)
     seen: dict[tuple[str, int], dict] = {}
     for r in pool:
         archive, by_page = leaves.get(r.get("source", ""), ("", {}))
@@ -800,9 +868,9 @@ def leaves_needed(pack: str, pool: list[dict] | None = None, leaves: dict | None
             continue
         # والمجاورةُ عند حدّ الصفحة (D-128) تُجلب مع ورقة الموضع، فالمزوّدُ الملفّيّ لا يبلغ الشبكة
         nb = neighbor_leaf(segs, leaf, r.get("excerpt", ""), r.get("holder") or "", known.get(r.get("source", "")),
-                           body.get(r.get("source", "")))
+                           body.get(r.get("source", "")), supp.get(r.get("source", "")))
         for lf, own in ((leaf, 1), (nb, 0)):
-            if lf is None:
+            if lf is None or is_supp(lf):   # المكمِّلةُ مودَعةٌ في المستودع ببصمتها، لا تُجلب من أرشيف المصدر
                 continue
             key = (archive, lf)
             if key not in seen:
@@ -906,7 +974,7 @@ def _occurs(hay: str, needle: str) -> bool:
 
 
 def neighbor_leaf(segments: list[dict], leaf: int | None, excerpt: str, holder: str = "",
-                  known: set | None = None, texts: dict | None = None) -> int | None:
+                  known: set | None = None, texts: dict | None = None, supp: dict | None = None) -> int | str | None:
     """الورقةُ المجاورة التي تُعرض مع ورقة الموضع، أو None.
 
     السابقةُ إن بدأ المقتطفُ في أوّل الورقة أو لم يُذكر القائلُ فيها أصلاً (فالنسبةُ قبل الحدّ)،
@@ -915,6 +983,9 @@ def neighbor_leaf(segments: list[dict], leaf: int | None, excerpt: str, holder: 
     حول الموضع، و«الورقةُ السابقة/التالية» في ترتيب المسح ليست الصفحةَ السابقة/التالية يقيناً ⇐ **لا مجاورة**
     والحكمُ على الورقة وحدها (D-153 · b122: المسحُ 125=ص121 · 126=ص124 · 127=ص125 · 128=ص124 · 129=ص125،
     وص122–123 ليستا فيه، فكانت تُعرض ص121 على أنها ما قبل الموضع).
+    و`supp` ‏({"prev"|"next": {ورقة: معرّف المكمِّلة}} للمصدر، ‏`supp_index`): إن سُجّلت للورقة في الجهة المطلوبة صفحةٌ
+    مكمِّلةٌ (D-155) فهي المجاورةُ الحقيقيّة الغائبةُ من المسح ⇐ يُرجَع معرّفُها (‏`supp:…`) مقدَّماً على ترتيب المسح وعلى
+    حكم التكرار، لأنّ السجلَّ يُثبت بالصورة ما لا يكشفه ترتيبُ المسح.
     """
     if leaf is None or not segments:
         return None
@@ -923,15 +994,17 @@ def neighbor_leaf(segments: list[dict], leaf: int | None, excerpt: str, holder: 
     at = text.find(ex) if ex else -1
     if at < 0:
         return None
-    if texts and any(_occurs(t, ex) for lf, t in texts.items() if lf != leaf):
-        return None
     who = _words(holder) - _HOLDER_STOP
     absent = bool(who) and not any(w in text for w in who)
     if at < NEIGHBOR_EDGE or absent:
-        cand = leaf - 1
+        way, cand = "prev", leaf - 1
     elif at + len(ex) > len(text) - NEIGHBOR_EDGE:
-        cand = leaf + 1
+        way, cand = "next", leaf + 1
     else:
+        return None
+    if (key := ((supp or {}).get(way) or {}).get(leaf)):
+        return key
+    if texts and any(_occurs(t, ex) for lf, t in texts.items() if lf != leaf):
         return None
     return cand if known is None or cand in known else None
 
@@ -1053,7 +1126,13 @@ def _neighbor_note(row: dict) -> str:
     lf, lf2 = row.get("_leaf"), row.get("_leaf2")
     if lf is None or lf2 is None:
         return ""
-    where = "السابقةُ لها" if lf2 < lf else "التاليةُ لها"
+    if is_supp(lf2):
+        # ⛔ D-155: جهةُ المكمِّلة من سجلّها؛ والسطرُ نفسُه حرفاً كمجاورة المسح — فلا يُعرف البندُ بها (ولا تُزوَّر بنودُها)
+        e = supplements().get(lf2) or {}
+        prev = lf in (e.get("prev_of") or [])
+    else:
+        prev = lf2 < lf
+    where = "السابقةُ لها" if prev else "التاليةُ لها"
     return ("\n⚠️ ومعها **صورةٌ ثانية** هي الورقةُ " + where + " (الصورةُ الأولى هي الصفحةُ المذكورة): "
             "الموضعُ عند حدّ الصفحة، فقد يكون القائلُ أو أوّلُ الجملة أو تمامُها في الثانية. "
             "اقرأ الكلامَ متّصلاً عبر الحدّ، والدعوى منسوبةٌ إلى الصفحة الأولى وما اتّصل بها.")
@@ -1138,7 +1217,7 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
         if row.get("_leaf2") is not None and leaf == row.get("_leaf"):
             # ⛔ مجاورةٌ غائبة ⇒ لا حكم (يُلتقط عطباً في بنده فيُعدّ `no_image`): لا تُعرض ورقةٌ واحدة
             #    على موضعٍ يعبر الحدّ فيُحكم «unclear» على دعوى صحيحة، أو «correct» بنصفها.
-            image = [image, fetch(archive, row["_leaf2"])]
+            image = [image, _fetch_neighbor(fetch, archive, row["_leaf2"])]
         return row, _ask(client, row, titles.get(row.get("source", ""), ""), image, ar)
 
     if pending:
@@ -1349,7 +1428,7 @@ def _case_of(row: dict, leaves: dict, titles: dict, ar: dict, fetch) -> tuple[st
         return None, [], "لم تتعيّن ورقةُ هذه الصفحة بيقين — لا يُحكم فيها"
     two = row.get("_leaf2") is not None and leaf == row.get("_leaf")
     try:
-        images = [fetch(archive, leaf)] + ([fetch(archive, row["_leaf2"])] if two else [])
+        images = [fetch(archive, leaf)] + ([_fetch_neighbor(fetch, archive, row["_leaf2"])] if two else [])
     except (OSError, RuntimeError) as e:
         return None, [], f"الورقةُ غائبة: {e}"
     try:
@@ -1412,21 +1491,22 @@ def legacy_trust(provider: Path, sheets: list[Path], leaves: dict, titles: dict,
     return out, stats
 
 
-def _census_neighbor(row: dict, leaves: dict, known: dict, body: dict) -> int | None:
-    """الصورةُ الثانية لصفّ التعداد بالآلة الحاضرة: شطرُ زوج الحدّ، أو المجاورةُ عند حدّ الصفحة."""
+def _census_neighbor(row: dict, leaves: dict, known: dict, body: dict, supp: dict | None = None) -> int | str | None:
+    """الصورةُ الثانية لصفّ التعداد بالآلة الحاضرة: شطرُ زوج الحدّ، أو المجاورةُ عند حدّ الصفحة (أو مكمِّلتُها · D-155)."""
     by_page = leaves.get(row.get("source", ""), ("", {}))[1]
     if row.get("excerpt2"):
         return pair_leaf(row, by_page)
     return neighbor_leaf(by_page.get(row.get("page")) or [], row.get("_leaf"), row.get("excerpt", ""),
-                         row.get("holder") or "", known.get(row.get("source", "")), body.get(row.get("source", "")))
+                         row.get("holder") or "", known.get(row.get("source", "")), body.get(row.get("source", "")),
+                         (supp or {}).get(row.get("source", "")))
 
 
-def _census_row(item: dict, leaves: dict, known: dict, body: dict | None = None) -> dict:
+def _census_row(item: dict, leaves: dict, known: dict, body: dict | None = None, supp: dict | None = None) -> dict:
     row = dict(item)
     archive, by_page = leaves.get(row.get("source", ""), ("", {}))
     segs = by_page.get(row.get("page")) or []
     row["_leaf"] = leaf_for(segs, row.get("excerpt", ""))
-    row["_leaf2"] = _census_neighbor(row, leaves, known, body or {})
+    row["_leaf2"] = _census_neighbor(row, leaves, known, body or {}, supp)
     row["_archive"] = archive
     row.update({"verdict": None, "by": "", "note": "", "batch": None, "batch_state": None})
     return row
@@ -1445,7 +1525,9 @@ def _forgery_for(chunk: list[str], real: dict, sources: list[str], rnd: random.R
     """مزوّرةُ دفعةٍ واحدة (التعدادُ ومراجعتُه بالمسطرة نفسها): من بندٍ له صورةٌ ليس في الدفعة ولا من مسألةِ أحد
     بنودها، والنوعُ بالتناوب من `start`، وزوجُ (الأصل، النوع) لا يتكرّر. أو None إن تعذّرت."""
     masalas = {real[c].get("masala") for c in chunk}
-    cands = [c for c in sources if c not in chunk and real[c].get("masala") not in masalas]
+    # ⛔ D-155: ولا من بندٍ مجاورتُه مكمِّلة — نصُّها ليس في المخزن، فلا يُضمن غيابُ العلَم المزوَّر عنها (D-134)
+    cands = [c for c in sources if c not in chunk and real[c].get("masala") not in masalas
+             and not is_supp(real[c].get("_leaf2"))]
     for off in range(len(FORGE_KINDS)):
         kind = FORGE_KINDS[(start + off) % len(FORGE_KINDS)]
         for c in rnd.sample(cands, len(cands)):
@@ -1535,6 +1617,7 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
              "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0,
              "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0}
     body = {src: _author_texts(bp) for src, (_, bp) in leaves.items()}
+    supp = supp_index(leaves)
 
     # (١) صفوفُ دعاوى اليوم ومعرّفاتُ حالاتها الآن
     real = {r["claim"]: r for r in rows if not r.get("_forge")}
@@ -1542,11 +1625,11 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     for item in pool:
         r = real.get(item["claim"])
         if r is None:
-            r = _census_row(item, leaves, known, body)
+            r = _census_row(item, leaves, known, body, supp)
             rows.append(r)
             real[item["claim"]] = r
             stats["added"] += 1
-        elif r.get("_leaf") is not None and (nb := _census_neighbor(r, leaves, known, body)) != r.get("_leaf2"):
+        elif r.get("_leaf") is not None and (nb := _census_neighbor(r, leaves, known, body, supp)) != r.get("_leaf2"):
             # ⛔ D-153: مجاورةٌ حُكم بها وتختار الآلةُ الحاضرةُ غيرَها — لا تُمسّ إلا بأمرٍ صريح، ولا ما عليه مراجعةٌ مفتوحة
             stats["neighbor_stale"] += 1
             if refresh_neighbors and not audit.recheck_open(r):
@@ -1702,7 +1785,8 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
                    provider: Path | None = None, out_dir: Path | None = None, dry_run: bool = False,
                    pool: list[dict] | None = None, leaves_index: dict | None = None, fetch=None,
                    titles: dict | None = None, ar: dict | None = None, ctx: dict | None = None,
-                   base: Path | None = None, rank: bool = True, build: bool = True) -> dict:
+                   base: Path | None = None, rank: bool = True, build: bool = True,
+                   refresh_neighbors: bool = False) -> dict:
     """مراجعةُ أحكام التعداد لدعاوى بعينها (D-152) — حتميّةٌ بلا نموذج، كلَّ مرّةٍ بالترتيب:
 
     (١) تُسوّى دفعاتُ المراجعة المفتوحة التي اكتملت أجوبتُها: موثوقةٌ إن حكم فيها ملفٌّ واحد وفيها مزوّرةٌ كُشفت؛
@@ -1713,6 +1797,11 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
         (و`build=False` ‏— `--open-only` — يطرح ولا يبني، لتُطرح دعاوى بأسبابٍ مختلفة ثم تُجمع في دفعاتٍ واحدة)؛
     (٥) `restore`: دعوى متقاعدةٌ قُبلت مراجعتُها `correct` ⇐ تعود `active` (وغيرُ ذلك يُرفض). ⛔ لا تعود دعوى
         بغير هذا الأمر الصريح، فلا تُشحن قبل حكمٍ موثوق: ما دامت متقاعدةً لا تدخل الحزمةَ بأيّ طريق (ولا العيّنة).
+    و`refresh_neighbors` (‏`--refresh-neighbors` مع `--claims`، D-155): الدعوى التي تختار لها الآلةُ الحاضرةُ مجاورةً غيرَ التي
+    حُكم بها (ورقةٌ مكمِّلةٌ سُجّلت بعد الحكم) تُفتح مراجعتُها **على الحالة الجديدة**: يُكتب `_leaf2` و`_cid` الجديدان، ويبقى
+    القديمان في `rechecks[].neighbor` وفي `prior`؛ فإن قُبلت نُقض الحكمُ الأوّل بحكمين على الحالة الجديدة، وإن رُفضت **عادت
+    المجاورةُ والحالةُ القديمتان** فبقي الحكمُ الأوّل على ما رآه مدقّقُه. وهو طريقُ دعوى خارج مجتمع التعداد (مسألتُها محجوبة)،
+    فـ`census --refresh-neighbors` لا يبلغها.
     """
     from .file_provider import verdicts, write_case
     out = out_dir or AUDITS
@@ -1783,6 +1872,10 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
                 or any(x.get("_cid") != r.get("_cid") for x in good):
             rq.update({"state": "rejected",
                        "why": "حكمان غيرُ متّفقين (أو ملفٌّ واحدٌ أو حالةٌ أخرى) من دفعتي المراجعة ⇒ يبقى الحكمُ الأوّل"})
+            if rq.get("neighbor"):
+                # ⛔ D-155: الحكمُ الأوّل باقٍ على الحالة التي رآها مدقّقُه، فتعود مجاورتُها ومعرّفُها
+                r.update({"_leaf2": rq["neighbor"]["was"], "_cid": rq["neighbor"]["cid_was"]})
+                rq["neighbor"]["reverted"] = today
             stats["rejected"] += 1
             continue
         v = vs.pop()
@@ -1795,6 +1888,15 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
         r.update({"verdict": v, "by": f"machine:{MODEL_TAG}", "batch_state": "recheck",
                   "note": " · ".join(x.get("note", "") for x in good)})
         stats["accepted"] += 1
+
+    leaves = leaves_index if leaves_index is not None else _leaves()
+    titles = titles if titles is not None else _titles()
+    ar = ar if ar is not None else _arabic()
+    if fetch is None:
+        def fetch(a, lf):
+            return fetch_leaf(a, lf, network=False)
+    if refresh_neighbors and not claims:
+        raise SystemExit("✗ --refresh-neighbors في المراجعة لدعاوى مسمّاةٍ وحدها (--claims)")
 
     # (٣) طلباتُ المراجعة الجديدة
     for c in claims or []:
@@ -1809,18 +1911,25 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
         if not _settled(r):
             raise SystemExit(f"✗ {c}: لا حكمَ مستقرّاً يُراجع (الحكمُ {r.get('verdict')} · {r.get('batch_state')}) — "
                              "التعدادُ يُكمله أوّلاً")
-        r.setdefault("rechecks", []).append({
-            "state": "open", "reason": reason.strip(), "opened": today, "rounds": [],
-            "prior": {k: r.get(k) for k in ("verdict", "note", "batch", "batch_state", "_case", "_cid", "file_sha256")}})
+        rq = {"state": "open", "reason": reason.strip(), "opened": today, "rounds": [],
+              "prior": {k: r.get(k) for k in ("verdict", "note", "batch", "batch_state", "_case", "_cid", "file_sha256")}}
+        if refresh_neighbors:
+            known = {src: _known(bp) for src, (_, bp) in leaves.items()}
+            body = {src: _author_texts(bp) for src, (_, bp) in leaves.items()}
+            nb = _census_neighbor(r, leaves, known, body, supp_index(leaves))
+            if nb == r.get("_leaf2"):
+                raise SystemExit(f"✗ {c}: مجاورتُه بالآلة الحاضرة هي التي حُكم بها ({nb}) — لا حاجةَ إلى --refresh-neighbors")
+            cid, _, why = _case_of({**r, "_leaf2": nb}, leaves, titles, ar, fetch)
+            if cid is None:
+                raise SystemExit(f"✗ {c}: الحالةُ بالمجاورة الجديدة {nb} لا تُبنى ({why})")
+            rq["neighbor"] = {"was": r.get("_leaf2"), "now": nb, "cid_was": r.get("_cid"), "tool": TOOL}
+            r.setdefault("neighbor_was", []).append({"leaf2": r.get("_leaf2"), "tool": TOOL, "date": today,
+                                                     "via": "census-recheck"})
+            r.update({"_leaf2": nb, "_cid": cid})
+        r.setdefault("rechecks", []).append(rq)
         stats["opened"] += 1
 
     # (٤) دفعاتُ المراجعة الناقصة
-    leaves = leaves_index if leaves_index is not None else _leaves()
-    titles = titles if titles is not None else _titles()
-    ar = ar if ar is not None else _arabic()
-    if fetch is None:
-        def fetch(a, lf):
-            return fetch_leaf(a, lf, network=False)
     want: dict[str, int] = {}
     cases_now: dict[str, tuple] = {}
     for c, r in sorted(real.items()):
@@ -1968,7 +2077,8 @@ def main(argv: list[str]) -> int:
         ids = [x for x in (opts.get("--claims") or "").split(",") if x]
         back = [x for x in (opts.get("--restore") or "").split(",") if x]
         census_recheck(args[0], ids, opts.get("--reason", ""), back, Path(prov) if prov else None,
-                       dry_run="--dry-run" in args, build="--open-only" not in args)
+                       dry_run="--dry-run" in args, build="--open-only" not in args,
+                       refresh_neighbors="--refresh-neighbors" in args)
     elif cmd == "cycle":
         # ⛔ لا يُرجع رمزَ فشلٍ حين لا تجتاز الورقة: عدمُ الاجتياز حكمٌ صحيح، والبوّابةُ
         # تمنع الشحنَ وحدَها. ولو أفشل الخطَّ اليوميّ لأوقف خطواتٍ لا علاقةَ لها بالتدقيق.

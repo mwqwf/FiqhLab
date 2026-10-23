@@ -1,0 +1,216 @@
+"""الأوراقُ المكمِّلة (D-155): صفحةٌ مطبوعةٌ غائبةٌ من المسح المسجَّل تُعرض صورةً مجاورةً من تصويرٍ للطبعة نفسها.
+
+⛔ لا نداءَ نموذجٍ ولا شبكة. والمكمِّلةُ لا تُغيّر مصدرَ موضعٍ ولا مقتطفَه: صورةٌ مجاورةٌ في التدقيق البصريّ وحده.
+"""
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from fiqhlab_factory import audit
+from fiqhlab_factory import audit_visual as av
+
+import test_audit_visual as tav
+import test_census_recheck as tcr
+
+ROOT = Path(__file__).resolve().parents[2]
+KEY = "supp:al-mughni:j7:p123"
+
+
+class RegistryTest(unittest.TestCase):
+    """السجلُّ الملتزم نفسُه: كلُّ صفٍّ كاملٌ وصورتُه ببصمتها، ولا يمسّ المدوّنة."""
+
+    def test_every_entry_is_complete_and_its_image_matches_its_fingerprint(self):
+        entries = av.supplements()
+        self.assertIn(KEY, entries)
+        books = {b["source_id"]: b for b in json.loads((ROOT / "factory" / "books.json").read_text(encoding="utf-8"))["books"]}
+        for key, e in entries.items():
+            data = (ROOT / e["image"]).read_bytes()
+            self.assertEqual(e["image_sha256"], hashlib.sha256(data).hexdigest(), key)
+            self.assertEqual(data, av.supplement_image(key))
+            self.assertEqual(books[e["source"]]["archive"], e["archive"], "أرشيفُ المسح المسجَّل للمصدر نفسه")
+            self.assertTrue(e["image"].startswith("qa/audits/leaves/"), "بنمط مجلّد الأوراق القائم")
+        e = entries[KEY]
+        self.assertEqual("تصويرُ دار الكتاب العربي عن طبعة المنار", e["edition"])
+        self.assertEqual(("src:al-mughni", 7, 123, [126], []), (e["source"], e["volume"], e["page"], e["prev_of"],
+                                                              e["next_of"]))
+        self.assertEqual(("112370", 123), (e["substitute"]["item"], e["substitute"]["pdf_page"]))
+        self.assertTrue(e["substitute"]["file"].endswith("/07_16684.pdf"))
+        self.assertIn("أبو الزناد", e["verified"])
+
+    def test_the_registry_does_not_touch_any_locus(self):
+        """⛔ لا مصدرَ ولا موضعَ ولا مقتطفَ يُشير إلى المكمِّلة أو إلى عنصر التصوير."""
+        for f in (ROOT / "claims").rglob("*.jsonl"):
+            text = f.read_text(encoding="utf-8")
+            self.assertNotIn(av.SUPP_PREFIX, text, f.name)
+            self.assertNotIn("112370", text, f.name)
+
+    def test_an_incomplete_or_duplicate_entry_stops_the_tool(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "s.json"
+            good = av.supplements()[KEY]
+            for bad in ({**good, "reason": ""}, {**good, "image_sha256": None}, {**good, "id": "x:1"},
+                        {**good, "prev_of": [], "next_of": []},
+                        {**good, "substitute": {**good["substitute"], "item": ""}}):
+                p.write_text(json.dumps({"leaves": [bad]}, ensure_ascii=False), encoding="utf-8")
+                with self.assertRaises(SystemExit):
+                    av.supplements(p)
+            p.write_text(json.dumps({"leaves": [good, good]}, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                av.supplements(p)
+
+
+def _registry(tmp: Path, archive: str, prev_of: list, key: str = "supp:t:1", data: bytes = b"SUPPIMG") -> Path:
+    img = tmp / "qa" / "audits" / "leaves" / "supp-t" / "1.jpg"
+    img.parent.mkdir(parents=True, exist_ok=True)
+    img.write_bytes(data)
+    reg = tmp / "supplementary_leaves.json"
+    reg.write_text(json.dumps({"leaves": [{
+        "id": key, "source": "src:al-mughni", "archive": archive, "volume": 7, "page": 123, "prev_of": prev_of,
+        "next_of": [], "edition": "تصويرُ دار الكتاب العربي عن طبعة المنار",
+        "substitute": {"item": "112370", "file": "x/07_16684.pdf", "pdf_page": 123},
+        "image": "qa/audits/leaves/supp-t/1.jpg", "image_sha256": hashlib.sha256(data).hexdigest(),
+        "reason": "سبب", "verified": "نُظر فيها"}]}, ensure_ascii=False), encoding="utf-8")
+    return reg
+
+
+class SuppNeighborTest(unittest.TestCase):
+    B122 = tav.NeighborPageTest.B122
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = Path(self.tmp.name)
+        self.p = [mock.patch.object(av, "SUPPLEMENTS", _registry(t, "arch", [126])),
+                  mock.patch.object(av, "SUPP_ROOT", t)]
+        for x in self.p:
+            x.start()
+        self.by_page = tav.NeighborPageTest.b122(tav.NeighborPageTest())
+
+    def tearDown(self):
+        for x in self.p:
+            x.stop()
+        self.tmp.cleanup()
+
+    def test_b122_the_missing_previous_page_is_shown_from_the_supplement(self):
+        segs, known, texts = self.by_page[122], set(range(125, 130)), av._author_texts(self.by_page)
+        ix = av.supp_index({"src:al-mughni": ("arch", self.by_page)})
+        self.assertEqual({"prev": {126: "supp:t:1"}, "next": {}}, ix["src:al-mughni"])
+        self.assertIsNone(av.neighbor_leaf(segs, 126, self.B122, "الشافعي", known, texts),
+                          "بلا المكمِّلة (v8): لا مجاورة حول المسح المكرَّر")
+        self.assertEqual("supp:t:1", av.neighbor_leaf(segs, 126, self.B122, "الشافعي", known, texts,
+                                                      ix["src:al-mughni"]),
+                         "والسابقةُ الحقيقيّة الغائبة من المسح تُعرض من المكمِّلة")
+        self.assertIsNone(av.neighbor_leaf(self.by_page[124], 128, self.B122, "الشافعي", known, texts,
+                                           ix["src:al-mughni"]), "128 لم تُسجَّل لها مكمِّلة فلا تُمسّ")
+        mid = tav.NeighborPageTest.BODY + self.B122 + " " + tav.NeighborPageTest.BODY
+        self.assertIsNone(av.neighbor_leaf([{"leaf": 126, "text": mid}], 126, self.B122, "الشافعي", known, None,
+                                           ix["src:al-mughni"]), "موضعٌ في وسط الورقة لا مجاورةَ له أصلاً")
+
+    def test_a_supplement_of_another_archive_is_not_indexed(self):
+        self.assertEqual({}, av.supp_index({"src:al-mughni": ("other-scan", self.by_page)}))
+
+    def test_the_image_is_read_only_when_it_matches_its_fingerprint(self):
+        self.assertEqual(b"SUPPIMG", av._fetch_neighbor(lambda a, lf: 1 / 0, "arch", "supp:t:1"))
+        self.assertEqual(b"IMG5", av._fetch_neighbor(lambda a, lf: f"IMG{lf}".encode(), "arch", 5))
+        (Path(self.tmp.name) / "qa/audits/leaves/supp-t/1.jpg").write_bytes(b"tampered")
+        with self.assertRaises(FileNotFoundError):
+            av.supplement_image("supp:t:1")
+        with self.assertRaises(FileNotFoundError):
+            av.supplement_image("supp:none")
+
+    def test_the_prompt_line_is_the_same_as_a_scan_neighbor(self):
+        """⛔ العمى: سطرُ الصورة الثانية حرفاً كمجاورة المسح، فلا تُعرف المكمِّلةُ من التعليمة."""
+        self.assertEqual(av._neighbor_note({"_leaf": 126, "_leaf2": 125}),
+                         av._neighbor_note({"_leaf": 126, "_leaf2": "supp:t:1"}))
+
+    def test_no_forgery_is_made_from_a_row_whose_neighbor_is_a_supplement(self):
+        """نصُّ المكمِّلة ليس في المخزن فلا يُضمن غيابُ العلَم المزوَّر عنها (D-134) ⇐ لا تُصنع منها مزوّرة."""
+        import random
+        real = {"a": {"masala": "m1", "_leaf2": None}, "b": {"masala": "m2", "_leaf2": "supp:t:1"}}
+        self.assertIsNone(av._forgery_for(["a"], real, ["a", "b"], random.Random(1), 0, set(), [], {}))
+
+
+class SuppRecheckTest(unittest.TestCase):
+    """`census-recheck --refresh-neighbors`: دعوى حُكم فيها بلا المجاورة الحقيقيّة تُراجع على الحالة الجديدة."""
+
+    setUp_base = tcr.RecheckTest.setUp
+    tearDown_base = tcr.RecheckTest.tearDown
+    census = tcr.RecheckTest.census
+    rows = tcr.RecheckTest.rows
+    row = tcr.RecheckTest.row
+    ledger = tcr.RecheckTest.ledger
+    census_agent = tcr.RecheckTest.census_agent
+    agent = tcr.RecheckTest.agent
+    status = tcr.RecheckTest.status
+
+    def setUp(self):
+        self.setUp_base()
+        t = Path(self.tmp.name)
+        self.patches = [mock.patch.object(av, "SUPPLEMENTS", _registry(t, "arch", [3])),
+                        mock.patch.object(av, "SUPP_ROOT", t)]
+        for x in self.patches:
+            x.start()
+
+    def tearDown(self):
+        for x in self.patches:
+            x.stop()
+        self.tearDown_base()
+
+    def recheck(self, claims=(), refresh=False, reason="ص123 الغائبة سُجّلت مكمِّلة"):
+        from test_census import LEAVES, fetch
+        return av.census_recheck("faraid", list(claims), reason, [], provider=self.d, out_dir=self.out,
+                                 pool=self.live, leaves_index=LEAVES, fetch=fetch, titles={}, ar={},
+                                 rank=False, refresh_neighbors=refresh)
+
+    def test_the_recheck_is_opened_on_the_new_case_and_accepted_by_two_agreeing_rounds(self):
+        before = self.row(self.target)
+        self.assertEqual(2, before["_leaf2"], "مجاورةُ المسح التي حُكم بها")
+        st = self.recheck([self.target], refresh=True)
+        self.assertEqual((1, 2), (st["opened"], st["new_batches"]))
+        r = self.row(self.target)
+        rq = r["rechecks"][-1]
+        self.assertEqual("supp:t:1", r["_leaf2"])
+        self.assertNotEqual(before["_cid"], r["_cid"], "حالةٌ جديدة: الصورةُ الثانية تغيّرت")
+        self.assertEqual({"was": 2, "now": "supp:t:1", "cid_was": before["_cid"], "tool": av.TOOL}, rq["neighbor"])
+        self.assertEqual(before["_cid"], rq["prior"]["_cid"], "والحكمُ الأوّل بحالته")
+        self.assertEqual("wrong", r["verdict"], "لا يُطرح الحكمُ الأوّل حتى الحسم")
+        self.assertEqual({r["_cid"]}, {m["_cid"] for m in self.ledger() if m["role"] == "target"})
+        # الحالةُ المكتوبة للمزوّد صورتاها: الورقةُ ثم المكمِّلة
+        from fiqhlab_factory.file_provider import case_id
+        from test_census import LEAVES, fetch
+        cid, imgs, prompt = av._case_of(r, LEAVES, {}, {}, fetch)
+        self.assertEqual((r["_cid"], [b"IMG3", b"SUPPIMG"]), (cid, imgs))
+        self.assertEqual(cid, case_id(prompt, imgs))
+        self.agent({"r001": "correct", "r002": "correct"})
+        st = self.recheck()
+        self.assertEqual(1, st["accepted"])
+        r = self.row(self.target)
+        self.assertEqual(("correct", "recheck", "supp:t:1"), (r["verdict"], r["batch_state"], r["_leaf2"]))
+        self.assertTrue(audit._recheck_ok(r))
+        # والتعدادُ يأخذه بحكم المراجعة نفسه: الحالةُ لم تتغيّر، والمجاورةُ هي التي تختارها الآلة
+        st = self.census()
+        self.assertEqual((0, 0), (st["changed"], st["neighbor_stale"]))
+
+    def test_a_rejected_recheck_restores_the_old_neighbor_and_case(self):
+        before = self.row(self.target)
+        self.recheck([self.target], refresh=True)
+        self.agent({"r001": "correct", "r002": "wrong"})
+        self.assertEqual(1, self.recheck()["rejected"])
+        r = self.row(self.target)
+        self.assertEqual(("wrong", 2, before["_cid"]), (r["verdict"], r["_leaf2"], r["_cid"]),
+                         "الحكمُ الأوّل باقٍ على الحالة التي رآها مدقّقُه")
+        self.assertTrue(r["rechecks"][-1]["neighbor"]["reverted"])
+
+    def test_refresh_needs_named_claims_and_a_changed_neighbor(self):
+        with self.assertRaises(SystemExit):
+            self.recheck([], refresh=True)
+        other = self.p[5]["claim"]
+        with self.assertRaisesRegex(SystemExit, "لا حاجةَ"):
+            self.recheck([other], refresh=True)
+        self.assertFalse(self.row(other).get("rechecks"), "لا يُفتح شيءٌ ولا يُكتب")
+
+
+if __name__ == "__main__":
+    unittest.main()
