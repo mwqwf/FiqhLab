@@ -13,108 +13,139 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /*
- * نظامُ التصميم الواحد لـFiqhLab (INV-10): كلُّ لونٍ وخطٍّ ومسافةٍ وشكلٍ في التطبيق يُستمدّ من هنا،
- * ولا تُكتب قيمةٌ من هذه في شاشة. الهويّةُ مأخوذةٌ من الأيقونة: أخضرُ داكنٌ هادئ، وذهبيٌّ للّمسات.
- * كلُّ زوجِ (نصّ/خلفية) أدناه يجتاز تباين WCAG AA (≥ 4.5)، والنسبةُ المحسوبةُ مكتوبةٌ بجواره.
- * ⛔ لا نصَّ للمستخدم في هذا الملفّ (INV-11).
+ * نظامُ التصميم الواحد لـFiqhLab (INV-10 · D-173): كلُّ لونٍ وخطٍّ ومسافةٍ وشكلٍ في التطبيق يُستمدّ من هنا،
+ * ولا تُكتب قيمةٌ من هذه في شاشة. الهويّةُ هويّةُ عائلة تطبيقات المالك («مصحفك» و«منبر»): **حبرٌ ليليّ
+ * وذهبٌ وفيروزيّ** وخطُّ أميري — فيعرف مستخدمُ أحدها الآخرَ من نظرة. كلُّ زوجِ (نصّ/خلفية) أدناه يجتاز
+ * تباين WCAG AA (≥ 4.5). ⛔ لا نصَّ للمستخدم في هذا الملفّ (INV-11).
  */
+
+// ── سلالمُ الهويّة الثلاثة (القيمُ نفسُها في «مصحفك» و«منبر») ──
+private val Ink900 = Color(0xFF01050B)
+private val Ink800 = Color(0xFF020E1D)   // خلفيةُ الوضع الداكن
+private val Ink700 = Color(0xFF031623)
+private val Ink600 = Color(0xFF05232C)
+private val Ink500 = Color(0xFF072A33)
+private val Gold400 = Color(0xFFF4BB44)  // الأساسيُّ في الداكن
+private val Gold900 = Color(0xFF885618)  // الثانويُّ (الذهبيّ) في الفاتح
+private val Gem500 = Color(0xFF025864)   // الأساسيُّ (الفيروزيّ) في الفاتح
+private val Ivory = Color(0xFFF8F6F1)    // خلفيةُ الفاتح: عاجيٌّ كورق المصحف
+private val PositiveOnDark = Color(0xFF67AF96)
+private val BlueBrand = Color(0xFF14405E)
 
 /** اللوحة الفاتحة — أدوار Material3. */
 private val Light = lightColorScheme(
-    primary = Color(0xFF1E5B4F),              // على الأبيض 7.9
+    primary = Gem500,                         // على العاجيّ 8.6
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD5E8E1),
-    onPrimaryContainer = Color(0xFF0F2E28),   // 11.4
-    secondary = Color(0xFF8A6A1F),            // ذهبيٌّ للّمسات؛ على السطح 4.7 — لا للنصّ الصغير
+    primaryContainer = Color(0xFFD2E9EB),
+    onPrimaryContainer = Color(0xFF02333A),   // 10.9
+    secondary = Gold900,                      // 5.6 — للّمسات والعناوين الثانوية
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFF3E6C4),
-    onSecondaryContainer = Color(0xFF2E2200),
-    background = Color(0xFFFAF7F0),
-    onBackground = Color(0xFF1C1B18),         // 16.1
-    surface = Color(0xFFFAF7F0),
-    onSurface = Color(0xFF1C1B18),            // 16.1
-    surfaceVariant = Color(0xFFF1ECE0),
-    onSurfaceVariant = Color(0xFF4A4741),     // 8.7
+    secondaryContainer = Color(0xFFF6E6C2),
+    onSecondaryContainer = Color(0xFF3A2404),
+    tertiary = BlueBrand,
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFDCE7F2),
+    onTertiaryContainer = Color(0xFF0B2436),
+    background = Ivory,
+    onBackground = Color(0xFF1A1A17),         // 15.6
+    surface = Ivory,
+    onSurface = Color(0xFF1A1A17),
+    surfaceVariant = Color(0xFFEDE9E0),
+    onSurfaceVariant = Color(0xFF45443F),     // 8.9
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF6F2E9),
-    surfaceContainer = Color(0xFFF1ECE0),
-    surfaceContainerHigh = Color(0xFFEBE6DA),
-    surfaceContainerHighest = Color(0xFFE5E0D4),
-    outline = Color(0xFF6B665C),              // نصٌّ ثانويّ 5.3
-    outlineVariant = Color(0xFFD6D0C3),
+    surfaceContainerLow = Color(0xFFF3F0EA),
+    surfaceContainer = Color(0xFFEEEAE2),
+    surfaceContainerHigh = Color(0xFFE8E3D9),
+    surfaceContainerHighest = Color(0xFFE2DDD2),
+    outline = Color(0xFF6E6B63),              // نصٌّ ثانويّ 5.0
+    outlineVariant = Color(0xFFD4CFC4),
     error = Color(0xFFB3261E),                // 6.1
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFF9DEDC),
     onErrorContainer = Color(0xFF410E0B),
 )
 
-/** اللوحة الداكنة — الأدوارُ نفسُها بقيمٍ مصمَّمةٍ لا مقلوبةٍ آلياً. */
+/** اللوحة الداكنة — الأدوارُ نفسُها بقيمٍ مصمَّمةٍ لا مقلوبةٍ آلياً: ذهبٌ على حبر. */
 private val Dark = darkColorScheme(
-    primary = Color(0xFF8FD1BE),              // على الخلفية 10.5
-    onPrimary = Color(0xFF00382E),            // 7.5
-    primaryContainer = Color(0xFF1E4A40),
-    onPrimaryContainer = Color(0xFFCFE9DF),   // 7.8
-    secondary = Color(0xFFD9B45A),            // 9.3
-    onSecondary = Color(0xFF2E2200),
-    secondaryContainer = Color(0xFF4A3A10),
-    onSecondaryContainer = Color(0xFFF3E6C4),
-    background = Color(0xFF0F1614),
-    onBackground = Color(0xFFE6E2D9),         // 14.2
-    surface = Color(0xFF0F1614),
-    onSurface = Color(0xFFE6E2D9),            // 14.2
-    surfaceVariant = Color(0xFF1A2220),
-    onSurfaceVariant = Color(0xFFB8B2A6),     // 8.7
-    surfaceContainerLowest = Color(0xFF0A100E),
-    surfaceContainerLow = Color(0xFF141C1A),
-    surfaceContainer = Color(0xFF1A2220),
-    surfaceContainerHigh = Color(0xFF222B28),
-    surfaceContainerHighest = Color(0xFF2B3431),
-    outline = Color(0xFF9A958B),              // 6.2
-    outlineVariant = Color(0xFF3A423F),
-    error = Color(0xFFFFB4AB),                // 10.8
+    primary = Gold400,                        // على الحبر 11.2
+    onPrimary = Color(0xFF3A2A00),            // 7.6
+    primaryContainer = Color(0xFF4A3A10),
+    onPrimaryContainer = Color(0xFFFDE7B0),   // 8.9
+    secondary = PositiveOnDark,               // 7.2
+    onSecondary = Color(0xFF00382A),
+    secondaryContainer = Color(0xFF0F3A33),
+    onSecondaryContainer = Color(0xFFBFE9D9),
+    tertiary = Color(0xFF90B8F8),
+    onTertiary = Color(0xFF0B2436),
+    tertiaryContainer = Color(0xFF1E3A52),
+    onTertiaryContainer = Color(0xFFD6E4F7),
+    background = Ink800,
+    onBackground = Color(0xFFE8E4DA),         // 15.9
+    surface = Ink800,
+    onSurface = Color(0xFFE8E4DA),
+    surfaceVariant = Ink600,
+    onSurfaceVariant = Color(0xFFB5B1A7),     // 8.8
+    surfaceContainerLowest = Ink900,
+    surfaceContainerLow = Ink700,
+    surfaceContainer = Ink600,
+    surfaceContainerHigh = Ink500,
+    surfaceContainerHighest = Color(0xFF0E3640),
+    outline = Color(0xFF9A968C),              // 6.0
+    outlineVariant = Color(0xFF1E3A42),
+    error = Color(0xFFFFB4AB),                // 10.5
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
 )
 
 /**
- * الخطُّ العربيّ المضمَّن: Noto Naskh Arabic (رخصة OFL، نصُّها في `assets/licenses/`)، بوزنين فقط،
- * مقلَّصاً إلى العربية والأرقام والترقيم (نحو 143 ك.ب للوزنين). ما ليس فيه — كاللاتينية — يأخذه
- * النظامُ من خطّه تلقائياً، فلا يُشحن خطٌّ لاتينيٌّ ثانٍ (الخفّة).
+ * الخطُّ العربيّ المضمَّن: **أميري** (رخصة OFL، نصُّها في `assets/licenses/Amiri-OFL.txt`) — خطُّ «مصحفك»
+ * و«منبر» نفسُه — بوزنين، مقلَّصاً إلى العربية والأرقام والترقيم وميزاتِ التشكيل القياسية (نحو 232 ك.ب
+ * للوزن بدل 440). ما ليس فيه — كاللاتينية — يأخذه النظامُ من خطّه تلقائياً (الخفّة).
  */
-val Naskh = FontFamily(
-    Font(R.font.noto_naskh_arabic_regular, FontWeight.Normal),
-    Font(R.font.noto_naskh_arabic_bold, FontWeight.Bold),
+val Amiri = FontFamily(
+    Font(R.font.amiri, FontWeight.Normal),
+    Font(R.font.amiri_bold, FontWeight.Bold),
 )
 
-/** السلّمُ الطباعيّ: سلّمُ Material نفسُه بالخطّ العربيّ، ولا حجمَ يُكتب في شاشة. */
+/**
+ * السلّمُ الطباعيّ العربيّ: سلّمُ «مصحفك» نفسُه بخطّ أميري (العناوين عريضة، والمتن 18/16).
+ * ⛔ بلا `lineHeight` ثابت: أميري عالي الحركات، والارتفاعُ الثابتُ يقصّ الشدّةَ والضمّة.
+ */
 val FiqhType: Typography = Typography().let { t ->
-    fun TextStyle.naskh() = copy(fontFamily = Naskh)
+    fun TextStyle.amiri(size: Int, bold: Boolean = false) = copy(
+        fontFamily = Amiri, fontSize = size.sp, lineHeight = TextUnit.Unspecified,
+        fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+    )
     Typography(
-        displayLarge = t.displayLarge.naskh(), displayMedium = t.displayMedium.naskh(), displaySmall = t.displaySmall.naskh(),
-        headlineLarge = t.headlineLarge.naskh(), headlineMedium = t.headlineMedium.naskh(), headlineSmall = t.headlineSmall.naskh(),
-        titleLarge = t.titleLarge.naskh().copy(fontWeight = FontWeight.Bold),
-        titleMedium = t.titleMedium.naskh().copy(fontWeight = FontWeight.Bold),
-        titleSmall = t.titleSmall.naskh().copy(fontWeight = FontWeight.Bold),
-        bodyLarge = t.bodyLarge.naskh(), bodyMedium = t.bodyMedium.naskh(), bodySmall = t.bodySmall.naskh(),
-        labelLarge = t.labelLarge.naskh(), labelMedium = t.labelMedium.naskh(), labelSmall = t.labelSmall.naskh(),
+        displayLarge = t.displayLarge.amiri(48, bold = true), displayMedium = t.displayMedium.amiri(40, bold = true),
+        displaySmall = t.displaySmall.amiri(36, bold = true),
+        headlineLarge = t.headlineLarge.amiri(32, bold = true), headlineMedium = t.headlineMedium.amiri(28, bold = true),
+        headlineSmall = t.headlineSmall.amiri(24, bold = true),
+        titleLarge = t.titleLarge.amiri(22, bold = true), titleMedium = t.titleMedium.amiri(18, bold = true),
+        titleSmall = t.titleSmall.amiri(15, bold = true),
+        bodyLarge = t.bodyLarge.amiri(18), bodyMedium = t.bodyMedium.amiri(16), bodySmall = t.bodySmall.amiri(13),
+        labelLarge = t.labelLarge.amiri(15, bold = true), labelMedium = t.labelMedium.amiri(13), labelSmall = t.labelSmall.amiri(11),
     )
 }
 
 /**
- * سلّمُ الواجهة اللاتينية: السلّمُ نفسُه بخطّ النظام وبالثخانة نفسِها للعناوين. ⚠️ لا يُفرض النسخ
- * على الإنجليزية: فيه علاماتُ ترقيمٍ وأرقام، فكانت «Hanafis: prohibited» تُرسم بنقطتَي النسخ
- * وأرقامِه وسط حروف Roboto (لقطة masala_en 2026-09-30). والمقتطفُ العربيُّ فيها يأخذه النظامُ من خطّه.
+ * سلّمُ الواجهة اللاتينية: السلّمُ نفسُه بخطّ النظام وبالثخانة نفسِها للعناوين. ⚠️ لا يُفرض أميري على
+ * الإنجليزية: علاماتُ ترقيمه وأرقامُه وسط حروف Roboto تبدو غريبة (لقطة masala_en 2026-09-30).
+ * والمقتطفُ العربيُّ فيها يأخذه النظامُ من خطّه.
  */
 val LatinType: Typography = Typography().let { t ->
     fun TextStyle.bold() = copy(fontWeight = FontWeight.Bold)
-    t.copy(titleLarge = t.titleLarge.bold(), titleMedium = t.titleMedium.bold(), titleSmall = t.titleSmall.bold())
+    t.copy(headlineSmall = t.headlineSmall.bold(), titleLarge = t.titleLarge.bold(),
+        titleMedium = t.titleMedium.bold(), titleSmall = t.titleSmall.bold())
 }
 
-/** المسافاتُ الموحَّدة: بدلُ القيم المبعثرة (4/6/8/10/12/16/20/24.dp) في الشاشات. */
+/** المسافاتُ الموحَّدة (سلّمُ «مصحفك»): بدلُ القيم المبعثرة في الشاشات. */
 object Spacing {
     /** بين سطرين متلاصقين في جدول (صفّ المقارنة، حقل إدخال). */
     val xxs = 2.dp
@@ -123,15 +154,31 @@ object Spacing {
     val m = 12.dp
     val l = 16.dp
     val xl = 24.dp
+    val xxl = 32.dp
+
+    /** الحافةُ الجانبية لمحتوى أيّ شاشة. */
+    val screen = l
+
+    /** أقلُّ مساحةِ لمسٍ لأيّ عنصرٍ يُنقر (معيار الوصول). */
+    val touch = 48.dp
 }
 
-/** الأشكال: زوايا مستديرةٌ هادئة، من الشريحة إلى البطاقة. */
+/** الزوايا: خمسُ درجات — رقاقة 8 · حقل 12 · بطاقة 16 · لوحٌ بارز 20 · ورقةٌ سفلية 28. */
+object Radius {
+    val xs = RoundedCornerShape(8.dp)
+    val s = RoundedCornerShape(12.dp)
+    val m = RoundedCornerShape(16.dp)
+    val l = RoundedCornerShape(20.dp)
+    val xl = RoundedCornerShape(28.dp)
+}
+
+/** الدرجاتُ نفسُها في `MaterialTheme.shapes` فتأخذها مكوّنات Material تلقائياً. */
 val FiqhShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    extraSmall = Radius.xs,
+    small = Radius.s,
+    medium = Radius.m,
+    large = Radius.l,
+    extraLarge = Radius.xl,
 )
 
 /** السمةُ الوحيدة للتطبيق ولقطاته: الفاتحُ والداكنُ يتبعان النظام، والسلّمُ الطباعيُّ يتبع لغة الواجهة. */

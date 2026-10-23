@@ -87,11 +87,10 @@ fun parseFraction(s: String): Fraction? {
 @Composable
 fun FaraidScreen(ui: UiState, back: () -> Unit) {
     var drill by remember { mutableStateOf(false) }
-    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
-        TextButton(back) { Text(stringResource(R.string.back)) }
-        Title(stringResource(R.string.faraid_title))
-        Text(stringResource(R.string.faraid_dev_only), style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.error)
+    Page(stringResource(R.string.faraid_title), back) { pad ->
+    Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
+        Spacer(Modifier.height(Spacing.l))
+        NoticeBar(stringResource(R.string.faraid_dev_only), error = true)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             if (drill) OutlinedButton({ drill = false }) { Text(stringResource(R.string.faraid_calc)) }
             else Button({}) { Text(stringResource(R.string.faraid_calc)) }
@@ -102,6 +101,8 @@ fun FaraidScreen(ui: UiState, back: () -> Unit) {
             ?: stringResource(R.string.no_madhhab)), style = MaterialTheme.typography.labelMedium)
         Spacer(Modifier.height(Spacing.s))
         if (drill) FaraidDrillPane(ui) else FaraidCalcPane(ui)
+        Spacer(Modifier.height(Spacing.xl))
+    }
     }
 }
 

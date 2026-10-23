@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import app.fiqhlab.engine.Answer
 import app.fiqhlab.engine.Capabilities
@@ -90,18 +91,24 @@ fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean
 fun LabHome(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
     val done = ui.prefs.doneToday(today())
     val plan = ui.plan
-    Column(Modifier.padding(Spacing.l), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.s)) {
-        Title(stringResource(R.string.tab_lab))
+    // بطاقاتٌ مربّعةٌ بعمودين (نمط «يومي» في «مصحفك»): الجلسةُ وتمرينُ الخطأ، وسطرُ الحصّة فوقها
+    Column(Modifier.padding(Spacing.screen).verticalScroll(rememberScrollState())) {
         if (!Capabilities.allows(plan, Feature.UNLIMITED_EXERCISES)) {
-            Text(stringResource(R.string.daily_quota, done, Capabilities.FREE_DAILY_EXERCISES))
+            NoticeBar(digits(stringResource(R.string.daily_quota, done, Capabilities.FREE_DAILY_EXERCISES), ui.lang))
+            Spacer(Modifier.height(Spacing.l))
         }
-        Button({ go(Screen.Lab(null)) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_session)) }
         val targetedOk = Capabilities.allows(plan, Feature.TARGETED_PRACTICE)
-        OutlinedButton({ go(Screen.Lab(null, targeted = true)) }, Modifier.fillMaxWidth(), enabled = targetedOk) {
-            Text(if (targetedOk) stringResource(R.string.practice_mistakes) else stringResource(R.string.practice_mistakes) + " — " + stringResource(R.string.pro_only))
+        val cards = buildList {
+            add(Triple(R.string.start_session, R.string.start_session_hint) { go(Screen.Lab(null)) })
+            add(Triple(R.string.practice_mistakes, if (targetedOk) R.string.practice_mistakes_hint else R.string.pro_only) {
+                if (targetedOk) go(Screen.Lab(null, targeted = true)) })
+            // مختبر المواريث: حزمة التطوير وحدها حتى M5.3 (D-027)
+            if (data.manifest.dev) add(Triple(R.string.faraid_title, R.string.faraid_dev_only) { go(Screen.Faraid) })
         }
-        // مختبر المواريث: حزمة التطوير وحدها حتى M5.3 (D-027)
-        if (data.manifest.dev) OutlinedButton({ go(Screen.Faraid) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.faraid_title)) }
+        SectionGrid(cards) { (title, hint, onClick), mod ->
+            SectionCard(stringResource(title), stringResource(hint), painterResource(R.drawable.ic_nav_lab), mod, onClick)
+        }
+        Spacer(Modifier.height(Spacing.xl))
     }
 }
 
@@ -119,17 +126,18 @@ fun LabScreen(
     var grade by remember { mutableStateOf<Grade?>(null) }
     val picked = remember { mutableStateListOf<String>() }
     val grader = remember { Grader(data.graph, data.ev) }
-    Column(Modifier.padding(Spacing.l).verticalScroll(rememberScrollState())) {
-        TextButton(back) { Text(stringResource(R.string.back)) }
+    Page(stringResource(R.string.tab_lab), back) { pad ->
+    Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
+        Spacer(Modifier.height(Spacing.l))
         val ex = session.getOrNull(index)
         val allowed = Capabilities.exerciseAllowed(ui.plan, ex?.kind ?: Kind.HUKM_ON_MATN, ui.prefs.doneToday(today()))
         when {
             ex == null -> {
-                Text(stringResource(if (session.isEmpty()) R.string.no_exercises else R.string.session_done))
+                EmptyState(stringResource(if (session.isEmpty()) R.string.no_exercises else R.string.session_done))
                 return@Column
             }
             !allowed && grade == null -> {
-                Text(stringResource(R.string.quota_reached))
+                EmptyState(stringResource(R.string.quota_reached))
                 return@Column
             }
         }
@@ -142,7 +150,7 @@ fun LabScreen(
         ex.scope?.takeIf { it !in MADHHABS }?.let { originalsLine(data, ui.lang, scopeQawls(data, ex.masalaId, it)) }
             ?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = Spacing.s)) }
         if (ex.facts.isNotEmpty()) {
-            ex.facts.forEach { (v, value) -> Text("• ${data.texts.label(v, ui.lang)}: ${valueText(value)}") }
+            ex.facts.forEach { (v, value) -> Text("• ${data.texts.label(v, ui.lang)}: ${digits(valueText(value), ui.lang)}") }
         }
         Spacer(Modifier.height(Spacing.s))
         // الترتيب: النقرة تُلحق العنصر بموضعه التالي، وتظهر رتبته؛ وغيره اختيار
@@ -186,6 +194,8 @@ fun LabScreen(
             ex.masalaId?.let { m -> TextButton({ go(Screen.Masala(m)) }) { Text(stringResource(R.string.open_masala)) } } // M6.5
             Button({ index++; grade = null; picked.clear() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.next)) }
         }
+        Spacer(Modifier.height(Spacing.xl))
+    }
     }
 }
 

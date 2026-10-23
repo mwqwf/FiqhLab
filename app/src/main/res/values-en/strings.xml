@@ -449,4 +449,12 @@
     <string name="update_reason_network_cut">The connection dropped during download</string>
     <string name="update_reason_chunk_hash">A downloaded part failed its checksum and was rejected</string>
     <string name="update_reason_graph_hash">The assembled content failed the manifest checksum and was rejected</string>
+    <string name="start_session_hint">Five exercises across all chapters</string>
+    <string name="practice_mistakes_hint">On your weakest skills</string>
+    <string name="page_ref">p. %1$s</string>
+    <string name="vol_page_ref">vol. %1$s p. %2$s</string>
+    <plurals name="masail_count">
+        <item quantity="one">%d topic</item>
+        <item quantity="other">%d topics</item>
+    </plurals>
 </resources>

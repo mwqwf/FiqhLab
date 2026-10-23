@@ -53,10 +53,13 @@ class FaraidMatrixTest {
         assertTrue(Khilaf.TASHRIK in b.causes && Khilaf.NO_TASHRIK in b.causes)
         assertFalse(a.row(HUSBAND).differs)
         assertTrue(a.row(HUSBAND).causes.isEmpty())
-        // التشريك عند مالك والشافعي بلا قولٍ ≥R2 مربوط ⇐ يُعلَّم ولا يُكتم
+        // التشريك عند مالكٍ مربوطٌ بقوله في الحمارية بعد تعاضد D-172 (≥R2)، وعند الشافعيّ ما زال R1 ⇐ يُعلَّم ولا يُكتم
         val t = a.sources[Khilaf.TASHRIK]!!
         assertEquals(setOf(MALIKI, SHAFII), t.keys)
-        t.values.forEach { assertTrue((it as KhilafSource.Unlinked).reason.startsWith(KhilafSource.NOT_LINKED)) }
+        (t[MALIKI] as KhilafSource.Linked).refs.forEach {
+            assertTrue(it.masalaId.startsWith("masala:faraid.b22.") && it.qawlId.endsWith(".maliki"))
+        }
+        assertTrue((t[SHAFII] as KhilafSource.Unlinked).reason.startsWith(KhilafSource.NOT_LINKED))
         // ونفيُه عند الحنفية والحنابلة مربوطٌ بمسألةٍ وقول
         a.sources[Khilaf.NO_TASHRIK]!!.values.forEach { s ->
             s as KhilafSource.Linked
