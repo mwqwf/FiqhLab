@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from fiqhlab_factory import repath
-from fiqhlab_factory.ingest import continues_quote, segments
+from fiqhlab_factory.ingest import continues_quote, heading, running_header, segments
 from fiqhlab_factory.trust import excerpt_hash, load_store, verify_locus
 
 STORE = Path(__file__).resolve().parents[1] / "store"
@@ -139,6 +139,93 @@ class RepathTest(unittest.TestCase):
         self.assertIsNone(repath.text_problem(old, new))
         bad = [dict(new[0], text=new[0]["text"] + "\nسطرٌ لم يكن")]
         self.assertIsNotNone(repath.text_problem(old, bad))
+
+
+class RunningHeaderTest(unittest.TestCase):
+    """رأسُ الصفحة الجاري «(المغني والشرح الكبير) <موضوع>» ليس عنوانَ باب (2026-10-23، لقطة المسألة:
+    «كتاب الفرائض > المغني والشرح الكبير · 11»): يُطوى من النصّ كما كان، ويرث المقطعُ آخرَ عنوانٍ حقيقيّ."""
+    BAB = "*( باب ميراث الجد )*"
+
+    def _pages(self, header: str) -> list[dict]:
+        return [_page(70, f"{self.BAB}\nواختلف أهل العلم في الجد مع الإخوة ."),
+                _page(71, f"{header}\nفذهب أبو بكر الصديق إلى أنه يحجبهم .")]
+
+    def test_header_alone_or_with_topic_keeps_the_real_path(self):
+        for header in ("(المغني والشرح الكبير)", "( المغني والشرح الكبير )",
+                       "(المغني والشرح الكبير) توريث ذوي الارحام مع الزوج والزوجة",
+                       "المغنى والشرح الكبير ) أم أو جدة واختان وجدة",
+                       "فروع في ميراث المفقود وأحكامه ( المغني والشرح الكبير"):
+            segs = segments(self._pages(header))
+            self.assertEqual([["مقدمة", "باب ميراث الجد"]] * 2, [s["path"] for s in segs], header)
+            self.assertNotIn("الشرح الكبير", "\n".join(s["text"] for s in segs), "الرأسُ صار نصّاً")
+
+    def test_header_mid_page_does_not_split_the_segment(self):
+        segs = segments([_page(70, f"{self.BAB}\nأوّلُ الكلام .\n( المغني والشرح الكبير )\nتتمّةُ الكلام .")])
+        self.assertEqual(1, len(segs))
+        self.assertEqual("أوّلُ الكلام .\nتتمّةُ الكلام .", segs[0]["text"])
+
+    def test_signature_is_not_a_path(self):
+        """توقيعُ الملزمة «( الجزء السابع )» و«( V )» أسفلَ الصفحة (المغني ص49 وص177) كان الرأسُ يغطّيه."""
+        segs = segments([_page(53, f"{self.BAB}\nكلامٌ .\n( الجزء السابع )\n( V )"),
+                         _page(54, "بعده .")])
+        self.assertEqual({("مقدمة", "باب ميراث الجد")}, {tuple(s["path"]) for s in segs})
+
+    def test_real_headings_are_not_headers(self):
+        self.assertFalse(running_header("باب ميراث الجد"))
+        self.assertFalse(running_header("مسألة ) ( وإن استغرقت الفروض المال فلا شيء للعصبة"))
+        self.assertTrue(running_header("المغني والشرح الكبير) زوجة وام واخت وجد"))
+        self.assertEqual("header", heading("( المغني والشرح الكبير )")[0])
+
+    def test_old_rule_reproduces_the_defect(self):
+        segs = segments(self._pages("(المغني والشرح الكبير)"), header_guard=False)
+        self.assertEqual([["مقدمة", "باب ميراث الجد"], ["مقدمة", "المغني والشرح الكبير"]], [s["path"] for s in segs])
+
+    def test_no_header_path_left_in_any_store(self):
+        for name in ("al-mughni", "al-sharh-al-kabir", "bidayat-al-mujtahid", "al-mughni-supp"):
+            for s in load_store(f"src:{name}"):
+                self.assertFalse(any(running_header(t) for t in s["path"][1:]), f"{name} ص{s['page']}: {s['path']}")
+
+    def test_no_locus_path_is_a_header(self):
+        from fiqhlab_factory.claims import ROOT
+        for f in (ROOT / "claims").rglob("*.jsonl"):
+            for ln in f.read_text(encoding="utf-8").splitlines():
+                r = json.loads(ln) if ln.strip() else {}
+                if r.get("entity") == "Locus":
+                    self.assertFalse(any(running_header(t) for t in r.get("path", [])[1:]), f"{r['id']}: {r['path']}")
+
+
+class RepathHeaderTest(unittest.TestCase):
+    """مخزنٌ بُني برأس الصفحة عنواناً (‏`header_guard=False`): تعرفه `LEGACY` وتنقل مواضعَه وتسجّل علّتَه."""
+
+    def test_apply_moves_loci_with_the_header_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            pages = RunningHeaderTest()._pages("(المغني والشرح الكبير) كيفية توريث الاخوة مع الجد")
+            for p, n in zip(pages, ("66", "67")):
+                p["page_label"] = n
+            _write(d / "store" / "raw" / "x_0.jsonl", pages)
+            _write(d / "store" / "x.jsonl", segments(pages, header_guard=False))
+            excerpt = "فذهب أبو بكر الصديق إلى أنه يحجبهم"
+            loc = {"entity": "Locus", "id": "loc:bbbbbbbbbbbbbbbb", "source_id": "src:x",
+                   "path": ["مقدمة", "المغني والشرح الكبير) كيفية توريث الاخوة مع الجد"], "page": 67,
+                   "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)}
+            _write(d / "claims" / "faraid" / "x.jsonl", [loc])
+            _write(d / "golden.jsonl", [])
+            (d / "retag.jsonl").write_text("", encoding="utf-8")
+            kw = dict(store_dir=d / "store", claims_dir=d / "claims", golden=d / "golden.jsonl",
+                      retag_spec=d / "retag.jsonl", recipes={"x": (("raw/x_*.jsonl",), "modern_addition")},
+                      followers={})
+            before = load_store("src:x", d / "store")
+            changes = repath.apply(log=d / "log.jsonl", stamp="2026-10-23", **kw)
+            self.assertTrue(all(c["why"] == repath.WHY_HEADER for c in changes))
+            got = json.loads((d / "claims" / "faraid" / "x.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(["مقدمة", "باب ميراث الجد"], got["path"])
+            self.assertEqual({k: v for k, v in loc.items() if k != "path"}, {k: v for k, v in got.items() if k != "path"})
+            after = load_store("src:x", d / "store")
+            self.assertEqual([s["text"] for s in before], [s["text"] for s in after], "تغيّر النصّ")
+            log = [json.loads(ln) for ln in (d / "log.jsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertEqual({repath.WHY_HEADER}, {r["why"] for r in log})
+            self.assertEqual([], repath.apply(log=None, **kw), "التشغيلُ الثاني غيّر شيئاً")
 
 
 if __name__ == "__main__":

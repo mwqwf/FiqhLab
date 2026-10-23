@@ -5,9 +5,14 @@
 السابق («… وهي مع ذكور»)، ويُسقط سطرَ التتمّة من النصّ، ويجعله `path` لكلّ ما يليه حتى العنوان التالي.
 وأُصلحت القاعدة (`ingest.continues_quote`)؛ وهذه الأداةُ تعيد المخازنَ القائمةَ بها بلا إعادة قراءة.
 
+**والعلّةُ الثانية (2026-10-23، لقطة المسألة):** رأسُ الصفحة الجاري «(المغني والشرح الكبير) <موضوع>» كان
+عنوانَ باب، فصار مسارَ ~60 موضعاً («كتاب الفرائض > المغني والشرح الكبير · 11»). والقاعدةُ `ingest.running_header`
+تطويه كما كان وتُبقي المسارَ آخرَ عنوانٍ حقيقيّ قبله؛ والنصُّ لا يتغيّر حرفاً (الرأسُ كان مطويّاً من قبل).
+وكلُّ قاعدةٍ أُصلحت لها وصفةٌ قديمة في `LEGACY`: أوّلُ وصفةٍ تعيد المخزنَ القائم تثبت أنه بُني بأداته.
+
 **`apply`** (الكلُّ أو لا شيء، ومعادٌ بلا أثر)، لكلّ مخزنٍ في `RECIPES`:
   ١. الوصفةُ (ملفّاتُ القراءة الخام + وسمُ الهامش + الصفحاتُ المثبّتة `repaginate.pins` + مواصفةُ إعادة الوسم
-     `retag.plan`) **بالقاعدة القديمة** (`quote_guard=False`) تعيد المخزنَ القائم بايتاً ببايت — وإلا رُفض
+     `retag.plan`) **بإحدى القواعد القديمة** (`LEGACY`) تعيد المخزنَ القائم بايتاً ببايت — وإلا رُفض
      (فلا يُستبدل مخزنٌ حُرّر بعد إدخاله بغير أداته).
   ٢. الوصفةُ نفسُها بالقاعدة الجديدة = المخزنُ الجديد. ⛔ ويُشترط أنّ نصّه هو نصُّ القديم حرفاً مضافاً إليه
      أسطرُ التتمّة المسترجَعة وحدها (كلُّ سطرٍ مضافٍ يعدّه `heading` عنواناً، وبترتيبه)، والصفحاتُ والأوراقُ
@@ -49,6 +54,12 @@ RECIPES = {
     "bidayat-al-mujtahid": (("raw/bidaya1909_gemini_*.jsonl",), "modern_addition"),
 }
 DERIVED = {"al-mughni": ("al-sharh-al-kabir",)}
+# القاعدةُ الجارية، والقواعدُ القديمة (الأحدثُ أوّلاً) وعلّةُ كلٍّ منها في السجلّ
+RULES = {"quote_guard": True, "header_guard": True}
+WHY_HEADER = "رأسُ الصفحة الجاري قُرئ عنواناً (ingest.running_header)"
+WHY_QUOTE = "تتمّةُ قوسٍ قُرئت عنواناً (ingest.continues_quote)"
+LEGACY = (({"quote_guard": True, "header_guard": False}, WHY_HEADER),
+          ({"quote_guard": False, "header_guard": False}, f"{WHY_QUOTE}؛ و{WHY_HEADER}"))
 # مخزنٌ منسوخٌ باليد ⇐ أصلُه الذي أخذ مسارَه من جواره فيه (D-157)
 FOLLOWERS = {"al-mughni-supp": "al-mughni"}
 
@@ -75,12 +86,12 @@ def _pages(store_dir: Path, patterns: tuple[str, ...]) -> list[dict]:
     return [{**p, **shape(p)} for p in pages]
 
 
-def rebuild(name: str, pages: list[dict], margin: str, quote_guard: bool, store_dir: Path,
+def rebuild(name: str, pages: list[dict], margin: str, rules: dict, store_dir: Path,
             retag_spec: Path | None = None) -> list[dict]:
     """المخزنُ كما تبنيه أدواتُه: `ingest.segments` ثم مواصفةُ إعادة الوسم (في مجلّدٍ مؤقّت)."""
     from . import ingest, retag
     from .repaginate import pins
-    segs = ingest.segments(pages, margin, pins(name), quote_guard=quote_guard)
+    segs = ingest.segments(pages, margin, pins(name), **rules)
     spec = [r for r in _rows(retag_spec or retag.SPEC) if r.get("store") == name]
     if not spec:
         return segs
@@ -124,6 +135,16 @@ def new_path(locus: dict, segs: list[dict]) -> list | None:
     return None
 
 
+def page_path(locus: dict, segs: list[dict]) -> list | None:
+    """مسارُ صفحة الموضع إن كان واحداً (متنُ المؤلّف أوّلاً) — لموضعٍ لا يتحقّق مقتطفُه فلا يُعرف مقطعُه."""
+    on = [s for s in segs if s.get("page") == locus.get("page")]
+    for pool in ([s for s in on if s.get("origin", "author") == "author"], on):
+        paths = {tuple(s["path"]) for s in pool}
+        if paths:
+            return list(next(iter(paths))) if len(paths) == 1 else None
+    return None
+
+
 def plan(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLDEN,
          retag_spec: Path | None = None, recipes: dict = RECIPES, followers: dict = FOLLOWERS) -> dict:
     """ما سيُكتب — يرفع `ValueError` قبل أيّ كتابة إن لم تنطبق الشروط."""
@@ -134,28 +155,32 @@ def plan(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLD
     old_by: dict[str, list[dict]] = {}
     new_by: dict[str, list[dict]] = {}
     changes: list[dict] = []
+    why_by: dict[str, str] = {}
     for name, (patterns, margin) in recipes.items():
         cur = _rows(store_dir / f"{name}.jsonl")
         pages = _pages(store_dir, patterns)
         if not pages:
             errs.append(f"{name}: لا قراءةَ خامّ في {patterns}")
             continue
-        new = rebuild(name, pages, margin, True, store_dir, retag_spec)
+        new = rebuild(name, pages, margin, RULES, store_dir, retag_spec)
         if _dump(new) == _dump(cur):
             old_by[name] = new_by[name] = cur   # أُعيد من قبل: لا تغيير في المخزن، وتُفحص المواضعُ وحدها
             for dn in DERIVED.get(name, ()):
                 old_by[dn] = new_by[dn] = _rows(store_dir / f"{dn}.jsonl")
             continue
-        if _dump(rebuild(name, pages, margin, False, store_dir, retag_spec)) != _dump(cur):
-            errs.append(f"{name}: الوصفةُ بالقاعدة القديمة لا تعيد المخزنَ القائم — حُرّر بغير أداته؟ لا يُستبدل")
+        why = next((w for rules, w in LEGACY
+                    if _dump(rebuild(name, pages, margin, rules, store_dir, retag_spec)) == _dump(cur)), None)
+        if why is None:
+            errs.append(f"{name}: لا قاعدةَ قديمةٌ تعيد المخزنَ القائم بوصفته — حُرّر بغير أداته؟ لا يُستبدل")
             continue
         if p := text_problem(cur, new):
             errs.append(f"{name}: {p}")
             continue
         old_by[name], new_by[name] = cur, new
+        why_by[name] = why
         gone = sorted({tuple(s["path"]) for s in cur} - {tuple(s["path"]) for s in new})
         if gone:
-            changes.append({"op": "store", "store": name, "segments": [len(cur), len(new)],
+            changes.append({"op": "store", "why": why, "store": name, "segments": [len(cur), len(new)],
                             "false_headings": [" > ".join(g) for g in gone]})
         for dn in DERIVED.get(name, ()):
             with tempfile.TemporaryDirectory() as tmp:
@@ -163,8 +188,9 @@ def plan(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLD
                 kw = {"spec_path": retag_spec} if retag_spec else {}
                 got, _ = derive(Path(tmp), **kw)
             old_by[dn], new_by[dn] = _rows(store_dir / f"{dn}.jsonl"), got
+            why_by[dn] = why
             if _dump(got) != _dump(old_by[dn]):
-                changes.append({"op": "store", "store": dn, "derived_from": name,
+                changes.append({"op": "store", "why": why, "store": dn, "derived_from": name,
                                 "segments": [len(old_by[dn]), len(got)]})
     if errs:
         raise ValueError("؛ ".join(errs))
@@ -185,10 +211,11 @@ def plan(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLD
                 errs.append(f"{fn}: ص{s['page']} بمسارٍ ليس في {parent} ولا مقطعَ قبلها فيه")
                 continue
             to = max(before, key=lambda p: (p["page"], p.get("leaf") or 0))["path"]
-            changes.append({"op": "store", "store": fn, "follows": parent, "page": s["page"],
+            changes.append({"op": "store", "why": why_by.get(parent, WHY_HEADER), "store": fn, "follows": parent, "page": s["page"],
                             "from": s["path"], "to": to})
             s["path"] = list(to)
         old_by[fn], new_by[fn] = rows, out
+        why_by[fn] = why_by.get(parent, WHY_HEADER)
     if errs:
         raise ValueError("؛ ".join(errs))
 
@@ -196,16 +223,19 @@ def plan(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLD
         name = (loc.get("source_id") or "").split(":", 1)[-1]
         if name not in new_by or not loc.get("path") or _prefix(loc["path"], new_by[name]):
             return False
+        was = verify_locus(loc, old_by[name])
         to = new_path(loc, new_by[name])
+        if to is None and was is not None:
+            # موضعٌ لم يكن يتحقّق (مقتطفٌ يعبر حدَّ الصفحة مثلاً: المغني ص177): مسارُ صفحته إن كان واحداً
+            to = page_path(loc, new_by[name])
         if to is None:
             errs.append(f"{where}: مسارُه «{' > '.join(loc['path'])}» سقط ولا مقطعَ وحيدٌ فيه مقتطفُه على ص{loc.get('page')}")
             return False
-        was = verify_locus(loc, old_by[name])
         now = verify_locus({**loc, "path": to}, new_by[name])
         if was is None and now is not None:
             errs.append(f"{where}: كان يتحقّق ولا يتحقّق بالمسار الجديد: {now}")
             return False
-        changes.append({"op": "locus", "where": where, "source": loc["source_id"], "page": loc.get("page"),
+        changes.append({"op": "locus", "why": why_by.get(name, WHY_HEADER), "where": where, "source": loc["source_id"], "page": loc.get("page"),
                         "from": loc["path"], "to": to, "verified": now is None})
         loc["path"] = to
         return True
@@ -247,19 +277,19 @@ def apply(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOL
         log.parent.mkdir(parents=True, exist_ok=True)
         with log.open("a", encoding="utf-8") as fh:
             for c in got["changes"]:
-                fh.write(json.dumps({"date": stamp, "why": "تتمّةُ قوسٍ قُرئت عنواناً (ingest.continues_quote)", **c},
-                                    ensure_ascii=False) + "\n")
+                fh.write(json.dumps({"date": stamp, "why": c.get("why", WHY_HEADER),
+                                     **{k: v for k, v in c.items() if k != "why"}}, ensure_ascii=False) + "\n")
     return got["changes"]
 
 
 def check(store_dir: Path = STORE, claims_dir: Path = CLAIMS, golden: Path = GOLDEN) -> list[str]:
-    """حارسُ الرجوع (يجري في `trust`): المخازنُ ومواضعُها كما تبنيها القاعدةُ المصحَّحة — فإعادةُ إدخالٍ بالقاعدة
-    القديمة، أو موضعٌ جديدٌ بمسار عنوانٍ زائف، تُرى ولا تمرّ."""
+    """حارسُ الرجوع (يجري في `trust`): المخازنُ ومواضعُها كما تبنيها القاعدةُ المصحَّحة — فإعادةُ إدخالٍ بقاعدةٍ
+    قديمة (تتمّةُ قوسٍ أو رأسُ صفحةٍ عنواناً)، أو موضعٌ جديدٌ بمسار عنوانٍ زائف، تُرى ولا تمرّ."""
     try:
         changes = plan(store_dir, claims_dir, golden)["changes"]
     except ValueError as e:
         return [f"repath: {e}"]
-    return [f"repath: {c.get('store') or c.get('where')}: تتمّةُ قوسٍ مقروءةٌ عنواناً — شغّل: python -m fiqhlab_factory.repath apply"
+    return [f"repath: {c.get('store') or c.get('where')}: {c.get('why', WHY_HEADER)} — شغّل: python -m fiqhlab_factory.repath apply"
             for c in changes]
 
 

@@ -18,10 +18,17 @@ from .trust import STORE
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 FRAME = "()*﴿﴾«»[]{}-ـ.:،؛ "
 ORNAMENT_RE = re.compile(r"^(?:ه\s+)?(.*?)(?:\s+ه)?$")  # الزخرفة حول العناوين تُقرأ «ه»
+# رأسُ الصفحة الجاري: اسمُ الطبعة يطبعه الناشرُ أعلى كلّ صفحة («(المغني والشرح الكبير) <موضوع الصفحة>»
+# أو وحده) — ليس عنوانَ باب (عيب 2026-10-23: صار `path` لنحو 60 موضعاً، «كتاب الفرائض > المغني والشرح الكبير»)
+RUNNING_HEADER_RE = re.compile(r"المغن[يى]\s*والشرح\s*الكبير")
+# وتوقيعُ الملزمة أسفلَ أوّل صفحاتها: «( الجزء السابع )» ورقمُها «( V )» (‏٧ مقروءاً لاتينيّاً) — المغني ص49 وص161 وص177
+SIGNATURE_RE = re.compile(r"^الجزء\s+\S+$")
+ARABIC_LETTER_RE = re.compile(r"[\u0621-\u064A]")
 
 
 def heading(line: str) -> tuple[str, str] | None:
-    """(kind, title) إن كان السطر عنواناً: kitab لـ«كتاب …»، وbab لما أحاطته أقواس أو نجوم أو زخرفة."""
+    """(kind, title) إن كان السطر عنواناً: kitab لـ«كتاب …»، وbab لما أحاطته أقواس أو نجوم أو زخرفة،
+    وheader لرأس الصفحة الجاري (`running_header`): يُطوى من النصّ كالعنوان ولا يغيّر المسار."""
     raw = line.strip()
     inner = re.sub(r"[\s0-9٠-٩۰-۹]+$", "", ORNAMENT_RE.match(raw).group(1).strip(FRAME)).strip(FRAME)
     if not inner or inner.startswith("بسم الله") or re.search(r"[0-9٠-٩۰-۹]", inner):
@@ -32,8 +39,24 @@ def heading(line: str) -> tuple[str, str] | None:
     if framed and len(inner.split()) <= 10 and raw.lstrip(FRAME + "ه")[:1] and inner and not inner.endswith(("?", "؟")):
         stripped = raw.strip(FRAME + "ه ")
         if stripped == inner or len(stripped) - len(inner) <= 2:
-            return "bab", inner
+            return ("header" if running_header(inner) else "bab"), inner
     return None
+
+
+def running_header(title: str) -> bool:
+    """العنوانُ رأسُ صفحةٍ جارٍ لا باب: فيه اسمُ الطبعة «المغني والشرح الكبير».
+
+    ⛔ اسمُ الطبعة جمعُ ناشرٍ لكتابين في مجلّدٍ واحد (المغني لابن قدامة وفي هامشه الشرح الكبير)، فلا يقع في
+    عنوانٍ وضعه المؤلّف. والموضوعُ الذي يتبعه («… ) توريث ذوي الأرحام مع الزوج والزوجة») ملخّصُ الناشر
+    لتلك الصفحة وحدها: فلو صار باباً لورثته الصفحاتُ التالية بلا رأسٍ مقروءٍ عنواناً (وأكثرُ الرؤوس فيها رقمُ
+    الصفحة فلا تُقرأ عنواناً أصلاً)، والتطبيقُ يعرض المسارَ مرجعاً للموضع «كتاب > باب · ج/ص» والصفحةُ فيه بعد.
+    فيُسقط الرأسُ كلُّه ويرث المقطعُ مسارَ آخر عنوانٍ حقيقيّ قبله.
+
+    ومثلُه توقيعُ الملزمة «( الجزء السابع )» و«( V )»: كان الرأسُ التالي يغطّيه، فلمّا سقط الرأسُ ظهر مساراً
+    («كتاب الفرائض > الجزء السابع» لص178–191) — وعنوانٌ بلا حرفٍ عربيٍّ ليس عنواناً في كتابٍ عربيّ.
+    """
+    t = title.strip()
+    return bool(RUNNING_HEADER_RE.search(t) or SIGNATURE_RE.match(t) or not ARABIC_LETTER_RE.search(t))
 
 
 SENTENCE_END = (".", ":", "؟", "?", "!", "»")
@@ -72,12 +95,14 @@ def page_number(label: str) -> int | None:
 
 
 def segments(pages: list[dict], margin_origin: str = "modern_addition",
-             pinned: dict[int, int] | None = None, quote_guard: bool = True) -> list[dict]:
+             pinned: dict[int, int] | None = None, quote_guard: bool = True,
+             header_guard: bool = True) -> list[dict]:
     """يحوّل الصفحات المرتبة إلى مقاطع؛ العناوين تغيّر المسار، والمقطع = ما بين عنوانين في الصفحة.
 
     `pinned` = {الورقة: الصفحةُ المطبوعة المتحقَّقة بصرياً} من `qa/repaginate.jsonl` (D-154): تُقدَّم على الإزاحة.
     `quote_guard=False` = سلوكُ ما قبل 2026-10-23 (تتمّةُ القوس عنوان) — لا يستعمله إلا `repath` ليتحقّق أنّ
     وصفةَ الإدخال تعيد المخزنَ القائمَ بايتاً ببايت قبل أن يستبدله.
+    `header_guard=False` = سلوكُ ما قبل إصلاح رأس الصفحة (2026-10-23): الرأسُ الجاري عنوانُ باب — لـ`repath` كذلك.
     """
     kitab, bab = "مقدمة", ""
     out: list[dict] = []
@@ -108,7 +133,13 @@ def segments(pages: list[dict], margin_origin: str = "modern_addition",
         for line in (p.get("body") or "").splitlines():
             if not line.strip():
                 continue
-            if (h := heading(line)) and not (quote_guard and h[0] == "bab" and continues_quote(line, prev, depth)):
+            h = heading(line)
+            if h and h[0] == "header" and not header_guard:
+                h = ("bab", h[1])
+            if h and not (quote_guard and h[0] in ("bab", "header") and continues_quote(line, prev, depth)):
+                if h[0] == "header":   # رأسُ الصفحة: يُطوى من النصّ كما كان، ولا يقطع المقطعَ ولا يغيّر المسار
+                    depth, prev = paren_depth(line, depth), line
+                    continue
                 flush()
                 if h[0] == "kitab":
                     kitab, bab = h[1], ""
