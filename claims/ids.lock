@@ -358,6 +358,7 @@ claim:55b3c2ac6128bc01
 claim:560a1ce4c0c2f77c
 claim:5698c657ed67f97c
 claim:56b31ca7cff595a8
+claim:56c6b1939ed8e5af
 claim:56d6e110b2a9abe7
 claim:56e9c8ff82e1ca24
 claim:56eeb5872867fcfd
@@ -569,6 +570,7 @@ claim:866d1acc5e26800c
 claim:867743632f12762e
 claim:86b11f8e471b4ff8
 claim:86bfe2be2f22c201
+claim:86d7736ee682dd50
 claim:8749a6b2c1dc03e8
 claim:8760e9ac452d578c
 claim:878f04ccb61d004a
@@ -686,6 +688,7 @@ claim:a18d142c0bc02787
 claim:a21d683741c554c0
 claim:a2636a39450badcb
 claim:a26802e0497835a2
+claim:a2b5d3c9ff3312c3
 claim:a2bb5347e0f19a9e
 claim:a2fc426c9638e40e
 claim:a342cc21e527b5fd
@@ -1249,6 +1252,7 @@ loc:269a0f38679af1c3
 loc:272ed0b4d1b726b3
 loc:27c5f35f0b850c8c
 loc:28173b0df92a142d
+loc:2830b517946f00b2
 loc:285f84d7332780e5
 loc:2881d11bc04c1cc2
 loc:2892e2703a5569fc
@@ -1549,6 +1553,7 @@ loc:8c78f4322b75fb1d
 loc:8c8a12241d3f7e79
 loc:8c90fc52dbc22804
 loc:8d9bbefe75386370
+loc:8dc53214f6591f22
 loc:8e6cd65095a341bc
 loc:8f48b143367509b6
 loc:8f4e494729166d74
@@ -1741,6 +1746,7 @@ loc:d087f312c23d9e53
 loc:d0934112bbfb6df3
 loc:d0d8cfef599f6c3a
 loc:d19bd14256d43bbc
+loc:d1e76955e638f165
 loc:d20cff592f5eef57
 loc:d2473885b0dffaa4
 loc:d29b1374a6a89b3c
@@ -1866,6 +1872,7 @@ loc:f9e25c1571801098
 loc:f9f5b60b411af99d
 loc:fa002538a3cb5420
 loc:fa1b3f7b1eaf3889
+loc:fa2df6ef12d867eb
 loc:fa54ea6c7ec2cc2b
 loc:fc4ae3d7a8d00681
 loc:fc8b9bc0b5671888
@@ -2607,6 +2614,7 @@ qawl:faraid.b202.mirath_diyat_almaqtul.other.2
 qawl:faraid.b202.mirath_ghurrat_aljanin.other
 qawl:faraid.b202.mirath_ghurrat_aljanin.other.2
 qawl:faraid.b202.mirath_ghurrat_aljanin.other.3
+qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.hanbali
 qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.other
 qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.other.2
 qawl:faraid.b202.taghrim_almuqir_lilakh_althani_inda_inkar_alawwal.hanbali
@@ -2615,8 +2623,10 @@ qawl:faraid.b202.yithbat_nasab_wal_mirath_biiqrar_yaghtub_almuqir.hanbali
 qawl:faraid.b202.yithbat_nasab_wal_mirath_biiqrar_yaghtub_almuqir.other
 qawl:faraid.b206.acknowledging_two_brothers_consecutively_by_sole_son.hanbali
 qawl:faraid.b206.acknowledging_two_brothers_consecutively_by_sole_son.hanbali.2
+qawl:faraid.b206.estate_division_with_missing_heir.hanafi
 qawl:faraid.b206.estate_division_with_missing_heir.hanbali
 qawl:faraid.b206.estate_division_with_missing_heir.hanbali.2
+qawl:faraid.b206.estate_division_with_missing_heir.other
 qawl:faraid.b206.estate_division_with_missing_heir.shafii
 qawl:faraid.b206.estate_division_with_missing_heir.shafii.2
 qawl:faraid.b206.inheritance_eligibility_from_missing_person.other
