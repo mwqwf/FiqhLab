@@ -383,6 +383,30 @@ class LeafTest(unittest.TestCase):
                           "⛔ صورةٌ خاطئةٌ أسوأُ من لا صورة: تُنتج حكماً واثقاً على غير محلّه")
         self.assertIsNone(av.leaf_for([], "أيّ شيء"))
 
+    # ── D-156: صفحةٌ مكرَّرةٌ في المسح (المغني ج7: 126/128 = ص124 · 127/129 = ص125) ──
+    def test_a_duplicate_scan_of_one_page_yields_its_first_leaf_and_names_the_other(self):
+        body = "وقال أبو حنيفة وأصحابه المال للبنت بالفرض والرد وهذا نصٌّ طويلٌ يملأ الصفحة " * 4
+        segs = [{"leaf": 129, "text": "الابراها " + body}, {"leaf": 127, "text": "الاخرى " + body}]
+        self.assertEqual((127, [129]), av.leaf_pick(segs, "المال للبنت بالفرض والرد"),
+                         "أولاها في المسح حتمياً، والأخرى يُعلَم بها")
+        self.assertEqual(127, av.leaf_for(segs, "المال للبنت بالفرض والرد"))
+        self.assertEqual(127, av.leaf_for(list(reversed(segs)), "المال للبنت بالفرض والرد"), "لا يتعلّق بترتيب المقاطع")
+        self.assertEqual((127, [129]), av.leaf_pick(segs + [{"leaf": 900, "text": "باب صيد المحرم"}], "المال للبنت"),
+                         "ورقةٌ لا تحوي المقتطف لا تُعدّ من النسخ")
+
+    def test_two_volumes_quoting_one_phrase_are_still_undecidable(self):
+        segs = [{"leaf": 291, "text": "باب صيد المحرم وجزائه، قال ولد الابن يعصبهن في موضعٍ آخر"},
+                {"leaf": 705, "text": "والجمهور على أن ذكر ولد الابن يعصبهن والاخوات معهن"}]
+        self.assertEqual((None, []), av.leaf_pick(segs, "ولد الابن يعصبهن"),
+                         "⛔ صفحتان مختلفتان بالرقم نفسه ليستا نسختين: لا صورة")
+
+    def test_the_real_mughni_duplicate_pages_have_one_leaf(self):
+        leaves = av._leaves().get("src:al-mughni", ("", {}))[1]
+        if not leaves.get(125):
+            self.skipTest("لا مخزن للمغني")
+        self.assertEqual((127, [129]), av.leaf_pick(leaves[125], "وقال أبو حنيفة وأصحابه المال للبنت بالفرض والرد"))
+        self.assertEqual({126, 128}, {s["leaf"] for s in leaves[124]})
+
 
 class ArabicRenderTest(unittest.TestCase):
     """⛔ INV-11 في موضعٍ جديد: لا يُعرض على المدقّق رمزٌ لاتينيٌّ ولا تعبيرُ شرطٍ خام."""
