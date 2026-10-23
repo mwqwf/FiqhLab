@@ -354,11 +354,13 @@ def main() -> int:
     """
     from .claims import ROOT, load
     from .retag import shape_errors
+    from .repaginate import check as repaginate_check
     from .sharh_store import check as sharh_check
     c = load(ROOT / "claims")
     # وحارسُ شكل المخزن: صفحةُ كتابين لم يُفصل أسفلُها، أو صفحةٌ في مواصفة `retag` عاد شرحُها متناً (D-014)
     # ومخزنُ «الشرح الكبير» المشتقّ يساوي اشتقاقَه من مخزن المغني وقرارات الوسم (D-148)
-    errors = c.errors + guard(c) + shape_errors() + sharh_check()
+    # وترقيمُ الأوراق التي كرّرها المسحُ (D-154): لا ترجع صفحةٌ مصحَّحةٌ إلى رقم الإزاحة في المخزن ولا في المواضع
+    errors = c.errors + guard(c) + shape_errors() + sharh_check() + repaginate_check()
     for e in errors[:40]:
         print(f"✗ {e}")
     if not errors:
