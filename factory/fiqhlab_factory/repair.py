@@ -26,7 +26,7 @@ from .claims import ROOT, expr_vars
 from .arabic import literal
 from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, append, arabic_condition, bind, bind_to_masala, claim_rows,
                       slug, snap, texts, value_texts)
-from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed
+from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
 from .reextract import pages_of
 from .trust import load_store
 
@@ -92,7 +92,7 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
             _loaded[stem] = {"pages": pg, "title": s["title"], "source_id": s["id"],
                              "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
         return _loaded[stem]
-    ext, ver = Client(EXTRACTOR), Client(VERIFIER)
+    ext, ver = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
 
     # القول يُعرف مسألته من معرّفه: qawl:<pack>.b<page>.<masala>.<madhhab>[.n]
     by_masala: dict[str, list[dict]] = {}

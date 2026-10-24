@@ -33,6 +33,10 @@ from pathlib import Path
 FORBIDDEN_GEMINI = ("gemini-3.8", "gemini-3.5-flash", "gemini-2.5-flash", "tts", "-latest")
 EXTRACTOR = ["gemini-3.6-flash", "gemini-3.1-flash", "gemini-3.1-flash-lite"]
 VERIFIER = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]  # عائلة أخرى: استقلال التحقق (M3.3)
+# ⛔ احتياطُ المحقّق حين تختنق Gemma (حصّةُ المشروع ~15/دقيقة، 2026-10-24): عائلاتٌ عند GitHub Models **ليست**
+#    عائلةَ المستخرج (Gemini) ولا عائلاتِ الحَكَم (openai · mistral · meta في `adjudicate.ARBITER`)، فيبقى
+#    الاستقلالُ الثلاثيّ (D-048/D-092). ما ليس في الكتالوج يموت بـ404 ويُتخطّى صامتاً.
+VERIFIER_FALLBACK = ["github:deepseek/DeepSeek-V3-0324", "github:microsoft/Phi-4", "github:xai/grok-3-mini"]
 KEYS_ENV = os.environ.get("FIQHLAB_KEYS", "")
 DEFAULT_KEYS_FILE = Path.home() / ".claude/skills/video-factory/keys.txt"
 USAGE = Path(__file__).resolve().parents[1] / "store" / "llm_usage.jsonl"  # سجل التكلفة (M3.8)
@@ -42,9 +46,11 @@ USAGE = Path(__file__).resolve().parents[1] / "store" / "llm_usage.jsonl"  # س�
 #    فالآن: 429 ⇒ قفزةٌ قصيرة إلى المفتاح التالي (THROTTLE_SLEEP)، وجولةٌ كاملة كلُّها 429 ⇒ نومٌ واحد
 #    (THROTTLE_ROUND_SLEEP) ثم جولةٌ أخرى، حتى THROTTLE_ROUNDS جولات ⇒ `Exhausted`. أقصى انتظارٍ لنداءٍ
 #    واحد محدود (6 × 30ث ≈ 3 دقائق) لا ساعات.
-THROTTLE_SLEEP = float(os.environ.get("FIQHLAB_429_SLEEP", "2"))
-THROTTLE_ROUND_SLEEP = float(os.environ.get("FIQHLAB_429_ROUND_SLEEP", "30"))
-THROTTLE_ROUNDS = int(os.environ.get("FIQHLAB_429_ROUNDS", "6"))
+#    (قِيس ثانيةً في الشوط 40136079901: القفزةُ ثانيتان × 43 مفتاحاً = 86ث لكلّ نداء، فصار النداءُ الواحد دقيقتين؛
+#    والحدُّ مشتركٌ فالمرورُ على المفاتيح عبث ⇒ القفزةُ 0.2ث والجولةُ 10ث وأربعُ جولاتٍ ثم الاحتياطُ من عائلةٍ أخرى.)
+THROTTLE_SLEEP = float(os.environ.get("FIQHLAB_429_SLEEP", "0.2"))
+THROTTLE_ROUND_SLEEP = float(os.environ.get("FIQHLAB_429_ROUND_SLEEP", "10"))
+THROTTLE_ROUNDS = int(os.environ.get("FIQHLAB_429_ROUNDS", "4"))
 
 # مزوّدون مجانيّون بلا بطاقة (D-052). `kind`: شكلُ الطلب — `gemini` الأصليّ، أو المتوافقُ مع
 # OpenAI الذي تتكلّمه البقيّةُ كلُّها. و`url` دالّةٌ لأن حسابَ Cloudflare جزءٌ من عنوانه.

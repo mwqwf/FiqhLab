@@ -199,7 +199,7 @@ class CascadeRetiresWhatTheSharhCarried(unittest.TestCase):
         clients = iter([Ext(), Ver()])
         segs = _jsonl(self.store / "bk.jsonl")
         with mock.patch.object(extract, "ROOT", self.root), mock.patch.object(extract, "load_store", lambda sid: segs), \
-                mock.patch.object(extract, "Client", lambda models: next(clients)):
+                mock.patch.object(extract, "Client", lambda models, **kw: next(clients)):
             extract.run("q", "src:bk", "كتاب الفرائض")
         self.base = self.root / "claims"
         c = load(self.base)

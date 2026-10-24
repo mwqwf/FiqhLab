@@ -299,8 +299,8 @@ def verify(pack: str, limit: int = 40, candidates: Path = CANDIDATES, root: Path
     (`apply_sheet`) — **والمسارُ نفسُه** يكتب ويُرسل إلى الطابور؛ وما أعاد له `None` لا يُمسّ."""
     from .extract import append
     if ver is None and decide is None:
-        from .llm import VERIFIER, Client
-        ver = Client(VERIFIER)
+        from .llm import VERIFIER, Client, VERIFIER_FALLBACK
+        ver = Client(VERIFIER, fallback=VERIFIER_FALLBACK)
     c = load(root / "claims")
     titles = {s["id"]: s["title"] for s in c.of("Source")}
     questions = {t["owner_ref"]: t["body"] for t in c.of("Text") if t.get("kind") == "question" and t["lang"] == "ar"}
