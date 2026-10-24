@@ -26,7 +26,7 @@ from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
 from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, bind_to_masala, claim_rows, slug,
                       snap)
-from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed
+from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
 from .trust import load_store
 
 WHYS = ("مقتطف غير موجود في النص (INV-01)", "مقتطف يعبر عنواناً")
@@ -96,7 +96,7 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
                             "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
         return loaded[stem]
 
-    ext, ver = Client(EXTRACTOR), Client(VERIFIER)
+    ext, ver = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
     stats = {"tried": 0, "resnapped": 0, "not_found": 0, "failed": 0, "agreed": 0, "disputed": 0}
     fixed: set[str] = set()
 

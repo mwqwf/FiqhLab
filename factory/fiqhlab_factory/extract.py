@@ -23,7 +23,7 @@ from pathlib import Path
 
 from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
-from .llm import EXTRACTOR, VERIFIER, Client, affirmed
+from .llm import EXTRACTOR, VERIFIER, Client, affirmed, VERIFIER_FALLBACK
 from .trust import excerpt_hash, load_store
 from .sabab import REJECTED as SABAB_REJECTED, SABABS, judge, sabab_rows
 
@@ -189,7 +189,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
     for s in segs:
         pages.setdefault(s["page"], []).append(s)
     page_nums = sorted(pages)
-    ext, ver = Client(EXTRACTOR), Client(VERIFIER)
+    ext, ver = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
     bab = f"bab:{pack}"
     out_dir = ROOT / "claims" / pack
     out_dir.mkdir(parents=True, exist_ok=True)

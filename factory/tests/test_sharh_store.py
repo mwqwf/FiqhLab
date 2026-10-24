@@ -184,7 +184,7 @@ class RestoreEndToEnd(unittest.TestCase, Fixture):
         clients = iter([Ext(), Ver()])
         segs = _jsonl(self.store / "al-mughni.jsonl")
         with mock.patch.object(extract, "ROOT", self.root), mock.patch.object(extract, "load_store", lambda sid: segs), \
-                mock.patch.object(extract, "Client", lambda models: next(clients)):
+                mock.patch.object(extract, "Client", lambda models, **kw: next(clients)):
             extract.run("q", "src:al-mughni", "كتاب الفرائض")
         self.base = self.root / "claims"
         spec = _jsonl(self.spec)

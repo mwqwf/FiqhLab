@@ -200,7 +200,7 @@ class ExtractKeepsSababTest(unittest.TestCase):
         segs = [json.loads(ln) for ln in (store / "bk.jsonl").read_text(encoding="utf-8").splitlines()]
         with mock.patch.object(extract, "ROOT", root), \
                 mock.patch.object(extract, "load_store", lambda sid: segs), \
-                mock.patch.object(extract, "Client", lambda models: next(clients)):
+                mock.patch.object(extract, "Client", lambda models, **kw: next(clients)):
             stats = extract.run("q", "src:bk", "كتاب الفرائض")
         self.assertEqual(1, stats.get("sabab"))
         out = [json.loads(ln) for f in (root / "claims" / "q").glob("*.jsonl")

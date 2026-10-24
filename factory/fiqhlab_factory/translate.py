@@ -25,7 +25,7 @@ from .claims import ROOT, load
 from .extract import append
 from .i18n import Corpus as _I18nCorpus  # noqa: F401  (تحميل الوحدة يضمن ثبات ألفاظ الأحكام)
 from .i18n import check_hukm_words
-from .llm import EXTRACTOR, VERIFIER, Client, affirmed
+from .llm import EXTRACTOR, VERIFIER, Client, affirmed, VERIFIER_FALLBACK
 
 QUEUE = ROOT / "qa" / "translate_queue.jsonl"
 
@@ -115,7 +115,7 @@ def run(pack: str, limit: int = 0, base: Path | None = None) -> dict:
     todo = untranslated(c, pack)
     if limit:
         todo = todo[:limit]
-    writer, checker = Client(EXTRACTOR), Client(VERIFIER)
+    writer, checker = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
     stats = {"done": 0, "rejected": 0, "candidates": len(todo)}
     written: dict[Path, list[dict]] = {}
     for ar in todo:

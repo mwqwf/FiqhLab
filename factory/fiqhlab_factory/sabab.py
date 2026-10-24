@@ -33,7 +33,7 @@ from pathlib import Path
 
 from .arabic import literal, normalize
 from .claims import ROOT, load
-from .llm import affirmed
+from .llm import affirmed, VERIFIER_FALLBACK
 from .trust import excerpt_hash, load_store
 
 SABABS = ["thubut_khabar", "umum_khusus", "itlaq_taqyid", "taarud_qiyas_khabar", "ishtirak_lafzi", "mafhum",
@@ -237,7 +237,7 @@ def verify(pack: str, limit: int = 40, candidates: Path = CANDIDATES, root: Path
     from .extract import append, dedupe
     if ver is None and decide is None:
         from .llm import VERIFIER, Client
-        ver = Client(VERIFIER)
+        ver = Client(VERIFIER, fallback=VERIFIER_FALLBACK)
     c = load(root / "claims")
     titles = {s["id"]: s["title"] for s in c.of("Source")}
     questions = {t["owner_ref"]: t["body"] for t in c.of("Text") if t.get("kind") == "question" and t["lang"] == "ar"}

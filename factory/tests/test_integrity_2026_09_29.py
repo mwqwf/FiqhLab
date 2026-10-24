@@ -163,7 +163,7 @@ class ReextractStaysInTheAuthorsBook(unittest.TestCase):
         clients = iter([Ext(), Ver()])
         with mock.patch.object(reextract, "ROOT", self.root), \
              mock.patch.object(reextract, "load_store", lambda sid: self.segs), \
-             mock.patch.object(reextract, "Client", lambda models: next(clients)):
+             mock.patch.object(reextract, "Client", lambda models, **kw: next(clients)):
             reextract.reextract("p")
         return seen
 
@@ -214,7 +214,7 @@ class RepairKeepsItsDisputesInTheQueue(unittest.TestCase):
         clients = iter([Ext(), Ver()])
         with mock.patch.object(repair, "ROOT", self.root), \
              mock.patch.object(repair, "load_store", lambda sid: self.segs), \
-             mock.patch.object(repair, "Client", lambda models: next(clients)):
+             mock.patch.object(repair, "Client", lambda models, **kw: next(clients)):
             repair.repair("p")
 
     def test_disputed_repair_goes_to_the_arbiter_queue(self):

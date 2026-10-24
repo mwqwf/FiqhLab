@@ -49,7 +49,7 @@ class ChunkCollisions(unittest.TestCase):
                 return {"agree": True}, "v"
         clients = iter([Ext(), Ver()])
         with mock.patch.object(extract, "ROOT", root), mock.patch.object(extract, "load_store", lambda sid: segs), \
-                mock.patch.object(extract, "Client", lambda models: next(clients)):
+                mock.patch.object(extract, "Client", lambda models, **kw: next(clients)):
             extract.run("q", "src:bk", "كتاب الفرائض")
         return {r.get("id") or json.dumps(r, sort_keys=True): r
                 for f in (root / "claims" / "q").glob("*.jsonl") for r in _jsonl(f)}
