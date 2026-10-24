@@ -181,6 +181,14 @@ class ScreenshotTest {
         for (lang in listOf("ar", "en")) fixtureMasala("masala_sabab", SABAB_MASALA, "student", lang)
     }
 
+    /** M10 · D-177: جدولُ المقارنة بين المذاهب للباب — المسائلُ صفوفاً والمذاهبُ أعمدة، و«—» للمذهب الذي لم يُدخل له قول. */
+    @Config(qualifiers = "w411dp-h1400dp-xhdpi")
+    @Test fun babMatrix() {
+        for (lang in listOf("ar", "en")) captureRoboImage(file("bab_matrix_$lang")) {
+            Screen(lang) { _, u -> BabMatrixScreen(fixture, u, "bab:faraid", {}, {}) }
+        }
+    }
+
     /** MH (D-175): «الدليلُ كما ساقه المؤلف» تحت القول بمتنِه وموضعه (عدسة الطالب). */
     @Config(qualifiers = "w411dp-h2000dp-xhdpi")
     @Test fun masalaDalil() {

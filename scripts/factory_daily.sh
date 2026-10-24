@@ -111,6 +111,8 @@ done
 for p in "${pids[@]}"; do wait "$p" || true; done
 parts=$(ls "$root"/claims/"$X_PACK"/"$x_slug".* 2>/dev/null | wc -l)
 note "انتهى الاستخراج — قطع $X_SOURCE في $X_PACK: $parts"
+# ⛔ سجلّاتُ الأشطار مستثناةٌ من الإيداع، فذيلُها إلى الخلاصة المودَعة وإلا ضاع سببُ شوطٍ بلا قطع (وقع 2026-10-24)
+for i in 0 1 2 3; do say "شطر $i:"; say '```'; tail -n 6 "$root/factory/store/raw/ext_m$i.log" >> "$summary" 2>/dev/null; say '```'; done
 fi
 
 # (1ب) إصلاح «شرطٌ يقرأ متغيّراً ليس من المسألة» (D-045): علّةُ مصنعٍ لا حسمٌ بشريّ

@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Box
@@ -353,7 +357,60 @@ fun BabScreen(data: Loaded, ui: UiState, babId: String, go: (Screen) -> Unit, ba
         Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
             val masail = data.masailOf(babId)
             if (masail.isEmpty()) EmptyState(pluralResource(R.plurals.masail_count, 0))
+            else ListRow(stringResource(R.string.matrix_open), stringResource(R.string.matrix_open_detail)) { go(Screen.Matrix(babId)) }
             masail.forEach { m -> ListRow(data.texts.label(m.str("id"), ui.lang)) { go(Screen.Masala(m.str("id"))) } }
+            Spacer(Modifier.height(Spacing.xl))
+        }
+    }
+}
+
+/**
+ * جدولُ المقارنة بين المذاهب (M10 · D-177): صفٌّ لكلّ مسألةٍ في الباب، وعمودٌ لكلّ مذهبٍ من الخمسة،
+ * والخليّةُ حكمُ قول المذهب كما أُدخل (وروايتان تُفصلان بـ«/»)، و«—» حيث لم يُدخل للمذهب قولٌ — لا أنّ
+ * المذهب بلا قول (INV-06)، وسطرُ التنبيه يقوله. حكايةٌ لا ترجيح (INV-04)، والمسألةُ تُفتح بنقرها.
+ * ⛔ لا قولَ «other» هنا: الأعلامُ خارج المذاهب في صفحة المسألة بأسمائهم.
+ */
+@Composable
+fun BabMatrixScreen(data: Loaded, ui: UiState, babId: String, go: (Screen) -> Unit, back: () -> Unit) {
+    val t = data.texts
+    val masail = data.masailOf(babId)
+    val cols = MADHHABS.filter { md -> masail.any { m -> data.graph.qawlsOf(m.str("id")).any { it.str("madhhab") == md } } }
+    val nameW = 168.dp
+    val cellW = 104.dp
+    Page(stringResource(R.string.matrix_title, t.label(babId, ui.lang)), back) { pad ->
+        Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
+            Text(stringResource(R.string.matrix_note), Modifier.padding(vertical = Spacing.s),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.horizontalScroll(rememberScrollState())) {
+                Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainer, Radius.s).padding(vertical = Spacing.s)) {
+                    Text(stringResource(R.string.matrix_masala), Modifier.width(nameW).padding(horizontal = Spacing.s),
+                        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                    cols.forEach { md ->
+                        Text(t.madhhab(md, ui.lang), Modifier.width(cellW).padding(horizontal = Spacing.xs),
+                            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center)
+                    }
+                }
+                masail.forEach { m ->
+                    val qawls = data.graph.qawlsOf(m.str("id"))
+                    Row(Modifier.clickable { go(Screen.Masala(m.str("id"))) }.padding(vertical = Spacing.s),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(t.label(m.str("id"), ui.lang), Modifier.width(nameW).padding(horizontal = Spacing.s),
+                            style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        cols.forEach { md ->
+                            val mine = qawls.filter { it.str("madhhab") == md }
+                            val cell = if (mine.isEmpty()) stringResource(R.string.matrix_not_entered)
+                                       else mine.joinToString(" / ") { t.ruling(it, ui.lang) }
+                            Text(cell, Modifier.width(cellW).padding(horizontal = Spacing.xs),
+                                style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
+                                color = if (mine.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
+            }
+            Text(stringResource(R.string.not_fatwa), Modifier.padding(vertical = Spacing.m), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(Spacing.xl))
         }
     }

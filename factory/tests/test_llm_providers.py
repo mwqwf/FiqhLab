@@ -143,6 +143,7 @@ class FallbackTierTest(unittest.TestCase):
 
         with mock.patch.dict(os.environ, {"GITHUB_MODELS_TOKEN": "M", "GROQ_API_KEY": "G"}, clear=True), \
              mock.patch.object(llm.Client, "_call", fake_call), \
+             mock.patch.object(llm, "THROTTLE_SLEEP", 0.0), \
              mock.patch.object(llm, "USAGE", llm.Path(os.devnull)):
             c = llm.Client(["github:openai/a", "github:mistral-ai/b"], fallback=["groq:openai/gpt-oss-120b"])
             used = [c.ask("س")[1] for _ in range(4)]
@@ -171,6 +172,7 @@ class RotationTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GROQ_API_KEY": "G"}, clear=True), \
              mock.patch.object(llm, "KEYS_ENV", "K1 K2"), \
              mock.patch.object(llm.Client, "_call", fake_call), \
+             mock.patch.object(llm, "THROTTLE_SLEEP", 0.0), \
              mock.patch.object(llm, "USAGE", llm.Path(os.devnull)):
             c = llm.Client(["gemini-3.6-flash", "groq:llama"])
             got, used = c.ask("س")
@@ -180,6 +182,40 @@ class RotationTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThrottleTest(unittest.TestCase):
+    """429 تمهّلٌ لا موت (2026-10-24): حدٌّ دقيقيٌّ عابر يُعاد بعده النداءُ على المفتاح نفسه، والنفادُ الدائم يُميته."""
+
+    def test_transient_429_is_retried_on_the_same_key(self):
+        calls = []
+
+        def fake_call(self, model, key, parts, json_mode):
+            calls.append(key)
+            if len(calls) <= 2:
+                raise urllib.error.HTTPError("u", 429, "rate", {}, None)
+            return '{"ok":1}', {}
+
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(llm, "KEYS_ENV", "K1"), \
+             mock.patch.object(llm.Client, "_call", fake_call), mock.patch.object(llm, "THROTTLE_SLEEP", 0.0), \
+             mock.patch.object(llm, "USAGE", llm.Path(os.devnull)):
+            c = llm.Client(["gemini-3.6-flash"])
+            got, used = c.ask("س")
+        self.assertEqual({"ok": 1}, got)
+        self.assertEqual(3, len(calls), "نداءان مُمهَلان ثم نجاح على المفتاح نفسه")
+        self.assertFalse(c.dead)
+
+    def test_persistent_429_finally_kills_the_key(self):
+        def fake_call(self, model, key, parts, json_mode):
+            raise urllib.error.HTTPError("u", 429, "quota", {}, None)
+
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(llm, "KEYS_ENV", "K1"), \
+             mock.patch.object(llm.Client, "_call", fake_call), mock.patch.object(llm, "THROTTLE_SLEEP", 0.0), \
+             mock.patch.object(llm, "USAGE", llm.Path(os.devnull)):
+            c = llm.Client(["gemini-3.6-flash"])
+            with self.assertRaises(llm.Exhausted):
+                c.ask("س")
+        self.assertTrue(c.dead)
 
 
 class ExhaustedNamesTheCauseTest(unittest.TestCase):
