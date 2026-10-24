@@ -166,7 +166,10 @@ jobs:
             git commit \
               -m "خطُّ المصنع اليوميّ ($(date -u +%F)) — استخراجٌ وتحكيمٌ وتعاضدٌ وترجمة" \
               -m "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
-            git pull --rebase --autostash origin main || true
+            # ⛔ شوطان متتابعان يكتبان `ops/out/last_run.md` فيتعارضان عند إعادة الأساس ويضيع إيداعُ الثاني
+            #    («Everything up-to-date»، وقع 2026-10-24 في الشوط 40132635038): عند التعارض تُؤخذ نسخةُ هذا
+            #    الشوط (`-X theirs` في إعادة الأساس = الإيداعُ المعاد)؛ ملفّاتُ الدعاوى إلحاقيّةٌ فلا تتعارض
+            git pull --rebase --autostash -X theirs origin main || { git rebase --abort 2>/dev/null || true; git pull --no-rebase --no-edit -X ours origin main || true; }
             git push origin HEAD:main
           fi
 
