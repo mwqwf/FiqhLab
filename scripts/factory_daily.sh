@@ -97,7 +97,9 @@ if want extract; then
 X_PACK="$PACK"
 X_SOURCE="${FIQHLAB_SOURCE:-src:al-mughni}"
 X_KITAB="${FIQHLAB_KITAB:-كتاب الفرائض}"
-x_flags=()
+# حجمُ القطعة صفحتان افتراضاً (كان 4): قطعةٌ أصغر تُكتب أسرع فلا يضيع عملُها إن قطع السقفُ الشوط (2026-10-24)
+X_CHUNK="${FIQHLAB_CHUNK:-2}"
+x_flags=("$X_CHUNK")
 [ -n "${FIQHLAB_SCOPE:-}" ] && x_flags+=("--scope=$FIQHLAB_SCOPE")
 [ -n "${FIQHLAB_LEAVES:-}" ] && x_flags+=("--leaves=$FIQHLAB_LEAVES")
 x_slug=$(printf '%s' "${X_SOURCE#src:}" | tr -c 'a-z0-9\n' '_')

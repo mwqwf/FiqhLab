@@ -50,7 +50,7 @@ USAGE = Path(__file__).resolve().parents[1] / "store" / "llm_usage.jsonl"  # س�
 #    والحدُّ مشتركٌ فالمرورُ على المفاتيح عبث ⇒ القفزةُ 0.2ث والجولةُ 10ث وأربعُ جولاتٍ ثم الاحتياطُ من عائلةٍ أخرى.)
 THROTTLE_SLEEP = float(os.environ.get("FIQHLAB_429_SLEEP", "0.2"))
 THROTTLE_ROUND_SLEEP = float(os.environ.get("FIQHLAB_429_ROUND_SLEEP", "10"))
-THROTTLE_ROUNDS = int(os.environ.get("FIQHLAB_429_ROUNDS", "4"))
+THROTTLE_ROUNDS = int(os.environ.get("FIQHLAB_429_ROUNDS", "2"))   # قِيس: Gemma تجيب ~1/دقيقة فالاحتياطُ أولى من الانتظار
 
 # مزوّدون مجانيّون بلا بطاقة (D-052). `kind`: شكلُ الطلب — `gemini` الأصليّ، أو المتوافقُ مع
 # OpenAI الذي تتكلّمه البقيّةُ كلُّها. و`url` دالّةٌ لأن حسابَ Cloudflare جزءٌ من عنوانه.
