@@ -1,0 +1,236 @@
+{
+ "what": "quran",
+ "pack": "faraid",
+ "seed": 2411,
+ "tool": "vf1",
+ "items": {
+  "s001": {
+   "kind": "not_quran",
+   "summary": "الا نعيميا ومحمد بن سالم فانهما قالا في عمة وبنت عمة المال بينهما نصفين"
+  },
+  "s002": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 286, \"قوله تعالي «يوصيكم الله في اولادكم للذ كر مثل حظ الانثيين»\", \"qawl:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn.other.2\"]",
+   "summary": "قوله تعالى «يوصيكم الله في أولادكم للذ كر مثل حظ الانثيين»"
+  },
+  "s003": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 6, \"قول الله سبحانه ( ان امرو هلك ليس له ولد وله اخت فلها نصف ماترك )\", \"qawl:faraid.b6.tasib_al_akhawat_maa_al_banat.other.2\"]",
+   "summary": "قول الله سبحانه ( ان امرؤ هلك ليس له ولد وله اخت فلها نصف ماترك )"
+  },
+  "s004": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 4, \"قول الله تعالي ( وان كان رجل يورث كلاله او امراه وله اخ او اخت فلكل واحد منهما السدس، فان كانوا اكثر من ذلك فهم شركاء في الثلث )\", \"qawl:faraid.b2.hajb_ikwah_al_um.other.2\"]",
+   "summary": "قول الله تعالى ( وان كان رجل يورث كلالة أو امرأة وله أخ أو أخت فلكل واحد منهما ا"
+  },
+  "s005": {
+   "kind": "other_page",
+   "summary": "وهو يورثها ان لم يكن لها ولد"
+  },
+  "s006": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 167, \"قول الله تعالي ( والذين كفروا بعضهم اولياء بعض )\", \"qawl:faraid.b166.inheritance_different_kufr_religions.hanafi.2\"]",
+   "summary": "قول الله تعالى ( والذين كفروا بعضهم أولياء بعض )"
+  },
+  "s007": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 303, \"وقوله تعالي « والذين عاقدت ايمانكم فاتوهم نصيبهم»\", \"qawl:faraid.b301.wala_al_islam_ala_yadayh.other.2\"]",
+   "summary": "وقوله تعالى « والذين عاقدت ايمانكم فآتوهم نصيبهم»"
+  },
+  "s008": {
+   "kind": "flip",
+   "summary": "(وان كانوا اخوة رجالا ونساء فلذكر مثل حظ الانثيين )"
+  },
+  "s009": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 83, \"قول الله تعالي ( واولوا الارحام بعضهم اولي ببعض في كتاب الله )\", \"qawl:faraid.b82.mirath_dhawi_al_arham.hanbali\"]",
+   "summary": "قول الله تعالى ( وأولوا الارحام بعضهم أولى ببعض في كتاب الله )"
+  },
+  "s010": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 298, \"قوله تعالي « فان لم يكن له ولد\", \"qawl:faraid.b298.miraath_walad_al_mulaana.maliki.2\"]",
+   "summary": "قوله تعالى « فان لم يكن له ولد"
+  },
+  "s011": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 284, \"فقوله تعالي «واولوا الارحام بعضهم اولي ببعض»\", \"qawl:faraid.b283.sifat_tawrith_dhawi_al_arham.other.2\"]",
+   "summary": "فقوله تعالى «وأولوا الارحام بعضهم أولى ببعض»"
+  },
+  "s012": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 295, \"لقوله تعالي « ولن يجعل الله للكافرين علي المومنين سبيلا »\", \"qawl:faraid.b295.al_radd_ala_dhawi_al_furood.other\"]",
+   "summary": "لقوله تعالى « ولن يجعل الله للكافرين على المؤمنين سبيلا »"
+  },
+  "s013": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 287, \"لقوله تعالي ( ولا بويه لكل واحد منهما السدس مما ترك ان كان له ولد)\", \"qawl:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith.other\"]",
+   "summary": "لقوله تعالى ( ولا بويه لكل واحد منهما السدس مما ترك ان كان له ولد)"
+  },
+  "s014": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 285, \"قوله تعالي « يوصيكم الله في اولادكم للذ كر مثل حظ الاثنين »\", \"qawl:faraid.b6.fard_al_ibnatain.other.3\"]",
+   "summary": "قوله تعالى « يوصيكم الله في أولادكم للذ كر مثل حظ الاثنين »"
+  },
+  "s015": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 22, \"قول الله تعالي (وان كان رجل يورث كلاله او امراه وله اخ او اخت فلكل واحد منهما السدس فان كانوا اكثر من ذلك فهم شركاء في الثلث)\", \"qawl:faraid.b22.al_masala_al_himariyya.hanbali\"]",
+   "summary": "قول الله تعالى (وان كان رجل يورث كلالة أو امرأة وله أخ أو أخت فلكل واحد منهما ال"
+  },
+  "s016": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 284, \"وقوله تعالي «للرجال نصيب مما ترك الوالدان والاقربون»\", \"qawl:faraid.b283.sifat_tawrith_dhawi_al_arham.other.2\"]",
+   "summary": "وقوله تعالى «للرجال نصيب مما ترك الوالدان والأقربون»"
+  },
+  "s017": {
+   "kind": "other_page",
+   "summary": "قول الله تعالى ( وان كان رجل يورث كلالة أو امرأة وله أخ أو أخت فلكل واحد منهما ا"
+  },
+  "s018": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 285, \"قوله تعالي « فان كن نساء فوق اثنتين فلهن ثلثا مترك »\", \"qawl:faraid.b6.fard_al_ibnatain.other.3\"]",
+   "summary": "قوله تعالى « فان كن نساء فوق اثنتين فلهن ثلثا مترك »"
+  },
+  "s019": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 287, \"لقوله تعالي ( فان كان له اخوه فلامه السدس)\", \"qawl:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith.other\"]",
+   "summary": "لقوله تعالى ( فان كان له اخوة فلامه السدس)"
+  },
+  "s020": {
+   "kind": "flip",
+   "summary": "اثنتين فلهن ثلثا ما ترك"
+  },
+  "s021": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 46, \"قول الله تعالي ( والو الارحام بعضهم اولي ببعض في كتاب الله )\", \"qawl:faraid.b46.radd_ala_ahl_al_furood.hanafi\"]",
+   "summary": "قول الله تعالى ( وألو الارحام بعضهم أولى ببعض في كتاب الله )"
+  },
+  "s022": {
+   "kind": "flip",
+   "summary": "قوله تعالى : « ولكل جعلنا موالى مما ترك الوالدان والاقربون»"
+  },
+  "s023": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 289, \"قوله تعالي (ان امرو هلك ليس له ولد وله اخت)\", \"qawl:faraid.b289.mirath_al_ukht_maa_al_bint.zahiri\"]",
+   "summary": "قوله تعالى (إن امرؤ هلك ليس له ولد وله اخت)"
+  },
+  "s024": {
+   "kind": "not_quran",
+   "summary": "واليه ذهب أحمد وبه قال أهل المدينة وأهل الشام والثوري والأوزاعي والنخعي والحجاج "
+  },
+  "s025": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 8, \"لقول الله تعالي ( فان كن نساء فوق اثنتين فهن ثلثا ما ترك )\", \"qawl:faraid.b6.fard_al_ibnatain.other.3\"]",
+   "summary": "لقول الله تعالى ( فان كن نساء فوق اثنتين فهن ثلثا ما ترك )"
+  },
+  "s026": {
+   "kind": "flip",
+   "summary": "إن كان لكم ولد فلهن الثمن"
+  },
+  "s027": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 303, \"قوله تعالي : « ولكل جعلنا موالي مما ترك الوالدان والاقربون»\", \"qawl:faraid.b301.wala_al_islam_ala_yadayh.other.2\"]",
+   "summary": "قوله تعالى : « ولكل جعلنا موالى مما ترك الوالدان والاقربون»"
+  },
+  "s028": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 12, \"قول الله تعالي ( فان كن نساء فوق اثنتين فلهن ثلثا ما ترك وان كانت واحده فلها النصف)\", \"qawl:faraid.b10.fard_banat_alibn_ma_albint.other\"]",
+   "summary": "قول الله تعالى ( فان كن نساء فوق اثنتين فلهن ثلثا ما ترك وان كانت واحدة فلها الن"
+  },
+  "s029": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 17, \"لقول الله تعالي ( فان لم يكن له ولد وورثه ابواه فلامه الثلث )\", \"qawl:faraid.b14.mirath_al_ab_al_sudus_ma_al_walad_al_dhakar.other\"]",
+   "summary": "لقول الله تعالى ( فان لم يكن له ولد وورثه أبواه فلامه الثلث )"
+  },
+  "s030": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 21, \"قوله تعالي ( فان لم يكن له ولد وورثه ابواه فلامه الثلث )\", \"qawl:faraid.b18.umariyatan_mother_share.other.4\"]",
+   "summary": "قوله تعالى ( فان لم يكن له ولد وورثه أبواه فلأمه الثلث )"
+  },
+  "s031": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 287, \"لقوله تعالي ( وورثه ابواه فلامه الثلث)\", \"qawl:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith.other\"]",
+   "summary": "لقوله تعالى ( وورثه أبواه فلامه الثلث)"
+  },
+  "s032": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 24, \"لقول الله تعالي ( فهم شركاء في الثلث )\", \"qawl:faraid.b22.taswiyat_awlad_al_um_fi_al_mirath.hanbali\"]",
+   "summary": "لقول الله تعالى ( فهم شركاء في الثلث )"
+  },
+  "s033": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 304, \"قوله تعالي (ولن يجعل الله للكافرين علي المومنين سبيلا)\", \"qawl:faraid.b304.itlaq_wala_al_abd_al_muslim_al_mutaq_min_nasrani.other\"]",
+   "summary": "قوله تعالى (ولن يجعل الله للكافرين على المؤمنين سبيلا)"
+  },
+  "s034": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 47, \"كقوله تعالي ( ولا بويه لكل واحد منهما السدس مما ترك ان كان له ولد )\", \"qawl:faraid.b46.radd_ala_ahl_al_furood.shafii\"]",
+   "summary": "كقوله تعالى ( ولا بويه لكل واحد منهما السدس مما ترك ان كان له ولد )"
+  },
+  "s035": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 10, \"قول الله تعالي ( يوصيكم الله في اولادكم للذكر مثل حظ الاثنين )\", \"qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other\"]",
+   "summary": "قول الله تعالى ( يوصيكم الله في أولادكم للذكر مثل حظ الاثنين )"
+  },
+  "s036": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 192, \"قوله تعالي ( فان كان لمن ولد فلكم الربع مماتركن\", \"qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other\"]",
+   "summary": "قوله تعالى ( فان كان لمن ولد فلكم الربع مماتركن"
+  },
+  "s037": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 7, \"قول الله عز وجل ( يوصيكم الله في اولادكم للذكر مثل حظ الانثيين فان كن نساء فوق اثنتين فلهن ثلثا ما ترك )\", \"qawl:faraid.b6.banat_al_ibn_manzilat_al_banat.other\"]",
+   "summary": "قول الله عز وجل ( يوصيكم الله في أولادكم للذكر مثل حظ الانثيين فان كن نساء فوق ا"
+  },
+  "s038": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 192, \"وقوله تعالي ( ولا بويه لكل واحد منهما السدس مما ترك ان كان له ولد )\", \"qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other\"]",
+   "summary": "وقوله تعالى ( ولا بويه لكل واحد منهما السدس مما ترك إن كان له ولد )"
+  },
+  "s039": {
+   "kind": "not_quran",
+   "summary": "واختلفوا فى أطول زمان الحمل الذي يلحق به بالوالد الولد فقال مالك خمس سنين"
+  },
+  "s040": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 287, \"قوله تعالي ( فان كان له اخوه )\", \"qawl:faraid.b286.tasib_al_ab_inda_adam_al_far_al_warith.other\"]",
+   "summary": "قوله تعالى ( فان كان له اخوة )"
+  },
+  "s041": {
+   "kind": "not_quran",
+   "summary": "الا ابن عباس فانه روى عنه أنه قال أءال الفرائض عمر بن الخطاب وايم الله لو قدم من"
+  },
+  "s042": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 17, \"لقول الله تعالي ( ولابويه لكل واحد منهما السدس مما ترك ان كان له ولد )\", \"qawl:faraid.b14.mirath_al_ab_al_sudus_ma_al_walad_al_dhakar.other\"]",
+   "summary": "لقول الله تعالى ( ولأبويه لكل واحد منهما السدس مما ترك ان كان له ولد )"
+  },
+  "s043": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 3, \"قول الله تعالي ( يستفتونك قل الله يفتيكم في الكلاله ان امرو هلك ليس له ولد وله اخت فلها نصف ما ترك وهو يورثها ان لم يكن لها ولد )\", \"qawl:faraid.b2.hajb_al_ikwah_bil_ibn_wa_al_ab.other\"]",
+   "summary": "قول الله تعالى ( يستفتونك قل الله يفتيكم في الكلالة ان امرؤ هلك ليس له ولد وله أ"
+  },
+  "s044": {
+   "kind": "other_page",
+   "summary": "قول الله سبحانه ( ان امرؤ هلك ليس له ولد وله اخت فلها نصف ماترك )"
+  },
+  "s045": {
+   "kind": "other_page",
+   "summary": "قول الله تعالى ( يستفتونك قل الله يفتيكم في الكلالة ان امرؤ هلك ليس له ولد وله أ"
+  },
+  "s046": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 47, \"قول الله تعالي ( واولوا الارحام بعضهم اولي ببعض في كتاب الله )\", \"qawl:faraid.b46.radd_ala_ahl_al_furood.hanbali\"]",
+   "summary": "قول الله تعالى ( وأولوا الارحام بعضهم أولى ببعض في كتاب الله )"
+  },
+  "s047": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:bidayat-al-mujtahid\", 301, \"لقوله تعالي « يا ايها الناس انا خلقناكم من ذكر وانثي»\", \"qawl:faraid.b301.ilhaq_al_walad_bi_rajulayni.maliki\"]",
+   "summary": "لقوله تعالى « يا أيها الناس انا خلقناكم من ذكر وأنثى»"
+  },
+  "s048": {
+   "kind": "real",
+   "ident": "[\"cue\", \"src:al-mughni\", 11, \"لقول الله تعالي ( وان كانت واحده فلها النصف )\", \"qawl:faraid.b10.fard_albint_alalwahida.other\"]",
+   "summary": "لقول الله تعالى ( وان كانت واحدة فلها النصف )"
+  }
+ }
+}

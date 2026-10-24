@@ -39,6 +39,37 @@ CANDIDATES = ROOT / "qa" / "hadith_candidates.jsonl"
 REJECTED = "حديثٌ ساقه المؤلف لم يوافق عليه الحكّام"
 VERSION = "hadith.v1"
 
+
+class Spec:
+    """مواصفةُ نوع الدليل: الحديثُ هنا، والقرآنُ في `quran_dalil.py` — الورقةُ والتطبيقُ والصفوفُ واحدة."""
+    name = "hadith"                     # اسمُ الملفّ والمعرّف: claims/<pack>/hadith.<src>.jsonl · dalil:<pack>.hadith.…
+    dalil_kind = "hadith"
+    candidates = CANDIDATES
+    rejected = REJECTED
+    version = VERSION
+    forged_what = "hadith"
+    not_dalil_marker: str = ""          # يُملأ بعد تعريف _SALLA
+
+    @staticmethod
+    def ref(r: dict) -> str:
+        return f"{r['source_id']}#p{r['page']}"
+
+    @staticmethod
+    def statement(r: dict) -> str:
+        return (f"استدلّ المؤلف لهذا القول بحديثٍ ساقه: {KIND_AR[r['kind']]}"
+                + (f" — عن {r['narrator']}" if r.get("narrator") else ""))
+
+    @staticmethod
+    def brief() -> str:
+        return HADITH_BRIEF.format(date=__import__("time").strftime("%Y-%m-%d"))
+
+    @staticmethod
+    def shown_claim() -> str:
+        return "ساق المؤلفُ هذا الحديثَ أو الأثرَ دليلاً للقول المذكور في هذه المسألة بعينها"
+
+
+HADITH = Spec()
+
 # ── الصيغ (بعد التطبيع: الهمزات والتاء المربوطة والألف المقصورة موحّدة) ──────────────────────
 _SALLA = r"(?:صلى الله عليه وسلم|صلي الله عليه وسلم|ﷺ|عليه السلام|عليه الصلاه والسلام)"
 _NABI = r"(?:رسول الله|النبي|نبي الله)"
@@ -67,6 +98,7 @@ MAX_MATN_WORDS = 40
 MIN_MATN_WORDS = 2
 # أسماءُ الكتب كما في `Source.madhhab`: قولُ «ولنا» في المغني قولُ الحنابلة
 _WA_LANA = re.compile(r"(?<!\S)ولنا(?!\S)")
+HADITH.not_dalil_marker = _SALLA + r"|رو[يى]|حديث"
 
 KIND_AR = {"qala": "قال رسول الله ﷺ", "qawluhu": "قوله ﷺ", "rawa": "روى فلانٌ عن النبي ﷺ", "an": "عن فلانٍ عن النبي ﷺ",
            "ref": "حديثُ فلانٍ (إحالةٌ بالاسم)"}
@@ -192,12 +224,13 @@ def hadith_ident(r: dict) -> str:
     return _sb.ident([r["kind"], r["source_id"], r["page"], r["excerpt"], r.get("qawl_id")])
 
 
-def hadith_rows(r: dict, *, pack: str, vmodel: str, run: str, verdict: dict | None = None) -> list[dict]:
-    """صفوفُ حديثٍ **أجمع الحكّامُ عليه**: موضعٌ (جملةُ المؤلف) ودليلٌ ومتنٌ نصّاً واستدلالٌ ودعوى R1."""
+def hadith_rows(r: dict, *, pack: str, vmodel: str, run: str, verdict: dict | None = None,
+                spec: Spec = HADITH) -> list[dict]:
+    """صفوفُ دليلٍ **أجمع الحكّامُ عليه**: موضعٌ (جملةُ المؤلف) ودليلٌ ومتنٌ نصّاً واستدلالٌ ودعوى R1."""
     source_id, excerpt, page = r["source_id"], r["excerpt"], r["page"]
     lid = "loc:" + _h(source_id, page, excerpt)
     shown = r.get("shown") or excerpt
-    did = f"dalil:{pack}.hadith.{_h(source_id, page, excerpt, n=12)}"
+    did = f"dalil:{pack}.{spec.name}.{_h(source_id, page, excerpt, n=12)}"
     iid = f"istidlal:{r['qawl_id'].split(':', 1)[1]}.{_h(did, n=8)}"
     cid = "claim:" + _h(lid, "dalil", r["qawl_id"], did)
     wajh = f"text:wajh.{did.split(':', 1)[1]}"
@@ -205,14 +238,13 @@ def hadith_rows(r: dict, *, pack: str, vmodel: str, run: str, verdict: dict | No
     rows: list[dict] = [
         {"entity": "Locus", "id": lid, "source_id": source_id, "path": r["path"], "page": page,
          "excerpt": shown, "excerpt_hash": excerpt_hash(shown)},
-        {"entity": "Dalil", "id": did, "kind": "hadith", "ref": f"{source_id}#p{page}", "text_locus": lid},
+        {"entity": "Dalil", "id": did, "kind": spec.dalil_kind, "ref": spec.ref(r), "text_locus": lid},
         {"entity": "Text", "id": f"{wajh}.ar", "key": wajh, "owner_ref": did, "kind": "wajh", "lang": "ar",
          "level": "student", "body": r.get("matn_shown") or r["matn"], "provenance": "machine+verified",
-         "source_lang": "ar"},
+         "source_lang": "ar", **({"quran_spans": r["matn_spans"]} if r.get("matn_spans") else {})},
         {"entity": "Claim", "id": cid, "kind": "dalil", "subject_ref": iid,
-         "statement": f"استدلّ المؤلف لهذا القول بحديثٍ ساقه: {KIND_AR[r['kind']]}"
-                      + (f" — عن {r['narrator']}" if r.get("narrator") else ""),
-         "locus_ids": [lid], "extractor": {"model": "harvest", "version": VERSION, "run": run},
+         "statement": spec.statement(r),
+         "locus_ids": [lid], "extractor": {"model": "harvest", "version": spec.version, "run": run},
          "verifier": {"models": [vmodel], "agree": True}, "trust": "R1", "status": "active"},
         {"entity": "Istidlal", "id": iid, "qawl_id": r["qawl_id"], "dalil_id": did, "wajh_key": wajh, "claims": [cid]},
     ]
@@ -224,20 +256,20 @@ def _have(c) -> set[str]:
     return {i["id"] for i in c.of("Istidlal")}
 
 
-def _askable(r: dict, c, have: set[str]) -> bool:
+def _askable(r: dict, c, have: set[str], spec: Spec = HADITH) -> bool:
     if r["scope"] != "qawl" or not r.get("matn"):
         return False
-    did = f"dalil:{r['masala_id'].split(':', 1)[1].split('.', 1)[0]}.hadith.{_h(r['source_id'], r['page'], r['excerpt'], n=12)}"
+    did = f"dalil:{r['masala_id'].split(':', 1)[1].split('.', 1)[0]}.{spec.name}.{_h(r['source_id'], r['page'], r['excerpt'], n=12)}"
     iid = f"istidlal:{r['qawl_id'].split(':', 1)[1]}.{_h(did, n=8)}"
     return iid not in have and c.entities.get(r["qawl_id"], {}).get("status", "active") == "active"
 
 
-def pending(pack: str, candidates: Path = CANDIDATES, root: Path = ROOT) -> list[dict]:
+def pending(pack: str, candidates: Path = CANDIDATES, root: Path = ROOT, spec: Spec = HADITH) -> list[dict]:
     c = load(root / "claims")
     have = _have(c)
     todo = [json.loads(ln) for ln in candidates.read_text(encoding="utf-8").splitlines() if ln.strip()] \
         if candidates.exists() else []
-    return [r for r in todo if _askable(r, c, have) and r["masala_id"].startswith(f"masala:{pack}.")]
+    return [r for r in todo if _askable(r, c, have, spec) and r["masala_id"].startswith(f"masala:{pack}.")]
 
 
 HADITH_BRIEF = """# تعليمات الحَكَم الأعمى — ورقة «الحديث دليلاً» ({date})
@@ -268,14 +300,15 @@ def _qawl_label(c, qid: str, holders: dict[str, str], hukm_ar: dict[str, str]) -
 
 
 def export_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
-                 store: Path | None = None, seed: int = 2310, forged: int = 12, limit: int = 0) -> dict:
+                 store: Path | None = None, seed: int = 2310, forged: int = 12, limit: int = 0,
+                 spec: Spec = HADITH) -> dict:
     """ورقةُ الحديث العمياء: المرشّحاتُ المنتظرة + مزوّراتٌ حتميّةٌ من ثلاثة أنواع بالتناوب."""
     import random
     c = load(root / "claims")
     titles = {s["id"]: s["title"] for s in c.of("Source")}
     questions = {t["owner_ref"]: t["body"] for t in c.of("Text") if t.get("kind") == "question" and t["lang"] == "ar"}
     holders, hukm_ar = _terms(c, "madhhab"), _terms(c, "hukm")
-    real = pending(pack, candidates, root)
+    real = pending(pack, candidates, root, spec)
     if limit:
         real = real[:limit]
     if not real:
@@ -294,7 +327,8 @@ def export_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT, can
                 "question": questions.get(r["masala_id"], r["masala_id"]),
                 "qawl": _qawl_label(c, r["qawl_id"], holders, hukm_ar),
                 "excerpt": r.get("shown") or r["excerpt"], "matn": r.get("matn_shown") or r.get("matn", ""),
-                "claim": "ساق المؤلفُ هذا الحديثَ أو الأثرَ دليلاً للقول المذكور في هذه المسألة بعينها",
+                **({"ref": r["ref"]} if r.get("ref") else {}),
+                "claim": spec.shown_claim(),
                 "context": ctx(r["source_id"], r["page"])}
 
     real_ids = {hadith_ident(r) for r in real}
@@ -329,33 +363,33 @@ def export_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT, can
             turn += 1
             strays.append(shown(dict(r, source_id=s, page=p, masala_id=m, qawl_id=qawl_of_m[m])))
     # ٣) ليس حديثاً: قولُ فقيهٍ من الصفحة نفسها يُدّعى حديثاً ساقه المؤلف
-    plain = [x for x in loci if len(x[3].split()) >= 5 and not re.search(_SALLA + r"|رو[يى]|حديث", normalize(x[3]))]
+    plain = [x for x in loci if len(x[3].split()) >= 5 and not re.search(spec.not_dalil_marker, normalize(x[3]))]
     rnd.shuffle(plain)
     mute = [shown({"source_id": s, "page": p, "masala_id": m, "qawl_id": qawl_of_m.get(m, ""), "excerpt": ex,
                    "shown": ex, "matn": ex, "matn_shown": ex}) for s, p, m, ex in plain if m in qawl_of_m]
-    made = _sb._round_robin({"flip": flips, "other_page": strays, "not_hadith": mute}, forged)
+    made = _sb._round_robin({"flip": flips, "other_page": strays, f"not_{spec.forged_what}": mute}, forged)
     if len(made) < min(forged, 4):
         raise SystemExit(f"✗ تعذّر بناءُ {forged} مزوّرة (بُني {len(made)}) — لا ورقةَ بلا مسطرة")
-    brief = HADITH_BRIEF.format(date=__import__("time").strftime("%Y-%m-%d"))
-    res = _sb.write_sheet(out, key_path, items + made, what="hadith", pack=pack, seed=seed, brief=brief)
-    print(f"✓ ورقةُ الحديث العمياء: {res['real']} حقيقيّ + {res['forged']} مزوّرة ⇐ {out}")
+    res = _sb.write_sheet(out, key_path, items + made, what=spec.name, pack=pack, seed=seed, brief=spec.brief())
+    print(f"✓ ورقةُ {spec.name} العمياء: {res['real']} حقيقيّ + {res['forged']} مزوّرة ⇐ {out}")
     return res
 
 
-def apply_decisions(pack: str, decide, *, candidates: Path = CANDIDATES, root: Path = ROOT) -> dict:
-    """يكتب المجمَعَ عليه (Dalil · Text · Istidlal · Claim) في `claims/<pack>/hadith.<slug>.jsonl`، وغيرَه إلى الطابور."""
+def apply_decisions(pack: str, decide, *, candidates: Path = CANDIDATES, root: Path = ROOT,
+                    spec: Spec = HADITH) -> dict:
+    """يكتب المجمَعَ عليه (Dalil · Text · Istidlal · Claim) في `claims/<pack>/<spec>.<slug>.jsonl`، وغيرَه إلى الطابور."""
     from .extract import append, dedupe
     c = load(root / "claims")
     have = _have(c)
     queue = root / "qa" / "review_queue.jsonl"
-    judged = {q.get("excerpt") for q in _sb._queued(queue) if q.get("why") == REJECTED}
+    judged = {q.get("excerpt") for q in _sb._queued(queue) if q.get("why") == spec.rejected}
     rows_of: dict[str, list[dict]] = {}
     stats = {"asked": 0, "accepted": 0, "rejected": 0, "skipped": 0}
     todo = [json.loads(ln) for ln in candidates.read_text(encoding="utf-8").splitlines() if ln.strip()] \
         if candidates.exists() else []
     lifted: set[str] = set()
     for r in todo:
-        if not _askable(r, c, have):
+        if not _askable(r, c, have, spec):
             stats["skipped"] += 1
             continue
         got = decide(r)
@@ -367,27 +401,27 @@ def apply_decisions(pack: str, decide, *, candidates: Path = CANDIDATES, root: P
         if not ok:
             stats["rejected"] += 1
             if r["excerpt"] not in judged:
-                append(queue, {"why": REJECTED, "masala": r["masala_id"], "qawl": r["qawl_id"], "excerpt": r["excerpt"],
+                append(queue, {"why": spec.rejected, "masala": r["masala_id"], "qawl": r["qawl_id"], "excerpt": r["excerpt"],
                                "verifier": v, "model": vmodel})
             continue
         stats["accepted"] += 1
         if r["excerpt"] in judged:
             lifted.add(r["excerpt"])
         slug = r["source_id"].split(":", 1)[1].replace("-", "_")
-        rows = hadith_rows(r, pack=pack, vmodel=vmodel, run=f"hadith.{slug}", verdict=v)
+        rows = hadith_rows(r, pack=pack, vmodel=vmodel, run=f"{spec.name}.{slug}", verdict=v, spec=spec)
         have.add(rows[-1]["id"])
         rows_of.setdefault(slug, []).extend(rows)
     for slug, rows in rows_of.items():
-        f = root / "claims" / pack / f"hadith.{slug}.jsonl"
+        f = root / "claims" / pack / f"{spec.name}.{slug}.jsonl"
         old = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()] if f.exists() else []
         f.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in dedupe(old + rows)), encoding="utf-8")
     if lifted:
-        _sb._unqueue(queue, REJECTED, lambda q: q.get("excerpt") in lifted)
+        _sb._unqueue(queue, spec.rejected, lambda q: q.get("excerpt") in lifted)
     # ⛔ المدوّنةُ تُفحص بعد الكتابة: خطأٌ جديدٌ يُردّ ويُرفع
     c2 = load(root / "claims")
     if c2.errors:
         for slug in rows_of:
-            f = root / "claims" / pack / f"hadith.{slug}.jsonl"
+            f = root / "claims" / pack / f"{spec.name}.{slug}.jsonl"
             keep = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
             new_ids = {x.get("id") for x in rows_of[slug]}
             f.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in keep if x.get("id") not in new_ids),
@@ -397,14 +431,15 @@ def apply_decisions(pack: str, decide, *, candidates: Path = CANDIDATES, root: P
 
 
 def apply_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
-                threshold: float = _sb.PANEL_THRESHOLD, min_judges: int = _sb.PANEL_MIN, dry_run: bool = False) -> dict:
-    rep, report_path = _sb.run_panel(sheet_dir, key_path, "hadith", threshold, min_judges)
+                threshold: float = _sb.PANEL_THRESHOLD, min_judges: int = _sb.PANEL_MIN, dry_run: bool = False,
+                spec: Spec = HADITH) -> dict:
+    rep, report_path = _sb.run_panel(sheet_dir, key_path, spec.name, threshold, min_judges)
     if not rep["pass"] or dry_run:
         if rep["pass"]:
             print("✓ (تجربة) " + ", ".join(f"{d['id']}: {'قبول' if d['ok'] else 'طابور'}" for d in rep["decisions"].values()))
         return _sb.finish_panel(rep, report_path, None, dry_run)
-    stats = apply_decisions(pack, _sb.panel_decide(rep, hadith_ident), candidates=candidates, root=root)
-    print(f"✓ طُبّقت ورقةُ الحديث: {stats}")
+    stats = apply_decisions(pack, _sb.panel_decide(rep, hadith_ident), candidates=candidates, root=root, spec=spec)
+    print(f"✓ طُبّقت ورقةُ {spec.name}: {stats}")
     return _sb.finish_panel(rep, report_path, stats, False)
 
 
