@@ -36,6 +36,11 @@ VERIFIER = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]  # عائلة أخرى: اس
 KEYS_ENV = os.environ.get("FIQHLAB_KEYS", "")
 DEFAULT_KEYS_FILE = Path.home() / ".claude/skills/video-factory/keys.txt"
 USAGE = Path(__file__).resolve().parents[1] / "store" / "llm_usage.jsonl"  # سجل التكلفة (M3.8)
+# ⛔ 429 **تمهّلٌ لا موت** (قِيس 2026-10-24، الشوط 40131871609): حدُّ Gemma الدقيقيّ مع أربعة أشطارٍ متوازية
+#    كان يُميت كلَّ مفتاحٍ عند أوّل 429 فيُرفع `Exhausted` بعد 18 نداءً وتضيع قطعُ الاستخراج كلُّها بلا كتابة.
+#    فصار المفتاحُ ينام (THROTTLE_SLEEP ثانية تتضاعف حتى 60) ويُعاد حتى THROTTLE_MAX مرّات، ثم يموت.
+THROTTLE_SLEEP = float(os.environ.get("FIQHLAB_429_SLEEP", "20"))
+THROTTLE_MAX = int(os.environ.get("FIQHLAB_429_MAX", "4"))
 
 # مزوّدون مجانيّون بلا بطاقة (D-052). `kind`: شكلُ الطلب — `gemini` الأصليّ، أو المتوافقُ مع
 # OpenAI الذي تتكلّمه البقيّةُ كلُّها. و`url` دالّةٌ لأن حسابَ Cloudflare جزءٌ من عنوانه.
@@ -162,6 +167,7 @@ class Client:
         self.keys = self.by_provider.get("gemini") or []
         self.k = 0
         self.dead: set[tuple[int, str]] = set()
+        self.throttled: dict[tuple[int, str], int] = {}   # عدّادُ 429 لكلّ (مفتاح، نموذج)
 
     def _keys(self, model: str) -> list[str]:
         return self.by_provider.get(split_model(model)[0]) or []
@@ -222,7 +228,7 @@ class Client:
         why: dict[str, str] = {}
         for group in (g for g in (self.primary, self.backup) if g):
             attempts = [(m, i) for m in group for i in range(len(self._keys(m)))]
-            for step in range(len(attempts) * 2):
+            for step in range(len(attempts) * (2 + THROTTLE_MAX)):
                 model, i = attempts[(self.k + step) % len(attempts)]
                 if (i, model) in self.dead:
                     continue
@@ -237,7 +243,14 @@ class Client:
                     return (parse_json(text) if json_mode else text), model
                 except urllib.error.HTTPError as e:
                     why[model] = f"HTTP {e.code} {_redact(_body(e), self._keys(model))}"
-                    if e.code in (400, 401, 403, 404, 429):
+                    if e.code == 429:
+                        n = self.throttled.get((i, model), 0) + 1
+                        self.throttled[(i, model)] = n
+                        if n > THROTTLE_MAX:
+                            self.dead.add((i, model))     # حصّةٌ يوميّة نفدت لا حدٌّ دقيقيّ
+                        else:
+                            time.sleep(min(60.0, THROTTLE_SLEEP * (2 ** (n - 1))))
+                    elif e.code in (400, 401, 403, 404):
                         self.dead.add((i, model))
                     elif e.code >= 500:
                         time.sleep(3)   # زحامٌ عابر لا يُميت المفتاح

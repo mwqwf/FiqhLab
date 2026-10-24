@@ -35,6 +35,12 @@
     <string name="names_more">%1$s, %2$s</string>
     <string name="names_last">%1$s and %2$s</string>
     <string name="khilaf_unformulated">Other opinions on this question have not yet been stated here as a single ruling; this list is not exhaustive.</string>
+    <string name="matrix_open">Comparison table across schools</string>
+    <string name="matrix_open_detail">Questions as rows, schools as columns — reported, not adjudicated</string>
+    <string name="matrix_title">Comparison: %1$s</string>
+    <string name="matrix_masala">Question</string>
+    <string name="matrix_not_entered">—</string>
+    <string name="matrix_note">Each cell is the school\'s ruling as entered from the sources; “—” means no opinion of that school has been entered yet, not that it has none. Tap a question for its sources and evidence.</string>
     <string name="opinions">Opinions</string>
     <string name="rationale">Rationale: %1$s</string>
     <string name="dalil_cited">Evidence as cited by the author: %1$s</string>

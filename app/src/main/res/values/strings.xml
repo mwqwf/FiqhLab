@@ -35,6 +35,12 @@
     <string name="names_more">%1$s و%2$s</string>
     <string name="names_last">%1$s و%2$s</string>
     <string name="khilaf_unformulated">في المسألة أقوالٌ أخرى لم تُصَغ عندنا بحكمٍ واحد، فليس ما هنا حصراً.</string>
+    <string name="matrix_open">جدول المقارنة بين المذاهب</string>
+    <string name="matrix_open_detail">المسائل صفوفاً والمذاهب أعمدة — حكاية لا ترجيح</string>
+    <string name="matrix_title">جدول المقارنة: %1$s</string>
+    <string name="matrix_masala">المسألة</string>
+    <string name="matrix_not_entered">—</string>
+    <string name="matrix_note">كل خلية حكمُ قول المذهب كما في المصادر المدخلة؛ و«—» تعني أنه لم يُدخل للمذهب قولٌ في المسألة بعد، لا أنه بلا قول. انقر المسألة لمواضعها وأدلتها.</string>
     <string name="opinions">الأقوال</string>
     <string name="rationale">العلّة: %1$s</string>
     <string name="dalil_cited">الدليل كما ساقه المؤلف: %1$s</string>

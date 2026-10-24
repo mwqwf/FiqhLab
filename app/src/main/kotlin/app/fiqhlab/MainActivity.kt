@@ -140,6 +140,8 @@ fun Context.findActivity(): Activity? =
 sealed interface Screen {
     data object Tabs : Screen
     data class Bab(val id: String) : Screen
+    /** جدولُ المقارنة بين المذاهب لبابٍ (M10 · D-177): صفوفٌ المسائل وأعمدةٌ المذاهب الخمسة. */
+    data class Matrix(val babId: String) : Screen
     data class Masala(val id: String) : Screen
     data class Lab(val masalaId: String?, val targeted: Boolean = false) : Screen
     data object Faraid : Screen
@@ -187,6 +189,7 @@ private fun AppBody(data: Loaded, ui: UiState) {
     if (data.manifest.dev) DevBanner()
     when (val s = stack.last()) {
         is Screen.Bab -> BabScreen(data, ui, s.id, go, back)
+        is Screen.Matrix -> BabMatrixScreen(data, ui, s.babId, go, back)
         is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
         is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
         Screen.Faraid -> FaraidScreen(ui, back)
