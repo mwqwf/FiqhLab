@@ -209,3 +209,43 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+
+def pack_kitabs(c: "Corpus", pack: str) -> set[str]:
+    """كتبُ الحزمة كما تشهد بها مواضعُ أقوالها (`Locus.path[0]`) — لا اسمٌ مكتوبٌ حرفاً (D-177: حزمةٌ تجمع كتباً).
+    حزمةٌ بلا مواضع بعدُ ⇐ مجموعةٌ فارغة، فلا يُحصد شيءٌ خطأً من كتابٍ آخر."""
+    masail = {m["id"] for m in c.of("Masala") if m.get("bab_id") == f"bab:{pack}"}
+    claims = {k for q in c.of("Qawl") if q.get("masala_id") in masail for k in q.get("claims", [])}
+    out: set[str] = set()
+    for k in claims:
+        for lid in c.entities.get(k, {}).get("locus_ids", []):
+            loc = c.entities.get(lid)
+            if loc and loc.get("path"):
+                out.add(loc["path"][0])
+    return out
+
+
+def in_kitab(seg: dict, kitab) -> bool:
+    """هل المقطعُ من الكتاب (اسمٌ) أو من أحد الكتب (مجموعة)؟ ولا يُقبل مقطعٌ بلا مسار."""
+    if not seg.get("path"):
+        return False
+    return seg["path"][0] in kitab if isinstance(kitab, (set, frozenset, list, tuple)) else seg["path"][0] == kitab
+
+
+def row_pack(r: dict) -> str | None:
+    """حزمةُ صفّ مرشّح: حقل `pack` إن وُجد، وإلا من معرّف مسألته، وإلا None (صفوفٌ قديمة بلا نسبة = الفرائض)."""
+    if r.get("pack"):
+        return r["pack"]
+    mid = r.get("masala_id") or r.get("masala") or ""
+    return mid.split(":", 1)[1].split(".", 1)[0] if mid.startswith("masala:") else None
+
+
+def write_pack_candidates(rows: list[dict], path: Path, pack: str) -> None:
+    """يكتب مرشّحي `pack` في `path` ويُبقي مرشّحي الحزم الأخرى (D-177: ملفٌّ واحد لحزمٍ عدّة).
+    الصفوفُ القديمة بلا نسبةٍ تُعدّ للفرائض فلا يمحوها حصادُ حزمةٍ أخرى."""
+    import json as _json
+    old = [_json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()] if path.exists() else []
+    keep = [r for r in old if (row_pack(r) or "faraid") != pack]
+    mine = [dict(r, pack=pack) for r in rows]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(_json.dumps(r, ensure_ascii=False) + "\n" for r in keep + mine), encoding="utf-8")
