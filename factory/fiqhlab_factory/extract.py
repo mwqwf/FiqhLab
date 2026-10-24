@@ -61,6 +61,48 @@ VERIFY_PROMPT = """أنت مدقّق مستقل. أمامك مقتطف حرفي�
 أعد JSON فقط: {{"agree": true أو false, "condition_supported": true أو false أو null, "why": "سبب قصير"}}"""
 
 
+# تحقّقٌ مجمَّع (2026-10-24): حصّةُ المحقّق ~15 نداءً/دقيقة للمشروع كلِّه، ونداءٌ لكلّ قولٍ كان يُغرق القطعةَ في
+# سقف الشوط. فأقوالُ المسألة الواحدة تُعرض في نداءٍ واحد بالمقتطفات نفسِها والسؤالين نفسِهما لكلّ قول؛
+# وما لم يرِد حكمُه في الجواب يُسأل عنه وحده (المسارُ القديم) فلا يُحتسب قولٌ بلا حكمٍ مستقلّ.
+VERIFY_BATCH_PROMPT = """أنت مدقّق مستقل. أمامك مقتطفاتٌ حرفيّة من كتاب «{title}» في مسألة «{question}»، ولكلّ مقتطفٍ دعوى نسبةٍ مبنيّةٌ عليه.
+لكلّ بندٍ أجب عن سؤالين منفصلين:
+- `agree`: هل يدلّ المقتطف على **النسبة والحكم** دلالةً صريحة؟ (لا تشترط أن يذكر المقتطف القيد.)
+- `condition_supported`: هل يذكر المقتطف القيدَ المذكور؟ (‏null إن لم يكن للقول قيد.)
+البنود:
+{items}
+أعد JSON فقط بهذا الشكل: {{"verdicts": [{{"id": "<معرّف البند>", "agree": true أو false, "condition_supported": true أو false أو null, "why": "سبب قصير"}}, …]}} — بندٌ لكلّ معرّف، بلا زيادة ولا نقص."""
+
+
+def batch_verdicts(ver, *, title: str, question: str, items: list[dict], tag: str) -> dict[str, tuple[dict, str]]:
+    """أحكامُ المحقّق على أقوال مسألةٍ في نداءٍ واحد: {معرّف: (الحكم، النموذج)}. ما غاب من الجواب لا يُخمَّن."""
+    if not items:
+        return {}
+    if len(items) == 1:
+        it = items[0]
+        v, vm = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=it["shown"], who=it["who"], question=question,
+                                             hukm=it["hukm"], cond=it["cond_line"]), tag=f"verify:{it['qid']}")
+        return {it["qid"]: (v, vm)}
+    listed = "\n".join(f"[{it['qid']}] المقتطف: «{it['shown']}» — الدعوى: ينسب الكتاب إلى «{it['who']}» أن الحكم: "
+                        f"{it['hukm']}. {it['cond_line']}" for it in items)
+    out: dict[str, tuple[dict, str]] = {}
+    try:
+        v, vm = ver.ask(VERIFY_BATCH_PROMPT.format(title=title, question=question, items=listed),
+                        tag=f"verify-batch:{items[0]['qid'].rsplit('.', 1)[0]}")
+        got = v.get("verdicts") if isinstance(v, dict) else v if isinstance(v, list) else None
+        for x in got or []:
+            if isinstance(x, dict) and x.get("id") in {it["qid"] for it in items}:
+                out[x["id"]] = ({"agree": x.get("agree"), "condition_supported": x.get("condition_supported"),
+                                 "why": x.get("why", "")}, vm)
+    except Exception:  # noqa: BLE001 — ردٌّ معطوب أو حصّة: يُستكمل بالمسار الفرديّ
+        pass
+    for it in items:   # ما غاب حكمُه يُسأل عنه وحده — لا يُخمَّن ولا يُهمل
+        if it["qid"] not in out:
+            v, vm = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=it["shown"], who=it["who"], question=question,
+                                                 hukm=it["hukm"], cond=it["cond_line"]), tag=f"verify:{it['qid']}")
+            out[it["qid"]] = (v, vm)
+    return out
+
+
 def arabic_condition(bound: dict | None, raw: dict | None, variables: list[dict]) -> str:
     """
     يصوغ شرط القول بألفاظ المسألة (كما كتبها المستخرج) لا بلغة الآلة.
@@ -267,6 +309,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                         append(review, {"why": SABAB_REJECTED, "masala": mid, "excerpt": shown_sb,
                                         "type": sb["type"], "verifier": sv, "model": svm})
             seen: dict[str, int] = {}
+            pending: list[dict] = []
             for q in (x for x in m.get("aqwal") or [] if isinstance(x, dict)):
                 madhhab = q.get("madhhab") if q.get("madhhab") in MADHHABS else "other"
                 hukm = q.get("hukm") if q.get("hukm") in HUKMS else None
@@ -300,21 +343,26 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 # القيد يُعرض بألفاظ المسألة لا بلغة الآلة، ويُسأل عنه **منفصلاً** عن النسبة:
                 # خلطُهما كان يُنتج اعتراضاً على دعوى النسبة لأن المقتطف لم يذكر شرطاً مصاغاً JSON.
                 cond_ar = arabic_condition(cond, q.get("conditions"), m.get("variables") or [])
-                verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=shown, who=who,
-                                                               question=m.get("question_ar", ""), hukm=hukm,
-                                                               cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar
-                                                                     else "ولا قيد مع هذا القول.")),
-                                          tag=f"verify:{qid}")
+                pending.append({"qid": qid, "mid": mid, "madhhab": madhhab, "holder": q.get("holder") or "",
+                                "hukm": hukm, "cond": cond, "excerpt": excerpt, "page": page, "seg": seg,
+                                "shown": shown, "who": who,
+                                "cond_line": (f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")})
+            # أقوالُ المسألة في نداءٍ واحد (وما غاب حكمُه يُسأل عنه وحده)
+            verdicts = batch_verdicts(ver, title=title, question=m.get("question_ar", ""), items=pending,
+                                      tag=f"verify-batch:{mid}")
+            for it in pending:
+                verdict, vmodel = verdicts[it["qid"]]
                 # رأيُ المدقّق في القيد يُسجَّل ولا يُسقط النسبة: قيدٌ لا يذكره المقتطف قد يكون
                 # مأخوذاً من سياق المسألة، وحكمُه إلى الإنسان (M3.6). والصفوفُ من `claim_rows`
                 # وحدها — موضعُ الرتبة الواحد لمسارات المصنع كلّها (كانت هنا نسخةٌ ثانيةٌ منه).
                 agree = affirmed((verdict or {}).get("agree"))
                 stats["agreed" if agree else "disputed"] += 1
-                rows += claim_rows(qid=qid, mid=mid, madhhab=madhhab, holder=q.get("holder") or "", hukm=hukm,
-                                   cond=cond, excerpt=excerpt, page=page, seg=seg, source_id=source_id,
-                                   model=model, run=part, vmodel=vmodel, verdict=verdict)
+                rows += claim_rows(qid=it["qid"], mid=it["mid"], madhhab=it["madhhab"], holder=it["holder"],
+                                   hukm=it["hukm"], cond=it["cond"], excerpt=it["excerpt"], page=it["page"],
+                                   seg=it["seg"], source_id=source_id, model=model, run=part, vmodel=vmodel,
+                                   verdict=verdict)
                 if not agree:
-                    append(review, {"why": "النموذج الثاني لم يوافق", "qawl": qid, "excerpt": shown,
+                    append(review, {"why": "النموذج الثاني لم يوافق", "qawl": it["qid"], "excerpt": it["shown"],
                                     "verifier": verdict, "model": vmodel})
         out_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in dedupe(rows)), encoding="utf-8")
         print(f"✓ {part}: {stats}", flush=True)
