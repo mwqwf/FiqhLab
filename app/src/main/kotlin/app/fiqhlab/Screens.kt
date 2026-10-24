@@ -766,7 +766,10 @@ private fun AdvancedSettings(data: Loaded, ui: UiState) {
         scope.launch {
             // الشبكة على خيطٍ خلفيّ، والحزمة الجديدة تظهر بعد إعادة التشغيل (M6.1)
             // الحزمة المحمّلة لا `dev` الافتراضية: وإلا سأل الإصدارُ عن حزمةٍ لا يحملها
-            val r = withContext(Dispatchers.IO) { Updater.update(ctx, data.manifest.id) }
+            // D-177: البيانُ الجامع معرّفُه معرّفاتُ الحزم بـ«+»، والتحديثُ لكلّ حزمةٍ على حدة؛ وتُعرض
+            // حصيلةُ أوّل حزمةٍ لم تكن «لا تحديث» (تحديثٌ أو خطأ) وإلا «لا تحديث»
+            val rs = withContext(Dispatchers.IO) { data.manifest.id.split("+").map { Updater.update(ctx, it) } }
+            val r = rs.firstOrNull { it.outcome != app.fiqhlab.engine.UpdateResult.Outcome.UP_TO_DATE } ?: rs.first()
             updateMsg = updateMessage(ctx, r.outcome.name.lowercase(), r.reasonCode)
             updating = false
         }

@@ -58,6 +58,22 @@ class Graph(private val byId: Map<String, Entity>, private val typeOf: Map<Strin
             else -> e.str("id")
         }
 
+        /**
+         * رسمٌ واحد من حزمٍ عدّة (D-177): اتّحادُ الكيانات بمعرّفاتها؛ والمشتركُ بين الحزم (المصادرُ
+         * والمصطلحاتُ والأبواب من `claims/common`) واحدٌ فيها جميعاً فيُؤخذ من الأولى. والترتيبُ ترتيبُ
+         * الحزم ثم ترتيبُ كلٍّ منها، فالرسمُ المدموجُ حتميّ.
+         */
+        fun merge(graphs: List<Graph>): Graph {
+            if (graphs.size == 1) return graphs[0]
+            val byId = LinkedHashMap<String, Entity>()
+            val types = LinkedHashMap<String, String>()
+            for (g in graphs) for ((k, e) in g.byId) if (k !in byId) {
+                byId[k] = e
+                types[k] = g.typeOf.getValue(k)
+            }
+            return Graph(byId, types)
+        }
+
         /** سطر لكل كيان، وفيه "entity": نوعه (صيغة claims/ في المصنع). */
         @Suppress("UNCHECKED_CAST")
         fun fromJsonl(text: String): Graph {

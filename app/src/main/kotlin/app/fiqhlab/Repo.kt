@@ -45,17 +45,25 @@ object Packs {
 
     fun loadBundled(ctx: Context): Loaded {
         // ⛔ لا رجوعَ إلى `dev` بلا شرط: الإصدار لا يحملها (PackChoice في المحرك)
-        val id = PackChoice.choose(Prefs(ctx).pack, available(ctx)) ?: "dev"
-        val manifest = ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() }
-        val graph = ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }
-        val (m, g) = PackLoader.load(manifest, graph)
-        val downloaded = runCatching {
-            val store = Updater.FileStore(ctx, id)
-            val dm = store.read("manifest.json")?.decodeToString() ?: return@runCatching null
-            val dg = store.read("graph.jsonl") ?: return@runCatching null
-            PackLoader.load(dm, dg).takeIf { it.first.version > m.version }
-        }.getOrNull()
-        val (mm, gg) = downloaded ?: (m to g)
+        val all = available(ctx)
+        val chosen = PackChoice.choose(Prefs(ctx).pack, all) ?: "dev"
+        // D-177: في الإصدار تُفتح **كلُّ** الحزم الحقيقيّة المضمّنة رسماً واحداً (الفرائض والطهارة والصلاة…)؛
+        // وحزمةُ التطوير والمعاينات تُفتح وحدها كما كانت (مختارةً أو افتراضاً)
+        val ids = if (chosen == PackChoice.DEV || chosen.endsWith("_preview")) listOf(chosen)
+                  else all.filter { it != PackChoice.DEV && !it.endsWith("_preview") }.sorted()
+        val packs = ids.map { id ->
+            val manifest = ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() }
+            val graph = ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }
+            // المحدَّثةُ من الشبكة تُقدَّم على المضمّنة لحزمتها إن كانت أحدث ومتحقَّقة (M6.1)، وفسادُها لا يُعطّل
+            val bundled = PackManifest.parse(manifest)
+            runCatching {
+                val store = Updater.FileStore(ctx, id)
+                val dm = store.read("manifest.json")?.decodeToString() ?: return@runCatching null
+                val dg = store.read("graph.jsonl") ?: return@runCatching null
+                PackLoader.load(dm, dg).takeIf { it.first.version > bundled.version }?.let { dm to dg }
+            }.getOrNull() ?: (manifest to graph)
+        }
+        val (mm, gg) = PackLoader.loadAll(packs)
         return Loaded(mm, gg)
     }
 }
