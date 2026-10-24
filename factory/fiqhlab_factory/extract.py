@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 from .arabic import literal, normalize
@@ -201,9 +202,12 @@ def select_segments(segs: list[dict], kitab: str, leaves: tuple[int, int] | None
 def parse_args(argv: list[str]) -> dict:
     """الموضعيّةُ كما كانت (pack source kitab [per_chunk])، والعلمان اختياريّان."""
     scope, leaves, pos = "", None, []
+    deadline = float(os.environ.get("FIQHLAB_X_DEADLINE", "0") or 0)
     for x in argv:
         if x.startswith("--scope="):
             scope = x.split("=", 1)[1]
+        elif x.startswith("--deadline="):   # D-178: مهلةُ الشوط بالثواني — توقّفٌ نظيفٌ بين القطع لا قطعٌ عند السقف
+            deadline = float(x.split("=", 1)[1])
         elif x.startswith("--leaves="):
             a, _, z = x.split("=", 1)[1].partition("-")
             leaves = (int(a), int(z))
@@ -215,15 +219,34 @@ def parse_args(argv: list[str]) -> dict:
         raise SystemExit("الاستعمال: extract <pack> <source-id> <كتاب> [pages_per_chunk] [--scope=x] [--leaves=a-b]")
     chunk_tag(0, scope)  # يرفض النطاقَ الفاسدَ قبل أي نداء نموذج
     return {"pack": pos[0], "source_id": pos[1], "kitab": pos[2],
-            "per_chunk": int(pos[3]) if len(pos) > 3 else 4, "scope": scope, "leaves": leaves}
+            "per_chunk": int(pos[3]) if len(pos) > 3 else 4, "scope": scope, "leaves": leaves,
+            "deadline": deadline}
+
+
+def chunk_pages(source_id: str, kitab: str, per_chunk: int, leaves: tuple[int, int] | None) -> list[list[int]]:
+    """قطعُ الكتاب صفحاتاً كما تقطعها `run` حرفاً — دالّةٌ حتميّةٌ بلا نموذج تُقرأ منها البقيّة."""
+    segs = select_segments(load_store(source_id), kitab, leaves)
+    page_nums = sorted({s["page"] for s in segs})
+    return [page_nums[i:i + per_chunk] for i in range(0, len(page_nums), per_chunk)]
+
+
+def remaining(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = "",
+              leaves: tuple[int, int] | None = None) -> int:
+    """عددُ القطع التي لم تُكتب بعد لهذا الكتاب (D-178) — يقرؤها خطُّ المصنع ليقرّر الشوطَ التالي."""
+    out_dir = ROOT / "claims" / pack
+    return sum(1 for ch in chunk_pages(source_id, kitab, per_chunk, leaves)
+               if not (out_dir / f"{part_name(source_id, ch[0], scope)}.jsonl").exists())
 
 
 def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = "",
-        leaves: tuple[int, int] | None = None) -> dict:
+        leaves: tuple[int, int] | None = None, deadline: float = 0) -> dict:
     chunk_tag(0, scope)  # يرفض النطاقَ الفاسدَ قبل أي نداء نموذج
     segs = select_segments(load_store(source_id), kitab, leaves)
     if not segs:
         raise SystemExit(f"لا نص في المخزن لـ{source_id} > {kitab}" + (f" في الأوراق {leaves[0]}–{leaves[1]}" if leaves else ""))
+    # D-178: المهلةُ تُفحص **بين** القطع: لا تبدأ قطعةٌ إن كان متوسّطُ ما مضى لا يتّسع قبل المهلة،
+    #   فينتهي الشوطُ نظيفاً بما كتب بدل أن يقطعه سقفُ المشغّل في منتصف قطعةٍ فيضيع عملُها
+    t0, durations = time.monotonic(), []
     src = next(json.loads(ln) for ln in (ROOT / "claims" / "common" / "sources.jsonl").read_text(encoding="utf-8").splitlines()
                if ln.strip() and json.loads(ln)["id"] == source_id)
     title = src["title"]
@@ -248,6 +271,12 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
         out_file = out_dir / f"{part}.jsonl"
         if out_file.exists():  # استئناف
             continue
+        if deadline and durations:
+            avg = sum(durations) / len(durations)
+            if time.monotonic() - t0 + avg * 1.25 > deadline:
+                print(f"⏱ المهلة {int(deadline)}ث: توقّفٌ نظيفٌ قبل {part} (متوسّط القطعة {int(avg)}ث)", flush=True)
+                break
+        t_chunk = time.monotonic()
         text = "\n\n".join(f"[صفحة {p}]\n" + "\n".join(s["text"] for s in pages[p]) for p in chunk)
         page_text = {p: "\n".join(s["text"] for s in pages[p]) for p in chunk}
         draft, model = ext.ask(EXTRACT_PROMPT.format(title=title, madhhabs="|".join(MADHHABS), hukms="|".join(HUKMS),
@@ -365,7 +394,10 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                     append(review, {"why": "النموذج الثاني لم يوافق", "qawl": it["qid"], "excerpt": it["shown"],
                                     "verifier": verdict, "model": vmodel})
         out_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in dedupe(rows)), encoding="utf-8")
+        durations.append(time.monotonic() - t_chunk)
         print(f"✓ {part}: {stats}", flush=True)
+    stats["remaining"] = remaining(pack, source_id, kitab, per_chunk, scope, leaves)
+    print(f"تبقّى من {kitab}: {stats['remaining']} قطعة", flush=True)
     return stats
 
 

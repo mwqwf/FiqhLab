@@ -140,3 +140,33 @@ class ScreenshotRecordIsExplicitTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChainPolicyTest(unittest.TestCase):
+    """D-178: السلسلةُ الذاتيّة محكومةٌ بعدّادٍ افتراضيُّه صفر، وملفٍّ لا يكتبه إلا الاستخراج، وبوّابة الإنفاق."""
+
+    def setUp(self):
+        self.wf = (ROOT / ".github" / "workflows" / "factory-daily.yml").read_text(encoding="utf-8")
+        self.sh = (ROOT / "scripts" / "factory_daily.sh").read_text(encoding="utf-8")
+
+    def test_chain_input_defaults_to_zero(self):
+        block = re.search(r"\n      chain:\n((?:        .*\n)+)", self.wf).group(1)
+        self.assertIn("default: '0'", block)
+
+    def test_chain_step_is_guarded_and_decrements(self):
+        step = self.wf[self.wf.index("الشوطُ التالي في السلسلة"):]
+        step = step[:step.index("سجلُّ الشوط أثراً")]
+        self.assertIn("inputs.chain != '0'", step)
+        self.assertIn("chain.env", step)
+        self.assertIn("next=$((CHAIN - 1))", step)
+        self.assertIn("-f chain=\"$next\"", step)
+        self.assertIn("-f step=extract", step)          # السلسلةُ استخراجٌ وحده
+        self.assertIn("actions: write", self.wf)
+
+    def test_script_writes_chain_only_from_extract_with_deadline(self):
+        x = self.sh[self.sh.index("if want extract"):self.sh.index("# (1ب)")]
+        self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-1260}", x)
+        self.assertIn("books next", x)
+        self.assertEqual(1, self.sh.count("chain.env\""))
+        self.assertIn("raw/chain.env", (ROOT / "factory" / "store" / ".gitignore").read_text(encoding="utf-8"))
+
