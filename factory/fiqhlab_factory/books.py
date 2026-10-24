@@ -131,9 +131,34 @@ def plan(cfg: dict, axis: str) -> list[str]:
     return cmds
 
 
+def next_candidate(cfg: dict, axis: str, pack: str, scope: str, per_chunk: int = 2) -> dict | None:
+    """الكتابُ التالي الذي بقيت له قطعٌ (D-178): الحاليُّ إن بقي منه شيء، وإلا ما بعده في الترتيب
+    دورةً واحدةً كاملة؛ وNone حين لا يبقى شيء — فتقف السلسلة. حتميّةٌ بلا نموذج."""
+    from .extract import remaining
+    cands = [(b["source_id"], c) for b in cfg.get("books", []) for c in (b.get("candidates") or {}).get(axis, [])
+             if c["pack"] == pack]
+    if not cands:
+        return None
+    start = next((i for i, (_, c) in enumerate(cands) if c["scope"] == scope), 0)
+    for i in range(len(cands)):
+        src, c = cands[(start + i) % len(cands)]
+        left = remaining(pack, src, c["kitab"], per_chunk, c["scope"], tuple(c["leaves"]))
+        if left:
+            return {"pack": pack, "source": src, "kitab": c["kitab"], "scope": c["scope"],
+                    "leaves": f"{c['leaves'][0]}-{c['leaves'][1]}", "remaining": left}
+    return None
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else "check"
     cfg = load()
+    if cmd == "next":   # books next <pack> <scope> [per_chunk] — أسطرُ بيئةٍ للشوط التالي، أو لا شيء
+        nxt = next_candidate(cfg, "m9", argv[1], argv[2] if len(argv) > 2 else "",
+                             int(argv[3]) if len(argv) > 3 else 2)
+        if nxt:
+            for k, v in nxt.items():
+                print(f"{k}={v}")
+        return 0
     if cmd == "pending":
         for b in pending(cfg):
             print(SEP.join(str(b[k]) for k in COLUMNS))

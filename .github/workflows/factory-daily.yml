@@ -47,6 +47,14 @@ on:
         required: false
         default: ''
         type: string
+      # D-178: السلسلةُ الذاتيّة — عددُ الأشواط التالية التي يُسمح لهذا الشوط أن يُطلقها بعده (الاستخراجُ وحده).
+      #   الشوطُ يُطلق تالياً واحداً بالعدّاد ناقصاً واحداً، على الكتاب الباقي (`books next`)، ويقف عند الصفر
+      #   أو حين لا يبقى كتاب. ⛔ الافتراضيُّ صفر: الشوطُ اليدويُّ بلا طلبٍ لا يُنفق على سلسلة.
+      chain:
+        description: 'عددُ أشواط الاستخراج التالية المأذونة في السلسلة (0 = لا سلسلة)'
+        required: false
+        default: '0'
+        type: string
   # ⚡ زنادُ الجلسة السحابية (D-065): الجلسةُ **تملك الدفعَ ولا تملك `workflow_dispatch`**
   # (‏`403 Resource not accessible by integration` — جُرّب برمزَي الجلسة كليهما). فصار إلحاقُ سطرٍ
   # بـ`ops/kick.txt` ودفعُه يشعل الشوط. والمسارُ محصورٌ في هذا الملفّ وحدَه فلا يشتعل بدفعةٍ أخرى.
@@ -57,6 +65,8 @@ on:
 
 permissions:
   contents: write
+  # D-178: الشوطُ يُطلق تاليه بـ`workflow_dispatch` برمزه نفسه (الاستثناءُ المنصوص: workflow_dispatch يُشعل شوطاً ولو من GITHUB_TOKEN)
+  actions: write
   # GitHub Models للحَكَم (D-108): رمزُ الشوط نفسُه يكفي بهذا الإذن، فلا سرَّ جديدٌ من المالك
   models: read
 
@@ -172,6 +182,25 @@ jobs:
             git pull --rebase --autostash -X theirs origin main || { git rebase --abort 2>/dev/null || true; git pull --no-rebase --no-edit -X ours origin main || true; }
             git push origin HEAD:main
           fi
+
+      # D-178: الشوطُ التالي في السلسلة — بعد الإيداع والدفع، وقبل أن ينتهي هذا الشوط فيصطفّ التالي منتظراً
+      #   في مجموعة التزامن (واحدٌ منتظرٌ لا أكثر). الحارسُ المضاعف: العدّادُ موجبٌ **و**ملفُّ السلسلة موجود
+      #   (لا يكتبه إلا الاستخراجُ حين تبقى قطع)؛ وبوّابةُ الإنفاق تُوقف السلسلةَ كلَّها بحذف المتغيّر.
+      - name: الشوطُ التالي في السلسلة
+        if: always() && inputs.chain != '' && inputs.chain != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHAIN: ${{ inputs.chain }}
+        run: |
+          f=factory/store/raw/chain.env
+          if [ ! -s "$f" ]; then echo 'لا ملفَّ سلسلة — لا شوطَ تالياً'; exit 0; fi
+          case "$CHAIN" in ''|*[!0-9]*) echo "عدّادٌ غيرُ رقميّ («$CHAIN») — لا سلسلة"; exit 0;; esac
+          val() { grep -m1 "^$1=" "$f" | cut -d= -f2-; }
+          next=$((CHAIN - 1))
+          echo "يُطلق: $(val kitab) ($(val scope) · $(val leaves)) — تبقّى $(val remaining) قطعة · أشواطٌ بعده: $next"
+          gh workflow run factory-daily.yml --ref main \
+            -f step=extract -f pack="$(val pack)" -f source="$(val source)" -f kitab="$(val kitab)" \
+            -f scope="$(val scope)" -f leaves="$(val leaves)" -f chain="$next"
 
       - name: سجلُّ الشوط أثراً
         if: always()

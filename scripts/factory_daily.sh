@@ -102,6 +102,9 @@ X_CHUNK="${FIQHLAB_CHUNK:-2}"
 x_flags=("$X_CHUNK")
 [ -n "${FIQHLAB_SCOPE:-}" ] && x_flags+=("--scope=$FIQHLAB_SCOPE")
 [ -n "${FIQHLAB_LEAVES:-}" ] && x_flags+=("--leaves=$FIQHLAB_LEAVES")
+# D-178: مهلةُ الاستخراج 21 دقيقة (1260ث) دون سقف الوظيفة (25 د): لا تبدأ قطعةٌ لا تتّسع، فيُختم الشوطُ نظيفاً
+#   ويبقى للإيداع والدفع والسلسلة ما يكفي. (كانت الأشواطُ 20–24 تُقطع عند السقف وتضيع القطعةُ الجارية.)
+x_flags+=("--deadline=${FIQHLAB_X_DEADLINE:-1260}")
 x_slug=$(printf '%s' "${X_SOURCE#src:}" | tr -c 'a-z0-9\n' '_')
 # ⛔ الأشطارُ شطرٌ واحدٌ افتراضاً (قِيس 2026-10-24): حدُّ Gemma حدُّ المشروع (~15 نداءً/دقيقة) فالتوازي لا يزيد
 #    الإنتاجَ بل يُسرع إلى 429؛ `FIQHLAB_SHARDS` يرفعه حين تتعدّد المشاريع
@@ -116,6 +119,17 @@ done
 for p in "${pids[@]}"; do wait "$p" || true; done
 parts=$(ls "$root"/claims/"$X_PACK"/"$x_slug".* 2>/dev/null | wc -l)
 note "انتهى الاستخراج — قطع $X_SOURCE في $X_PACK: $parts"
+# D-178: **السلسلة الذاتيّة** — الكتابُ التالي الذي بقيت له قطعٌ (الحاليُّ أوّلاً) يُكتب أسطرَ بيئةٍ في ملفٍّ
+#   مستثنىً من الإيداع، فيقرؤه سيرُ العمل ويُطلق الشوطَ التالي بنفسه ما دام عدّادُ السلسلة (`chain`) موجباً.
+#   ولا ملفَّ حين لا يبقى شيء، فتقف السلسلةُ من تلقائها. (الفرائض بلا مرشّحين فلا سلسلةَ لها.)
+chain_env="$root/factory/store/raw/chain.env"
+rm -f "$chain_env"
+( cd "$root/factory" && python -m fiqhlab_factory.books next "$X_PACK" "${FIQHLAB_SCOPE:-}" "$X_CHUNK" ) > "$chain_env" 2>/dev/null || : > "$chain_env"
+if [ -s "$chain_env" ]; then
+  note "الشوطُ التالي في السلسلة: $(grep -E '^(kitab|remaining)=' "$chain_env" | tr '\n' ' ')"
+else
+  rm -f "$chain_env"; note "لا كتابَ باقياً في الحزمة $X_PACK — تقف السلسلة"
+fi
 # ⛔ سجلّاتُ الأشطار مستثناةٌ من الإيداع، فذيلُها إلى الخلاصة المودَعة وإلا ضاع سببُ شوطٍ بلا قطع (وقع 2026-10-24)
 for i in $(seq 0 $((N_SHARDS - 1))); do say "شطر $i:"; say '```'; tail -n 6 "$root/factory/store/raw/ext_m$i.log" >> "$summary" 2>/dev/null; say '```'; done
 fi

@@ -23,8 +23,16 @@ class ExtractParamsTest(unittest.TestCase):
         self.assertEqual("b10", chunk_tag(10))
         self.assertEqual("al_mughni.p10", part_name("src:al-mughni", 10))
         self.assertEqual({"pack": "faraid", "source_id": "src:al-mughni", "kitab": "كتاب الفرائض",
-                          "per_chunk": 4, "scope": "", "leaves": None},
+                          "per_chunk": 4, "scope": "", "leaves": None, "deadline": 0},
                          parse_args(["faraid", "src:al-mughni", "كتاب الفرائض"]))
+
+    def test_deadline_flag_and_env(self):
+        # D-178: المهلةُ علمٌ أو بيئةٌ، والافتراضيُّ صفرٌ (بلا مهلة) كي لا يتغيّر سلوكُ الاستدعاء القديم
+        self.assertEqual(900.0, parse_args(["salah", "src:x", "كتاب", "--deadline=900"])["deadline"])
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"FIQHLAB_X_DEADLINE": "1260"}):
+            self.assertEqual(1260.0, parse_args(["salah", "src:x", "كتاب"])["deadline"])
 
     def test_scope_and_leaves_flags(self):
         a = parse_args(["salah", "src:bidayat-al-mujtahid", "كتاب الوضوء", "3", "--scope=wudu", "--leaves=10-38"])
@@ -154,3 +162,36 @@ class IngestGuardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChainTest(unittest.TestCase):
+    """D-178: السلسلةُ الذاتيّة — البقيّةُ تُحسب حتميّاً من الملفّات، والكتابُ التالي من مرشّحي books.json."""
+
+    def test_remaining_counts_unwritten_chunks(self):
+        from unittest import mock
+        from fiqhlab_factory import extract
+        segs = [seg("كتاب الوضوء", p, p) for p in range(10, 16)]   # 6 صفحات → 3 قطع بصفحتين
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(extract, "load_store", lambda src: segs), \
+                mock.patch.object(extract, "ROOT", Path(d)):
+            out = Path(d) / "claims" / "salah"
+            out.mkdir(parents=True)
+            self.assertEqual(3, extract.remaining("salah", "src:b", "كتاب الوضوء", 2, "wudu", (10, 15)))
+            (out / "b.p12wudu.jsonl").write_text("", encoding="utf-8")
+            self.assertEqual(2, extract.remaining("salah", "src:b", "كتاب الوضوء", 2, "wudu", (10, 15)))
+
+    def test_next_candidate_prefers_current_then_following_then_stops(self):
+        from unittest import mock
+        cfg = {"books": [{"source_id": "src:b", "candidates": {"m9": [
+            {"pack": "salah", "kitab": "أ", "scope": "a", "leaves": [1, 2]},
+            {"pack": "salah", "kitab": "ب", "scope": "b", "leaves": [3, 4]},
+            {"pack": "zakat", "kitab": "ز", "scope": "z", "leaves": [5, 6]}]}}]}
+        left = {"a": 2, "b": 5, "z": 1}
+        with mock.patch("fiqhlab_factory.extract.remaining", lambda pack, src, kitab, pc, scope, leaves: left[scope]):
+            self.assertEqual("a", books.next_candidate(cfg, "m9", "salah", "a")["scope"])      # الحاليُّ أوّلاً
+            left["a"] = 0
+            nxt = books.next_candidate(cfg, "m9", "salah", "a")
+            self.assertEqual(("b", "3-4", 5, "src:b"), (nxt["scope"], nxt["leaves"], nxt["remaining"], nxt["source"]))
+            left["b"] = 0
+            self.assertIsNone(books.next_candidate(cfg, "m9", "salah", "a"))                     # لا شيءَ باقياً: تقف
+            self.assertEqual("z", books.next_candidate(cfg, "m9", "zakat", "")["scope"])        # حزمةٌ أخرى لا تختلط
