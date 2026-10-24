@@ -39,7 +39,7 @@ import sys
 from pathlib import Path
 
 from .arabic import literal, normalize
-from .claims import ROOT, Corpus, load
+from .claims import ROOT, Corpus, load, in_kitab, pack_kitabs
 from . import sabab as _sb
 from .sabab import _loci_by_page
 from .trust import TARJIH_WORDS, excerpt_hash, load_store
@@ -162,10 +162,12 @@ def _named_target(c: Corpus, sentence: str, source_id: str, page: int, titles: d
     return None
 
 
-def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض", claims_dir: Path | None = None,
+def harvest(pack: str, sources: list[str], kitab=None, claims_dir: Path | None = None,
             store: Path | None = None) -> list[dict]:
     """مرشّحو الحوافّ حتميّاً مرتّبين: لكلٍّ نوعُه ومقتطفُه وموضعُه ومسألتُه (أو null) وطرفُ الاستثناء."""
     c = load(claims_dir or ROOT / "claims")
+    if kitab is None:   # D-177: كتبُ الحزمة من مواضعها
+        kitab = pack_kitabs(c, pack) or {"كتاب الفرائض"}
     titles = _titles(c)
     out = []
     for slug in sources:
@@ -177,7 +179,7 @@ def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض
                 pages_of.setdefault(mid, []).append(pg)
         segs = load_store(source_id, store) if store else load_store(source_id)
         for seg in segs:
-            if not seg.get("path") or seg["path"][0] != kitab or seg.get("origin", "author") != "author":
+            if not in_kitab(seg, kitab) or seg.get("origin", "author") != "author":
                 continue
             text, page = normalize(seg["text"]), seg.get("page")
             for kind in KINDS:
@@ -200,7 +202,12 @@ def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض
     return [r for r in out if not r["masala_id"] or r["masala_id"].startswith(f"masala:{pack}.")]
 
 
-def write_candidates(rows: list[dict], path: Path = CANDIDATES) -> None:
+def write_candidates(rows: list[dict], path: Path = CANDIDATES, pack: str | None = None) -> None:
+    """بلا `pack`: يكتب الصفوف كما هي (الاختبارات)؛ وبه: يُبقي مرشّحي الحزم الأخرى في الملفّ (D-177)."""
+    if pack:
+        from .claims import write_pack_candidates
+        write_pack_candidates(rows, path, pack)
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
 
@@ -544,7 +551,7 @@ def main(argv: list[str]) -> int:
     if cmd == "harvest":
         sources = argv[2:] or ["bidayat-al-mujtahid", "al-mughni"]
         rows = harvest(pack, sources)
-        write_candidates(rows)
+        write_candidates(rows, pack=pack)
         by = summary(rows)
         print(f"✓ مرشّحو الحوافّ المحكيّة: {len(rows)} ⇐ {CANDIDATES.relative_to(ROOT)}")
         for k in KINDS:

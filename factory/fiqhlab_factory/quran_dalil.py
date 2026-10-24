@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import hadith as _hd
 from .arabic import literal, normalize
-from .claims import ROOT, load
+from .claims import ROOT, load, in_kitab, pack_kitabs
 from .quran_guard import _marker, _record, find, reference
 from .trust import load_store
 
@@ -118,10 +118,12 @@ def citations(text: str) -> list[dict]:
     return sorted(out, key=lambda r: r["pos"])
 
 
-def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض", claims_dir: Path | None = None,
+def harvest(pack: str, sources: list[str], kitab=None, claims_dir: Path | None = None,
             store: Path | None = None) -> list[dict]:
     """مرشّحو الآيات حتميّاً: لكلٍّ صيغتُه وجملتُه ولفظُه المقروء وإحالتُه وموضعُه ومسألتُه وقولُه (أو null)."""
     c = load(claims_dir or ROOT / "claims")
+    if kitab is None:   # D-177: كتبُ الحزمة من مواضعها
+        kitab = pack_kitabs(c, pack) or {"كتاب الفرائض"}
     madhhab_of_src = {s["id"]: s.get("madhhab") for s in c.of("Source")}
     out = []
     for slug in sources:
@@ -129,7 +131,7 @@ def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض
         by_page = _hd._claims_by_page(c, source_id)
         segs = load_store(source_id, store) if store else load_store(source_id)
         for seg in segs:
-            if not seg.get("path") or seg["path"][0] != kitab or seg.get("origin", "author") != "author":
+            if not in_kitab(seg, kitab) or seg.get("origin", "author") != "author":
                 continue
             raw, page = seg["text"], seg.get("page")
             text = normalize(raw)
@@ -171,7 +173,7 @@ def main(argv: list[str]) -> int:
     if cmd == "harvest":
         srcs = [a for a in argv[2:] if not a.startswith("--")] or ["al_mughni", "bidayat_al_mujtahid"]
         rows = harvest(pack, srcs)
-        _hd.write_candidates(rows, CANDIDATES)
+        _hd.write_candidates(rows, CANDIDATES, pack=pack)
         print("✓ مرشّحو الآيات:", json.dumps(summary(rows), ensure_ascii=False), "⇐", CANDIDATES.relative_to(ROOT))
         return 0
     if cmd == "export":
