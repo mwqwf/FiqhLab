@@ -70,6 +70,26 @@ class PackException(msg: String) : Exception(msg)
 
 /** تحميل حزمة بعد التحقق من التوافق والبصمة (M6.1). لا يُحمَّل رسم معطوب أو مُعدَّل. */
 object PackLoader {
+    /**
+     * حزمٌ عدّة في رسمٍ واحد (D-177): كلٌّ تُتحقَّق بصمتُها وحدها ثم تُدمج. والبيانُ الجامع: معرّفُه
+     * معرّفاتُها بترتيبها، وإصدارُه ومحرّكُه الأعلى، وبصمتُه بصمةُ بصماتها، و`dev` إن كانت فيها واحدة،
+     * ووسمُ تدقيقه **الأدنى** بينها (`none` < `machine` < `human`): لا تشهد حزمةٌ مدقَّقة لأختها.
+     */
+    fun loadAll(packs: List<Pair<String, ByteArray>>): Pair<PackManifest, Graph> {
+        require(packs.isNotEmpty()) { "لا حزمة" }
+        val loaded = packs.map { (m, g) -> load(m, g) }
+        if (loaded.size == 1) return loaded[0]
+        val ms = loaded.map { it.first }
+        val rank = listOf("none", "machine", "human")
+        val audit = ms.map { it.audit }.minByOrNull { rank.indexOf(it).let { i -> if (i < 0) 0 else i } } ?: "none"
+        val manifest = PackManifest(
+            id = ms.joinToString("+") { it.id }, version = ms.maxOf { it.version },
+            engineMin = ms.maxOf { it.engineMin }, dev = ms.any { it.dev },
+            sha256 = Sha256.hex(ms.joinToString("\n") { it.sha256 }.encodeToByteArray()), audit = audit,
+        )
+        return manifest to Graph.merge(loaded.map { it.second })
+    }
+
     fun load(manifestJson: String, graphBytes: ByteArray): Pair<PackManifest, Graph> {
         val m = PackManifest.parse(manifestJson)
         if (m.engineMin > EngineInfo.SCHEMA_VERSION) throw PackException("الحزمة تحتاج محركاً أحدث (${m.engineMin})")
