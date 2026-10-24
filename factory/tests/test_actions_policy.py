@@ -97,7 +97,7 @@ class CriticalStepTest(unittest.TestCase):
         text = (ROOT / "scripts/factory_daily.sh").read_text(encoding="utf-8")
         block = text[text.index('if [ "$STEP" = critical ]'):]
         block = block[:block.index("\nfi\n")]
-        order = ["fiqhlab_factory.adjudicate faraid", "fiqhlab_factory.trust --reindex",
+        order = ["fiqhlab_factory.adjudicate \"$PACK\"", "fiqhlab_factory.trust --reindex",
                  "fiqhlab_factory.corroborate", "fiqhlab_factory.sabab verify",
                  "fiqhlab_factory.edges_harvest verify", "fiqhlab_factory.claims --lock",
                  "audit_visual fetch-leaves"]

@@ -1,4 +1,5 @@
 bab:faraid
+bab:salah
 claim:001c4b261f63681b
 claim:005053a6b44a3423
 claim:00b433b7ca485b1b
@@ -3498,6 +3499,8 @@ term:madhhab.shafii
 term:madhhab.zahiri
 text:bab.faraid.ar
 text:bab.faraid.en
+text:bab.salah.ar
+text:bab.salah.en
 text:faraid.b10.bint_count.name.ar
 text:faraid.b10.bint_count.name.en
 text:faraid.b10.fard_albint_alalwahida.q.ar

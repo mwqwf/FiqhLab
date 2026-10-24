@@ -117,13 +117,18 @@ class DailyDefaultsTest(unittest.TestCase):
     def test_daily_extract_defaults_are_the_old_literal_step(self):
         # بلا متغيّرات بيئة يبقى الخطُّ اليوميّ: المغني > كتاب الفرائض في faraid، ولا علمَ زائد
         sh = (ROOT / "scripts" / "factory_daily.sh").read_text(encoding="utf-8")
-        for line in ('X_PACK="${FIQHLAB_PACK:-faraid}"', 'X_SOURCE="${FIQHLAB_SOURCE:-src:al-mughni}"',
+        # D-177: الحزمةُ متغيّرٌ واحد `PACK` في الخطّ كلّه، وافتراضيُّه الفرائض حرفاً
+        for line in ('PACK="${FIQHLAB_PACK:-faraid}"', 'X_PACK="$PACK"', 'X_SOURCE="${FIQHLAB_SOURCE:-src:al-mughni}"',
                      'X_KITAB="${FIQHLAB_KITAB:-كتاب الفرائض}"',
                      '[ -n "${FIQHLAB_SCOPE:-}" ] && x_flags+=("--scope=$FIQHLAB_SCOPE")'):
             self.assertIn(line, sh)
         pipe = (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8")
         self.assertIn("python -m fiqhlab_factory.books pending", pipe)
         self.assertNotIn("extract faraid", pipe)  # لا بابَ مكتوباً حرفاً في خطّ الكتب
+        # ولا خطوةٌ بعد الاستخراج مثبَّتةٌ على الفرائض حرفاً (كانت كذلك فلم يكن لبابٍ جديدٍ طريقٌ إلى الحزمة)
+        for step in ("adjudicate faraid", "repair faraid", "reextract faraid", "audit_visual cycle faraid",
+                     "ready faraid", "pack faraid", "translate faraid"):
+            self.assertNotIn(step, sh)
 
 
 class IngestGuardTest(unittest.TestCase):
