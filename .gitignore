@@ -13,7 +13,7 @@ hs_err_pid*.log
 replay_pid*.log
 .kotlin/
 # حزمة معاينةٍ داخلية تُولَّد عند الحاجة (dev=true فلا تُشحن)
-packs_dev/faraid_preview/
+packs_dev/*_preview/
 ops/out/.step
 # المزوّد الملفّيّ (D-108): الصور والدفعات مشتقّة لا تُودع
 ops/file_provider/img/
