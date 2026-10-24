@@ -457,6 +457,18 @@ def unshippable_masail(c: Corpus) -> set[str]:
             or HELD in (m.get("tags") or []) or CAMP_HELD in (m.get("tags") or [])}
 
 
+def _drop_istidlal_of(c: Corpus, gone_qawls: set[str], drop: set[str], claims: set[str]) -> None:
+    """MH (D-175): استدلالُ قولٍ خارج يخرج معه بدعواه، ودليلُه ووجهُه إن لم يحِل إليهما استدلالٌ باقٍ."""
+    out = {k for k, t in c.types.items() if t == "Istidlal" and c.entities[k].get("qawl_id") in gone_qawls}
+    if not out:
+        return
+    drop |= out
+    claims |= {cid for k in out for cid in c.entities[k].get("claims", [])}
+    kept_dalil = {c.entities[k].get("dalil_id") for k, t in c.types.items() if t == "Istidlal" and k not in drop}
+    drop |= {c.entities[k]["dalil_id"] for k in out if c.entities[k].get("dalil_id") not in kept_dalil}
+    drop |= {k for k, t in c.types.items() if t == "Text" and c.entities[k].get("owner_ref") in drop}
+
+
 def drop_unshippable_masail(c: Corpus) -> list[str]:
     """يُخرج من مدوّنة الحزمة المسائلَ التي لا تُشحن وما لا يعيش إلا بها: نصوصُها وجداولُها وأسبابُها
     (بدعاواها ومواضعها المنفردة) وحوافُّها، ومتغيّراتُها التي لا تقرؤها مسألةٌ باقية، وأقوالُ المتقاعدة."""
@@ -471,6 +483,7 @@ def drop_unshippable_masail(c: Corpus) -> list[str]:
         elif t == "Edge" and (e.get("from") in gone or e.get("to") in gone):
             drop.add(k)
     claims = {cid for k in drop if c.types.get(k) in ("Qawl", "Sabab") for cid in c.entities[k].get("claims", [])}
+    _drop_istidlal_of(c, {k for k in drop if c.types.get(k) == "Qawl"}, drop, claims)
     drop |= claims
     kept_vars = {v for k, t in c.types.items() if t == "Masala" and k not in drop
                  for v in c.entities[k].get("variables", [])}
@@ -518,6 +531,8 @@ def drop_rejected(c: Corpus) -> list[str]:
         return []
     claims = {k for q in gone for k in c.entities[q].get("claims", [])}
     drop = set(gone) | claims
+    _drop_istidlal_of(c, set(gone), drop, claims)
+    drop |= claims
     drop |= {k for k, t in c.types.items() if t == "Text" and c.entities[k].get("owner_ref") in gone}
     drop |= {k for k, t in c.types.items() if t == "Edge"
              and (c.entities[k].get("from") in gone or c.entities[k].get("to") in gone)}

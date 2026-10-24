@@ -1,0 +1,435 @@
+"""محورُ الحديث (MH · P-016 · D-175): الحديثُ **بلفظ المؤلف** دليلاً تحت القول — بحصادٍ حتميّ ثم ورقةٍ عمياء.
+
+**ما تسدّه هذه الوحدة:** في مخزن الفرائض مئاتُ مواضع «قال رسول الله ﷺ» و«روى فلان» و«حديث فلان»، ومدوّنةُ
+الفرائض بصفر `Dalil{kind: hadith}` وصفر `Istidlal`. فيُحصد **ما ساقه المؤلفُ نفسُه** حديثاً أو أثراً:
+جملتُه حرفيّةً من المخزن (INV-01)، ومتنُه كما نقله المؤلف (حكايةٌ عن الكتاب، INV-03)، وراويه إن سمّاه،
+ويُربط بالمسألة والقول الذي ساقه المؤلفُ له — **مرشّحاً لا حقيقة** (`qa/hadith_candidates.jsonl`)،
+حتى يحكم فيه حكّامٌ عُمي (`export`/`apply`) فيُكتب `Dalil` و`Istidlal` ودعوى `dalil` برتبة R1.
+
+⛔ لا حكمَ على الحديث صحّةً وضعفاً من نموذجٍ ولا من هنا: الحكمُ لكتب التخريج المتقدّمة حين تدخل المخزنَ
+(MH.3)، وإلى ذلك «لم يُنصّ على حكمه في المصادر المدخلة» (INV-06). ⛔ ولا نصَّ قرآنيّاً: المتنُ يُقصّ
+عند أوّل قوسٍ يلي «قوله تعالى» (حارسُ INV-14 يسري على الحزمة كلّها).
+
+**الصيغ المعتمدة** (على النصّ المطبَّع): «قال رسول الله/النبي ﷺ» · «قوله ﷺ/عليه السلام» · «روى/روي/وروى/
+لما روى فلانٌ … أنّ/عن النبيَّ ﷺ (قال)» · «عن فلانٍ … قال رسول الله ﷺ» · «حديثُ فلان» (إحالةٌ بالاسم بلا متن).
+والمتنُ: ما بين القوسين إن وُجدا بعد الصيغة، وإلا إلى أوّل علامةِ وقفٍ أو أربعين كلمة.
+
+**الربط:** المسألةُ والقولُ اللذان يقع آخرُ مقتطفٍ من دعاواهما قبل الصيغة في الصفحة نفسها؛ وإن سبقتها «ولنا»
+في الجملة فالقولُ قولُ مذهب الكتاب في المسألة (المغني: الحنابلة). والحكّامُ يحكمون في الربط نفسِه.
+
+تشغيل:
+  python -m fiqhlab_factory.hadith harvest <pack> [<src-slug> …]           # حتميّ، بلا شبكة
+  python -m fiqhlab_factory.hadith export <pack> --out DIR --key KEY [--seed S] [--forged N]
+  python -m fiqhlab_factory.hadith apply  <pack> --dir DIR --key KEY [--dry-run]
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+from . import sabab as _sb
+from .arabic import literal, normalize
+from .claims import ROOT, load
+from .trust import excerpt_hash, load_store
+
+CANDIDATES = ROOT / "qa" / "hadith_candidates.jsonl"
+REJECTED = "حديثٌ ساقه المؤلف لم يوافق عليه الحكّام"
+VERSION = "hadith.v1"
+
+# ── الصيغ (بعد التطبيع: الهمزات والتاء المربوطة والألف المقصورة موحّدة) ──────────────────────
+_SALLA = r"(?:صلى الله عليه وسلم|صلي الله عليه وسلم|ﷺ|عليه السلام|عليه الصلاه والسلام)"
+_NABI = r"(?:رسول الله|النبي|نبي الله)"
+_OPENERS = {
+    # «قال رسول الله ﷺ …» · «قال النبي ﷺ …»
+    "qala": re.compile(rf"(?<!\S)(?:[وف]?قال|يقول|لقول|وقول|بقول|قول) {_NABI} {_SALLA}"),
+    # «قوله ﷺ …» · «لقوله عليه السلام …»
+    "qawluhu": re.compile(rf"(?<!\S)(?:[وفلب]?قوله|قول النبي) {_SALLA}"),
+    # «روى فلانٌ … أنّ/عن النبيّ ﷺ (قال)» — الراوي بين الفعل والنبي (حتى ثماني كلمات)
+    "rawa": re.compile(rf"(?<!\S)(?:[وف]?(?:ل?ما )?رو[يى]|يرو[يى]|وروي|رواه|بما رو[يى]) (?P<narrator>(?:\S+ ){{0,8}}?)"
+                       rf"(?:ان|عن|قال) {_NABI} {_SALLA}(?: (?:قال|انه قال|انه))?"),
+    # «عن فلانٍ … قال رسول الله ﷺ» (سلسلةٌ قصيرة)
+    "an": re.compile(rf"(?<!\S)عن (?P<narrator>(?:\S+ ){{1,8}}?)(?:قال|انه قال|انه سمع) {_NABI} {_SALLA}(?: (?:قال|يقول))?"),
+    # «حديث فلان» إحالةٌ بالاسم (بلا متن)
+    "ref": re.compile(r"(?<!\S)(?:[وفلب]?حديث) (?P<narrator>(?:ابن |ابي |ام |ابو |بن )?\S+(?: بن \S+)?)(?!\S)"),
+}
+# حدُّ المتن: علامةُ وقف، أو قوسٌ مغلق، أو بدايةُ تعليق المؤلف
+_END = re.compile(r"[*.؟?؛;:()،,«»]")
+# تعليلُ المؤلف بعد المتن يُقصّ: «ولأنّ» «فدلّ» «وهذا» … لا تُنسب إلى النبي ﷺ
+_REASON = re.compile(r"\s(?:ولان|ولانه|ولانها|فلان|فدل|ودل|وهذا|فهذا|ولهذا|فكذلك|وقال|فقال|ومن مسايل|وفي رواي[ةه]|ولو|فان|وان|فلم|ولم|رواه|روا[ةه]|اخرجه|نحوه|مرسلا|متفق|ثم قال|اي|وكانهم|وهذه|وهذا التاويل)\s")
+# «حديث حسن/صحيح/…» تصحيحٌ لا إحالةٌ بالاسم
+_NOT_NARRATOR = {"النبي", "رسول", "الذي", "اخر", "هذا", "ذلك", "صحيح", "اصح", "حسن", "ضعيف", "مرسل", "منقطع", "غريب",
+                 "متفق", "ثابت", "مشهور", "اخر", "واحد", "علي", "في", "عن", "من", "اذا", "ان", "لا"}
+_QURAN = re.compile(r"قوله تعال[يى]|قال الله تعال[يى]|قال تعال[يى]|لقوله تعال[يى]")
+MAX_MATN_WORDS = 40
+MIN_MATN_WORDS = 2
+# أسماءُ الكتب كما في `Source.madhhab`: قولُ «ولنا» في المغني قولُ الحنابلة
+_WA_LANA = re.compile(r"(?<!\S)ولنا(?!\S)")
+
+KIND_AR = {"qala": "قال رسول الله ﷺ", "qawluhu": "قوله ﷺ", "rawa": "روى فلانٌ عن النبي ﷺ", "an": "عن فلانٍ عن النبي ﷺ",
+           "ref": "حديثُ فلانٍ (إحالةٌ بالاسم)"}
+
+
+def _h(*parts, n: int = 16) -> str:
+    return hashlib.sha1("|".join(str(p) for p in parts).encode()).hexdigest()[:n]
+
+
+def _matn(text: str, start: int) -> tuple[str, int]:
+    """المتنُ بعد الصيغة: ما بين قوسين إن تلتها، وإلا إلى أوّل علامة وقف أو `MAX_MATN_WORDS` كلمة. يعيد (المتن، نهايته)."""
+    rest = text[start:]
+    m = re.match(r"\s*[:]?\s*([(«])", rest)
+    if m:
+        close = rest.find(")" if m.group(1) == "(" else "»", m.end())
+        if close > m.end():
+            inner = rest[m.end():close].strip(" .،")
+            return inner, start + close + 1
+    stop = _END.search(rest)
+    chunk = rest[:stop.start()] if stop else rest
+    cut = _REASON.search(chunk)
+    if cut and cut.start() > 0:
+        chunk = chunk[:cut.start()]
+    words = chunk.split()
+    if len(words) > MAX_MATN_WORDS:
+        chunk = " ".join(words[:MAX_MATN_WORDS])
+    return chunk.strip(" :"), start + len(chunk)
+
+
+def citations(text: str) -> list[dict]:
+    """كلُّ إحالةِ حديثٍ في نصٍّ مطبَّعٍ واحد: نوعُها وموضعُها وجملتُها ومتنُها وراويها."""
+    out = []
+    taken: list[tuple[int, int]] = []
+    for kind in ("rawa", "an", "qala", "qawluhu", "ref"):
+        for m in _OPENERS[kind].finditer(text):
+            if any(a <= m.start() < b for a, b in taken):
+                continue
+            narrator = (m.groupdict().get("narrator") or "").strip()
+            if kind == "ref" and (not narrator or narrator.split()[0] in _NOT_NARRATOR):
+                continue
+            matn, end = ("", m.end()) if kind == "ref" else _matn(text, m.end())
+            if kind != "ref":
+                if _QURAN.search(matn):
+                    matn = matn[:_QURAN.search(matn).start()].strip()
+                if len(matn.split()) < MIN_MATN_WORDS:
+                    continue
+            # الجملةُ: من بداية الصيغة إلى نهاية المتن (أو الإحالة)؛ وهي المقتطفُ الحرفيّ للموضع
+            s0 = m.start()
+            sent = text[s0:end].strip()
+            taken.append((s0, end))
+            out.append({"kind": kind, "pos": s0, "sentence": sent, "matn": matn, "narrator": narrator,
+                        "wa_lana": bool(_WA_LANA.search(text[max(0, s0 - 220):s0]))})
+    return sorted(out, key=lambda r: r["pos"])
+
+
+def _claims_by_page(c, source_id: str) -> dict[int, list[tuple[str, str, str]]]:
+    """مواضعُ أقوال المصدر في كلّ صفحة: (المقتطفُ المطبَّع، القول، المسألة) — للأقوال والمسائل الحيّة."""
+    qawl_of_claim = {k: q for q in c.of("Qawl") if q.get("status", "active") == "active" for k in q.get("claims", [])}
+    out: dict[int, list[tuple[str, str, str]]] = {}
+    for k in c.of("Claim"):
+        q = qawl_of_claim.get(k["id"])
+        if not q or k.get("status") == "retired" or c.entities.get(q["masala_id"], {}).get("status") == "retired":
+            continue
+        for lid in k.get("locus_ids", []):
+            loc = c.entities.get(lid)
+            if loc and loc["source_id"] == source_id and loc.get("page") is not None:
+                out.setdefault(loc["page"], []).append((normalize(loc["excerpt"]), q["id"], q["masala_id"]))
+    return out
+
+
+def harvest(pack: str, sources: list[str], kitab: str = "كتاب الفرائض", claims_dir: Path | None = None,
+            store: Path | None = None) -> list[dict]:
+    """مرشّحو الأحاديث حتميّاً مرتّبين: لكلٍّ نوعُه وجملتُه ومتنُه وراويه وموضعُه ومسألتُه وقولُه (أو null)."""
+    c = load(claims_dir or ROOT / "claims")
+    madhhab_of_src = {s["id"]: s.get("madhhab") for s in c.of("Source")}
+    out = []
+    for slug in sources:
+        source_id = f"src:{slug.replace('_', '-')}"
+        by_page = _claims_by_page(c, source_id)
+        segs = load_store(source_id, store) if store else load_store(source_id)
+        for seg in segs:
+            if not seg.get("path") or seg["path"][0] != kitab or seg.get("origin", "author") != "author":
+                continue
+            text, page = normalize(seg["text"]), seg.get("page")
+            for cit in citations(text):
+                before = [(text.find(ex), qid, mid) for ex, qid, mid in by_page.get(page, [])
+                          if 0 <= text.find(ex) < cit["pos"]]
+                qid, mid = (max(before)[1], max(before)[2]) if before else (None, None)
+                basis = "nearest"
+                if cit["wa_lana"] and mid and madhhab_of_src.get(source_id):
+                    mine = [q for q in c.of("Qawl") if q["masala_id"] == mid and q.get("status", "active") == "active"
+                            and q.get("madhhab") == madhhab_of_src[source_id]]
+                    if len(mine) == 1:
+                        qid, basis = mine[0]["id"], "wa_lana"
+                shown = literal(cit["sentence"], seg["text"]) or cit["sentence"]
+                row = {"kind": cit["kind"], "source_id": source_id, "page": page, "path": seg["path"],
+                       "excerpt": cit["sentence"], "shown": shown, "matn": cit["matn"],
+                       "matn_shown": (literal(cit["matn"], seg["text"]) or cit["matn"]) if cit["matn"] else "",
+                       "narrator": cit["narrator"], "masala_id": mid, "qawl_id": qid, "link": basis,
+                       "scope": "qawl" if qid else "unlinked"}
+                out.append(row)
+    out.sort(key=lambda r: (r["source_id"], r["page"] or 0, r["excerpt"]))
+    return [r for r in out if not r["masala_id"] or r["masala_id"].startswith(f"masala:{pack}.")]
+
+
+def write_candidates(rows: list[dict], path: Path = CANDIDATES) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
+def summary(rows: list[dict]) -> dict:
+    out: dict = {"all": len(rows), "linked": sum(r["scope"] == "qawl" for r in rows), "by_kind": {},
+                 "with_matn": sum(bool(r["matn"]) for r in rows), "by_source": {}}
+    for r in rows:
+        out["by_kind"][r["kind"]] = out["by_kind"].get(r["kind"], 0) + 1
+        out["by_source"][r["source_id"]] = out["by_source"].get(r["source_id"], 0) + 1
+    return out
+
+
+# ── الصفوف المكتوبة بعد القبول ─────────────────────────────────────────────────────────────
+
+def hadith_ident(r: dict) -> str:
+    return _sb.ident([r["kind"], r["source_id"], r["page"], r["excerpt"], r.get("qawl_id")])
+
+
+def hadith_rows(r: dict, *, pack: str, vmodel: str, run: str, verdict: dict | None = None) -> list[dict]:
+    """صفوفُ حديثٍ **أجمع الحكّامُ عليه**: موضعٌ (جملةُ المؤلف) ودليلٌ ومتنٌ نصّاً واستدلالٌ ودعوى R1."""
+    source_id, excerpt, page = r["source_id"], r["excerpt"], r["page"]
+    lid = "loc:" + _h(source_id, page, excerpt)
+    shown = r.get("shown") or excerpt
+    did = f"dalil:{pack}.hadith.{_h(source_id, page, excerpt, n=12)}"
+    iid = f"istidlal:{r['qawl_id'].split(':', 1)[1]}.{_h(did, n=8)}"
+    cid = "claim:" + _h(lid, "dalil", r["qawl_id"], did)
+    wajh = f"text:wajh.{did.split(':', 1)[1]}"
+    # المتنُ كما نقله المؤلف هو «وجهُ الاستدلال» المعروض تحت القول (نصٌّ من المخزن لا من نموذج)
+    rows: list[dict] = [
+        {"entity": "Locus", "id": lid, "source_id": source_id, "path": r["path"], "page": page,
+         "excerpt": shown, "excerpt_hash": excerpt_hash(shown)},
+        {"entity": "Dalil", "id": did, "kind": "hadith", "ref": f"{source_id}#p{page}", "text_locus": lid},
+        {"entity": "Text", "id": f"{wajh}.ar", "key": wajh, "owner_ref": did, "kind": "wajh", "lang": "ar",
+         "level": "student", "body": r.get("matn_shown") or r["matn"], "provenance": "machine+verified",
+         "source_lang": "ar"},
+        {"entity": "Claim", "id": cid, "kind": "dalil", "subject_ref": iid,
+         "statement": f"استدلّ المؤلف لهذا القول بحديثٍ ساقه: {KIND_AR[r['kind']]}"
+                      + (f" — عن {r['narrator']}" if r.get("narrator") else ""),
+         "locus_ids": [lid], "extractor": {"model": "harvest", "version": VERSION, "run": run},
+         "verifier": {"models": [vmodel], "agree": True}, "trust": "R1", "status": "active"},
+        {"entity": "Istidlal", "id": iid, "qawl_id": r["qawl_id"], "dalil_id": did, "wajh_key": wajh, "claims": [cid]},
+    ]
+    return rows
+
+
+def _have(c) -> set[str]:
+    """ما كُتب من قبل: معرّفاتُ الاستدلال القائمة بدليلٍ حديثيّ."""
+    return {i["id"] for i in c.of("Istidlal")}
+
+
+def _askable(r: dict, c, have: set[str]) -> bool:
+    if r["scope"] != "qawl" or not r.get("matn"):
+        return False
+    did = f"dalil:{r['masala_id'].split(':', 1)[1].split('.', 1)[0]}.hadith.{_h(r['source_id'], r['page'], r['excerpt'], n=12)}"
+    iid = f"istidlal:{r['qawl_id'].split(':', 1)[1]}.{_h(did, n=8)}"
+    return iid not in have and c.entities.get(r["qawl_id"], {}).get("status", "active") == "active"
+
+
+def pending(pack: str, candidates: Path = CANDIDATES, root: Path = ROOT) -> list[dict]:
+    c = load(root / "claims")
+    have = _have(c)
+    todo = [json.loads(ln) for ln in candidates.read_text(encoding="utf-8").splitlines() if ln.strip()] \
+        if candidates.exists() else []
+    return [r for r in todo if _askable(r, c, have) and r["masala_id"].startswith(f"masala:{pack}.")]
+
+
+HADITH_BRIEF = """# تعليمات الحَكَم الأعمى — ورقة «الحديث دليلاً» ({date})
+اقرأ `batch_01.json` وهذا الملفّ **وحدهما** — لا تقرأ أيَّ ملفٍّ آخر في المستودع.
+لكلّ بندٍ دعوى واحدة: أنّ المؤلف في هذه الصفحة (`context`، نصٌّ مقروءٌ آلياً من الطبعة فيه أخطاءُ قراءة) **ساق الحديثَ أو الأثرَ** الذي
+في `excerpt` (ومتنُه في `matn`) **دليلاً للقول** المذكور في `qawl` (قائلُه وحكمُه) في المسألة `question`. **أركانُ القبول ثلاثة، وكلُّها شرط:**
+1. **الجملة في هذه الصفحة:** `excerpt` موجودٌ حرفياً في `context` (مع تسامحٍ في أخطاء القراءة الآلية والهمزات والتشكيل). جملةٌ ليست في الصفحة ⇒ ردّ، **ولو صدقت الدعوى في صفحةٍ أخرى**.
+2. **حديثٌ أو أثرٌ ساقه المؤلف:** الجملةُ تنسب كلاماً إلى النبي ﷺ أو تحكي روايةً (عن صحابيّ أو تابعيّ) **ويسوقها المؤلفُ في معرض الاستدلال** — لا مجرّدَ ذكرِ اسم راوٍ أو حكايةِ قولِ فقيه. قولُ فقيهٍ أو حكايةُ خلافٍ ⇒ ردّ.
+3. **للقول المذكور بعينه:** سياقُ الصفحة يدلّ على أنّ المؤلف ساق هذا الحديث حجّةً **للقول في `qawl`** (قائلُه وحكمُه) في مسألة `question` — لا لقولٍ مخالف في المسألة نفسها، ولا لمسألةٍ أخرى في الصفحة. («ولنا» في المغني = حجّةُ مذهب المؤلف، الحنابلة؛ و«واحتجّ فلانٌ بـ…» = حجّةُ ذلك القائل.) حديثٌ ساقه المؤلف للمخالف ونُسب هنا إلى قول المؤلف ⇒ ردّ.
+- ⛔ لا تحكم على الحديث صحّةً وضعفاً، ولا على صواب الاستدلال: السؤالُ **هل ساقه المؤلف لهذا القول** فحسب.
+- `accept` إن ثبتت الثلاثة؛ `reject` إن سقط واحدٌ منها؛ `abstain` فقط إن تعذّر الجزمُ حقاً بعد التحقّق (والتوقّفُ لا يُقبل به بند).
+- في الورقة بنودٌ **مزوّرةٌ عمداً** (حديثٌ نُسب إلى القول المخالف · جملةٌ من صفحةٍ أخرى · جملةٌ ليست حديثاً بل قولُ فقيه)، ولا يُطبَّق شيءٌ إن مرّ منها ما يزيد على 15٪ عند أيّ حَكَم.
+- اكتب حكمك في هذا المجلّد باسم `judge_<حرفك>.json` (مثلاً `judge_A.json`): قائمة JSON بعدد البنود، كلُّ عنصرٍ `{{"id": "s001", "verdict": "accept|reject|abstain", "why": "سببٌ قصيرٌ بالعربية يسمّي ما في الصفحة"}}`. احكم في **كلّ** البنود؛ بندٌ بلا حكمٍ يُسقط ورقتك كلَّها.
+"""
+
+
+def _terms(c, prefix: str) -> dict[str, str]:
+    """`term:<prefix>.<key>` ⇒ اسمُه العربيّ (الأحكامُ والمذاهب من `claims/common/terms_core.jsonl`)."""
+    return {t["id"].split(".", 1)[1]: t["ar"] for t in c.of("Term") if t["id"].startswith(f"term:{prefix}.")}
+
+
+def _qawl_label(c, qid: str, holders: dict[str, str], hukm_ar: dict[str, str]) -> str:
+    """«القائل: الحكم» كما يراه الحَكَم: صاحبُ القول (أو مذهبُه) وحكمُه بالعربية."""
+    q = c.entities.get(qid, {})
+    who = q.get("holder") or holders.get(q.get("madhhab", ""), q.get("madhhab", ""))
+    h = (q.get("ruling") or {}).get("hukm", "")
+    return f"{who}: {hukm_ar.get(h.lower(), h)}"
+
+
+def export_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
+                 store: Path | None = None, seed: int = 2310, forged: int = 12, limit: int = 0) -> dict:
+    """ورقةُ الحديث العمياء: المرشّحاتُ المنتظرة + مزوّراتٌ حتميّةٌ من ثلاثة أنواع بالتناوب."""
+    import random
+    c = load(root / "claims")
+    titles = {s["id"]: s["title"] for s in c.of("Source")}
+    questions = {t["owner_ref"]: t["body"] for t in c.of("Text") if t.get("kind") == "question" and t["lang"] == "ar"}
+    holders, hukm_ar = _terms(c, "madhhab"), _terms(c, "hukm")
+    real = pending(pack, candidates, root)
+    if limit:
+        real = real[:limit]
+    if not real:
+        raise SystemExit("✗ لا مرشّحَ ينتظر التحقّق — لا ورقة")
+    every = [json.loads(ln) for ln in candidates.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    rnd = random.Random(seed)
+    ctx_cache: dict = {}
+
+    def ctx(sid, page):
+        if (sid, page) not in ctx_cache:
+            ctx_cache[(sid, page)] = _sb.page_context(sid, page, store)
+        return ctx_cache[(sid, page)]
+
+    def shown(r):
+        return {"title": titles.get(r["source_id"], r["source_id"]), "page": r["page"],
+                "question": questions.get(r["masala_id"], r["masala_id"]),
+                "qawl": _qawl_label(c, r["qawl_id"], holders, hukm_ar),
+                "excerpt": r.get("shown") or r["excerpt"], "matn": r.get("matn_shown") or r.get("matn", ""),
+                "claim": "ساق المؤلفُ هذا الحديثَ أو الأثرَ دليلاً للقول المذكور في هذه المسألة بعينها",
+                "context": ctx(r["source_id"], r["page"])}
+
+    real_ids = {hadith_ident(r) for r in real}
+    items = [("real", hadith_ident(r), shown(r)) for r in real]
+    # ١) قولٌ مقلوب: الحديثُ نفسُه يُنسب إلى قولٍ آخر في المسألة نفسها حكمُه مختلف
+    flips = []
+    for r in every:
+        if not r.get("qawl_id") or r["masala_id"] not in questions:
+            continue
+        mine = c.entities.get(r["qawl_id"], {})
+        others = [q for q in c.of("Qawl") if q["masala_id"] == r["masala_id"] and q["id"] != r["qawl_id"]
+                  and q.get("status", "active") == "active"
+                  and (q.get("ruling") or {}).get("hukm") != (mine.get("ruling") or {}).get("hukm")]
+        if others:
+            flips.append(shown(dict(r, qawl_id=sorted(others, key=lambda q: q["id"])[0]["id"])))
+    rnd.shuffle(flips)
+    # ٢) جملةٌ من صفحةٍ أخرى: حديثٌ حقيقيّ يُنسب إلى مسألةٍ في صفحةٍ ليس فيها
+    sids = sorted({r["source_id"] for r in every})
+    loci = [x for x in _sb.qawl_loci(c, sids, pack) if x[2] in questions and ctx(x[0], x[1])]
+    donors = [r for r in every if r.get("matn") and r.get("qawl_id")]
+    strays, turn = [], 0
+    targets = sorted({(s, p, m) for s, p, m, _ in loci if m not in {r["masala_id"] for r in real}})
+    rnd.shuffle(targets)
+    qawl_of_m = {}
+    for q in c.of("Qawl"):
+        if q.get("status", "active") == "active":
+            qawl_of_m.setdefault(q["masala_id"], q["id"])
+    for s, p, m in targets:
+        pool = [r for r in donors if r["masala_id"] != m and normalize(r["excerpt"]) not in normalize(ctx(s, p))]
+        if pool and m in qawl_of_m:
+            r = pool[turn % len(pool)]
+            turn += 1
+            strays.append(shown(dict(r, source_id=s, page=p, masala_id=m, qawl_id=qawl_of_m[m])))
+    # ٣) ليس حديثاً: قولُ فقيهٍ من الصفحة نفسها يُدّعى حديثاً ساقه المؤلف
+    plain = [x for x in loci if len(x[3].split()) >= 5 and not re.search(_SALLA + r"|رو[يى]|حديث", normalize(x[3]))]
+    rnd.shuffle(plain)
+    mute = [shown({"source_id": s, "page": p, "masala_id": m, "qawl_id": qawl_of_m.get(m, ""), "excerpt": ex,
+                   "shown": ex, "matn": ex, "matn_shown": ex}) for s, p, m, ex in plain if m in qawl_of_m]
+    made = _sb._round_robin({"flip": flips, "other_page": strays, "not_hadith": mute}, forged)
+    if len(made) < min(forged, 4):
+        raise SystemExit(f"✗ تعذّر بناءُ {forged} مزوّرة (بُني {len(made)}) — لا ورقةَ بلا مسطرة")
+    brief = HADITH_BRIEF.format(date=__import__("time").strftime("%Y-%m-%d"))
+    res = _sb.write_sheet(out, key_path, items + made, what="hadith", pack=pack, seed=seed, brief=brief)
+    print(f"✓ ورقةُ الحديث العمياء: {res['real']} حقيقيّ + {res['forged']} مزوّرة ⇐ {out}")
+    return res
+
+
+def apply_decisions(pack: str, decide, *, candidates: Path = CANDIDATES, root: Path = ROOT) -> dict:
+    """يكتب المجمَعَ عليه (Dalil · Text · Istidlal · Claim) في `claims/<pack>/hadith.<slug>.jsonl`، وغيرَه إلى الطابور."""
+    from .extract import append, dedupe
+    c = load(root / "claims")
+    have = _have(c)
+    queue = root / "qa" / "review_queue.jsonl"
+    judged = {q.get("excerpt") for q in _sb._queued(queue) if q.get("why") == REJECTED}
+    rows_of: dict[str, list[dict]] = {}
+    stats = {"asked": 0, "accepted": 0, "rejected": 0, "skipped": 0}
+    todo = [json.loads(ln) for ln in candidates.read_text(encoding="utf-8").splitlines() if ln.strip()] \
+        if candidates.exists() else []
+    lifted: set[str] = set()
+    for r in todo:
+        if not _askable(r, c, have):
+            stats["skipped"] += 1
+            continue
+        got = decide(r)
+        if got is None:
+            stats["skipped"] += 1
+            continue
+        stats["asked"] += 1
+        ok, v, vmodel = got
+        if not ok:
+            stats["rejected"] += 1
+            if r["excerpt"] not in judged:
+                append(queue, {"why": REJECTED, "masala": r["masala_id"], "qawl": r["qawl_id"], "excerpt": r["excerpt"],
+                               "verifier": v, "model": vmodel})
+            continue
+        stats["accepted"] += 1
+        if r["excerpt"] in judged:
+            lifted.add(r["excerpt"])
+        slug = r["source_id"].split(":", 1)[1].replace("-", "_")
+        rows = hadith_rows(r, pack=pack, vmodel=vmodel, run=f"hadith.{slug}", verdict=v)
+        have.add(rows[-1]["id"])
+        rows_of.setdefault(slug, []).extend(rows)
+    for slug, rows in rows_of.items():
+        f = root / "claims" / pack / f"hadith.{slug}.jsonl"
+        old = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()] if f.exists() else []
+        f.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in dedupe(old + rows)), encoding="utf-8")
+    if lifted:
+        _sb._unqueue(queue, REJECTED, lambda q: q.get("excerpt") in lifted)
+    # ⛔ المدوّنةُ تُفحص بعد الكتابة: خطأٌ جديدٌ يُردّ ويُرفع
+    c2 = load(root / "claims")
+    if c2.errors:
+        for slug in rows_of:
+            f = root / "claims" / pack / f"hadith.{slug}.jsonl"
+            keep = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            new_ids = {x.get("id") for x in rows_of[slug]}
+            f.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in keep if x.get("id") not in new_ids),
+                         encoding="utf-8")
+        raise SystemExit("✗ ظهر في المدوّنة خطأٌ بعد الكتابة فرُدّت الصفوف:\n  " + "\n  ".join(c2.errors[:8]))
+    return stats
+
+
+def apply_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
+                threshold: float = _sb.PANEL_THRESHOLD, min_judges: int = _sb.PANEL_MIN, dry_run: bool = False) -> dict:
+    rep, report_path = _sb.run_panel(sheet_dir, key_path, "hadith", threshold, min_judges)
+    if not rep["pass"] or dry_run:
+        if rep["pass"]:
+            print("✓ (تجربة) " + ", ".join(f"{d['id']}: {'قبول' if d['ok'] else 'طابور'}" for d in rep["decisions"].values()))
+        return _sb.finish_panel(rep, report_path, None, dry_run)
+    stats = apply_decisions(pack, _sb.panel_decide(rep, hadith_ident), candidates=candidates, root=root)
+    print(f"✓ طُبّقت ورقةُ الحديث: {stats}")
+    return _sb.finish_panel(rep, report_path, stats, False)
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0 if argv else 2
+    opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    cmd, pack = argv[0], argv[1] if len(argv) > 1 else "faraid"
+    if cmd == "harvest":
+        srcs = [a for a in argv[2:] if not a.startswith("--")] or ["al_mughni", "bidayat_al_mujtahid"]
+        rows = harvest(pack, srcs)
+        write_candidates(rows)
+        print("✓ مرشّحو الحديث:", json.dumps(summary(rows), ensure_ascii=False), "⇐", CANDIDATES.relative_to(ROOT))
+        return 0
+    if cmd == "export":
+        export_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", 2310)),
+                     forged=int(opts.get("--forged", 12)), limit=int(opts.get("--limit", 0)))
+        return 0
+    if cmd == "apply":
+        r = apply_sheet(pack, Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
+        return 0 if r.get("pass") else 1
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

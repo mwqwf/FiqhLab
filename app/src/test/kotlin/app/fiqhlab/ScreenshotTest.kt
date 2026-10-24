@@ -181,6 +181,12 @@ class ScreenshotTest {
         for (lang in listOf("ar", "en")) fixtureMasala("masala_sabab", SABAB_MASALA, "student", lang)
     }
 
+    /** MH (D-175): «الدليلُ كما ساقه المؤلف» تحت القول بمتنِه وموضعه (عدسة الطالب). */
+    @Config(qualifiers = "w411dp-h2000dp-xhdpi")
+    @Test fun masalaDalil() {
+        for (lang in listOf("ar", "en")) fixtureMasala("masala_dalil", SABAB_MASALA, "student", lang)
+    }
+
     /** الشرحُ الميسَّر في الميسَّرة، وشرحُ المتخصّص يُضاف في عدسته — كلٌّ بلغة العرض. */
     @Config(qualifiers = "w411dp-h2600dp-xhdpi")
     @Test fun masalaExplain() {

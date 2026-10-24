@@ -157,6 +157,19 @@ fun verifiedSababClaims(g: Graph, sabab: Entity): List<Entity> =
     }
 
 /**
+ * MH (D-175): أدلّةُ القول **المتحقَّقة** وحدها: كلُّ `Istidlal` للقول له دعوى `dalil` نشطةٌ وافق عليها
+ * محقّقٌ ولها موضعٌ قائم — مرآةُ شرط السبب أعلاه؛ يعيد (الاستدلال، موضعَ الدعوى الأوّل) بترتيب المعرّف.
+ */
+fun citedAdilla(g: Graph, qawlId: String): List<Pair<Entity, Entity>> =
+    g.of("Istidlal").filter { it.strOrNull("qawl_id") == qawlId }.sortedBy { it.str("id") }.mapNotNull { i ->
+        val proof = i.strs("claims").mapNotNull { g[it] }.firstOrNull { c ->
+            c.strOrNull("status") == "active" && (c["verifier"] as? Map<*, *>)?.get("agree") == true &&
+                c.strs("locus_ids").any { g[it] != null }
+        } ?: return@mapNotNull null
+        proof.strs("locus_ids").firstNotNullOfOrNull { g[it] }?.let { i to it }
+    }
+
+/**
  * M5.9: «مسائل تشارك سببَ الخلاف» — مسائلُ أخرى لها سببٌ **من النوع نفسه**، وكلاهما متحقَّق
  * (‏`verifiedSababClaims`): فلا يُبنى تنقّلٌ على سببٍ لا يُعرض. مرتّبةٌ بالمعرّف لثبات العرض.
  */
@@ -462,6 +475,16 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                         // MONETIZATION §١: «مقتطفٌ واحدٌ لكلّ قولٍ بموضعه، في كلّ العدسات حتى «طالب»» مجاناً —
                         // أوّلُ موضعٍ ذي مقتطفٍ من دعاوى القول (وإلا أوّلُ موضع)، وكلُّ المواضع في «متخصص» أدناه
                         // فلا يتكرّر هناك (تدقيق Play 2026-09-30، الملاحظتان 14 و54). وبلا دعوى لا يُرسم شيء (INV-06).
+                        // MH (D-175): ما ساقه المؤلفُ للقول حديثاً أو أثراً — بلفظه ومتنِه كما نقله، بدعوى `dalil`
+                        // متحقَّقةٍ بموضعٍ قائم؛ حكايةٌ عن الكتاب لا حكمٌ على الحديث (INV-03 · INV-06)
+                        citedAdilla(data.graph, q.str("id")).forEach { (i, l) ->
+                            val matn = t.text(i.strOrNull("wajh_key"), ui.lang, lens).orEmpty()
+                            Text(stringResource(R.string.dalil_cited, bidi(matn)), Modifier.padding(top = Spacing.xs),
+                                style = MaterialTheme.typography.bodyMedium)
+                            Text(locusLine(data, ui.lang, l), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            l.strOrNull("excerpt")?.let { Text(quoted(it), style = MaterialTheme.typography.bodySmall) }
+                        }
                         if (depth < 3) {
                             val loci = q.strs("claims").mapNotNull { data.graph[it] }
                                 .flatMap { it.strs("locus_ids") }.mapNotNull { data.graph[it] }
