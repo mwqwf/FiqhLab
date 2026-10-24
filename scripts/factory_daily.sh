@@ -63,19 +63,24 @@ note "==== بدء خط الإنتاج السحابيّ (الخطوة: $STEP)"
 #    من الخطّ اليوميّ)، ولا يُدقّق هنا: المدقّقُ وكلاءُ الجلسة عبر المزوّد الملفّيّ بعد جلب الأوراق.
 #    ⏱️ والمهلُ داخليّةٌ دون سقف الوظيفة (25 د): التحكيمُ يقف عند `FIQHLAB_ADJ_DEADLINE` (780ث)
 #    بنقطة حفظٍ نظيفة، وجلبُ الأوراق عند `FIQHLAB_LEAVES_DEADLINE` (300ث).
+# D-177: الحزمةُ متغيّرٌ في الخطّ كلّه (الافتراضيُّ الفرائض حرفاً كما كان)؛ ومصادرُ التعاضد والسبب والحوافّ
+#   بمعرّفاتها في المخزن (شرطتان) أو في أسماء الملفّات (شرطة سفلية) — الافتراضيُّ المصدران الأصليّان
+PACK="${FIQHLAB_PACK:-faraid}"
+SRC_SLUGS="${FIQHLAB_SOURCES:-bidayat-al-mujtahid al-mughni}"
+SRC_UNDERS=$(printf '%s' "$SRC_SLUGS" | tr '-' '_')
 if [ "$STEP" = critical ]; then
   note '(⚡) المسارُ الحرج مركّباً (D-108)'
-  run python -m fiqhlab_factory.adjudicate faraid --deadline "${FIQHLAB_ADJ_DEADLINE:-780}"
+  run python -m fiqhlab_factory.adjudicate "$PACK" --deadline "${FIQHLAB_ADJ_DEADLINE:-780}"
   run python -m fiqhlab_factory.trust --reindex
-  run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni
-  run python -m fiqhlab_factory.sabab verify faraid --limit 40
-  run python -m fiqhlab_factory.edges_harvest verify faraid --limit 40
+  run python -m fiqhlab_factory.corroborate "$PACK" $SRC_UNDERS
+  run python -m fiqhlab_factory.sabab verify "$PACK" --limit 40
+  run python -m fiqhlab_factory.edges_harvest verify "$PACK" --limit 40
   run python -m fiqhlab_factory.claims --lock
   command -v convert >/dev/null || command -v magick >/dev/null \
     || note '⚠️ لا ImageMagick على المشغّل — تُحفظ الأوراقُ خاماً بلا إعادة ضغط'
-  run python -m fiqhlab_factory.audit_visual fetch-leaves faraid --workers 4 --timeout 60 \
+  run python -m fiqhlab_factory.audit_visual fetch-leaves "$PACK" --workers 4 --timeout 60 \
       --deadline "${FIQHLAB_LEAVES_DEADLINE:-300}"
-  run python -m fiqhlab_factory.audit_visual leaves faraid
+  run python -m fiqhlab_factory.audit_visual leaves "$PACK"
   rm -f "$root/ops/out/.step"
   note '==== انتهى المسارُ الحرج — الإيداعُ والدفعُ في خطوة المسار التالية'
   exit 0
@@ -89,7 +94,7 @@ fi
 #     ⛔ والخطواتُ التالية (repair · adjudicate · audit · ready · pack) تبقى على faraid: بابٌ جديدٌ
 #     يُستخرج هنا ثم تُفتح له خطواتُه بقرارٍ حين تصير له حزمةٌ في `plugins/` — لا قبل ذلك.
 if want extract; then
-X_PACK="${FIQHLAB_PACK:-faraid}"
+X_PACK="$PACK"
 X_SOURCE="${FIQHLAB_SOURCE:-src:al-mughni}"
 X_KITAB="${FIQHLAB_KITAB:-كتاب الفرائض}"
 x_flags=()
@@ -110,19 +115,19 @@ fi
 
 # (1ب) إصلاح «شرطٌ يقرأ متغيّراً ليس من المسألة» (D-045): علّةُ مصنعٍ لا حسمٌ بشريّ
 if want repair; then
-run python -m fiqhlab_factory.repair faraid
+run python -m fiqhlab_factory.repair "$PACK"
 run python -m fiqhlab_factory.trust --reindex
 fi
 
 # (1ب١) إعادةُ استخراج المقتطفات التي لم تُلصق («غير موجود» و«يعبر عنواناً»)
-if want reextract; then run python -m fiqhlab_factory.reextract faraid; fi
+if want reextract; then run python -m fiqhlab_factory.reextract "$PACK"; fi
 
 # (1ب٢) نصوصُ قيم المتغيّرات المعدودة (INV-11)
-if want values; then run python -m fiqhlab_factory.repair values faraid; fi
+if want values; then run python -m fiqhlab_factory.repair values "$PACK"; fi
 
 # (1د) التحكيمُ الآليّ في الطابور (D-048) — وقبله معايرةٌ بدعاوى مزوّرة داخل الأداة نفسها
 if want adjudicate; then
-run python -m fiqhlab_factory.adjudicate faraid
+run python -m fiqhlab_factory.adjudicate "$PACK"
 run python -m fiqhlab_factory.trust --reindex
 fi
 
@@ -136,25 +141,25 @@ fi
 #       مجتمعُ الباب لم يكبر، فتكتمل عيّنةٌ واحدةٌ عبر الأيام بدل أن تُبدَّأ كلَّ يوم.
 #       ⛔ ولا يوقف الخطَّ عدمُ اجتيازها: البوّابةُ تمنع الشحنَ وحدَها.
 # ⛔ ويتخطّى نفسَه ما دام الطابورُ لم يُحسم: التحكيمُ يكبّر المجتمعَ فيُبطل الورقة (D-068)
-if want audit; then run python -m fiqhlab_factory.audit_visual cycle faraid --limit 60; fi
+if want audit; then run python -m fiqhlab_factory.audit_visual cycle "$PACK" --limit 60; fi
 
 # (2) تعاضدُ المصدرين قبل القفل
-if want corroborate; then run python -m fiqhlab_factory.corroborate faraid bidayat_al_mujtahid al_mughni; fi
+if want corroborate; then run python -m fiqhlab_factory.corroborate "$PACK" $SRC_UNDERS; fi
 
 # (2ب) أسبابُ الخلاف: حصادٌ حتميّ من نصّ الكتاب ثم محقّقٌ يوافق أو يردّ (D-094)
 if want sabab; then
-  run python -m fiqhlab_factory.sabab harvest faraid bidayat-al-mujtahid al-mughni
-  run python -m fiqhlab_factory.sabab verify faraid --limit 40
+  run python -m fiqhlab_factory.sabab harvest "$PACK" $SRC_SLUGS
+  run python -m fiqhlab_factory.sabab verify "$PACK" --limit 40
 fi
 
 # (2ج) حوافُّ الرسم المحكيّة: قاعدةٌ وأصلٌ واستثناء بحصادٍ حتميّ ثم محقّقٌ يوافق أو يردّ (M3.12)
 if want edges; then
-  run python -m fiqhlab_factory.edges_harvest harvest faraid bidayat-al-mujtahid al-mughni
-  run python -m fiqhlab_factory.edges_harvest verify faraid --limit 40
+  run python -m fiqhlab_factory.edges_harvest harvest "$PACK" $SRC_SLUGS
+  run python -m fiqhlab_factory.edges_harvest verify "$PACK" --limit 40
 fi
 
 # (3) ترجمةُ ما لم يُترجم (M3.9 · D-039)
-if want translate; then run python -m fiqhlab_factory.translate faraid --limit 40; fi
+if want translate; then run python -m fiqhlab_factory.translate "$PACK" --limit 40; fi
 
 # (4) قفلُ المعرّفات (INV-08) بعد أن استقرّت
 run python -m fiqhlab_factory.claims --lock
@@ -172,7 +177,7 @@ fi
 #    من البناء نفسِه لا من مستندٍ يتقادم، فيعرفه من يقرأ بلا أن يشغّل شيئاً.
 # ⛔ ويُشغَّل **مرّةً واحدة**: كان يُنادى ثلاثاً في الشوط (تقريراً، وشرطَ بوّابة، وفحصاً)
 #    وكلُّ نداءٍ يُحمّل المدوّنةَ كاملة. والحصيلةُ تُقرأ من رمز الخروج لا من نداءٍ آخر.
-run python -m fiqhlab_factory.ready faraid
+run python -m fiqhlab_factory.ready "$PACK"
 
 # ⭐⭐ **والحلقةُ تُغلق هنا: إن زال المانعُ بُنيت الحزمةُ في الشوط نفسِه.**
 # فأوّلُ حزمةٍ حقيقيّةٍ في المشروع لا تنتظر أن ينتبه أحدٌ إلى أن الطريق خلا — تُبنى لحظةَ خلوِّه،
@@ -184,11 +189,11 @@ if want pack || want all; then
 import sys
 sys.path.insert(0, ".")
 from fiqhlab_factory.ready import blockers
-sys.exit(0 if blockers("faraid")["ready"] else 1)
+sys.exit(0 if blockers(__import__("os").environ.get("FIQHLAB_PACK", "faraid"))["ready"] else 1)
 PYCHK
      ); then
     note '🎉 زال المانعُ — تُبنى حزمةُ الفرائض'
-    run python -m fiqhlab_factory.pack faraid
+    run python -m fiqhlab_factory.pack "$PACK"
   else
     note 'الحزمةُ لم تُبنَ بعد: المانعُ مذكورٌ أعلاه'
   fi

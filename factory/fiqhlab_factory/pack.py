@@ -584,10 +584,11 @@ def preview_corpus(pack_id: str, limit: int = 3) -> Corpus:
         if t.get("masala_id") in chosen:
             out.entities[key_of("DecisionTable", t)] = t
             out.types[key_of("DecisionTable", t)] = "DecisionTable"
-    # النصوص تتبع أصحابها: لا تُحمَّل نصوصُ البابِ كلِّه في حزمةِ ثلاثِ مسائل
+    # النصوص تتبع أصحابها: لا تُحمَّل نصوصُ البابِ كلِّه في حزمةِ ثلاثِ مسائل — واسمُ الباب يتبع بابَه
+    # (كان `text:bab.*` يُنسخ كلُّه فعلّق اسمُ بابٍ آخر بلا كيانه حين صار في المدوّنة بابان، D-177)
     keys = {k for k in out.entities}
     for t in src.of("Text"):
-        if t.get("owner_ref") in keys or t["key"].startswith("text:bab."):
+        if t.get("owner_ref") in keys:
             out.entities[t["id"]], out.types[t["id"]] = t, "Text"
     for t in src.of("Term"):
         out.entities[t["id"]], out.types[t["id"]] = t, "Term"

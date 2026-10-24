@@ -21,6 +21,32 @@ on:
         default: critical   # ⛔ الشوطُ اليدويّ بلا اختيارٍ لا يُنفق على الخطّ كلّه (وقع 2026-09-30: الشوط 36683592890)
         type: choice
         options: [all, critical, extract, repair, reextract, values, adjudicate, books, audit, corroborate, sabab, edges, translate, pack]
+      # D-177: الخطُّ على أيّ باب لا الفرائض وحدها — الافتراضيُّ ما كان عليه حرفاً
+      pack:
+        description: 'معرّف الحزمة (faraid · salah · zakat …)'
+        required: false
+        default: faraid
+        type: string
+      source:
+        description: 'معرّف المصدر للاستخراج (src:al-mughni · src:bidayat-al-mujtahid)'
+        required: false
+        default: 'src:al-mughni'
+        type: string
+      kitab:
+        description: 'اسم الكتاب في المخزن كما في path[0] («كتاب الوضوء»)'
+        required: false
+        default: 'كتاب الفرائض'
+        type: string
+      scope:
+        description: 'وسمٌ لاتينيّ يميّز الكتاب داخل الحزمة (wudu · ghusl …) — فارغٌ للفرائض'
+        required: false
+        default: ''
+        type: string
+      leaves:
+        description: 'مدى الأوراق a-b لقصر الكتاب عليه — فارغٌ للكلّ'
+        required: false
+        default: ''
+        type: string
   # ⚡ زنادُ الجلسة السحابية (D-065): الجلسةُ **تملك الدفعَ ولا تملك `workflow_dispatch`**
   # (‏`403 Resource not accessible by integration` — جُرّب برمزَي الجلسة كليهما). فصار إلحاقُ سطرٍ
   # بـ`ops/kick.txt` ودفعُه يشعل الشوط. والمسارُ محصورٌ في هذا الملفّ وحدَه فلا يشتعل بدفعةٍ أخرى.
@@ -96,6 +122,11 @@ jobs:
         env:
           # الدفعُ لا يحمل مُدخَلات، فالخطوةُ تُقرأ من آخر سطرٍ في `ops/kick.txt` (أوّلُ كلمةٍ فيه)
           FIQHLAB_STEP_INPUT: ${{ inputs.step || '' }}
+          FIQHLAB_PACK: ${{ inputs.pack || 'faraid' }}
+          FIQHLAB_SOURCE: ${{ inputs.source || 'src:al-mughni' }}
+          FIQHLAB_KITAB: ${{ inputs.kitab || 'كتاب الفرائض' }}
+          FIQHLAB_SCOPE: ${{ inputs.scope || '' }}
+          FIQHLAB_LEAVES: ${{ inputs.leaves || '' }}
         run: |
           step="$FIQHLAB_STEP_INPUT"
           from_kick=""
