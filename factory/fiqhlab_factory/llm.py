@@ -36,11 +36,15 @@ VERIFIER = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]  # عائلة أخرى: اس
 KEYS_ENV = os.environ.get("FIQHLAB_KEYS", "")
 DEFAULT_KEYS_FILE = Path.home() / ".claude/skills/video-factory/keys.txt"
 USAGE = Path(__file__).resolve().parents[1] / "store" / "llm_usage.jsonl"  # سجل التكلفة (M3.8)
-# ⛔ 429 **تمهّلٌ لا موت** (قِيس 2026-10-24، الشوط 40131871609): حدُّ Gemma الدقيقيّ مع أربعة أشطارٍ متوازية
-#    كان يُميت كلَّ مفتاحٍ عند أوّل 429 فيُرفع `Exhausted` بعد 18 نداءً وتضيع قطعُ الاستخراج كلُّها بلا كتابة.
-#    فصار المفتاحُ ينام (THROTTLE_SLEEP ثانية تتضاعف حتى 60) ويُعاد حتى THROTTLE_MAX مرّات، ثم يموت.
-THROTTLE_SLEEP = float(os.environ.get("FIQHLAB_429_SLEEP", "20"))
-THROTTLE_MAX = int(os.environ.get("FIQHLAB_429_MAX", "4"))
+# ⛔ 429 **تمهّلٌ لا موت، والتمهّلُ بالجولات لا بالمفتاح** (قِيس 2026-10-24 في الشوطين 40131871609 و40133764258):
+#    الحدُّ الدقيقيّ لـGemma حدُّ **المشروع** (نحو 15 نداءً في الدقيقة لكلّ المفاتيح معاً)، فموتُ المفتاح عند أوّل
+#    429 أضاع القطعَ كلَّها، ونومُ كلّ مفتاحٍ على حدة (20/40/60ث × 43 مفتاحاً × نموذجين) علّق الشوطَ حتى سقفه.
+#    فالآن: 429 ⇒ قفزةٌ قصيرة إلى المفتاح التالي (THROTTLE_SLEEP)، وجولةٌ كاملة كلُّها 429 ⇒ نومٌ واحد
+#    (THROTTLE_ROUND_SLEEP) ثم جولةٌ أخرى، حتى THROTTLE_ROUNDS جولات ⇒ `Exhausted`. أقصى انتظارٍ لنداءٍ
+#    واحد محدود (6 × 30ث ≈ 3 دقائق) لا ساعات.
+THROTTLE_SLEEP = float(os.environ.get("FIQHLAB_429_SLEEP", "2"))
+THROTTLE_ROUND_SLEEP = float(os.environ.get("FIQHLAB_429_ROUND_SLEEP", "30"))
+THROTTLE_ROUNDS = int(os.environ.get("FIQHLAB_429_ROUNDS", "6"))
 
 # مزوّدون مجانيّون بلا بطاقة (D-052). `kind`: شكلُ الطلب — `gemini` الأصليّ، أو المتوافقُ مع
 # OpenAI الذي تتكلّمه البقيّةُ كلُّها. و`url` دالّةٌ لأن حسابَ Cloudflare جزءٌ من عنوانه.
@@ -228,34 +232,37 @@ class Client:
         why: dict[str, str] = {}
         for group in (g for g in (self.primary, self.backup) if g):
             attempts = [(m, i) for m in group for i in range(len(self._keys(m)))]
-            for step in range(len(attempts) * (2 + THROTTLE_MAX)):
-                model, i = attempts[(self.k + step) % len(attempts)]
-                if (i, model) in self.dead:
-                    continue
-                try:
-                    text, usage = self._call(model, self._keys(model)[i], parts, json_mode)
-                    self.k += step + 1
-                    USAGE.parent.mkdir(parents=True, exist_ok=True)
-                    with USAGE.open("a", encoding="utf-8") as f:
-                        f.write(json.dumps({"t": int(time.time()), "tag": tag, "model": model,
-                                            "in": usage.get("promptTokenCount", 0),
-                                            "out": usage.get("candidatesTokenCount", 0), "cost_usd": 0}) + "\n")
-                    return (parse_json(text) if json_mode else text), model
-                except urllib.error.HTTPError as e:
-                    why[model] = f"HTTP {e.code} {_redact(_body(e), self._keys(model))}"
-                    if e.code == 429:
-                        n = self.throttled.get((i, model), 0) + 1
-                        self.throttled[(i, model)] = n
-                        if n > THROTTLE_MAX:
-                            self.dead.add((i, model))     # حصّةٌ يوميّة نفدت لا حدٌّ دقيقيّ
-                        else:
-                            time.sleep(min(60.0, THROTTLE_SLEEP * (2 ** (n - 1))))
-                    elif e.code in (400, 401, 403, 404):
-                        self.dead.add((i, model))
-                    elif e.code >= 500:
-                        time.sleep(3)   # زحامٌ عابر لا يُميت المفتاح
-                except (ValueError, KeyError, OSError) as e:  # ردّ معطوب، أو مهلة، أو انقطاع (URLError من OSError)
-                    why[model] = f"{type(e).__name__} {_redact(str(e), self._keys(model))}"  # و`step` يتقدّم وحده
+            for rnd in range(THROTTLE_ROUNDS):
+                throttled = False
+                for step in range(len(attempts)):
+                    model, i = attempts[(self.k + step) % len(attempts)]
+                    if (i, model) in self.dead:
+                        continue
+                    try:
+                        text, usage = self._call(model, self._keys(model)[i], parts, json_mode)
+                        self.k += step + 1
+                        USAGE.parent.mkdir(parents=True, exist_ok=True)
+                        with USAGE.open("a", encoding="utf-8") as f:
+                            f.write(json.dumps({"t": int(time.time()), "tag": tag, "model": model,
+                                                "in": usage.get("promptTokenCount", 0),
+                                                "out": usage.get("candidatesTokenCount", 0), "cost_usd": 0}) + "\n")
+                        return (parse_json(text) if json_mode else text), model
+                    except urllib.error.HTTPError as e:
+                        why[model] = f"HTTP {e.code} {_redact(_body(e), self._keys(model))}"
+                        if e.code == 429:
+                            throttled = True
+                            self.throttled[(i, model)] = self.throttled.get((i, model), 0) + 1
+                            time.sleep(THROTTLE_SLEEP)      # إلى المفتاح التالي، لا موت
+                        elif e.code in (400, 401, 403, 404):
+                            self.dead.add((i, model))
+                        elif e.code >= 500:
+                            time.sleep(3)   # زحامٌ عابر لا يُميت المفتاح
+                    except (ValueError, KeyError, OSError) as e:  # ردّ معطوب، أو مهلة، أو انقطاع (URLError من OSError)
+                        why[model] = f"{type(e).__name__} {_redact(str(e), self._keys(model))}"  # و`step` يتقدّم وحده
+                if not throttled:
+                    break                        # لا 429 في الجولة: الباقي ميّتٌ أو معطوب ⇒ الطبقةُ التالية
+                if rnd + 1 < THROTTLE_ROUNDS:
+                    time.sleep(THROTTLE_ROUND_SLEEP)
         detail = " · ".join(f"{m}: {w}" for m, w in sorted(why.items()))
         raise Exhausted("نفدت المفاتيح أو النماذج" + (f" — {detail}" if detail else ""))
 
