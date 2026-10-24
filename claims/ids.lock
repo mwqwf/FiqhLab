@@ -1,3 +1,5 @@
+alim:ibn-al-qayyim
+alim:ibn-taymiyya
 bab:faraid
 bab:salah
 claim:001c4b261f63681b
@@ -3497,6 +3499,10 @@ term:madhhab.hanbali
 term:madhhab.maliki
 term:madhhab.shafii
 term:madhhab.zahiri
+text:alim.ibn-al-qayyim.ar
+text:alim.ibn-al-qayyim.en
+text:alim.ibn-taymiyya.ar
+text:alim.ibn-taymiyya.en
 text:bab.faraid.ar
 text:bab.faraid.en
 text:bab.salah.ar
