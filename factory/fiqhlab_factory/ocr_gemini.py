@@ -111,7 +111,18 @@ def main(argv: list[str]) -> int:
     _guard_models()
     archive_id, a, b, out = argv[0], int(argv[1]), int(argv[2]), Path(argv[3])
     keys_src = argv[4] if len(argv) > 4 else None
-    keys = (Path(keys_src).read_text().split() if keys_src else os.environ["GEMINI_KEYS"].split())
+    # ⛔ كان يطلب `GEMINI_KEYS` وحدها بينما سيرُ العمل يضع `FIQHLAB_KEYS` (مساراً أو قيمة، D-062) فسقط شوطُ
+    #    الكتب 40132635038 فوراً «قُرئ 0 من 23» بلا سببٍ ظاهر. فالمفاتيحُ من الطبقة نفسها التي يقرأ منها العميل.
+    if keys_src:
+        keys = Path(keys_src).read_text().split()
+    elif os.environ.get("GEMINI_KEYS"):
+        keys = os.environ["GEMINI_KEYS"].split()
+    else:
+        from .llm import provider_keys
+        keys = provider_keys("gemini")
+    if not keys:
+        print("✗ لا مفاتيحَ للقراءة البصرية (FIQHLAB_KEYS أو GEMINI_KEYS)", flush=True)
+        return 2
     done = set()
     if out.exists():
         done = {json.loads(ln)["leaf"] for ln in out.read_text(encoding="utf-8").splitlines() if ln.strip()}
