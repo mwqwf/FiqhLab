@@ -41,6 +41,9 @@
     <string name="matrix_masala">المسألة</string>
     <string name="matrix_not_entered">—</string>
     <string name="matrix_note">كل خلية حكمُ قول المذهب كما في المصادر المدخلة؛ و«—» تعني أنه لم يُدخل للمذهب قولٌ في المسألة بعد، لا أنه بلا قول. انقر المسألة لمواضعها وأدلتها.</string>
+    <string name="ikhtiyarat">اختيارات العلماء</string>
+    <string name="ikhtiyar_of">اختيار %1$s: %2$s</string>
+    <string name="ikhtiyar_note">حكاية اختيارٍ منسوبةٍ بموضعها؛ لا تغيّر رتبة أقوال المذاهب، ومن لم يُدخل اختياره لا يُذكر.</string>
     <string name="opinions">الأقوال</string>
     <string name="rationale">العلّة: %1$s</string>
     <string name="dalil_cited">الدليل كما ساقه المؤلف: %1$s</string>

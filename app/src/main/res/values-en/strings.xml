@@ -41,6 +41,9 @@
     <string name="matrix_masala">Question</string>
     <string name="matrix_not_entered">—</string>
     <string name="matrix_note">Each cell is the school\'s ruling as entered from the sources; “—” means no opinion of that school has been entered yet, not that it has none. Tap a question for its sources and evidence.</string>
+    <string name="ikhtiyarat">Scholars\' preferences</string>
+    <string name="ikhtiyar_of">%1$s preferred: %2$s</string>
+    <string name="ikhtiyar_note">A reported preference with its source; it does not change the ranking of the schools\' opinions, and scholars whose preferences were not entered are not listed.</string>
     <string name="opinions">Opinions</string>
     <string name="rationale">Rationale: %1$s</string>
     <string name="dalil_cited">Evidence as cited by the author: %1$s</string>

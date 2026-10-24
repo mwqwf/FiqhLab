@@ -174,6 +174,19 @@ fun citedAdilla(g: Graph, qawlId: String): List<Pair<Entity, Entity>> =
     }
 
 /**
+ * MT (D-135): اختياراتُ العلماء **المتحقَّقة** لمسألة: كلُّ `Ikhtiyar` لها دعوى `ikhtiyar` نشطةٌ وافق عليها
+ * محقّقٌ ولها موضعٌ قائم؛ مرتّبةً بسنة وفاة العالِم ثم معرّفه (قاعدة العرض في `muasirun.json`: بلا انتقاءٍ ولا ترجيح).
+ */
+fun verifiedIkhtiyarat(g: Graph, masalaId: String): List<Pair<Entity, Entity>> =
+    g.of("Ikhtiyar").filter { it.strOrNull("masala_id") == masalaId }.mapNotNull { ik ->
+        val c = g[ik.strOrNull("claim_id") ?: return@mapNotNull null] ?: return@mapNotNull null
+        val ok = c.strOrNull("status") == "active" && (c["verifier"] as? Map<*, *>)?.get("agree") == true &&
+            c.strs("locus_ids").any { g[it] != null }
+        if (ok) ik to c else null
+    }.sortedWith(compareBy({ (g[it.first.str("alim_id")]?.get("death_ah") as? Number)?.toInt() ?: Int.MAX_VALUE },
+                           { it.first.str("id") }))
+
+/**
  * M5.9: «مسائل تشارك سببَ الخلاف» — مسائلُ أخرى لها سببٌ **من النوع نفسه**، وكلاهما متحقَّق
  * (‏`verifiedSababClaims`): فلا يُبنى تنقّلٌ على سببٍ لا يُعرض. مرتّبةٌ بالمعرّف لثبات العرض.
  */
@@ -555,6 +568,26 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                     }
                   }
                 }
+            }
+            // MT (D-135 · D-177): اختياراتُ العلماء المسجَّلة لهذه المسألة — حكايةٌ منسوبةٌ بموضعها، مرتّبةً بسنة
+            // الوفاة، لا تمسّ رتبة المذهب ولا ترجّح؛ ولا تُعرض إلا بدعوى `ikhtiyar` متحقَّقةٍ بموضعٍ قائم (INV-06)
+            val picks = verifiedIkhtiyarat(data.graph, id)
+            if (picks.isNotEmpty()) {
+                Section(stringResource(R.string.ikhtiyarat))
+                picks.forEach { (ik, proof) ->
+                    val who = t.label(ik.str("alim_id"), ui.lang)
+                    val targets = ik.strs("target_qawl_ids").mapNotNull { data.graph[it] }
+                        .joinToString(" · ") { q -> "${bidi(lead(name(q)))}: ${t.ruling(q, ui.lang)}" }
+                    Text(stringResource(R.string.ikhtiyar_of, bidi(who), targets), Modifier.padding(top = Spacing.xs),
+                        style = MaterialTheme.typography.bodyMedium)
+                    proof.strs("locus_ids").firstNotNullOfOrNull { data.graph[it] }?.let { l ->
+                        Text(locusLine(data, ui.lang, l), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        l.strOrNull("excerpt")?.let { Text(quoted(it), style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
+                Text(stringResource(R.string.ikhtiyar_note), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             data.graph.of("Sabab").filter { it.str("masala_id") == id }.forEach { s ->
                 val proof = verifiedSababClaims(data.graph, s)

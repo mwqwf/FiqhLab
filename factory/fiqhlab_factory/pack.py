@@ -458,7 +458,15 @@ def unshippable_masail(c: Corpus) -> set[str]:
 
 
 def _drop_istidlal_of(c: Corpus, gone_qawls: set[str], drop: set[str], claims: set[str]) -> None:
-    """MH (D-175): استدلالُ قولٍ خارج يخرج معه بدعواه، ودليلُه ووجهُه إن لم يحِل إليهما استدلالٌ باقٍ."""
+    """MH (D-175): استدلالُ قولٍ خارج يخرج معه بدعواه، ودليلُه ووجهُه إن لم يحِل إليهما استدلالٌ باقٍ.
+    وMT (D-177): اختيارُ عالِمٍ خرج قولُه المختار (أو مسألتُه) يخرج معه بدعواه — ولا يبقى اختيارٌ يشير إلى عدم."""
+    gone_masail = {c.entities[q].get("masala_id") for q in gone_qawls if q in c.entities} | {k for k in drop if c.types.get(k) == "Masala"}
+    picks = {k for k, t in c.types.items() if t == "Ikhtiyar" and (
+        c.entities[k].get("masala_id") in gone_masail or any(q in gone_qawls for q in c.entities[k].get("target_qawl_ids", [])))}
+    for k in picks:
+        drop.add(k)
+        if cid := c.entities[k].get("claim_id"):
+            claims.add(cid)
     out = {k for k, t in c.types.items() if t == "Istidlal" and c.entities[k].get("qawl_id") in gone_qawls}
     if not out:
         return
