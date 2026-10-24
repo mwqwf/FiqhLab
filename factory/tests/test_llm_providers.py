@@ -198,7 +198,7 @@ class ThrottleTest(unittest.TestCase):
 
         with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(llm, "KEYS_ENV", "K1"), \
              mock.patch.object(llm.Client, "_call", fake_call), mock.patch.object(llm, "THROTTLE_SLEEP", 0.0), mock.patch.object(llm, "THROTTLE_ROUND_SLEEP", 0.0), \
-             mock.patch.object(llm, "USAGE", llm.Path(os.devnull)):
+             mock.patch.object(llm, "THROTTLE_ROUNDS", 3), mock.patch.object(llm, "USAGE", llm.Path(os.devnull)):
             c = llm.Client(["gemini-3.6-flash"])
             got, used = c.ask("س")
         self.assertEqual({"ok": 1}, got)
