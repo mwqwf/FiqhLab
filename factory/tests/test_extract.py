@@ -25,3 +25,26 @@ class ExtractTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NormalizeVariablesTest(unittest.TestCase):
+    """D-181: شكلُ `variables` غيرُ القائمة كان يسقط صامتاً فتشرد الشروط."""
+
+    def test_list_of_dicts_untouched_and_strings_become_bools(self):
+        from fiqhlab_factory.extract import normalize_variables
+        self.assertEqual([{"key": "a", "type": "bool"}], normalize_variables([{"key": "a", "type": "bool"}]))
+        self.assertEqual([{"key": "x", "type": "bool"}], normalize_variables(["x", " ", 3]))
+
+    def test_dict_shape_is_rescued_with_key_injected(self):
+        from fiqhlab_factory.extract import normalize_variables
+        got = normalize_variables({"has_niyya": {"type": "bool", "ar": "النيّة", "en": "Intention"},
+                                   "kind": ["a", "b"], "maa": "ماء"})
+        self.assertEqual({"key": "has_niyya", "type": "bool", "ar": "النيّة", "en": "Intention"}, got[0])
+        self.assertEqual({"key": "kind", "type": "enum", "values": ["a", "b"]}, got[1])
+        self.assertEqual({"key": "maa", "type": "bool", "ar": "ماء"}, got[2])
+
+    def test_garbage_is_empty(self):
+        from fiqhlab_factory.extract import normalize_variables
+        self.assertEqual([], normalize_variables(None))
+        self.assertEqual([], normalize_variables("x"))
+

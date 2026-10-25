@@ -223,6 +223,34 @@ def parse_args(argv: list[str]) -> dict:
             "deadline": deadline}
 
 
+def normalize_variables(raw) -> list[dict]:
+    """شكلُ `variables` كما يُعلنه المستخرِج: قائمةُ كائناتٍ لكلٍّ `key`. يُنقذ حتميّاً (D-181):
+    - كائنٌ `{key: {...}}` ⇐ قائمةٌ بحقن `key`؛ وقيمةٌ غيرُ كائنٍ تحت المفتاح (نصٌّ أو قائمة قيم) تُحمل `type`/`values`.
+    - قائمةُ نصوصٍ `["x", "y"]` ⇐ متغيّراتٌ منطقيّة بمفتاحها (الاسمُ يملؤه الإصلاح؛ بلا `ar` لا يُعلَن هنا — انظر `run`).
+    - أيُّ شكلٍ آخر ⇐ قائمةٌ فارغة. لا يُخترع شيءٌ ولا يُغيَّر معنى."""
+    if isinstance(raw, list):
+        out = []
+        for x in raw:
+            if isinstance(x, dict):
+                out.append(x)
+            elif isinstance(x, str) and x.strip():
+                out.append({"key": x.strip(), "type": "bool"})
+        return out
+    if isinstance(raw, dict):
+        out = []
+        for k, v in raw.items():
+            if not isinstance(k, str) or not k.strip():
+                continue
+            if isinstance(v, dict):
+                out.append({"key": v.get("key") or k, **{kk: vv for kk, vv in v.items() if kk != "key"}})
+            elif isinstance(v, list):
+                out.append({"key": k, "type": "enum", "values": [str(e) for e in v]})
+            elif isinstance(v, str):
+                out.append({"key": k, "type": "bool", "ar": v})
+        return out
+    return []
+
+
 def chunk_pages(source_id: str, kitab: str, per_chunk: int, leaves: tuple[int, int] | None) -> list[list[int]]:
     """قطعُ الكتاب صفحاتاً كما تقطعها `run` حرفاً — دالّةٌ حتميّةٌ بلا نموذج تُقرأ منها البقيّة."""
     segs = select_segments(load_store(source_id), kitab, leaves)
@@ -302,6 +330,12 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 mid = f"{base_mid}.{dup}"
             used_mids.add(mid)
             var_ids, remap = [], {}
+            # D-181: المسوّدةُ قد تُخرج `variables` كائناً {key: {...}} أو تحت اسمٍ آخر (`vars`)، وكانت تسقط صامتةً
+            #   فتبقى الشروطُ تقرأ متغيّراتٍ لم تُعلَن (253 قولاً في طابور الصلاة، `masala_vars: []` دائماً — جردُ 2026-10-25).
+            #   الإنقاذُ حتميّ: حقنُ `key` من مفتاح الكائن بلا تغييرٍ في المعنى؛ ويُثبَّت الشكلُ الخام في بند الطابور عند الشرود.
+            raw_vars = m.get("variables") if m.get("variables") is not None else m.get("vars")
+            variables_shape = f"{type(raw_vars).__name__}:{len(raw_vars) if hasattr(raw_vars, '__len__') else 0}"
+            m["variables"] = normalize_variables(raw_vars)
             for v in (x for x in m.get("variables") or [] if isinstance(x, dict)):
                 if not (v.get("ar") or v.get("en")):
                     # متغيّرٌ بلا اسمٍ بأيّ لغة (وقع في p15/p17 من الوضوء 2026-10-25): لا يُعلَن، فأقوالُه
@@ -378,7 +412,8 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                     # يُسمّى المتغيّر الغريب بنصّه: «شرطٌ غريب» بلا اسمٍ لا يُعالَج
                     stray = sorted(expr_vars(cond) - set(var_ids)) if cond is not None else []
                     append(review, {"why": "شرط يقرأ متغيّراً ليس من المسألة", "qawl": qid,
-                                    "stray_vars": stray, "masala_vars": sorted(var_ids), "draft": q})
+                                    "stray_vars": stray, "masala_vars": sorted(var_ids),
+                                    "variables_shape": variables_shape, "draft": q})
                     stats["rejected_excerpt"] += 1
                     continue
                 # القيد يُعرض بألفاظ المسألة لا بلغة الآلة، ويُسأل عنه **منفصلاً** عن النسبة:
