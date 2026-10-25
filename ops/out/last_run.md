@@ -1,33 +1,33 @@
-# خلاصةُ شوط 2026-10-25 03:39Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-25 03:58Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
 - (1) استخراج src:bidayat-al-mujtahid > كتاب الطهارة من النجس (حزمة salah) على 1 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 30
+- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 32
 - → python -m fiqhlab_factory.repair values salah
 ```
 ✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
 ```
-- الشوطُ التالي في السلسلة: kitab=كتاب الطهارة من النجس remaining=4 
+- الشوطُ التالي في السلسلة: kitab=كتاب الطهارة من النجس remaining=2 
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p58najas: {'masail': 2, 'aqwal': 7, 'snapped': 6, 'rejected_excerpt': 1, 'agreed': 4, 'disputed': 2, 'sabab': 1}
-✓ bidayat_al_mujtahid.p60najas: {'masail': 5, 'aqwal': 18, 'snapped': 17, 'rejected_excerpt': 1, 'agreed': 14, 'disputed': 3, 'sabab': 1}
-⏱ المهلة 1140ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p62najas (أطول قطعة 473ث)
-تبقّى من كتاب الطهارة من النجس: 4 قطعة
-{'masail': 5, 'aqwal': 18, 'snapped': 17, 'rejected_excerpt': 1, 'agreed': 14, 'disputed': 3, 'sabab': 1, 'remaining': 4}
+✓ bidayat_al_mujtahid.p62najas: {'masail': 4, 'aqwal': 13, 'snapped': 11, 'rejected_excerpt': 11, 'agreed': 2, 'disputed': 0, 'sabab': 4}
+✓ bidayat_al_mujtahid.p64najas: {'masail': 9, 'aqwal': 31, 'snapped': 29, 'rejected_excerpt': 27, 'agreed': 4, 'disputed': 0, 'sabab': 5}
+⏱ المهلة 1140ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p66najas (أطول قطعة 386ث)
+تبقّى من كتاب الطهارة من النجس: 2 قطعة
+{'masail': 9, 'aqwal': 31, 'snapped': 29, 'rejected_excerpt': 27, 'agreed': 4, 'disputed': 0, 'sabab': 5, 'remaining': 2}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 8968 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 9044 كياناً صحيحاً، والمعرّفات ثابتة
 ```
 - (5) الفحص
 - ✓ الفحص أخضر
 - → python -m fiqhlab_factory.ready salah
 ```
-  التعدادُ الشامل (D-141): لم يُبدأ — python -m fiqhlab_factory.audit_visual census salah
   ⛔ 24 قولاً في رتبة R0 لا تُشحن — يرفعها التحكيم (في الطابور 28 بنداً)
+  ⛔ 2 مسألةً فقدت معسكراً فيوهم باقيها الاتفاق — تُحجب أو تُدمج (‏`camps`)
   ⛔ 25 قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)
-  ⛔ 33 مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)
+  ⛔ 35 مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)
   ⛔ 3 قولاً حكمُه مفصَّلٌ في النصّ ومرمَّزٌ بلا قيد — يُعاد صوغه أو يُسقط (‏`recast` · D-139)
   ⛔ 10 قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)
   ⛔ salah: لا تدقيق عشوائي مسجَّل — شغّل audit sample ثم audit report (D-022)
