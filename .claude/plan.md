@@ -81,6 +81,7 @@
 - [x] وكيل التطبيق `agent/app-browse`: تصفّح بالكتاب والباب + بحث عابر للحزم + لقطات — مدمج (158 اختباراً خضراء)
 - [x] وكيل MT `agent/mt-ikhtiyarat`: أداة ikhtiyarat.py (حصاد/تصدير/تطبيق) باختبارات — مدمجة؛ تُشغَّل حين يصل المخزن
 - [x] وكيل الرخص `agent/muasirun-licensing`: docs/MUASIRUN_LICENSING_2026-10-25.md — مدمجة (PR 91)؛ ثلاثة قرارات للمالك في blocked.md
-- [~] وكيل الجودة `agent/salah-audit`: qa/adjudication/SALAH_DATA_AUDIT_2026-10-25.md + عمليّات rank مسبَّبة
-- [ ] دمج فروع الوكلاء بعد الفحص (check.sh --no-android) ثمّ PR ودمج
+- [x] وكيل الجودة `agent/salah-audit`: qa/adjudication/SALAH_DATA_AUDIT_2026-10-25.md + 13 rank — مدمج؛ وإنقاذ شكل variables (D-181)
+- [ ] من الجرد قبل critical: أصناف يجب/يشترط/ينقض في VERB_CLASSES · كاشف القائل المخفيّ · حارس الحامل المذهبيّ · rehome/retire للمسائل المكرّرة الأربعة
+- [x] دمج فروع الوكلاء الأربعة بعد الفحص
 - [ ] بعد اكتمال الصلاة: repair ← critical ← ورقات عمياء ← ready ← pack salah ← الإصدار 0.4.0
