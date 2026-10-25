@@ -120,6 +120,7 @@ claim:148cd56071059b37
 claim:148ce11718116206
 claim:14c300a0e39c9722
 claim:14dad4fa6fff661d
+claim:15021772599fbb28
 claim:153e3ea81a7d7a36
 claim:15549deefb5809f4
 claim:15931330f76aba57
@@ -159,6 +160,7 @@ claim:1bb8eb8493090cca
 claim:1bc73162bb4e0cc7
 claim:1bd84acba8752b97
 claim:1c4ee83263dda4d4
+claim:1c5525d69e581d20
 claim:1c5cfb00892a7fec
 claim:1c6434f09868b3df
 claim:1c8708966c391e82
@@ -202,6 +204,7 @@ claim:238f488b92cd4c8d
 claim:23eb66a758bad7af
 claim:240c03a81dcd18a9
 claim:2422f7eea1458f5a
+claim:2424876b57f89e96
 claim:24ab18c99a9d71b1
 claim:24cc9928991b724d
 claim:24d0e57953855406
@@ -301,6 +304,7 @@ claim:355d3b275edc7911
 claim:35901508e4152b88
 claim:35edeee04a749d7e
 claim:366830cca78a3abd
+claim:367437cdd5264dfe
 claim:368862da8694dda8
 claim:36a3bb065a61e2ef
 claim:37592dc63a83582b
@@ -452,6 +456,7 @@ claim:530e6b296a5b7939
 claim:534258da4a3aa0ea
 claim:534d7bdcae460767
 claim:53bdad208385de79
+claim:53d46c2fa97d562d
 claim:542103fb1117a53d
 claim:5496f47d168a7e8b
 claim:54b6bc937e07ef16
@@ -636,6 +641,7 @@ claim:70e5cb7490fbdbf9
 claim:7130e83eddbf82cf
 claim:714315e283c6d923
 claim:71d97ad4f1a64925
+claim:7219232faac0717e
 claim:727b1cb528df6bc8
 claim:72df06598031722a
 claim:72f053738415628d
@@ -657,6 +663,7 @@ claim:76583f9d42fa1afb
 claim:76d7e57d2e45f22c
 claim:76f1aa8e72f75306
 claim:772f061901585dcc
+claim:776ec0179569d9a4
 claim:778a8c273c956cea
 claim:77b1330963927fef
 claim:77c080bb208a10e4
@@ -1092,6 +1099,7 @@ claim:bc2ac386413559f4
 claim:bc523b83775aed21
 claim:bce4a1f9171fbf6c
 claim:bd144c0042b6528d
+claim:bd3a9e94c9b27d3d
 claim:bdca7776ea947522
 claim:bdebfbff2e5488e1
 claim:bdf7268b19de9726
@@ -1205,11 +1213,13 @@ claim:cf8a50827e8fbeb7
 claim:cfd8268043252c8e
 claim:d08e7008687304ba
 claim:d09ca8ac1b3b81a6
+claim:d0e61b35faf867eb
 claim:d1009e38da6fd5c7
 claim:d107bd81b20a145d
 claim:d11447ba5c686a20
 claim:d177e29cccc4eab9
 claim:d1a0c7878220569d
+claim:d1a4f37bf86242fb
 claim:d1d248976a3008ff
 claim:d21a0e96b8b27043
 claim:d224062dfa650b10
@@ -1555,6 +1565,7 @@ loc:00bfe63e415dbecf
 loc:012936be39b92d42
 loc:0155ec3bb75f5253
 loc:021174d9379985aa
+loc:02224024da3f2597
 loc:022dca93f4f10ee1
 loc:02c0a189ef514603
 loc:02c5c0ed8f8b0d1b
@@ -1640,6 +1651,7 @@ loc:16a41db2acf0e782
 loc:16bd8d4e160b5bde
 loc:17298298b37e77f4
 loc:17b2c10411849ecb
+loc:17b9822d7fcf9aa2
 loc:17e392b299a6ef57
 loc:184af5b298c20360
 loc:18d8719c623a60d2
@@ -1895,6 +1907,7 @@ loc:5c9a5b06e75da3a4
 loc:5e023abf9db59107
 loc:5e05295fcda93840
 loc:5e20cc3ca0fc7d37
+loc:5e2a1bf320749d4f
 loc:5ee41c03d48d8436
 loc:5f28313777646ba6
 loc:5f31aa7274c2aabf
@@ -1953,6 +1966,7 @@ loc:6c26d752eea50d04
 loc:6c34771dcce7da66
 loc:6c9b996b6eae13d4
 loc:6ca167595aad267c
+loc:6caac9ea5166e1a1
 loc:6cba80e3d0dc23c3
 loc:6ce33b9ff079cfd6
 loc:6d373356f89c31a3
@@ -2179,6 +2193,7 @@ loc:a7f826b845cdb9c2
 loc:a8cf9c3b338149e1
 loc:a900531840e1099c
 loc:a9c79eaec5fb2619
+loc:aa275a79f840cd3c
 loc:aa3f91de06b43e22
 loc:aa74691f693a01e1
 loc:aab7764f4903827b
@@ -2193,6 +2208,7 @@ loc:acdc92602e5ea502
 loc:ace3f766f9ab0218
 loc:acf692a4bb6fe2fe
 loc:adb83048d1b86270
+loc:ae1434f630ab5210
 loc:ae5350cc87cccbe9
 loc:ae5d25f34a96a551
 loc:aea026c9dc7de43f
@@ -2258,6 +2274,7 @@ loc:bf919d11e6625a2c
 loc:bfc9aca1f9867639
 loc:c00acd87460c6716
 loc:c0dcd697f1767d27
+loc:c134d857d8e39431
 loc:c18db533ad025dca
 loc:c1ba8ba7c23ab538
 loc:c1baecf69a8d2ebd
@@ -2411,6 +2428,7 @@ loc:e3bebf8fe639f199
 loc:e41711c0bc416225
 loc:e50d6a4207ba7ede
 loc:e55792c2054ed210
+loc:e5831a666bdd14b1
 loc:e5ee4fdeeaee443c
 loc:e662bfbbb704f498
 loc:e68a58d3de4ac8a0
@@ -2435,6 +2453,7 @@ loc:ea605402c3d364dd
 loc:eaf08f41ee3931d7
 loc:eb3a31cc020704ae
 loc:ebe9f6dcb1199e30
+loc:ec18f4970dd06022
 loc:ec3b8cdfc4326c7f
 loc:ec3efb20dce84703
 loc:eca499169b06f957
@@ -2792,7 +2811,6 @@ masala:salah.b19wudu.al_maa_al_qaleel_tahulluhu_al_najasah_al_yaseerah
 masala:salah.b21wudu.purity_of_animal_and_polytheist_leftovers
 masala:salah.b21wudu.used_water_purification
 masala:salah.b23wudu.su_r_al_kalb_wa_taharatuhu
-masala:salah.b23wudu.x
 masala:salah.b25wudu.agreed_wudu_nullifiers
 masala:salah.b25wudu.invalidation_by_excretions
 masala:salah.b25wudu.wudu_with_nabidh
@@ -2808,6 +2826,10 @@ masala:salah.b31wudu.wudu_haml_mayyit
 masala:salah.b31wudu.wudu_junub_nawm
 masala:salah.b31wudu.wudu_mass_dhakar
 masala:salah.b31wudu.wudu_zawal_aql
+masala:salah.b33wudu.qiraat_quran_without_wudu
+masala:salah.b33wudu.wudu_for_tawaf
+masala:salah.b33wudu.wudu_junub_eat_drink_intercourse
+masala:salah.b33wudu.wudu_junub_sleep
 masala:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina
 masala:salah.b5wudu.ishtar_al_bulugh_wa_al_aql_li_wujub_al_wudu
 masala:salah.b5wudu.ishtar_al_niyyah_fi_sihhat_al_wudu
@@ -3973,6 +3995,15 @@ qawl:salah.b31wudu.wudu_mass_dhakar.other
 qawl:salah.b31wudu.wudu_mass_dhakar.other.2
 qawl:salah.b31wudu.wudu_mass_dhakar.other.3
 qawl:salah.b31wudu.wudu_zawal_aql.other
+qawl:salah.b33wudu.qiraat_quran_without_wudu.other
+qawl:salah.b33wudu.qiraat_quran_without_wudu.other.2
+qawl:salah.b33wudu.wudu_for_tawaf.hanafi
+qawl:salah.b33wudu.wudu_for_tawaf.maliki
+qawl:salah.b33wudu.wudu_for_tawaf.shafii
+qawl:salah.b33wudu.wudu_junub_eat_drink_intercourse.other
+qawl:salah.b33wudu.wudu_junub_eat_drink_intercourse.other.2
+qawl:salah.b33wudu.wudu_junub_sleep.other
+qawl:salah.b33wudu.wudu_junub_sleep.other.2
 qawl:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.maliki
 qawl:salah.b5wudu.ishtar_al_bulugh_wa_al_aql_li_wujub_al_wudu.other
 qawl:salah.b5wudu.ishtar_al_niyyah_fi_sihhat_al_wudu.hanafi
@@ -4057,6 +4088,7 @@ sabab:salah.b31wudu.taharah_janazah_tilawah
 sabab:salah.b31wudu.taharah_mass_mushaf
 sabab:salah.b31wudu.wudu_akli_ma_massat_nar
 sabab:salah.b31wudu.wudu_dahik_fi_salah
+sabab:salah.b33wudu.wudu_junub_eat_drink_intercourse
 sabab:salah.b7wudu.ghasl_alyadayn_istinbadh
 sabab:salah.b7wudu.hukm_almadmadah_wal_istinshaq
 sabab:salah.b7wudu.idkhal_almarafiq_fi_alghasl
@@ -6446,8 +6478,6 @@ text:salah.b23wudu.su_r_al_kalb_wa_taharatuhu.q.ar
 text:salah.b23wudu.su_r_al_kalb_wa_taharatuhu.q.en
 text:salah.b23wudu.su_r_al_kalb_wa_taharatuhu.title.ar
 text:salah.b23wudu.su_r_al_kalb_wa_taharatuhu.title.en
-text:salah.b23wudu.x.q.ar
-text:salah.b23wudu.x.title.ar
 text:salah.b25wudu.agreed_wudu_nullifiers.q.ar
 text:salah.b25wudu.agreed_wudu_nullifiers.q.en
 text:salah.b25wudu.agreed_wudu_nullifiers.title.ar
@@ -6580,6 +6610,22 @@ text:salah.b31wudu.wudu_zawal_aql.q.ar
 text:salah.b31wudu.wudu_zawal_aql.q.en
 text:salah.b31wudu.wudu_zawal_aql.title.ar
 text:salah.b31wudu.wudu_zawal_aql.title.en
+text:salah.b33wudu.qiraat_quran_without_wudu.q.ar
+text:salah.b33wudu.qiraat_quran_without_wudu.q.en
+text:salah.b33wudu.qiraat_quran_without_wudu.title.ar
+text:salah.b33wudu.qiraat_quran_without_wudu.title.en
+text:salah.b33wudu.wudu_for_tawaf.q.ar
+text:salah.b33wudu.wudu_for_tawaf.q.en
+text:salah.b33wudu.wudu_for_tawaf.title.ar
+text:salah.b33wudu.wudu_for_tawaf.title.en
+text:salah.b33wudu.wudu_junub_eat_drink_intercourse.q.ar
+text:salah.b33wudu.wudu_junub_eat_drink_intercourse.q.en
+text:salah.b33wudu.wudu_junub_eat_drink_intercourse.title.ar
+text:salah.b33wudu.wudu_junub_eat_drink_intercourse.title.en
+text:salah.b33wudu.wudu_junub_sleep.q.ar
+text:salah.b33wudu.wudu_junub_sleep.q.en
+text:salah.b33wudu.wudu_junub_sleep.title.ar
+text:salah.b33wudu.wudu_junub_sleep.title.en
 text:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.q.ar
 text:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.q.en
 text:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.title.ar

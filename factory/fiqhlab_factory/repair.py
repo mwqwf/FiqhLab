@@ -284,9 +284,7 @@ def repair_values(pack: str) -> dict:
             ar = str((got or {}).get("ar") or "") if isinstance(got, dict) else ""
             en = str((got or {}).get("en") or "") if isinstance(got, dict) else ""
             if ar or en:
-                rendered = texts(v["id"], v["name_key"][5:], "name", ar, en)
-                new_rows += rendered
-                have |= {r["key"] for r in rendered if r.get("lang") == "ar"}
+                new_rows += texts(v["id"], v["name_key"][5:], "name", ar, en)
                 names[v["name_key"]] = ar
                 stats["named"] = stats.get("named", 0) + 1
             else:
@@ -316,7 +314,10 @@ def repair_values(pack: str) -> dict:
             stats["failed"] += len(missing) - len(done)
             new_rows += rendered
         if new_rows:
-            rows += [r for r in new_rows if r["key"] not in have or r.get("lang") == "en"]
+            # ⛔ بالمعرّف الكامل (المفتاح + اللغة) لا بالمفتاح وحده: كان الفلترُ يُسقط الاسمَ العربيّ الجديد
+            #    ويُكرّر الإنجليزيَّ في كلّ شوط (وقع 2026-10-25 في p15/p17 — «معرّف مكرّر بمضمون مختلف»)
+            present_ids = {r["id"] for r in rows if r.get("entity") == "Text"}
+            rows += [r for r in new_rows if r["id"] not in present_ids]
             f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
             print(f"✓ {f.name}: +{len(new_rows)} نصّ قيمة", flush=True)
         if stats.get("exhausted"):

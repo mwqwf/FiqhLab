@@ -272,9 +272,10 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
         if out_file.exists():  # استئناف
             continue
         if deadline and durations:
-            avg = sum(durations) / len(durations)
-            if time.monotonic() - t0 + avg * 1.25 > deadline:
-                print(f"⏱ المهلة {int(deadline)}ث: توقّفٌ نظيفٌ قبل {part} (متوسّط القطعة {int(avg)}ث)", flush=True)
+            # بأطول قطعةٍ مضت لا بمتوسّطها: القطعُ متفاوتةٌ (429 وجولاتُه)، والشوط 28 بلغ سقفَ المشغّل بالمتوسّط
+            worst = max(durations) * 1.2
+            if time.monotonic() - t0 + worst > deadline:
+                print(f"⏱ المهلة {int(deadline)}ث: توقّفٌ نظيفٌ قبل {part} (أطول قطعة {int(max(durations))}ث)", flush=True)
                 break
         t_chunk = time.monotonic()
         text = "\n\n".join(f"[صفحة {p}]\n" + "\n".join(s["text"] for s in pages[p]) for p in chunk)
@@ -289,6 +290,11 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
         used_mids: set[str] = set()
         var_sigs: dict[str, str] = {}
         for m in (x for x in masail if isinstance(x, dict)):
+            if not (m.get("title_ar") or m.get("question_ar")):
+                # مسألةٌ بلا عنوانٍ ولا سؤالٍ عربيّ (المسوّدةُ أخرجت {"key":"x"} فارغةً في p23 من الوضوء 2026-10-25):
+                # كان المعرّفُ اللاتينيُّ يصير عنوانَها فيحمّر حارسُ INV-11 — تُقيَّد ولا تُكتب
+                append(review, {"why": "مسألة بلا عنوان ولا سؤال (INV-11)", "page": chunk[0], "draft": m})
+                continue
             base_mid = f"masala:{pack}.{tag}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
             mid, dup = base_mid, 1
             while mid in used_mids:  # مسألتان بمفتاحٍ واحد في القطعة: الثانية لا تُسقط بل تُرقَّم
