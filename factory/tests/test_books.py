@@ -228,3 +228,16 @@ class RepairValuesDedupeTest(unittest.TestCase):
                 st = repair.repair_values("s")
             self.assertEqual(1, st.get("deduped"))
             self.assertEqual(3, len(f.read_text(encoding="utf-8").splitlines()))
+
+
+class MarkDoneTest(unittest.TestCase):
+    def test_mark_done_sets_flag_once_and_keeps_format(self):
+        cfg = {"_": "ع", "books": [{"store": "x", "source_id": "src:x", "archive": "a", "leaves": [0, 1]}]}
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "books.json"
+            self.assertTrue(books.mark_done(cfg, "x", path=p, when="2026-10-25"))
+            back = json.loads(p.read_text(encoding="utf-8"))
+            self.assertTrue(back["books"][0]["done"])
+            self.assertIn("آليّاً 2026-10-25", back["books"][0]["note"])
+            self.assertIn("\n \"books\"", p.read_text(encoding="utf-8"))        # مسافةٌ واحدة كما في الملفّ
+            self.assertFalse(books.mark_done(back, "x", path=p))                 # لا يُوسم مرّتين

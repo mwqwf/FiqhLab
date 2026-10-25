@@ -149,9 +149,26 @@ def next_candidate(cfg: dict, axis: str, pack: str, scope: str, per_chunk: int =
     return None
 
 
+def mark_done(cfg: dict, store: str, path: Path | None = None, when: str = "") -> bool:
+    """`done: true` للكتاب بعد إدخاله المخزنَ واستخراجِ بابه (D-180): كان يُوسم يدويّاً فتبقى الكتبُ «معلّقة»
+    إلى الأبد ويعيد الخطُّ قراءتها. الملفُّ يُكتب بالتنسيق نفسه (مسافةٌ واحدة، عربيّةٌ غيرُ مهرَّبة)."""
+    for b in cfg.get("books", []):
+        if b.get("store") == store and not b.get("done"):
+            b["done"] = True
+            b["note"] = (b.get("note", "") + f" · أُدخل المخزنَ آليّاً {when}").strip(" ·")
+            (path or BOOKS).write_text(json.dumps(cfg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            return True
+    return False
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else "check"
     cfg = load()
+    if cmd == "mark-done":
+        import datetime
+        ok = mark_done(cfg, argv[1], when=datetime.date.today().isoformat())
+        print(("✓ وُسم منجزاً: " if ok else "✗ لا كتابَ معلّقاً باسم: ") + argv[1])
+        return 0 if ok else 1
     if cmd == "next":   # books next <pack> <scope> [per_chunk] — أسطرُ بيئةٍ للشوط التالي، أو لا شيء
         nxt = next_candidate(cfg, "m9", argv[1], argv[2] if len(argv) > 2 else "",
                              int(argv[3]) if len(argv) > 3 else 2)

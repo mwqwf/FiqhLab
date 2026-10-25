@@ -160,7 +160,9 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn("chain.env", step)
         self.assertIn("next=$((CHAIN - 1))", step)
         self.assertIn("-f chain=\"$next\"", step)
-        self.assertIn("-f step=extract", step)          # السلسلةُ استخراجٌ وحده
+        self.assertIn("-f step=extract", step)
+        self.assertIn("-f step=books -f chain=", step)   # D-180: والكتبُ بعد انتهاء الاستخراج — لا خطوةَ ثالثة
+        self.assertNotIn("step=critical", step)
         self.assertIn("actions: write", self.wf)
 
     def test_script_writes_chain_only_from_extract_with_deadline(self):
@@ -170,11 +172,18 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn("books next", x)
         self.assertEqual(2, x.count("books next"))            # قبل الاستخراج (احتياطاً للقطع) وبعده (طازجاً)
         self.assertIn('timeout --signal=INT --kill-after=20 "$X_HARD"', x)
-        self.assertEqual(1, self.sh.count("chain.env\""))
+        self.assertEqual(2, self.sh.count("chain.env\""))     # يكتبه الاستخراجُ وخطُّ الكتب (D-180) لا غيرُهما
         self.assertIn("raw/chain.env", (ROOT / "factory" / "store" / ".gitignore").read_text(encoding="utf-8"))
 
     def test_checkout_uses_main_head_at_run_time(self):
         # D-179: شوطٌ مصطفٌّ يُجلَب على رأس main وقتَ التشغيل لا وقتَ الإطلاق، وإلا أعاد كتابةَ قطعِ سابقه
         step = self.wf[self.wf.index("uses: actions/checkout@v7"):self.wf.index("uses: actions/setup-python")]
         self.assertIn("ref: main", step)
+
+    def test_books_step_is_capped_and_chains_while_pending(self):
+        b = self.sh[self.sh.index("if want books"):]
+        b = b[:b.index("\nfi\n")]
+        self.assertIn('timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1320}" bash', b)
+        self.assertIn("printf 'step=books\\n' > \"$chain_env\"", b)
+        self.assertIn("books mark-done", (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8"))
 

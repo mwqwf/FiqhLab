@@ -140,8 +140,11 @@ rm -f "$chain_env"
 ( cd "$root/factory" && python -m fiqhlab_factory.books next "$X_PACK" "${FIQHLAB_SCOPE:-}" "$X_CHUNK" ) > "$chain_env" 2>/dev/null || : > "$chain_env"
 if [ -s "$chain_env" ]; then
   note "الشوطُ التالي في السلسلة: $(grep -E '^(kitab|remaining)=' "$chain_env" | tr '\n' ' ')"
+elif [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
+  # D-180: انتهى استخراجُ الحزمة فتنتقل السلسلةُ وحدها إلى كتب المذاهب والاختيارات (`books`) ما بقي كتابٌ معلّق
+  printf 'step=books\n' > "$chain_env"; note "لا كتابَ باقياً في الحزمة $X_PACK — السلسلةُ تنتقل إلى خطّ الكتب (books)"
 else
-  rm -f "$chain_env"; note "لا كتابَ باقياً في الحزمة $X_PACK — تقف السلسلة"
+  rm -f "$chain_env"; note "لا كتابَ باقياً في الحزمة $X_PACK ولا كتابَ معلّقاً — تقف السلسلة"
 fi
 # ⛔ سجلّاتُ الأشطار مستثناةٌ من الإيداع، فذيلُها إلى الخلاصة المودَعة وإلا ضاع سببُ شوطٍ بلا قطع (وقع 2026-10-24)
 for i in $(seq 0 $((N_SHARDS - 1))); do say "شطر $i:"; say '```'; tail -n 6 "$root/factory/store/raw/ext_m$i.log" >> "$summary" 2>/dev/null; say '```'; done
@@ -168,7 +171,14 @@ fi
 # (1ج) كتبُ المذاهب (D-047): قراءةٌ بصرية ← مخزن ← استخراج، كتاباً بعد كتاب
 if want books; then
 note '(1ج) خطّ كتب المذاهب'
-bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة غالباً)'
+# D-180: قاطعٌ صلبٌ دون سقف الوظيفة (القراءةُ البصريّة تُستأنف بالأوراق)، ثمّ ملفُّ السلسلة `step=books` ما بقي كتابٌ معلّق
+timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1320}" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
+chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
+if [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
+  printf 'step=books\n' > "$chain_env"; note 'الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)'
+else
+  note 'لا كتابَ معلّقاً — تقف سلسلةُ الكتب'
+fi
 # ذيلُ سجلّ الكتب (مستثنىً من الإيداع) إلى الخلاصة المودَعة: «قُرئ 0» بلا سببٍ لا يُصلَح (وقع 2026-10-24)
 say 'سجلّ الكتب:'; say '```'; tail -n 12 "$root/factory/store/raw/books.log" >> "$summary" 2>/dev/null; say '```'
 fi

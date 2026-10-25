@@ -200,6 +200,12 @@ jobs:
           case "$CHAIN" in ''|*[!0-9]*) echo "عدّادٌ غيرُ رقميّ («$CHAIN») — لا سلسلة"; exit 0;; esac
           val() { grep -m1 "^$1=" "$f" | cut -d= -f2-; }
           next=$((CHAIN - 1))
+          # D-180: السلسلةُ تحمل خطوتين: extract (الافتراضيّ) أو books (كتبُ المذاهب والاختيارات بعد انتهاء الاستخراج)
+          if [ "$(val step)" = books ]; then
+            echo "يُطلق: خطّ الكتب (books) · أشواطٌ بعده: $next"
+            gh workflow run factory-daily.yml --ref main -f step=books -f chain="$next"
+            exit 0
+          fi
           echo "يُطلق: $(val kitab) ($(val scope) · $(val leaves)) — تبقّى $(val remaining) قطعة · أشواطٌ بعده: $next"
           gh workflow run factory-daily.yml --ref main \
             -f step=extract -f pack="$(val pack)" -f source="$(val source)" -f kitab="$(val kitab)" \
