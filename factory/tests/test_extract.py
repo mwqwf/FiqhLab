@@ -1,5 +1,9 @@
 """M3: الأجزاء الحتمية من خط المصنع — ربط الشروط، ولصق المقتطف، وقراءة JSON من ردود النماذج."""
+import tempfile
+import json
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from fiqhlab_factory.extract import bind, snap
 from fiqhlab_factory.llm import parse_json
@@ -65,4 +69,24 @@ class PageOfIdTest(unittest.TestCase):
         self.assertEqual(78, page_of_id("qawl:faraid.b78.x.maliki.2"))
         with self.assertRaises(ValueError):
             page_of_id("term:x")
+
+
+class RepairFlushTest(unittest.TestCase):
+    def test_failed_items_are_relabelled_not_pending(self):
+        # D-184: ما أخفق فيه الإصلاحُ يُوسم بسببه ويخرج من عدّ المعلّق، وما أُصلح يُحذف
+        from fiqhlab_factory import repair
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d) / "review_queue.jsonl"
+            rows = [{"why": repair.STRAY, "qawl": "qawl:s.b1.m.hanafi", "draft": {}},
+                    {"why": repair.STRAY, "qawl": "qawl:s.b1.m.maliki", "draft": {}},
+                    {"why": "غيره", "qawl": "qawl:s.b1.m.shafii"}]
+            q.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+            repair._flush_queue(q, {"qawl:s.b1.m.hanafi"}, {"qawl:s.b1.m.maliki": "سبب"})
+            back = [json.loads(l) for l in q.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(2, len(back))
+            self.assertEqual(f"{repair.FAILED}: سبب", back[0]["why"])
+            self.assertEqual(repair.STRAY, back[0]["was"])
+            with mock.patch.object(repair, "ROOT", Path(d)):
+                (Path(d) / "qa").mkdir(); (Path(d) / "qa" / "review_queue.jsonl").write_text(q.read_text(encoding="utf-8"), encoding="utf-8")
+                self.assertEqual([], repair.pending_targets("s"))
 

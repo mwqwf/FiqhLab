@@ -53,15 +53,26 @@ def _queue_rows(path: Path) -> list[dict]:
     return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
-def _flush_queue(qpath: Path, fixed: set[str]) -> None:
-    """ما صار له قولٌ مكتوب يخرج من الطابور فوراً."""
+STRAY = "شرط يقرأ متغيّراً ليس من المسألة"
+FAILED = "تعذّر الإصلاح الآليّ"
+
+
+def _flush_queue(qpath: Path, fixed: set[str], failed: dict[str, str] | None = None) -> None:
+    """ما صار له قولٌ مكتوب يخرج من الطابور فوراً؛ وما أخفق فيه الإصلاحُ يُوسم بسببه (D-184) فلا يُعاد كلَّ شوط
+    ولا يُعدّ معلّقاً — ويبقى في الطابور للحَكَم/الجلسة بمسوّدته و`was` الأصليّ."""
     rows = _queue_rows(qpath)
-    kept = [r for r in rows if not (r.get("why") == "شرط يقرأ متغيّراً ليس من المسألة" and r.get("qawl") in fixed)]
-    if len(kept) != len(rows):
+    kept, changed = [], False
+    for r in rows:
+        if r.get("why") == STRAY and r.get("qawl") in fixed:
+            changed = True
+            continue
+        if failed and r.get("why") == STRAY and r.get("qawl") in failed:
+            r = {**r, "why": f"{FAILED}: {failed[r['qawl']]}", "was": STRAY}
+            changed = True
+        kept.append(r)
+    if changed:
         qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
 
-
-STRAY = "شرط يقرأ متغيّراً ليس من المسألة"
 
 
 def pending_targets(pack: str) -> list[dict]:
@@ -131,6 +142,7 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
 
     stats = {"masail": 0, "declared": 0, "fixed": 0, "agreed": 0, "disputed": 0, "failed": 0}
     fixed_qawls: set[str] = set()
+    failed_qawls: dict[str, str] = {}
     done_masail = 0
     for mid, items in sorted(by_masala.items()):
         if deadline and time.monotonic() - t0 > deadline:
@@ -144,12 +156,14 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
         f = next((p for p in sorted(root.glob("*.jsonl")) if f'"{mid}"' in p.read_text(encoding="utf-8")), None)
         if f is None:
             stats["failed"] += len(items)
+            failed_qawls.update({r["qawl"]: "لا ملفَّ للمسألة في الحزمة" for r in items})
             continue
         chunk_rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
         chunk_kitab = kitab_of_chunk(chunk_rows, kitab)
         masala = next((r for r in chunk_rows if r.get("entity") == "Masala" and r.get("id") == mid), None)
         if masala is None:
             stats["failed"] += len(items)
+            failed_qawls.update({r["qawl"]: "لا صفَّ للمسألة في ملفّها" for r in items})
             continue
         scope = mid[len("masala:"):].split(".")[0] + "." + mid[len("masala:"):].split(".")[1]  # <pack>.b<page>
         stray = sorted({v for r in items for v in (r.get("stray_vars") or [])} |
@@ -186,6 +200,7 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
             declared.append(vid)
         if stray and not declared:
             stats["failed"] += len(items)
+            failed_qawls.update({r["qawl"]: "المستخرِج لم يُعلن المتغيّرَ الشارد باسمٍ عربيّ" for r in items})
             continue
         stats["masail"] += 1
         stats["declared"] += len(declared)
@@ -203,21 +218,25 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
             cond = bind_to_masala(bind(q.get("conditions") or {"const": True}, scope), masala)
             if cond is None or not expr_vars(cond) <= var_ids:
                 stats["failed"] += 1
+                failed_qawls[qid] = "الشرطُ ما زال يقرأ متغيّراً خارج المسألة بعد الإعلان"
                 continue
             # المقتطف يُلصق بنصّ المخزن بالمسار نفسه (INV-01): لا تُقبل دعوى بلا موضع
             snapped = snap(q.get("excerpt", ""), page_text, q.get("page"))
             if not snapped:
                 stats["failed"] += 1
+                failed_qawls[qid] = "المقتطف غير موجود في صفحات الكتاب (INV-01)"
                 continue
             pg, excerpt = snapped
             seg = next((sg for sg in pages[pg] if excerpt in normalize(sg["text"])), None)
             if seg is None:
                 stats["failed"] += 1
+                failed_qawls[qid] = "المقتطف يعبر عنواناً"
                 continue
             madhhab = q.get("madhhab") if q.get("madhhab") in MADHHABS else "other"
             hukm = q.get("hukm") if q.get("hukm") in HUKMS else None
             if not hukm:
                 stats["failed"] += 1
+                failed_qawls[qid] = "حكمٌ خارج القائمة"
                 continue
             cond_ar = arabic_condition(cond, q.get("conditions"), vardefs)
             pending.append({"qid": qid, "q": q, "cond": cond, "pg": pg, "excerpt": excerpt, "seg": seg,
@@ -259,10 +278,10 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
             append(qpath, d)
         # ⛔ الطابورُ يُكتب **بعد كل مسألة** لا في آخر الشوط: توقّفٌ قبل النهاية كان يترك
         # أقوالاً مكتوبةً في الدعاوى وباقيةً في الطابور معاً، فيكذب الملخّص على قارئه.
-        _flush_queue(qpath, fixed_qawls)
+        _flush_queue(qpath, fixed_qawls, failed_qawls)
         print(f"✓ {mid}: أُعلن {len(declared)} متغيّراً، وأُصلح {len([r for r in items if r['qawl'] in fixed_qawls])} قولاً", flush=True)
 
-    _flush_queue(qpath, fixed_qawls)
+    _flush_queue(qpath, fixed_qawls, failed_qawls)
     print(f"✓ الإصلاح: {stats}")
     return stats
 
