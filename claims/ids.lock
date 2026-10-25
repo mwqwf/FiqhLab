@@ -255,6 +255,7 @@ claim:193dc17f82965be2
 claim:195c5662301107ec
 claim:19a3e030d7ca4a12
 claim:19b7813f8c498cd3
+claim:19e1829706db1403
 claim:19f3d1bf2cf84637
 claim:1a0df27e3b614508
 claim:1a26d8004bef2097
@@ -318,6 +319,7 @@ claim:20d05ed29e3c86f6
 claim:2120d1d8b4e4ca8e
 claim:21322cdad463381f
 claim:214fc79460659459
+claim:21505ae52afc76c2
 claim:21909fb3e85d1e80
 claim:2197045a1bb8c5c1
 claim:21a36f6d5be88977
@@ -419,6 +421,7 @@ claim:2cfcca85d485b40e
 claim:2d15fa91b103dd7b
 claim:2d2fe58ef050ef5c
 claim:2d3622f365e2c909
+claim:2d3b02f763d160c6
 claim:2d9f57c1f64201b7
 claim:2de0b76990fedd1b
 claim:2dea215aead8dab7
@@ -738,6 +741,7 @@ claim:4fbde46f0ca02dcf
 claim:4fc1ac22247c318e
 claim:4fc56feac364f1d0
 claim:4fda713368e3870d
+claim:5039cc2321735420
 claim:505748c1ed20634b
 claim:505f1285a4db4a86
 claim:506db4391ed8b2a7
@@ -815,6 +819,7 @@ claim:57813f81a82a5a5a
 claim:57b258640c503e6f
 claim:57e662c6137416f0
 claim:5800bb941be200cf
+claim:580c3f977b054fe8
 claim:583f5df905becdf6
 claim:584d1aa8f6a8d895
 claim:58a339c862dea0a5
@@ -1178,6 +1183,7 @@ claim:7daa56d0ae7bdee2
 claim:7dbbed9e8bc52b21
 claim:7e035dc734202158
 claim:7e036de99dbc84be
+claim:7e101adf7e8eec23
 claim:7e67a007cfc67127
 claim:7e950d86fd1771e8
 claim:7ea3bd54678e493d
@@ -1424,6 +1430,7 @@ claim:9690feb5cced8f8e
 claim:96c5df19f1aa845a
 claim:96ca9750011b180e
 claim:96ec580f97425100
+claim:9705b43d4a3fa06f
 claim:973910233b7b7c54
 claim:9770a581e07c80d1
 claim:97761318f085f7cf
@@ -1440,7 +1447,9 @@ claim:987f8fd79e7b7625
 claim:988bf50f2e019a30
 claim:988db8f262660a95
 claim:989f258fa7945c35
+claim:98dd7ee4c6ea4105
 claim:98de8077cf158913
+claim:990a3682a297c31e
 claim:9926d28f0dfba7ed
 claim:9927bd174e0b0d63
 claim:99579581cd4e0471
@@ -1571,6 +1580,7 @@ claim:a76b97c3f81636f5
 claim:a77bddbfbcad25b5
 claim:a77c0ad155cc7895
 claim:a78f8f66921cdd47
+claim:a7e8d0168966d405
 claim:a7ee8a30546c59a9
 claim:a7fa96dbfda40bb7
 claim:a7fe2649bd73833c
@@ -1601,6 +1611,7 @@ claim:ab444354ff04fd33
 claim:ab45f03c10c6d69f
 claim:ab9238afa4e90501
 claim:ab94b8bb93aa8aa4
+claim:aba5e1967c650504
 claim:ababad84c97bb8e7
 claim:abf1e285b9dbac71
 claim:abf7f2f9725b4c12
@@ -1922,6 +1933,7 @@ claim:c93e971e78a4b478
 claim:c944fcfb9f419632
 claim:c956c0aae57818fd
 claim:c963e6b8574b6afb
+claim:c965fb9dae83d47b
 claim:c98ed48d8fe043cc
 claim:c99add7fd435d78b
 claim:ca501660f8005d42
@@ -2562,6 +2574,7 @@ loc:0746f12c35c6c83c
 loc:078026446d58a55a
 loc:07947fc8254d3480
 loc:079e0a4c9ec7d9ff
+loc:07ef3e75a0eac178
 loc:07f3a8e84642260b
 loc:0846c648c32773f6
 loc:084786f4e42128a7
@@ -2646,6 +2659,7 @@ loc:13f7efab405c89c3
 loc:1415f770aba9f59d
 loc:142a5602e98824ff
 loc:146de0b0fea2565f
+loc:14d12ada7565a7d4
 loc:14ee0a13b7c7d0c6
 loc:154f1231dd3a656b
 loc:15ae2bb7c2b52d84
@@ -2840,6 +2854,7 @@ loc:32025b5c8e5b02a6
 loc:323741dbdb6b9b58
 loc:32481e3cde482032
 loc:328b2e4705cb6b7a
+loc:329784b49aaa094b
 loc:32ae3aee0976962e
 loc:32c5a97ee8f032a0
 loc:32ca46e87991537a
@@ -2998,6 +3013,7 @@ loc:49c668665124ccaf
 loc:49caae1b68ca0767
 loc:49e18e7a70eff7f0
 loc:4a2dd46adb15e2d5
+loc:4a46ab8ca1424ffc
 loc:4a5fb7ceb32f5016
 loc:4a7d2b80954c7784
 loc:4a98cc3fa0ebc676
@@ -3575,6 +3591,7 @@ loc:99bf42debaad5875
 loc:99ddadbe8a230cb0
 loc:9a52b8fbfee3e679
 loc:9a6b298951763e39
+loc:9a7ad69f0ce94d07
 loc:9ae3c608685e7307
 loc:9b20b16f75f53768
 loc:9b2c40844a30681e
@@ -3593,6 +3610,7 @@ loc:9c9600fb550f7c60
 loc:9cbe4cb30ef9dbdc
 loc:9ce96566a5e2ea82
 loc:9cf22c01009b4e9d
+loc:9d1581d8e44c3bd7
 loc:9d48645823ab9b30
 loc:9d7eb914141dff3b
 loc:9db671e0151e130e
@@ -3661,6 +3679,7 @@ loc:a888f0196486a124
 loc:a8c4c3cfe52eec6b
 loc:a8cf9c3b338149e1
 loc:a900531840e1099c
+loc:a954130e37bc2b8e
 loc:a9c79eaec5fb2619
 loc:a9e23eedfe489ec1
 loc:aa0ba90c54615fc0
@@ -3813,6 +3832,7 @@ loc:bf919d11e6625a2c
 loc:bfc9aca1f9867639
 loc:bffe86282b603f88
 loc:c00acd87460c6716
+loc:c0511efced353386
 loc:c0a6e1cd813dbcaa
 loc:c0dcd697f1767d27
 loc:c134d857d8e39431
@@ -3889,6 +3909,7 @@ loc:c9f9a91719d4eb2b
 loc:ca13ac2dea0fd616
 loc:ca2153a2a87411e9
 loc:ca330375ba6230b2
+loc:ca486493478617c0
 loc:ca683cb5993a73d1
 loc:ca7a13a2a773121c
 loc:ca8a81443e56bcb6
@@ -3971,6 +3992,7 @@ loc:d46b9a6dcad17c30
 loc:d4dfbe57cc6d0c0e
 loc:d4f9307f7a1f543d
 loc:d51c3c9d56dc38e3
+loc:d55a9bd6b8eb56f5
 loc:d56089d246c54a57
 loc:d58157c192972fcf
 loc:d58e170fc2bf5e43
@@ -4030,6 +4052,7 @@ loc:dc9699783d519c4f
 loc:dccd81f1e6913bbd
 loc:dd390e1263a3d859
 loc:dd621b5d0ae912f8
+loc:dda9b5369f94550d
 loc:ddf56b2c099dbdb9
 loc:ddf78339a26fe3d6
 loc:de2af20ed581da79
@@ -6749,6 +6772,14 @@ qawl:salah.b55tayammum.substances_allowed_for_tayammum.hanbali
 qawl:salah.b55tayammum.substances_allowed_for_tayammum.maliki
 qawl:salah.b55tayammum.substances_allowed_for_tayammum.maliki.2
 qawl:salah.b55tayammum.substances_allowed_for_tayammum.shafii
+qawl:salah.b55tayammum.tayammum_nullification_by_another_fard_intent.maliki
+qawl:salah.b55tayammum.tayammum_nullification_by_another_fard_intent.other
+qawl:salah.b55tayammum.tayammum_number_of_strikes.other
+qawl:salah.b55tayammum.tayammum_number_of_strikes.other.2
+qawl:salah.b55tayammum.tayammum_number_of_strikes.other.3
+qawl:salah.b55tayammum.transferring_dust_to_limbs.hanafi
+qawl:salah.b55tayammum.transferring_dust_to_limbs.maliki
+qawl:salah.b55tayammum.transferring_dust_to_limbs.shafii
 qawl:salah.b57tayammum.al_afal_allati_altayammum_shart_fiha.other
 qawl:salah.b57tayammum.jam_al_faraid_bi_tayammum_wahid.hanafi
 qawl:salah.b57tayammum.jam_al_faraid_bi_tayammum_wahid.maliki
@@ -6790,6 +6821,10 @@ qawl:salah.b60najas.mitat_la_dama_lahu_wa_bahri.shafii
 qawl:salah.b60najas.mitat_la_dama_lahu_wa_bahri.shafii.2
 qawl:salah.b60najas.najasat_al_khamr.other
 qawl:salah.b60najas.najasat_al_khamr.other.2
+qawl:salah.b62najas.hukm_al_dam_al_qalil.other.2
+qawl:salah.b62najas.najasat_bawl_al_hayawan_wa_rawthih.other
+qawl:salah.b62najas.najasat_bawl_al_hayawan_wa_rawthih.other.2
+qawl:salah.b62najas.najasat_bawl_al_hayawan_wa_rawthih.shafii
 qawl:salah.b62najas.tathir_jild_al_maytah_bi_aldibagh.maliki
 qawl:salah.b62najas.tathir_jild_al_maytah_bi_aldibagh.zahiri
 qawl:salah.b64najas.al_istijmar_bi_ghayr_al_ahjar.other.2
@@ -11536,6 +11571,16 @@ text:salah.b53tayammum.mas_h_hadd.name.value.ilal_marafiq.ar
 text:salah.b53tayammum.mas_h_hadd.name.value.ilal_marafiq.en
 text:salah.b53tayammum.qabl_alwaqt.name.ar
 text:salah.b53tayammum.qabl_alwaqt.name.en
+text:salah.b55tayammum.intent_another_fard.name.ar
+text:salah.b55tayammum.intent_another_fard.name.en
+text:salah.b55tayammum.strikes_count.name.ar
+text:salah.b55tayammum.strikes_count.name.en
+text:salah.b55tayammum.strikes_count.name.value.four_strikes_each.ar
+text:salah.b55tayammum.strikes_count.name.value.four_strikes_each.en
+text:salah.b55tayammum.strikes_count.name.value.one_strike_face_hands.ar
+text:salah.b55tayammum.strikes_count.name.value.one_strike_face_hands.en
+text:salah.b55tayammum.strikes_count.name.value.two_strikes_face_hands.ar
+text:salah.b55tayammum.strikes_count.name.value.two_strikes_face_hands.en
 text:salah.b55tayammum.substance_type.name.ar
 text:salah.b55tayammum.substance_type.name.en
 text:salah.b55tayammum.substance_type.name.value.dust_on_fabric.ar
@@ -11558,6 +11603,8 @@ text:salah.b55tayammum.tayammum_number_of_strikes.q.ar
 text:salah.b55tayammum.tayammum_number_of_strikes.q.en
 text:salah.b55tayammum.tayammum_number_of_strikes.title.ar
 text:salah.b55tayammum.tayammum_number_of_strikes.title.en
+text:salah.b55tayammum.transfer_dust_required.name.ar
+text:salah.b55tayammum.transfer_dust_required.name.en
 text:salah.b55tayammum.transferring_dust_to_limbs.q.ar
 text:salah.b55tayammum.transferring_dust_to_limbs.q.en
 text:salah.b55tayammum.transferring_dust_to_limbs.title.ar
@@ -11654,6 +11701,12 @@ text:salah.b60najas.part_type.name.value.bones.ar
 text:salah.b60najas.part_type.name.value.bones.en
 text:salah.b60najas.part_type.name.value.hair.ar
 text:salah.b60najas.part_type.name.value.hair.en
+text:salah.b62najas.blood_quantity.name.ar
+text:salah.b62najas.blood_quantity.name.en
+text:salah.b62najas.blood_quantity.name.value.kathir.ar
+text:salah.b62najas.blood_quantity.name.value.kathir.en
+text:salah.b62najas.blood_quantity.name.value.qalil.ar
+text:salah.b62najas.blood_quantity.name.value.qalil.en
 text:salah.b62najas.hukm_al_dam_al_qalil.q.ar
 text:salah.b62najas.hukm_al_dam_al_qalil.q.en
 text:salah.b62najas.hukm_al_dam_al_qalil.title.ar
@@ -11662,6 +11715,16 @@ text:salah.b62najas.najasat_bawl_al_hayawan_wa_rawthih.q.ar
 text:salah.b62najas.najasat_bawl_al_hayawan_wa_rawthih.q.en
 text:salah.b62najas.najasat_bawl_al_hayawan_wa_rawthih.title.ar
 text:salah.b62najas.najasat_bawl_al_hayawan_wa_rawthih.title.en
+text:salah.b62najas.source_category.name.ar
+text:salah.b62najas.source_category.name.en
+text:salah.b62najas.source_category.name.value.eatable_animal.ar
+text:salah.b62najas.source_category.name.value.eatable_animal.en
+text:salah.b62najas.source_category.name.value.human_adult.ar
+text:salah.b62najas.source_category.name.value.human_adult.en
+text:salah.b62najas.source_category.name.value.human_infant.ar
+text:salah.b62najas.source_category.name.value.human_infant.en
+text:salah.b62najas.source_category.name.value.uneatable_animal.ar
+text:salah.b62najas.source_category.name.value.uneatable_animal.en
 text:salah.b62najas.taharat_dam_al_samak.q.ar
 text:salah.b62najas.taharat_dam_al_samak.q.en
 text:salah.b62najas.taharat_dam_al_samak.title.ar
@@ -12733,7 +12796,10 @@ var:salah.b51tayammum.person_state
 var:salah.b51tayammum.water_available
 var:salah.b53tayammum.mas_h_hadd
 var:salah.b53tayammum.qabl_alwaqt
+var:salah.b55tayammum.intent_another_fard
+var:salah.b55tayammum.strikes_count
 var:salah.b55tayammum.substance_type
+var:salah.b55tayammum.transfer_dust_required
 var:salah.b57tayammum.al_fil
 var:salah.b57tayammum.salah_fard_thaniya
 var:salah.b57tayammum.turu_al_ma_athna_al_salah
@@ -12741,6 +12807,8 @@ var:salah.b57tayammum.wujud_al_ma
 var:salah.b58najas.memory_and_ability
 var:salah.b60najas.animal_type
 var:salah.b60najas.part_type
+var:salah.b62najas.blood_quantity
+var:salah.b62najas.source_category
 var:salah.b68najas.num_stones
 var:salah.b68najas.place_type
 var:salah.b68najas.wash_requirement
