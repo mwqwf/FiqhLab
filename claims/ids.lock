@@ -88,6 +88,7 @@ claim:0832226449ec9bef
 claim:08378196f2706f69
 claim:085c91f9235a5913
 claim:08a503c0b22b17e5
+claim:08ca51f1415f7246
 claim:08cd4eba554567b3
 claim:08d81ec8b608ac36
 claim:08d83a72fe0cd94d
@@ -149,6 +150,7 @@ claim:0e944c678de2b67d
 claim:0ea18ad3f5a8bc1d
 claim:0ea87f89654fa266
 claim:0ee5e4a9aab1d2a7
+claim:0efa1b0db8b1f3f6
 claim:0f04e90a6d3bb591
 claim:0f2597333b7e096c
 claim:0f38909e39632955
@@ -437,6 +439,7 @@ claim:2fb08bdcad1cecae
 claim:3006f0043f385be2
 claim:30184a0601f23fc9
 claim:302ff97e8b5f5df8
+claim:303ff06ae192e297
 claim:30a29668c41f6d9a
 claim:30e47b5670d478c6
 claim:310331963dfd0238
@@ -694,6 +697,7 @@ claim:4c7ad9410d1795a9
 claim:4c7b86c97342eca6
 claim:4c9012bb47c9cd2f
 claim:4c92e2f5d2fe862c
+claim:4cb7e108641ea99e
 claim:4cdec34527d2a9a2
 claim:4d136227831ac4d5
 claim:4d857ce066cb2d83
@@ -1052,6 +1056,7 @@ claim:728e851813850e64
 claim:72d8f6e6e2adf472
 claim:72df06598031722a
 claim:72f053738415628d
+claim:72f59e2ed2c0ed24
 claim:730dbda02d8947c1
 claim:7312077585e3e4ba
 claim:737b9016ae08ba96
@@ -1123,6 +1128,7 @@ claim:7a068d1f039d4779
 claim:7a0cedc9fc4e1ecb
 claim:7a0d9f1b3f02a4cb
 claim:7a34dd0f2af53169
+claim:7a4253e5d5a19603
 claim:7a539efb012b1e0c
 claim:7a5dcdaff9d3a3e7
 claim:7a6b8b8f8d7d8800
@@ -1223,6 +1229,8 @@ claim:84006ce44b7c36df
 claim:841c3e8beccd4c64
 claim:842bef762e3763c1
 claim:842e3d9af34bc531
+claim:84477ce0b7e653a9
+claim:845138494d1e6c51
 claim:847daa9987dbb122
 claim:848c639b113366a9
 claim:84a22d1ecfd7b0ce
@@ -1280,6 +1288,7 @@ claim:88fdf91070091333
 claim:891952b368931718
 claim:8926d373d2126bc4
 claim:892f2b9b8271ff75
+claim:8933c93c5747d1b6
 claim:89372d80324f8fe0
 claim:893a6269fc2dd743
 claim:896f6ea7b6f73000
@@ -1419,6 +1428,7 @@ claim:979655e867c55d54
 claim:97b22792e496e840
 claim:97b6689ca523e131
 claim:97beb70603b93cde
+claim:98582f8be8159919
 claim:987f8fd79e7b7625
 claim:988bf50f2e019a30
 claim:988db8f262660a95
@@ -1430,6 +1440,7 @@ claim:99579581cd4e0471
 claim:9964e8426b511753
 claim:996a5d5b54093a39
 claim:996d3e0d05c12bb4
+claim:9982f8e6889e1176
 claim:999572764ed38d2a
 claim:99a032b56db40d68
 claim:99c3409239a26446
@@ -1462,6 +1473,7 @@ claim:9cc4815917e458f9
 claim:9cea86100b425d77
 claim:9cec4a3e69d31a15
 claim:9d01a7bbdb32dd3e
+claim:9d05b9a2fa19d30b
 claim:9d1e5e4bf9229a9c
 claim:9d60367160808a2f
 claim:9da097af2ca0a935
@@ -1842,6 +1854,7 @@ claim:c2d57b38fd301d0c
 claim:c2ea861bbda780bc
 claim:c37bbfd70e71c60f
 claim:c39a928fa3fae90f
+claim:c39e9d2f3b11ffa0
 claim:c39ecf4e0d3829a2
 claim:c3b622bb4fe762d0
 claim:c3c293a886fbc223
@@ -1900,6 +1913,7 @@ claim:c944fcfb9f419632
 claim:c963e6b8574b6afb
 claim:c98ed48d8fe043cc
 claim:c99add7fd435d78b
+claim:ca501660f8005d42
 claim:ca6c350081688c51
 claim:ca9d57cd72afd522
 claim:caa6a7160853364a
@@ -2012,6 +2026,7 @@ claim:d584ca91d67f0ceb
 claim:d592040ed4b48f20
 claim:d5ae96d8ea0283c8
 claim:d5d5d7dc98e5a9e7
+claim:d5e3d7a3ab30f37d
 claim:d5ec07ae3ee6c249
 claim:d6202b6aefc708cd
 claim:d632ec3002f28213
@@ -2117,6 +2132,7 @@ claim:e1f545472d6603c7
 claim:e1f93a8b25542cd5
 claim:e20fa828374bd7ea
 claim:e212b23e27850686
+claim:e24d667dd1a0a9a6
 claim:e25c4c22fb2b4b3d
 claim:e293b1a0e096c35c
 claim:e2ada6f9ccfea1be
@@ -2283,8 +2299,10 @@ claim:f1dc0ea0c3f8ffc6
 claim:f1e7e5f374f5f4f7
 claim:f1f70ec1e406da17
 claim:f1f8338933e4705c
+claim:f21968b3a3a99d7e
 claim:f223f02efbd80d1d
 claim:f22d53bdcb9a1df2
+claim:f257021219f95037
 claim:f26fbba8a336b08b
 claim:f27541e6f14bb088
 claim:f281b8c5887cc33c
@@ -2383,6 +2401,7 @@ claim:fc222863bb9b2d7e
 claim:fc24dc2d28225a6b
 claim:fc37dbb82567662b
 claim:fcca2be6ffc764ae
+claim:fcd8fba71dc88863
 claim:fcefd587172e8de4
 claim:fcf099c77c0a4a37
 claim:fd1f31c33ba9c452
@@ -2392,6 +2411,7 @@ claim:fdb9ce61cdfd67f9
 claim:fddd102969e6e0f1
 claim:fdeca3e9e2e1afdc
 claim:fdedcb3d9fd92226
+claim:fe01fde568fbae68
 claim:fe1e79910448043c
 claim:fe1ebfe942f606a8
 claim:fe264bf492b30858
@@ -2537,6 +2557,7 @@ loc:08e19d18863d13ad
 loc:0912e02131361da1
 loc:09a70b2693470fe2
 loc:09b1e1d8940d2f7b
+loc:09c7c5da26db4119
 loc:09e76aa5458a46e0
 loc:09e83f584f4948cf
 loc:0a255b873f285aab
@@ -2717,6 +2738,7 @@ loc:24383a9fb199a11b
 loc:24707e19eb262a8a
 loc:248adb970b812ef8
 loc:24a35c7035221caa
+loc:24c4eb314ac7c993
 loc:24e466f786df533c
 loc:24eb4f4032ea7e0c
 loc:24f3f443697facc4
@@ -2732,6 +2754,7 @@ loc:26a9453c4ed450e0
 loc:272ed0b4d1b726b3
 loc:27aa188d25e92fd0
 loc:27c5f35f0b850c8c
+loc:27df63b26481df30
 loc:27f7962e86018af9
 loc:28173b0df92a142d
 loc:28193788d480c1fd
@@ -2966,6 +2989,7 @@ loc:4a98cc3fa0ebc676
 loc:4ab8ba30559049e4
 loc:4aeeff73d33360e8
 loc:4b0c3b7f6f8918a0
+loc:4b2dfd289ea5025c
 loc:4bdacc37f896b84d
 loc:4c0374490feb4fa6
 loc:4c0894da119e205f
@@ -3101,6 +3125,7 @@ loc:5e023abf9db59107
 loc:5e05295fcda93840
 loc:5e20cc3ca0fc7d37
 loc:5e2a1bf320749d4f
+loc:5e3fa444d238ea37
 loc:5e8aa10d297c4e5c
 loc:5ecc4cb6afdb9058
 loc:5ed737ecc68d27c7
@@ -3347,6 +3372,7 @@ loc:7c726e28427de31f
 loc:7c98c66a27e3620f
 loc:7c9f6f890cc3bb50
 loc:7ce336fcac1b8e6d
+loc:7ce8e854bcdc0c54
 loc:7d27bad2e31ac13f
 loc:7d28dc325b012fe8
 loc:7d4153a82f78b5c6
@@ -3456,6 +3482,7 @@ loc:8d19b051dee90ded
 loc:8d40b3828aa04b90
 loc:8d683cfa86a4f880
 loc:8d9bbefe75386370
+loc:8da9dab38f946467
 loc:8dc53214f6591f22
 loc:8dc8d1ea3dc35790
 loc:8df167528fb68c78
@@ -3732,6 +3759,7 @@ loc:bae20b5a8eac9da8
 loc:bb1ad61a62de7aea
 loc:bb1e9c46bc502225
 loc:bb237c56e23695da
+loc:bb5502a56c13f539
 loc:bb6d8c9c1d20b84c
 loc:bbf5260c814c8ddd
 loc:bc24ab415197e999
@@ -3769,6 +3797,7 @@ loc:c18db533ad025dca
 loc:c1ba8ba7c23ab538
 loc:c1baecf69a8d2ebd
 loc:c1f72e2c7319b7b2
+loc:c1fc342375a34f95
 loc:c1ff671c00bd4d1d
 loc:c250af08b6a98541
 loc:c267f0afbdad4a0d
@@ -3801,6 +3830,7 @@ loc:c4f8acfa88d5ce21
 loc:c5231aa554b53638
 loc:c52e3b69de242583
 loc:c58e3ecb51a4a69c
+loc:c5a5f267c37ae000
 loc:c5bec26cf8361130
 loc:c5cd16cf53f8ee2d
 loc:c61ba0083e46ea3f
@@ -3921,6 +3951,7 @@ loc:d58e170fc2bf5e43
 loc:d5a5cfa746c23c53
 loc:d5e8cddc15686afc
 loc:d634eb713180f3e1
+loc:d63c4b9560e17b58
 loc:d6524174e65d8b5f
 loc:d678e96719adbad9
 loc:d6cc629bd532e636
@@ -4044,6 +4075,7 @@ loc:e64773f5809e5089
 loc:e662bfbbb704f498
 loc:e68a58d3de4ac8a0
 loc:e6f414c6c5343a89
+loc:e6f503c1f5340b04
 loc:e70df80785f9a49a
 loc:e71d821ebd3a2d68
 loc:e748555650f5fb2c
@@ -4071,6 +4103,7 @@ loc:ea29c7f79e0e02bd
 loc:ea55a5a64b17f89e
 loc:ea605402c3d364dd
 loc:eab2db5ecc22769e
+loc:eae11a9a29f9886d
 loc:eaf08f41ee3931d7
 loc:eb059be28542539c
 loc:eb3a31cc020704ae
@@ -4121,6 +4154,7 @@ loc:f1329d6ad6e12bef
 loc:f1383c5d4e9ea86a
 loc:f1400d0d3728fd60
 loc:f142d86ddb7394e4
+loc:f14ba1d0d09f87a8
 loc:f17e7d93729c7497
 loc:f19ef0eee7849c9e
 loc:f1a402e556035bbc
@@ -4169,6 +4203,7 @@ loc:f7e48a18b8620b29
 loc:f81c2c943affe3e5
 loc:f876b026ccba2481
 loc:f87fbb8d507361a4
+loc:f88cf6f865e37bad
 loc:f8a316f483400f05
 loc:f8a4bc2bfa6347ae
 loc:f8b11b88f7ad62f5
@@ -6591,6 +6626,25 @@ qawl:salah.b38ghusl.qiraat_alquran_junub.other
 qawl:salah.b38ghusl.qiraat_alquran_junub.other.2
 qawl:salah.b40ghusl.intermittent_haid_talfeeq.maliki
 qawl:salah.b40ghusl.intermittent_haid_talfeeq.shafii
+qawl:salah.b40ghusl.istizhar_for_haid.maliki
+qawl:salah.b40ghusl.istizhar_for_haid.other
+qawl:salah.b40ghusl.istizhar_for_haid.other.2
+qawl:salah.b40ghusl.max_nifas_duration.hanafi
+qawl:salah.b40ghusl.max_nifas_duration.maliki.2
+qawl:salah.b40ghusl.max_nifas_duration.other
+qawl:salah.b40ghusl.max_nifas_duration.other.2
+qawl:salah.b40ghusl.max_nifas_duration.shafii
+qawl:salah.b40ghusl.min_nifas_duration.hanafi
+qawl:salah.b40ghusl.min_nifas_duration.maliki
+qawl:salah.b40ghusl.min_nifas_duration.other
+qawl:salah.b40ghusl.min_nifas_duration.other.2
+qawl:salah.b40ghusl.min_nifas_duration.shafii
+qawl:salah.b40ghusl.pregnant_woman_bleeding.hanafi
+qawl:salah.b40ghusl.pregnant_woman_bleeding.hanbali
+qawl:salah.b40ghusl.pregnant_woman_bleeding.maliki
+qawl:salah.b40ghusl.pregnant_woman_bleeding.other
+qawl:salah.b40ghusl.pregnant_woman_bleeding.other.2
+qawl:salah.b40ghusl.pregnant_woman_bleeding.shafii
 qawl:salah.b42ghusl.mustahadah_ruling_transition.hanafi
 qawl:salah.b42ghusl.mustahadah_ruling_transition.hanafi.2
 qawl:salah.b42ghusl.mustahadah_ruling_transition.maliki
@@ -6620,6 +6674,7 @@ qawl:salah.b44ghusl.wat_al_haid_qabla_ghusl.shafii
 qawl:salah.b46ghusl.kaffarat_wati_alhaid.hanafi
 qawl:salah.b46ghusl.kaffarat_wati_alhaid.hanbali
 qawl:salah.b46ghusl.kaffarat_wati_alhaid.maliki
+qawl:salah.b46ghusl.kaffarat_wati_alhaid.other
 qawl:salah.b46ghusl.kaffarat_wati_alhaid.other.2
 qawl:salah.b46ghusl.kaffarat_wati_alhaid.shafii
 qawl:salah.b46ghusl.taharat_al_mustahada.maliki
@@ -11212,10 +11267,24 @@ text:salah.b40ghusl.intermittent_haid_talfeeq.q.ar
 text:salah.b40ghusl.intermittent_haid_talfeeq.q.en
 text:salah.b40ghusl.intermittent_haid_talfeeq.title.ar
 text:salah.b40ghusl.intermittent_haid_talfeeq.title.en
+text:salah.b40ghusl.is_labor_blood.name.ar
+text:salah.b40ghusl.is_labor_blood.name.en
 text:salah.b40ghusl.istizhar_for_haid.q.ar
 text:salah.b40ghusl.istizhar_for_haid.q.en
 text:salah.b40ghusl.istizhar_for_haid.title.ar
 text:salah.b40ghusl.istizhar_for_haid.title.en
+text:salah.b40ghusl.istizhar_status.name.ar
+text:salah.b40ghusl.istizhar_status.name.en
+text:salah.b40ghusl.istizhar_status.name.value.not_prescribed.ar
+text:salah.b40ghusl.istizhar_status.name.value.not_prescribed.en
+text:salah.b40ghusl.istizhar_status.name.value.prescribed.ar
+text:salah.b40ghusl.istizhar_status.name.value.prescribed.en
+text:salah.b40ghusl.max_limit.name.ar
+text:salah.b40ghusl.max_limit.name.en
+text:salah.b40ghusl.max_limit.name.value.40_days.ar
+text:salah.b40ghusl.max_limit.name.value.40_days.en
+text:salah.b40ghusl.max_limit.name.value.60_days.ar
+text:salah.b40ghusl.max_limit.name.value.60_days.en
 text:salah.b40ghusl.max_nifas_duration.q.ar
 text:salah.b40ghusl.max_nifas_duration.q.en
 text:salah.b40ghusl.max_nifas_duration.title.ar
@@ -11224,6 +11293,12 @@ text:salah.b40ghusl.method.name.ar
 text:salah.b40ghusl.method.name.en
 text:salah.b40ghusl.method.name.value.talfeeq_blood_days.ar
 text:salah.b40ghusl.method.name.value.talfeeq_blood_days.en
+text:salah.b40ghusl.min_limit.name.ar
+text:salah.b40ghusl.min_limit.name.en
+text:salah.b40ghusl.min_limit.name.value.has_limit.ar
+text:salah.b40ghusl.min_limit.name.value.has_limit.en
+text:salah.b40ghusl.min_limit.name.value.no_limit.ar
+text:salah.b40ghusl.min_limit.name.value.no_limit.en
 text:salah.b40ghusl.min_nifas_duration.q.ar
 text:salah.b40ghusl.min_nifas_duration.q.en
 text:salah.b40ghusl.min_nifas_duration.title.ar
@@ -11314,6 +11389,12 @@ text:salah.b46ghusl.taharat_al_mustahada.q.ar
 text:salah.b46ghusl.taharat_al_mustahada.q.en
 text:salah.b46ghusl.taharat_al_mustahada.title.ar
 text:salah.b46ghusl.taharat_al_mustahada.title.en
+text:salah.b46ghusl.timing_of_intercourse.name.ar
+text:salah.b46ghusl.timing_of_intercourse.name.en
+text:salah.b46ghusl.timing_of_intercourse.name.value.after_cessation.ar
+text:salah.b46ghusl.timing_of_intercourse.name.value.after_cessation.en
+text:salah.b46ghusl.timing_of_intercourse.name.value.during_bleeding.ar
+text:salah.b46ghusl.timing_of_intercourse.name.value.during_bleeding.en
 text:salah.b48ghusl.authenticity_of_wudu_addition.name.ar
 text:salah.b48ghusl.authenticity_of_wudu_addition.name.en
 text:salah.b48ghusl.duration_length.name.ar
@@ -12560,7 +12641,11 @@ var:salah.b36ghusl.saw_fluid
 var:salah.b36ghusl.with_pleasure
 var:salah.b38ghusl.amount_of_recitation
 var:salah.b38ghusl.state_of_person
+var:salah.b40ghusl.is_labor_blood
+var:salah.b40ghusl.istizhar_status
+var:salah.b40ghusl.max_limit
 var:salah.b40ghusl.method
+var:salah.b40ghusl.min_limit
 var:salah.b42ghusl.blood_changed_to_menses
 var:salah.b42ghusl.following_blood
 var:salah.b42ghusl.habitual_sign
@@ -12573,6 +12658,7 @@ var:salah.b42ghusl.timing
 var:salah.b44ghusl.body_part
 var:salah.b44ghusl.purification_state
 var:salah.b44ghusl.wajib_type
+var:salah.b46ghusl.timing_of_intercourse
 var:salah.b48ghusl.authenticity_of_wudu_addition
 var:salah.b48ghusl.duration_length
 var:salah.b49tayammum.purification_type
