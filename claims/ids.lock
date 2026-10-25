@@ -333,6 +333,7 @@ claim:339f4fc4ed37646f
 claim:33a518e73754abf3
 claim:33b10e3cefc52c3b
 claim:33d8346d51b88b9a
+claim:33dcf7cd45e4619d
 claim:33f6eebbeec79b13
 claim:342778ae762aa0fa
 claim:345ea6631426e57f
@@ -425,6 +426,7 @@ claim:41b8492cf3d4adec
 claim:427cbfdd073af22c
 claim:429a8a0b68ccb49a
 claim:42aa26bb72c75778
+claim:42b646aed3750720
 claim:42c418ca424dfc81
 claim:42d8b721b0e9857a
 claim:432d1504df455a10
@@ -509,6 +511,7 @@ claim:51a1e7c4bef24b62
 claim:51b242cec9d0dda5
 claim:51bdddd5f43f1c98
 claim:51d1fe620eaf6aa6
+claim:51d7483b631605b1
 claim:51de324da33f322e
 claim:51fba60521e6eeca
 claim:51fdb92c4771fb97
@@ -728,6 +731,7 @@ claim:70e5cb7490fbdbf9
 claim:7130e83eddbf82cf
 claim:714315e283c6d923
 claim:71d97ad4f1a64925
+claim:71dc21f8a2de8bc0
 claim:7219232faac0717e
 claim:727b1cb528df6bc8
 claim:72df06598031722a
@@ -741,6 +745,7 @@ claim:73fdc40fe8a25f78
 claim:745a5e4bf271d133
 claim:746f7d2ec338889b
 claim:74bf8726aa224cd2
+claim:74dc8fa340ced215
 claim:7524e06fd595b934
 claim:752d2a8ca911f598
 claim:7559d07b1fd5bfb3
@@ -796,6 +801,7 @@ claim:7c7d49fb3b28d2d9
 claim:7c9422bd39bce3d9
 claim:7ca482c2c71cae91
 claim:7ca85a1d11995007
+claim:7ce4f3bafc118b83
 claim:7ceee5e5d2a2fddc
 claim:7cf8420aafa5a1b2
 claim:7d002ea5da92b87f
@@ -958,6 +964,7 @@ claim:959e5343f2645187
 claim:95abc26bc4d96a12
 claim:963d877f95a4eb30
 claim:96437d219e070cf4
+claim:965b9cda2e91f773
 claim:966686319d116a23
 claim:9666872c0239bed9
 claim:966e8d6135feecf5
@@ -1504,6 +1511,7 @@ claim:e5b6a20a1688894b
 claim:e5c5f224bc2e2ba4
 claim:e5f17d6a4c4b9670
 claim:e606fee7e5ce0061
+claim:e61619f51ce28fce
 claim:e65453474a09f1d6
 claim:e69b468fd4b7b859
 claim:e6a3480cd43a0870
@@ -1916,6 +1924,7 @@ loc:29844d4937abb8d6
 loc:2aa371b330a8c4bc
 loc:2ae2569cfc0909cf
 loc:2b17b526ad9dcd45
+loc:2b88d6ee0c52b1c2
 loc:2bdf989a9caa75b4
 loc:2c0021218e57efc8
 loc:2c1c209de6d8a9d6
@@ -2206,6 +2215,7 @@ loc:6d6836a49b969bf3
 loc:6d82319a646c7c50
 loc:6dafe9958514b98e
 loc:6db6366a7f359d31
+loc:6e0e6f442e9f24a2
 loc:6e741ec31a03f6bd
 loc:6e9663b61d2b7316
 loc:6f26874147796162
@@ -2253,6 +2263,7 @@ loc:7695661537d7a54f
 loc:76d19f29fa35f699
 loc:76d2e2016627f45e
 loc:76f75aa0bf651ec1
+loc:76fb714dfffc5830
 loc:76fbb49501bfe8aa
 loc:778a0c259fdcaea0
 loc:77b16fb8e53809aa
@@ -2459,6 +2470,7 @@ loc:a5f249673fe9f542
 loc:a62d58cd6a25a7eb
 loc:a67b095630eca146
 loc:a68b7784d74184c5
+loc:a6b9382f53a021ff
 loc:a76281d73c74e53e
 loc:a77cb5bc31b52148
 loc:a7cc04a896f305cb
@@ -2604,6 +2616,7 @@ loc:c9b83a380aa12d0e
 loc:c9f9a91719d4eb2b
 loc:ca13ac2dea0fd616
 loc:ca2153a2a87411e9
+loc:ca683cb5993a73d1
 loc:ca7a13a2a773121c
 loc:ca8a81443e56bcb6
 loc:cad9630bf4036874
@@ -3223,6 +3236,9 @@ masala:salah.b66najas.nadh_najasah
 masala:salah.b68najas.ghasl_najasa_number_of_washes
 masala:salah.b68najas.istijmar_number_of_stones
 masala:salah.b68najas.istiqbal_qibla_qada_haja
+masala:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr
+masala:salah.b69salaha.shurut_wujub_al_salah
+masala:salah.b69salaha.wujub_al_salah_al_ijmali
 masala:salah.b7wudu.ghasl_albayad_bayna_aladharn_wal_udhun
 masala:salah.b7wudu.ghasl_alyadayn_istinbadh
 masala:salah.b7wudu.ghasl_ma_insadala_min_allihyah
@@ -4552,6 +4568,13 @@ qawl:salah.b68najas.istiqbal_qibla_qada_haja.maliki
 qawl:salah.b68najas.istiqbal_qibla_qada_haja.maliki.2
 qawl:salah.b68najas.istiqbal_qibla_qada_haja.other
 qawl:salah.b68najas.istiqbal_qibla_qada_haja.zahiri
+qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.hanafi
+qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.maliki
+qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.other
+qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.other.2
+qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.shafii
+qawl:salah.b69salaha.shurut_wujub_al_salah.other
+qawl:salah.b69salaha.wujub_al_salah_al_ijmali.other
 qawl:salah.b7wudu.ghasl_albayad_bayna_aladharn_wal_udhun.hanafi
 qawl:salah.b7wudu.ghasl_albayad_bayna_aladharn_wal_udhun.maliki
 qawl:salah.b7wudu.ghasl_albayad_bayna_aladharn_wal_udhun.shafii
@@ -4650,6 +4673,7 @@ sabab:salah.b66najas.istinja_rowth_azm
 sabab:salah.b66najas.nadh_najasah
 sabab:salah.b68najas.ghasl_najasa_number_of_washes
 sabab:salah.b68najas.istijmar_number_of_stones
+sabab:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr
 sabab:salah.b7wudu.ghasl_alyadayn_istinbadh
 sabab:salah.b7wudu.hukm_almadmadah_wal_istinshaq
 sabab:salah.b7wudu.idkhal_almarafiq_fi_alghasl
@@ -7679,6 +7703,28 @@ text:salah.b68najas.wash_requirement.name.value.seven_dog_only.ar
 text:salah.b68najas.wash_requirement.name.value.seven_dog_only.en
 text:salah.b68najas.wash_requirement.name.value.three_non_perceivable.ar
 text:salah.b68najas.wash_requirement.name.value.three_non_perceivable.en
+text:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.q.ar
+text:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.q.en
+text:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.title.ar
+text:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.title.en
+text:salah.b69salaha.is_baligh.name.ar
+text:salah.b69salaha.is_baligh.name.en
+text:salah.b69salaha.is_muslim.name.ar
+text:salah.b69salaha.is_muslim.name.en
+text:salah.b69salaha.salah_type.name.ar
+text:salah.b69salaha.salah_type.name.en
+text:salah.b69salaha.salah_type.name.value.five_prayers.ar
+text:salah.b69salaha.salah_type.name.value.five_prayers.en
+text:salah.b69salaha.salah_type.name.value.witr.ar
+text:salah.b69salaha.salah_type.name.value.witr.en
+text:salah.b69salaha.shurut_wujub_al_salah.q.ar
+text:salah.b69salaha.shurut_wujub_al_salah.q.en
+text:salah.b69salaha.shurut_wujub_al_salah.title.ar
+text:salah.b69salaha.shurut_wujub_al_salah.title.en
+text:salah.b69salaha.wujub_al_salah_al_ijmali.q.ar
+text:salah.b69salaha.wujub_al_salah_al_ijmali.q.en
+text:salah.b69salaha.wujub_al_salah_al_ijmali.title.ar
+text:salah.b69salaha.wujub_al_salah_al_ijmali.title.en
 text:salah.b7wudu.act.name.ar
 text:salah.b7wudu.act.name.en
 text:salah.b7wudu.act.name.value.istinshaq.ar
@@ -8160,6 +8206,9 @@ var:salah.b60najas.part_type
 var:salah.b68najas.num_stones
 var:salah.b68najas.place_type
 var:salah.b68najas.wash_requirement
+var:salah.b69salaha.is_baligh
+var:salah.b69salaha.is_muslim
+var:salah.b69salaha.salah_type
 var:salah.b7wudu.act
 var:salah.b7wudu.has_doubt
 var:salah.b7wudu.sleep_time
