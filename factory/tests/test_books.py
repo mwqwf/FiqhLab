@@ -195,3 +195,17 @@ class ChainTest(unittest.TestCase):
             left["b"] = 0
             self.assertIsNone(books.next_candidate(cfg, "m9", "salah", "a"))                     # لا شيءَ باقياً: تقف
             self.assertEqual("z", books.next_candidate(cfg, "m9", "zakat", "")["scope"])        # حزمةٌ أخرى لا تختلط
+
+
+class PurgedIdsTest(unittest.TestCase):
+    def test_purged_ids_leave_lock_and_check(self):
+        # D-179: معرّفٌ في ids.purged لا يُنذَر باختفائه ولا يعود إلى القفل عند الكتابة
+        from fiqhlab_factory import claims as cl
+        with tempfile.TemporaryDirectory() as d:
+            lock = Path(d) / "ids.lock"
+            lock.write_text("claim:a\nclaim:gone\n", encoding="utf-8")
+            (Path(d) / "ids.purged").write_text("# حادثة\nclaim:gone\n", encoding="utf-8")
+            c = type("C", (), {"types": {"claim:a": "Claim"}})()
+            self.assertEqual([], cl.check_id_lock(c, lock))
+            cl.write_lock(c, lock)
+            self.assertEqual(["claim:a"], lock.read_text(encoding="utf-8").split())
