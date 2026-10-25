@@ -28,6 +28,7 @@ claim:03ccdb8a3b42e815
 claim:03d5036f1c4d946b
 claim:03e07275d11f6115
 claim:03eb9ff373a80fe1
+claim:03ff09be7bf1019e
 claim:0417f566916d9938
 claim:043d3178f69eb54f
 claim:049a940ad1a13fb7
@@ -116,6 +117,7 @@ claim:10e31449bc040e93
 claim:10f28e83244caf99
 claim:1123419b1c164708
 claim:112a305e744f9752
+claim:11387df0ced9790a
 claim:113d3659d0bc640d
 claim:116b31c6ce14a920
 claim:118ce235c833f022
@@ -187,6 +189,7 @@ claim:1a6f9a8bf3a6c27f
 claim:1a993a8d94645e58
 claim:1ab153af408f6c0f
 claim:1b2ce754a9aa79ec
+claim:1b959369358a8d66
 claim:1bb8eb8493090cca
 claim:1bc73162bb4e0cc7
 claim:1bd84acba8752b97
@@ -230,6 +233,7 @@ claim:21a6860bf587a5ff
 claim:21aff4f3863b0e9c
 claim:21ea5aee00ebb302
 claim:221466664e164d14
+claim:22713e1dec02246f
 claim:229594039e423f7b
 claim:22b5cdde17947132
 claim:23071653db1976af
@@ -376,6 +380,7 @@ claim:3883426839d604b2
 claim:389ef1c3bec6c777
 claim:38b219a585518906
 claim:38be023916f2833f
+claim:38dbf79cf37aac32
 claim:38fd45c8b26db671
 claim:39251cffc30fd473
 claim:39376739a174fdd8
@@ -516,6 +521,7 @@ claim:4df25b7c165ababc
 claim:4df2ecf0ac708961
 claim:4e0bc4c2c35b25bb
 claim:4e35899dd941fc30
+claim:4e376d03e9513eb0
 claim:4e3b82dd731d5ac3
 claim:4e4664279f0b5191
 claim:4ec56bbd1e473923
@@ -757,6 +763,7 @@ claim:704d6e7accc7b357
 claim:7067a5bff113834c
 claim:7087df78910e315b
 claim:70886c4ef531360c
+claim:70a10af946275983
 claim:70ad7835d78a55c8
 claim:70d78a3e0365d0de
 claim:70dbe702e783e223
@@ -849,6 +856,7 @@ claim:7dbbed9e8bc52b21
 claim:7e035dc734202158
 claim:7e036de99dbc84be
 claim:7e67a007cfc67127
+claim:7e950d86fd1771e8
 claim:7ea3bd54678e493d
 claim:7ea6deeafbd2a61f
 claim:7eb0146a9a892d9b
@@ -1008,6 +1016,7 @@ claim:959e5343f2645187
 claim:95abc26bc4d96a12
 claim:963d877f95a4eb30
 claim:96437d219e070cf4
+claim:9652ba9d1d99b106
 claim:965b9cda2e91f773
 claim:966686319d116a23
 claim:9666872c0239bed9
@@ -1065,6 +1074,7 @@ claim:9e5266253fbe3b34
 claim:9e5c08a6078cc4dd
 claim:9ed16fd5b33cdf03
 claim:9f1e705a9b412a29
+claim:9f7718b56b3952c5
 claim:9f88189a89b249c2
 claim:9f8da253ec0885dd
 claim:9fc9f3e292a3d038
@@ -1228,6 +1238,7 @@ claim:b502f0e9ac6b05e1
 claim:b51640e364db0410
 claim:b53cff94fb80f8d0
 claim:b53f2df3c8dafd08
+claim:b54f531fbbb2d40c
 claim:b576da3577596ae7
 claim:b587e1a3ca0576bd
 claim:b58b9a2285f36b70
@@ -1315,6 +1326,7 @@ claim:bf6a520935718926
 claim:bf758ff680472e38
 claim:bf7cd1d67fe3e391
 claim:bfd586addc2af4d0
+claim:bfe79b1f99795b77
 claim:c01e996610e5f6c5
 claim:c042da2ac5a4fec8
 claim:c077e98f8a64e8ff
@@ -1333,6 +1345,7 @@ claim:c161ac25fa00cf86
 claim:c1adfbba86e6c157
 claim:c1bab43ba66c1775
 claim:c1c3cceb2944358c
+claim:c21104eda9cc26ae
 claim:c24244466c626a68
 claim:c25af29630720e4e
 claim:c276d4e7a14a7006
@@ -1386,6 +1399,7 @@ claim:c90e25f5d6033724
 claim:c93e971e78a4b478
 claim:c944fcfb9f419632
 claim:c963e6b8574b6afb
+claim:c98ed48d8fe043cc
 claim:c99add7fd435d78b
 claim:ca6c350081688c51
 claim:ca9d57cd72afd522
@@ -1493,6 +1507,7 @@ claim:d91e80c633964afb
 claim:d9a0cb247daeac3e
 claim:d9ae1f07d6b8f5f3
 claim:da059164262e6459
+claim:da3f8de81b3dd8f3
 claim:da62edbbc12404c8
 claim:dac38fbd39e915c4
 claim:dad788444e7ddb68
@@ -1689,6 +1704,7 @@ claim:f3d7d6c467b067f5
 claim:f3da52fa0a2cde11
 claim:f3f9f63eb2360c63
 claim:f47a21fc461f9480
+claim:f4b37fcc20441865
 claim:f4b597d06f6daa36
 claim:f4dcefd03954617f
 claim:f5297adc9e8a8997
@@ -1731,6 +1747,7 @@ claim:f9f478026085b122
 claim:f9fa997cbb2e5bcf
 claim:fa23dc318f99e029
 claim:fac42b74404ce473
+claim:fb15bd3b2f6bb4bf
 claim:fb8c1f5589438e5a
 claim:fbe0382d5d0a602f
 claim:fc222863bb9b2d7e
@@ -1872,6 +1889,7 @@ loc:0ba97ece7fb42f12
 loc:0bc29b1d3686876f
 loc:0be4f940636ade0a
 loc:0bed02aaac7c8aba
+loc:0c041d52316a7779
 loc:0c6b5da00528ac11
 loc:0c7b9fad728cbb12
 loc:0c8e6fc8b573b7e6
@@ -1887,6 +1905,7 @@ loc:0e8d2e3a58afe4df
 loc:0e9f303b2e8caadd
 loc:0f26df2506913b29
 loc:0f611a4db4586e45
+loc:0f703f90f1d481c1
 loc:0f83eb156b9ea58e
 loc:0ffc71af28445c31
 loc:1019e0ba8b0cd191
@@ -1928,6 +1947,7 @@ loc:17b2c10411849ecb
 loc:17b9822d7fcf9aa2
 loc:17e392b299a6ef57
 loc:184af5b298c20360
+loc:1894ad38bbae64ef
 loc:18d8719c623a60d2
 loc:191f8ed107452372
 loc:191fef5e22ce2b33
@@ -2025,6 +2045,7 @@ loc:2df5de7496d9d72b
 loc:2e10ddb37af72d5b
 loc:2e11e5ec25d65fb3
 loc:2e938c2ffc7813e8
+loc:2e9f17804c87dc49
 loc:2f4ffac93a54e2ef
 loc:2f557eb1076ebd0a
 loc:2fc52b3dd7a17158
@@ -2120,6 +2141,7 @@ loc:440ded34cb680bbb
 loc:4417f177591b4fb4
 loc:4428c36426553861
 loc:44753e3b6557765e
+loc:44aac2ce636ec51b
 loc:44b6bf6a98f2a3a1
 loc:45a6ed1a9b26bc82
 loc:45eb04ec5c7acf82
@@ -2164,6 +2186,7 @@ loc:4eb99d586476d5b8
 loc:4f0225822a2675e2
 loc:4f54faf0f9a36645
 loc:4f8113f9b5e20880
+loc:4f8ef3c254c4b205
 loc:501a538de866ae38
 loc:5032dc691711308a
 loc:5036709588354eae
@@ -2193,6 +2216,7 @@ loc:53597cf142140ea7
 loc:5390402f11bb8982
 loc:54678b77b5d1825b
 loc:5471b2778652f220
+loc:547b9a85b406eff9
 loc:54ced6251a0a4298
 loc:54d9b9726e910a93
 loc:553387477d84c5ac
@@ -2207,6 +2231,7 @@ loc:56628faad90ec05f
 loc:56e268c8ae6fc0c8
 loc:57a8100a0e614a4a
 loc:58193d03e9a80593
+loc:581b888f3f3ea22b
 loc:5827403ada046d41
 loc:582a344f300ef1c6
 loc:584a0a6193f5c14f
@@ -2422,6 +2447,7 @@ loc:808b406799c54e4c
 loc:812104a769276560
 loc:8188fe0757830a42
 loc:819cb5ab9d19f0ee
+loc:81a485729d046186
 loc:81d48c75a6ca502c
 loc:822d79734657a337
 loc:8247f2c5aa7e8348
@@ -2567,6 +2593,7 @@ loc:a260e65f6390d808
 loc:a26ddef1504dd6d5
 loc:a2d419a99d390dda
 loc:a333614db4e20b17
+loc:a33dfc2da04f01be
 loc:a3527736fcd2afd2
 loc:a3bd453e9af953a3
 loc:a41cfd3b083c531e
@@ -2591,11 +2618,13 @@ loc:a82b9563e1b33666
 loc:a8cf9c3b338149e1
 loc:a900531840e1099c
 loc:a9c79eaec5fb2619
+loc:a9e23eedfe489ec1
 loc:aa275a79f840cd3c
 loc:aa3f91de06b43e22
 loc:aa74691f693a01e1
 loc:aab7764f4903827b
 loc:aba78a4655222f01
+loc:ac044842fb963bec
 loc:ac0e9c54f5ed8132
 loc:ac11c49e46d5c72a
 loc:ac49f6cebfb59276
@@ -2647,6 +2676,7 @@ loc:b5e91648d4d82db2
 loc:b61a27cffd122c16
 loc:b63bcbe027f23657
 loc:b68858d74f242866
+loc:b6a966c197852998
 loc:b6abd1040a920d1b
 loc:b74b153dbf3b16f3
 loc:b79605d994b4fa2e
@@ -2768,6 +2798,7 @@ loc:ce52db56d7551858
 loc:ce9616d2b7a7cc5f
 loc:cec76f83e904d852
 loc:cefab1d52e59edee
+loc:cf25a2b4ceeb9c50
 loc:cf818a747ead0b13
 loc:cf8e4c821ed9b774
 loc:d00dae2cf6ffb9b4
@@ -2797,6 +2828,7 @@ loc:d51c3c9d56dc38e3
 loc:d56089d246c54a57
 loc:d58157c192972fcf
 loc:d58e170fc2bf5e43
+loc:d5a5cfa746c23c53
 loc:d5e8cddc15686afc
 loc:d634eb713180f3e1
 loc:d6524174e65d8b5f
@@ -2869,6 +2901,7 @@ loc:e350bfe2d5bb8971
 loc:e3a878dae4935df0
 loc:e3bebf8fe639f199
 loc:e41711c0bc416225
+loc:e4efe0e2b6c3d071
 loc:e50d6a4207ba7ede
 loc:e55792c2054ed210
 loc:e5831a666bdd14b1
@@ -2974,6 +3007,7 @@ loc:fa54ea6c7ec2cc2b
 loc:fc4ae3d7a8d00681
 loc:fc79b1c36a409d7e
 loc:fc8b9bc0b5671888
+loc:fca7f5bbe1821755
 loc:fce983658b4bf63e
 loc:fd7c4efa81eba52c
 loc:fd9c49093e1c85a2
@@ -3406,6 +3440,11 @@ masala:salah.b83salaha.adhan_before_fajr
 masala:salah.b83salaha.hukm_al_adhan
 masala:salah.b83salaha.takhyir_sifat_al_adhan
 masala:salah.b83salaha.tatwhib_in_fajr_adhan
+masala:salah.b85salaha.description_of_iqama
+masala:salah.b85salaha.hukm_of_iqama
+masala:salah.b85salaha.iqama_by_other_than_muezzin
+masala:salah.b85salaha.listener_response_to_haiala
+masala:salah.b85salaha.taking_wage_for_adhan
 masala:salah.b9wudu.al_bada_fi_masah_al_ras
 masala:salah.b9wudu.al_masah_ala_al_imama
 masala:salah.b9wudu.al_qadr_al_mujzi_min_masah_al_ras
@@ -4833,6 +4872,19 @@ qawl:salah.b83salaha.takhyir_sifat_al_adhan.hanbali
 qawl:salah.b83salaha.takhyir_sifat_al_adhan.zahiri
 qawl:salah.b83salaha.tatwhib_in_fajr_adhan.other
 qawl:salah.b83salaha.tatwhib_in_fajr_adhan.shafii
+qawl:salah.b85salaha.description_of_iqama.hanafi
+qawl:salah.b85salaha.description_of_iqama.hanbali
+qawl:salah.b85salaha.description_of_iqama.maliki
+qawl:salah.b85salaha.description_of_iqama.shafii
+qawl:salah.b85salaha.hukm_of_iqama.other
+qawl:salah.b85salaha.hukm_of_iqama.other.2
+qawl:salah.b85salaha.hukm_of_iqama.zahiri
+qawl:salah.b85salaha.iqama_by_other_than_muezzin.other
+qawl:salah.b85salaha.iqama_by_other_than_muezzin.other.2
+qawl:salah.b85salaha.listener_response_to_haiala.maliki
+qawl:salah.b85salaha.listener_response_to_haiala.other
+qawl:salah.b85salaha.taking_wage_for_adhan.other
+qawl:salah.b85salaha.taking_wage_for_adhan.other.2
 qawl:salah.b9wudu.al_bada_fi_masah_al_ras.other
 qawl:salah.b9wudu.al_bada_fi_masah_al_ras.other.2
 qawl:salah.b9wudu.al_masah_ala_al_imama.hanafi
@@ -4919,6 +4971,10 @@ sabab:salah.b7wudu.hukm_almadmadah_wal_istinshaq
 sabab:salah.b7wudu.idkhal_almarafiq_fi_alghasl
 sabab:salah.b7wudu.takhlil_allihyah
 sabab:salah.b83salaha.tatwhib_in_fajr_adhan
+sabab:salah.b85salaha.description_of_iqama
+sabab:salah.b85salaha.iqama_by_other_than_muezzin
+sabab:salah.b85salaha.listener_response_to_haiala
+sabab:salah.b85salaha.taking_wage_for_adhan
 sabab:salah.b9wudu.takrir_masah_al_ras
 src:al-ikhtiyarat-al-fiqhiyya
 src:al-insaf
@@ -8184,6 +8240,42 @@ text:salah.b83salaha.tatwhib_in_fajr_adhan.q.ar
 text:salah.b83salaha.tatwhib_in_fajr_adhan.q.en
 text:salah.b83salaha.tatwhib_in_fajr_adhan.title.ar
 text:salah.b83salaha.tatwhib_in_fajr_adhan.title.en
+text:salah.b85salaha.description_of_iqama.q.ar
+text:salah.b85salaha.description_of_iqama.q.en
+text:salah.b85salaha.description_of_iqama.title.ar
+text:salah.b85salaha.description_of_iqama.title.en
+text:salah.b85salaha.hukm_of_iqama.q.ar
+text:salah.b85salaha.hukm_of_iqama.q.en
+text:salah.b85salaha.hukm_of_iqama.title.ar
+text:salah.b85salaha.hukm_of_iqama.title.en
+text:salah.b85salaha.iqama_by_other_than_muezzin.q.ar
+text:salah.b85salaha.iqama_by_other_than_muezzin.q.en
+text:salah.b85salaha.iqama_by_other_than_muezzin.title.ar
+text:salah.b85salaha.iqama_by_other_than_muezzin.title.en
+text:salah.b85salaha.iqama_phrase.name.ar
+text:salah.b85salaha.iqama_phrase.name.en
+text:salah.b85salaha.iqama_phrase.name.value.general_phrases.ar
+text:salah.b85salaha.iqama_phrase.name.value.general_phrases.en
+text:salah.b85salaha.iqama_phrase.name.value.qad_qamat.ar
+text:salah.b85salaha.iqama_phrase.name.value.qad_qamat.en
+text:salah.b85salaha.is_different_person.name.ar
+text:salah.b85salaha.is_different_person.name.en
+text:salah.b85salaha.listener_response_to_haiala.q.ar
+text:salah.b85salaha.listener_response_to_haiala.q.en
+text:salah.b85salaha.listener_response_to_haiala.title.ar
+text:salah.b85salaha.listener_response_to_haiala.title.en
+text:salah.b85salaha.part_of_adhan.name.ar
+text:salah.b85salaha.part_of_adhan.name.en
+text:salah.b85salaha.part_of_adhan.name.value.haiala.ar
+text:salah.b85salaha.part_of_adhan.name.value.haiala.en
+text:salah.b85salaha.part_of_adhan.name.value.other.ar
+text:salah.b85salaha.part_of_adhan.name.value.other.en
+text:salah.b85salaha.taking_wage.name.ar
+text:salah.b85salaha.taking_wage.name.en
+text:salah.b85salaha.taking_wage_for_adhan.q.ar
+text:salah.b85salaha.taking_wage_for_adhan.q.en
+text:salah.b85salaha.taking_wage_for_adhan.title.ar
+text:salah.b85salaha.taking_wage_for_adhan.title.en
 text:salah.b9wudu.al_bada_fi_masah_al_ras.q.ar
 text:salah.b9wudu.al_bada_fi_masah_al_ras.q.en
 text:salah.b9wudu.al_bada_fi_masah_al_ras.title.ar
@@ -8644,6 +8736,10 @@ var:salah.b7wudu.act
 var:salah.b7wudu.has_doubt
 var:salah.b7wudu.sleep_time
 var:salah.b83salaha.state_of_prayer
+var:salah.b85salaha.iqama_phrase
+var:salah.b85salaha.is_different_person
+var:salah.b85salaha.part_of_adhan
+var:salah.b85salaha.taking_wage
 var:salah.b9wudu.isbagh
 var:salah.b9wudu.lubs_ala_tahara
 var:salah.b9wudu.nafad_al_ma
