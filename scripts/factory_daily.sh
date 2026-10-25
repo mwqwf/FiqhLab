@@ -159,7 +159,8 @@ fi
 if want repair; then
 # D-182: مهلةٌ نظيفة بين المسائل (الإصلاحُ نداءان لكلّ قول: 253 قولاً في الصلاة لا تتّسع في شوط)، ثمّ ملفُّ السلسلة:
 #   `repair` ما بقي بندٌ شارد، وإلا `books` ما بقي كتابٌ معلّق — فتجري الحزمةُ كلُّها بلا تدخّل
-run python -m fiqhlab_factory.repair "$PACK" "--deadline=${FIQHLAB_X_DEADLINE:-960}"
+# المهلةُ النظيفة أقصر (720ث: مسألةٌ ذاتُ أقوالٍ كثيرة قد تطول) وقاطعٌ صلب كالاستخراج (الشوط 79 بلغ السقف)
+run timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1140}" python -m fiqhlab_factory.repair "$PACK" "--deadline=${FIQHLAB_R_DEADLINE:-720}"
 repair_rc=${LAST_RC:-0}
 run python -m fiqhlab_factory.trust --reindex
 chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
