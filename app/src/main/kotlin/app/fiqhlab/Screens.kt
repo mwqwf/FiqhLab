@@ -338,9 +338,10 @@ fun MadhhabPicker(data: Loaded, ui: UiState) {
 }
 
 // ── المرجع: البحث والأبواب (M6.2) ──
+/** `query`: استعلامٌ ابتدائيٌّ (للّقطات وحدها)؛ والمستخدمُ يكتب في الحقل نفسه. */
 @Composable
-fun ReferenceTab(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
-    var q by remember { mutableStateOf("") }
+fun ReferenceTab(data: Loaded, ui: UiState, query: String = "", go: (Screen) -> Unit) {
+    var q by remember { mutableStateOf(query) }
     Column(Modifier.padding(Spacing.screen).verticalScroll(rememberScrollState())) {
         OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), shape = Radius.s, singleLine = true,
             placeholder = { Text(stringResource(R.string.search_hint)) },
@@ -351,12 +352,13 @@ fun ReferenceTab(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
             if (hits.isEmpty()) EmptyState(stringResource(R.string.no_results))
             hits.take(30).forEach { ref -> ResultRow(data, ui, ref, go) }
         } else {
-            // الأبوابُ بطاقاتٍ مربّعةً بعمودين (نمط «مصحفك»): اسمُ الباب وعددُ مسائله، والنقرُ يفتح الباب
+            // الأبوابُ بطاقاتٍ مربّعةً بعمودين (نمط «مصحفك»): اسمُ الباب وعددُ مسائله، والنقرُ يفتح التصفّحَ
+            // بالكتاب والباب من مواضع المصادر (§٣-ز)، ومنه «كلّ المسائل» صفّاً واحداً كما كان
             SectionGrid(data.babs) { bab, mod ->
                 val id = bab.str("id")
                 val n = data.masailOf(id).size
                 SectionCard(data.texts.label(id, ui.lang), digits(pluralResource(R.plurals.masail_count, n), ui.lang),
-                    painterResource(R.drawable.ic_nav_reference), mod) { go(Screen.Bab(id)) }
+                    painterResource(R.drawable.ic_nav_reference), mod) { go(Screen.Browse(id)) }
             }
         }
         Spacer(Modifier.height(Spacing.xl))
@@ -433,15 +435,19 @@ fun BabMatrixScreen(data: Loaded, ui: UiState, babId: String, go: (Screen) -> Un
 @Composable
 fun pluralResource(id: Int, n: Int): String = LocalContext.current.resources.getQuantityString(id, n, n)
 
+/**
+ * صفُّ نتيجةٍ: المسألةُ أو القولُ أو المتغيّرُ يفتح مسألتَه، وتفصيلُه اسمُ الباب (الحزمة) والموضعُ الرئيس
+ * «كتاب > باب» — فالبحثُ عابرٌ للحزم ويقول من أين جاءت كلُّ نتيجة (§٣-ز). والمصطلحُ بلفظه ونقحرته.
+ */
 @Composable
 private fun ResultRow(data: Loaded, ui: UiState, ref: String, go: (Screen) -> Unit) {
-    val target = when {
-        ref.startsWith("masala:") -> ref
-        ref.startsWith("qawl:") -> data.graph[ref]?.str("masala_id")
+    val target = data.masalaOf(ref)
+    val detail = when {
+        data.graph.entityType(ref) == "Term" -> data.graph[ref]?.let { t ->
+            "${bidi(t.str("ar"))} · ${bidi(t.strs("translit").joinToString())}" }
+        target != null -> resultContext(data, ui.lang, ref)
         else -> null
     }
-    val detail = if (ref.startsWith("term:")) data.graph[ref]?.let { t ->
-        "${bidi(t.str("ar"))} · ${bidi(t.strs("translit").joinToString())}" } else null
     ListRow(data.texts.label(ref, ui.lang), detail, onClick = target?.let { { go(Screen.Masala(it)) } })
 }
 
