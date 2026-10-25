@@ -24,7 +24,7 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT, expr_vars
 from .arabic import literal
-from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, append, arabic_condition, bind, bind_to_masala, claim_rows,
+from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, append, arabic_condition, bind, bind_to_masala, claim_rows, page_of_id,
                       slug, snap, texts, value_texts)
 from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
 from .reextract import pages_of
@@ -140,7 +140,7 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
             break
         done_masail += 1
         disputes: list[dict] = []
-        page = int(mid.split(".b", 1)[1].split(".", 1)[0])
+        page = page_of_id(mid)
         f = next((p for p in sorted(root.glob("*.jsonl")) if f'"{mid}"' in p.read_text(encoding="utf-8")), None)
         if f is None:
             stats["failed"] += len(items)

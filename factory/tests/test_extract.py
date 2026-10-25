@@ -57,3 +57,12 @@ class RepairKitabTest(unittest.TestCase):
         self.assertEqual("كتاب الفرائض", kitab_of_chunk([{"entity": "Masala"}], "كتاب الفرائض"))
         self.assertIsNone(kitab_of_chunk([], None))
 
+
+class PageOfIdTest(unittest.TestCase):
+    def test_page_digits_only_with_or_without_scope(self):
+        from fiqhlab_factory.extract import page_of_id
+        self.assertEqual(101, page_of_id("masala:salah.b101salaha.hukm"))
+        self.assertEqual(78, page_of_id("qawl:faraid.b78.x.maliki.2"))
+        with self.assertRaises(ValueError):
+            page_of_id("term:x")
+

@@ -173,6 +173,16 @@ def slug(s: str) -> str:
 SCOPE_RE = re.compile(r"^[a-z][a-z0-9]*$")
 
 
+def page_of_id(entity_id: str) -> int:
+    """رقمُ صفحة القطعة من معرّفٍ على صيغة `<kind>:<pack>.b<page><scope>.…` — الأرقامُ وحدها بعد `b`
+    (الوسمُ `b101salaha` حين يكون للقطعة نطاق؛ كان `int(...)` يسقط عليه فتوقّف إصلاحُ الصلاة 2026-10-25)."""
+    tag = entity_id.split(":", 1)[-1].split(".")[1] if "." in entity_id else ""
+    m = re.match(r"b(\d+)", tag)
+    if not m:
+        raise ValueError(f"لا وسمَ قطعةٍ في المعرّف: {entity_id}")
+    return int(m.group(1))
+
+
 def chunk_tag(first_page: int, scope: str = "") -> str:
     """وسمُ القطعة في المعرّفات: `b<الصفحة>` كما كان، ويُلحق به النطاقُ إن وُجد (`b5wudu`).
 

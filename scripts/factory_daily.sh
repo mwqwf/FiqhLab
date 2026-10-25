@@ -34,6 +34,7 @@ run() {
   local rc
   ( cd "$root/factory" && "$@" 2>&1 ) | tee -a "$log" | tee "$root/ops/out/.step" | sed 's/^/   | /'
   rc=${PIPESTATUS[0]}
+  LAST_RC=$rc   # تقرؤه السلسلةُ: خطوةٌ سقطت لا تُعاد شوطاً بعد شوط (الإصلاحُ أعاد سقوطه ثلاثَ مرّات 2026-10-25)
   # آخرُ ثمانيةِ أسطرٍ من الخطوة في الخلاصة المودَعة — وفيها سطرُ المعايرة وحصيلةُ التدقيق
   say '```'; tail -n 8 "$root/ops/out/.step" >> "$summary" 2>/dev/null; say '```'
   [ "$rc" -eq 0 ] || note "⚠️ فشلت ($rc): $*"
@@ -159,9 +160,14 @@ if want repair; then
 # D-182: مهلةٌ نظيفة بين المسائل (الإصلاحُ نداءان لكلّ قول: 253 قولاً في الصلاة لا تتّسع في شوط)، ثمّ ملفُّ السلسلة:
 #   `repair` ما بقي بندٌ شارد، وإلا `books` ما بقي كتابٌ معلّق — فتجري الحزمةُ كلُّها بلا تدخّل
 run python -m fiqhlab_factory.repair "$PACK" "--deadline=${FIQHLAB_X_DEADLINE:-960}"
+repair_rc=${LAST_RC:-0}
 run python -m fiqhlab_factory.trust --reindex
 chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
-if [ "$(cd "$root/factory" && python -m fiqhlab_factory.repair pending "$PACK" 2>/dev/null || echo 0)" != "0" ]; then
+if [ "$repair_rc" != 0 ]; then
+  # ⛔ سقط الإصلاحُ نفسُه (استثناء): لا يُعاد شوطاً بعد شوط؛ تمضي السلسلةُ إلى الكتب ويبقى الإصلاحُ للجلسة بعد علاجه
+  note "⛔ الإصلاحُ سقط ($repair_rc) — لا يُعاد في السلسلة؛ يُعالَج في الشيفرة ثمّ يُطلق"
+  [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ] && printf 'step=books\n' > "$chain_env"
+elif [ "$(cd "$root/factory" && python -m fiqhlab_factory.repair pending "$PACK" 2>/dev/null || echo 0)" != "0" ]; then
   printf 'step=repair\npack=%s\n' "$PACK" > "$chain_env"; note "الشوطُ التالي في السلسلة: repair ($PACK) — بقيت بنود"
 elif [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
   printf 'step=books\n' > "$chain_env"; note 'الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)'

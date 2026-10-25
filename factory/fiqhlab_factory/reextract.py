@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
-from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, bind_to_masala, claim_rows, slug,
+from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, bind_to_masala, claim_rows, page_of_id, slug,
                       snap)
 from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
 from .trust import load_store
@@ -117,7 +117,7 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
             stats["failed"] += 1
             continue
         st = store_of(f.stem.rsplit(".p", 1)[0])
-        page = int(q.get("page") or mid.split(".b", 1)[1].split(".", 1)[0])
+        page = int(q.get("page") or page_of_id(mid))
         segs = st["pages"].get(page) or []
         if not segs:
             stats["failed"] += 1
