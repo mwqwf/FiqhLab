@@ -1,31 +1,32 @@
-# خلاصةُ شوط 2026-10-25 14:56Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-25 15:20Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
 - (1) استخراج src:bidayat-al-mujtahid > كتاب الصلاة الثاني (حزمة salah) على 1 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 83
+- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 85
 - → python -m fiqhlab_factory.repair values salah
 ```
 ✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
 ```
-- الشوطُ التالي في السلسلة: kitab=كتاب الصلاة الثاني remaining=7 
+- الشوطُ التالي في السلسلة: kitab=كتاب الصلاة الثاني remaining=5 
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p164salahb: {'masail': 3, 'aqwal': 10, 'snapped': 10, 'rejected_excerpt': 0, 'agreed': 10, 'disputed': 0, 'sabab': 1}
-⏱ المهلة 960ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p166salahb (أطول قطعة 549ث)
-تبقّى من كتاب الصلاة الثاني: 7 قطعة
-{'masail': 3, 'aqwal': 10, 'snapped': 10, 'rejected_excerpt': 0, 'agreed': 10, 'disputed': 0, 'sabab': 1, 'remaining': 7}
+✓ bidayat_al_mujtahid.p166salahb: {'masail': 0, 'aqwal': 0, 'snapped': 0, 'rejected_excerpt': 0, 'agreed': 0, 'disputed': 0}
+✓ bidayat_al_mujtahid.p168salahb: {'masail': 5, 'aqwal': 22, 'snapped': 22, 'rejected_excerpt': 0, 'agreed': 18, 'disputed': 4, 'sabab': 3}
+⏱ المهلة 960ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p170salahb (أطول قطعة 924ث)
+تبقّى من كتاب الصلاة الثاني: 5 قطعة
+{'masail': 5, 'aqwal': 22, 'snapped': 22, 'rejected_excerpt': 0, 'agreed': 18, 'disputed': 4, 'sabab': 3, 'remaining': 5}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 12918 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 13053 كياناً صحيحاً، والمعرّفات ثابتة
 ```
 - (5) الفحص
 - ✓ الفحص أخضر
 - → python -m fiqhlab_factory.ready salah
 ```
-  ⛔ 70 قولاً في رتبة R0 لا تُشحن — يرفعها التحكيم (في الطابور 76 بنداً)
+  ⛔ 74 قولاً في رتبة R0 لا تُشحن — يرفعها التحكيم (في الطابور 80 بنداً)
   ⛔ 8 مسألةً فقدت معسكراً فيوهم باقيها الاتفاق — تُحجب أو تُدمج (‏`camps`)
-  ⛔ 48 قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)
+  ⛔ 49 قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)
   ⛔ 121 مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)
   ⛔ 13 قولاً حكمُه مفصَّلٌ في النصّ ومرمَّزٌ بلا قيد — يُعاد صوغه أو يُسقط (‏`recast` · D-139)
   ⛔ 15 قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)
