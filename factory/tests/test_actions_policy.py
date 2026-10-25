@@ -165,8 +165,14 @@ class ChainPolicyTest(unittest.TestCase):
 
     def test_script_writes_chain_only_from_extract_with_deadline(self):
         x = self.sh[self.sh.index("if want extract"):self.sh.index("# (1ب)")]
-        self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-1260}", x)
+        self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-1140}", x)
+        self.assertIn('repair values "$X_PACK"', x)          # الأسماءُ والقيمُ الناقصة تُلحَق في الشوط نفسه
         self.assertIn("books next", x)
         self.assertEqual(1, self.sh.count("chain.env\""))
         self.assertIn("raw/chain.env", (ROOT / "factory" / "store" / ".gitignore").read_text(encoding="utf-8"))
+
+    def test_checkout_uses_main_head_at_run_time(self):
+        # D-179: شوطٌ مصطفٌّ يُجلَب على رأس main وقتَ التشغيل لا وقتَ الإطلاق، وإلا أعاد كتابةَ قطعِ سابقه
+        step = self.wf[self.wf.index("uses: actions/checkout@v7"):self.wf.index("uses: actions/setup-python")]
+        self.assertIn("ref: main", step)
 

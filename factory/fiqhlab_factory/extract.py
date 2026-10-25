@@ -297,6 +297,12 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
             used_mids.add(mid)
             var_ids, remap = [], {}
             for v in (x for x in m.get("variables") or [] if isinstance(x, dict)):
+                if not (v.get("ar") or v.get("en")):
+                    # متغيّرٌ بلا اسمٍ بأيّ لغة (وقع في p15/p17 من الوضوء 2026-10-25): لا يُعلَن، فأقوالُه
+                    # تُقيَّد «شرطاً يقرأ متغيّراً ليس من المسألة» ويسمّيه الإصلاحُ (D-045) لا الاستخراج
+                    append(review, {"why": "متغيّر بلا اسم (INV-11)", "masala": f"masala:{pack}.{tag}.{slug(m.get('key', ''))}",
+                                    "draft": v})
+                    continue
                 vid = f"var:{pack}.{tag}.{slug(v.get('key', ''))}"  # نطاق القطعة
                 sig = variable_signature(v)
                 if var_sigs.setdefault(vid, sig) != sig:
