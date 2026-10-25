@@ -165,7 +165,7 @@ class ChainPolicyTest(unittest.TestCase):
 
     def test_script_writes_chain_only_from_extract_with_deadline(self):
         x = self.sh[self.sh.index("if want extract"):self.sh.index("# (1ب)")]
-        self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-1140}", x)
+        self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-1080}", x)
         self.assertIn('repair values "$X_PACK"', x)          # الأسماءُ والقيمُ الناقصة تُلحَق في الشوط نفسه
         self.assertIn("books next", x)
         self.assertEqual(1, self.sh.count("chain.env\""))
