@@ -167,7 +167,7 @@ class ChainPolicyTest(unittest.TestCase):
 
     def test_script_writes_chain_only_from_extract_with_deadline(self):
         x = self.sh[self.sh.index("if want extract"):self.sh.index("# (1ب)")]
-        self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-1080}", x)
+        self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-960}", x)
         self.assertIn('repair values "$X_PACK"', x)          # الأسماءُ والقيمُ الناقصة تُلحَق في الشوط نفسه
         self.assertIn("books next", x)
         self.assertEqual(2, x.count("books next"))            # قبل الاستخراج (احتياطاً للقطع) وبعده (طازجاً)
@@ -183,7 +183,7 @@ class ChainPolicyTest(unittest.TestCase):
     def test_books_step_is_capped_and_chains_while_pending(self):
         b = self.sh[self.sh.index("if want books"):]
         b = b[:b.index("\nfi\n")]
-        self.assertIn('timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1320}" bash', b)
+        self.assertIn('timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1140}" bash', b)
         self.assertIn("printf 'step=books\\n' > \"$chain_env\"", b)
         self.assertIn("books mark-done", (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8"))
 
