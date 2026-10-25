@@ -1,24 +1,22 @@
-# خلاصةُ شوط 2026-10-25 02:23Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-25 02:43Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
 - (1) استخراج src:bidayat-al-mujtahid > كتاب الغسل (حزمة salah) على 1 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 22
+- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 23
 - → python -m fiqhlab_factory.repair values salah
 ```
 ✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
 ```
-- الشوطُ التالي في السلسلة: kitab=كتاب الغسل remaining=1 
+- الشوطُ التالي في السلسلة: kitab=كتاب التيمم remaining=5 
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p44ghusl: {'masail': 3, 'aqwal': 14, 'snapped': 13, 'rejected_excerpt': 1, 'agreed': 13, 'disputed': 0, 'sabab': 2}
-✓ bidayat_al_mujtahid.p46ghusl: {'masail': 5, 'aqwal': 26, 'snapped': 23, 'rejected_excerpt': 4, 'agreed': 22, 'disputed': 0, 'sabab': 4}
-⏱ المهلة 1140ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p48ghusl (أطول قطعة 447ث)
-تبقّى من كتاب الغسل: 1 قطعة
-{'masail': 5, 'aqwal': 26, 'snapped': 23, 'rejected_excerpt': 4, 'agreed': 22, 'disputed': 0, 'sabab': 4, 'remaining': 1}
+✓ bidayat_al_mujtahid.p48ghusl: {'masail': 2, 'aqwal': 6, 'snapped': 6, 'rejected_excerpt': 0, 'agreed': 6, 'disputed': 0, 'sabab': 1}
+تبقّى من كتاب الغسل: 0 قطعة
+{'masail': 2, 'aqwal': 6, 'snapped': 6, 'rejected_excerpt': 0, 'agreed': 6, 'disputed': 0, 'sabab': 1, 'remaining': 0}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 8531 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 8577 كياناً صحيحاً، والمعرّفات ثابتة
 ```
 - (5) الفحص
 - ✓ الفحص أخضر

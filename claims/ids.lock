@@ -95,6 +95,7 @@ claim:0f38909e39632955
 claim:0f9f5920ac5f3257
 claim:0ff8bbced053524a
 claim:103df4b5f2b7a617
+claim:1064055a5a1a1414
 claim:10644c5d8f670921
 claim:10b09542ba01899d
 claim:10c28f30364216f0
@@ -307,6 +308,7 @@ claim:32fbd51df6c1018b
 claim:3306f2392c81c7d2
 claim:33418f6b7a06913e
 claim:336bea7169237af3
+claim:3396dd034d28d45f
 claim:339f4fc4ed37646f
 claim:33a518e73754abf3
 claim:33b10e3cefc52c3b
@@ -566,6 +568,7 @@ claim:604515d3873413b4
 claim:60c1b216e09f2094
 claim:60c8b59329a4b397
 claim:60d949d96ca0c198
+claim:615f1774b23b3c62
 claim:61a6178062780499
 claim:61c0d700ba720db3
 claim:622802a1afa97c15
@@ -685,6 +688,7 @@ claim:7219232faac0717e
 claim:727b1cb528df6bc8
 claim:72df06598031722a
 claim:72f053738415628d
+claim:730dbda02d8947c1
 claim:737b9016ae08ba96
 claim:73aaa13ecd2aec85
 claim:73aade79ecbf0201
@@ -778,6 +782,7 @@ claim:82066d94cb0afa3e
 claim:821b24a10936337b
 claim:8224ff9027e600fd
 claim:826560e969b21899
+claim:826b0f7f42643551
 claim:826b25c9c8e60650
 claim:826fec72c8dfbdb8
 claim:8286ae6c967f5006
@@ -1261,6 +1266,7 @@ claim:ccecc484964fbe72
 claim:ccf27f9a9d6f584e
 claim:cd22db5aefedbf35
 claim:cd30444d85036fb4
+claim:cd6123b21542ff81
 claim:cd76e3d394cc9919
 claim:cd825d214c72dde6
 claim:cd86766b41f3e6c9
@@ -1433,6 +1439,7 @@ claim:e7899a7c3218fef9
 claim:e79004474aada1d2
 claim:e7923842f7fbb1fc
 claim:e7c3ea755d2ab714
+claim:e7ef7527df35a71c
 claim:e803d96de5548551
 claim:e8c8fb9cad30ae19
 claim:e9004035d527d7be
@@ -1952,6 +1959,7 @@ loc:4e7034a7de855de2
 loc:4e8da0852fff4c38
 loc:4eb99d586476d5b8
 loc:4f0225822a2675e2
+loc:4f54faf0f9a36645
 loc:4f8113f9b5e20880
 loc:501a538de866ae38
 loc:5032dc691711308a
@@ -1959,6 +1967,7 @@ loc:5036709588354eae
 loc:50523cb1fc937a23
 loc:50ea98c0775a9e1e
 loc:50edf0043a46e53c
+loc:5112ca5bf8bd3def
 loc:513ca2eabc665056
 loc:516aeeda25fe2175
 loc:516e8be62b8fe28c
@@ -2071,6 +2080,7 @@ loc:6a64338b67f8e6ed
 loc:6a95610d36d44575
 loc:6a9a171f5f506be2
 loc:6aba37019e665e02
+loc:6b6a473a356f1003
 loc:6bcd0792f4c58878
 loc:6bdbdbdbc46c8e35
 loc:6bdc70435fae81a4
@@ -2119,6 +2129,7 @@ loc:73e9acce592eaeb9
 loc:740dff56edcac6eb
 loc:74c49754b84b65b7
 loc:752181e74930e21c
+loc:75b931353a7d0244
 loc:75be98ce047cac49
 loc:75e5bd3d9e84e136
 loc:75e5cf32d4495c6f
@@ -2399,6 +2410,7 @@ loc:bb6d8c9c1d20b84c
 loc:bc24ab415197e999
 loc:bc833b301ae3339c
 loc:bcad9829a969b4e6
+loc:bcb5c564a4e64961
 loc:bcd6411f8f9ddd6d
 loc:bcf632e15938eb48
 loc:bd7e223cea205b51
@@ -2645,6 +2657,7 @@ loc:f53a71ad6904c39e
 loc:f595112adbd074b9
 loc:f5e836f20aa8b17b
 loc:f60d6b58fbfa8a41
+loc:f669bf5035a7cedb
 loc:f67112ac6ac382ba
 loc:f6aa2741e0320335
 loc:f6ad29d127253c61
@@ -3018,6 +3031,8 @@ masala:salah.b44ghusl.qada_salah_hayd
 masala:salah.b44ghusl.wat_al_haid_qabla_ghusl
 masala:salah.b46ghusl.kaffarat_wati_alhaid
 masala:salah.b46ghusl.taharat_al_mustahada
+masala:salah.b48ghusl.intercourse_with_mustahada
+masala:salah.b48ghusl.wudu_mustahada_per_prayer
 masala:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina
 masala:salah.b5wudu.ishtar_al_bulugh_wa_al_aql_li_wujub_al_wudu
 masala:salah.b5wudu.ishtar_al_niyyah_fi_sihhat_al_wudu
@@ -4270,6 +4285,12 @@ qawl:salah.b46ghusl.taharat_al_mustahada.maliki
 qawl:salah.b46ghusl.taharat_al_mustahada.other
 qawl:salah.b46ghusl.taharat_al_mustahada.other.2
 qawl:salah.b46ghusl.taharat_al_mustahada.other.3
+qawl:salah.b48ghusl.intercourse_with_mustahada.hanbali
+qawl:salah.b48ghusl.intercourse_with_mustahada.hanbali.2
+qawl:salah.b48ghusl.intercourse_with_mustahada.other
+qawl:salah.b48ghusl.intercourse_with_mustahada.other.2
+qawl:salah.b48ghusl.wudu_mustahada_per_prayer.other
+qawl:salah.b48ghusl.wudu_mustahada_per_prayer.other.2
 qawl:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.maliki
 qawl:salah.b5wudu.ishtar_al_bulugh_wa_al_aql_li_wujub_al_wudu.other
 qawl:salah.b5wudu.ishtar_al_niyyah_fi_sihhat_al_wudu.hanafi
@@ -4364,6 +4385,7 @@ sabab:salah.b44ghusl.mubasharat_al_haid
 sabab:salah.b44ghusl.wat_al_haid_qabla_ghusl
 sabab:salah.b46ghusl.kaffarat_wati_alhaid
 sabab:salah.b46ghusl.taharat_al_mustahada
+sabab:salah.b48ghusl.wudu_mustahada_per_prayer
 sabab:salah.b7wudu.ghasl_alyadayn_istinbadh
 sabab:salah.b7wudu.hukm_almadmadah_wal_istinshaq
 sabab:salah.b7wudu.idkhal_almarafiq_fi_alghasl
@@ -7117,6 +7139,22 @@ text:salah.b46ghusl.taharat_al_mustahada.q.ar
 text:salah.b46ghusl.taharat_al_mustahada.q.en
 text:salah.b46ghusl.taharat_al_mustahada.title.ar
 text:salah.b46ghusl.taharat_al_mustahada.title.en
+text:salah.b48ghusl.authenticity_of_wudu_addition.name.ar
+text:salah.b48ghusl.authenticity_of_wudu_addition.name.en
+text:salah.b48ghusl.duration_length.name.ar
+text:salah.b48ghusl.duration_length.name.en
+text:salah.b48ghusl.duration_length.name.value.long.ar
+text:salah.b48ghusl.duration_length.name.value.long.en
+text:salah.b48ghusl.duration_length.name.value.not_long.ar
+text:salah.b48ghusl.duration_length.name.value.not_long.en
+text:salah.b48ghusl.intercourse_with_mustahada.q.ar
+text:salah.b48ghusl.intercourse_with_mustahada.q.en
+text:salah.b48ghusl.intercourse_with_mustahada.title.ar
+text:salah.b48ghusl.intercourse_with_mustahada.title.en
+text:salah.b48ghusl.wudu_mustahada_per_prayer.q.ar
+text:salah.b48ghusl.wudu_mustahada_per_prayer.q.en
+text:salah.b48ghusl.wudu_mustahada_per_prayer.title.ar
+text:salah.b48ghusl.wudu_mustahada_per_prayer.title.en
 text:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.q.ar
 text:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.q.en
 text:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.title.ar
@@ -7597,6 +7635,8 @@ var:salah.b42ghusl.timing
 var:salah.b44ghusl.body_part
 var:salah.b44ghusl.purification_state
 var:salah.b44ghusl.wajib_type
+var:salah.b48ghusl.authenticity_of_wudu_addition
+var:salah.b48ghusl.duration_length
 var:salah.b7wudu.act
 var:salah.b7wudu.has_doubt
 var:salah.b7wudu.sleep_time
