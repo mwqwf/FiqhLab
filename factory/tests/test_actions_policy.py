@@ -168,6 +168,8 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-1080}", x)
         self.assertIn('repair values "$X_PACK"', x)          # الأسماءُ والقيمُ الناقصة تُلحَق في الشوط نفسه
         self.assertIn("books next", x)
+        self.assertEqual(2, x.count("books next"))            # قبل الاستخراج (احتياطاً للقطع) وبعده (طازجاً)
+        self.assertIn('timeout --signal=INT --kill-after=20 "$X_HARD"', x)
         self.assertEqual(1, self.sh.count("chain.env\""))
         self.assertIn("raw/chain.env", (ROOT / "factory" / "store" / ".gitignore").read_text(encoding="utf-8"))
 

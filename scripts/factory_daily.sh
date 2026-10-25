@@ -110,9 +110,20 @@ x_slug=$(printf '%s' "${X_SOURCE#src:}" | tr -c 'a-z0-9\n' '_')
 #    الإنتاجَ بل يُسرع إلى 429؛ `FIQHLAB_SHARDS` يرفعه حين تتعدّد المشاريع
 N_SHARDS="${FIQHLAB_SHARDS:-1}"
 note "(1) استخراج $X_SOURCE > $X_KITAB (حزمة $X_PACK) على $N_SHARDS شطر"
+# D-178: ملفُّ السلسلة يُكتب **قبل** الاستخراج أيضاً (الكتابُ الحاليُّ ما بقيت له قطع): شوطٌ قطعه سقفُ المشغّل
+#   في منتصف قطعةٍ كان لا يصل إلى كتابة الملفّ فتموت السلسلةُ صامتةً (وقع 2026-10-25 في الشوط 55).
+#   ويُكتب ثانيةً بعد الاستخراج بالقيمة الطازجة.
+chain_env="$root/factory/store/raw/chain.env"
+( cd "$root/factory" && python -m fiqhlab_factory.books next "$X_PACK" "${FIQHLAB_SCOPE:-}" "$X_CHUNK" ) > "$chain_env" 2>/dev/null || : > "$chain_env"
+[ -s "$chain_env" ] || rm -f "$chain_env"
+# ⏱️ قاطعٌ صلبٌ (22 د) دون سقف الوظيفة (25 د): المهلةُ النظيفة (`--deadline`) تقدّر بأطول قطعةٍ مضت، وقطعةٌ
+#   شاذّةٌ (جولاتُ 429) تتجاوزها فيقتل المشغّلُ الشوطَ كلَّه بلا إيداعٍ ولا سلسلة. `timeout` يقطع الاستخراجَ وحده
+#   ويبقى ما كُتب، ثمّ يمضي الخطُّ إلى الإصلاح والسلسلة والإيداع.
+X_HARD="${FIQHLAB_X_HARD:-1320}"
 pids=()
 for i in $(seq 0 $((N_SHARDS - 1))); do
-  ( cd "$root/factory" && EXTRACT_SHARD="$i/$N_SHARDS" python -m fiqhlab_factory.extract "$X_PACK" "$X_SOURCE" "$X_KITAB" \
+  ( cd "$root/factory" && EXTRACT_SHARD="$i/$N_SHARDS" timeout --signal=INT --kill-after=20 "$X_HARD" \
+      python -m fiqhlab_factory.extract "$X_PACK" "$X_SOURCE" "$X_KITAB" \
       "${x_flags[@]}" >"$root/factory/store/raw/ext_m$i.log" 2>&1 ) &
   pids+=($!)
 done
@@ -125,7 +136,6 @@ run python -m fiqhlab_factory.repair values "$X_PACK"
 # D-178: **السلسلة الذاتيّة** — الكتابُ التالي الذي بقيت له قطعٌ (الحاليُّ أوّلاً) يُكتب أسطرَ بيئةٍ في ملفٍّ
 #   مستثنىً من الإيداع، فيقرؤه سيرُ العمل ويُطلق الشوطَ التالي بنفسه ما دام عدّادُ السلسلة (`chain`) موجباً.
 #   ولا ملفَّ حين لا يبقى شيء، فتقف السلسلةُ من تلقائها. (الفرائض بلا مرشّحين فلا سلسلةَ لها.)
-chain_env="$root/factory/store/raw/chain.env"
 rm -f "$chain_env"
 ( cd "$root/factory" && python -m fiqhlab_factory.books next "$X_PACK" "${FIQHLAB_SCOPE:-}" "$X_CHUNK" ) > "$chain_env" 2>/dev/null || : > "$chain_env"
 if [ -s "$chain_env" ]; then
