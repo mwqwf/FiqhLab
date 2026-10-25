@@ -262,6 +262,7 @@ claim:25f4151bd34de099
 claim:26103e31f51725cd
 claim:26708852e0183538
 claim:268b650bf970d025
+claim:26920ff650d23afb
 claim:26939b59087a33b5
 claim:26c2aebe0dc69462
 claim:276e8fa285abc9bd
@@ -403,6 +404,7 @@ claim:3c0617abf3c7f0e0
 claim:3c093e8b1e04727b
 claim:3c0d411df6a26ff6
 claim:3c2bf6f866665436
+claim:3c33c17c125c6226
 claim:3c5411bab1113b0a
 claim:3c61f360f8836b2c
 claim:3c935a346f9ab777
@@ -962,6 +964,7 @@ claim:8e545776ea381990
 claim:8e737bce26c4cc08
 claim:8e8dd38f7855d6cd
 claim:8eb9edb179d4ed24
+claim:8ec05004a1353d32
 claim:8ee8d9841849d997
 claim:8f24f04e292e702d
 claim:8f357f84c0658206
@@ -1060,6 +1063,7 @@ claim:9b1a9cf80a5c6f88
 claim:9b4f10303abe2236
 claim:9b51a6f304741c5b
 claim:9c52e49797903826
+claim:9c53021a0b5da4c6
 claim:9c5a2c98093d4aa9
 claim:9c5b538ff4dc3f6e
 claim:9c82b4dc215bcaba
@@ -1084,6 +1088,7 @@ claim:a03a20ffacb1906e
 claim:a0414a5028b1a34d
 claim:a0731232a8818163
 claim:a0b494dc496a4087
+claim:a0ba595882f86983
 claim:a0f5f9f4a885cf61
 claim:a1043cd27f406305
 claim:a1060c57565a4ba3
@@ -1309,6 +1314,7 @@ claim:bdca7776ea947522
 claim:bdebfbff2e5488e1
 claim:bdf7268b19de9726
 claim:bdfaf46c173f55a5
+claim:be0e7456fa004379
 claim:be212090f25cccf1
 claim:be2ff85b199ed53c
 claim:be42ae0dc7bfdb39
@@ -1358,6 +1364,7 @@ claim:c39ecf4e0d3829a2
 claim:c3b622bb4fe762d0
 claim:c3c293a886fbc223
 claim:c3decab4539723b9
+claim:c3e7177b2395cde3
 claim:c4009d583867baaf
 claim:c4227dc29fa23bf7
 claim:c45467ba437f86da
@@ -1456,6 +1463,7 @@ claim:d11447ba5c686a20
 claim:d177e29cccc4eab9
 claim:d1a0c7878220569d
 claim:d1a4f37bf86242fb
+claim:d1c75d10e14a6dbf
 claim:d1d248976a3008ff
 claim:d21a0e96b8b27043
 claim:d224062dfa650b10
@@ -1859,6 +1867,7 @@ loc:049b24014ae25a83
 loc:04d4c2a4113296f5
 loc:04dcce10ad03784c
 loc:04e152cfe54d3f41
+loc:04f76cfd52235836
 loc:0522ca4ee5890ad9
 loc:057073caed6cbb0d
 loc:05d0e13c0df29927
@@ -1976,6 +1985,7 @@ loc:1d9cf6f025662e82
 loc:1db3fa12b7af2fcc
 loc:1e0214f922f335b1
 loc:1e322163645f4318
+loc:1e63bfbe8e3d6694
 loc:1f9e4a9a5131a01a
 loc:1fa9c878c82dd6a3
 loc:200a63f9de0f3357
@@ -2060,6 +2070,7 @@ loc:31489f14b9b3378a
 loc:315f225e12937695
 loc:31c88d5b2b928ed0
 loc:31ec9c0e31370a3b
+loc:32025b5c8e5b02a6
 loc:32481e3cde482032
 loc:32ae3aee0976962e
 loc:32d079d2e355c463
@@ -2067,6 +2078,7 @@ loc:3320d78aa29938ab
 loc:3329f2fb5696722c
 loc:334b0ad3b79cf27d
 loc:3378969743cd12ed
+loc:33bfff3b8fba3a36
 loc:33d7f4592b680c0f
 loc:3419ddcd16b57878
 loc:344c7d9e6f3bdcdf
@@ -2550,6 +2562,7 @@ loc:97050ff437cc0d91
 loc:970c4132a9d1d09c
 loc:9723918b3a442af0
 loc:972c9f13dd4e478e
+loc:97cebbbd60517a0b
 loc:98208b95b5dfd71b
 loc:989c99adf1cf3fe9
 loc:98a859ff98cf051b
@@ -2947,6 +2960,7 @@ loc:edf8cf0d1b4f4e96
 loc:eeb27a39b6379a8b
 loc:eec0974954e0f19b
 loc:eeed34553ceab57f
+loc:ef12b1a6a7b96a6b
 loc:ef290446e2c59e08
 loc:ef72cd87a5c77c61
 loc:ef9e33e589a5a448
@@ -2971,6 +2985,7 @@ loc:f38715c2ee3ea98d
 loc:f3e5b03d7026daaf
 loc:f411984ed059e87d
 loc:f46e650a377eb882
+loc:f48320e7ebad035b
 loc:f4aff7559ab87a07
 loc:f501f9050b951f0f
 loc:f534b97838fa6996
@@ -3009,6 +3024,7 @@ loc:fc79b1c36a409d7e
 loc:fc8b9bc0b5671888
 loc:fca7f5bbe1821755
 loc:fce983658b4bf63e
+loc:fd5fa3767fdf1f4f
 loc:fd7c4efa81eba52c
 loc:fd9c49093e1c85a2
 loc:fdd83552df91a780
@@ -3445,6 +3461,10 @@ masala:salah.b85salaha.hukm_of_iqama
 masala:salah.b85salaha.iqama_by_other_than_muezzin
 masala:salah.b85salaha.listener_response_to_haiala
 masala:salah.b85salaha.taking_wage_for_adhan
+masala:salah.b87salaha.adhan_and_iqama_for_women
+masala:salah.b87salaha.prayer_inside_kaaba
+masala:salah.b87salaha.qibla_ain_or_jiha
+masala:salah.b87salaha.qibla_mistake_repetition
 masala:salah.b9wudu.al_bada_fi_masah_al_ras
 masala:salah.b9wudu.al_masah_ala_al_imama
 masala:salah.b9wudu.al_qadr_al_mujzi_min_masah_al_ras
@@ -4885,6 +4905,12 @@ qawl:salah.b85salaha.listener_response_to_haiala.maliki
 qawl:salah.b85salaha.listener_response_to_haiala.other
 qawl:salah.b85salaha.taking_wage_for_adhan.other
 qawl:salah.b85salaha.taking_wage_for_adhan.other.2
+qawl:salah.b87salaha.adhan_and_iqama_for_women.other
+qawl:salah.b87salaha.adhan_and_iqama_for_women.other.2
+qawl:salah.b87salaha.adhan_and_iqama_for_women.shafii
+qawl:salah.b87salaha.prayer_inside_kaaba.other
+qawl:salah.b87salaha.prayer_inside_kaaba.other.2
+qawl:salah.b87salaha.qibla_mistake_repetition.hanafi
 qawl:salah.b9wudu.al_bada_fi_masah_al_ras.other
 qawl:salah.b9wudu.al_bada_fi_masah_al_ras.other.2
 qawl:salah.b9wudu.al_masah_ala_al_imama.hanafi
@@ -4975,6 +5001,8 @@ sabab:salah.b85salaha.description_of_iqama
 sabab:salah.b85salaha.iqama_by_other_than_muezzin
 sabab:salah.b85salaha.listener_response_to_haiala
 sabab:salah.b85salaha.taking_wage_for_adhan
+sabab:salah.b87salaha.prayer_inside_kaaba
+sabab:salah.b87salaha.qibla_mistake_repetition
 sabab:salah.b9wudu.takrir_masah_al_ras
 src:al-ikhtiyarat-al-fiqhiyya
 src:al-insaf
@@ -8276,6 +8304,22 @@ text:salah.b85salaha.taking_wage_for_adhan.q.ar
 text:salah.b85salaha.taking_wage_for_adhan.q.en
 text:salah.b85salaha.taking_wage_for_adhan.title.ar
 text:salah.b85salaha.taking_wage_for_adhan.title.en
+text:salah.b87salaha.adhan_and_iqama_for_women.q.ar
+text:salah.b87salaha.adhan_and_iqama_for_women.q.en
+text:salah.b87salaha.adhan_and_iqama_for_women.title.ar
+text:salah.b87salaha.adhan_and_iqama_for_women.title.en
+text:salah.b87salaha.prayer_inside_kaaba.q.ar
+text:salah.b87salaha.prayer_inside_kaaba.q.en
+text:salah.b87salaha.prayer_inside_kaaba.title.ar
+text:salah.b87salaha.prayer_inside_kaaba.title.en
+text:salah.b87salaha.qibla_ain_or_jiha.q.ar
+text:salah.b87salaha.qibla_ain_or_jiha.q.en
+text:salah.b87salaha.qibla_ain_or_jiha.title.ar
+text:salah.b87salaha.qibla_ain_or_jiha.title.en
+text:salah.b87salaha.qibla_mistake_repetition.q.ar
+text:salah.b87salaha.qibla_mistake_repetition.q.en
+text:salah.b87salaha.qibla_mistake_repetition.title.ar
+text:salah.b87salaha.qibla_mistake_repetition.title.en
 text:salah.b9wudu.al_bada_fi_masah_al_ras.q.ar
 text:salah.b9wudu.al_bada_fi_masah_al_ras.q.en
 text:salah.b9wudu.al_bada_fi_masah_al_ras.title.ar
