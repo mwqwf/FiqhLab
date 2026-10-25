@@ -39,6 +39,7 @@ claim:03d5036f1c4d946b
 claim:03e07275d11f6115
 claim:03eb9ff373a80fe1
 claim:03ff09be7bf1019e
+claim:040978e7b8b733d0
 claim:0417f566916d9938
 claim:043d3178f69eb54f
 claim:049a940ad1a13fb7
@@ -97,6 +98,7 @@ claim:0b31110b296858a7
 claim:0b782f2f2acc3bda
 claim:0b8c05895976efc1
 claim:0ba642505898bce0
+claim:0bb75dc9107d6c1b
 claim:0bbe461b15a32787
 claim:0bc1a2259404ec84
 claim:0c21a7512fe5731f
@@ -120,6 +122,7 @@ claim:0e2317e644f03273
 claim:0e308b0ed8d9ae5d
 claim:0e4598aa83c1f2f3
 claim:0e47bdbf96208c7b
+claim:0e521c57d39fa630
 claim:0e54e85903ac0a12
 claim:0e6c225821f992a4
 claim:0e944c678de2b67d
@@ -137,6 +140,7 @@ claim:103df4b5f2b7a617
 claim:104dcc3a74c4dd54
 claim:1064055a5a1a1414
 claim:10644c5d8f670921
+claim:10751b13db21fa48
 claim:10b09542ba01899d
 claim:10c28f30364216f0
 claim:10e31449bc040e93
@@ -170,11 +174,13 @@ claim:13fba732736850dc
 claim:140ef3bed9cf7dda
 claim:14125b613c21867a
 claim:141e45ea52c9228c
+claim:1422469accb89214
 claim:14668e5e242130d5
 claim:148cd56071059b37
 claim:148ce11718116206
 claim:14c300a0e39c9722
 claim:14dad4fa6fff661d
+claim:1501eb62408adf75
 claim:15021772599fbb28
 claim:153e3ea81a7d7a36
 claim:15549deefb5809f4
@@ -340,6 +346,7 @@ claim:2a3b249ea6d6ec88
 claim:2a731c57661ccb48
 claim:2a772d35e22dca80
 claim:2a92449e16b197e9
+claim:2abf051c1f5274e1
 claim:2ac06b84a08a9619
 claim:2acd672222de0f19
 claim:2ae9bec91c2ef184
@@ -348,6 +355,7 @@ claim:2b0daa908745ce57
 claim:2b2337f8531a550b
 claim:2b36b977bd41fad3
 claim:2b44f20214b56730
+claim:2b493859f742aa6e
 claim:2b541d75d1163d80
 claim:2bc944188022cbaf
 claim:2bf5c461d547ed75
@@ -536,6 +544,7 @@ claim:4167ae5992bcbc95
 claim:41b8492cf3d4adec
 claim:41c02e4b437b69d2
 claim:41cab6d435dfdba5
+claim:41dccd29384c1494
 claim:427cbfdd073af22c
 claim:429a8a0b68ccb49a
 claim:42aa26bb72c75778
@@ -588,6 +597,7 @@ claim:481f841a7943b05a
 claim:4831df08c2951fb0
 claim:48593848d283eb19
 claim:48b1d259c32d3be7
+claim:48c49d204839f620
 claim:48ce8a867a090104
 claim:492c2d5b4aa61ae0
 claim:495ce3f9d65a8930
@@ -616,6 +626,7 @@ claim:4c92e2f5d2fe862c
 claim:4cdec34527d2a9a2
 claim:4d857ce066cb2d83
 claim:4d86e69dbe76817c
+claim:4d8b05624901d8f6
 claim:4d90816397a3738d
 claim:4d9832a60488cabc
 claim:4db3ff887afad04f
@@ -686,10 +697,12 @@ claim:5539bfd10e971a96
 claim:5546a052586b8f40
 claim:554fb5699350a024
 claim:5584facf64d5ad21
+claim:55aab0598b72023e
 claim:55b3c2ac6128bc01
 claim:55d1565830b16798
 claim:560a1ce4c0c2f77c
 claim:5661d7ecfc5132fc
+claim:5690f14aec7e09eb
 claim:5698c657ed67f97c
 claim:56a054bb1ebc38f8
 claim:56b31ca7cff595a8
@@ -721,6 +734,7 @@ claim:59acd3d9a9bf03ae
 claim:59c31e31c3871ff0
 claim:59c49843d8422a17
 claim:5a132f5233c03463
+claim:5a738da1547dd862
 claim:5a90b59384bcd969
 claim:5a98969dea025c86
 claim:5aa8c75cf7ed2cfb
@@ -785,6 +799,7 @@ claim:615f1774b23b3c62
 claim:61a6178062780499
 claim:61c0d700ba720db3
 claim:622802a1afa97c15
+claim:623bc4aa436c89e7
 claim:6279513cad280570
 claim:6281c82627f3244b
 claim:6291a3d35a5ab48f
@@ -945,6 +960,7 @@ claim:746f7d2ec338889b
 claim:74bf8726aa224cd2
 claim:74dc8fa340ced215
 claim:7524e06fd595b934
+claim:75290cb98db15066
 claim:752d2a8ca911f598
 claim:7559d07b1fd5bfb3
 claim:7578ff27913d00e6
@@ -1077,6 +1093,7 @@ claim:83aad571287e1a05
 claim:84006ce44b7c36df
 claim:841c3e8beccd4c64
 claim:842bef762e3763c1
+claim:842e3d9af34bc531
 claim:848c639b113366a9
 claim:84a22d1ecfd7b0ce
 claim:84d0ee8ae4c7d2c3
@@ -1208,6 +1225,7 @@ claim:920221b01bcbb230
 claim:9206b123f274a969
 claim:920cc102fe5a787f
 claim:920cf346c494c1c2
+claim:921d0d0647273bd4
 claim:922df6878a87ced1
 claim:924f51d8e900a151
 claim:9296144720642562
@@ -1275,6 +1293,7 @@ claim:9a55363ab0c673a9
 claim:9a580086746c29a9
 claim:9a6dc9954062dbf4
 claim:9a7529b4a6b8cbbc
+claim:9a898a4dcb135684
 claim:9ac10560717b5122
 claim:9ae674ea4a67f20c
 claim:9b112b8cccc03df9
@@ -1290,6 +1309,7 @@ claim:9c82b4dc215bcaba
 claim:9cad2df2d9e31a51
 claim:9cec4a3e69d31a15
 claim:9d01a7bbdb32dd3e
+claim:9d1e5e4bf9229a9c
 claim:9d60367160808a2f
 claim:9da097af2ca0a935
 claim:9dc2fa5cbe64d0aa
@@ -1524,6 +1544,7 @@ claim:b810399da52c2de5
 claim:b816b8d3ddae9821
 claim:b832aed95ea9e0aa
 claim:b84da66c395196f3
+claim:b869727188684ab4
 claim:b8801badb4e9512f
 claim:b881d595c6a737e3
 claim:b88fe9ba7915c025
@@ -1556,6 +1577,7 @@ claim:bad54e3f3b2097bd
 claim:bae20a6f1dd829ca
 claim:bae260e90ef60856
 claim:baf0bdf0a872f3a4
+claim:baf3c63736f23871
 claim:bb002a02ea7ab05d
 claim:bb01d88aa72600df
 claim:bb17c148da1a79cc
@@ -1850,6 +1872,7 @@ claim:ddcef40821aa1c56
 claim:ddd612383f8fa698
 claim:dde370b723047e47
 claim:de6da3fd7c3ab29b
+claim:de6fcc439434985b
 claim:de91309c34b8fc5d
 claim:de97976b17ee3c0f
 claim:dedfe5c462494e58
@@ -1871,6 +1894,7 @@ claim:e03118fc55abbd5a
 claim:e033317ba8db4b29
 claim:e04733dd72680943
 claim:e04b534194bedeea
+claim:e060cf244e5f7db5
 claim:e08e5078a43571a5
 claim:e097e106f03ddd08
 claim:e0a51e21c6e176a5
@@ -2097,6 +2121,7 @@ claim:f89f137da33126ad
 claim:f8a04fdd19d3dab1
 claim:f8a8f0dba798a32b
 claim:f8de08b2ff379c1b
+claim:f9180b67f1a2abbd
 claim:f9510ca9810fc9cc
 claim:f97bca6958581774
 claim:f98fb63d3c9e474c
@@ -2309,6 +2334,7 @@ loc:0f703f90f1d481c1
 loc:0f83eb156b9ea58e
 loc:0ffc71af28445c31
 loc:1019e0ba8b0cd191
+loc:10305c3d58431bd1
 loc:1042ebf81953b1fb
 loc:1072f8aed1036597
 loc:107420bc5d392afd
@@ -2344,6 +2370,7 @@ loc:162ad968bbad1a76
 loc:1663ba76e0e6e0d3
 loc:16a41db2acf0e782
 loc:16bd8d4e160b5bde
+loc:17211f3ba5fac40f
 loc:17298298b37e77f4
 loc:17b2c10411849ecb
 loc:17b9822d7fcf9aa2
@@ -2504,6 +2531,7 @@ loc:32025b5c8e5b02a6
 loc:323741dbdb6b9b58
 loc:32481e3cde482032
 loc:32ae3aee0976962e
+loc:32c5a97ee8f032a0
 loc:32d079d2e355c463
 loc:32ddeb37138a35f8
 loc:3320d78aa29938ab
@@ -2519,6 +2547,7 @@ loc:344c7d9e6f3bdcdf
 loc:34575c81040067d0
 loc:348a30a61e0288b8
 loc:34c9bebdf1fdfc65
+loc:34d1c3e187be75c7
 loc:34d23b37c88f8739
 loc:3506994e9d285db1
 loc:352f114cb523246f
@@ -2585,6 +2614,7 @@ loc:3e7dc10087f7a70f
 loc:3eedc8c41b7d1e14
 loc:3f28977a97731ce2
 loc:3f3fee10423750e9
+loc:3f620c82b1e2b3a8
 loc:3f7bc4d49e015b0a
 loc:3f7ed2549b61fae4
 loc:3f8342cd189e3944
@@ -2674,6 +2704,7 @@ loc:4f54faf0f9a36645
 loc:4f8113f9b5e20880
 loc:4f8ef3c254c4b205
 loc:4fe55dedd069e56b
+loc:4ff379fa7ed23897
 loc:4ff6e96525765b5b
 loc:501a538de866ae38
 loc:5032dc691711308a
@@ -2764,6 +2795,7 @@ loc:5ccb69e6468236ea
 loc:5cd5d1a79f2abc75
 loc:5d4b7c33abef20f0
 loc:5dba2125c45184ba
+loc:5dbd3619f5dab0ba
 loc:5e023abf9db59107
 loc:5e05295fcda93840
 loc:5e20cc3ca0fc7d37
@@ -2880,6 +2912,7 @@ loc:6f65a86a98b3aa26
 loc:6f821b9d5220a309
 loc:6faaeef5c98fdd76
 loc:6fcb1a9b171706d3
+loc:70160025a46f28b6
 loc:701d8202040489d0
 loc:704dd8c4914095e7
 loc:7078360ec082eee0
@@ -2914,6 +2947,7 @@ loc:73cab4bc941e3525
 loc:73e9acce592eaeb9
 loc:73f5d21572d84d78
 loc:740dff56edcac6eb
+loc:741984eb6be19dc5
 loc:7493c28193f659d2
 loc:74c49754b84b65b7
 loc:752181e74930e21c
@@ -2979,6 +3013,7 @@ loc:7bf831f7914e2431
 loc:7c0e0a67e07db32c
 loc:7c6f12ced8b374b8
 loc:7c98c66a27e3620f
+loc:7c9f6f890cc3bb50
 loc:7ce336fcac1b8e6d
 loc:7d27bad2e31ac13f
 loc:7d4153a82f78b5c6
@@ -3042,6 +3077,7 @@ loc:87ac66ee19c825d7
 loc:87e500323ed17c53
 loc:87f24e9e223a4b10
 loc:8859aa890570bda0
+loc:885a57df9437d3cf
 loc:886f010da117bfdd
 loc:8883f2d5c813eb6a
 loc:88f797fd16608fe2
@@ -3049,6 +3085,7 @@ loc:890fbf4716063d07
 loc:89323b0e707f3d71
 loc:89a11b0ce3308495
 loc:89b08cbd8479fb2a
+loc:89c5869721c092d3
 loc:89f40869f878a422
 loc:8a279f92b4e226a8
 loc:8a3011f7f2cdf14b
@@ -3203,6 +3240,7 @@ loc:a68b7784d74184c5
 loc:a6b9382f53a021ff
 loc:a76281d73c74e53e
 loc:a77cb5bc31b52148
+loc:a780b8678cf7fadc
 loc:a7cc04a896f305cb
 loc:a7f826b845cdb9c2
 loc:a82b9563e1b33666
@@ -3239,6 +3277,7 @@ loc:ae5d25f34a96a551
 loc:ae92a4a088fa236a
 loc:aea026c9dc7de43f
 loc:aefd6deab46a4225
+loc:af0aa4e7f09df669
 loc:af0b919c6f01cfe8
 loc:af161b82075c8af7
 loc:af5cee47b720e68a
@@ -3480,6 +3519,7 @@ loc:d5a5cfa746c23c53
 loc:d5e8cddc15686afc
 loc:d634eb713180f3e1
 loc:d6524174e65d8b5f
+loc:d6cc629bd532e636
 loc:d6de451a1c5dd66c
 loc:d72297d6884b401f
 loc:d734e6c5b83822b3
@@ -3562,6 +3602,7 @@ loc:e2c1d867b4dc2ced
 loc:e2d02f3853e146f9
 loc:e2d164c2cd1420b2
 loc:e30390c1f11bb0df
+loc:e34b6a96be411ea8
 loc:e350bfe2d5bb8971
 loc:e36ceb700a3c9a4c
 loc:e396626d90897155
@@ -3572,6 +3613,7 @@ loc:e4343e9a74a09b66
 loc:e45dfe1c4cc0fa5d
 loc:e4efe0e2b6c3d071
 loc:e50d6a4207ba7ede
+loc:e54a03c8dc6a51d7
 loc:e55792c2054ed210
 loc:e5831a666bdd14b1
 loc:e5ee4fdeeaee443c
@@ -3586,6 +3628,7 @@ loc:e795234db2f7e1a9
 loc:e7e5e30e86e72c22
 loc:e7f6379a4558b672
 loc:e8313dfd62e4fb17
+loc:e86a73bed5086092
 loc:e8c16b1895fa6fc4
 loc:e8c447e5bd24c9ac
 loc:e8cd2ee01804ac96
@@ -3681,12 +3724,14 @@ loc:f6aa2741e0320335
 loc:f6ad29d127253c61
 loc:f6b43ac795f0986f
 loc:f70c848f0d5b50d0
+loc:f733a7d89ba06d03
 loc:f75d841b926bedb1
 loc:f7771c9faa5b9259
 loc:f799e08322f2c5fa
 loc:f7d926b46df2b932
 loc:f7e48a18b8620b29
 loc:f81c2c943affe3e5
+loc:f876b026ccba2481
 loc:f87fbb8d507361a4
 loc:f8a4bc2bfa6347ae
 loc:f8b11b88f7ad62f5
@@ -3731,6 +3776,7 @@ loc:ff1c03de6cc124f7
 loc:ff44ec32733079fe
 loc:ff57d744076d870b
 loc:ff678ecc917703f0
+loc:ff7efe0ee38f9263
 loc:ff9f1275dfd0ca81
 masala:faraid.b10.fard_albint_alalwahida
 masala:faraid.b10.fard_banat_alibn_ma_albint
@@ -4137,6 +4183,12 @@ masala:salah.b153salaha.returning_to_middle_tashahhud
 masala:salah.b153salaha.sujud_for_forgetting_qunut
 masala:salah.b153salaha.sujud_for_forgetting_takbirs
 masala:salah.b153salaha.validity_of_prayer_when_returning_unlawfully
+masala:salah.b155salaha.following_imam_in_sahw_sujud
+masala:salah.b155salaha.masbuq_sujud_sahw_with_imam
+masala:salah.b155salaha.shakk_in_prayer_num_rakah
+masala:salah.b155salaha.sujud_as_sahw_for_mamum
+masala:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw
+masala:salah.b155salaha.women_tanbih_imam_in_salah
 masala:salah.b15wudu.mash_jawrabayn
 masala:salah.b15wudu.mash_khuff_munkhariq
 masala:salah.b15wudu.taharat_rijlayn_shart_mash
@@ -5647,6 +5699,31 @@ qawl:salah.b153salaha.sujud_for_forgetting_qunut.shafii
 qawl:salah.b153salaha.sujud_for_forgetting_takbirs.maliki
 qawl:salah.b153salaha.sujud_for_forgetting_takbirs.maliki.2
 qawl:salah.b153salaha.validity_of_prayer_when_returning_unlawfully.other
+qawl:salah.b155salaha.following_imam_in_sahw_sujud.other
+qawl:salah.b155salaha.masbuq_sujud_sahw_with_imam.hanbali
+qawl:salah.b155salaha.masbuq_sujud_sahw_with_imam.maliki
+qawl:salah.b155salaha.masbuq_sujud_sahw_with_imam.other
+qawl:salah.b155salaha.masbuq_sujud_sahw_with_imam.other.3
+qawl:salah.b155salaha.masbuq_sujud_sahw_with_imam.shafii
+qawl:salah.b155salaha.shakk_in_prayer_num_rakah.hanafi
+qawl:salah.b155salaha.shakk_in_prayer_num_rakah.hanafi.2
+qawl:salah.b155salaha.shakk_in_prayer_num_rakah.maliki
+qawl:salah.b155salaha.shakk_in_prayer_num_rakah.other
+qawl:salah.b155salaha.shakk_in_prayer_num_rakah.shafii
+qawl:salah.b155salaha.shakk_in_prayer_num_rakah.zahiri
+qawl:salah.b155salaha.sujud_as_sahw_for_mamum.other
+qawl:salah.b155salaha.sujud_as_sahw_for_mamum.other.2
+qawl:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.hanafi
+qawl:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.hanbali
+qawl:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.maliki
+qawl:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.maliki.2
+qawl:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.other
+qawl:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.other.2
+qawl:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.other.3
+qawl:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.other.4
+qawl:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.shafii
+qawl:salah.b155salaha.women_tanbih_imam_in_salah.maliki
+qawl:salah.b155salaha.women_tanbih_imam_in_salah.shafii
 qawl:salah.b15wudu.mash_jawrabayn.hanafi
 qawl:salah.b15wudu.mash_jawrabayn.maliki
 qawl:salah.b15wudu.mash_jawrabayn.maliki.2
@@ -9352,6 +9429,50 @@ text:salah.b153salaha.validity_of_prayer_when_returning_unlawfully.q.ar
 text:salah.b153salaha.validity_of_prayer_when_returning_unlawfully.q.en
 text:salah.b153salaha.validity_of_prayer_when_returning_unlawfully.title.ar
 text:salah.b153salaha.validity_of_prayer_when_returning_unlawfully.title.en
+text:salah.b155salaha.following_imam_in_sahw_sujud.q.ar
+text:salah.b155salaha.following_imam_in_sahw_sujud.q.en
+text:salah.b155salaha.following_imam_in_sahw_sujud.title.ar
+text:salah.b155salaha.following_imam_in_sahw_sujud.title.en
+text:salah.b155salaha.gender.name.ar
+text:salah.b155salaha.gender.name.en
+text:salah.b155salaha.gender.name.value.female.ar
+text:salah.b155salaha.gender.name.value.female.en
+text:salah.b155salaha.gender.name.value.male.ar
+text:salah.b155salaha.gender.name.value.male.en
+text:salah.b155salaha.imam_sujud_timing.name.ar
+text:salah.b155salaha.imam_sujud_timing.name.en
+text:salah.b155salaha.imam_sujud_timing.name.value.bad_at_taslim.ar
+text:salah.b155salaha.imam_sujud_timing.name.value.bad_at_taslim.en
+text:salah.b155salaha.imam_sujud_timing.name.value.qabl_at_taslim.ar
+text:salah.b155salaha.imam_sujud_timing.name.value.qabl_at_taslim.en
+text:salah.b155salaha.is_first_time.name.ar
+text:salah.b155salaha.is_first_time.name.en
+text:salah.b155salaha.masbuq_sujud_sahw_with_imam.q.ar
+text:salah.b155salaha.masbuq_sujud_sahw_with_imam.q.en
+text:salah.b155salaha.masbuq_sujud_sahw_with_imam.title.ar
+text:salah.b155salaha.masbuq_sujud_sahw_with_imam.title.en
+text:salah.b155salaha.shakk_in_prayer_num_rakah.q.ar
+text:salah.b155salaha.shakk_in_prayer_num_rakah.q.en
+text:salah.b155salaha.shakk_in_prayer_num_rakah.title.ar
+text:salah.b155salaha.shakk_in_prayer_num_rakah.title.en
+text:salah.b155salaha.sujud_as_sahw_for_mamum.q.ar
+text:salah.b155salaha.sujud_as_sahw_for_mamum.q.en
+text:salah.b155salaha.sujud_as_sahw_for_mamum.title.ar
+text:salah.b155salaha.sujud_as_sahw_for_mamum.title.en
+text:salah.b155salaha.sujud_timing.name.ar
+text:salah.b155salaha.sujud_timing.name.en
+text:salah.b155salaha.sujud_timing.name.value.bad_as_salam.ar
+text:salah.b155salaha.sujud_timing.name.value.bad_as_salam.en
+text:salah.b155salaha.sujud_timing.name.value.qabl_as_salam.ar
+text:salah.b155salaha.sujud_timing.name.value.qabl_as_salam.en
+text:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.q.ar
+text:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.q.en
+text:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.title.ar
+text:salah.b155salaha.tashahhud_and_taslim_in_sujud_ash_sahw.title.en
+text:salah.b155salaha.women_tanbih_imam_in_salah.q.ar
+text:salah.b155salaha.women_tanbih_imam_in_salah.q.en
+text:salah.b155salaha.women_tanbih_imam_in_salah.title.ar
+text:salah.b155salaha.women_tanbih_imam_in_salah.title.en
 text:salah.b15wudu.is_tahir_upon_wearing.name.ar
 text:salah.b15wudu.is_tahir_upon_wearing.name.en
 text:salah.b15wudu.jawrab_type.name.ar
@@ -10954,6 +11075,10 @@ var:salah.b153salaha.left_qunut
 var:salah.b153salaha.returned_improperly
 var:salah.b153salaha.rising_limit
 var:salah.b153salaha.takbir_count
+var:salah.b155salaha.gender
+var:salah.b155salaha.imam_sujud_timing
+var:salah.b155salaha.is_first_time
+var:salah.b155salaha.sujud_timing
 var:salah.b15wudu.is_tahir_upon_wearing
 var:salah.b15wudu.jawrab_type
 var:salah.b15wudu.kharq_type
