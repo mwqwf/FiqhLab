@@ -215,6 +215,7 @@ claim:14dad4fa6fff661d
 claim:1501eb62408adf75
 claim:15021772599fbb28
 claim:153e3ea81a7d7a36
+claim:154146f68f03d56f
 claim:15549deefb5809f4
 claim:15870a164c147e83
 claim:158fa85496dae97b
@@ -263,6 +264,7 @@ claim:19a3e030d7ca4a12
 claim:19b7813f8c498cd3
 claim:19e1829706db1403
 claim:19f3d1bf2cf84637
+claim:1a007ededf0fd40f
 claim:1a0df27e3b614508
 claim:1a26d8004bef2097
 claim:1a2e448e4c106d2e
@@ -455,6 +457,7 @@ claim:2f61945202b7e85d
 claim:2f7e59c5931d7d7e
 claim:2f9b750c9d145822
 claim:2fb08bdcad1cecae
+claim:2ffc394c996ffa70
 claim:3006f0043f385be2
 claim:30184a0601f23fc9
 claim:302ff97e8b5f5df8
@@ -715,6 +718,7 @@ claim:4aaa74c9cace1838
 claim:4abef27f050bf12a
 claim:4afd8f1d417d1492
 claim:4b331b4b80563da5
+claim:4b75187f5e40fd4b
 claim:4bac7b39747dad85
 claim:4bcfc9272961aa0c
 claim:4bdb808b2af570d8
@@ -728,6 +732,7 @@ claim:4c7ad9410d1795a9
 claim:4c7b86c97342eca6
 claim:4c9012bb47c9cd2f
 claim:4c92e2f5d2fe862c
+claim:4ca522eaabc83033
 claim:4cb7e108641ea99e
 claim:4cdec34527d2a9a2
 claim:4d136227831ac4d5
@@ -1629,6 +1634,7 @@ claim:a7e8d0168966d405
 claim:a7ee8a30546c59a9
 claim:a7fa96dbfda40bb7
 claim:a7fe2649bd73833c
+claim:a810ee35a86cde53
 claim:a81699878bf23d44
 claim:a81b20508f655d11
 claim:a83124f069f27cfb
@@ -2030,6 +2036,8 @@ claim:cd6123b21542ff81
 claim:cd76e3d394cc9919
 claim:cd825d214c72dde6
 claim:cd86766b41f3e6c9
+claim:cda5b0095bfc4832
+claim:cda8377e009ae720
 claim:cdb8d6ae37b9f864
 claim:cdbc71c041ba07f3
 claim:cdc7e6cb129f2cc1
@@ -2236,6 +2244,7 @@ claim:e398869ff057237b
 claim:e39c3530d1578430
 claim:e3a846ef176c7436
 claim:e3b0c7a0b23c45b3
+claim:e3b0ed2f1d252166
 claim:e3b9c92a6e03827e
 claim:e3ca89df464887f7
 claim:e3e5ca2135b8f340
@@ -2445,6 +2454,7 @@ claim:f78bc96f32685313
 claim:f799568e4c7cd359
 claim:f79b6b9b88fd007e
 claim:f7b86c7413b21d03
+claim:f7bf9c00095ad242
 claim:f7cc8093a3bb8e20
 claim:f7d1de8b75afcccf
 claim:f80f2ce171c20ddd
@@ -2513,6 +2523,7 @@ claim:fe80f0dabac45bec
 claim:fe96d704540666da
 claim:febf0ec239456a29
 claim:fed4c1ec55b72339
+claim:fee5ec04c25459ec
 claim:fef5f30e5b2ff7dc
 claim:ff04daf6c157b1fb
 claim:ff0b68d7cfcfdafa
@@ -2653,8 +2664,10 @@ loc:09b1e1d8940d2f7b
 loc:09c7c5da26db4119
 loc:09e76aa5458a46e0
 loc:09e83f584f4948cf
+loc:0a23d15c2ba1da48
 loc:0a255b873f285aab
 loc:0a620239d75e7bd5
+loc:0a7577fb3589f667
 loc:0aa0d1d1a3438c66
 loc:0aad4e12ec5cf655
 loc:0ab6ae70246bade1
@@ -2731,6 +2744,7 @@ loc:146de0b0fea2565f
 loc:14d12ada7565a7d4
 loc:14ee0a13b7c7d0c6
 loc:154f1231dd3a656b
+loc:159946a3784b7118
 loc:15ae2bb7c2b52d84
 loc:15be0396c742fd41
 loc:15ee028130252bae
@@ -2901,6 +2915,7 @@ loc:2d2c8376ba7a03ab
 loc:2d34bcbc448e5659
 loc:2d4592410047bc62
 loc:2dc6bdf115e5cc0f
+loc:2de7c5704a7aad40
 loc:2df5de7496d9d72b
 loc:2e10ddb37af72d5b
 loc:2e11e5ec25d65fb3
@@ -3256,6 +3271,7 @@ loc:5f31aa7274c2aabf
 loc:5f46097987804ae6
 loc:5f4b7d504177517f
 loc:5f85b58b350b0c33
+loc:5f8f99c95a15bdf6
 loc:5fae2ee3708e77ae
 loc:5fc2444fd7bbb966
 loc:5fc29ae3f830037b
@@ -3316,6 +3332,7 @@ loc:671f818013a8eea4
 loc:672efc4e22d94fd6
 loc:677b09748985a61f
 loc:67abf988155fba1f
+loc:68392dc2852ba1f3
 loc:68412a0eca0752d8
 loc:68459486d5f80a77
 loc:685e671bcdb95db1
@@ -3464,6 +3481,7 @@ loc:78109a291848a781
 loc:7845f23f53be5cda
 loc:784e742eedb38d3d
 loc:7852988b32691631
+loc:7860592e03b89a04
 loc:7877084bddfada00
 loc:7897606e9c0cebd3
 loc:789f2c39edf7e3e4
@@ -3529,6 +3547,7 @@ loc:81a485729d046186
 loc:81a8b019114da361
 loc:81bdbe7e34594e72
 loc:81d48c75a6ca502c
+loc:81f7581d99a95739
 loc:822d79734657a337
 loc:8247f2c5aa7e8348
 loc:824ac5f4258c7911
@@ -3633,6 +3652,7 @@ loc:900c3aba987ad5da
 loc:900e5386894e3402
 loc:902d7f32e18f3719
 loc:908ece247b261fbf
+loc:90e199983b7dd42b
 loc:91169a1906ec2d53
 loc:9156039d0ab6fb34
 loc:91959e037913f35a
@@ -3974,6 +3994,7 @@ loc:c43172398152dd01
 loc:c436dbffedf18419
 loc:c4adaa261be57c17
 loc:c4ae9168ceb9150f
+loc:c4c3c232b71d93b3
 loc:c4d617797f3ed72e
 loc:c4e8b4329d139f40
 loc:c4f8acfa88d5ce21
@@ -4007,6 +4028,7 @@ loc:c84ee4a56cb28655
 loc:c86c0c1e6ecc14d9
 loc:c87eb38784dd88fa
 loc:c8909a3e269477a9
+loc:c8a994805eec114f
 loc:c8df4f121a60c0d1
 loc:c9100538059d4c44
 loc:c96fd8ff4a5b38e7
@@ -7152,6 +7174,16 @@ qawl:salah.b91salaha.salat_fi_biya_wa_kanais.other
 qawl:salah.b91salaha.salat_fi_biya_wa_kanais.other.2
 qawl:salah.b91salaha.salat_fi_biya_wa_kanais.other.3
 qawl:salah.b91salaha.salat_fi_biya_wa_kanais.other.4
+qawl:salah.b91salaha.salat_khadim_makshufat_ras_qadamayn.other
+qawl:salah.b91salaha.salat_khadim_makshufat_ras_qadamayn.other.2
+qawl:salah.b91salaha.salat_khadim_makshufat_ras_qadamayn.other.3
+qawl:salah.b91salaha.salat_rajul_fi_thawb_harir.other
+qawl:salah.b91salaha.salat_rajul_fi_thawb_harir.other.2
+qawl:salah.b91salaha.salat_rajul_fi_thawb_harir.other.3
+qawl:salah.b91salaha.salat_rajul_makshuf_dahr_batn.other
+qawl:salah.b91salaha.salat_rajul_makshuf_dahr_batn.other.2
+qawl:salah.b91salaha.sujud_ala_hasir_wa_tanafis.other
+qawl:salah.b91salaha.sujud_ala_hasir_wa_tanafis.other.2
 qawl:salah.b93salaha.intention_as_condition_for_prayer.other
 qawl:salah.b93salaha.killing_snake_and_scorpion_in_prayer.other
 qawl:salah.b93salaha.matching_intention_between_imam_and_follower.hanafi
@@ -7183,6 +7215,7 @@ qawl:salah.b99salaha.dhikr_in_ruku_and_sujud.hanbali
 qawl:salah.b99salaha.dhikr_in_ruku_and_sujud.maliki
 qawl:salah.b99salaha.dhikr_in_ruku_and_sujud.other
 qawl:salah.b99salaha.dhikr_in_ruku_and_sujud.shafii
+qawl:salah.b99salaha.qiraah_in_four_rakah_prayer.hanafi
 qawl:salah.b99salaha.qiraah_in_four_rakah_prayer.maliki
 qawl:salah.b99salaha.qiraah_in_four_rakah_prayer.other
 qawl:salah.b99salaha.qiraah_in_four_rakah_prayer.shafii
@@ -12505,10 +12538,28 @@ text:salah.b91salaha.salat_rajul_makshuf_dahr_batn.q.ar
 text:salah.b91salaha.salat_rajul_makshuf_dahr_batn.q.en
 text:salah.b91salaha.salat_rajul_makshuf_dahr_batn.title.ar
 text:salah.b91salaha.salat_rajul_makshuf_dahr_batn.title.en
+text:salah.b91salaha.status.name.ar
+text:salah.b91salaha.status.name.en
+text:salah.b91salaha.status.name.value.khadim_makshufa.ar
+text:salah.b91salaha.status.name.value.khadim_makshufa.en
+text:salah.b91salaha.status.name.value.khadim_mustatura.ar
+text:salah.b91salaha.status.name.value.khadim_mustatura.en
 text:salah.b91salaha.sujud_ala_hasir_wa_tanafis.q.ar
 text:salah.b91salaha.sujud_ala_hasir_wa_tanafis.q.en
 text:salah.b91salaha.sujud_ala_hasir_wa_tanafis.title.ar
 text:salah.b91salaha.sujud_ala_hasir_wa_tanafis.title.en
+text:salah.b91salaha.surface.name.ar
+text:salah.b91salaha.surface.name.en
+text:salah.b91salaha.surface.name.value.ard.ar
+text:salah.b91salaha.surface.name.value.ard.en
+text:salah.b91salaha.surface.name.value.haseer.ar
+text:salah.b91salaha.surface.name.value.haseer.en
+text:salah.b91salaha.surface.name.value.tanafeesh.ar
+text:salah.b91salaha.surface.name.value.tanafeesh.en
+text:salah.b91salaha.uncovered_back_belly.name.ar
+text:salah.b91salaha.uncovered_back_belly.name.en
+text:salah.b91salaha.wearing_silk.name.ar
+text:salah.b91salaha.wearing_silk.name.en
 text:salah.b93salaha.intention_as_condition_for_prayer.q.ar
 text:salah.b93salaha.intention_as_condition_for_prayer.q.en
 text:salah.b93salaha.intention_as_condition_for_prayer.title.ar
@@ -12593,6 +12644,14 @@ text:salah.b99salaha.qiraah_in_ruku_and_sujud.q.ar
 text:salah.b99salaha.qiraah_in_ruku_and_sujud.q.en
 text:salah.b99salaha.qiraah_in_ruku_and_sujud.title.ar
 text:salah.b99salaha.qiraah_in_ruku_and_sujud.title.en
+text:salah.b99salaha.recitation_location.name.ar
+text:salah.b99salaha.recitation_location.name.en
+text:salah.b99salaha.recitation_location.name.value.all_rakahs.ar
+text:salah.b99salaha.recitation_location.name.value.all_rakahs.en
+text:salah.b99salaha.recitation_location.name.value.first_two_rakahs.ar
+text:salah.b99salaha.recitation_location.name.value.first_two_rakahs.en
+text:salah.b99salaha.recitation_location.name.value.last_two_rakahs.ar
+text:salah.b99salaha.recitation_location.name.value.last_two_rakahs.en
 text:salah.b9wudu.al_bada_fi_masah_al_ras.q.ar
 text:salah.b9wudu.al_bada_fi_masah_al_ras.q.en
 text:salah.b9wudu.al_bada_fi_masah_al_ras.title.ar
@@ -13247,11 +13306,16 @@ var:salah.b91salaha.dhikr_qudra
 var:salah.b91salaha.has_images
 var:salah.b91salaha.place
 var:salah.b91salaha.prayed_uncovered
+var:salah.b91salaha.status
+var:salah.b91salaha.surface
+var:salah.b91salaha.uncovered_back_belly
+var:salah.b91salaha.wearing_silk
 var:salah.b93salaha.reason_for_speaking
 var:salah.b97salaha.location
 var:salah.b97salaha.prayer_kind
 var:salah.b97salaha.rakah_count
 var:salah.b97salaha.recitation_mode
+var:salah.b99salaha.recitation_location
 var:salah.b9wudu.isbagh
 var:salah.b9wudu.lubs_ala_tahara
 var:salah.b9wudu.nafad_al_ma
