@@ -1,4 +1,4 @@
-# خلاصةُ شوط 2026-10-25 17:38Z — الخطوة: repair
+# خلاصةُ شوط 2026-10-25 17:48Z — الخطوة: repair
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: repair)
 - → python -m fiqhlab_factory.repair salah --deadline=960
