@@ -1,23 +1,22 @@
-# خلاصةُ شوط 2026-10-25 16:49Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-25 17:07Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
-- (1) استخراج src:bidayat-al-mujtahid > كتاب الصلاة الثاني (حزمة salah) على 1 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 90
+- (1) استخراج src:bidayat-al-mujtahid > كتاب الطهارة من الحدث (حزمة salah) على 1 شطر
+- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 91
 - → python -m fiqhlab_factory.repair values salah
 ```
 ✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
 ```
-- الشوطُ التالي في السلسلة: kitab=كتاب الطهارة من الحدث remaining=1 
+- لا كتابَ باقياً في الحزمة salah — السلسلةُ تنتقل إلى الإصلاح (repair)
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p176salahb: {'masail': 2, 'aqwal': 7, 'snapped': 7, 'rejected_excerpt': 0, 'agreed': 7, 'disputed': 0, 'sabab': 1}
-✓ bidayat_al_mujtahid.p178salahb: {'masail': 6, 'aqwal': 17, 'snapped': 17, 'rejected_excerpt': 0, 'agreed': 16, 'disputed': 1, 'sabab': 1}
-تبقّى من كتاب الصلاة الثاني: 0 قطعة
-{'masail': 6, 'aqwal': 17, 'snapped': 17, 'rejected_excerpt': 0, 'agreed': 16, 'disputed': 1, 'sabab': 1, 'remaining': 0}
+✓ bidayat_al_mujtahid.p5tahara: {'masail': 2, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الطهارة من الحدث: 0 قطعة
+{'masail': 2, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'remaining': 0}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 13665 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 13683 كياناً صحيحاً، والمعرّفات ثابتة
 ```
 - (5) الفحص
 - ✓ الفحص أخضر

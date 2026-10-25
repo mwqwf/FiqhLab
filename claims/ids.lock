@@ -1400,6 +1400,7 @@ claim:9b27190b72eb52fa
 claim:9b4409d03f99eaa6
 claim:9b4f10303abe2236
 claim:9b51a6f304741c5b
+claim:9b964ff9df06f5bd
 claim:9c52e49797903826
 claim:9c53021a0b5da4c6
 claim:9c5a2c98093d4aa9
@@ -1472,6 +1473,7 @@ claim:a3c6836e0f0d679b
 claim:a3cde2a2963987b4
 claim:a4013338ad36319d
 claim:a430e353e9605a3c
+claim:a431c8f4495e6a26
 claim:a444fd428734cbe3
 claim:a44b5f83b18d5898
 claim:a44dd478ebd93a31
@@ -2722,6 +2724,7 @@ loc:3419ddcd16b57878
 loc:343d8d4722dc2e31
 loc:344c7d9e6f3bdcdf
 loc:34575c81040067d0
+loc:3489063296286df3
 loc:348a30a61e0288b8
 loc:34c9bebdf1fdfc65
 loc:34d1c3e187be75c7
@@ -2841,6 +2844,7 @@ loc:47428567d73d3ebf
 loc:47c772dd7179cbc0
 loc:482365946dd87be9
 loc:484d1d67ce36a7e7
+loc:485682a8d9c5b673
 loc:4861b6bbadf9babf
 loc:489d743e7b552e70
 loc:48bb3159dcb28377
@@ -4612,6 +4616,8 @@ masala:salah.b57tayammum.turu_al_ma_fi_al_salah
 masala:salah.b57tayammum.wujud_al_ma_naqid_littayamum
 masala:salah.b58najas.hukm_izalat_al_najasa
 masala:salah.b58najas.mashruiyat_izalat_al_najasa
+masala:salah.b5tahara.aqsam_al_tahara_al_sharia
+masala:salah.b5tahara.aqsam_taharat_al_hadath
 masala:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina
 masala:salah.b5wudu.ishtar_al_bulugh_wa_al_aql_li_wujub_al_wudu
 masala:salah.b5wudu.ishtar_al_niyyah_fi_sihhat_al_wudu
@@ -6437,6 +6443,8 @@ qawl:salah.b58najas.hukm_izalat_al_najasa.other
 qawl:salah.b58najas.hukm_izalat_al_najasa.other.2
 qawl:salah.b58najas.hukm_izalat_al_najasa.shafii
 qawl:salah.b58najas.mashruiyat_izalat_al_najasa.other
+qawl:salah.b5tahara.aqsam_al_tahara_al_sharia.other
+qawl:salah.b5tahara.aqsam_taharat_al_hadath.other
 qawl:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.maliki
 qawl:salah.b5wudu.ishtar_al_bulugh_wa_al_aql_li_wujub_al_wudu.other
 qawl:salah.b5wudu.ishtar_al_niyyah_fi_sihhat_al_wudu.hanafi
@@ -11016,6 +11024,14 @@ text:salah.b58najas.memory_and_ability.name.value.dhakir_qadir.ar
 text:salah.b58najas.memory_and_ability.name.value.dhakir_qadir.en
 text:salah.b58najas.memory_and_ability.name.value.nasi_ajiz.ar
 text:salah.b58najas.memory_and_ability.name.value.nasi_ajiz.en
+text:salah.b5tahara.aqsam_al_tahara_al_sharia.q.ar
+text:salah.b5tahara.aqsam_al_tahara_al_sharia.q.en
+text:salah.b5tahara.aqsam_al_tahara_al_sharia.title.ar
+text:salah.b5tahara.aqsam_al_tahara_al_sharia.title.en
+text:salah.b5tahara.aqsam_taharat_al_hadath.q.ar
+text:salah.b5tahara.aqsam_taharat_al_hadath.q.en
+text:salah.b5tahara.aqsam_taharat_al_hadath.title.ar
+text:salah.b5tahara.aqsam_taharat_al_hadath.title.en
 text:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.q.ar
 text:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.q.en
 text:salah.b5wudu.ghasl_al_yadayn_qabla_idkhalihima_al_ina.title.ar
