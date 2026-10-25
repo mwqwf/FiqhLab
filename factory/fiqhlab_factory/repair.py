@@ -24,7 +24,7 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT, expr_vars
 from .arabic import literal
-from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, append, arabic_condition, bind, bind_to_masala, claim_rows, page_of_id,
+from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, append, arabic_condition, batch_verdicts, bind, bind_to_masala, claim_rows, page_of_id,
                       slug, snap, texts, value_texts)
 from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
 from .reextract import pages_of
@@ -195,6 +195,9 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
                  if r.get("entity") == "Text" and r.get("lang") == "ar" and r.get("kind") == "name"}
         vardefs = [{"key": v.rsplit(".", 1)[-1], "ar": names.get(f"text:{v[4:]}.name", "")} for v in var_ids]
 
+        # D-183: التحقّقُ مجمَّعاً كما في الاستخراج (`batch_verdicts`): نداءٌ واحدٌ لأقوال المسألة بدل نداءٍ لكلّ قول —
+        #   كان الإصلاحُ يُنجز 4 مسائل في الشوط (حصّةُ Gemma نداءٌ في الدقيقة) و89 مسألةً تنتظر.
+        pending: list[dict] = []
         for r in items:
             qid, q = r["qawl"], r["draft"]
             cond = bind_to_masala(bind(q.get("conditions") or {"const": True}, scope), masala)
@@ -216,19 +219,21 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
             if not hukm:
                 stats["failed"] += 1
                 continue
-            who = q.get("holder") or madhhab
             cond_ar = arabic_condition(cond, q.get("conditions"), vardefs)
-            verdict, vmodel = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=literal(excerpt, seg["text"]) or excerpt,
-                                                           who=who, question=question,
-                                                           hukm=hukm, cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar
-                                                                            else "ولا قيد مع هذا القول.")),
-                                      tag=f"repair-verify:{qid}")
+            pending.append({"qid": qid, "q": q, "cond": cond, "pg": pg, "excerpt": excerpt, "seg": seg,
+                            "madhhab": madhhab, "hukm": hukm, "who": q.get("holder") or madhhab,
+                            "shown": literal(excerpt, seg["text"]) or excerpt,
+                            "cond_line": (f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")})
+        verdicts = batch_verdicts(ver, title=title, question=question, items=pending, tag=f"repair-verify:{mid}")
+        for it in pending:
+            qid, q, excerpt, seg, pg = it["qid"], it["q"], it["excerpt"], it["seg"], it["pg"]
+            verdict, vmodel = verdicts.get(qid, (None, ""))
             agree = affirmed((verdict or {}).get("agree"))
             stats["agreed" if agree else "disputed"] += 1
             # الصفوفُ من `claim_rows` (موضعُ الرتبة الواحد): وبها صار نطاقُ جدول القول الثاني
             # `madhhab.n` لا `madhhab` — وكان يصطدم بجدول الأوّل فيُسقَط صامتاً.
-            new_rows += claim_rows(qid=qid, mid=mid, madhhab=madhhab, holder=q.get("holder") or "", hukm=hukm,
-                                   cond=cond, excerpt=excerpt, page=pg, seg=seg, source_id=source_id,
+            new_rows += claim_rows(qid=qid, mid=mid, madhhab=it["madhhab"], holder=q.get("holder") or "", hukm=it["hukm"],
+                                   cond=it["cond"], excerpt=excerpt, page=pg, seg=seg, source_id=source_id,
                                    model="repair", version="m3.v1.repair", run=f.stem, vmodel=vmodel,
                                    verdict=verdict)
             if not agree:
@@ -236,8 +241,7 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
                 #    «الشرط» من الملفّ ⇒ قولٌ R0 مختلَفٌ فيه **خارجَ الطابور**: لا يراه الحَكَم،
                 #    ولا يرتفع، فيحجز الحزمةَ إلى الأبد (قِيس 2026-09-29: أربعة عشر قولاً).
                 disputes.append({"why": "النموذج الثاني لم يوافق", "qawl": qid,
-                                 "excerpt": literal(excerpt, seg["text"]) or excerpt,
-                                 "verifier": verdict, "model": vmodel})
+                                 "excerpt": it["shown"], "verifier": verdict, "model": vmodel})
             fixed_qawls.add(qid)
             stats["fixed"] += 1
 

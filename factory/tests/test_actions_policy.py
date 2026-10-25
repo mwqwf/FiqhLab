@@ -191,6 +191,7 @@ class ChainPolicyTest(unittest.TestCase):
     def test_repair_step_has_deadline_and_chains(self):
         b = self.sh[self.sh.index("if want repair"):]
         b = b[:b.index("\nfi\n")]
-        self.assertIn('"--deadline=${FIQHLAB_X_DEADLINE:-960}"', b)
+        self.assertIn('"--deadline=${FIQHLAB_R_DEADLINE:-720}"', b)
+        self.assertIn('timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1140}" python -m fiqhlab_factory.repair', b)
         self.assertIn("printf 'step=repair\\npack=%s\\n'", b)
 
