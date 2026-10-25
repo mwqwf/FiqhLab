@@ -140,6 +140,8 @@ fun Context.findActivity(): Activity? =
 sealed interface Screen {
     data object Tabs : Screen
     data class Bab(val id: String) : Screen
+    /** التصفّحُ بالكتاب والباب (§٣-ز): عقدةٌ من شجرة المواضع تحت بابٍ؛ `path` فارغٌ للجذر، ثمّ الكتابُ ثمّ البابُ الفرعيّ. */
+    data class Browse(val babId: String, val path: List<String> = emptyList()) : Screen
     /** جدولُ المقارنة بين المذاهب لبابٍ (M10 · D-177): صفوفٌ المسائل وأعمدةٌ المذاهب الخمسة. */
     data class Matrix(val babId: String) : Screen
     data class Masala(val id: String) : Screen
@@ -189,6 +191,7 @@ private fun AppBody(data: Loaded, ui: UiState) {
     if (data.manifest.dev) DevBanner()
     when (val s = stack.last()) {
         is Screen.Bab -> BabScreen(data, ui, s.id, go, back)
+        is Screen.Browse -> BrowseScreen(data, ui, s.babId, s.path, go, back)
         is Screen.Matrix -> BabMatrixScreen(data, ui, s.babId, go, back)
         is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
         is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
@@ -211,7 +214,7 @@ private fun AppBody(data: Loaded, ui: UiState) {
         ) { pad ->
             Column(Modifier.padding(pad)) {
                 when (tab) {
-                    0 -> ReferenceTab(data, ui, go)
+                    0 -> ReferenceTab(data, ui, go = go)
                     1 -> LabHome(data, ui, go)
                     2 -> LevelMap(data, ui, go)
                     else -> SettingsTab(data, ui, go = go)

@@ -2,6 +2,7 @@ package app.fiqhlab
 
 import android.content.Context
 import app.fiqhlab.engine.Backup
+import app.fiqhlab.engine.BrowseTree
 import app.fiqhlab.engine.ErrorReports
 import app.fiqhlab.engine.Evaluators
 import app.fiqhlab.engine.Graph
@@ -16,6 +17,7 @@ import app.fiqhlab.engine.SearchIndex
 import app.fiqhlab.engine.Texts
 import app.fiqhlab.packs.faraid.FaraidPlugin
 import app.fiqhlab.engine.str
+import app.fiqhlab.engine.strs
 
 /** الحزمة المحمّلة ومرافقها. تُحمَّل مرة واحدة وتعمل بلا إنترنت (INV-07). */
 class Loaded(val manifest: PackManifest, val graph: Graph) {
@@ -29,6 +31,14 @@ class Loaded(val manifest: PackManifest, val graph: Graph) {
     val ev = Evaluators(mapOf("bab:faraid" to FaraidPlugin))
     val babs = graph.of("Bab")
     fun masailOf(bab: String) = graph.of("Masala").filter { it.str("bab_id") == bab }
+
+    /** شجرةُ التصفّح بالكتاب والباب من مواضع المصادر، على الرسم المدمج كلِّه (§٣-ز)؛ تُبنى مرّةً عند التحميل. */
+    val browse = BrowseTree.build(graph)
+
+    /** المتغيّرُ ← أوّلُ مسألةٍ تملكه (بترتيب الرسم): فنتيجةُ البحث في اسم متغيّرٍ تفتح مسألتَها. */
+    val masalaByVar: Map<String, String> = LinkedHashMap<String, String>().also { m ->
+        for (masala in graph.of("Masala")) for (v in masala.strs("variables")) m.putIfAbsent(v, masala.str("id"))
+    }
 }
 
 /** تحميل الحزم المضمّنة من الأصول (M6.1). حتى M5 لا حزمة إلا dev، وحارس الإصدار (M7) يرفض شحنها. */

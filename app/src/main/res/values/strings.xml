@@ -473,4 +473,13 @@
     </plurals>
     <string name="pro_open">افتح صفحة الاشتراك والخصوصية</string>
     <string name="percent">%1$d%%</string>
+    <string name="browse_all_masail">كل المسائل</string>
+    <string name="browse_kutub">الكتب</string>
+    <string name="browse_abwab">الأبواب</string>
+    <string name="browse_sections">الفصول</string>
+    <string name="browse_masail">المسائل</string>
+    <string name="browse_unplaced">لم تُربط بموضعٍ في المصادر بعد</string>
+    <string name="browse_sources">في: %1$s</string>
+    <string name="browse_empty">لا شيء هنا بعد</string>
+    <string name="browse_hint">الكتب والأبواب كما سمّتها المصادر المدخلة؛ والمسألة تظهر تحت كل بابٍ ذُكرت فيه.</string>
 </resources>
