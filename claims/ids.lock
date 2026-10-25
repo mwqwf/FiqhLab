@@ -128,6 +128,7 @@ claim:0c70efd3b47c5240
 claim:0c8083947ea5fefb
 claim:0ca99c5faa3e3561
 claim:0cf02e3ef8dc0b54
+claim:0cfa8580c8138976
 claim:0d18fbf55e0aeec1
 claim:0d2382cd31c30339
 claim:0d323490face1e95
@@ -217,6 +218,7 @@ claim:15870a164c147e83
 claim:158fa85496dae97b
 claim:15931330f76aba57
 claim:15a8f68981301f9f
+claim:15db95aca1d332aa
 claim:15dd4bea8dab33a2
 claim:15dd588ca022f727
 claim:15e7341d9c629abf
@@ -364,6 +366,7 @@ claim:25be8f25f591ab97
 claim:25e212a7dd149a0d
 claim:25f4151bd34de099
 claim:26103e31f51725cd
+claim:266b7a5846d0c66b
 claim:26708852e0183538
 claim:268b650bf970d025
 claim:26920ff650d23afb
@@ -673,6 +676,7 @@ claim:46bd29b6fe2bf4e5
 claim:47086b92860dca20
 claim:4728e9b2213b1934
 claim:4768483e0c6d4ea8
+claim:4777bfb8fbafc94c
 claim:479c1a504a570c51
 claim:47af9a5eaacfd491
 claim:4806385e8ca724d9
@@ -1070,6 +1074,7 @@ claim:71b6bbe3557c7b25
 claim:71d97ad4f1a64925
 claim:71dc21f8a2de8bc0
 claim:7219232faac0717e
+claim:72473a9ad9afb69e
 claim:724a6b43fd39d025
 claim:727b1cb528df6bc8
 claim:728e851813850e64
@@ -1136,6 +1141,7 @@ claim:7901ac06ee11df20
 claim:79128b2ff27eb173
 claim:7923ba507cd5e9c9
 claim:796d1d141a37ff4d
+claim:797111237b43ae0e
 claim:797db84d1e3d9383
 claim:79971d0728bdfaa9
 claim:79a35cb7080acf22
@@ -1334,6 +1340,7 @@ claim:8afc957771c8629f
 claim:8b04db249b358663
 claim:8b1c75a2a4e8d329
 claim:8b1ff78aa592f1df
+claim:8b2701690bcc4d90
 claim:8b614861cc9bae87
 claim:8b6584b2cb09cb38
 claim:8b8365ed02326705
@@ -1923,6 +1930,7 @@ claim:c688466c040341df
 claim:c69a06a541ef25f1
 claim:c6b990fcd6849ffb
 claim:c71a5116ef34e66b
+claim:c7326d179ed09c9f
 claim:c767c27558326a16
 claim:c76c5a2bd35f3028
 claim:c7796ef2e06f0200
@@ -1955,6 +1963,7 @@ claim:ca9d57cd72afd522
 claim:caa6a7160853364a
 claim:cab64f3c237ed1d9
 claim:cad10454d17bc82b
+claim:cad39f9cb167f9ad
 claim:cb1aa4207931994f
 claim:cb1f1916c3eb6efa
 claim:cb2c236449b14ca5
@@ -1974,6 +1983,7 @@ claim:cc797e3915cf310d
 claim:cc88b18775151243
 claim:cca66e52ad203b0e
 claim:cca76cbd56034808
+claim:ccaf725d230f9b56
 claim:ccc094d8fce59667
 claim:ccd136293f737c4d
 claim:ccdbf159fbff3e0c
@@ -2305,6 +2315,7 @@ claim:ee77f1ccecddabaa
 claim:ee8c5cfe81950034
 claim:eea667e4ff30ac8b
 claim:eec0cddeb53e9620
+claim:ef2b9cc36b4e35c7
 claim:ef300553777a9f81
 claim:ef3b4880601c24f2
 claim:ef41b4e60f37833f
@@ -2550,6 +2561,7 @@ loc:0138ebdaa067f71f
 loc:0148c907ba422eba
 loc:0155ec3bb75f5253
 loc:0175a89d1ea8c04e
+loc:019cee9aca6fa1a3
 loc:01d45320bba5f015
 loc:01e1f4817cf4cb93
 loc:0206584389b6259b
@@ -2644,6 +2656,7 @@ loc:0f26df2506913b29
 loc:0f611a4db4586e45
 loc:0f703f90f1d481c1
 loc:0f83eb156b9ea58e
+loc:0fa0ab1407336aad
 loc:0fd2e3753d168206
 loc:0ffc71af28445c31
 loc:1019e0ba8b0cd191
@@ -2656,6 +2669,7 @@ loc:1088289a45e8256c
 loc:10a9db9a244e09fc
 loc:10b635e4fff77f89
 loc:10ee6e9487e069e6
+loc:112365d1632bd201
 loc:1130e90b828b716b
 loc:1151017989b86b0e
 loc:11543dfca94b3404
@@ -2960,6 +2974,7 @@ loc:3ce2715ce5efc627
 loc:3cefe4e30514ca6b
 loc:3d30f6340ea3e93d
 loc:3dc90d576e22cb6c
+loc:3ddec44a6f77bba8
 loc:3e2eeb67d4eb6758
 loc:3e45577fcef0a23b
 loc:3e5c1eb60967d891
@@ -3001,6 +3016,7 @@ loc:44753e3b6557765e
 loc:44aac2ce636ec51b
 loc:44b6bf6a98f2a3a1
 loc:44d8f2e250c4005a
+loc:450c0bb4cd5fe636
 loc:455877481aa30947
 loc:457c877ecdea1e2c
 loc:45a6ed1a9b26bc82
@@ -3754,6 +3770,7 @@ loc:afb3f44aa400bd08
 loc:afeccb9cdb76b910
 loc:b03a7120fc850a6e
 loc:b06fb38f4b3a78d3
+loc:b09ff26420b869fd
 loc:b0c343d6630ca6ff
 loc:b125fa3a970a4b15
 loc:b148b5c44ecdb56b
@@ -4061,6 +4078,7 @@ loc:dac590e78837f0c6
 loc:daf0e0301040a3d6
 loc:db0a5fbec6a8ecf8
 loc:db30cf0b152808ea
+loc:db32a21e236f965a
 loc:db9bafa9da84f40c
 loc:dbd9d9272007ecf6
 loc:dbdd54e3335009da
@@ -4189,6 +4207,7 @@ loc:ebe9f6dcb1199e30
 loc:ec1459bd1565aab3
 loc:ec18f4970dd06022
 loc:ec3b8cdfc4326c7f
+loc:ec3ec44382988aa8
 loc:ec3efb20dce84703
 loc:ec479d084720fa52
 loc:ec5e2957dfdd65d8
@@ -6876,6 +6895,17 @@ qawl:salah.b64najas.qaleel_al_najasa.hanafi
 qawl:salah.b64najas.qaleel_al_najasa.maliki
 qawl:salah.b64najas.qaleel_al_najasa.other
 qawl:salah.b64najas.qaleel_al_najasa.shafii
+qawl:salah.b64najas.taharat_al_maniyy.hanafi
+qawl:salah.b64najas.taharat_al_maniyy.hanbali
+qawl:salah.b64najas.taharat_al_maniyy.maliki
+qawl:salah.b64najas.taharat_al_maniyy.shafii
+qawl:salah.b64najas.taharat_al_maniyy.zahiri
+qawl:salah.b66najas.ishtirat_adad_ghasl_masah.other
+qawl:salah.b66najas.ishtirat_adad_ghasl_masah.other.2
+qawl:salah.b66najas.istinja_rowth_azm.other
+qawl:salah.b66najas.istinja_rowth_azm.other.2
+qawl:salah.b66najas.masah_najasah_place.hanafi
+qawl:salah.b66najas.masah_najasah_place.maliki
 qawl:salah.b68najas.ghasl_najasa_number_of_washes.hanafi
 qawl:salah.b68najas.ghasl_najasa_number_of_washes.hanbali
 qawl:salah.b68najas.ghasl_najasa_number_of_washes.maliki
@@ -11810,6 +11840,8 @@ text:salah.b64najas.ghasl_al_dhakar_min_al_madhy.q.ar
 text:salah.b64najas.ghasl_al_dhakar_min_al_madhy.q.en
 text:salah.b64najas.ghasl_al_dhakar_min_al_madhy.title.ar
 text:salah.b64najas.ghasl_al_dhakar_min_al_madhy.title.en
+text:salah.b64najas.is_impure.name.ar
+text:salah.b64najas.is_impure.name.en
 text:salah.b64najas.izalat_al_najasa_bi_ghayr_al_maa.q.ar
 text:salah.b64najas.izalat_al_najasa_bi_ghayr_al_maa.q.en
 text:salah.b64najas.izalat_al_najasa_bi_ghayr_al_maa.title.ar
@@ -11856,6 +11888,12 @@ text:salah.b64najas.washed_part.name.value.affected_area_only.ar
 text:salah.b64najas.washed_part.name.value.affected_area_only.en
 text:salah.b64najas.washed_part.name.value.entire_dhakar.ar
 text:salah.b64najas.washed_part.name.value.entire_dhakar.en
+text:salah.b66najas.adad_condition.name.ar
+text:salah.b66najas.adad_condition.name.en
+text:salah.b66najas.adad_condition.name.value.inqah_only.ar
+text:salah.b66najas.adad_condition.name.value.inqah_only.en
+text:salah.b66najas.adad_condition.name.value.number_required.ar
+text:salah.b66najas.adad_condition.name.value.number_required.en
 text:salah.b66najas.ishtirat_adad_ghasl_masah.q.ar
 text:salah.b66najas.ishtirat_adad_ghasl_masah.q.en
 text:salah.b66najas.ishtirat_adad_ghasl_masah.title.ar
@@ -11868,10 +11906,22 @@ text:salah.b66najas.masah_najasah_place.q.ar
 text:salah.b66najas.masah_najasah_place.q.en
 text:salah.b66najas.masah_najasah_place.title.ar
 text:salah.b66najas.masah_najasah_place.title.en
+text:salah.b66najas.material.name.ar
+text:salah.b66najas.material.name.en
+text:salah.b66najas.material.name.value.other.ar
+text:salah.b66najas.material.name.value.other.en
+text:salah.b66najas.material.name.value.rowth_azm.ar
+text:salah.b66najas.material.name.value.rowth_azm.en
 text:salah.b66najas.nadh_najasah.q.ar
 text:salah.b66najas.nadh_najasah.q.en
 text:salah.b66najas.nadh_najasah.title.ar
 text:salah.b66najas.nadh_najasah.title.en
+text:salah.b66najas.place_scope.name.ar
+text:salah.b66najas.place_scope.name.en
+text:salah.b66najas.place_scope.name.value.any_place.ar
+text:salah.b66najas.place_scope.name.value.any_place.en
+text:salah.b66najas.place_scope.name.value.licensed_places_only.ar
+text:salah.b66najas.place_scope.name.value.licensed_places_only.en
 text:salah.b68najas.ghasl_najasa_number_of_washes.q.ar
 text:salah.b68najas.ghasl_najasa_number_of_washes.q.en
 text:salah.b68najas.ghasl_najasa_number_of_washes.title.ar
@@ -12915,11 +12965,15 @@ var:salah.b62najas.blood_quantity
 var:salah.b62najas.blood_source
 var:salah.b62najas.source_category
 var:salah.b64najas.amount
+var:salah.b64najas.is_impure
 var:salah.b64najas.material
 var:salah.b64najas.najasa_type
 var:salah.b64najas.place
 var:salah.b64najas.purifier
 var:salah.b64najas.washed_part
+var:salah.b66najas.adad_condition
+var:salah.b66najas.material
+var:salah.b66najas.place_scope
 var:salah.b68najas.num_stones
 var:salah.b68najas.place_type
 var:salah.b68najas.wash_requirement
