@@ -209,3 +209,22 @@ class PurgedIdsTest(unittest.TestCase):
             self.assertEqual([], cl.check_id_lock(c, lock))
             cl.write_lock(c, lock)
             self.assertEqual(["claim:a"], lock.read_text(encoding="utf-8").split())
+
+
+class RepairValuesDedupeTest(unittest.TestCase):
+    def test_duplicate_text_rows_are_dropped_before_naming(self):
+        # D-179: الصفوفُ النصيّةُ المكرّرة بمعرّفها (أثرُ الشوط 30/31) تُنظَّف حتميّاً ولا تُستدعى النماذج لها
+        from unittest import mock
+        from fiqhlab_factory import repair
+        rows = [{"entity": "Variable", "id": "var:s.b1.v", "name_key": "text:s.b1.v.name", "type": "bool"},
+                {"entity": "Text", "id": "text:s.b1.v.name.ar", "key": "text:s.b1.v.name", "lang": "ar", "body": "أ"},
+                {"entity": "Text", "id": "text:s.b1.v.name.en", "key": "text:s.b1.v.name", "lang": "en", "body": "A"},
+                {"entity": "Text", "id": "text:s.b1.v.name.en", "key": "text:s.b1.v.name", "lang": "en", "body": "B"}]
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "claims" / "s").mkdir(parents=True)
+            f = Path(d) / "claims" / "s" / "x.jsonl"
+            f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+            with mock.patch.object(repair, "ROOT", Path(d)), mock.patch.object(repair, "Client", lambda *a, **k: None):
+                st = repair.repair_values("s")
+            self.assertEqual(1, st.get("deduped"))
+            self.assertEqual(3, len(f.read_text(encoding="utf-8").splitlines()))

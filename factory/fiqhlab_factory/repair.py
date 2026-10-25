@@ -264,6 +264,13 @@ def repair_values(pack: str) -> dict:
     stats = {"vars": 0, "values": 0, "failed": 0}
     for f in sorted(root.glob("*.jsonl")):
         rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        # نصٌّ مكرَّرٌ بمعرّفه (أثرُ الفلتر القديم الذي كرّر الاسمَ الإنجليزيّ كلَّ شوط): الأوّلُ يبقى ويُكتب الملفُّ نظيفاً
+        seen_text: set[str] = set()
+        clean = [r for r in rows if not (r.get("entity") == "Text" and (r["id"] in seen_text or seen_text.add(r["id"])))]
+        if len(clean) != len(rows):
+            stats["deduped"] = stats.get("deduped", 0) + len(rows) - len(clean)
+            rows = clean
+            f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         have = {r["key"] for r in rows if r.get("entity") == "Text" and r.get("lang") == "ar"}
         names = {r["key"]: r["body"] for r in rows if r.get("entity") == "Text" and r.get("lang") == "ar"}
         new_rows: list[dict] = []
