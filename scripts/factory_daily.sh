@@ -102,9 +102,9 @@ X_CHUNK="${FIQHLAB_CHUNK:-2}"
 x_flags=("$X_CHUNK")
 [ -n "${FIQHLAB_SCOPE:-}" ] && x_flags+=("--scope=$FIQHLAB_SCOPE")
 [ -n "${FIQHLAB_LEAVES:-}" ] && x_flags+=("--leaves=$FIQHLAB_LEAVES")
-# D-178: مهلةُ الاستخراج 18 دقيقة (1080ث) دون سقف الوظيفة (25 د): لا تبدأ قطعةٌ لا تتّسع، فيُختم الشوطُ نظيفاً
+# D-178: مهلةُ الاستخراج 16 دقيقة (960ث) دون سقف الوظيفة (25 د): لا تبدأ قطعةٌ لا تتّسع، فيُختم الشوطُ نظيفاً
 #   ويبقى للإيداع والدفع والسلسلة ما يكفي. (كانت الأشواطُ 20–24 تُقطع عند السقف وتضيع القطعةُ الجارية.)
-x_flags+=("--deadline=${FIQHLAB_X_DEADLINE:-1080}")
+x_flags+=("--deadline=${FIQHLAB_X_DEADLINE:-960}")
 x_slug=$(printf '%s' "${X_SOURCE#src:}" | tr -c 'a-z0-9\n' '_')
 # ⛔ الأشطارُ شطرٌ واحدٌ افتراضاً (قِيس 2026-10-24): حدُّ Gemma حدُّ المشروع (~15 نداءً/دقيقة) فالتوازي لا يزيد
 #    الإنتاجَ بل يُسرع إلى 429؛ `FIQHLAB_SHARDS` يرفعه حين تتعدّد المشاريع
@@ -116,10 +116,11 @@ note "(1) استخراج $X_SOURCE > $X_KITAB (حزمة $X_PACK) على $N_SHARD
 chain_env="$root/factory/store/raw/chain.env"
 ( cd "$root/factory" && python -m fiqhlab_factory.books next "$X_PACK" "${FIQHLAB_SCOPE:-}" "$X_CHUNK" ) > "$chain_env" 2>/dev/null || : > "$chain_env"
 [ -s "$chain_env" ] || rm -f "$chain_env"
-# ⏱️ قاطعٌ صلبٌ (22 د) دون سقف الوظيفة (25 د): المهلةُ النظيفة (`--deadline`) تقدّر بأطول قطعةٍ مضت، وقطعةٌ
+# ⏱️ قاطعٌ صلبٌ (19 د) دون سقف الوظيفة (25 د): المهلةُ النظيفة (`--deadline`) تقدّر بأطول قطعةٍ مضت، وقطعةٌ
 #   شاذّةٌ (جولاتُ 429) تتجاوزها فيقتل المشغّلُ الشوطَ كلَّه بلا إيداعٍ ولا سلسلة. `timeout` يقطع الاستخراجَ وحده
 #   ويبقى ما كُتب، ثمّ يمضي الخطُّ إلى الإصلاح والسلسلة والإيداع.
-X_HARD="${FIQHLAB_X_HARD:-1320}"
+# (الشوط 66 بلغ السقفَ بقاطع 1320ث: التجهيزُ والإصلاحُ والقفلُ والإيداعُ تحتاج ~5 دقائق بعده) 
+X_HARD="${FIQHLAB_X_HARD:-1140}"
 pids=()
 for i in $(seq 0 $((N_SHARDS - 1))); do
   ( cd "$root/factory" && EXTRACT_SHARD="$i/$N_SHARDS" timeout --signal=INT --kill-after=20 "$X_HARD" \
@@ -172,7 +173,7 @@ fi
 if want books; then
 note '(1ج) خطّ كتب المذاهب'
 # D-180: قاطعٌ صلبٌ دون سقف الوظيفة (القراءةُ البصريّة تُستأنف بالأوراق)، ثمّ ملفُّ السلسلة `step=books` ما بقي كتابٌ معلّق
-timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1320}" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
+timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1140}" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
 chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
 if [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
   printf 'step=books\n' > "$chain_env"; note 'الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)'
