@@ -28,6 +28,7 @@ claim:0307c48c36b59475
 claim:031a803fcebae39f
 claim:031da9b9218b1478
 claim:03200b05dfb74e19
+claim:033b6f89073c6225
 claim:0343195701cb8714
 claim:0343639f2e8cfe54
 claim:03577b6a9589ee9c
@@ -249,6 +250,7 @@ claim:1c5cfb00892a7fec
 claim:1c6434f09868b3df
 claim:1c8708966c391e82
 claim:1ca03cb9c48b16be
+claim:1cb2f7bc723857f8
 claim:1ceed286d3188d08
 claim:1cf272b76e6f19ef
 claim:1d0ea9e8ee5f8733
@@ -306,6 +308,7 @@ claim:238f488b92cd4c8d
 claim:23ae8a72adc262e6
 claim:23eb66a758bad7af
 claim:240c03a81dcd18a9
+claim:24206316a11b6ac8
 claim:2422f7eea1458f5a
 claim:2424876b57f89e96
 claim:2478c4bb9867e439
@@ -694,6 +697,7 @@ claim:531cbf2ae7ef810a
 claim:534258da4a3aa0ea
 claim:534d7bdcae460767
 claim:5355431a6ef9ac93
+claim:536b65faa76f70ec
 claim:53bdad208385de79
 claim:53d46c2fa97d562d
 claim:542103fb1117a53d
@@ -756,6 +760,7 @@ claim:5aaf7bd6a5adf3e9
 claim:5abc2bdc6a3c59a9
 claim:5b09519ecaae4e55
 claim:5b3d760d6b12fc8c
+claim:5b58219eedd0946f
 claim:5b6d13a30f85c3e2
 claim:5b916bc5c5da1ad4
 claim:5babf4e5e8df05cc
@@ -926,6 +931,7 @@ claim:6ec01a7b2bc45212
 claim:6edae1c894ae4faa
 claim:6edc9e987be41bc8
 claim:6efd40a361600ef4
+claim:6f0139c6d40bcbf7
 claim:6f1a45a599ff32b0
 claim:6f3b1c354e86882a
 claim:6f3d430665d7608b
@@ -1015,6 +1021,7 @@ claim:7923ba507cd5e9c9
 claim:796d1d141a37ff4d
 claim:797db84d1e3d9383
 claim:79971d0728bdfaa9
+claim:79a35cb7080acf22
 claim:79a81dde2ecc9fa2
 claim:79bb1d11c9b7d7da
 claim:79c31879e5c47899
@@ -1094,6 +1101,7 @@ claim:826560e969b21899
 claim:826b0f7f42643551
 claim:826b25c9c8e60650
 claim:826fec72c8dfbdb8
+claim:82850e8a0ea35acc
 claim:8286ae6c967f5006
 claim:82a82b05642cbf15
 claim:82ca0ec076c13028
@@ -1105,6 +1113,7 @@ claim:8308f446f2bfe777
 claim:83158c9a03ea63aa
 claim:83472455f5942c14
 claim:835162d9c39dcce6
+claim:839ffad6de3c1db6
 claim:83aad571287e1a05
 claim:84006ce44b7c36df
 claim:841c3e8beccd4c64
@@ -1646,6 +1655,7 @@ claim:bf5ad8223e8795a9
 claim:bf6a520935718926
 claim:bf758ff680472e38
 claim:bf7cd1d67fe3e391
+claim:bf7ee914c8618a94
 claim:bfd586addc2af4d0
 claim:bfe79b1f99795b77
 claim:c00a099516602abd
@@ -1709,6 +1719,7 @@ claim:c56c2b27beb64642
 claim:c58194e9656dd263
 claim:c582ed727d052c74
 claim:c58732f1a13060dd
+claim:c5b736bc5af156ca
 claim:c5b7648df4dda33d
 claim:c611ff589591bb08
 claim:c6240ce184b360a7
@@ -2516,6 +2527,7 @@ loc:27f7962e86018af9
 loc:28173b0df92a142d
 loc:28193788d480c1fd
 loc:2830b517946f00b2
+loc:284eac2c96a9624b
 loc:285f84d7332780e5
 loc:2881d11bc04c1cc2
 loc:288702080cce07d8
@@ -2576,6 +2588,7 @@ loc:323741dbdb6b9b58
 loc:32481e3cde482032
 loc:32ae3aee0976962e
 loc:32c5a97ee8f032a0
+loc:32ca46e87991537a
 loc:32d079d2e355c463
 loc:32ddeb37138a35f8
 loc:3320d78aa29938ab
@@ -2728,6 +2741,7 @@ loc:4bdacc37f896b84d
 loc:4c0374490feb4fa6
 loc:4c0894da119e205f
 loc:4c5637e00b6cd673
+loc:4c601eb4ef037f57
 loc:4c6283c2d986105a
 loc:4ca085f75e60bd65
 loc:4caebc4da868ec06
@@ -2911,6 +2925,7 @@ loc:672efc4e22d94fd6
 loc:677b09748985a61f
 loc:67abf988155fba1f
 loc:68412a0eca0752d8
+loc:68459486d5f80a77
 loc:685e671bcdb95db1
 loc:68b47fd9b0030f75
 loc:690a990516e0c6ff
@@ -3154,6 +3169,7 @@ loc:8bb1b5718357d5ef
 loc:8bdfb84908117e2d
 loc:8bf6831db3f290fd
 loc:8c402a30736da1a8
+loc:8c5aa635e2ec9285
 loc:8c78f4322b75fb1d
 loc:8c8a12241d3f7e79
 loc:8c90fc52dbc22804
@@ -3456,6 +3472,7 @@ loc:c2b8a46ab44c24f6
 loc:c2d6a4487397efcf
 loc:c2e3ccc504799c58
 loc:c2e5ee77e3bf20d7
+loc:c2fd9c02339fefec
 loc:c30410f01cf37260
 loc:c325cdbd122bd477
 loc:c326569fc578a809
@@ -3584,6 +3601,7 @@ loc:d5a5cfa746c23c53
 loc:d5e8cddc15686afc
 loc:d634eb713180f3e1
 loc:d6524174e65d8b5f
+loc:d678e96719adbad9
 loc:d6cc629bd532e636
 loc:d6de451a1c5dd66c
 loc:d72297d6884b401f
@@ -3736,6 +3754,7 @@ loc:edcdb431ca03ee45
 loc:edea6255875b87c0
 loc:eded18574370bc1c
 loc:edf8cf0d1b4f4e96
+loc:ee81a2af1a3b1eec
 loc:eeb27a39b6379a8b
 loc:eec0974954e0f19b
 loc:eeed34553ceab57f
@@ -4273,6 +4292,9 @@ masala:salah.b162salahb.al_qiraah_fi_rakatai_al_fajr
 masala:salah.b162salahb.al_raghiba_fi_al_masjid_inda_iqamat_al_fard
 masala:salah.b162salahb.hukm_rakatai_al_fajr
 masala:salah.b162salahb.naqd_al_witr
+masala:salah.b164salahb.adad_rakaat_al_nawafil
+masala:salah.b164salahb.hukm_tahiyyat_al_masjid
+masala:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house
 masala:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu
 masala:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara
 masala:salah.b17wudu.mash_ala_khuff_fawqa_khuff
@@ -5849,6 +5871,16 @@ qawl:salah.b162salahb.al_raghiba_fi_al_masjid_inda_iqamat_al_fard.shafii
 qawl:salah.b162salahb.hukm_rakatai_al_fajr.other
 qawl:salah.b162salahb.naqd_al_witr.other
 qawl:salah.b162salahb.naqd_al_witr.other.2
+qawl:salah.b164salahb.adad_rakaat_al_nawafil.hanafi
+qawl:salah.b164salahb.adad_rakaat_al_nawafil.maliki
+qawl:salah.b164salahb.adad_rakaat_al_nawafil.other
+qawl:salah.b164salahb.adad_rakaat_al_nawafil.shafii
+qawl:salah.b164salahb.hukm_tahiyyat_al_masjid.other
+qawl:salah.b164salahb.hukm_tahiyyat_al_masjid.zahiri
+qawl:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house.hanafi
+qawl:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house.other
+qawl:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house.other.2
+qawl:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house.shafii
 qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.hanafi
 qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.maliki
 qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.maliki.2
@@ -6351,6 +6383,7 @@ sabab:salah.b160salahb.qunut_in_witr
 sabab:salah.b160salahb.witr_after_fajr
 sabab:salah.b162salahb.al_qiraah_fi_rakatai_al_fajr
 sabab:salah.b162salahb.al_raghiba_fi_al_masjid_inda_iqamat_al_fard
+sabab:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house
 sabab:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu
 sabab:salah.b19wudu.al_maa_al_mutaghayyir_bi_tahir_yanfakk_anhu
 sabab:salah.b23wudu.su_r_al_kalb_wa_taharatuhu
@@ -9732,6 +9765,34 @@ text:salah.b162salahb.witr_unravel_method.name.value.no_unravel.ar
 text:salah.b162salahb.witr_unravel_method.name.value.no_unravel.en
 text:salah.b162salahb.witr_unravel_method.name.value.unravel_by_adding_rakah.ar
 text:salah.b162salahb.witr_unravel_method.name.value.unravel_by_adding_rakah.en
+text:salah.b164salahb.adad_rakaat_al_nawafil.q.ar
+text:salah.b164salahb.adad_rakaat_al_nawafil.q.en
+text:salah.b164salahb.adad_rakaat_al_nawafil.title.ar
+text:salah.b164salahb.adad_rakaat_al_nawafil.title.en
+text:salah.b164salahb.hukm_tahiyyat_al_masjid.q.ar
+text:salah.b164salahb.hukm_tahiyyat_al_masjid.q.en
+text:salah.b164salahb.hukm_tahiyyat_al_masjid.title.ar
+text:salah.b164salahb.hukm_tahiyyat_al_masjid.title.en
+text:salah.b164salahb.prayed_fajr_sunnah_at_home.name.ar
+text:salah.b164salahb.prayed_fajr_sunnah_at_home.name.en
+text:salah.b164salahb.rakaat_format.name.ar
+text:salah.b164salahb.rakaat_format.name.en
+text:salah.b164salahb.rakaat_format.name.value.four_in_day.ar
+text:salah.b164salahb.rakaat_format.name.value.four_in_day.en
+text:salah.b164salahb.rakaat_format.name.value.joined_multiple.ar
+text:salah.b164salahb.rakaat_format.name.value.joined_multiple.en
+text:salah.b164salahb.rakaat_format.name.value.muthanna.ar
+text:salah.b164salahb.rakaat_format.name.value.muthanna.en
+text:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house.q.ar
+text:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house.q.en
+text:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house.title.ar
+text:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house.title.en
+text:salah.b164salahb.time_of_prayer.name.ar
+text:salah.b164salahb.time_of_prayer.name.en
+text:salah.b164salahb.time_of_prayer.name.value.day.ar
+text:salah.b164salahb.time_of_prayer.name.value.day.en
+text:salah.b164salahb.time_of_prayer.name.value.night.ar
+text:salah.b164salahb.time_of_prayer.name.value.night.en
 text:salah.b17wudu.action_after_removal.name.ar
 text:salah.b17wudu.action_after_removal.name.en
 text:salah.b17wudu.action_after_removal.name.value.no_wash.ar
@@ -11319,6 +11380,9 @@ var:salah.b162salahb.can_catch_rakah
 var:salah.b162salahb.is_inside_masjid
 var:salah.b162salahb.recitation_content
 var:salah.b162salahb.witr_unravel_method
+var:salah.b164salahb.prayed_fajr_sunnah_at_home
+var:salah.b164salahb.rakaat_format
+var:salah.b164salahb.time_of_prayer
 var:salah.b17wudu.action_after_removal
 var:salah.b17wudu.has_upper_khuff
 var:salah.b17wudu.timing_of_wearing
