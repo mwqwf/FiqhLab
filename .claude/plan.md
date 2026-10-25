@@ -79,8 +79,8 @@
 # خطّة «مصحفك في الفقه» (أمر المالك 2026-10-25) — التفصيل في docs/PLAN_FIQH_MUSHAFAK.md
 - [x] الخطّة مكتوبة ومربوطة من START_HERE
 - [~] وكيل التطبيق `agent/app-browse`: تصفّح بالكتاب والباب + بحث عابر للحزم + لقطات
-- [~] وكيل MT `agent/mt-ikhtiyarat`: أداة ikhtiyarat.py (حصاد/تصدير/تطبيق) باختبارات
-- [~] وكيل الرخص `agent/muasirun-licensing`: docs/MUASIRUN_LICENSING_2026-10-25.md
+- [x] وكيل MT `agent/mt-ikhtiyarat`: أداة ikhtiyarat.py (حصاد/تصدير/تطبيق) باختبارات — مدمجة؛ تُشغَّل حين يصل المخزن
+- [x] وكيل الرخص `agent/muasirun-licensing`: docs/MUASIRUN_LICENSING_2026-10-25.md — مدمجة (PR 91)؛ ثلاثة قرارات للمالك في blocked.md
 - [~] وكيل الجودة `agent/salah-audit`: qa/adjudication/SALAH_DATA_AUDIT_2026-10-25.md + عمليّات rank مسبَّبة
 - [ ] دمج فروع الوكلاء بعد الفحص (check.sh --no-android) ثمّ PR ودمج
 - [ ] بعد اكتمال الصلاة: repair ← critical ← ورقات عمياء ← ready ← pack salah ← الإصدار 0.4.0
