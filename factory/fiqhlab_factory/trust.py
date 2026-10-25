@@ -197,7 +197,8 @@ def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     return "R2" if len(authors) >= 2 else "R1"
 
 
-GENERIC_HOLDER = re.compile(r"^(?:ال)?(?:قوم|فريق|طائفة|جماعة|بعض|بعضهم|منهم|اخرون|آخرون|غيرهم|ناس)(?:\s|$|،)")
+# «أصحاب فلان» جماعةٌ يختلف أفرادُها («اختلف أصحاب مالك هل هو سنة أو واجب» — بداية المجتهد، الاعتدال في الركوع)
+GENERIC_HOLDER = re.compile(r"^(?:ال)?(?:قوم|فريق|طائفة|جماعة|بعض|بعضهم|منهم|اخرون|آخرون|غيرهم|ناس|اصحاب|أصحاب)(?:\s|$|،)")
 
 
 def consistency(c: Corpus) -> list[str]:
