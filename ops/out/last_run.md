@@ -1,27 +1,28 @@
-# خلاصةُ شوط 2026-10-25 00:09Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-25 00:33Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
 - (1) استخراج src:bidayat-al-mujtahid > كتاب الوضوء (حزمة salah) على 1 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 7
-- الشوطُ التالي في السلسلة: kitab=كتاب الوضوء remaining=8 
+- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 11
+- الشوطُ التالي في السلسلة: kitab=كتاب الوضوء remaining=4 
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p15wudu: {'masail': 4, 'aqwal': 15, 'snapped': 15, 'rejected_excerpt': 0, 'agreed': 15, 'disputed': 0, 'sabab': 3}
-✓ bidayat_al_mujtahid.p17wudu: {'masail': 9, 'aqwal': 42, 'snapped': 42, 'rejected_excerpt': 0, 'agreed': 39, 'disputed': 3, 'sabab': 4}
-⏱ المهلة 1260ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p19wudu (متوسّط القطعة 462ث)
-تبقّى من كتاب الوضوء: 8 قطعة
-{'masail': 9, 'aqwal': 42, 'snapped': 42, 'rejected_excerpt': 0, 'agreed': 39, 'disputed': 3, 'sabab': 4, 'remaining': 8}
+✓ bidayat_al_mujtahid.p21wudu: {'masail': 4, 'aqwal': 20, 'snapped': 20, 'rejected_excerpt': 0, 'agreed': 18, 'disputed': 2, 'sabab': 1}
+✓ bidayat_al_mujtahid.p23wudu: {'masail': 6, 'aqwal': 23, 'snapped': 22, 'rejected_excerpt': 3, 'agreed': 18, 'disputed': 2, 'sabab': 2}
+✓ bidayat_al_mujtahid.p25wudu: {'masail': 9, 'aqwal': 32, 'snapped': 31, 'rejected_excerpt': 3, 'agreed': 25, 'disputed': 4, 'sabab': 2}
+⏱ المهلة 1260ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p27wudu (متوسّط القطعة 262ث)
+تبقّى من كتاب الوضوء: 4 قطعة
+{'masail': 9, 'aqwal': 32, 'snapped': 31, 'rejected_excerpt': 3, 'agreed': 25, 'disputed': 4, 'sabab': 2, 'remaining': 4}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✗ معرّف جديد غير مسجَّل var:salah.b15wudu.is_tahir_upon_wearing — شغّل: python -m fiqhlab_factory.claims --lock
-✗ معرّف جديد غير مسجَّل var:salah.b15wudu.jawrab_type — شغّل: python -m fiqhlab_factory.claims --lock
-✗ معرّف جديد غير مسجَّل var:salah.b15wudu.kharq_type — شغّل: python -m fiqhlab_factory.claims --lock
-✗ معرّف جديد غير مسجَّل var:salah.b17wudu.action_after_removal — شغّل: python -m fiqhlab_factory.claims --lock
-✗ معرّف جديد غير مسجَّل var:salah.b17wudu.has_upper_khuff — شغّل: python -m fiqhlab_factory.claims --lock
-✗ معرّف جديد غير مسجَّل var:salah.b17wudu.timing_of_wearing — شغّل: python -m fiqhlab_factory.claims --lock
-✗ معرّف جديد غير مسجَّل var:salah.b17wudu.water_quantity — شغّل: python -m fiqhlab_factory.claims --lock
-✗ معرّف جديد غير مسجَّل var:salah.b17wudu.water_type — شغّل: python -m fiqhlab_factory.claims --lock
+✗ معرّف جديد غير مسجَّل var:salah.b21wudu.subject_type — شغّل: python -m fiqhlab_factory.claims --lock
+✗ معرّف جديد غير مسجَّل var:salah.b25wudu.excreted_substance — شغّل: python -m fiqhlab_factory.claims --lock
+✗ معرّف جديد غير مسجَّل var:salah.b25wudu.exit_place — شغّل: python -m fiqhlab_factory.claims --lock
+✗ معرّف جديد غير مسجَّل var:salah.b25wudu.fluid_type — شغّل: python -m fiqhlab_factory.claims --lock
+✗ معرّف جديد غير مسجَّل var:salah.b25wudu.health_status — شغّل: python -m fiqhlab_factory.claims --lock
+✗ معرّف جديد غير مسجَّل var:salah.b25wudu.in_health_state — شغّل: python -m fiqhlab_factory.claims --lock
+✗ معرّف جديد غير مسجَّل var:salah.b25wudu.is_travel — شغّل: python -m fiqhlab_factory.claims --lock
+✗ معرّف جديد غير مسجَّل var:salah.b25wudu.substance_nature — شغّل: python -m fiqhlab_factory.claims --lock
 ```
 - ⚠️ فشلت (1): python -m fiqhlab_factory.claims --lock
 - (5) الفحص
