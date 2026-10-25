@@ -37,6 +37,8 @@ for line in "${books[@]}"; do
     || { note "⚠️ تعذّر إدخال $store"; break; }
   python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab" ${scope:+--scope=$scope} >>"$log" 2>&1 \
     || note "⚠️ استخراج $store ($pack > $kitab) لم يكتمل"
+  # D-180: يُوسم منجزاً آليّاً وإلا بقي «معلّقاً» فأعاده كلُّ شوطٍ (كان الوسمُ يدويّاً)
+  python -m fiqhlab_factory.books mark-done "$store" >>"$log" 2>&1 || note "⚠️ تعذّر وسمُ $store منجزاً"
   note "$store: أُدخل المخزن واستُخرج بابه"
 done
 note '==== انتهى خط الكتب'
