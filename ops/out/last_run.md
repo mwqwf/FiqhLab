@@ -1,21 +1,21 @@
-# خلاصةُ شوط 2026-10-25 06:51Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-25 07:13Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
 - (1) استخراج src:bidayat-al-mujtahid > كتاب الصلاة (حزمة salah) على 1 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 47
+- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 50
 - → python -m fiqhlab_factory.repair values salah
 ```
 ✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
 ```
-- الشوطُ التالي في السلسلة: kitab=كتاب الصلاة remaining=32 
+- الشوطُ التالي في السلسلة: kitab=كتاب الصلاة remaining=29 
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p89salaha: {'masail': 0, 'aqwal': 0, 'snapped': 0, 'rejected_excerpt': 0, 'agreed': 0, 'disputed': 0}
-✓ bidayat_al_mujtahid.p91salaha: {'masail': 8, 'aqwal': 24, 'snapped': 24, 'rejected_excerpt': 22, 'agreed': 2, 'disputed': 0, 'sabab': 0}
-✓ bidayat_al_mujtahid.p93salaha: {'masail': 12, 'aqwal': 34, 'snapped': 34, 'rejected_excerpt': 22, 'agreed': 10, 'disputed': 2, 'sabab': 2}
-⏱ المهلة 1140ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p95salaha (أطول قطعة 742ث)
-تبقّى من كتاب الصلاة: 32 قطعة
-{'masail': 12, 'aqwal': 34, 'snapped': 34, 'rejected_excerpt': 22, 'agreed': 10, 'disputed': 2, 'sabab': 2, 'remaining': 32}
+✓ bidayat_al_mujtahid.p95salaha: {'masail': 0, 'aqwal': 0, 'snapped': 0, 'rejected_excerpt': 0, 'agreed': 0, 'disputed': 0}
+✓ bidayat_al_mujtahid.p97salaha: {'masail': 4, 'aqwal': 17, 'snapped': 16, 'rejected_excerpt': 1, 'agreed': 14, 'disputed': 2, 'sabab': 1}
+✓ bidayat_al_mujtahid.p99salaha: {'masail': 7, 'aqwal': 28, 'snapped': 27, 'rejected_excerpt': 2, 'agreed': 24, 'disputed': 2, 'sabab': 3}
+⏱ المهلة 1140ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p101salaha (أطول قطعة 527ث)
+تبقّى من كتاب الصلاة: 29 قطعة
+{'masail': 7, 'aqwal': 28, 'snapped': 27, 'rejected_excerpt': 2, 'agreed': 24, 'disputed': 2, 'sabab': 3, 'remaining': 29}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
