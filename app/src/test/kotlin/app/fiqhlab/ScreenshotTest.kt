@@ -212,7 +212,31 @@ class ScreenshotTest {
         for (lang in listOf("ar", "en")) fixtureMasala("masala_unformulated", UNFORMULATED_MASALA, "simple", lang)
     }
 
+    /**
+     * §٣-ز: التصفّحُ بالكتاب والباب من مواضع المصادر على المثبّتة — جذرُ الباب (كلّ المسائل · الجدول · الكتب)،
+     * ثمّ الكتابُ بأبوابه ومصادرها وعدد مسائلها، ثمّ مسائلُ بابٍ فرعيّ مع سطر المسار.
+     */
+    @Config(qualifiers = "w411dp-h1400dp-xhdpi")
+    @Test fun browse() {
+        for (lang in listOf("ar", "en")) {
+            captureRoboImage(file("browse_bab_$lang")) { Screen(lang) { _, u -> BrowseScreen(fixture, u, BAB, emptyList(), {}, {}) } }
+            captureRoboImage(file("browse_kitab_$lang")) { Screen(lang) { _, u -> BrowseScreen(fixture, u, BAB, listOf(KITAB), {}, {}) } }
+            captureRoboImage(file("browse_masail_$lang")) {
+                Screen(lang) { _, u -> BrowseScreen(fixture, u, BAB, listOf(KITAB, "باب في الحجب"), {}, {}) }
+            }
+        }
+    }
+
+    /** البحثُ العابرُ للحزم: كلُّ نتيجةٍ تحمل اسمَ بابها (حزمتها) وموضعَها الرئيس «كتاب > باب». */
+    @Test fun searchResults() {
+        for (lang in listOf("ar", "en")) captureRoboImage(file("search_results_$lang")) {
+            Screen(lang) { _, u -> ReferenceTab(fixture, u, query = "القاتل") {} }
+        }
+    }
+
     private companion object {
+        const val BAB = "bab:faraid"
+        const val KITAB = "كتاب الفرائض"
         const val UNFORMULATED_MASALA = "masala:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh"
         const val SABAB_MASALA = "masala:faraid.b301.mirath_al_qatil"
         const val EXPLAIN_MASALA = "masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"

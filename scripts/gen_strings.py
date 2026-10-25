@@ -453,6 +453,16 @@ S += FARAID + [
     ("update_reason_network_cut", "انقطعت الشبكة أثناء التنزيل", "The connection dropped during download"),
     ("update_reason_chunk_hash", "جزءٌ منزَّل لا يطابق بصمته فرُفض", "A downloaded part failed its checksum and was rejected"),
     ("update_reason_graph_hash", "المحتوى المركَّب لا يطابق بصمة البيان فرُفض", "The assembled content failed the manifest checksum and was rejected"),
+    # §٣-ز: التصفّحُ بالكتاب والباب من مواضع المصادر، وسياقُ نتائج البحث العابر للحزم
+    ("browse_all_masail", "كل المسائل", "All questions"),
+    ("browse_kutub", "الكتب", "Books"),
+    ("browse_abwab", "الأبواب", "Chapters"),
+    ("browse_sections", "الفصول", "Sections"),
+    ("browse_masail", "المسائل", "Questions"),
+    ("browse_unplaced", "لم تُربط بموضعٍ في المصادر بعد", "Not yet linked to a place in the sources"),
+    ("browse_sources", "في: %1$s", "In: %1$s"),
+    ("browse_empty", "لا شيء هنا بعد", "Nothing here yet"),
+    ("browse_hint", "الكتب والأبواب كما سمّتها المصادر المدخلة؛ والمسألة تظهر تحت كل بابٍ ذُكرت فيه.", "Books and chapters as the entered sources name them; a question appears under every chapter that mentions it."),
 ]
 
 

@@ -469,4 +469,13 @@
     </plurals>
     <string name="pro_open">Open subscription and privacy</string>
     <string name="percent">%1$d%%</string>
+    <string name="browse_all_masail">All questions</string>
+    <string name="browse_kutub">Books</string>
+    <string name="browse_abwab">Chapters</string>
+    <string name="browse_sections">Sections</string>
+    <string name="browse_masail">Questions</string>
+    <string name="browse_unplaced">Not yet linked to a place in the sources</string>
+    <string name="browse_sources">In: %1$s</string>
+    <string name="browse_empty">Nothing here yet</string>
+    <string name="browse_hint">Books and chapters as the entered sources name them; a question appears under every chapter that mentions it.</string>
 </resources>
