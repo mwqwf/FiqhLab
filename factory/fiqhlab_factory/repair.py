@@ -241,6 +241,17 @@ VALUES_PROMPT = """أنت مترجم مصطلحات في مصنع بيانات �
 """
 
 
+NAME_PROMPT = """أنت مترجم مصطلحات في مصنع بيانات فقهية. أمامك متغيّرٌ من مسألةٍ فقهية كُتب مفتاحُه اللاتينيُّ بلا اسم.
+أعطنا اسمَه بالعربية والإنجليزية كما يُعرض للقارئ (كلمةٌ إلى أربع)، مشتقّاً من المفتاح والمسألة وقيمه.
+
+المسألة: {question}
+المفتاح: {key}
+القيم: {values}
+
+⛔ لا تُفسّر ولا تُطوّل ولا تُغيّر المعنى. أعد JSON فقط: {{"ar":"...","en":"..."}}
+"""
+
+
 def repair_values(pack: str) -> dict:
     """يملأ نصوصَ قيم المتغيّرات المعدودة الناقصة (INV-11) في دعاوى بابٍ مستخرَجٍ سلفاً.
 
@@ -256,6 +267,30 @@ def repair_values(pack: str) -> dict:
         have = {r["key"] for r in rows if r.get("entity") == "Text" and r.get("lang") == "ar"}
         names = {r["key"]: r["body"] for r in rows if r.get("entity") == "Text" and r.get("lang") == "ar"}
         new_rows: list[dict] = []
+        # (٠) متغيّرٌ بلا اسمٍ أصلاً (المستخرِجُ أسقط ar/en — وقع في الوضوء p15/p17 2026-10-25): يُسمّى من مفتاحه
+        #     ومسألته وقيمه؛ وإلا بقي «مفتاحُ نصٍّ بلا أيّ نص» يُحمّر الفحصَ ويمنع القفل
+        for v in [r for r in rows if r.get("entity") == "Variable" and r["name_key"] not in have]:
+            mid = next((r.get("id") for r in rows if r.get("entity") == "Masala"
+                        and v["id"] in (r.get("variables") or [])), "")
+            question = names.get(next((r.get("question_key") for r in rows
+                                       if r.get("entity") == "Masala" and r.get("id") == mid), ""), "")
+            try:
+                got, _ = ext.ask(NAME_PROMPT.format(question=question, key=v["id"],
+                                                    values="، ".join(v.get("values") or []) or "—"),
+                                 tag=f"repair-name:{v['id']}")
+            except Exhausted:
+                stats["exhausted"] = True
+                break
+            ar = str((got or {}).get("ar") or "") if isinstance(got, dict) else ""
+            en = str((got or {}).get("en") or "") if isinstance(got, dict) else ""
+            if ar or en:
+                rendered = texts(v["id"], v["name_key"][5:], "name", ar, en)
+                new_rows += rendered
+                have |= {r["key"] for r in rendered if r.get("lang") == "ar"}
+                names[v["name_key"]] = ar
+                stats["named"] = stats.get("named", 0) + 1
+            else:
+                stats["failed"] += 1
         for v in [r for r in rows if r.get("entity") == "Variable" and r.get("type") == "enum"]:
             missing = [x for x in (v.get("values") or []) if f"{v['name_key']}.value.{x}" not in have]
             if not missing:
