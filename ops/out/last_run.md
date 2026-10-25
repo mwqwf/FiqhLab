@@ -1,19 +1,23 @@
-# خلاصةُ شوط 2026-10-25 17:07Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-25 17:19Z — الخطوة: repair
 
-- ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
-- (1) استخراج src:bidayat-al-mujtahid > كتاب الطهارة من الحدث (حزمة salah) على 1 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 91
-- → python -m fiqhlab_factory.repair values salah
+- ==== بدء خط الإنتاج السحابيّ (الخطوة: repair)
+- → python -m fiqhlab_factory.repair salah --deadline=960
 ```
-✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/repair.py", line 383, in main
+    repair(pos[0], pos[1] if len(pos) > 1 else None, deadline=float(opts.get("--deadline", 0) or 0))
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/repair.py", line 143, in repair
+    page = int(mid.split(".b", 1)[1].split(".", 1)[0])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '101salaha'
 ```
-- لا كتابَ باقياً في الحزمة salah — السلسلةُ تنتقل إلى الإصلاح (repair)
-شطر 0:
+- ⚠️ فشلت (1): python -m fiqhlab_factory.repair salah --deadline=960
+- → python -m fiqhlab_factory.trust --reindex
 ```
-✓ bidayat_al_mujtahid.p5tahara: {'masail': 2, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
-تبقّى من كتاب الطهارة من الحدث: 0 قطعة
-{'masail': 2, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'remaining': 0}
+✓ أُعيد احتساب الرتب: {'R1': 1357, 'R0': 473, 'R3': 77, 'R2': 43} — وتغيّر 0 قولاً في 0 ملفاً
 ```
+- الشوطُ التالي في السلسلة: repair (salah) — بقيت بنود
 - → python -m fiqhlab_factory.claims --lock
 ```
 ✓ الدعاوى: 13683 كياناً صحيحاً، والمعرّفات ثابتة
