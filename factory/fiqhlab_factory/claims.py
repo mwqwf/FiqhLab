@@ -177,8 +177,19 @@ def check_values(c: Corpus) -> list[str]:
     return errors
 
 
+def purged_ids(lock_path: Path) -> set[str]:
+    """`claims/ids.purged`: معرّفاتٌ نُقّيت من القفل بحادثةٍ موثَّقة (استثناءُ INV-08 الضيّق — D-179): صفوفٌ محيت
+    بإعادة كتابةٍ أو مسوّدةٌ فارغة لم تُشحن قطّ ولا سبيلَ إلى تعليمها retired. تُقرأ هنا لا تُحذف من القفل
+    يدويّاً وحده: شوطٌ جُلب قبل التنقية كان يُعيدها إلى القفل عند الدمج فيحمرّ الفحصُ إلى الأبد.
+    الأسطرُ التي تبدأ بـ# تعليقٌ يُحيل إلى ملفّ الحادثة."""
+    p = lock_path.with_name("ids.purged")
+    return {ln.strip() for ln in p.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.startswith("#")} if p.exists() else set()
+
+
 def check_id_lock(c: Corpus, lock_path: Path) -> list[str]:
     locked = set(lock_path.read_text(encoding="utf-8").split()) if lock_path.exists() else set()
+    locked -= purged_ids(lock_path)
     present = {k for k, t in c.types.items() if t not in _DERIVED}
     errors = [f"المعرّف {i} في ids.lock اختفى من الدعاوى (INV-08: يُعلَّم retired ولا يُمحى)"
               for i in sorted(locked - present)]
@@ -190,7 +201,7 @@ def check_id_lock(c: Corpus, lock_path: Path) -> list[str]:
 def write_lock(c: Corpus, lock_path: Path) -> None:
     locked = set(lock_path.read_text(encoding="utf-8").split()) if lock_path.exists() else set()
     present = {k for k, t in c.types.items() if t not in _DERIVED}
-    lock_path.write_text("\n".join(sorted(locked | present)) + "\n", encoding="utf-8")
+    lock_path.write_text("\n".join(sorted((locked | present) - purged_ids(lock_path))) + "\n", encoding="utf-8")
 
 
 def main(argv: list[str]) -> int:
