@@ -20,6 +20,7 @@ claim:020bead1aca3f34e
 claim:022821b23d624fbf
 claim:0230144c4ced8a18
 claim:023ab0075589cb61
+claim:02759263a364271b
 claim:0290af398a932c9e
 claim:02961e9c1e58c316
 claim:02b21634e25a9754
@@ -40,6 +41,7 @@ claim:035fed101b0a239a
 claim:038a8f0cbd16ee26
 claim:03902f1b55856993
 claim:039599983eda6b2f
+claim:03c31327b1689cb9
 claim:03c468fbceb0d769
 claim:03ccdb8a3b42e815
 claim:03d5036f1c4d946b
@@ -60,6 +62,7 @@ claim:0561c1655ded7eb2
 claim:05945a766155882a
 claim:059790df7a5bf3c3
 claim:0598043aab70713a
+claim:05a698f6d1848c61
 claim:05b4fc25c056729b
 claim:05f98fee0bb5a2ad
 claim:0622d7c98fb7a50e
@@ -395,6 +398,7 @@ claim:2b36b977bd41fad3
 claim:2b44f20214b56730
 claim:2b493859f742aa6e
 claim:2b541d75d1163d80
+claim:2bba2a84d74c15bd
 claim:2bc944188022cbaf
 claim:2bf5c461d547ed75
 claim:2c2e3f0aced92b27
@@ -618,6 +622,7 @@ claim:43a49e1179d292cb
 claim:43b9f08874ce532e
 claim:43bdee4f7559830b
 claim:43c9da8af9255e30
+claim:43ea5d930263470f
 claim:43f00b2d0d1656c7
 claim:4438878fd2441329
 claim:4441fe7acf74913b
@@ -876,6 +881,7 @@ claim:5ff5e26f0fccac71
 claim:602d979943b36b92
 claim:6033f645645f16ab
 claim:604515d3873413b4
+claim:60b9c4c877ed9bec
 claim:60c1b216e09f2094
 claim:60c8b59329a4b397
 claim:60d949d96ca0c198
@@ -1066,6 +1072,7 @@ claim:752d2a8ca911f598
 claim:7559d07b1fd5bfb3
 claim:7578ff27913d00e6
 claim:75abf89c215f6cf9
+claim:75c0fafaeca365ce
 claim:75c57b2651114042
 claim:75d25f94cb8f68a5
 claim:75d30cfb7d424abc
@@ -1155,6 +1162,7 @@ claim:7d7da7cab6e55187
 claim:7d7f4629ad7acd40
 claim:7d805fd43abbae38
 claim:7d98bd45842c948a
+claim:7daa56d0ae7bdee2
 claim:7dbbed9e8bc52b21
 claim:7e035dc734202158
 claim:7e036de99dbc84be
@@ -1180,6 +1188,7 @@ claim:80fb12e22eb343ef
 claim:8102332c04d3c5b8
 claim:812b9c35dc382ae2
 claim:8184f4e448ea310d
+claim:818dfc4692155222
 claim:8193e218ce5c9552
 claim:8198861393a4a573
 claim:81ab545d92e36fec
@@ -1286,6 +1295,7 @@ claim:8a190bedcc5df364
 claim:8a2c8ea3e2453f9a
 claim:8a4746154ebcb7b0
 claim:8aa899234ec31728
+claim:8ad59535d50bd1dc
 claim:8af78e912559b1a0
 claim:8af7dca36de86c06
 claim:8afc957771c8629f
@@ -1301,6 +1311,7 @@ claim:8c1310c58e4d24e9
 claim:8c732f8a76a90472
 claim:8c761bf046fc876f
 claim:8cd667b7d67701f7
+claim:8cd8ba15882a2fce
 claim:8cdca8cfb7c92263
 claim:8d1356fd02da29e5
 claim:8d3d6c89dde2a6d9
@@ -1372,6 +1383,7 @@ claim:93f35e7ae2555d44
 claim:940121f1645ba184
 claim:94118fda43e4e7db
 claim:9416b7d51e3fe3c3
+claim:941ea4109eb86d29
 claim:9446f40d2318153c
 claim:946c0fd112f34394
 claim:94799da284306992
@@ -1419,6 +1431,7 @@ claim:9964e8426b511753
 claim:996a5d5b54093a39
 claim:996d3e0d05c12bb4
 claim:999572764ed38d2a
+claim:99a032b56db40d68
 claim:99c3409239a26446
 claim:99d6357c64800695
 claim:99f35f2e88d03698
@@ -1668,6 +1681,7 @@ claim:b3cfb3a415539fc1
 claim:b3e951d447a78e09
 claim:b3f8f2574f1612f0
 claim:b470f642283d6963
+claim:b4773490a53780ab
 claim:b492be03e77e34a4
 claim:b4ca533523259dac
 claim:b4dadc8f399374a6
@@ -1984,6 +1998,7 @@ claim:d42b782cb5463803
 claim:d4620e21aa27a9f2
 claim:d46c48205fe47886
 claim:d4727720f56465c5
+claim:d473ba16f6cd6450
 claim:d49223f2f5ccf7ab
 claim:d4a83907de6988b2
 claim:d4c614ca14440250
@@ -2100,6 +2115,7 @@ claim:e1dc7e5df7a07b84
 claim:e1e6a84455f6072f
 claim:e1f545472d6603c7
 claim:e1f93a8b25542cd5
+claim:e20fa828374bd7ea
 claim:e212b23e27850686
 claim:e25c4c22fb2b4b3d
 claim:e293b1a0e096c35c
@@ -2486,6 +2502,7 @@ loc:02c5c0ed8f8b0d1b
 loc:03196fd62450b81c
 loc:0349e06f577a5eef
 loc:0350613f57877309
+loc:0377c589da61f6b9
 loc:03b108d96423c7a5
 loc:03f46dedb79a106e
 loc:042fd995590c3db3
@@ -2636,6 +2653,7 @@ loc:1a9a0f99f3c2546b
 loc:1aa811d63e5b6767
 loc:1b00f49011cfb88d
 loc:1b1d4c94c8a6c0aa
+loc:1b265cb11d9e9ffe
 loc:1b582f846a2323f0
 loc:1b65d27920ac0a00
 loc:1b8d2c2599f3ea69
@@ -2916,6 +2934,7 @@ loc:45f8fc42dda4469f
 loc:460e63a3b89c4768
 loc:461dfd8a34e85f8c
 loc:46206e9a24bfcd8e
+loc:462073f28a2b6a9f
 loc:46254eb02ac9b77a
 loc:46da1f3b474ff5e3
 loc:46da6db93ec36d29
@@ -2950,6 +2969,7 @@ loc:4b0c3b7f6f8918a0
 loc:4bdacc37f896b84d
 loc:4c0374490feb4fa6
 loc:4c0894da119e205f
+loc:4c2e3ed8991ab808
 loc:4c5637e00b6cd673
 loc:4c601eb4ef037f57
 loc:4c6283c2d986105a
@@ -2995,6 +3015,7 @@ loc:513ca2eabc665056
 loc:516aeeda25fe2175
 loc:516e8be62b8fe28c
 loc:519333b8c356dcf0
+loc:51973be12055baad
 loc:51b7f427ebd6837d
 loc:51d3973c573e39c5
 loc:5224d745e36119c1
@@ -3004,6 +3025,7 @@ loc:525d049b89e0dbf7
 loc:52642b0021540362
 loc:52abb1540d641ca2
 loc:52ada8b0ab5b427f
+loc:52ba99f7f3244a80
 loc:52e7f8a70de43ea3
 loc:52fac8714e54611e
 loc:531fbb7aa028576f
@@ -3020,6 +3042,7 @@ loc:54d9b9726e910a93
 loc:553387477d84c5ac
 loc:555d57aa65bbbd52
 loc:5592c6980c426b0d
+loc:55d5f7956d7fe178
 loc:55da57e68a5314b6
 loc:55dea4d4289b03b3
 loc:55e7793faa0042a2
@@ -3052,6 +3075,7 @@ loc:5995aafc8513d0ca
 loc:59d15540242155d7
 loc:59dbb463773f1d85
 loc:59faecddfafcdacd
+loc:5a54fcb1f91d454d
 loc:5a70722c767d0f50
 loc:5a80fef3e7d816ac
 loc:5aa7b2e6af4b88f4
@@ -3192,6 +3216,7 @@ loc:6dafe9958514b98e
 loc:6db6366a7f359d31
 loc:6dc10dfc2b376af6
 loc:6e0e6f442e9f24a2
+loc:6e2aba8f29ddd535
 loc:6e3f9391e85a364a
 loc:6e741ec31a03f6bd
 loc:6e767ce5e607950c
@@ -3478,6 +3503,7 @@ loc:950fa26c1f013b7a
 loc:951a6b4a659d689f
 loc:951e373886a3b18e
 loc:956c193dfb3d008c
+loc:956d4cf96c97382a
 loc:9589b92ff1675f01
 loc:95a408729e9078e7
 loc:95d5df048562851c
@@ -3691,6 +3717,7 @@ loc:b8598e32fee8f227
 loc:b89fcae33aac86f1
 loc:b8d21fb39d282c23
 loc:b8fee1b0328e8180
+loc:b916dc80bd25eb3f
 loc:b93ad00128113c78
 loc:b9631bb9241e2ae2
 loc:b99719c2ce62b7eb
@@ -3863,6 +3890,7 @@ loc:d19bd14256d43bbc
 loc:d1e76955e638f165
 loc:d20cff592f5eef57
 loc:d2473885b0dffaa4
+loc:d27411887f407a0d
 loc:d27f6e4314c54a34
 loc:d29b1374a6a89b3c
 loc:d2a6cbd047511da9
@@ -3885,6 +3913,7 @@ loc:d43ccbc0f9690797
 loc:d462360f4cb208e9
 loc:d46b9a6dcad17c30
 loc:d4dfbe57cc6d0c0e
+loc:d4f9307f7a1f543d
 loc:d51c3c9d56dc38e3
 loc:d56089d246c54a57
 loc:d58157c192972fcf
@@ -3947,6 +3976,7 @@ loc:dd621b5d0ae912f8
 loc:ddf56b2c099dbdb9
 loc:ddf78339a26fe3d6
 loc:de2af20ed581da79
+loc:de2eed2a6f7d38b7
 loc:de3647bc65b55f75
 loc:de88a15cd5f6eaeb
 loc:deed13f0b9498e1b
@@ -3977,6 +4007,7 @@ loc:e1228900ebec0c4a
 loc:e14e7a9cc0350ec4
 loc:e177ca08c724cec5
 loc:e1b1dee6b5c84b55
+loc:e1c44f58b1005fcb
 loc:e1c8deecc6d4ffed
 loc:e1c97378967a732a
 loc:e1e5c09cf0da58b3
@@ -4044,6 +4075,7 @@ loc:eaf08f41ee3931d7
 loc:eb059be28542539c
 loc:eb3a31cc020704ae
 loc:ebe9f6dcb1199e30
+loc:ec1459bd1565aab3
 loc:ec18f4970dd06022
 loc:ec3b8cdfc4326c7f
 loc:ec3efb20dce84703
@@ -6094,6 +6126,10 @@ qawl:salah.b135salaha.al_jam_fi_al_hadhar_lil_matar.maliki
 qawl:salah.b135salaha.al_jam_fi_al_hadhar_lil_matar.shafii
 qawl:salah.b135salaha.ishtirat_hath_al_sayr_lil_jam.maliki
 qawl:salah.b135salaha.ishtirat_hath_al_sayr_lil_jam.shafii
+qawl:salah.b135salaha.naw_al_safar_al_mubih_lil_jam.other
+qawl:salah.b135salaha.naw_al_safar_al_mubih_lil_jam.shafii
+qawl:salah.b135salaha.surat_al_jam_fi_al_safar.maliki
+qawl:salah.b135salaha.surat_al_jam_fi_al_safar.shafii
 qawl:salah.b137salaha.jam_al_marid_fil_hadar.maliki
 qawl:salah.b137salaha.jam_al_marid_fil_hadar.shafii
 qawl:salah.b137salaha.salat_khawf_after_prophet.other
@@ -6181,6 +6217,14 @@ qawl:salah.b145salaha.takbirat_al_idrak_rakih.maliki
 qawl:salah.b145salaha.takbirat_al_idrak_rakih.other
 qawl:salah.b145salaha.takbirat_al_idrak_rakih.other.2
 qawl:salah.b145salaha.takbirat_al_idrak_rakih.shafii
+qawl:salah.b147salaha.al_sahu_an_ittiba_al_imam_fi_al_ruku.other
+qawl:salah.b147salaha.al_sahu_an_ittiba_al_imam_fi_al_ruku.other.2
+qawl:salah.b147salaha.al_sahu_an_ittiba_al_imam_fi_al_ruku.other.3
+qawl:salah.b147salaha.qada_al_masbuq_lima_fatahu.maliki
+qawl:salah.b147salaha.qada_al_masbuq_lima_fatahu.other
+qawl:salah.b147salaha.qada_al_masbuq_lima_fatahu.other.2
+qawl:salah.b147salaha.takbirat_ad_dukhul_wa_al_imam_raki.other
+qawl:salah.b147salaha.takbirat_ad_dukhul_wa_al_imam_raki.other.2
 qawl:salah.b149salaha.idrak_aljumuah.hanafi
 qawl:salah.b149salaha.idrak_aljumuah.maliki
 qawl:salah.b149salaha.idrak_aljumuah.shafii
@@ -6445,6 +6489,8 @@ qawl:salah.b21wudu.used_water_purification.other
 qawl:salah.b21wudu.used_water_purification.other.2
 qawl:salah.b21wudu.used_water_purification.shafii
 qawl:salah.b21wudu.used_water_purification.zahiri
+qawl:salah.b23wudu.su_r_al_kalb_wa_taharatuhu.hanafi
+qawl:salah.b23wudu.su_r_al_kalb_wa_taharatuhu.shafii
 qawl:salah.b25wudu.agreed_wudu_nullifiers.other
 qawl:salah.b25wudu.invalidation_by_excretions.hanafi
 qawl:salah.b25wudu.invalidation_by_excretions.hanbali
@@ -6543,6 +6589,8 @@ qawl:salah.b38ghusl.qiraat_alquran_haid.maliki
 qawl:salah.b38ghusl.qiraat_alquran_haid.other
 qawl:salah.b38ghusl.qiraat_alquran_junub.other
 qawl:salah.b38ghusl.qiraat_alquran_junub.other.2
+qawl:salah.b40ghusl.intermittent_haid_talfeeq.maliki
+qawl:salah.b40ghusl.intermittent_haid_talfeeq.shafii
 qawl:salah.b42ghusl.mustahadah_ruling_transition.hanafi
 qawl:salah.b42ghusl.mustahadah_ruling_transition.hanafi.2
 qawl:salah.b42ghusl.mustahadah_ruling_transition.maliki
@@ -9886,6 +9934,12 @@ text:salah.b135salaha.al_jam_fi_al_hadhar_lil_matar.q.ar
 text:salah.b135salaha.al_jam_fi_al_hadhar_lil_matar.q.en
 text:salah.b135salaha.al_jam_fi_al_hadhar_lil_matar.title.ar
 text:salah.b135salaha.al_jam_fi_al_hadhar_lil_matar.title.en
+text:salah.b135salaha.al_jam_manner.name.ar
+text:salah.b135salaha.al_jam_manner.name.en
+text:salah.b135salaha.al_jam_manner.name.value.al_taswiyah.ar
+text:salah.b135salaha.al_jam_manner.name.value.al_taswiyah.en
+text:salah.b135salaha.al_jam_manner.name.value.taakhir_afdhal.ar
+text:salah.b135salaha.al_jam_manner.name.value.taakhir_afdhal.en
 text:salah.b135salaha.hadhar_no_udhr_permission.name.ar
 text:salah.b135salaha.hadhar_no_udhr_permission.name.en
 text:salah.b135salaha.hadhar_no_udhr_permission.name.value.permitted.ar
@@ -9916,6 +9970,14 @@ text:salah.b135salaha.surat_al_jam_fi_al_safar.q.ar
 text:salah.b135salaha.surat_al_jam_fi_al_safar.q.en
 text:salah.b135salaha.surat_al_jam_fi_al_safar.title.ar
 text:salah.b135salaha.surat_al_jam_fi_al_safar.title.en
+text:salah.b135salaha.travel_type.name.ar
+text:salah.b135salaha.travel_type.name.en
+text:salah.b135salaha.travel_type.name.value.any_travel.ar
+text:salah.b135salaha.travel_type.name.value.any_travel.en
+text:salah.b135salaha.travel_type.name.value.mubah_and_qurba.ar
+text:salah.b135salaha.travel_type.name.value.mubah_and_qurba.en
+text:salah.b135salaha.travel_type.name.value.qurba_only.ar
+text:salah.b135salaha.travel_type.name.value.qurba_only.en
 text:salah.b137salaha.chosen_form.name.ar
 text:salah.b137salaha.chosen_form.name.en
 text:salah.b137salaha.chosen_form.name.value.dhat_al_riqa_marfu.ar
@@ -10156,6 +10218,20 @@ text:salah.b147salaha.al_sahu_an_ittiba_al_imam_fi_al_ruku.q.ar
 text:salah.b147salaha.al_sahu_an_ittiba_al_imam_fi_al_ruku.q.en
 text:salah.b147salaha.al_sahu_an_ittiba_al_imam_fi_al_ruku.title.ar
 text:salah.b147salaha.al_sahu_an_ittiba_al_imam_fi_al_ruku.title.en
+text:salah.b147salaha.masbuq_make_up_nature.name.ar
+text:salah.b147salaha.masbuq_make_up_nature.name.en
+text:salah.b147salaha.masbuq_make_up_nature.name.value.bina_totally.ar
+text:salah.b147salaha.masbuq_make_up_nature.name.value.bina_totally.en
+text:salah.b147salaha.masbuq_make_up_nature.name.value.qada_sayings_bina_actions.ar
+text:salah.b147salaha.masbuq_make_up_nature.name.value.qada_sayings_bina_actions.en
+text:salah.b147salaha.masbuq_make_up_nature.name.value.qada_totally.ar
+text:salah.b147salaha.masbuq_make_up_nature.name.value.qada_totally.en
+text:salah.b147salaha.num_takbirat.name.ar
+text:salah.b147salaha.num_takbirat.name.en
+text:salah.b147salaha.num_takbirat.name.value.one_takbir.ar
+text:salah.b147salaha.num_takbirat.name.value.one_takbir.en
+text:salah.b147salaha.num_takbirat.name.value.two_takbirs.ar
+text:salah.b147salaha.num_takbirat.name.value.two_takbirs.en
 text:salah.b147salaha.qada_al_masbuq_lima_fatahu.q.ar
 text:salah.b147salaha.qada_al_masbuq_lima_fatahu.q.en
 text:salah.b147salaha.qada_al_masbuq_lima_fatahu.title.ar
@@ -10164,6 +10240,14 @@ text:salah.b147salaha.takbirat_ad_dukhul_wa_al_imam_raki.q.ar
 text:salah.b147salaha.takbirat_ad_dukhul_wa_al_imam_raki.q.en
 text:salah.b147salaha.takbirat_ad_dukhul_wa_al_imam_raki.title.ar
 text:salah.b147salaha.takbirat_ad_dukhul_wa_al_imam_raki.title.en
+text:salah.b147salaha.timing_of_following.name.ar
+text:salah.b147salaha.timing_of_following.name.en
+text:salah.b147salaha.timing_of_following.name.value.before_raising_from_next_ruku.ar
+text:salah.b147salaha.timing_of_following.name.value.before_raising_from_next_ruku.en
+text:salah.b147salaha.timing_of_following.name.value.before_standing_for_next_rakah.ar
+text:salah.b147salaha.timing_of_following.name.value.before_standing_for_next_rakah.en
+text:salah.b147salaha.timing_of_following.name.value.missed_ruku_completely.ar
+text:salah.b147salaha.timing_of_following.name.value.missed_ruku_completely.en
 text:salah.b149salaha.caught_rakah.name.ar
 text:salah.b149salaha.caught_rakah.name.en
 text:salah.b149salaha.idrak_aljumuah.q.ar
@@ -10328,6 +10412,14 @@ text:salah.b158salahb.sifat_al_witr.q.ar
 text:salah.b158salahb.sifat_al_witr.q.en
 text:salah.b158salahb.sifat_al_witr.title.ar
 text:salah.b158salahb.sifat_al_witr.title.en
+text:salah.b158salahb.witr_form.name.ar
+text:salah.b158salahb.witr_form.name.en
+text:salah.b158salahb.witr_form.name.value.one_rakah.ar
+text:salah.b158salahb.witr_form.name.value.one_rakah.en
+text:salah.b158salahb.witr_form.name.value.three_connected.ar
+text:salah.b158salahb.witr_form.name.value.three_connected.en
+text:salah.b158salahb.witr_form.name.value.three_separated.ar
+text:salah.b158salahb.witr_form.name.value.three_separated.en
 text:salah.b15wudu.is_tahir_upon_wearing.name.ar
 text:salah.b15wudu.is_tahir_upon_wearing.name.en
 text:salah.b15wudu.jawrab_type.name.ar
@@ -10856,6 +10948,8 @@ text:salah.b21wudu.used_water_purification.q.ar
 text:salah.b21wudu.used_water_purification.q.en
 text:salah.b21wudu.used_water_purification.title.ar
 text:salah.b21wudu.used_water_purification.title.en
+text:salah.b23wudu.is_dog_leftover.name.ar
+text:salah.b23wudu.is_dog_leftover.name.en
 text:salah.b23wudu.su_r_al_kalb_wa_taharatuhu.q.ar
 text:salah.b23wudu.su_r_al_kalb_wa_taharatuhu.q.en
 text:salah.b23wudu.su_r_al_kalb_wa_taharatuhu.title.ar
@@ -11126,6 +11220,10 @@ text:salah.b40ghusl.max_nifas_duration.q.ar
 text:salah.b40ghusl.max_nifas_duration.q.en
 text:salah.b40ghusl.max_nifas_duration.title.ar
 text:salah.b40ghusl.max_nifas_duration.title.en
+text:salah.b40ghusl.method.name.ar
+text:salah.b40ghusl.method.name.en
+text:salah.b40ghusl.method.name.value.talfeeq_blood_days.ar
+text:salah.b40ghusl.method.name.value.talfeeq_blood_days.en
 text:salah.b40ghusl.min_nifas_duration.q.ar
 text:salah.b40ghusl.min_nifas_duration.q.en
 text:salah.b40ghusl.min_nifas_duration.title.ar
@@ -12332,9 +12430,11 @@ var:salah.b133salaha.hindered_without_stay_intent
 var:salah.b133salaha.intended_stay_duration
 var:salah.b133salaha.is_outside_arafah_muzdalifah
 var:salah.b133salaha.location_and_occasion
+var:salah.b135salaha.al_jam_manner
 var:salah.b135salaha.hadhar_no_udhr_permission
 var:salah.b135salaha.jadd_al_sayr_condition
 var:salah.b135salaha.rain_jam_timing
+var:salah.b135salaha.travel_type
 var:salah.b137salaha.chosen_form
 var:salah.b137salaha.delay_to_safety
 var:salah.b137salaha.illness_condition
@@ -12357,6 +12457,9 @@ var:salah.b143salaha.present_time_status
 var:salah.b145salaha.action_on_remembering
 var:salah.b145salaha.joining_stage
 var:salah.b145salaha.takbir_form
+var:salah.b147salaha.masbuq_make_up_nature
+var:salah.b147salaha.num_takbirat
+var:salah.b147salaha.timing_of_following
 var:salah.b149salaha.caught_rakah
 var:salah.b149salaha.musafir_itmam_khalf_muqim.caught_rakah
 var:salah.b149salaha.sujud_sahw_follow_imam.caught_rakah
@@ -12374,6 +12477,7 @@ var:salah.b155salaha.sujud_timing
 var:salah.b157salaha.al_amal_al_wajib
 var:salah.b157salaha.istinkah
 var:salah.b157salaha.wujud_zann_ghalib
+var:salah.b158salahb.witr_form
 var:salah.b15wudu.is_tahir_upon_wearing
 var:salah.b15wudu.jawrab_type
 var:salah.b15wudu.kharq_type
@@ -12428,6 +12532,7 @@ var:salah.b19wudu.impurity_altered_water
 var:salah.b19wudu.is_cooked
 var:salah.b19wudu.water_amount
 var:salah.b21wudu.subject_type
+var:salah.b23wudu.is_dog_leftover
 var:salah.b25wudu.excreted_substance
 var:salah.b25wudu.exit_place
 var:salah.b25wudu.fluid_type
@@ -12455,6 +12560,7 @@ var:salah.b36ghusl.saw_fluid
 var:salah.b36ghusl.with_pleasure
 var:salah.b38ghusl.amount_of_recitation
 var:salah.b38ghusl.state_of_person
+var:salah.b40ghusl.method
 var:salah.b42ghusl.blood_changed_to_menses
 var:salah.b42ghusl.following_blood
 var:salah.b42ghusl.habitual_sign
