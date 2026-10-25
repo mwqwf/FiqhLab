@@ -161,7 +161,8 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn("next=$((CHAIN - 1))", step)
         self.assertIn("-f chain=\"$next\"", step)
         self.assertIn("-f step=extract", step)
-        self.assertIn("-f step=books -f chain=", step)   # D-180: والكتبُ بعد انتهاء الاستخراج — لا خطوةَ ثالثة
+        self.assertIn("-f step=books -f chain=", step)   # D-180: والكتبُ بعد انتهاء الاستخراج
+        self.assertIn("-f step=repair -f pack=", step)   # D-182: والإصلاحُ بينهما — لا خطوةَ رابعة
         self.assertNotIn("step=critical", step)
         self.assertIn("actions: write", self.wf)
 
@@ -172,7 +173,7 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn("books next", x)
         self.assertEqual(2, x.count("books next"))            # قبل الاستخراج (احتياطاً للقطع) وبعده (طازجاً)
         self.assertIn('timeout --signal=INT --kill-after=20 "$X_HARD"', x)
-        self.assertEqual(2, self.sh.count("chain.env\""))     # يكتبه الاستخراجُ وخطُّ الكتب (D-180) لا غيرُهما
+        self.assertEqual(3, self.sh.count("chain.env\""))     # يكتبه الاستخراجُ والإصلاحُ وخطُّ الكتب (D-180/D-182) لا غيرُها
         self.assertIn("raw/chain.env", (ROOT / "factory" / "store" / ".gitignore").read_text(encoding="utf-8"))
 
     def test_checkout_uses_main_head_at_run_time(self):
@@ -186,4 +187,10 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn('timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1140}" bash', b)
         self.assertIn("printf 'step=books\\n' > \"$chain_env\"", b)
         self.assertIn("books mark-done", (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8"))
+
+    def test_repair_step_has_deadline_and_chains(self):
+        b = self.sh[self.sh.index("if want repair"):]
+        b = b[:b.index("\nfi\n")]
+        self.assertIn('"--deadline=${FIQHLAB_X_DEADLINE:-960}"', b)
+        self.assertIn("printf 'step=repair\\npack=%s\\n'", b)
 
