@@ -56,6 +56,7 @@ claim:065b3c6ac61392e0
 claim:066b508ce99e1c3f
 claim:070faf1ad5e9f463
 claim:071d87ca9fce4394
+claim:07476f2dbefaac02
 claim:0759239ed053e19b
 claim:07ed611d0727b68a
 claim:07f8d3362caed626
@@ -399,11 +400,13 @@ claim:366830cca78a3abd
 claim:367437cdd5264dfe
 claim:368862da8694dda8
 claim:36a3bb065a61e2ef
+claim:36c604eb50a416ca
 claim:3746299f23fca838
 claim:37592dc63a83582b
 claim:3784c35c698399cc
 claim:37870f589ecce1e5
 claim:378e1597e89655a0
+claim:37a6cea145908811
 claim:37b4d5097ed19335
 claim:37bc85515edbe6ad
 claim:37ccbed90cdf24a8
@@ -685,6 +688,7 @@ claim:5d2bfa00ac7552fe
 claim:5d309e7456acb4ee
 claim:5d36a8aa7085b6f8
 claim:5d3d0e637bbf7900
+claim:5d41ea3539276067
 claim:5dae2d00aabde37b
 claim:5dc8ea6be612b6e6
 claim:5dee3fe9e5f606b7
@@ -745,6 +749,7 @@ claim:664e996f213c0e14
 claim:6661b8c41f19672a
 claim:668db0ec0faeaa5b
 claim:66967757f7d4d05f
+claim:66a4fe7ec3f02a16
 claim:66cc7ab4d9072c79
 claim:66f3574d639ae783
 claim:671b9a379704a3ec
@@ -847,6 +852,7 @@ claim:71d97ad4f1a64925
 claim:71dc21f8a2de8bc0
 claim:7219232faac0717e
 claim:727b1cb528df6bc8
+claim:72d8f6e6e2adf472
 claim:72df06598031722a
 claim:72f053738415628d
 claim:730dbda02d8947c1
@@ -1068,6 +1074,7 @@ claim:8f9098c5fa180ab5
 claim:8fb3275a98819cf6
 claim:8fc19cdf40a5a84d
 claim:8fcd64e919eca266
+claim:8ff0425dd59977af
 claim:8ffae06657bbcd2e
 claim:8ffc30e58fb94b4a
 claim:902a792317fb222d
@@ -1130,6 +1137,7 @@ claim:973910233b7b7c54
 claim:9770a581e07c80d1
 claim:978c3e597c27b52c
 claim:978ff477f3bbb998
+claim:9794d1b766c47b3a
 claim:979655e867c55d54
 claim:97b22792e496e840
 claim:97b6689ca523e131
@@ -1438,6 +1446,7 @@ claim:be0e7456fa004379
 claim:be212090f25cccf1
 claim:be2ff85b199ed53c
 claim:be42ae0dc7bfdb39
+claim:be5969dc753fa97b
 claim:bea3084ea677b2d5
 claim:bec9817f5d5aea73
 claim:bed100c11dbbf767
@@ -1456,6 +1465,7 @@ claim:bfe79b1f99795b77
 claim:c00a099516602abd
 claim:c01e996610e5f6c5
 claim:c042da2ac5a4fec8
+claim:c062741b92949bd0
 claim:c077e98f8a64e8ff
 claim:c086d1e45198a60e
 claim:c08cab1dba426890
@@ -1518,6 +1528,7 @@ claim:c71a5116ef34e66b
 claim:c767c27558326a16
 claim:c76c5a2bd35f3028
 claim:c7796ef2e06f0200
+claim:c7bc2fc7cc01c746
 claim:c7c67bc4edf5ff6c
 claim:c7db25d8394cfd84
 claim:c7f18cf3e3fe7807
@@ -1597,6 +1608,7 @@ claim:d21840b51272e157
 claim:d21a0e96b8b27043
 claim:d224062dfa650b10
 claim:d232f9dfca91ba8e
+claim:d2738c23a22c9799
 claim:d28647cb61b4704b
 claim:d29f0f29875025b7
 claim:d2b2d01aaba914d4
@@ -1729,6 +1741,7 @@ claim:e423b14fe6799a75
 claim:e43f11e670f6f950
 claim:e487a8af0c9fcacc
 claim:e4c9779dce6fae67
+claim:e508a44ea5b59a17
 claim:e53fe267772699bd
 claim:e55a6750e4658479
 claim:e55de3f1e50d5324
@@ -1758,6 +1771,7 @@ claim:e7c3ea755d2ab714
 claim:e7ef7527df35a71c
 claim:e803d96de5548551
 claim:e8c8fb9cad30ae19
+claim:e8f588154f294d59
 claim:e9004035d527d7be
 claim:e9128e7bfb5bf841
 claim:e91ab1b58c1e2acf
@@ -1857,6 +1871,7 @@ claim:f483c48957bf9cb2
 claim:f4a0322a30b726b9
 claim:f4b37fcc20441865
 claim:f4b597d06f6daa36
+claim:f4d52cf493c4e200
 claim:f4dcefd03954617f
 claim:f5297adc9e8a8997
 claim:f52bc409ff1b60e6
@@ -1896,6 +1911,7 @@ claim:f8a8f0dba798a32b
 claim:f8de08b2ff379c1b
 claim:f9510ca9810fc9cc
 claim:f97bca6958581774
+claim:f98fb63d3c9e474c
 claim:f9b555d83c5bedd5
 claim:f9be90e100aeef69
 claim:f9c738d41e718715
@@ -1924,6 +1940,7 @@ claim:fdedcb3d9fd92226
 claim:fe1e79910448043c
 claim:fe1ebfe942f606a8
 claim:fe264bf492b30858
+claim:fe49e96bb7f302a3
 claim:fe6336e14cb0851b
 claim:fe80f0dabac45bec
 claim:fe96d704540666da
@@ -2011,6 +2028,7 @@ loc:021174d9379985aa
 loc:02224024da3f2597
 loc:022dca93f4f10ee1
 loc:0243212f5b73c917
+loc:025f3d0811e49e9b
 loc:0264f8a812497cb7
 loc:02c0a189ef514603
 loc:02c5c0ed8f8b0d1b
@@ -2124,6 +2142,7 @@ loc:17e392b299a6ef57
 loc:184af5b298c20360
 loc:1894ad38bbae64ef
 loc:18d8719c623a60d2
+loc:18d95f4ac0b1986e
 loc:18ea67744f576954
 loc:191f8ed107452372
 loc:191fef5e22ce2b33
@@ -2275,6 +2294,7 @@ loc:361f5c88965cc33f
 loc:36401f24b79662c1
 loc:366bb10ea7416652
 loc:36847db13724e772
+loc:36d1424824810edc
 loc:36db05e6ce463db3
 loc:37660d4bf315a2c2
 loc:378a3e9f5646a741
@@ -2303,6 +2323,7 @@ loc:3b289de3d175c8bb
 loc:3b2da1242823e66b
 loc:3bac6770d807d644
 loc:3bd036e3ebc87cfb
+loc:3c20133d2dd946cc
 loc:3c3521d9626dde7f
 loc:3c402e45a0488849
 loc:3c54fd7d19f825a8
@@ -2468,6 +2489,7 @@ loc:59faecddfafcdacd
 loc:5a70722c767d0f50
 loc:5a80fef3e7d816ac
 loc:5aa7b2e6af4b88f4
+loc:5abb548968a00273
 loc:5adafcd08284a330
 loc:5b0deb093e4ed7e4
 loc:5b8070f6f11dcb25
@@ -2524,6 +2546,7 @@ loc:651ee038fe28d40f
 loc:6543e11c0d1ef52c
 loc:6544d6604681e14d
 loc:655c303184cb7d3d
+loc:656f6e512ab5c769
 loc:65d2507b25789656
 loc:65d3e2fbf135f360
 loc:65d9030045d786ca
@@ -2823,6 +2846,7 @@ loc:9c60a3a3dc52407c
 loc:9c8c6952dccb8351
 loc:9c9600fb550f7c60
 loc:9ce96566a5e2ea82
+loc:9cf22c01009b4e9d
 loc:9d48645823ab9b30
 loc:9d7eb914141dff3b
 loc:9db671e0151e130e
@@ -2856,6 +2880,7 @@ loc:a4b825f5321c5082
 loc:a4fc417b72fdf0c1
 loc:a4fda05c4953783c
 loc:a5240e4806f3c360
+loc:a5370b7cb8a5d53f
 loc:a58734715a19b90b
 loc:a5a7607308c218db
 loc:a5e1a6b4797dee6e
@@ -2969,8 +2994,10 @@ loc:bc24ab415197e999
 loc:bc833b301ae3339c
 loc:bcad9829a969b4e6
 loc:bcb5c564a4e64961
+loc:bcbd52e4ef3fa942
 loc:bcd6411f8f9ddd6d
 loc:bcf632e15938eb48
+loc:bd10f23ed732bc1f
 loc:bd7e223cea205b51
 loc:bd82764ad7fcf336
 loc:bdb8b2dc74218add
@@ -2995,6 +3022,7 @@ loc:c1ff671c00bd4d1d
 loc:c250af08b6a98541
 loc:c267f0afbdad4a0d
 loc:c2b8a46ab44c24f6
+loc:c2d6a4487397efcf
 loc:c2e3ccc504799c58
 loc:c2e5ee77e3bf20d7
 loc:c30410f01cf37260
@@ -3250,15 +3278,18 @@ loc:f0df1fbc629a6ca3
 loc:f0e65f079d6777c4
 loc:f0f134ed58b7df39
 loc:f1383c5d4e9ea86a
+loc:f1400d0d3728fd60
 loc:f142d86ddb7394e4
 loc:f19ef0eee7849c9e
 loc:f24edb3d0486240f
 loc:f2563fe3ba13f501
 loc:f2bab5bc0db41359
 loc:f2c9d7ac843f22ad
+loc:f2cbe9b93feb0b31
 loc:f2f902d766569cc6
 loc:f33c5469a150292c
 loc:f33ea426f22946f1
+loc:f381a3f2be9ee731
 loc:f38715c2ee3ea98d
 loc:f3e5b03d7026daaf
 loc:f411984ed059e87d
@@ -3274,6 +3305,7 @@ loc:f5e836f20aa8b17b
 loc:f60d6b58fbfa8a41
 loc:f669bf5035a7cedb
 loc:f67112ac6ac382ba
+loc:f6992e2077647b42
 loc:f6aa2741e0320335
 loc:f6ad29d127253c61
 loc:f70c848f0d5b50d0
@@ -3626,6 +3658,11 @@ masala:salah.b115salaha.single_follower_position
 masala:salah.b115salaha.takbir_imam_timing
 masala:salah.b115salaha.two_followers_position
 masala:salah.b115salaha.woman_follower_position
+masala:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum
+masala:salah.b117salaha.following_imam_general_rule
+masala:salah.b117salaha.isra_to_mosque_on_iqamah
+masala:salah.b117salaha.ruku_before_reaching_row
+masala:salah.b117salaha.time_of_standing_for_iqamah
 masala:salah.b11wudu.dukhul_al_ka_bayn_fi_al_ghasl
 masala:salah.b11wudu.hukm_mash_al_udhunayn
 masala:salah.b11wudu.taharat_al_rijlayn
@@ -4919,6 +4956,21 @@ qawl:salah.b115salaha.two_followers_position.maliki
 qawl:salah.b115salaha.two_followers_position.other
 qawl:salah.b115salaha.two_followers_position.shafii
 qawl:salah.b115salaha.woman_follower_position.other
+qawl:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.hanafi
+qawl:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.maliki
+qawl:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.other
+qawl:salah.b117salaha.following_imam_general_rule.other
+qawl:salah.b117salaha.isra_to_mosque_on_iqamah.other
+qawl:salah.b117salaha.isra_to_mosque_on_iqamah.other.2
+qawl:salah.b117salaha.ruku_before_reaching_row.hanafi
+qawl:salah.b117salaha.ruku_before_reaching_row.hanafi.2
+qawl:salah.b117salaha.ruku_before_reaching_row.maliki
+qawl:salah.b117salaha.ruku_before_reaching_row.shafii
+qawl:salah.b117salaha.time_of_standing_for_iqamah.maliki
+qawl:salah.b117salaha.time_of_standing_for_iqamah.other
+qawl:salah.b117salaha.time_of_standing_for_iqamah.other.2
+qawl:salah.b117salaha.time_of_standing_for_iqamah.other.3
+qawl:salah.b117salaha.time_of_standing_for_iqamah.other.4
 qawl:salah.b11wudu.dukhul_al_ka_bayn_fi_al_ghasl.other
 qawl:salah.b11wudu.hukm_mash_al_udhunayn.hanafi
 qawl:salah.b11wudu.hukm_mash_al_udhunayn.other
@@ -5433,6 +5485,8 @@ sabab:salah.b115salaha.fath_ala_al_imam
 sabab:salah.b115salaha.imam_standing_height
 sabab:salah.b115salaha.takbir_imam_timing
 sabab:salah.b115salaha.two_followers_position
+sabab:salah.b117salaha.isra_to_mosque_on_iqamah
+sabab:salah.b117salaha.ruku_before_reaching_row
 sabab:salah.b11wudu.dukhul_al_ka_bayn_fi_al_ghasl
 sabab:salah.b11wudu.hukm_mash_al_udhunayn
 sabab:salah.b11wudu.taharat_al_rijlayn
@@ -7966,6 +8020,32 @@ text:salah.b115salaha.woman_follower_position.q.ar
 text:salah.b115salaha.woman_follower_position.q.en
 text:salah.b115salaha.woman_follower_position.title.ar
 text:salah.b115salaha.woman_follower_position.title.en
+text:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.q.ar
+text:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.q.en
+text:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.title.ar
+text:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.title.en
+text:salah.b117salaha.entrant_status.name.ar
+text:salah.b117salaha.entrant_status.name.en
+text:salah.b117salaha.entrant_status.name.value.group.ar
+text:salah.b117salaha.entrant_status.name.value.group.en
+text:salah.b117salaha.entrant_status.name.value.individual.ar
+text:salah.b117salaha.entrant_status.name.value.individual.en
+text:salah.b117salaha.following_imam_general_rule.q.ar
+text:salah.b117salaha.following_imam_general_rule.q.en
+text:salah.b117salaha.following_imam_general_rule.title.ar
+text:salah.b117salaha.following_imam_general_rule.title.en
+text:salah.b117salaha.isra_to_mosque_on_iqamah.q.ar
+text:salah.b117salaha.isra_to_mosque_on_iqamah.q.en
+text:salah.b117salaha.isra_to_mosque_on_iqamah.title.ar
+text:salah.b117salaha.isra_to_mosque_on_iqamah.title.en
+text:salah.b117salaha.ruku_before_reaching_row.q.ar
+text:salah.b117salaha.ruku_before_reaching_row.q.en
+text:salah.b117salaha.ruku_before_reaching_row.title.ar
+text:salah.b117salaha.ruku_before_reaching_row.title.en
+text:salah.b117salaha.time_of_standing_for_iqamah.q.ar
+text:salah.b117salaha.time_of_standing_for_iqamah.q.en
+text:salah.b117salaha.time_of_standing_for_iqamah.title.ar
+text:salah.b117salaha.time_of_standing_for_iqamah.title.en
 text:salah.b11wudu.dukhul_al_ka_bayn_fi_al_ghasl.q.ar
 text:salah.b11wudu.dukhul_al_ka_bayn_fi_al_ghasl.q.en
 text:salah.b11wudu.dukhul_al_ka_bayn_fi_al_ghasl.title.ar
@@ -9570,6 +9650,7 @@ var:salah.b115salaha.is_wajib
 var:salah.b115salaha.position
 var:salah.b115salaha.side
 var:salah.b115salaha.takbir_timing
+var:salah.b117salaha.entrant_status
 var:salah.b13wudu.has_excuse_or_forgetfulness
 var:salah.b13wudu.khoff_part
 var:salah.b13wudu.travel_state
