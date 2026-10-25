@@ -1,20 +1,19 @@
-# خلاصةُ شوط 2026-10-25 07:50Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-25 08:09Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
 - (1) استخراج src:bidayat-al-mujtahid > كتاب الصلاة (حزمة salah) على 1 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 53
+- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في salah: 54
 - → python -m fiqhlab_factory.repair values salah
 ```
 ✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
 ```
-- الشوطُ التالي في السلسلة: kitab=كتاب الصلاة remaining=26 
+- الشوطُ التالي في السلسلة: kitab=كتاب الصلاة remaining=25 
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p103salaha: {'masail': 4, 'aqwal': 22, 'snapped': 22, 'rejected_excerpt': 19, 'agreed': 2, 'disputed': 1, 'sabab': 1}
-✓ bidayat_al_mujtahid.p105salaha: {'masail': 8, 'aqwal': 40, 'snapped': 39, 'rejected_excerpt': 26, 'agreed': 13, 'disputed': 1, 'sabab': 2}
-⏱ المهلة 1080ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p107salaha (أطول قطعة 728ث)
-تبقّى من كتاب الصلاة: 26 قطعة
-{'masail': 8, 'aqwal': 40, 'snapped': 39, 'rejected_excerpt': 26, 'agreed': 13, 'disputed': 1, 'sabab': 2, 'remaining': 26}
+✓ bidayat_al_mujtahid.p107salaha: {'masail': 8, 'aqwal': 17, 'snapped': 17, 'rejected_excerpt': 7, 'agreed': 5, 'disputed': 5, 'sabab': 2}
+⏱ المهلة 1080ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p109salaha (أطول قطعة 767ث)
+تبقّى من كتاب الصلاة: 25 قطعة
+{'masail': 8, 'aqwal': 17, 'snapped': 17, 'rejected_excerpt': 7, 'agreed': 5, 'disputed': 5, 'sabab': 2, 'remaining': 25}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
