@@ -197,7 +197,7 @@ def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     return "R2" if len(authors) >= 2 else "R1"
 
 
-GENERIC_HOLDER = re.compile(r"^(?:ال)?(?:قوم|فريق|طائفة|جماعة|بعض|اخرون|آخرون|غيرهم|ناس)(?:\s|$|،)")
+GENERIC_HOLDER = re.compile(r"^(?:ال)?(?:قوم|فريق|طائفة|جماعة|بعض|بعضهم|منهم|اخرون|آخرون|غيرهم|ناس)(?:\s|$|،)")
 
 
 def consistency(c: Corpus) -> list[str]:
