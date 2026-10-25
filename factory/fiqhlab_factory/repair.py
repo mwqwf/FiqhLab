@@ -61,11 +61,31 @@ def _flush_queue(qpath: Path, fixed: set[str]) -> None:
         qpath.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
 
 
-def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
+STRAY = "شرط يقرأ متغيّراً ليس من المسألة"
+
+
+def pending_targets(pack: str) -> list[dict]:
+    """بنودُ «الشرط الشارد» للحزمة في الطابور — تقرؤها السلسلةُ لتقرّر شوطَ `repair` التالي (D-182)."""
+    return [r for r in _queue_rows(ROOT / "qa" / "review_queue.jsonl")
+            if r.get("why") == STRAY and r.get("qawl", "").startswith(f"qawl:{pack}.")]
+
+
+def kitab_of_chunk(chunk_rows: list[dict], default: str | None) -> str | None:
+    """كتابُ القطعة من `path[0]` لمواضعها (الفرائض كانت كتاباً واحداً مثبّتاً؛ حزمةُ الصلاة كتبٌ عدّة — D-177)."""
+    for r in chunk_rows:
+        if r.get("entity") == "Locus" and r.get("path"):
+            return r["path"][0]
+    return default
+
+
+def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
+    """`kitab=None` ⇐ كتابُ كلّ قطعةٍ من مواضعها. `deadline` بالثواني ⇐ توقّفٌ نظيفٌ بين المسائل (يُستأنف بالشوط التالي)."""
+    import time
+    t0 = time.monotonic()
     root = ROOT / "claims" / pack
     qpath = ROOT / "qa" / "review_queue.jsonl"
     rows = _queue_rows(qpath)
-    targets = [r for r in rows if r.get("why") == "شرط يقرأ متغيّراً ليس من المسألة" and r.get("qawl", "").startswith(f"qawl:{pack}.")]
+    targets = [r for r in rows if r.get("why") == STRAY and r.get("qawl", "").startswith(f"qawl:{pack}.")]
     if not targets:
         print("✓ لا بند من هذا الصنف")
         return {}
@@ -82,16 +102,22 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
 
     _loaded: dict[str, dict] = {}
 
-    def store_of(stem: str) -> dict:
-        """(pages, page_text, title, source_id) لمصدر القطعة، يُحمَّل مرّةً."""
-        if stem not in _loaded:
+    _segs: dict[str, list[dict]] = {}
+
+    def store_of(stem: str, book: str | None = None) -> dict:
+        """(pages, page_text, title, source_id) لمصدر القطعة وكتابها، يُحمَّل مرّةً."""
+        book = book or kitab or "كتاب الفرائض"
+        key = f"{stem}|{book}"
+        if key not in _loaded:
             s = sources[stem]
             # ⛔ متنُ المؤلف في هذا الكتاب وحدَه (‏`path[0]`)، لا المخزنُ كلُّه: كانت التصفيةُ بحقلٍ
             #    `kitab` لا وجود له، فيُلصق المقتطف بالشرح الكبير أو بكتابٍ آخر في الصفحة نفسها.
-            pg = pages_of(load_store(s["id"]), kitab)
-            _loaded[stem] = {"pages": pg, "title": s["title"], "source_id": s["id"],
-                             "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
-        return _loaded[stem]
+            if stem not in _segs:
+                _segs[stem] = load_store(s["id"])
+            pg = pages_of(_segs[stem], book)
+            _loaded[key] = {"pages": pg, "title": s["title"], "source_id": s["id"],
+                            "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
+        return _loaded[key]
     ext, ver = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
 
     # القول يُعرف مسألته من معرّفه: qawl:<pack>.b<page>.<masala>.<madhhab>[.n]
@@ -105,7 +131,14 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
 
     stats = {"masail": 0, "declared": 0, "fixed": 0, "agreed": 0, "disputed": 0, "failed": 0}
     fixed_qawls: set[str] = set()
+    done_masail = 0
     for mid, items in sorted(by_masala.items()):
+        if deadline and time.monotonic() - t0 > deadline:
+            left = len(by_masala) - done_masail
+            print(f"⏱ المهلة {int(deadline)}ث: توقّفٌ نظيفٌ — بقيت {left} مسألة للشوط التالي", flush=True)
+            stats["remaining_masail"] = left
+            break
+        done_masail += 1
         disputes: list[dict] = []
         page = int(mid.split(".b", 1)[1].split(".", 1)[0])
         f = next((p for p in sorted(root.glob("*.jsonl")) if f'"{mid}"' in p.read_text(encoding="utf-8")), None)
@@ -113,6 +146,7 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
             stats["failed"] += len(items)
             continue
         chunk_rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        chunk_kitab = kitab_of_chunk(chunk_rows, kitab)
         masala = next((r for r in chunk_rows if r.get("entity") == "Masala" and r.get("id") == mid), None)
         if masala is None:
             stats["failed"] += len(items)
@@ -128,7 +162,7 @@ def repair(pack: str, kitab: str = "كتاب الفرائض") -> dict:
         question = next((r.get("body", "") for r in chunk_rows
                          if r.get("entity") == "Text" and r.get("key") == masala.get("question_key", "")
                          and r.get("lang") == "ar"), "")
-        st = store_of(f.stem.rsplit(".p", 1)[0])      # مصدرُ القطعة من اسم ملفّها
+        st = store_of(f.stem.rsplit(".p", 1)[0], chunk_kitab)      # مصدرُ القطعة من اسم ملفّها، وكتابُها من مواضعها
         pages, page_text, title, source_id = st["pages"], st["page_text"], st["title"], st["source_id"]
         text = "\n".join(s["text"] for s in pages.get(page, []))[:6000]
         got = None
@@ -341,7 +375,12 @@ def main(argv: list[str] | None = None) -> int:
     if a[0] == "values":                      # ملءُ نصوص قيم المتغيّرات المعدودة (INV-11)
         repair_values(a[1])
         return 0
-    repair(a[0], *a[1:2])
+    if a[0] == "pending":                     # عددُ بنود الشرط الشارد للحزمة — تقرؤه السلسلة (D-182)
+        print(len(pending_targets(a[1])))
+        return 0
+    opts = {x.split("=", 1)[0]: x.split("=", 1)[1] for x in a if x.startswith("--")}
+    pos = [x for x in a if not x.startswith("--")]
+    repair(pos[0], pos[1] if len(pos) > 1 else None, deadline=float(opts.get("--deadline", 0) or 0))
     return 0
 
 

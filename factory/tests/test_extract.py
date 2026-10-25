@@ -48,3 +48,12 @@ class NormalizeVariablesTest(unittest.TestCase):
         self.assertEqual([], normalize_variables(None))
         self.assertEqual([], normalize_variables("x"))
 
+
+class RepairKitabTest(unittest.TestCase):
+    def test_kitab_of_chunk_reads_locus_path(self):
+        from fiqhlab_factory.repair import kitab_of_chunk
+        rows = [{"entity": "Masala", "id": "m"}, {"entity": "Locus", "path": ["كتاب الغسل", "باب"], "page": 40}]
+        self.assertEqual("كتاب الغسل", kitab_of_chunk(rows, "كتاب الفرائض"))
+        self.assertEqual("كتاب الفرائض", kitab_of_chunk([{"entity": "Masala"}], "كتاب الفرائض"))
+        self.assertIsNone(kitab_of_chunk([], None))
+

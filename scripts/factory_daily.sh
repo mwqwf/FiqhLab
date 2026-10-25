@@ -141,6 +141,9 @@ rm -f "$chain_env"
 ( cd "$root/factory" && python -m fiqhlab_factory.books next "$X_PACK" "${FIQHLAB_SCOPE:-}" "$X_CHUNK" ) > "$chain_env" 2>/dev/null || : > "$chain_env"
 if [ -s "$chain_env" ]; then
   note "الشوطُ التالي في السلسلة: $(grep -E '^(kitab|remaining)=' "$chain_env" | tr '\n' ' ')"
+elif [ "$(cd "$root/factory" && python -m fiqhlab_factory.repair pending "$X_PACK" 2>/dev/null || echo 0)" != "0" ]; then
+  # D-182: انتهى استخراجُ الحزمة وفي طابورها شروطٌ شاردة ⇐ `repair` أوّلاً (ثمّ الكتب)
+  printf 'step=repair\npack=%s\n' "$X_PACK" > "$chain_env"; note "لا كتابَ باقياً في الحزمة $X_PACK — السلسلةُ تنتقل إلى الإصلاح (repair)"
 elif [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
   # D-180: انتهى استخراجُ الحزمة فتنتقل السلسلةُ وحدها إلى كتب المذاهب والاختيارات (`books`) ما بقي كتابٌ معلّق
   printf 'step=books\n' > "$chain_env"; note "لا كتابَ باقياً في الحزمة $X_PACK — السلسلةُ تنتقل إلى خطّ الكتب (books)"
@@ -153,8 +156,18 @@ fi
 
 # (1ب) إصلاح «شرطٌ يقرأ متغيّراً ليس من المسألة» (D-045): علّةُ مصنعٍ لا حسمٌ بشريّ
 if want repair; then
-run python -m fiqhlab_factory.repair "$PACK"
+# D-182: مهلةٌ نظيفة بين المسائل (الإصلاحُ نداءان لكلّ قول: 253 قولاً في الصلاة لا تتّسع في شوط)، ثمّ ملفُّ السلسلة:
+#   `repair` ما بقي بندٌ شارد، وإلا `books` ما بقي كتابٌ معلّق — فتجري الحزمةُ كلُّها بلا تدخّل
+run python -m fiqhlab_factory.repair "$PACK" "--deadline=${FIQHLAB_X_DEADLINE:-960}"
 run python -m fiqhlab_factory.trust --reindex
+chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
+if [ "$(cd "$root/factory" && python -m fiqhlab_factory.repair pending "$PACK" 2>/dev/null || echo 0)" != "0" ]; then
+  printf 'step=repair\npack=%s\n' "$PACK" > "$chain_env"; note "الشوطُ التالي في السلسلة: repair ($PACK) — بقيت بنود"
+elif [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
+  printf 'step=books\n' > "$chain_env"; note 'الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)'
+else
+  note 'لا بندَ شارداً ولا كتابَ معلّقاً — تقف السلسلة'
+fi
 fi
 
 # (1ب١) إعادةُ استخراج المقتطفات التي لم تُلصق («غير موجود» و«يعبر عنواناً»)
