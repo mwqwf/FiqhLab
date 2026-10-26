@@ -1,21 +1,21 @@
-# خلاصةُ شوط 2026-10-26 07:46Z — الخطوة: books
+# خلاصةُ شوط 2026-10-26 08:03Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
 - (1ج) خطّ كتب المذاهب
-- الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
+- ⛔ سلسلةُ الكتب توقّفت: لا تقدّم في شوطين متتاليين ({"store": "al-kharshi", "leaves": 11, "at": "2026-10-26T08:11:54Z"}) — تُستأنف يدويّاً بعد قراءة أسطر ✗
 سجلّ الكتب:
 ```
 ✓ books.json: 8 كتاباً بلا خطأ شكل
-2026-10-26 07:46 بدء al-kharshi: الأوراق 193–239 من khrchi-00/khrchi-8.pdf
-✗ الورقة 204 · gemini-3.1-flash-lite · مفتاح 21 بعد 118ث: JSONDecodeError: Unterminated string starting at: line 56 column 13 (char 4729)
-✗ الورقة 204 · gemini-3.1-flash-lite · مفتاح 22 بعد 115ث: JSONDecodeError: Unterminated string starting at: line 56 column 13 (char 4729)
+2026-10-26 08:03 بدء al-kharshi: الأوراق 193–239 من khrchi-00/khrchi-8.pdf
+✗ الورقة 204 · gemini-3.1-flash-lite · مفتاح 21 بعد 128ث: JSONDecodeError: Unterminated string starting at: line 56 column 13 (char 4729)
+✗ الورقة 204 · gemini-3.1-flash-lite · مفتاح 22 بعد 126ث: JSONDecodeError: Unterminated string starting at: line 56 column 13 (char 4729)
 ✗ الورقة 204 · gemini-3.1-flash-lite · مفتاح 23 بعد 127ث: JSONDecodeError: Unterminated string starting at: line 56 column 13 (char 4729)
-✗ الورقة 204 · gemini-3.1-flash-lite · مفتاح 24 بعد 104ث: JSONDecodeError: Unterminated string starting at: line 56 column 13 (char 4729)
+✗ الورقة 204 · gemini-3.1-flash-lite · مفتاح 24 بعد 128ث: JSONDecodeError: Unterminated string starting at: line 56 column 13 (char 4729)
 ✗ الورقة 204 تجاوزت ميزانيتها (420ث) — يُغلق الشوط (D-187)
-2026-10-26 07:54 al-kharshi: قُرئ 11 من 47 ورقة (هذا الشوط: 0)
-2026-10-26 07:54 ⛔ al-kharshi: لا تقدّم في هذا الشوط — انظر أسطر ✗ أعلاه (علامةُ تعثّر)
-2026-10-26 07:54 al-kharshi: لم يكتمل (حصة) — يُستأنف غداً، ولا يُدخل المخزن ناقصاً
-2026-10-26 07:54 ==== انتهى خط الكتب
+2026-10-26 08:11 al-kharshi: قُرئ 11 من 47 ورقة (هذا الشوط: 0)
+2026-10-26 08:11 ⛔ al-kharshi: لا تقدّم في هذا الشوط — انظر أسطر ✗ أعلاه (علامةُ تعثّر)
+2026-10-26 08:11 al-kharshi: لم يكتمل (حصة) — يُستأنف غداً، ولا يُدخل المخزن ناقصاً
+2026-10-26 08:11 ==== انتهى خط الكتب
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
