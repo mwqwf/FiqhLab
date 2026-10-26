@@ -133,6 +133,13 @@ class DailyDefaultsTest(unittest.TestCase):
         pipe = (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8")
         self.assertIn("python -m fiqhlab_factory.books pending", pipe)
         self.assertNotIn("extract faraid", pipe)  # لا بابَ مكتوباً حرفاً في خطّ الكتب
+        # D-189: الإدخالُ بكتاب البند، ولا وسمَ منجزاً إلا بعد استخراجٍ ناجح، ومخزنٌ بلا مقطعٍ من الكتاب تعثّرٌ لا وسم
+        self.assertIn('--kitab="$kitab"', pipe)
+        self.assertIn('if python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab"', pipe)
+        self.assertLess(pipe.index('if python -m fiqhlab_factory.extract'), pipe.index("books mark-done"))
+        self.assertIn('stall "no-kitab"', pipe)
+        self.assertIn('stall "extract"', pipe)
+        self.assertIn('[ "$before_n" -lt "$want" ] && [ "$done_n" -le "$before_n" ]', pipe)
         # ولا خطوةٌ بعد الاستخراج مثبَّتةٌ على الفرائض حرفاً (كانت كذلك فلم يكن لبابٍ جديدٍ طريقٌ إلى الحزمة)
         for step in ("adjudicate faraid", "repair faraid", "reextract faraid", "audit_visual cycle faraid",
                      "ready faraid", "pack faraid", "translate faraid"):

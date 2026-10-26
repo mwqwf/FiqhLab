@@ -2,7 +2,7 @@
 
 المدخل: JSONL من ocr_gemini ({leaf, page_label, body, margin}). المخرج: factory/store/<name>.jsonl
 بمقاطع {path, page, leaf, origin, text}: المتن `author`، والهامش `modern_addition` (D-014: لا يُعدّ متن المؤلف).
-تشغيل: python -m fiqhlab_factory.ingest <name> <ocr_glob...> [--margin=other_work] [--replace]
+تشغيل: python -m fiqhlab_factory.ingest <name> <ocr_glob...> [--margin=other_work] [--kitab=كتاب …] [--replace]
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def long_running_header(line: str) -> bool:
     return bool(LONG_HEADER_RE.search(line.strip()))
 
 
-def heading(line: str, aside_guard: bool = True, long_header: bool = True) -> tuple[str, str] | None:
+def heading(line: str, aside_guard: bool = True, long_header: bool = True, lemma_guard: bool = True) -> tuple[str, str] | None:
     """(kind, title) إن كان السطر عنواناً: kitab لـ«كتاب …»، وbab لما أحاطته أقواس أو نجوم أو زخرفة،
     وheader لرأس الصفحة الجاري (`running_header`، والطويلُ `long_running_header`): يُطوى من النصّ ولا يغيّر المسار.
     `aside_guard=False` = سلوكُ ما قبل إصلاح الاقتباس المقوَّس (`inline_quote`) — لـ`repath` وحده.
@@ -76,6 +76,9 @@ def heading(line: str, aside_guard: bool = True, long_header: bool = True) -> tu
             if running_header(inner):
                 return "header", inner
             if aside_guard and inline_quote(raw):
+                return None
+            # D-189: لمّةُ شرح، أو بيتُ شعرٍ بفاصلةِ شطرَيه «*» (تقاريظُ آخر الخرشي). `lemma_guard=False` لـ`repath` وحده.
+            if lemma_guard and (LEMMA_RE.match(inner) or "*" in inner):
                 return None
             return "bab", inner
     return None
@@ -98,6 +101,9 @@ def running_header(title: str) -> bool:
 
 
 SENTENCE_END = (".", ":", "؟", "?", "!", "»")
+# D-189: في الشروح على المتون يُطبع مطلعُ الجملة المشروحة بين قوسين «(قوله تجعل فريضة الانكار) هذا…» — لمّةٌ لا باب.
+#   الخرشي (98 مقطعاً) صار كلُّه أبواباً من هذا القبيل.
+LEMMA_RE = re.compile(r"^(?:قوله|قولها|قولهم|قال)\b")
 STRUCTURAL_RE = re.compile(r"(?:مسئلة|مسألة|فصل|الفصل|باب|الباب|كتاب|الركن|القول)\b")
 
 
@@ -134,7 +140,8 @@ def page_number(label: str) -> int | None:
 
 def segments(pages: list[dict], margin_origin: str = "modern_addition",
              pinned: dict[int, int] | None = None, quote_guard: bool = True,
-             header_guard: bool = True, aside_guard: bool = True, long_header_guard: bool = True) -> list[dict]:
+             header_guard: bool = True, aside_guard: bool = True, long_header_guard: bool = True,
+             kitab0: str = "مقدمة", lemma_guard: bool = True) -> list[dict]:
     """يحوّل الصفحات المرتبة إلى مقاطع؛ العناوين تغيّر المسار، والمقطع = ما بين عنوانين في الصفحة.
 
     `pinned` = {الورقة: الصفحةُ المطبوعة المتحقَّقة بصرياً} من `qa/repaginate.jsonl` (D-154): تُقدَّم على الإزاحة.
@@ -144,7 +151,9 @@ def segments(pages: list[dict], margin_origin: str = "modern_addition",
     `aside_guard=False` = سلوكُ ما قبل إصلاح الاقتباس المقوَّس (`inline_quote`، ص63 من المغني) — لـ`repath` كذلك.
     `long_header_guard=False` = سلوكُ ما قبل طيّ الرأس الطويل (`long_running_header`) — لـ`repath` كذلك.
     """
-    kitab, bab = "مقدمة", ""
+    # D-189: `kitab0` كتابُ البداية: مدى الأوراق في books.json يُختار بابَ كتابٍ بعينه (الخرشي 193–239 = الفرائض)
+    #   فلا يُنتظر عنوانُ «كتاب …» في أوّله؛ وكان الافتراضُ «مقدمة» يُخفي الكتابَ كلَّه عن الاستخراج (الخرشي وتبيين الحقائق).
+    kitab, bab = kitab0, ""
     out: list[dict] = []
     depth, prev = 0, ""  # القوسُ المفتوح يعبر الأسطرَ والصفحات (تتمّةُ المتن المشروح أوّلَ الصفحة التالية)
     # رقم الصفحة المطبوع يُقرأ خطأً أحياناً، والمجلد قد يضمّ جزأين بترقيمين؛ فالمرجع إزاحة الأغلبية
@@ -173,7 +182,7 @@ def segments(pages: list[dict], margin_origin: str = "modern_addition",
         for line in (p.get("body") or "").splitlines():
             if not line.strip():
                 continue
-            h = heading(line, aside_guard, long_header_guard)
+            h = heading(line, aside_guard, long_header_guard, lemma_guard)
             if h and h[0] == "header" and not header_guard:
                 h = ("bab", h[1])
             # ورأسُ الطبعة على طرف السطر لا يكون تتمّةَ قوس («المغني والشرح الكبير) فروع في ميراث المفقود» ص207
@@ -210,13 +219,14 @@ def main(argv: list[str]) -> int:
     # --margin=other_work: الهامش كتاب آخر (مثل الشرح الكبير تحت المغني)، لا إضافة محقق؛ ولا يُنسب إلى المصدر في الحالين
     margin_origin = next((a.split("=", 1)[1] for a in argv if a.startswith("--margin=")), "modern_addition")
     replace = "--replace" in argv
-    argv = [a for a in argv if not a.startswith("--margin=") and a != "--replace"]
+    kitab0 = next((a.split("=", 1)[1] for a in argv if a.startswith("--kitab=")), "مقدمة")
+    argv = [a for a in argv if not a.startswith(("--margin=", "--kitab=")) and a != "--replace"]
     name, patterns = argv[0], argv[1:]
     pages = [json.loads(ln) for pat in patterns for f in glob.glob(pat)
              for ln in Path(f).read_text(encoding="utf-8").splitlines() if ln.strip()]
     pages = [{**p, **shape(p)} for p in pages]  # سطور قديمة قبل توحيد الشكل
     from .repaginate import pins
-    segs = segments(pages, margin_origin, pins(name))
+    segs = segments(pages, margin_origin, pins(name), kitab0=kitab0)
     out = STORE / f"{name}.jsonl"
     # ⛔⛔ الإدخالُ يكتب المخزنَ كلَّه من جديد. فإدخالُ مجلَّدٍ آخر من الكتاب نفسه (أبوابُ الصلاة من ج1
     #    بعد الفرائض من ج6) كان سيمحو الفرائضَ صامتاً وعليها دعاوى مقفلة. فيُرفض ما لم يُطلب `--replace`.
