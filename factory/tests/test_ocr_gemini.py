@@ -66,6 +66,38 @@ class StalledLeafTest(unittest.TestCase):
         rows = [json.loads(x) for x in self.out.read_text().splitlines()]
         self.assertEqual([1, 2], [r["leaf"] for r in rows])
 
+    def test_broken_json_rotates_the_model_not_the_key_then_records_the_leaf_as_failed(self):
+        seen = []
+        def ocr(img, key, model):
+            seen.append((key, model))
+            raise og.ContentError("finishReason=MAX_TOKENS · JSONDecodeError: Unterminated string")
+        with mock.patch.object(og, "page_image", return_value=b"img"), mock.patch.object(og, "ocr", ocr):
+            rc, out = self.run_main()
+        self.assertEqual(0, rc)                                                   # الخطُّ يمضي ولا يقف
+        self.assertEqual(2 * len(og.MODELS), len(seen))                           # لكلّ ورقةٍ (2 و3): كلُّ نموذجٍ مرّةً بمفتاحٍ واحد
+        self.assertEqual(len(set(seen)), len(seen))                               # ولا يُعاد النموذجُ نفسُه بمفتاحٍ آخر
+        rows = [json.loads(x) for x in self.out.read_text().splitlines()]
+        self.assertEqual([1, 2, 3], [r["leaf"] for r in rows])
+        self.assertIn("MAX_TOKENS", rows[1]["error"])
+        self.assertEqual("", rows[1]["body"])
+        self.assertIn("إلى النموذج التالي", out)
+        self.assertIn("تُسجَّل فارغةً", out)
+
+    def test_retry_failed_rereads_only_the_flagged_leaves(self):
+        self.out.write_text(self.out.read_text() + json.dumps({"leaf": 2, "page_label": "", "body": "", "margin": "", "model": "", "error": "x"}) + "\n")
+        asked = []
+        def ocr(img, key, model):
+            asked.append(model)
+            return {"page_label": "", "body": "نصّ", "margin": ""}
+        with mock.patch.object(og, "page_image", return_value=b"img"), mock.patch.object(og, "ocr", ocr):
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = og.main(["arch", "1", "2", str(self.out), str(self.keys), "--retry-failed"])
+        self.assertEqual(0, rc)
+        rows = [json.loads(x) for x in self.out.read_text().splitlines()]
+        self.assertEqual([(1, "a"), (2, "نصّ")], [(r["leaf"], r["body"]) for r in rows])
+        self.assertEqual(1, len(asked))
+
 
 if __name__ == "__main__":
     unittest.main()
