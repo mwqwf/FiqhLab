@@ -89,12 +89,14 @@ claim:08130743a8f6ba34
 claim:0832226449ec9bef
 claim:08378196f2706f69
 claim:085c91f9235a5913
+claim:0888e261e04c1198
 claim:08a503c0b22b17e5
 claim:08ca51f1415f7246
 claim:08cd4eba554567b3
 claim:08d81ec8b608ac36
 claim:08d83a72fe0cd94d
 claim:0901d8f6ccf8615e
+claim:092f78b8cb774321
 claim:0993c9db65984dbd
 claim:09a0c56bc6de1995
 claim:09ff42997adc2990
@@ -701,6 +703,7 @@ claim:46bd29b6fe2bf4e5
 claim:47086b92860dca20
 claim:4728e9b2213b1934
 claim:473531ec608a6144
+claim:475c836ca0067ac5
 claim:4768483e0c6d4ea8
 claim:4777bfb8fbafc94c
 claim:479c1a504a570c51
@@ -1215,6 +1218,7 @@ claim:7b4399ea0f218d84
 claim:7b4ea94297512606
 claim:7b53e4521e4f3068
 claim:7b898972424ed362
+claim:7b94e908b18e29b1
 claim:7b9fd8141981d690
 claim:7bb6c04bf33d8693
 claim:7bb75594330346f9
@@ -1445,6 +1449,7 @@ claim:90e1a6d20d9e04b1
 claim:90f3ee312e6b3806
 claim:90f46c01a5e498e8
 claim:90fc4ed7106d59df
+claim:9102ce3e96811eaf
 claim:9136fe642f9a0338
 claim:913b83289e19840f
 claim:9145b7b4825de7c4
@@ -1489,6 +1494,7 @@ claim:95abc26bc4d96a12
 claim:95b41eab1f15bd32
 claim:95d4b5128cae6bf8
 claim:95d75fa18ed91501
+claim:95fba0227bc31e03
 claim:95fcf6afbffab8ce
 claim:963d877f95a4eb30
 claim:96437d219e070cf4
@@ -3558,6 +3564,7 @@ loc:7877084bddfada00
 loc:7897606e9c0cebd3
 loc:789f2c39edf7e3e4
 loc:78c18a5fe45b4d72
+loc:78c36c8c45e88e57
 loc:78d45370521f648e
 loc:78ee41510ce577d5
 loc:79071f0016952558
@@ -3597,6 +3604,7 @@ loc:7ce8e854bcdc0c54
 loc:7d27bad2e31ac13f
 loc:7d28dc325b012fe8
 loc:7d4153a82f78b5c6
+loc:7df329495c505c3e
 loc:7e0718b1f82b03c7
 loc:7e6261bdfc733be7
 loc:7e63f7f9ee8021ba
@@ -3734,6 +3742,7 @@ loc:9156039d0ab6fb34
 loc:91959e037913f35a
 loc:91aa61d0bf776a7e
 loc:91b32dd6c351488e
+loc:91b8a50c8ae21160
 loc:91b9d54df2340e03
 loc:91e5ec2567662810
 loc:91f5c3ffce5a513a
@@ -3961,6 +3970,7 @@ loc:b471fc5fcc8750f5
 loc:b4720cb0e107409a
 loc:b48790b57d020b1f
 loc:b4aa0f53f5b7c59d
+loc:b4ca00a11a29e9e9
 loc:b4d3e814a4e682e3
 loc:b4e562cd5d3e57b0
 loc:b4e62fb9e7c5b6db
@@ -4166,6 +4176,7 @@ loc:cf818a747ead0b13
 loc:cf8e4c821ed9b774
 loc:cfb519c57d526154
 loc:cfb620b09a45e7e1
+loc:cfbca74505d9f0ae
 loc:cfcec7cc4eef3f5b
 loc:cfedd5c852ffd1bb
 loc:d00dae2cf6ffb9b4
@@ -4702,6 +4713,8 @@ masala:faraid.b243.al_rad_ala_al_zawjayn
 masala:faraid.b243.hajb_al_mahroom_hajb_nuqsan
 masala:faraid.b243.itibar_usul_am_furu_in_arham
 masala:faraid.b243.taqdim_furu_am_usul_arham
+masala:faraid.b247.al_radd_ala_ashab_al_faraid
+masala:faraid.b247.rad_ala_mukammlat_al_thuluthayn
 masala:faraid.b26.awl_al_faraid
 masala:faraid.b26.ibna_amm_ahaduhuma_akh_li_um
 masala:faraid.b26.ibna_amm_ahaduhuma_akh_li_um_ma_bint
@@ -5818,6 +5831,12 @@ qawl:faraid.b243.itibar_usul_am_furu_in_arham.hanafi
 qawl:faraid.b243.itibar_usul_am_furu_in_arham.other
 qawl:faraid.b243.taqdim_furu_am_usul_arham.hanafi
 qawl:faraid.b243.taqdim_furu_am_usul_arham.hanafi.2
+qawl:faraid.b247.al_radd_ala_ashab_al_faraid.hanafi
+qawl:faraid.b247.al_radd_ala_ashab_al_faraid.maliki
+qawl:faraid.b247.al_radd_ala_ashab_al_faraid.other
+qawl:faraid.b247.al_radd_ala_ashab_al_faraid.shafii
+qawl:faraid.b247.rad_ala_mukammlat_al_thuluthayn.hanafi
+qawl:faraid.b247.rad_ala_mukammlat_al_thuluthayn.other
 qawl:faraid.b26.awl_al_faraid.other
 qawl:faraid.b26.awl_al_faraid.other.2
 qawl:faraid.b26.ibna_amm_ahaduhuma_akh_li_um.hanafi
@@ -8985,6 +9004,18 @@ text:faraid.b243.tartib_al_arham.name.value.usul_awwal.ar
 text:faraid.b243.tartib_al_arham.name.value.usul_awwal.en
 text:faraid.b243.yurad_ala_al_zawjayn.name.ar
 text:faraid.b243.yurad_ala_al_zawjayn.name.en
+text:faraid.b247.al_radd_ala_ashab_al_faraid.q.ar
+text:faraid.b247.al_radd_ala_ashab_al_faraid.q.en
+text:faraid.b247.al_radd_ala_ashab_al_faraid.title.ar
+text:faraid.b247.al_radd_ala_ashab_al_faraid.title.en
+text:faraid.b247.is_mukamila_fard.name.ar
+text:faraid.b247.is_mukamila_fard.name.en
+text:faraid.b247.is_spouse.name.ar
+text:faraid.b247.is_spouse.name.en
+text:faraid.b247.rad_ala_mukammlat_al_thuluthayn.q.ar
+text:faraid.b247.rad_ala_mukammlat_al_thuluthayn.q.en
+text:faraid.b247.rad_ala_mukammlat_al_thuluthayn.title.ar
+text:faraid.b247.rad_ala_mukammlat_al_thuluthayn.title.en
 text:faraid.b26.awl_al_faraid.explain_expert.v1.ar
 text:faraid.b26.awl_al_faraid.explain_expert.v1.en
 text:faraid.b26.awl_al_faraid.explain_simple.v1.ar
@@ -13255,6 +13286,8 @@ var:faraid.b243.kayfiyyat_qismat_arham
 var:faraid.b243.mahroom_yahjub_nuqsan
 var:faraid.b243.tartib_al_arham
 var:faraid.b243.yurad_ala_al_zawjayn
+var:faraid.b247.is_mukamila_fard
+var:faraid.b247.is_spouse
 var:faraid.b26.has_other_heirs
 var:faraid.b26.judge_separated
 var:faraid.b26.lian_completed
