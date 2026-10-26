@@ -32,22 +32,37 @@ for line in "${books[@]}"; do
   note "$store: قُرئ $done_n من $want ورقة (هذا الشوط: $((done_n - before_n)))"
   # ⛔ D-187: شوطٌ لا يقرأ ورقةً واحدة يترك علامةَ تعثّرٍ **مودَعة** (`raw/books.stall.json`)؛ وشوطُ تقدّمٍ يمحوها.
   #    خطُّ المصنع يقرؤها: تعثّرٌ ثانٍ متتالٍ يوقف سلسلةَ الكتب بدل أن تلتهم شوطاً بعد شوط (13 شوطاً ضاعت 2026-10-26).
-  if [ "$done_n" -le "$before_n" ]; then
-    printf '{"store": "%s", "leaves": %s, "at": "%s"}\n' "$store" "$done_n" "$(date -u +%FT%TZ)" > store/raw/books.stall.json
+  stall() { printf '{"store": "%s", "leaves": %s, "why": "%s", "at": "%s"}\n' "$store" "$done_n" "$1" "$(date -u +%FT%TZ)" > store/raw/books.stall.json; }
+  # D-189: التعثّرُ يُقاس حيث كانت أوراقٌ تنتظر؛ شوطُ استخراجٍ صرف (الأوراقُ كلُّها مقروءةٌ من قبل) ليس تعثّراً
+  if [ "$before_n" -lt "$want" ] && [ "$done_n" -le "$before_n" ]; then
+    stall "ocr"
     note "⛔ $store: لا تقدّم في هذا الشوط — انظر أسطر ✗ أعلاه (علامةُ تعثّر)"
-  else
+  elif [ "$done_n" -gt "$before_n" ]; then
     rm -f store/raw/books.stall.json
   fi
   if [ "$done_n" -lt "$want" ]; then
     note "$store: لم يكتمل (حصة) — يُستأنف غداً، ولا يُدخل المخزن ناقصاً"
     break
   fi
-  python -m fiqhlab_factory.ingest "$store" "$ocr" ${margin:+--margin=$margin} >>"$log" 2>&1 \
+  # D-189: كتابُ البداية هو كتابُ البند (مدى الأوراق اختير له)؛ وكان «مقدمة» يُخفي المخزنَ كلَّه عن الاستخراج
+  python -m fiqhlab_factory.ingest "$store" "$ocr" --kitab="$kitab" ${margin:+--margin=$margin} >>"$log" 2>&1 \
     || { note "⚠️ تعذّر إدخال $store"; break; }
-  python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab" ${scope:+--scope=$scope} >>"$log" 2>&1 \
-    || note "⚠️ استخراج $store ($pack > $kitab) لم يكتمل"
-  # D-180: يُوسم منجزاً آليّاً وإلا بقي «معلّقاً» فأعاده كلُّ شوطٍ (كان الوسمُ يدويّاً)
-  python -m fiqhlab_factory.books mark-done "$store" >>"$log" 2>&1 || note "⚠️ تعذّر وسمُ $store منجزاً"
-  note "$store: أُدخل المخزن واستُخرج بابه"
+  n_kitab=$(python -c "import json,sys;print(sum(1 for l in open(sys.argv[1],encoding='utf-8') if json.loads(l)['path'][0]==sys.argv[2]))" "store/$store.jsonl" "$kitab")
+  if [ "${n_kitab:-0}" -eq 0 ]; then
+    stall "no-kitab"
+    note "⛔ $store: لا مقطعَ من «$kitab» في المخزن — لا استخراجَ ولا وسم (علامةُ تعثّر)"
+    break
+  fi
+  # D-189: الوسمُ منجزاً بعد استخراجٍ تامٍّ وحده: استخراجٌ أخفق كان يُوسم فيضيع البابُ صامتاً (تبيين الحقائق والخرشي)
+  if python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab" ${scope:+--scope=$scope} >>"$log" 2>&1; then
+    # D-180: يُوسم منجزاً آليّاً وإلا بقي «معلّقاً» فأعاده كلُّ شوطٍ (كان الوسمُ يدويّاً)
+    python -m fiqhlab_factory.books mark-done "$store" >>"$log" 2>&1 || note "⚠️ تعذّر وسمُ $store منجزاً"
+    rm -f store/raw/books.stall.json
+    note "$store: أُدخل المخزن واستُخرج بابه ($n_kitab مقطعاً من «$kitab»)"
+  else
+    stall "extract"
+    note "⚠️ استخراج $store ($pack > $kitab) لم يكتمل — يُستأنف، ولا يُوسم منجزاً (علامةُ تعثّر)"
+    break
+  fi
 done
 note '==== انتهى خط الكتب'

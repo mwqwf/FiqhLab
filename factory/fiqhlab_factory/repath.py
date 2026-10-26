@@ -62,7 +62,8 @@ RECIPES = {
 }
 DERIVED = {"al-mughni": ("al-sharh-al-kabir",)}
 # القاعدةُ الجارية، والقواعدُ القديمة (الأحدثُ أوّلاً) وعلّةُ كلٍّ منها في السجلّ
-RULES = {"quote_guard": True, "header_guard": True, "aside_guard": True, "long_header_guard": True}
+RULES = {"quote_guard": True, "header_guard": True, "aside_guard": True, "long_header_guard": True, "lemma_guard": True}
+WHY_LEMMA = "لمّةُ شرحٍ «(قوله …)» أو بيتُ شعرٍ قُرئ عنواناً (ingest.LEMMA_RE · D-189)"
 WHY_HEADER = "رأسُ الصفحة الجاري قُرئ عنواناً (ingest.running_header)"
 WHY_QUOTE = "تتمّةُ قوسٍ قُرئت عنواناً (ingest.continues_quote)"
 WHY_ASIDE = "سطرُ متنٍ فيه اقتباسٌ مقوَّسٌ قُرئ عنواناً (ingest.inline_quote)"
@@ -74,10 +75,15 @@ _OLD = (({"quote_guard": True, "header_guard": True, "aside_guard": False}, WHY_
         ({"quote_guard": True, "header_guard": False, "aside_guard": False}, f"{WHY_HEADER}؛ و{WHY_ASIDE}"),
         ({"quote_guard": False, "header_guard": False, "aside_guard": False},
          f"{WHY_QUOTE}؛ و{WHY_HEADER}؛ و{WHY_ASIDE}"))
-LEGACY = tuple(sorted(
+_LEGACY4 = (
     [({**RULES, "long_header_guard": False}, WHY_LONG)]
     + [({**r, "long_header_guard": True}, w) for r, w in _OLD]
-    + [({**r, "long_header_guard": False}, f"{w}؛ و{WHY_LONG}") for r, w in _OLD],
+    + [({**r, "long_header_guard": False}, f"{w}؛ و{WHY_LONG}") for r, w in _OLD])
+# وكلُّ قاعدةٍ قبل D-189 بوجهيها: مخزنٌ لا لمّةَ فيه تعيده القاعدتان فيُقدَّم وجهُه الأضيق (بلا WHY_LEMMA)
+LEGACY = tuple(sorted(
+    [({**RULES, "lemma_guard": False}, WHY_LEMMA)]
+    + [({**r, "lemma_guard": True}, w) for r, w in _LEGACY4]
+    + [({**r, "lemma_guard": False}, f"{w}؛ و{WHY_LEMMA}") for r, w in _LEGACY4],
     key=lambda rw: sum(rw[0][k] != RULES[k] for k in RULES)))
 # مخزنٌ منسوخٌ باليد ⇐ أصلُه الذي أخذ مسارَه من جواره فيه (D-157)
 FOLLOWERS = {"al-mughni-supp": "al-mughni"}
@@ -141,7 +147,7 @@ def text_problem(old: list[dict], new: list[dict]) -> str | None:
             i += 1
         if i < len(a) and ln == a[i]:
             i += 1
-        elif not heading(ln[3], aside_guard=False, long_header=False):   # العنوانُ بالقاعدة القديمة
+        elif not heading(ln[3], aside_guard=False, long_header=False, lemma_guard=False):   # العنوانُ بالقاعدة القديمة
             return f"سطرٌ جديدٌ ليس سطرَ عنوانٍ مسترجَعاً: ص{ln[0]} «{ln[3][:60]}»"
     while i < len(a) and folded(a[i]):
         i += 1

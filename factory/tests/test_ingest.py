@@ -23,6 +23,17 @@ class IngestTest(unittest.TestCase):
         self.assertEqual(["كتاب الفرائض", "القول في الجد"], body[0]["path"])
         self.assertEqual("modern_addition", segs[-1]["origin"])  # D-014: الهامش ليس متن المؤلف
 
+    def test_kitab0_pins_the_opening_kitab_and_lemmas_are_not_babs(self):
+        # D-189: مدى أوراقٍ اختير لباب الفرائض يبدأ به لا بـ«مقدمة»، و«(قوله …)» لمّةُ شرحٍ لا عنوان
+        pages = [{"leaf": 193, "page_label": "١٩٤", "margin": "",
+                  "body": "(قوله تجعل فريضة الانكار) هذا أي\nوالفرض ما قدّره الشارع\n( باب الحجب )\nوالحجب نوعان"}]
+        segs = segments(pages, kitab0="كتاب الفرائض")
+        self.assertEqual([["كتاب الفرائض"], ["كتاب الفرائض", "باب الحجب"]], [s["path"] for s in segs])
+        self.assertTrue(segs[0]["text"].startswith("(قوله تجعل"))
+        self.assertEqual(["مقدمة"], segments(pages)[0]["path"])                  # الافتراضُ كما كان
+        verse = [{"leaf": 1, "page_label": "", "margin": "", "body": "فقل للديار المغربية إنها * محط رحال الدين\nنص"}]
+        self.assertEqual([["مقدمة"]], [s["path"] for s in segments(verse)])      # بيتٌ بفاصلة شطرَيه ليس باباً
+
     def test_model_response_shapes(self):
         self.assertEqual({"page_label": "3", "body": "a\nb", "margin": ""}, shape([{"body": ["a", "b"], "page_label": 3}]))
         self.assertEqual("x", shape({"body": "x"})["body"])
