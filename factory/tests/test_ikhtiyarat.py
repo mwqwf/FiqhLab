@@ -97,6 +97,19 @@ class SentencesTest(unittest.TestCase):
         self.assertEqual({"جمع", "صلا", "مطر"}, ik.terms("واختار جواز الجمع بين الصلاتين للمطر"))   # «الصلاتين» و«صلاة» جذعٌ واحد
 
 
+class GenericTermsTest(unittest.TestCase):
+    def test_a_term_shared_by_a_fifth_of_the_pack_no_longer_links_alone(self):
+        # عشرُ مسائل: «صلا» في ثلاثٍ منها (30٪) و«تشهد» في واحدة — فالعامُّ يسقط ولا تبقى مسألةٌ بلا مصطلح
+        index = {f"masala:p.b1.m{i}": {"صلا": 3, f"مصطلح{i}": 2} for i in range(3)}
+        index.update({f"masala:p.b1.n{i}": {f"اخر{i}": 2, f"ثان{i}": 1} for i in range(7)})
+        index["masala:p.b1.m0"]["تشهد"] = 3
+        self.assertEqual({"صلا"}, ik.generic_terms(index))
+        self.assertEqual(set(), ik.generic_terms(dict(list(index.items())[:5])))       # حزمةٌ صغيرة: لا حكمَ بالعموم
+        stripped = {mid: {t: n for t, n in w.items() if t not in ik.generic_terms(index)} for mid, w in index.items()}
+        self.assertEqual([], ik.match_masala("ولا يجوز تأخير الصلاة عن وقتها", stripped))
+        self.assertEqual("masala:p.b1.m0", ik.match_masala("واختار الشيخ وجوب التشهد", stripped)[0][1])
+
+
 class HarvestTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

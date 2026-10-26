@@ -57,6 +57,8 @@ MIN_MATCHED = 2           # وأدنى عددٍ من مصطلحاتها (مصط�
 BEFORE_WORDS = 8          # كلماتٌ قبل النمط تدخل المقتطف (موضوعُ الجملة يسبق فعلَها)
 MAX_WORDS = 30            # وأقصى امتدادٍ بعده
 WEAK = 0.85               # معاملُ ثقة أنماط الفعل المجرّد
+GENERIC_SHARE = 0.2       # مصطلحٌ في خُمس مسائل الحزمة فأكثر عامٌّ لا يميّز مسألة («صلاة» في 181 من 383 مسألةً)
+GENERIC_MIN_MASAIL = 10   # ولا يُحكم بالعموم في حزمةٍ أصغر من هذا (عيّناتُ الاختبار)
 
 # ── الأنماط (بعد التطبيع: الهمزات والتاء المربوطة والألف المقصورة موحّدة) ──────────────────────
 _SHAYKH = r"(?:الشيخ|شيخ الاسلام|شيخنا|ابن تيميه|ابو العباس)"
@@ -155,7 +157,24 @@ def masala_terms(c, pack: str) -> dict[str, dict[str, int]]:
                 w[t] = w.get(t, 0) + 1
         if w:
             out[m["id"]] = w
-    return out
+    # ⛔ المصطلحُ العامّ يُسقَط من كلّ المسائل: كان «صلا» وحدَه (في 47٪ من مسائل الصلاة) يربط جملةً عن تأخير الصلاة أو الأذان
+    #    بمسألة وجوب التشهّد (مصطلحاها «صلا» و«تشهد» فيكفيها مصطلحٌ واحد) بدرجة 0.5 — رُصد 2026-10-26 في أوّل حصاد.
+    for t in generic_terms(out):
+        for w in out.values():
+            w.pop(t, None)
+    return {mid: w for mid, w in out.items() if w}
+
+
+def generic_terms(index: dict[str, dict[str, int]], share: float = GENERIC_SHARE,
+                  min_masail: int = GENERIC_MIN_MASAIL) -> set[str]:
+    """المصطلحاتُ الواردةُ في `share` من مسائل الحزمة فأكثر (إن بلغت الحزمةُ `min_masail` مسألة) — لا تميّز فلا تُطابِق."""
+    if len(index) < min_masail:
+        return set()
+    df: dict[str, int] = {}
+    for w in index.values():
+        for t in w:
+            df[t] = df.get(t, 0) + 1
+    return {t for t, n in df.items() if n / len(index) >= share}
 
 
 def match_masala(sentence: str, index: dict[str, dict[str, int]]) -> list[tuple[float, str, list[str]]]:

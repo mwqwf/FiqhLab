@@ -966,6 +966,7 @@ claim:643a13c382024b57
 claim:6446bdb6bc958919
 claim:6484fbf43c8b78bc
 claim:648641567f7bb9c6
+claim:6494d1fa23f1c6ea
 claim:649d8879e7238274
 claim:64adf5c666124c44
 claim:64bbe45c77941fc4
@@ -2315,6 +2316,7 @@ claim:e97d6ae40a6e10e5
 claim:e97dd65da6423a48
 claim:e99c564ffdc1034b
 claim:e99f033f4397cf53
+claim:ea12d39cf548797c
 claim:ea50fcd59986bdd6
 claim:ea59778b06a5992d
 claim:ea81b21aefbd3fa8
@@ -2459,6 +2461,7 @@ claim:f69d382329e84557
 claim:f6c5262af5d8ad06
 claim:f6efbf090af807bf
 claim:f70e4c0bc800a46c
+claim:f75e2e56251c82d0
 claim:f7640c0495d31b4c
 claim:f765715e00a22502
 claim:f78bc96f32685313
@@ -2579,6 +2582,9 @@ dalil:faraid.quran.dc968994616d
 dalil:faraid.quran.e2d164c2cd14
 dalil:faraid.quran.e955f14ba58f
 dalil:faraid.quran.f3e5b03d7026
+ikhtiyar:salah.ibn-taymiyya.323bf16fb2dc
+ikhtiyar:salah.ibn-taymiyya.4ed924554ffc
+ikhtiyar:salah.ibn-taymiyya.b0e0f002542c
 istidlal:faraid.b10.fard_albint_alalwahida.other.5e0efb48
 istidlal:faraid.b10.fard_banat_alibn_ma_albint.other.12a8b5a7
 istidlal:faraid.b10.tasib_ibn_alibn_li_darajatihi.other.ea358a38
@@ -3147,6 +3153,7 @@ loc:4c5637e00b6cd673
 loc:4c601eb4ef037f57
 loc:4c6283c2d986105a
 loc:4ca085f75e60bd65
+loc:4cac2bf2a6a4cb5f
 loc:4caebc4da868ec06
 loc:4ccf2a65582fe2f7
 loc:4cd79d146a448402
@@ -3554,6 +3561,7 @@ loc:7ff197c01582fe7b
 loc:8041a5ced0bc7ab7
 loc:804d7912bc0a541d
 loc:8075685896cc78c4
+loc:807ad13e23d12d33
 loc:808b406799c54e4c
 loc:80f299041fe371d4
 loc:80fef0179742b6c7
@@ -4005,6 +4013,7 @@ loc:c3ac7f920961d4b1
 loc:c3dd3dd0172feca4
 loc:c3e57bf70a332ff4
 loc:c3e5a1cf20444a57
+loc:c3faa71de51c8982
 loc:c4031b66d72fc872
 loc:c4251caea51e82f6
 loc:c4313edcbd48b5ff
