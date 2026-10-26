@@ -184,7 +184,10 @@ class ChainPolicyTest(unittest.TestCase):
     def test_books_step_is_capped_and_chains_while_pending(self):
         b = self.sh[self.sh.index("if want books"):]
         b = b[:b.index("\nfi\n")]
-        self.assertIn('timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1140}" bash', b)
+        # D-185: قاطعُ الكتب مستقلٌّ (960ث) لأنّ القراءةَ البصريّة تستهلكه كلَّه، وبعده ~6 دقائق مقيسة (قفل+فحص+إيداع)
+        self.assertIn('timeout --signal=INT --kill-after=20 "${FIQHLAB_B_HARD:-960}" bash', b)
+        self.assertNotIn('"${FIQHLAB_X_HARD:-1140}" bash', b)
+        self.assertLessEqual(960 + 6 * 60 + 120, 25 * 60)   # القاطع + ما بعده + هامش ≤ سقف الوظيفة
         self.assertIn("printf 'step=books\\n' > \"$chain_env\"", b)
         self.assertIn("books mark-done", (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8"))
 
