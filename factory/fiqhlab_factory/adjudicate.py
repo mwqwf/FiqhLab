@@ -877,6 +877,10 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 0 if argv else 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    if argv[0] == "pending":   # D-190: عددُ المختلَف عليه في الطابور للحزمة — حتميّ بلا نموذج، لقرار السلسلة
+        pack = argv[1]
+        print(sum(1 for r in _rows(QUEUE) if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}.")))
+        return 0
     if argv[0] == "export":
         prior = set()
         for k in filter(None, opts.get("--exclude-keys", "").split(",")):

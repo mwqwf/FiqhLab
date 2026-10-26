@@ -83,6 +83,15 @@ if [ "$STEP" = critical ]; then
       --deadline "${FIQHLAB_LEAVES_DEADLINE:-300}"
   run python -m fiqhlab_factory.audit_visual leaves "$PACK"
   rm -f "$root/ops/out/.step"
+  # D-190: المسارُ الحرج حلقةٌ في السلسلة: ما بقي في طابور الحزمة بندٌ مختلفٌ عليه أُطلق شوطُ `critical` تالٍ
+  #   (التحكيمُ يقف عند مهلته بنقطة حفظ)، وإلا وقفت السلسلة هنا وسُمّي ذلك في الخلاصة.
+  chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
+  left=$(cd "$root/factory" && python -m fiqhlab_factory.adjudicate pending "$PACK" 2>/dev/null || echo 0)
+  if [ "${left:-0}" -gt 0 ] 2>/dev/null; then
+    printf 'step=critical\npack=%s\n' "$PACK" > "$chain_env"; note "الشوطُ التالي في السلسلة: critical ($PACK · بقي $left بنداً في الطابور)"
+  else
+    note "طابورُ $PACK صافٍ — تقف السلسلةُ بعد المسار الحرج"
+  fi
   note '==== انتهى المسارُ الحرج — الإيداعُ والدفعُ في خطوة المسار التالية'
   exit 0
 fi
@@ -207,7 +216,17 @@ if [ -n "$stalled_before" ] && [ -f "$stall" ]; then
 elif [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
   printf 'step=books\n' > "$chain_env"; note 'الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)'
 else
-  note 'لا كتابَ معلّقاً — تقف سلسلةُ الكتب'
+  # D-190: انتهت الكتبُ ⇐ المسارُ الحرج للحزمة التي ينتظر طابورُها (الصلاة أوّلاً ثمّ الفرائض)، وإلا تقف السلسلة
+  next_pack=""
+  for cp in ${FIQHLAB_CRITICAL_PACKS:-salah faraid}; do
+    n=$(cd "$root/factory" && python -m fiqhlab_factory.adjudicate pending "$cp" 2>/dev/null || echo 0)
+    if [ "${n:-0}" -gt 0 ] 2>/dev/null; then next_pack="$cp"; break; fi
+  done
+  if [ -n "$next_pack" ]; then
+    printf 'step=critical\npack=%s\n' "$next_pack" > "$chain_env"; note "لا كتابَ معلّقاً — السلسلةُ تنتقل إلى المسار الحرج (critical · $next_pack · $n بنداً)"
+  else
+    note 'لا كتابَ معلّقاً ولا طابورَ تحكيم — تقف السلسلة'
+  fi
 fi
 # ذيلُ سجلّ الكتب (مستثنىً من الإيداع) إلى الخلاصة المودَعة: «قُرئ 0» بلا سببٍ لا يُصلَح (وقع 2026-10-24)
 say 'سجلّ الكتب:'; say '```'; tail -n 12 "$root/factory/store/raw/books.log" >> "$summary" 2>/dev/null; say '```'
