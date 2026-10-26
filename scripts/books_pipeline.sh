@@ -53,7 +53,7 @@ for line in "${books[@]}"; do
   fi
   # D-189: كتابُ البداية هو كتابُ البند (مدى الأوراق اختير له)؛ وكان «مقدمة» يُخفي المخزنَ كلَّه عن الاستخراج
   python -m fiqhlab_factory.ingest "$store" "$ocr" --kitab="$kitab" ${margin:+--margin=$margin} >>"$log" 2>&1 \
-    || { note "⚠️ تعذّر إدخال $store"; break; }
+    || { stall "ingest"; note "⛔ تعذّر إدخال $store — انظر السطر ⛔ أعلاه (علامةُ تعثّر)"; break; }   # D-192: لا دورانَ بلا علامة
   n_kitab=$(python -c "import json,sys;print(sum(1 for l in open(sys.argv[1],encoding='utf-8') if json.loads(l)['path'][0]==sys.argv[2]))" "store/$store.jsonl" "$kitab")
   if [ "${n_kitab:-0}" -eq 0 ]; then
     stall "no-kitab"

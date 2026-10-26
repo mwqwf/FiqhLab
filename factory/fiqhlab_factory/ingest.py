@@ -212,7 +212,9 @@ def lost_kutub(store_file: Path, new_segs: list[dict]) -> set[str]:
     if not store_file.exists():
         return set()
     old = {json.loads(ln)["path"][0] for ln in store_file.read_text(encoding="utf-8").splitlines() if ln.strip()}
-    return old - {s["path"][0] for s in new_segs}
+    # D-192: «مقدمة» ليست كتاباً بل مسارُ ما سبق أوّلَ عنوان؛ إعادةُ الإدخال بكتاب البداية (D-189) تطويها عمداً
+    #   (المهذّب: 4 مقاطع «مقدمة» ⇒ كتابُ الفرائض) — فلا تُعدّ محواً، وإلا رُفض الإدخالُ ودارت السلسلةُ بلا نهاية.
+    return old - {s["path"][0] for s in new_segs} - {"مقدمة"}
 
 
 def main(argv: list[str]) -> int:
