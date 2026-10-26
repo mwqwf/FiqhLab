@@ -745,6 +745,7 @@ claim:4c05c1b1d69e1fa9
 claim:4c1149412c844dad
 claim:4c14c48911386ca0
 claim:4c269e3d7d9df989
+claim:4c2733d44dd075dc
 claim:4c4ef4c10e14e1a1
 claim:4c7ad9410d1795a9
 claim:4c7b86c97342eca6
@@ -972,6 +973,7 @@ claim:6291a3d35a5ab48f
 claim:62c56f0c602fabfe
 claim:62d9c2a8fca76db8
 claim:62dd130a924ced8b
+claim:62e284669b0aff1a
 claim:62e9db04601ea265
 claim:6377ba54b4d7c060
 claim:637adcd89466743e
@@ -1478,6 +1480,7 @@ claim:92f63b140f180488
 claim:931001d16e90383d
 claim:932bb4e219ade8e0
 claim:933d4b3e8369de9a
+claim:93787945c46c2b90
 claim:9399e367ec473c11
 claim:939eb4595a538ea0
 claim:93c29c82905f5e52
@@ -1595,6 +1598,7 @@ claim:9e7dfcbb22093745
 claim:9e8be6226eb184cd
 claim:9ed16fd5b33cdf03
 claim:9f14200fce7e8243
+claim:9f14b59c8e5ba6fb
 claim:9f1e705a9b412a29
 claim:9f410aa750ee0ad8
 claim:9f4f19d60dd368ad
@@ -1864,6 +1868,7 @@ claim:b89fd9f173eca98e
 claim:b8b31fbd36586edd
 claim:b8c64e5be1ccce46
 claim:b8c9f55d7a2abc73
+claim:b8fda2bcd66d9919
 claim:b8ff0281005ba6e1
 claim:b90907fec98a1af5
 claim:b90ca5264a17f0c0
@@ -2891,6 +2896,7 @@ loc:1e63bfbe8e3d6694
 loc:1e8a3e33e6fd8b07
 loc:1f10f8205064d886
 loc:1f175e9dba87b5d0
+loc:1f2f4fb23e57d63d
 loc:1f9e4a9a5131a01a
 loc:1fa9c878c82dd6a3
 loc:1fbffd068dfc25f2
@@ -3023,6 +3029,7 @@ loc:315f225e12937695
 loc:3168cc09d7e7156b
 loc:317c6330a64f7674
 loc:31c88d5b2b928ed0
+loc:31cc6c43377d6de8
 loc:31ec9c0e31370a3b
 loc:32025b5c8e5b02a6
 loc:3230db2f1cd1c66a
@@ -4387,6 +4394,7 @@ loc:e63dd3c7c6b47266
 loc:e64773f5809e5089
 loc:e662bfbbb704f498
 loc:e68a58d3de4ac8a0
+loc:e6e9e1c5a3348d80
 loc:e6f414c6c5343a89
 loc:e6f503c1f5340b04
 loc:e70df80785f9a49a
@@ -4488,6 +4496,7 @@ loc:f381a3f2be9ee731
 loc:f38715c2ee3ea98d
 loc:f3986284cc993e3a
 loc:f3e5b03d7026daaf
+loc:f40cc939cc861503
 loc:f411984ed059e87d
 loc:f4154ccb7026c49a
 loc:f44a50b08fd9c943
@@ -4708,9 +4717,11 @@ masala:faraid.b2.hajb_ikwah_al_um
 masala:faraid.b2.taarif_al_kalalah
 masala:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah
 masala:faraid.b202.iqrar_bad_alwaratha_binasab
+masala:faraid.b202.masalat_al_kharqa
 masala:faraid.b202.miqdar_dafa_almuqir_lilmuqir_bihi
 masala:faraid.b202.mirath_diyat_almaqtul
 masala:faraid.b202.mirath_ghurrat_aljanin
+masala:faraid.b202.muada_al_jad_wal_ikhwa
 masala:faraid.b202.qada_alduyun_walwasaya_min_aldiyah
 masala:faraid.b202.taghrim_almuqir_lilakh_althani_inda_inkar_alawwal
 masala:faraid.b202.yithbat_nasab_wal_mirath_biiqrar_yaghtub_almuqir
@@ -5773,6 +5784,9 @@ qawl:faraid.b2.taarif_al_kalalah.other.2
 qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali
 qawl:faraid.b202.alwasiyyah_bilthuluth_hal_tashmal_aldiyah.hanbali.2
 qawl:faraid.b202.iqrar_bad_alwaratha_binasab.other
+qawl:faraid.b202.masalat_al_kharqa.hanafi
+qawl:faraid.b202.masalat_al_kharqa.other
+qawl:faraid.b202.masalat_al_kharqa.other.2
 qawl:faraid.b202.miqdar_dafa_almuqir_lilmuqir_bihi.hanafi
 qawl:faraid.b202.miqdar_dafa_almuqir_lilmuqir_bihi.hanafi.2
 qawl:faraid.b202.miqdar_dafa_almuqir_lilmuqir_bihi.maliki
@@ -5782,6 +5796,8 @@ qawl:faraid.b202.mirath_diyat_almaqtul.other.2
 qawl:faraid.b202.mirath_ghurrat_aljanin.other
 qawl:faraid.b202.mirath_ghurrat_aljanin.other.2
 qawl:faraid.b202.mirath_ghurrat_aljanin.other.3
+qawl:faraid.b202.muada_al_jad_wal_ikhwa.other
+qawl:faraid.b202.muada_al_jad_wal_ikhwa.other.2
 qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.hanbali
 qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.other
 qawl:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.other.2
@@ -8837,6 +8853,12 @@ text:faraid.b202.iqrar_bad_alwaratha_binasab.q.ar
 text:faraid.b202.iqrar_bad_alwaratha_binasab.q.en
 text:faraid.b202.iqrar_bad_alwaratha_binasab.title.ar
 text:faraid.b202.iqrar_bad_alwaratha_binasab.title.en
+text:faraid.b202.is_counting_paternal_brothers.name.ar
+text:faraid.b202.is_counting_paternal_brothers.name.en
+text:faraid.b202.masalat_al_kharqa.q.ar
+text:faraid.b202.masalat_al_kharqa.q.en
+text:faraid.b202.masalat_al_kharqa.title.ar
+text:faraid.b202.masalat_al_kharqa.title.en
 text:faraid.b202.miqdar_dafa_almuqir_lilmuqir_bihi.q.ar
 text:faraid.b202.miqdar_dafa_almuqir_lilmuqir_bihi.q.en
 text:faraid.b202.miqdar_dafa_almuqir_lilmuqir_bihi.title.ar
@@ -8855,10 +8877,20 @@ text:faraid.b202.mirath_ghurrat_aljanin.q.ar
 text:faraid.b202.mirath_ghurrat_aljanin.q.en
 text:faraid.b202.mirath_ghurrat_aljanin.title.ar
 text:faraid.b202.mirath_ghurrat_aljanin.title.en
+text:faraid.b202.muada_al_jad_wal_ikhwa.q.ar
+text:faraid.b202.muada_al_jad_wal_ikhwa.q.en
+text:faraid.b202.muada_al_jad_wal_ikhwa.title.ar
+text:faraid.b202.muada_al_jad_wal_ikhwa.title.en
 text:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.q.ar
 text:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.q.en
 text:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.title.ar
 text:faraid.b202.qada_alduyun_walwasaya_min_aldiyah.title.en
+text:faraid.b202.sister_share_mode.name.ar
+text:faraid.b202.sister_share_mode.name.en
+text:faraid.b202.sister_share_mode.name.value.blocked_by_grandfather.ar
+text:faraid.b202.sister_share_mode.name.value.blocked_by_grandfather.en
+text:faraid.b202.sister_share_mode.name.value.sharing_with_grandfather.ar
+text:faraid.b202.sister_share_mode.name.value.sharing_with_grandfather.en
 text:faraid.b202.taghrim_almuqir_lilakh_althani_inda_inkar_alawwal.q.ar
 text:faraid.b202.taghrim_almuqir_lilakh_althani_inda_inkar_alawwal.q.en
 text:faraid.b202.taghrim_almuqir_lilakh_althani_inda_inkar_alawwal.title.ar
@@ -13364,7 +13396,9 @@ var:faraid.b2.has_child_grandchild_father_or_grandfather
 var:faraid.b2.has_male_descendant_or_father
 var:faraid.b2.kalalah_definition
 var:faraid.b202.almuqir_bihi_dakar
+var:faraid.b202.is_counting_paternal_brothers
 var:faraid.b202.miqdar_ma_yadfauhu_al_muqir
+var:faraid.b202.sister_share_mode
 var:faraid.b206.brothers_deny_each_other
 var:faraid.b206.hazardous_disappearance
 var:faraid.b206.heir_alive_at_distribution
