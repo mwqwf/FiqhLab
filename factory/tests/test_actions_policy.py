@@ -189,7 +189,14 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertNotIn('"${FIQHLAB_X_HARD:-1140}" bash', b)
         self.assertLessEqual(960 + 6 * 60 + 120, 25 * 60)   # القاطع + ما بعده + هامش ≤ سقف الوظيفة
         self.assertIn("printf 'step=books\\n' > \"$chain_env\"", b)
-        self.assertIn("books mark-done", (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8"))
+        pipe = (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8")
+        self.assertIn("books mark-done", pipe)
+        # D-187: شوطٌ بلا ورقةٍ جديدة يترك علامةَ تعثّرٍ مودَعة، وتعثّران متتاليان يوقفان السلسلة (لا chain.env)
+        self.assertIn('> store/raw/books.stall.json', pipe)
+        self.assertIn('rm -f store/raw/books.stall.json', pipe)
+        self.assertIn('if [ -n "$stalled_before" ] && [ -f "$stall" ]; then', b)
+        self.assertLess(b.index('[ -f "$stall" ]; then'), b.index("printf 'step=books"))
+        self.assertNotIn("books.stall.json", (ROOT / "factory" / "store" / ".gitignore").read_text(encoding="utf-8"))
 
     def test_repair_step_has_deadline_and_chains(self):
         b = self.sh[self.sh.index("if want repair"):]

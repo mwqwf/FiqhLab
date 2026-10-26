@@ -196,9 +196,15 @@ note '(1ج) خطّ كتب المذاهب'
 # ⛔ D-185: قاطعُ الكتب 16 دقيقةً (960ث) لا 19: ما بعده ثابتٌ مقيس (القفل 27ث + الفحص 4:21 + ready 15ث + الإيداع 30ث
 #    + التجهيز 30ث ≈ 6 دقائق)، فبـ1140ث بلغ الشوطان 93 و94 سقفَ الوظيفة في منتصف الفحص وأُلغيا (الإيداعُ نجا
 #    لأنّه `if: always()`، لكنّ الفحصَ لم يُختم والدقائقُ ضاعت). والقراءةُ البصريّة ~5 أوراق/دقيقة فتكفي 16 دقيقةً لـ~80 ورقة.
+stall="$root/factory/store/raw/books.stall.json"
+stalled_before=""; [ -f "$stall" ] && stalled_before=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['leaves'])" "$stall" 2>/dev/null || echo "?")
 timeout --signal=INT --kill-after=20 "${FIQHLAB_B_HARD:-960}" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
 chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
-if [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
+# ⛔ D-187: علامةُ التعثّر من الشوط السابق **و** هذا الشوط = لا تقدّم في شوطين متتاليين ⇒ تقف السلسلةُ هنا (لا تُطلق تالياً)
+#    وتُسمّى العلّةُ في الخلاصة؛ من يستأنف يقرأ أسطرَ ✗ في «سجلّ الكتب» أدناه ثمّ يطلق `step=books` بعد الإصلاح.
+if [ -n "$stalled_before" ] && [ -f "$stall" ]; then
+  note "⛔ سلسلةُ الكتب توقّفت: لا تقدّم في شوطين متتاليين ($(cat "$stall")) — تُستأنف يدويّاً بعد قراءة أسطر ✗"
+elif [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
   printf 'step=books\n' > "$chain_env"; note 'الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)'
 else
   note 'لا كتابَ معلّقاً — تقف سلسلةُ الكتب'

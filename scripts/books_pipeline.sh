@@ -25,10 +25,19 @@ for line in "${books[@]}"; do
   want=$((z - a + 1))
   note "بدء $store: الأوراق $a–$z من $archive"
   if [ "$layout" = "top-bottom" ]; then export OCR_LAYOUT=top-bottom; else unset OCR_LAYOUT; fi
+  before_n=0; [ -f "$ocr" ] && before_n=$(wc -l <"$ocr")
   python -m fiqhlab_factory.ocr_gemini "$archive" "$a" "$z" "$ocr" >>"$log" 2>&1 || true
   done_n=0
   [ -f "$ocr" ] && done_n=$(wc -l <"$ocr")
-  note "$store: قُرئ $done_n من $want ورقة"
+  note "$store: قُرئ $done_n من $want ورقة (هذا الشوط: $((done_n - before_n)))"
+  # ⛔ D-187: شوطٌ لا يقرأ ورقةً واحدة يترك علامةَ تعثّرٍ **مودَعة** (`raw/books.stall.json`)؛ وشوطُ تقدّمٍ يمحوها.
+  #    خطُّ المصنع يقرؤها: تعثّرٌ ثانٍ متتالٍ يوقف سلسلةَ الكتب بدل أن تلتهم شوطاً بعد شوط (13 شوطاً ضاعت 2026-10-26).
+  if [ "$done_n" -le "$before_n" ]; then
+    printf '{"store": "%s", "leaves": %s, "at": "%s"}\n' "$store" "$done_n" "$(date -u +%FT%TZ)" > store/raw/books.stall.json
+    note "⛔ $store: لا تقدّم في هذا الشوط — انظر أسطر ✗ أعلاه (علامةُ تعثّر)"
+  else
+    rm -f store/raw/books.stall.json
+  fi
   if [ "$done_n" -lt "$want" ]; then
     note "$store: لم يكتمل (حصة) — يُستأنف غداً، ولا يُدخل المخزن ناقصاً"
     break
