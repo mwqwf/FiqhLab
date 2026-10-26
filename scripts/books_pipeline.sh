@@ -21,7 +21,10 @@ mapfile -t books < <(python -m fiqhlab_factory.books pending)
 # D-191: ميزانيةُ الشوط تُعرف هنا (يمرّرها خطُّ المصنع) ليقف الاستخراجُ بمهلةٍ نظيفة قبل القاطع فتُسجَّل حصيلتُه
 START=$(date +%s); B_HARD="${FIQHLAB_B_HARD:-960}"
 left_seconds() { echo $(( B_HARD - ( $(date +%s) - START ) - 60 )); }
-chunks_left() { python -c "import sys;from fiqhlab_factory.extract import remaining;print(remaining(sys.argv[1],sys.argv[2],sys.argv[3],2,sys.argv[4],(int(sys.argv[5]),int(sys.argv[6]))))" "$pack" "$source_id" "$kitab" "$scope" "$a" "$z" 2>/dev/null || echo "?"; }
+# ⛔ D-191: حجمُ القطعة وحدودُها كما يستخرج الخطُّ نفسُه (BOOK_CHUNK، بلا --leaves): بحجمٍ آخر تختلف أسماءُ القطع
+#   فلا يبلغ العدُّ صفراً أبداً ولا يُوسم الكتاب (قِيس 2026-10-26: القطعُ p231/p235 بحجم 4 والعدُّ بحجم 2 قال «بقي 10»)
+BOOK_CHUNK="${FIQHLAB_BOOK_CHUNK:-4}"
+chunks_left() { python -c "import sys;from fiqhlab_factory.extract import remaining;print(remaining(sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[5]),sys.argv[4]))" "$pack" "$source_id" "$kitab" "$scope" "$BOOK_CHUNK" 2>/dev/null || echo "?"; }
 
 for line in "${books[@]}"; do
   IFS=$'\x1f' read -r store archive a z layout source_id pack kitab scope margin <<<"$line"
@@ -64,7 +67,7 @@ for line in "${books[@]}"; do
   left=$(left_seconds)
   if [ "$left" -lt 150 ]; then note "$store: لا وقتَ للاستخراج في هذا الشوط (${left}ث) — يُستأنف"; break; fi
   before_c=$(chunks_left)
-  python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab" ${scope:+--scope=$scope} "--deadline=$left" >>"$log" 2>&1 || note "⚠️ استخراج $store خرج برمز $?"
+  python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab" "$BOOK_CHUNK" ${scope:+--scope=$scope} "--deadline=$left" >>"$log" 2>&1 || note "⚠️ استخراج $store خرج برمز $?"
   after_c=$(chunks_left)
   if [ "${after_c:-1}" = "0" ]; then
     # D-180: يُوسم منجزاً آليّاً وإلا بقي «معلّقاً» فأعاده كلُّ شوطٍ (كان الوسمُ يدويّاً)
