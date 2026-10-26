@@ -72,13 +72,31 @@ def page_image_url(archive_id: str, leaf: int) -> str:
     return url
 
 
-def page_image(archive_id: str, leaf: int, timeout: int = 120, attempts: int = 4) -> bytes:
+# ⛔ D-187: ميزانيةُ الورقة الواحدة. ثلاثةَ عشرَ شوطاً (98–110) قرأت صفرَ ورقةٍ من الخرشي وأكل كلٌّ منها قاطعَه كاملاً (16 د)
+#    صامتاً: الإخفاقاتُ كانت تُبتلع (`except Exception: k += 1`) ولا يُطبع سببٌ ولا زمن، ومهلةُ Gemini 300ث × المفاتيح
+#    تتجاوز الشوط. فالآن: كلُّ إخفاقٍ يُسمّى بنوعه وزمنه في السجلّ (يصل ذيلُه إلى `ops/out/last_run.md`)، ومهلُ الشبكة
+#    أقصر، وورقةٌ تتجاوز `LEAF_BUDGET` تُنهي الشوطَ برمزٍ مميَّز بدل أن تلتهمه كلَّه.
+IMAGE_TIMEOUT = 60
+IMAGE_ATTEMPTS = 3
+OCR_TIMEOUT = 150
+LEAF_BUDGET = 420          # ثوانٍ لكلّ ورقة (تنزيلاً وقراءة) — بعدها يُعلَن التعثّرُ ويُغلق الشوط
+EXIT_STALLED = 3
+
+
+def _err(e: BaseException) -> str:
+    msg = str(e).replace("\n", " ")
+    return f"{type(e).__name__}: {msg[:160]}"
+
+
+def page_image(archive_id: str, leaf: int, timeout: int = IMAGE_TIMEOUT, attempts: int = IMAGE_ATTEMPTS) -> bytes:
     url = page_image_url(archive_id, leaf)
     for attempt in range(attempts):
+        t0 = time.monotonic()
         try:
             with urllib.request.urlopen(url, timeout=timeout) as r:
                 return r.read()
-        except Exception:  # noqa: BLE001 — الشبكة؛ نعيد
+        except Exception as e:  # noqa: BLE001 — الشبكة؛ نعيد
+            print(f"✗ تنزيل الورقة {leaf} (محاولة {attempt + 1}/{attempts}) بعد {time.monotonic() - t0:.0f}ث: {_err(e)}", flush=True)
             time.sleep(5 * (attempt + 1))
     raise RuntimeError(f"تعذّر تنزيل الورقة {leaf}")
 
@@ -92,7 +110,7 @@ def ocr(img: bytes, key: str, model: str) -> dict:
     req = urllib.request.Request(
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
         data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=300) as r:
+    with urllib.request.urlopen(req, timeout=OCR_TIMEOUT) as r:
         out = json.loads(r.read())
     text = out["candidates"][0]["content"]["parts"][0]["text"]
     return shape(json.loads(text))
@@ -132,21 +150,32 @@ def main(argv: list[str]) -> int:
         for leaf in range(a, b + 1):
             if leaf in done:
                 continue
-            img = page_image(archive_id, leaf)
+            t_leaf = time.monotonic()
+            try:
+                img = page_image(archive_id, leaf)
+            except RuntimeError as e:
+                print(f"✗ {e} — يُغلق الشوط (D-187)", flush=True)
+                return EXIT_STALLED
             result = None
             for _ in range(len(keys) * len(MODELS)):
+                if time.monotonic() - t_leaf > LEAF_BUDGET:
+                    print(f"✗ الورقة {leaf} تجاوزت ميزانيتها ({LEAF_BUDGET}ث) — يُغلق الشوط (D-187)", flush=True)
+                    return EXIT_STALLED
                 model = next((m for m in MODELS if (k % len(keys), m) not in dead), None)
                 if model is None:
                     k += 1
                     continue
+                t0 = time.monotonic()
                 try:
                     result = ocr(img, keys[k % len(keys)], model)
                     break
                 except urllib.error.HTTPError as e:
                     if e.code in (429, 403, 400, 404):  # 503 زحام عابر فلا يُميت المفتاح
                         dead.add((k % len(keys), model))
+                    print(f"✗ الورقة {leaf} · {model} · مفتاح {k % len(keys)} بعد {time.monotonic() - t0:.0f}ث: HTTP {e.code}", flush=True)
                     k += 1
-                except Exception:  # noqa: BLE001 — ردّ معطوب أو مهلة
+                except Exception as e:  # noqa: BLE001 — ردّ معطوب أو مهلة
+                    print(f"✗ الورقة {leaf} · {model} · مفتاح {k % len(keys)} بعد {time.monotonic() - t0:.0f}ث: {_err(e)}", flush=True)
                     k += 1
             if result is None:
                 print(f"✗ نفدت المفاتيح عند الورقة {leaf}", flush=True)
@@ -155,7 +184,7 @@ def main(argv: list[str]) -> int:
                                 "body": result["body"], "margin": result["margin"],
                                 "model": model}, ensure_ascii=False) + "\n")
             f.flush()
-            print(f"✓ {leaf}", flush=True)
+            print(f"✓ {leaf} ({time.monotonic() - t_leaf:.0f}ث · {model})", flush=True)
     return 0
 
 
