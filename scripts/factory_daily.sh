@@ -193,7 +193,10 @@ fi
 if want books; then
 note '(1ج) خطّ كتب المذاهب'
 # D-180: قاطعٌ صلبٌ دون سقف الوظيفة (القراءةُ البصريّة تُستأنف بالأوراق)، ثمّ ملفُّ السلسلة `step=books` ما بقي كتابٌ معلّق
-timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1140}" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
+# ⛔ D-185: قاطعُ الكتب 16 دقيقةً (960ث) لا 19: ما بعده ثابتٌ مقيس (القفل 27ث + الفحص 4:21 + ready 15ث + الإيداع 30ث
+#    + التجهيز 30ث ≈ 6 دقائق)، فبـ1140ث بلغ الشوطان 93 و94 سقفَ الوظيفة في منتصف الفحص وأُلغيا (الإيداعُ نجا
+#    لأنّه `if: always()`، لكنّ الفحصَ لم يُختم والدقائقُ ضاعت). والقراءةُ البصريّة ~5 أوراق/دقيقة فتكفي 16 دقيقةً لـ~80 ورقة.
+timeout --signal=INT --kill-after=20 "${FIQHLAB_B_HARD:-960}" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
 chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
 if [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
   printf 'step=books\n' > "$chain_env"; note 'الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)'
