@@ -135,8 +135,12 @@ class DailyDefaultsTest(unittest.TestCase):
         self.assertNotIn("extract faraid", pipe)  # لا بابَ مكتوباً حرفاً في خطّ الكتب
         # D-189: الإدخالُ بكتاب البند، ولا وسمَ منجزاً إلا بعد استخراجٍ ناجح، ومخزنٌ بلا مقطعٍ من الكتاب تعثّرٌ لا وسم
         self.assertIn('--kitab="$kitab"', pipe)
-        self.assertIn('if python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab"', pipe)
-        self.assertLess(pipe.index('if python -m fiqhlab_factory.extract'), pipe.index("books mark-done"))
+        # D-191: الاستخراجُ بمهلةٍ نظيفة من بقيّة الشوط، والتقدّمُ بعدد القطع المتبقّية قبلُ وبعدُ، والوسمُ عند الصفر وحده
+        self.assertIn('"--deadline=$left"', pipe)
+        self.assertIn("from fiqhlab_factory.extract import remaining", pipe)
+        self.assertIn('if [ "${after_c:-1}" = "0" ]; then', pipe)
+        self.assertLess(pipe.index('"--deadline=$left"'), pipe.index("books mark-done"))
+        self.assertIn('[ "$after_c" -lt "$before_c" ]', pipe)
         self.assertIn('stall "no-kitab"', pipe)
         self.assertIn('stall "extract"', pipe)
         self.assertIn('[ "$before_n" -lt "$want" ] && [ "$done_n" -le "$before_n" ]', pipe)

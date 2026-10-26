@@ -18,6 +18,10 @@ note() { echo "$(date -u '+%Y-%m-%d %H:%M') $*" | tee -a "$log"; }
 # ⛔ ويُفحص الملفُّ أولاً: اسمُ مخزنٍ يخالف لاحقةَ المصدر يُقرأ ثم لا يجده الاستخراج (سطر الباجوري).
 python -m fiqhlab_factory.books check >>"$log" 2>&1 || { note '⛔ books.json فيه خطأ شكل — انظر books.log'; exit 1; }
 mapfile -t books < <(python -m fiqhlab_factory.books pending)
+# D-191: ميزانيةُ الشوط تُعرف هنا (يمرّرها خطُّ المصنع) ليقف الاستخراجُ بمهلةٍ نظيفة قبل القاطع فتُسجَّل حصيلتُه
+START=$(date +%s); B_HARD="${FIQHLAB_B_HARD:-960}"
+left_seconds() { echo $(( B_HARD - ( $(date +%s) - START ) - 60 )); }
+chunks_left() { python -c "import sys;from fiqhlab_factory.extract import remaining;print(remaining(sys.argv[1],sys.argv[2],sys.argv[3],2,sys.argv[4],(int(sys.argv[5]),int(sys.argv[6]))))" "$pack" "$source_id" "$kitab" "$scope" "$a" "$z" 2>/dev/null || echo "?"; }
 
 for line in "${books[@]}"; do
   IFS=$'\x1f' read -r store archive a z layout source_id pack kitab scope margin <<<"$line"
@@ -54,14 +58,26 @@ for line in "${books[@]}"; do
     break
   fi
   # D-189: الوسمُ منجزاً بعد استخراجٍ تامٍّ وحده: استخراجٌ أخفق كان يُوسم فيضيع البابُ صامتاً (تبيين الحقائق والخرشي)
-  if python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab" ${scope:+--scope=$scope} >>"$log" 2>&1; then
+  # D-191: الاستخراجُ بمهلةٍ نظيفة من بقيّة الشوط (يقف بين القطع) لا بالقاطع (يقتل الخطَّ قبل أن يسجّل شيئاً):
+  #   التقدّمُ يُقاس بعدد القطع المتبقّية قبلُ وبعدُ، فشوطٌ لم يُنجز قطعةً واحدةً تعثّرٌ (علامة `extract`)،
+  #   وشوطٌ أنجز بعضَها يُستأنف بلا علامة، وصفرُ قطعٍ متبقّية هو الوسم. (الشوط 117: 16 دقيقةً صامتةً وصفرُ قطع.)
+  left=$(left_seconds)
+  if [ "$left" -lt 150 ]; then note "$store: لا وقتَ للاستخراج في هذا الشوط (${left}ث) — يُستأنف"; break; fi
+  before_c=$(chunks_left)
+  python -m fiqhlab_factory.extract "$pack" "$source_id" "$kitab" ${scope:+--scope=$scope} "--deadline=$left" >>"$log" 2>&1 || note "⚠️ استخراج $store خرج برمز $?"
+  after_c=$(chunks_left)
+  if [ "${after_c:-1}" = "0" ]; then
     # D-180: يُوسم منجزاً آليّاً وإلا بقي «معلّقاً» فأعاده كلُّ شوطٍ (كان الوسمُ يدويّاً)
     python -m fiqhlab_factory.books mark-done "$store" >>"$log" 2>&1 || note "⚠️ تعذّر وسمُ $store منجزاً"
     rm -f store/raw/books.stall.json
-    note "$store: أُدخل المخزن واستُخرج بابه ($n_kitab مقطعاً من «$kitab»)"
+    note "$store: أُدخل المخزن واستُخرج بابه كلُّه ($n_kitab مقطعاً من «$kitab» · $before_c قطعة في هذا الشوط)"
+  elif [ "$after_c" != "?" ] && [ "$before_c" != "?" ] && [ "$after_c" -lt "$before_c" ]; then
+    rm -f store/raw/books.stall.json
+    note "$store: استُخرج $((before_c - after_c)) قطعة وبقي $after_c — يُستأنف في الشوط التالي"
+    break
   else
     stall "extract"
-    note "⚠️ استخراج $store ($pack > $kitab) لم يكتمل — يُستأنف، ولا يُوسم منجزاً (علامةُ تعثّر)"
+    note "⛔ $store: لم تُنجَز قطعةٌ واحدة (بقي $after_c) — انظر أسطر ✗ أعلاه (علامةُ تعثّر)"
     break
   fi
 done

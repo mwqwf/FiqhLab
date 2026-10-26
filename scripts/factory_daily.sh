@@ -207,7 +207,8 @@ note '(1ج) خطّ كتب المذاهب'
 #    لأنّه `if: always()`، لكنّ الفحصَ لم يُختم والدقائقُ ضاعت). والقراءةُ البصريّة ~5 أوراق/دقيقة فتكفي 16 دقيقةً لـ~80 ورقة.
 stall="$root/factory/store/raw/books.stall.json"
 stalled_before=""; [ -f "$stall" ] && stalled_before=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['leaves'])" "$stall" 2>/dev/null || echo "?")
-timeout --signal=INT --kill-after=20 "${FIQHLAB_B_HARD:-960}" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
+export FIQHLAB_B_HARD="${FIQHLAB_B_HARD:-960}"   # D-191: خطُّ الكتب يقرأ ميزانيتَه ليقف الاستخراجُ نظيفاً قبل القاطع
+timeout --signal=INT --kill-after=20 "$FIQHLAB_B_HARD" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
 chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
 # ⛔ D-187: علامةُ التعثّر من الشوط السابق **و** هذا الشوط = لا تقدّم في شوطين متتاليين ⇒ تقف السلسلةُ هنا (لا تُطلق تالياً)
 #    وتُسمّى العلّةُ في الخلاصة؛ من يستأنف يقرأ أسطرَ ✗ في «سجلّ الكتب» أدناه ثمّ يطلق `step=books` بعد الإصلاح.
@@ -229,7 +230,8 @@ else
   fi
 fi
 # ذيلُ سجلّ الكتب (مستثنىً من الإيداع) إلى الخلاصة المودَعة: «قُرئ 0» بلا سببٍ لا يُصلَح (وقع 2026-10-24)
-say 'سجلّ الكتب:'; say '```'; tail -n 12 "$root/factory/store/raw/books.log" >> "$summary" 2>/dev/null; say '```'
+# D-191: أسطرُ الخطّ لا إطاراتُ التتبّع (المسافةُ البادئة): كانت 12 سطراً من `socket.py` تحجب كلَّ ما قبلها
+say 'سجلّ الكتب:'; say '```'; grep -v '^[[:space:]]' "$root/factory/store/raw/books.log" 2>/dev/null | tail -n 30 >> "$summary"; say '```'
 fi
 
 # (1هـ) التدقيقُ البصريّ الآليّ — بوّابةُ الشحن (MC.7 · D-060). يستأنف ورقتَه ما دام
