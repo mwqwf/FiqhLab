@@ -162,8 +162,9 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn("-f chain=\"$next\"", step)
         self.assertIn("-f step=extract", step)
         self.assertIn("-f step=books -f chain=", step)   # D-180: والكتبُ بعد انتهاء الاستخراج
-        self.assertIn("-f step=repair -f pack=", step)   # D-182: والإصلاحُ بينهما — لا خطوةَ رابعة
-        self.assertNotIn("step=critical", step)
+        self.assertIn("-f step=repair -f pack=", step)   # D-182: والإصلاحُ بينهما
+        self.assertIn("-f step=critical -f pack=", step) # D-190: والمسارُ الحرج بعد الكتب حتى يصفو الطابور — لا خطوةَ خامسة
+        self.assertEqual(4, step.count("gh workflow run factory-daily.yml"))
         self.assertIn("actions: write", self.wf)
 
     def test_script_writes_chain_only_from_extract_with_deadline(self):
@@ -173,7 +174,7 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn("books next", x)
         self.assertEqual(2, x.count("books next"))            # قبل الاستخراج (احتياطاً للقطع) وبعده (طازجاً)
         self.assertIn('timeout --signal=INT --kill-after=20 "$X_HARD"', x)
-        self.assertEqual(3, self.sh.count("chain.env\""))     # يكتبه الاستخراجُ والإصلاحُ وخطُّ الكتب (D-180/D-182) لا غيرُها
+        self.assertEqual(4, self.sh.count("chain.env\""))     # يكتبه الاستخراجُ والإصلاحُ وخطُّ الكتب والمسارُ الحرج (D-180/D-182/D-190) لا غيرُها
         self.assertIn("raw/chain.env", (ROOT / "factory" / "store" / ".gitignore").read_text(encoding="utf-8"))
 
     def test_checkout_uses_main_head_at_run_time(self):
@@ -197,6 +198,21 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn('if [ -n "$stalled_before" ] && [ -f "$stall" ]; then', b)
         self.assertLess(b.index('[ -f "$stall" ]; then'), b.index("printf 'step=books"))
         self.assertNotIn("books.stall.json", (ROOT / "factory" / "store" / ".gitignore").read_text(encoding="utf-8"))
+
+    def test_books_end_hands_over_to_critical_and_critical_loops_until_the_queue_is_clear(self):
+        # D-190: انتهاءُ الكتب ⇐ `critical` للحزمة التي ينتظر طابورُها؛ و`critical` يعيد نفسَه ما بقي بند؛ وسيرُ العمل يعرفه
+        b = self.sh[self.sh.index("if want books"):]
+        b = b[:b.index("\nfi\n")]
+        self.assertIn("adjudicate pending", b)
+        self.assertIn("printf 'step=critical\\npack=%s\\n'", b)
+        c = self.sh[self.sh.index('if [ "$STEP" = critical ]'):]
+        c = c[:c.index("\n  exit 0\nfi\n")]
+        self.assertIn('adjudicate pending "$PACK"', c)
+        self.assertIn("printf 'step=critical\\npack=%s\\n'", c)
+        self.assertLess(c.index("audit_visual leaves"), c.index("adjudicate pending"))   # بعد المسار كلّه
+        wf = self.wf[self.wf.index("case \"$(val step)\" in"):]
+        self.assertIn("critical)", wf)
+        self.assertIn('-f step=critical -f pack="$(val pack)" -f chain="$next"', wf)
 
     def test_repair_step_has_deadline_and_chains(self):
         b = self.sh[self.sh.index("if want repair"):]

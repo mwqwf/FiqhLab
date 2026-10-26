@@ -206,6 +206,10 @@ jobs:
               echo "يُطلق: خطّ الكتب (books) · أشواطٌ بعده: $next"
               gh workflow run factory-daily.yml --ref main -f step=books -f chain="$next"
               exit 0;;
+            critical)   # D-190: المسارُ الحرج للحزمة حلقةً حتى يصفو طابورُ التحكيم
+              echo "يُطلق: المسارُ الحرج (critical · $(val pack)) · أشواطٌ بعده: $next"
+              gh workflow run factory-daily.yml --ref main -f step=critical -f pack="$(val pack)" -f chain="$next"
+              exit 0;;
             repair)   # D-182: إصلاحُ الشروط الشاردة للحزمة بعد استخراجها
               echo "يُطلق: الإصلاح (repair · $(val pack)) · أشواطٌ بعده: $next"
               gh workflow run factory-daily.yml --ref main -f step=repair -f pack="$(val pack)" -f chain="$next"
