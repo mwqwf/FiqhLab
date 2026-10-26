@@ -1,22 +1,24 @@
-# خلاصةُ شوط 2026-10-26 21:58Z — الخطوة: books
+# خلاصةُ شوط 2026-10-26 22:19Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
 - (1ج) خطّ كتب المذاهب
-- ⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف
 - الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
 سجلّ الكتب:
 ```
 ✓ books.json: 8 كتاباً بلا خطأ شكل
-2026-10-26 21:58 بدء al-kharshi: الأوراق 193–239 من khrchi-00/khrchi-8.pdf
-2026-10-26 21:58 al-kharshi: قُرئ 47 من 47 ورقة (هذا الشوط: 0)
+2026-10-26 22:19 بدء al-kharshi: الأوراق 193–239 من khrchi-00/khrchi-8.pdf
+2026-10-26 22:19 al-kharshi: قُرئ 47 من 47 ورقة (هذا الشوط: 0)
 ✓ al-kharshi.jsonl: 47 صفحة ← 84 مقطعاً · 1 كتاباً
-✓ al_kharshi.p202: {'masail': 2, 'aqwal': 5, 'snapped': 5, 'rejected_excerpt': 0, 'agreed': 4, 'disputed': 1}
-Traceback (most recent call last):
-KeyboardInterrupt
+✓ al_kharshi.p230: {'masail': 4, 'aqwal': 7, 'snapped': 7, 'rejected_excerpt': 0, 'agreed': 4, 'disputed': 3}
+⏱ المهلة 899ث: توقّفٌ نظيفٌ قبل al_kharshi.p234 (أطول قطعة 430ث)
+تبقّى من كتاب الفرائض: 8 قطعة
+{'masail': 4, 'aqwal': 7, 'snapped': 7, 'rejected_excerpt': 0, 'agreed': 4, 'disputed': 3, 'remaining': 8}
+2026-10-26 22:26 al-kharshi: استُخرج 1 قطعة وبقي 8 — يُستأنف في الشوط التالي
+2026-10-26 22:26 ==== انتهى خط الكتب
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 15630 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 15691 كياناً صحيحاً، والمعرّفات ثابتة
 ```
 - (5) الفحص
 - ⛔ الفحص أحمر (1) — انظر آخر السجل

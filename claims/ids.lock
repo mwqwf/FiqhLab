@@ -456,6 +456,7 @@ claim:2e1943844b60b25c
 claim:2e20a796c70e8aad
 claim:2e490a1b308e4494
 claim:2e4e2bdf051c32b3
+claim:2e53664ccb83c226
 claim:2e59690b4a0b5ce0
 claim:2e67e7524949651c
 claim:2e75bd193e5aa283
@@ -573,6 +574,7 @@ claim:3a11ba4dfda2ac32
 claim:3a341450f3149225
 claim:3a38048ebf63631c
 claim:3a3ad00d8e32b52c
+claim:3a47a555968ca295
 claim:3aead1e4d6984051
 claim:3b150d806b845f1e
 claim:3b662cff529266fd
@@ -1186,6 +1188,7 @@ claim:77eac3e130415826
 claim:7817eef774862ccd
 claim:78459038a564376b
 claim:7845c2b1c8fe4852
+claim:7890e0a312186bfd
 claim:7895b41bcd4949a7
 claim:78a678ee39323814
 claim:78ae3bd759bcc1d3
@@ -1288,6 +1291,7 @@ claim:81c5dae61e223ec5
 claim:81c8b5e59c75e250
 claim:81ed83fc1454a281
 claim:82066d94cb0afa3e
+claim:821064004e7a103f
 claim:821b24a10936337b
 claim:8224ff9027e600fd
 claim:826560e969b21899
@@ -1489,6 +1493,7 @@ claim:940121f1645ba184
 claim:94118fda43e4e7db
 claim:9416b7d51e3fe3c3
 claim:941ea4109eb86d29
+claim:942450baf3af9957
 claim:9446f40d2318153c
 claim:946c0fd112f34394
 claim:94799da284306992
@@ -1777,6 +1782,7 @@ claim:b0758b528d88df57
 claim:b0815133f2ce749b
 claim:b09474d0ffde9097
 claim:b0b0a503bc8cb716
+claim:b0d738b3a2c47880
 claim:b0f4a9ba9229f581
 claim:b10e8abd3f021393
 claim:b11b6a8e3685ed4f
@@ -2250,6 +2256,7 @@ claim:dee2e32c8f93f187
 claim:df065f8662412db9
 claim:df11d41f04692d3e
 claim:df1b31486abe6b3d
+claim:df4fc01ee800bc62
 claim:df56f6a7c7189a58
 claim:df5b2bba925a3664
 claim:df7ff904b48ef2da
@@ -3205,6 +3212,7 @@ loc:496c0b8e32a6deee
 loc:496d061e5c906e8d
 loc:49a4f97df6c3e8d0
 loc:49ad4da40e2f5111
+loc:49b831d3372414e5
 loc:49c668665124ccaf
 loc:49caae1b68ca0767
 loc:49e18e7a70eff7f0
@@ -3357,6 +3365,7 @@ loc:5d4569dca2f79b2e
 loc:5d4b7c33abef20f0
 loc:5dba2125c45184ba
 loc:5dbd3619f5dab0ba
+loc:5ddcbc6a21036a08
 loc:5e023abf9db59107
 loc:5e05295fcda93840
 loc:5e20cc3ca0fc7d37
@@ -3952,6 +3961,7 @@ loc:adb83048d1b86270
 loc:adf201095fa98ebb
 loc:ae1434f630ab5210
 loc:ae3c1d1299bb1574
+loc:ae3d6e9eb07b5ca6
 loc:ae5350cc87cccbe9
 loc:ae54574451b4f067
 loc:ae5d25f34a96a551
@@ -3964,6 +3974,7 @@ loc:af0b919c6f01cfe8
 loc:af161b82075c8af7
 loc:af5cee47b720e68a
 loc:af6b36c4463eb1b3
+loc:af82e4b006b1020f
 loc:af88db7e63865a50
 loc:afb3f44aa400bd08
 loc:afeccb9cdb76b910
@@ -4218,6 +4229,7 @@ loc:d0934112bbfb6df3
 loc:d0ccd7ee6373a3d3
 loc:d0d13a75363d8b2c
 loc:d0d8cfef599f6c3a
+loc:d1530c006f322c17
 loc:d19bd14256d43bbc
 loc:d1e76955e638f165
 loc:d20cff592f5eef57
@@ -4460,6 +4472,7 @@ loc:eec0974954e0f19b
 loc:eeed34553ceab57f
 loc:ef12b1a6a7b96a6b
 loc:ef290446e2c59e08
+loc:ef404ec06c5099f1
 loc:ef72cd87a5c77c61
 loc:ef9e33e589a5a448
 loc:efd0f143228e4c7f
@@ -4540,6 +4553,7 @@ loc:f900021fb534dcc2
 loc:f905154b622f99a2
 loc:f917f75c6f656a95
 loc:f93c88bf1f33f3af
+loc:f95d101422dfd2f6
 loc:f96968e3946d48db
 loc:f9774062bdfb3f19
 loc:f9884b37be3e45ac
@@ -4739,6 +4753,10 @@ masala:faraid.b22.al_masala_al_himariyya
 masala:faraid.b22.awl_al_masail_fi_al_faraid
 masala:faraid.b22.taswiyat_awlad_al_um_fi_al_mirath
 masala:faraid.b22.x
+masala:faraid.b230.itibar_adad_al_adla_fi_al_khuntha
+masala:faraid.b230.itibar_al_akthariya_fi_baul_al_khuntha
+masala:faraid.b230.taarud_akthariya_asbaqiya_khuntha
+masala:faraid.b230.taarud_lihya_mandi_hayd
 masala:faraid.b231.hajb_umm_ab_by_ab
 masala:faraid.b231.hajb_umm_by_two_siblings
 masala:faraid.b231.ijma_hajb_jaddat_by_umm
@@ -5861,6 +5879,13 @@ qawl:faraid.b22.taswiyat_awlad_al_um_fi_al_mirath.hanbali
 qawl:faraid.b22.taswiyat_awlad_al_um_fi_al_mirath.other
 qawl:faraid.b22.x.other
 qawl:faraid.b22.x.other.2
+qawl:faraid.b230.itibar_adad_al_adla_fi_al_khuntha.other
+qawl:faraid.b230.itibar_al_akthariya_fi_baul_al_khuntha.hanafi
+qawl:faraid.b230.itibar_al_akthariya_fi_baul_al_khuntha.other
+qawl:faraid.b230.taarud_akthariya_asbaqiya_khuntha.maliki
+qawl:faraid.b230.taarud_akthariya_asbaqiya_khuntha.other
+qawl:faraid.b230.taarud_lihya_mandi_hayd.maliki
+qawl:faraid.b230.taarud_lihya_mandi_hayd.other
 qawl:faraid.b231.hajb_umm_ab_by_ab.other
 qawl:faraid.b231.hajb_umm_ab_by_ab.other.2
 qawl:faraid.b231.hajb_umm_by_two_siblings.other
@@ -8999,6 +9024,34 @@ text:faraid.b22.x.q.ar
 text:faraid.b22.x.q.en
 text:faraid.b22.x.title.ar
 text:faraid.b22.x.title.en
+text:faraid.b230.al_nadhar_ila_adad_al_adla.name.ar
+text:faraid.b230.al_nadhar_ila_adad_al_adla.name.en
+text:faraid.b230.itibar_adad_al_adla_fi_al_khuntha.q.ar
+text:faraid.b230.itibar_adad_al_adla_fi_al_khuntha.q.en
+text:faraid.b230.itibar_adad_al_adla_fi_al_khuntha.title.ar
+text:faraid.b230.itibar_adad_al_adla_fi_al_khuntha.title.en
+text:faraid.b230.itibar_akthariya.name.ar
+text:faraid.b230.itibar_akthariya.name.en
+text:faraid.b230.itibar_al_akthariya_fi_baul_al_khuntha.q.ar
+text:faraid.b230.itibar_al_akthariya_fi_baul_al_khuntha.q.en
+text:faraid.b230.itibar_al_akthariya_fi_baul_al_khuntha.title.ar
+text:faraid.b230.itibar_al_akthariya_fi_baul_al_khuntha.title.en
+text:faraid.b230.marjah_taarud.name.ar
+text:faraid.b230.marjah_taarud.name.en
+text:faraid.b230.marjah_taarud.name.value.akthariya.ar
+text:faraid.b230.marjah_taarud.name.value.akthariya.en
+text:faraid.b230.marjah_taarud.name.value.asbaqiya.ar
+text:faraid.b230.marjah_taarud.name.value.asbaqiya.en
+text:faraid.b230.taarud_akthariya_asbaqiya_khuntha.q.ar
+text:faraid.b230.taarud_akthariya_asbaqiya_khuntha.q.en
+text:faraid.b230.taarud_akthariya_asbaqiya_khuntha.title.ar
+text:faraid.b230.taarud_akthariya_asbaqiya_khuntha.title.en
+text:faraid.b230.taarud_lihya_mandi_hayd.q.ar
+text:faraid.b230.taarud_lihya_mandi_hayd.q.en
+text:faraid.b230.taarud_lihya_mandi_hayd.title.ar
+text:faraid.b230.taarud_lihya_mandi_hayd.title.en
+text:faraid.b230.tarjih_al_hayd.name.ar
+text:faraid.b230.tarjih_al_hayd.name.en
 text:faraid.b231.daughters_share.name.ar
 text:faraid.b231.daughters_share.name.en
 text:faraid.b231.daughters_share.name.value.half.ar
@@ -13413,6 +13466,10 @@ var:faraid.b22.maternal_siblings_count
 var:faraid.b22.maternal_siblings_mixed_genders
 var:faraid.b22.shares_exceed_estate
 var:faraid.b22.siblings_count
+var:faraid.b230.al_nadhar_ila_adad_al_adla
+var:faraid.b230.itibar_akthariya
+var:faraid.b230.marjah_taarud
+var:faraid.b230.tarjih_al_hayd
 var:faraid.b231.daughters_share
 var:faraid.b231.division_method
 var:faraid.b231.father_is_inheriting
