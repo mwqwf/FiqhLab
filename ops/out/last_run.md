@@ -1,36 +1,26 @@
-# خلاصةُ شوط 2026-10-26 19:55Z — الخطوة: books
+# خلاصةُ شوط 2026-10-26 20:15Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
 - (1ج) خطّ كتب المذاهب
+- ⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف
 - الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
 سجلّ الكتب:
 ```
 ✓ books.json: 8 كتاباً بلا خطأ شكل
-2026-10-26 19:55 بدء tabyin-al-haqaiq: الأوراق 232–254 من tabeen_al7qaeq/thkd6.pdf
-2026-10-26 19:55 tabyin-al-haqaiq: قُرئ 23 من 23 ورقة (هذا الشوط: 0)
+2026-10-26 20:15 بدء tabyin-al-haqaiq: الأوراق 232–254 من tabeen_al7qaeq/thkd6.pdf
+2026-10-26 20:15 tabyin-al-haqaiq: قُرئ 23 من 23 ورقة (هذا الشوط: 0)
 ✓ tabyin-al-haqaiq.jsonl: 23 صفحة ← 42 مقطعاً · 1 كتاباً
-✓ tabyin_al_haqaiq.p235: {'masail': 3, 'aqwal': 5, 'snapped': 5, 'rejected_excerpt': 0, 'agreed': 5, 'disputed': 0, 'sabab': 0}
-⏱ المهلة 900ث: توقّفٌ نظيفٌ قبل tabyin_al_haqaiq.p239 (أطول قطعة 626ث)
-تبقّى من كتاب الفرائض: 4 قطعة
-{'masail': 3, 'aqwal': 5, 'snapped': 5, 'rejected_excerpt': 0, 'agreed': 5, 'disputed': 0, 'sabab': 0, 'remaining': 4}
-2026-10-26 20:05 tabyin-al-haqaiq: استُخرج 1 قطعة وبقي 10 — يُستأنف في الشوط التالي
-2026-10-26 20:05 ==== انتهى خط الكتب
+Traceback (most recent call last):
+urllib.error.HTTPError: HTTP Error 500: Internal Server Error
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+KeyboardInterrupt
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
 ✓ الدعاوى: 15288 كياناً صحيحاً، والمعرّفات ثابتة
 ```
 - (5) الفحص
-- ✓ الفحص أخضر
-- → python -m fiqhlab_factory.ready faraid
-```
-  ⛔ 1 قولاً في رتبة R0 لا تُشحن — يرفعها التحكيم (في الطابور 1 بنداً)
-  ⛔ 3 قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)
-  ⛔ 5 مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)
-  ⛔ 15 قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)
-  ⛔ faraid: آخر تدقيق لم يجتز (مرّت 1 مزوّرة: claim:5ce5ff45a9695be8(condition→correct) · الدقّة 97.50% دون العتبة 98%)
-  ⛔ faraid: 267 دعوى في الحزمة اليوم ليست في مجتمع الورقة faraid.v6.jsonl (أوّلها claim:02bb18a359342ca1) — أعد السحب (D-140)
-  ⛔ faraid: التعدادُ الشامل (faraid.census.jsonl) لم يكتمل — موثوقٌ صحيح 645 من 671 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 26 (D-141)
-  ⛔ مسائلُ متغيّرُها الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ) — تُحجب أو تُعاد صياغتُها: 4 — أوّلُها: masala:faraid.b115.divorce_in_terminal_illness_inheritance: المتغيّرُ var:faraid.b115.divorce_type يفرّق القائلين ولا يغيّر الحكم (THABIT) — سؤالُ قيمةٍ لم يُصَغ ثنائياً (‏`curate reframe … drop_var`) ولم يُحجب (‏`curate hold`)
-```
-- ==== انتهى خط الإنتاج
+- ⛔ الفحص أحمر (1) — انظر آخر السجل
