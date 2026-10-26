@@ -145,6 +145,7 @@ class DailyDefaultsTest(unittest.TestCase):
         self.assertIn('"$kitab" "$BOOK_CHUNK" ${scope:+--scope=$scope}', pipe)
         self.assertIn('"$scope" "$BOOK_CHUNK" 2>/dev/null', pipe)
         self.assertIn('stall "no-kitab"', pipe)
+        self.assertIn('stall "ingest"', pipe)   # D-192: إدخالٌ مرفوضٌ يوقف الكتابَ بعلامة، لا يُعاد كلَّ خمس دقائق
         self.assertIn('stall "extract"', pipe)
         self.assertIn('[ "$before_n" -lt "$want" ] && [ "$done_n" -le "$before_n" ]', pipe)
         # ولا خطوةٌ بعد الاستخراج مثبَّتةٌ على الفرائض حرفاً (كانت كذلك فلم يكن لبابٍ جديدٍ طريقٌ إلى الحزمة)
@@ -154,6 +155,15 @@ class DailyDefaultsTest(unittest.TestCase):
 
 
 class IngestGuardTest(unittest.TestCase):
+    def test_folding_the_muqaddima_placeholder_is_not_a_loss(self):
+        # D-192: «مقدمة» مسارُ ما قبل أوّل عنوان؛ إعادةُ الإدخال بكتاب البداية تطويها ولا تُعدّ محواً
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "x.jsonl"
+            f.write_text(json.dumps(seg("مقدمة", 1, 1), ensure_ascii=False) + "\n"
+                         + json.dumps(seg("كتاب النكاح", 2, 2), ensure_ascii=False) + "\n", encoding="utf-8")
+            self.assertEqual(set(), ingest.lost_kutub(f, [seg("كتاب الفرائض", 1, 1), seg("كتاب النكاح", 2, 2)]))
+            self.assertEqual({"كتاب النكاح"}, ingest.lost_kutub(f, [seg("كتاب الفرائض", 1, 1)]))
+
     def test_refuses_to_drop_existing_kutub(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
