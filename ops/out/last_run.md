@@ -1,23 +1,22 @@
-# خلاصةُ شوط 2026-10-26 00:21Z — الخطوة: books
+# خلاصةُ شوط 2026-10-26 00:47Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
 - (1ج) خطّ كتب المذاهب
-- ⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف
 - الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
 سجلّ الكتب:
 ```
-    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.17/x64/lib/python3.11/socket.py", line 718, in readinto
-    return self._sock.recv_into(b)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.17/x64/lib/python3.11/ssl.py", line 1327, in recv_into
-    return self.read(nbytes, buffer)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.17/x64/lib/python3.11/ssl.py", line 1179, in read
-    return self._sslobj.read(len, buffer)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-KeyboardInterrupt
+✓ 234
+✓ 235
+✓ 236
+✓ 237
+✓ 238
+✓ 239
+✓ 240
+✓ 241
+✗ نفدت المفاتيح عند الورقة 242
+2026-10-26 00:52 al-ikhtiyarat-al-fiqhiyya: قُرئ 242 من 260 ورقة
+2026-10-26 00:52 al-ikhtiyarat-al-fiqhiyya: لم يكتمل (حصة) — يُستأنف غداً، ولا يُدخل المخزن ناقصاً
+2026-10-26 00:52 ==== انتهى خط الكتب
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
