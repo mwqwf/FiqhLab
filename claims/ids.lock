@@ -1003,6 +1003,7 @@ claim:6377ba54b4d7c060
 claim:637adcd89466743e
 claim:6383c650ce6c6f8f
 claim:6389983ca6efa5c6
+claim:638db1053f770e52
 claim:63a2260cdfb67742
 claim:63b19b4e28fe2d8b
 claim:64275783b60b35e3
@@ -1734,6 +1735,7 @@ claim:a8c78a2a474d27e3
 claim:a8d0d62559e70551
 claim:a91be81519b85a77
 claim:a939990af05c4288
+claim:a93da6f6ecbe1d74
 claim:a9449922d3f707b8
 claim:a955306502984f1b
 claim:a95a67f30ab68796
@@ -1973,6 +1975,7 @@ claim:be227b959f73b88a
 claim:be2ff85b199ed53c
 claim:be42ae0dc7bfdb39
 claim:be5969dc753fa97b
+claim:be5d187163815170
 claim:be8353bb2e38de2f
 claim:bea3084ea677b2d5
 claim:bec94341f92b5933
@@ -2250,10 +2253,12 @@ claim:d8da73b6044f9975
 claim:d8deb3da01a1c0f3
 claim:d8f63c97da6854f7
 claim:d91e80c633964afb
+claim:d97cf809ea697432
 claim:d999283edf19e557
 claim:d9a0cb247daeac3e
 claim:d9ae1f07d6b8f5f3
 claim:d9c045fb65eb6294
+claim:d9f6637b8ee65d76
 claim:da059164262e6459
 claim:da1b6f84f1f59b01
 claim:da3f8de81b3dd8f3
@@ -2419,6 +2424,7 @@ claim:e9128e7bfb5bf841
 claim:e91ab1b58c1e2acf
 claim:e93871cfeec990cd
 claim:e96b4e2d083a0cba
+claim:e97d140255849b0a
 claim:e97d6ae40a6e10e5
 claim:e97dd65da6423a48
 claim:e99c564ffdc1034b
@@ -2760,6 +2766,7 @@ loc:03196fd62450b81c
 loc:0349e06f577a5eef
 loc:0350613f57877309
 loc:0377c589da61f6b9
+loc:03812bc065c75283
 loc:03b108d96423c7a5
 loc:03f46dedb79a106e
 loc:042fd995590c3db3
@@ -3558,6 +3565,7 @@ loc:6cba80e3d0dc23c3
 loc:6cc83092ed63efdb
 loc:6cdb312f764420d2
 loc:6ce33b9ff079cfd6
+loc:6ce3ec2acee0406b
 loc:6d252a40feba1481
 loc:6d373356f89c31a3
 loc:6d6836a49b969bf3
@@ -3596,6 +3604,7 @@ loc:71074173dc6bfb25
 loc:715b6a3755aedfab
 loc:716e4c5811a3140a
 loc:7176350112fc9eb9
+loc:71867e310ccdfc5a
 loc:719d2ad5933af495
 loc:71b99b189634b8bb
 loc:71db9ab27131f9c9
@@ -3815,6 +3824,7 @@ loc:8a957004972ffde9
 loc:8a9c89aa313180a2
 loc:8aae5838ef29e6ca
 loc:8b1a1da336b39f72
+loc:8b209ab5c66354e9
 loc:8b5fc5b43ea13ee3
 loc:8b8d0e93638b5455
 loc:8b96d4d3aed3fd6d
@@ -3840,6 +3850,7 @@ loc:8dc8d1ea3dc35790
 loc:8df167528fb68c78
 loc:8e58435573128019
 loc:8e6cd65095a341bc
+loc:8e761e0d93528dba
 loc:8ea1274597b30cfc
 loc:8ec4770a66da25fb
 loc:8ed4096872060652
@@ -4614,6 +4625,7 @@ loc:f411984ed059e87d
 loc:f4154ccb7026c49a
 loc:f44a50b08fd9c943
 loc:f44d463eb07161fe
+loc:f451404556a35f23
 loc:f46e650a377eb882
 loc:f48320e7ebad035b
 loc:f4aff7559ab87a07
@@ -4731,6 +4743,8 @@ masala:faraid.b118.ijma_ahkam_ibn_mulaanash
 masala:faraid.b118.khuntha_multiple_inheritance_method
 masala:faraid.b118.tawaruth_bad_liaan_qabla_tafriq
 masala:faraid.b118.tawaruth_qabla_tamam_liaan
+masala:faraid.b12.ishtirat_al_ikhtiyar_fi_al_mahmud_alayh
+masala:faraid.b12.mana_al_fi_alhamd
 masala:faraid.b122.miraath_ibn_mulaana_am_wa_khal
 masala:faraid.b122.miraath_ibn_mulaana_bint_wa_asabah
 masala:faraid.b122.miraath_ibn_mulaana_mawla_am_vs_radd
@@ -5022,6 +5036,8 @@ masala:faraid.b70.mualada_in_grandfather_and_siblings
 masala:faraid.b74.akdariyya_case_division
 masala:faraid.b78.mirath_bint_wa_ukht_wa_jadd
 masala:faraid.b78.qisma_al_kharqa_umm_ukht_jadd
+masala:faraid.b8.dalalat_almurakkab_wadiyya_am_aqliyya
+masala:faraid.b8.lafz_aljalala_ism_allah_alazam
 masala:faraid.b82.mirath_dhawi_al_arham
 masala:faraid.b86.dhawee_al_arham_method
 masala:faraid.b86.idlaw_bi_jamaah_sabaqa_baduhum_min_jihatayn
@@ -5516,6 +5532,10 @@ qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.zahiri
 qawl:faraid.b118.tawaruth_qabla_tamam_liaan.maliki
 qawl:faraid.b118.tawaruth_qabla_tamam_liaan.other
 qawl:faraid.b118.tawaruth_qabla_tamam_liaan.shafii
+qawl:faraid.b12.ishtirat_al_ikhtiyar_fi_al_mahmud_alayh.other
+qawl:faraid.b12.ishtirat_al_ikhtiyar_fi_al_mahmud_alayh.other.2
+qawl:faraid.b12.mana_al_fi_alhamd.other.2
+qawl:faraid.b12.mana_al_fi_alhamd.other.3
 qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanafi
 qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanafi.2
 qawl:faraid.b122.miraath_ibn_mulaana_am_wa_khal.hanbali
@@ -6475,6 +6495,8 @@ qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.6
 qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.7
 qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.8
 qawl:faraid.b78.qisma_al_kharqa_umm_ukht_jadd.other.9
+qawl:faraid.b8.dalalat_almurakkab_wadiyya_am_aqliyya.other
+qawl:faraid.b8.lafz_aljalala_ism_allah_alazam.other
 qawl:faraid.b82.mirath_dhawi_al_arham.hanbali
 qawl:faraid.b82.mirath_dhawi_al_arham.maliki
 qawl:faraid.b82.mirath_dhawi_al_arham.other
@@ -8239,6 +8261,24 @@ text:faraid.b118.tawaruth_qabla_tamam_liaan.q.ar
 text:faraid.b118.tawaruth_qabla_tamam_liaan.q.en
 text:faraid.b118.tawaruth_qabla_tamam_liaan.title.ar
 text:faraid.b118.tawaruth_qabla_tamam_liaan.title.en
+text:faraid.b12.al_meaning.name.ar
+text:faraid.b12.al_meaning.name.en
+text:faraid.b12.al_meaning.name.value.ahd.ar
+text:faraid.b12.al_meaning.name.value.ahd.en
+text:faraid.b12.al_meaning.name.value.istighraq.ar
+text:faraid.b12.al_meaning.name.value.istighraq.en
+text:faraid.b12.al_meaning.name.value.jins.ar
+text:faraid.b12.al_meaning.name.value.jins.en
+text:faraid.b12.is_ikhtiyari.name.ar
+text:faraid.b12.is_ikhtiyari.name.en
+text:faraid.b12.ishtirat_al_ikhtiyar_fi_al_mahmud_alayh.q.ar
+text:faraid.b12.ishtirat_al_ikhtiyar_fi_al_mahmud_alayh.q.en
+text:faraid.b12.ishtirat_al_ikhtiyar_fi_al_mahmud_alayh.title.ar
+text:faraid.b12.ishtirat_al_ikhtiyar_fi_al_mahmud_alayh.title.en
+text:faraid.b12.mana_al_fi_alhamd.q.ar
+text:faraid.b12.mana_al_fi_alhamd.q.en
+text:faraid.b12.mana_al_fi_alhamd.title.ar
+text:faraid.b12.mana_al_fi_alhamd.title.en
 text:faraid.b122.absence_of_asabah.name.ar
 text:faraid.b122.absence_of_asabah.name.en
 text:faraid.b122.has_am_wa_khal.name.ar
@@ -10469,6 +10509,14 @@ text:faraid.b78.tariqat_qismat_al_kharqa.name.value.sudus_lil_umm.ar
 text:faraid.b78.tariqat_qismat_al_kharqa.name.value.sudus_lil_umm.en
 text:faraid.b78.tariqat_qismat_al_kharqa.name.value.thuluth_al_baqi_lil_umm.ar
 text:faraid.b78.tariqat_qismat_al_kharqa.name.value.thuluth_al_baqi_lil_umm.en
+text:faraid.b8.dalalat_almurakkab_wadiyya_am_aqliyya.q.ar
+text:faraid.b8.dalalat_almurakkab_wadiyya_am_aqliyya.q.en
+text:faraid.b8.dalalat_almurakkab_wadiyya_am_aqliyya.title.ar
+text:faraid.b8.dalalat_almurakkab_wadiyya_am_aqliyya.title.en
+text:faraid.b8.lafz_aljalala_ism_allah_alazam.q.ar
+text:faraid.b8.lafz_aljalala_ism_allah_alazam.q.en
+text:faraid.b8.lafz_aljalala_ism_allah_alazam.title.ar
+text:faraid.b8.lafz_aljalala_ism_allah_alazam.title.en
 text:faraid.b82.mirath_dhawi_al_arham.q.ar
 text:faraid.b82.mirath_dhawi_al_arham.q.en
 text:faraid.b82.mirath_dhawi_al_arham.title.ar
@@ -13781,6 +13829,8 @@ var:faraid.b118.death_after_liaan_before_separation
 var:faraid.b118.death_before_complete_liaan
 var:faraid.b118.multiple_khunthas
 var:faraid.b118.tamam_liaan_wa_tafriq
+var:faraid.b12.al_meaning
+var:faraid.b12.is_ikhtiyari
 var:faraid.b122.absence_of_asabah
 var:faraid.b122.has_am_wa_khal
 var:faraid.b122.has_bint_and_asabah

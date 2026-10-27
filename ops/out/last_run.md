@@ -1,41 +1,40 @@
-# خلاصةُ شوط 2026-10-27 00:54Z — الخطوة: books
+# خلاصةُ شوط 2026-10-27 01:32Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
 - (1ج) خطّ كتب المذاهب
-- ⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف
 - الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
 سجلّ الكتب:
 ```
-✓ 140 (64ث · gemini-3.6-flash)
-✓ 141 (15ث · gemini-3.1-flash-lite)
-✓ 142 (15ث · gemini-3.1-flash-lite)
-✗ الورقة 143 · gemini-3.1-flash-lite · مفتاح 28 بعد 0ث: HTTP 429
-✓ 143 (21ث · gemini-3.1-flash-lite)
-✓ 144 (11ث · gemini-3.1-flash-lite)
-✓ 145 (16ث · gemini-3.1-flash-lite)
-✗ الورقة 146 · gemini-3.1-flash-lite · مفتاح 29 بعد 0ث: HTTP 429
-✓ 146 (12ث · gemini-3.1-flash-lite)
-✗ الورقة 147 · gemini-3.1-flash-lite · مفتاح 30 بعد 0ث: HTTP 429
-✗ الورقة 147 · gemini-3.1-flash-lite · مفتاح 31 بعد 0ث: HTTP 429
-✗ الورقة 147 · gemini-3.1-flash-lite · مفتاح 32 بعد 0ث: HTTP 429
-✗ الورقة 147 · gemini-3.6-flash · مفتاح 33 بعد 0ث: HTTP 429
-✓ 147 (31ث · gemini-3.6-flash)
-✗ الورقة 148 · gemini-3.1-flash-lite · مفتاح 34 بعد 0ث: HTTP 429
-✗ الورقة 148 · gemini-3.1-flash-lite · مفتاح 35 بعد 3ث: HTTP 503
-✗ الورقة 148 · gemini-3.1-flash-lite · مفتاح 36 بعد 0ث: HTTP 429
-✗ الورقة 148 · gemini-3.6-flash · مفتاح 37 بعد 0ث: HTTP 429
-✗ الورقة 148 · gemini-3.6-flash · مفتاح 38 بعد 2ث: HTTP 503
-✗ الورقة 148 · gemini-3.6-flash · مفتاح 39 بعد 6ث: HTTP 503
-✗ الورقة 148 · gemini-3.1-flash · مفتاح 40 بعد 0ث: HTTP 404
-✗ الورقة 148 · gemini-3.1-flash · مفتاح 41 بعد 0ث: HTTP 404
-✗ الورقة 148 · gemini-3.1-flash · مفتاح 42 بعد 0ث: HTTP 404
-✗ الورقة 148 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
-✗ الورقة 149 · gemini-3.1-flash-lite · مفتاح 0 بعد 0ث: HTTP 429
-✗ الورقة 149 · gemini-3.1-flash-lite · مفتاح 1 بعد 0ث: HTTP 429
-✗ الورقة 149 · gemini-3.1-flash-lite · مفتاح 2 بعد 0ث: HTTP 429
-✗ الورقة 149 · gemini-3.6-flash · مفتاح 3 بعد 12ث: HTTP 503
-Traceback (most recent call last):
-KeyboardInterrupt
+✗ الورقة 214 · gemini-3.6-flash · مفتاح 22 بعد 0ث: HTTP 429
+✗ الورقة 214 · gemini-3.6-flash · مفتاح 23 بعد 0ث: HTTP 429
+✗ الورقة 214 · gemini-3.6-flash · مفتاح 24 بعد 19ث: HTTP 503
+✗ الورقة 214 · gemini-3.1-flash · مفتاح 25 بعد 0ث: HTTP 404
+✗ الورقة 214 · gemini-3.1-flash · مفتاح 26 بعد 0ث: HTTP 404
+✗ الورقة 214 · gemini-3.1-flash · مفتاح 27 بعد 0ث: HTTP 404
+✗ الورقة 214 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
+✗ الورقة 215 · gemini-3.1-flash-lite · مفتاح 28 بعد 0ث: HTTP 429
+✗ الورقة 215 · gemini-3.1-flash-lite · مفتاح 29 بعد 0ث: HTTP 429
+✗ الورقة 215 · gemini-3.1-flash-lite · مفتاح 30 بعد 0ث: HTTP 429
+✓ 215 (37ث · gemini-3.6-flash)
+✗ الورقة 216 · gemini-3.1-flash-lite · مفتاح 31 بعد 2ث: HTTP 503
+✗ الورقة 216 · gemini-3.1-flash-lite · مفتاح 32 بعد 0ث: HTTP 429
+✗ الورقة 216 · gemini-3.1-flash-lite · مفتاح 33 بعد 0ث: HTTP 429
+✗ الورقة 216 · gemini-3.6-flash · مفتاح 34 بعد 0ث: HTTP 429
+✗ الورقة 216 · gemini-3.6-flash · مفتاح 35 بعد 0ث: HTTP 429
+✓ 216 (55ث · gemini-3.6-flash)
+✗ الورقة 217 · gemini-3.1-flash-lite · مفتاح 38 بعد 0ث: HTTP 429
+✗ الورقة 217 · gemini-3.1-flash-lite · مفتاح 39 بعد 0ث: HTTP 429
+✗ الورقة 217 · gemini-3.1-flash-lite · مفتاح 40 بعد 0ث: HTTP 429
+✓ 217 (12ث · gemini-3.6-flash)
+2026-10-27 01:39 hashiyat-al-bajuri-shanshuri: قُرئ 218 من 218 ورقة (هذا الشوط: 21)
+✓ hashiyat-al-bajuri-shanshuri.jsonl: 218 صفحة ← 370 مقطعاً · 1 كتاباً
+✓ hashiyat_al_bajuri_shanshuri.p8: {'masail': 2, 'aqwal': 3, 'snapped': 2, 'rejected_excerpt': 1, 'agreed': 2, 'disputed': 0}
+✓ hashiyat_al_bajuri_shanshuri.p12: {'masail': 4, 'aqwal': 8, 'snapped': 6, 'rejected_excerpt': 2, 'agreed': 6, 'disputed': 0}
+⏱ المهلة 444ث: توقّفٌ نظيفٌ قبل hashiyat_al_bajuri_shanshuri.p16 (أطول قطعة 198ث)
+تبقّى من كتاب الفرائض: 45 قطعة
+{'masail': 4, 'aqwal': 8, 'snapped': 6, 'rejected_excerpt': 2, 'agreed': 6, 'disputed': 0, 'remaining': 45}
+2026-10-27 01:45 hashiyat-al-bajuri-shanshuri: استُخرج 2 قطعة وبقي 45 — يُستأنف في الشوط التالي
+2026-10-27 01:45 ==== انتهى خط الكتب
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
