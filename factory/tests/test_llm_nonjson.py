@@ -44,5 +44,25 @@ class NonJsonResponseTest(unittest.TestCase):
         self.assertIn("حُوِّل إلى github.com/health", str(cm.exception))
 
 
+    def test_ghazure_fallback_when_github_says_ok_d198(self):
+        """D-198: «200 OK» من `models.github.ai` يُميت الطبقةَ الأولى فيُسأل احتياطُ النقطة الأقدم بالرمز نفسه."""
+        import json, os
+        ok = _Resp(json.dumps({"choices": [{"message": {"content": '{"x": 1}'}}]}).encode())
+        ok.headers = {"Content-Type": "application/json"}
+        hosts = []
+
+        def fake(req, timeout=0):
+            hosts.append(req.full_url.split("/")[2])
+            return _Resp(b"OK") if "models.github.ai" in req.full_url else ok
+
+        with mock.patch.dict(os.environ, {"GITHUB_MODELS_TOKEN": "T"}), \
+                mock.patch("urllib.request.urlopen", side_effect=fake), \
+                mock.patch.object(llm, "USAGE", llm.Path(os.devnull)):
+            c = llm.Client(["github:openai/gpt-4.1-mini"], fallback=["ghazure:gpt-4.1-mini"])
+            out, model = c.ask("س")
+        self.assertEqual((out, model), ({"x": 1}, "ghazure:gpt-4.1-mini"))
+        self.assertEqual(hosts, ["models.github.ai", "models.inference.ai.azure.com"])
+
+
 if __name__ == "__main__":
     unittest.main()
