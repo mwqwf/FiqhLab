@@ -556,6 +556,7 @@
     <string name="faraid_r_order">ترتيبُ الحقوق: التجهيزُ والدينُ المتعلّقُ بعين التركة أوّلاً، ثمّ الديونُ المرسلة، ثمّ الوصايا في حدود الثلث، ثمّ الإرث. وأيُّ الأوّلَين يُقدَّم على الآخر موضعُ خلافٍ لم يُربط بموضعه بعد.</string>
     <string name="faraid_r_secured">الدينُ المتعلّقُ بعين التركة (كالرهن): %1$s — كفت التركةُ التجهيزَ وهذا الدينَ معاً، فلا أثرَ لتقديم أحدهما على الآخر</string>
     <string name="faraid_r_debts_with_secured">ثمّ قُضيت الديون، ومنها المتعلّقُ بالعين: %1$s</string>
+    <string name="faraid_r_funeral_with_secured">وأُخرجت مؤونةُ التجهيز: %1$s</string>
     <string name="faraid_section_munasakha">مات وارثٌ قبل القسمة (المناسخة)</string>
     <string name="faraid_munasakha_hint">اختياريّ: إن مات أحدُ الورثة قبل أن تُقسم التركة فاختره وأدخل ورثتَه، فتُجمع المسألتان في جامعةٍ واحدة.</string>
     <string name="faraid_munasakha_one">يُحسب هنا ميّتٌ واحدٌ قبل القسمة؛ وإن مات أكثرُ من وارثٍ فلا يُحسب بعدُ، فلتُحسب كلُّ مسألةٍ عند عالمٍ بالفرائض.</string>
@@ -563,17 +564,17 @@
     <string name="faraid_munasakha_remove">احذف المناسخة</string>
     <string name="faraid_munasakha_who">مَن مات قبل القسمة؟</string>
     <string name="faraid_munasakha_heirs">ورثةُ الميّت الثاني</string>
-    <string name="faraid_munasakha_same">هو نفسُه وارثٌ في الأولى؟ (اختياريّ — ليُجمع له نصيباه)</string>
+    <string name="faraid_munasakha_same">مَن منهم وارثٌ في الأولى أيضاً؟ اختر صنفَه فيها (اختياريّ — ليُجمع له نصيباه)</string>
     <string name="faraid_munasakha_same_none">غيرُه</string>
     <string name="faraid_err_munasakha_who">اختر مَن مات قبل القسمة من الورثة، أو احذف المناسخة</string>
     <string name="faraid_err_munasakha_heirs">أدخل ورثةَ الميّت الثاني، أو احذف المناسخة</string>
     <string name="faraid_err_munasakha_majhul">لا تُحسب المناسخةُ مع حملٍ أو مفقودٍ أو خنثى هنا بعدُ</string>
     <string name="faraid_err_munasakha_same">مَن جُعلوا «%1$s» في الأولى أكثرُ ممّا بقي منهم فيها (%2$s)</string>
-    <string name="faraid_r_munasakha_line">مات %1$s قبل القسمة، وورثتُه: %2$s</string>
+    <string name="faraid_r_munasakha_line">الميّتُ الثاني قبل القسمة: %1$s، وورثتُه: %2$s</string>
     <string name="faraid_r_row_thaniya">%1$s — من ورثة الميّت الثاني</string>
-    <string name="faraid_r_row_both">%1$s، وهو في الثانية: %2$s</string>
-    <string name="faraid_r_siham">سهامُ الرأس من الجامعة: %1$s</string>
-    <string name="faraid_r_siham_both">سهامُ الرأس من الجامعة: %1$s من الأولى و%2$s من الثانية، فذلك %3$s</string>
+    <string name="faraid_r_row_both">%1$s، وفي الثانية: %2$s</string>
+    <string name="faraid_r_siham">سهامُ كلّ واحدٍ من الجامعة: %1$s</string>
+    <string name="faraid_r_siham_both">سهامُ كلّ واحدٍ من الجامعة: %1$s من الأولى + %2$s من الثانية = %3$s</string>
     <string name="faraid_r_m_base">المسألتان والجامعة</string>
     <string name="faraid_r_m_ula">المسألة الأولى: أصلها %1$s، وتصحّ من %2$s</string>
     <string name="faraid_r_m_ula_awl">المسألة الأولى: أصلها %1$s، وعالت إلى %2$s، وتصحّ من %3$s</string>
@@ -586,13 +587,13 @@
     <string name="faraid_r_m_tabayun">بين سهامه ومسألته تباين: تُضرب مسألتُه كلُّها في الأولى</string>
     <string name="faraid_r_m_jamia">الجامعة: %1$s × %2$s = %3$s</string>
     <string name="faraid_r_m_thaniya_unsupported">مسألة الميّت الثاني لا تُحسم هنا: %1$s</string>
-    <string name="faraid_r_m_la_sahm">%1$s لا سهمَ له في الأولى (محجوبٌ أو لم يبقَ له شيء)، فلا مناسخة: قُسمت الأولى وحدها</string>
+    <string name="faraid_r_m_la_sahm">الميّتُ الثاني (%1$s) لا سهمَ له في الأولى (محجوبٌ أو لم يبقَ له شيء)، فلا مناسخة: قُسمت الأولى وحدها</string>
     <string name="faraid_r_m_heritable">ويُقسم الموروثُ بسهام الجامعة</string>
     <string name="faraid_r_m_compare_la_sahm">لا سهمَ للميّت الثاني في الأولى عند %1$s، فلا مناسخةَ عنده وتُقسم الأولى وحدها</string>
     <string name="faraid_step_munasakha_ula">المسألة الأولى (مسألة الميّت الأوّل):</string>
-    <string name="faraid_step_munasakha_la_sahm">مات %1$s قبل القسمة ولا سهمَ له في الأولى (محجوبٌ أو لم يبقَ له شيء)، فلا مناسخة: تُقسم الأولى وحدها</string>
-    <string name="faraid_step_munasakha_mayyit">مات %1$s قبل القسمة، وسهامُ الميّت الثاني من مصحّ الأولى (%3$s): %2$s</string>
-    <string name="faraid_step_munasakha_thaniya">المسألة الثانية (مسألة الميّت الثاني %1$s بورثته):</string>
+    <string name="faraid_step_munasakha_la_sahm">الميّتُ الثاني (%1$s) لا سهمَ له في الأولى (محجوبٌ أو لم يبقَ له شيء)، فلا مناسخة: تُقسم الأولى وحدها</string>
+    <string name="faraid_step_munasakha_mayyit">الميّتُ الثاني قبل القسمة (%1$s): سهامُه من مصحّ الأولى (%3$s) %2$s</string>
+    <string name="faraid_step_munasakha_thaniya">المسألة الثانية (الميّتُ الثاني: %1$s، وورثتُه):</string>
     <string name="faraid_step_munasakha_inqisam">سهامُ الميّت الثاني (%1$s) تنقسم على مصحّ مسألته (%2$s): فالجامعةُ مصحُّ الأولى %3$s بلا ضرب</string>
     <string name="faraid_step_munasakha_tawafuq">سهامُ الميّت الثاني (%1$s) ومصحُّ مسألته (%2$s) متوافقان %3$s: وفقُ المسألة %4$s، ووفقُ السهام %5$s</string>
     <string name="faraid_step_munasakha_tawafuq_juz">سهامُ الميّت الثاني (%1$s) ومصحُّ مسألته (%2$s) متوافقان بجزءٍ من %3$s: وفقُ المسألة %4$s، ووفقُ السهام %5$s</string>
