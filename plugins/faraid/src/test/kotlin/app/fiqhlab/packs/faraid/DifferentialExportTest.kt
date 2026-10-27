@@ -78,4 +78,79 @@ class DifferentialExportTest {
         assertEquals(problems.size * madhahib.size, rows)
         assertEquals("مجموع السهام ≠ المصحّ: $broken", 0, broken.size)
     }
+
+    /**
+     * المناسخات (2026-10-27): لكلّ (مسألة × مذهب) من `qa/fixtures/faraid_diff/munasakhat.jsonl` حالُها — لم تُحلّ
+     * الأولى (`u1`) · لا سهمَ للميّت الثاني فيها (`nosahm`) · لم تُحلّ الثانية (`u2`) — أو سهامُ الميّت والنسبةُ والوفقُ
+     * والمضروبان والجامعةُ وسهمُ كلّ رأسٍ منها وبيتُ المال، وقسمةُ المال الصناعيّ بها (`Munasakhat.mal`)؛ ومعها
+     * المسألتان بصورة صفّ المسألة الواحدة ليُصنَّف فرقُ إحداهما. ⛔ لا حكمَ هنا: الحكمُ في `faraid_diff compare`.
+     */
+    @Test fun `تصدير ناتج المناسخات للمقارنة التفاضلية`() = exportMunasakhat()
+
+    private fun str(line: String, key: String): String = Regex("\"$key\"\\s*:\\s*\"([^\"]*)\"").find(line)!!.groupValues[1]
+
+    private fun heirsJson(e: Map<Heir, *>): String = e.entries.sortedBy { it.key.name }.joinToString(",") { (h, k) -> "\"${h.name}\":$k" }
+
+    private fun solJson(s: Solution, n: Int): String =
+        "\"c$n\":${s.corrected},\"b$n\":${s.baytAlMal},\"s$n\":{${heirsJson(s.sharesPerHead)}}," +
+            "\"k$n\":[${s.khilaf.joinToString(",") { "\"$it\"" }}]"
+
+    private fun fracJson(m: Map<String, BigFraction>): String =
+        m.entries.sortedBy { it.key }.joinToString(",") { (k, v) -> "\"$k\":\"$v\"" }
+
+    private fun exportMunasakhat() {
+        val r = root()
+        val problems = File(r, "qa/fixtures/faraid_diff/munasakhat.jsonl").readLines().filter { it.isNotBlank() }
+        assertTrue("المناسخات المولَّدة ناقصة: ${problems.size}", problems.size >= 1_000)
+        val out = File(r, "plugins/faraid/build/faraid_diff/kotlin_munasakhat.jsonl")
+        out.parentFile.mkdirs()
+        val madhahib = listOf<Madhhab?>(null) + Madhhab.entries
+        var rows = 0
+        var solved = 0
+        out.bufferedWriter().use { w ->
+            for (line in problems) {
+                val id = idOf(line)
+                val first = heirsOf(line, "first")
+                val second = heirsOf(line, "second")
+                val deceased = Heir.valueOf(str(line, "deceased"))
+                val pool = BigFraction.parse(str(line, "pool"))
+                val held = BigFraction.parse(str(line, "held"))
+                for (m in madhahib) {
+                    val head = "{\"id\":\"$id\",\"m\":${m?.let { "\"${it.name}\"" } ?: "null"}," +
+                        "\"h1\":{${heirsJson(first)}},\"d\":\"${deceased.name}\",\"h2\":{${heirsJson(second)}}"
+                    val row = try {
+                        val s1 = Faraid.solve(first, m)
+                        when {
+                            !s1.solved -> "$head,\"u1\":\"${s1.unsupported}\"}"
+                            (s1.sharesPerHead[deceased] ?: 0L) == 0L -> "$head,\"nosahm\":true,${solJson(s1, 1)}}"
+                            else -> {
+                                val x = Munasakhat.solve(first, deceased, second, m)
+                                if (!x.solved) "$head,\"u2\":\"${x.second.unsupported}\",${solJson(s1, 1)}}"
+                                else {
+                                    solved++
+                                    // تركةٌ صناعيّةٌ محلولة: موروثُها `pool` وموقوفُها `held` — يُختبر بها `mal` وحده
+                                    val tr = TarikaResult(Tarika(java.math.BigInteger.ONE), solution = x.first,
+                                        heritable = pool, wasayaMawquf = listOf(held))
+                                    val mal = Munasakhat.mal(x, tr)!!
+                                    val malJson = if (mal.unsupported != null) "{\"u\":\"${mal.unsupported}\"}"
+                                        else "{\"u\":null,\"p\":{${fracJson(mal.perHead)}},\"r\":{${fracJson(mal.refusedPerHead)}}}"
+                                    "$head,${solJson(x.first, 1)},${solJson(x.second, 2)},\"siham\":${x.sihamMayyit}," +
+                                        "\"nisba\":\"${x.nisba}\",\"wafq\":${x.wafq},\"fm\":${x.firstMult},\"sm\":${x.secondMult}," +
+                                        "\"j\":${x.jamia},\"f\":{${heirsJson(x.firstShares)}},\"s\":{${heirsJson(x.secondShares)}}," +
+                                        "\"b\":${x.baytAlMal},\"mal\":$malJson}"
+                                }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        "$head,\"err\":\"${esc(e.toString())}\"}"
+                    }
+                    w.write(row)
+                    w.write("\n")
+                    rows++
+                }
+            }
+        }
+        assertEquals(problems.size * madhahib.size, rows)
+        assertTrue("المناسخاتُ المحلولة قليلة: $solved", solved > 1_000)
+    }
 }

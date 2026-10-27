@@ -63,7 +63,8 @@ import app.fiqhlab.packs.faraid.Taqdir
 /**
  * مختبر المواريث (M6 فوق M5.2/M5.5/M5.6): حاسبةٌ تشرح خطواتها، وتمرينٌ يشخّص الخطأ بسببه.
  * والحاسبةُ (§ي · D-194) مدخلاتٌ كاملة — الورثةُ بأعدادهم، ثمّ التركةُ بمبلغها ومؤونة تجهيزها
- * وديونها ووصاياها، ثمّ الحالاتُ الخاصّة (حملٌ أو مفقودٌ أو خنثى بجهته) — وتقريرٌ احترافيّ:
+ * وديونها والدينِ المتعلّق بعينها ووصاياها، ثمّ المناسخةُ (وارثٌ مات قبل القسمة وورثتُه)، ثمّ الحالاتُ الخاصّة
+ * (حملٌ أو مفقودٌ أو خنثى بجهته) — وتقريرٌ احترافيّ:
  * الأنصبةُ كسراً ونسبةً ومبلغاً، والأصلُ والتصحيحُ والعولُ والردّ، والمحجوبون، والخطوات، ومقارنةُ
  * المذاهب حين تختلف، ومشاركتُه نصّاً.
  * ⛔ يظهر في حزمة التطوير وحدها بإنذار «تجريبي» (D-027): جسرُ الخلاف إلى المواضع لم يكتمل (19 من 46)،
@@ -118,13 +119,26 @@ class FaraidCalcState(madhhab: Madhhab? = null) {
     var gross by mutableStateOf("")
     var funeral by mutableStateOf("")
     var debts by mutableStateOf("")
+    var secured by mutableStateOf("")
     val wasaya = mutableStateListOf<WasiyyaInput>()
     var showReport by mutableStateOf(false)
 
-    fun input() = CalcInput(counts.toMap(), madhhab, jiha, mafqud, raja, gross, funeral, debts, wasaya.toList())
+    // المناسخة: مفتوحةٌ أو لا، والميّتُ الثاني، وورثتُه، ومَن منهم هو نفسُه وارثٌ في الأولى
+    var munasakhaOn by mutableStateOf(false)
+    var mayyit by mutableStateOf<Heir?>(null)
+    val secondCounts = mutableStateMapOf<Heir, Int>()
+    val same = mutableStateMapOf<Heir, Heir>()
+
+    fun input() = CalcInput(counts.toMap(), madhhab, jiha, mafqud, raja, gross, funeral, debts, wasaya.toList(), secured,
+        if (munasakhaOn) MunasakhaInput(mayyit, secondCounts.toMap(), same.toMap()) else null)
+
+    fun clearMunasakha() {
+        munasakhaOn = false; mayyit = null; secondCounts.clear(); same.clear()
+    }
 
     fun clear() {
-        counts.clear(); gross = ""; funeral = ""; debts = ""; wasaya.clear(); raja = null; showReport = false
+        counts.clear(); gross = ""; funeral = ""; debts = ""; secured = ""; wasaya.clear(); raja = null; showReport = false
+        clearMunasakha()
     }
 }
 
@@ -176,9 +190,15 @@ fun lensSteps(lens: String, steps: List<Explained>): List<Explained> = when (len
     else -> steps
 }
 
-/** ما يراه الميسَّر: الأنصبة، وفي التقدير ما يُعطاه كلٌّ الآن وما يوقف، ولماذا امتنع الحساب إن امتنع. */
+/**
+ * ما يراه الميسَّر: الأنصبة، وفي التقدير ما يُعطاه كلٌّ الآن وما يوقف، ولماذا امتنع الحساب إن امتنع؛ وفي المناسخة
+ * عنوانا المسألتين وسهامُ الميّت الثاني والجامعةُ وسهمُ كلّ وارثٍ منها (بلا النسبة والضرب: هما للطالب فما فوق).
+ */
 private val SIMPLE_KEYS = setOf("faraid_step_sahm", "faraid_step_taqdir_yuta", "faraid_step_mawquf",
-    "faraid_step_taqdir_haml_bila_madhhab", "faraid_step_taqdir_khuntha_raja", "faraid_step_taqdir_khuntha_tasawi")
+    "faraid_step_taqdir_haml_bila_madhhab", "faraid_step_taqdir_khuntha_raja", "faraid_step_taqdir_khuntha_tasawi",
+    "faraid_step_munasakha_ula", "faraid_step_munasakha_thaniya", "faraid_step_munasakha_mayyit",
+    "faraid_step_munasakha_la_sahm", "faraid_step_munasakha_jamia", "faraid_step_munasakha_sahm_ula",
+    "faraid_step_munasakha_sahm_thaniya")
 
 /** رموز المجهول في أقسام الورثة: كلٌّ منها يُحسب بالتقدير (`Taqdir.solve`) بعد أن تُسمّى جهته. */
 val MAJHUL_HEIRS = listOf(Heir.HAML, Heir.MAFQUD, Heir.KHUNTHA)
@@ -246,7 +266,7 @@ private fun FaraidInputPane(state: FaraidCalcState) {
     // النتيجةُ في متناول اليد لا تحت ستّةٍ وثلاثين صفّاً (INV-10): ملخّصُ الورثة وزرُّ التقرير أوّلاً
     if (estate.isNotEmpty()) {
         Text(fmt.t("faraid_r_heirs_line", listOf(estate.entries.sortedBy { it.key.ordinal }
-            .joinToString("، ") { (h, n) -> fmt.heirCount(h, n) })), Modifier.padding(top = Spacing.m))
+            .joinToString(fmt.listSep) { (h, n) -> fmt.heirCount(h, n) })), Modifier.padding(top = Spacing.m))
         // خطأُ الورثة بجوار الزرّ المعطَّل: لا يُترك المستخدمُ يبحث عن سببه في أسفل الصفحة
         checked.heirErrors.forEach { Text(fmt.t(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         ReportButtons(state, checked.ok)
@@ -262,6 +282,8 @@ private fun FaraidInputPane(state: FaraidCalcState) {
     AmountField(state.gross, stringResource(R.string.faraid_tarika_gross), err["gross"]) { state.gross = it }
     AmountField(state.funeral, stringResource(R.string.faraid_tarika_funeral), err["funeral"]) { state.funeral = it }
     AmountField(state.debts, stringResource(R.string.faraid_tarika_debts), err["debts"]) { state.debts = it }
+    // الدينُ المتعلّقُ بعين التركة: يُبيَّن ترتيبُه في التقرير، ويُعلن حين يزاحم التجهيزَ (موضعُ خلافٍ لم يُربط)
+    AmountField(state.secured, stringResource(R.string.faraid_tarika_secured), err["secured"]) { state.secured = it }
     Text(stringResource(R.string.faraid_tarika_wasaya), style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.padding(top = Spacing.s))
     // الموصى له: غيرُ وارث، أو قريبٌ من المذكورين في التركة (ويُعرف أوارثٌ هو عند الموت من الحلّ نفسه)
@@ -282,6 +304,8 @@ private fun FaraidInputPane(state: FaraidCalcState) {
         NoticeBar(fmt.t(w))
     }
 
+    MunasakhaInputs(state, estate, checked, fmt)
+
     GroupTitle(stringResource(R.string.faraid_group_special))
     Text(stringResource(R.string.faraid_special_hint), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -299,6 +323,48 @@ private fun FaraidInputPane(state: FaraidCalcState) {
     Spacer(Modifier.height(Spacing.m))
     if (estate.isEmpty()) Text(stringResource(R.string.faraid_err_no_heirs), style = MaterialTheme.typography.labelMedium)
     ReportButtons(state, checked.ok && estate.isNotEmpty())
+}
+
+/**
+ * المناسخة (§ي (٢)): زرٌّ يفتحها، ثمّ مَن مات قبل القسمة (من ورثة الأولى)، وورثتُه أقساماً كورثة الأولى، ثمّ لكلّ صنفٍ
+ * منهم «هو نفسُه وارثٌ في الأولى؟» — اختياريٌّ ليُجمع له نصيباه، ولا يُعرض إلا ما يوافقه جنساً وبقي منه أحد.
+ * ⛔ مناسخةٌ واحدةٌ بإعلانٍ صريح: المحرّكُ لا يحسب أكثرَ من ميّتٍ قبل القسمة (`MUNASAKHAT_MUTAADDIDA`).
+ */
+@Composable
+private fun MunasakhaInputs(state: FaraidCalcState, estate: Estate, checked: Checked, fmt: ReportFormat) {
+    GroupTitle(stringResource(R.string.faraid_section_munasakha))
+    Text(stringResource(R.string.faraid_munasakha_hint), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (!state.munasakhaOn) {
+        OutlinedButton({ state.munasakhaOn = true }, Modifier.padding(top = Spacing.s)) { Text(stringResource(R.string.faraid_munasakha_add)) }
+        return
+    }
+    Spacer(Modifier.height(Spacing.s))
+    NoticeBar(stringResource(R.string.faraid_munasakha_one))
+    Text(stringResource(R.string.faraid_munasakha_who), Modifier.padding(top = Spacing.s), style = MaterialTheme.typography.labelLarge)
+    val candidates = estate.keys.filter { it !in MAJHUL_HEIRS }.sortedBy { it.ordinal }
+    Chips(candidates, { it == state.mayyit }, { keyText(heirKey(it)) }) { state.mayyit = it }
+    Text(stringResource(R.string.faraid_munasakha_heirs), Modifier.padding(top = Spacing.s), style = MaterialTheme.typography.titleSmall)
+    HeirSections(state.secondCounts, groups = HeirGroup.entries - HeirGroup.SPECIAL)
+    val second = state.secondCounts.filterValues { it > 0 }.toSortedMap(compareBy { it.ordinal })
+    val mayyit = state.mayyit?.takeIf { it in candidates }
+    if (mayyit != null && second.isNotEmpty()) {
+        val rows = second.keys.map { it to sameCandidates(estate, mayyit, it) }.filter { it.second.isNotEmpty() }
+        if (rows.isNotEmpty()) {
+            Text(stringResource(R.string.faraid_munasakha_same), Modifier.padding(top = Spacing.m), style = MaterialTheme.typography.labelLarge)
+            rows.forEach { (y, options) ->
+                Text(fmt.heirCount(y, second.getValue(y)), Modifier.padding(top = Spacing.xs), style = MaterialTheme.typography.bodyMedium)
+                Chips(listOf<Heir?>(null) + options, { it == state.same[y]?.takeIf { h -> h in options } },
+                    { h -> h?.let { keyText(heirKey(it)) } ?: stringResource(R.string.faraid_munasakha_same_none) }) { h ->
+                    if (h == null) state.same.remove(y) else state.same[y] = h
+                }
+            }
+        }
+    }
+    checked.munasakhaErrors.forEach {
+        Text(fmt.t(it), Modifier.padding(top = Spacing.xs), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    }
+    TextButton({ state.clearMunasakha() }) { Text(stringResource(R.string.faraid_munasakha_remove)) }
 }
 
 @Composable
@@ -394,11 +460,18 @@ private fun FaraidReportPane(ui: UiState, state: FaraidCalcState) {
     Text(fmt.t("faraid_madhhab_line", listOf(report.madhhab?.let(fmt::madhhab) ?: stringResource(R.string.no_madhhab))),
         style = MaterialTheme.typography.labelMedium)
     Text(fmt.t("faraid_r_heirs_line", listOf(report.estate.entries.sortedBy { it.key.ordinal }
-        .joinToString("، ") { (h, n) -> fmt.heirCount(h, n) })), style = MaterialTheme.typography.bodyMedium)
+        .joinToString(fmt.listSep) { (h, n) -> fmt.heirCount(h, n) })), style = MaterialTheme.typography.bodyMedium)
+    // المناسخة: مَن مات قبل القسمة وورثتُه، وإن لم يكن له سهمٌ في الأولى قيل إنّه لا مناسخة
+    fmt.munasakhaLine(report)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    fmt.laSahmLine(report)?.let {
+        Spacer(Modifier.height(Spacing.xs))
+        NoticeBar(it)
+    }
+    val compare = report.matrix != null || report.munasakha?.compare != null
     report.unsupported?.let {
         Spacer(Modifier.height(Spacing.s))
-        NoticeBar(fmt.t(it), error = true)
-        if (report.matrix != null) Text(stringResource(R.string.faraid_r_see_compare), style = MaterialTheme.typography.labelMedium)
+        NoticeBar(fmt.t(it, report.unsupportedArgs), error = true)
+        if (compare) Text(stringResource(R.string.faraid_r_see_compare), style = MaterialTheme.typography.labelMedium)
     }
     if (report.rows.isNotEmpty()) {
         GroupTitle(stringResource(R.string.faraid_r_shares))
@@ -406,7 +479,7 @@ private fun FaraidReportPane(ui: UiState, state: FaraidCalcState) {
         Text(stringResource(R.string.faraid_r_percent_note), style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    ReportSection(stringResource(R.string.faraid_r_base), fmt.baseLines(report))
+    ReportSection(fmt.baseTitle(report), fmt.baseLines(report))
     val tarika = fmt.tarikaLines(report)
     if (tarika.isNotEmpty() || report.warnings.isNotEmpty()) {
         GroupTitle(stringResource(R.string.faraid_r_tarika))
@@ -417,7 +490,8 @@ private fun FaraidReportPane(ui: UiState, state: FaraidCalcState) {
         ReportSection(stringResource(R.string.faraid_r_hajb), fmt.hajbLines(report).ifEmpty { listOf(stringResource(R.string.faraid_r_no_hajb)) })
     }
     ReportSection(stringResource(R.string.faraid_steps), fmt.stepLines(report, ui.lens))
-    report.matrix?.let { CompareTable(it, fmt, report.madhhab) }
+    report.matrix?.let { CompareTable(fmt.compareRows(it), fmt.causes(it), emptyList(), fmt, report.madhhab) }
+    report.munasakha?.compare?.let { CompareTable(fmt.compareRows(it), fmt.causes(it), fmt.compareNotes(it), fmt, report.madhhab) }
     Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.l))
 }
 
@@ -436,6 +510,8 @@ private fun SharesTable(r: FaraidReport, fmt: ReportFormat) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.s, vertical = Spacing.xs), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1.4f)) {
                 Text(fmt.rowName(row), style = MaterialTheme.typography.bodyMedium)
+                // في المناسخة: سهامُ الرأس من الجامعة (ومن كلّ مسألةٍ لمن هو نفسُه فيهما)
+                fmt.sihamText(row)?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant) }
                 row.perHead?.takeIf { row.count > 1 }?.let {
                     Text(fmt.t("faraid_r_per_head", listOf(fmt.money(it))), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
                 }
@@ -449,12 +525,12 @@ private fun SharesTable(r: FaraidReport, fmt: ReportFormat) {
 }
 
 /**
- * مقارنةُ المذاهب (`solveAll`) جدولاً: الورثةُ صفوفاً والمذاهبُ الأربعةُ أعمدةً بترتيبها الزمنيّ، وعمودُ
- * مذهب المستخدم مميَّزٌ بلونه لا مرجَّح. ⛔ حكايةٌ لا ترجيح، ومواضعُ الخلاف تُسمّى ويُقال إنّ ربطها
- * بمواضعها في كتب الفرائض لم يكتمل.
+ * مقارنةُ المذاهب جدولاً — للمسألة الواحدة (`solveAll`) وللمناسخة (`munasakhaCompare`) بصفوفٍ يصوغها `ReportFormat`:
+ * الورثةُ صفوفاً والمذاهبُ الأربعةُ أعمدةً بترتيبها الزمنيّ، وعمودُ مذهب المستخدم مميَّزٌ بلونه لا مرجَّح.
+ * ⛔ حكايةٌ لا ترجيح، ومواضعُ الخلاف تُسمّى ويُقال إنّ ربطها بمواضعها في كتب الفرائض لم يكتمل.
  */
 @Composable
-private fun CompareTable(m: FaraidMatrix, fmt: ReportFormat, mine: Madhhab?) {
+private fun CompareTable(rows: List<CompareRow>, causes: List<String>, notes: List<String>, fmt: ReportFormat, mine: Madhhab?) {
     val c = MaterialTheme.colorScheme
     // يسع عرضَ الهاتف (411dp ناقصاً الهامشين) بلا تمرير؛ والتمريرُ باقٍ لخطٍّ أكبر
     val nameW = 92.dp
@@ -471,14 +547,11 @@ private fun CompareTable(m: FaraidMatrix, fmt: ReportFormat, mine: Madhhab?) {
                     color = if (md == mine) c.primary else c.onSurface)
             }
         }
-        val rows = m.rows.map { row -> fmt.heirCount(row.heir, row.count) to Madhhab.entries.map { fmt.cell(row.cells.getValue(it)) } } +
-            listOfNotNull((fmt.t("faraid_r_bayt_al_mal") to Madhhab.entries.map { fmt.frac(m.baytAlMal.getValue(it)) }).takeIf { m.baytAlMalDiffers })
-        val differs = m.rows.map { it.differs } + listOfNotNull(true.takeIf { m.baytAlMalDiffers })
-        rows.forEachIndexed { i, (name, cells) ->
+        rows.forEach { row ->
             Row(Modifier.padding(vertical = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                Text(name, Modifier.width(nameW).padding(horizontal = Spacing.s), style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (differs[i]) FontWeight.Bold else FontWeight.Normal)
-                cells.forEachIndexed { j, cell ->
+                Text(row.name, Modifier.width(nameW).padding(horizontal = Spacing.s), style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (row.differs) FontWeight.Bold else FontWeight.Normal)
+                row.cells.forEachIndexed { j, cell ->
                     Text(cell, Modifier.width(cellW).padding(horizontal = Spacing.xs), textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (Madhhab.entries[j] == mine) c.primary else c.onSurface)
@@ -487,8 +560,9 @@ private fun CompareTable(m: FaraidMatrix, fmt: ReportFormat, mine: Madhhab?) {
             HorizontalDivider(Modifier.width(nameW + cellW * 4), color = c.outlineVariant)
         }
     }
-    fmt.causes(m).takeIf { it.isNotEmpty() }?.let {
-        Text(fmt.t("faraid_r_causes", listOf(it.joinToString("، "))), Modifier.padding(top = Spacing.s), style = MaterialTheme.typography.bodyMedium)
+    notes.forEach { Text(it, Modifier.padding(top = Spacing.s), style = MaterialTheme.typography.bodySmall) }
+    causes.takeIf { it.isNotEmpty() }?.let {
+        Text(fmt.t("faraid_r_causes", listOf(it.joinToString(fmt.listSep))), Modifier.padding(top = Spacing.s), style = MaterialTheme.typography.bodyMedium)
     }
     Text(stringResource(R.string.faraid_r_sources_pending), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
 }

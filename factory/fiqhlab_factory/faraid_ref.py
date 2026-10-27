@@ -21,13 +21,16 @@
   الحنابلة من القاعدة نفسها («يُنزَّل كلُّ واحدٍ منزلةَ من يُدلي به»)، وبيتُ المال عند مالكٍ والشافعيّ، ويُعلَن
   بلا مذهب؛ وقرابةُ الحنفية خارج النطاق بعدُ.
 - الحملُ والمفقودُ والخنثى برموزها المجرّدة تُعلَن كما في الحلّال؛ والتقديرُ بجهةٍ مسمّاة (`Taqdir`) خارج
-  النطاق، وكذا المناسخة.
+  النطاق.
+- **المناسخةُ الواحدة** (`munasakha`، 2026-10-27): الجامعةُ بطريقة الكتب — صحِّح الأولى واعرف سهامَ الميّت منها،
+  وصحِّح مسألتَه، ثمّ انقسامٌ أو توافقٌ أو تباين — مكتوبةً من القاعدة بفروعها الثلاثة لا بنقل `Munasakha.kt`؛
+  وقسمةُ المال بسهام الجامعة (`munasakha_mal`). والمتعدّدةُ خارج النطاق كما في الحلّال.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fractions import Fraction as F
-from math import lcm
+from math import gcd, lcm
 
 MADHAHIB = ("HANAFI", "MALIKI", "SHAFII", "HANBALI")
 
@@ -509,3 +512,100 @@ def _zayd(e, m, groups, khilaf, far):
             groups.append(_Group("asaba", {"PAT_BROTHER": pb, "PAT_SISTER": ps}, s - take))
     else:
         groups.append(_Group("asaba", {h: k for h, k in (("PAT_BROTHER", pb), ("PAT_SISTER", ps)) if k}, s))
+
+
+# ── المناسخة الواحدة (2026-10-27) ────────────────────────────────────────────────────────
+@dataclass
+class Munasakha:
+    """ناتجُ المناسخة: كلُّ سهمٍ هنا **سهمُ الرأس من الجامعة** عدداً صحيحاً.
+
+    `state` كما يُصدّره الحلّال: `("u1", رمز)` الأولى لم تُحلّ · `("nosahm",)` لا سهمَ للميّت الثاني فيها فلا
+    مناسخة · `("u2", رمز)` الثانية لم تُحلّ · `("ok",)` حُلّتا. و`out_of_scope` ما خرج عن نطاق هذا المرجع.
+    """
+    r1: Result
+    r2: Result
+    state: tuple = ("ok",)
+    siham: int = 0                                   # سهامُ الميّت الثاني (رأساً) من مصحّ الأولى
+    nisba: str | None = None                         # "INQISAM" · "TAWAFUQ" · "TABAYUN"
+    wafq: int = 0                                    # القاسمُ المشترك بين سهامه ومسألته
+    first_mult: int = 0                              # ما تُضرب فيه سهامُ الأولى
+    second_mult: int = 0                             # ما تُضرب فيه سهامُ الثانية
+    jamia: int = 0
+    first: dict = field(default_factory=dict)        # صنفٌ بقي من ورثة الأولى ← سهمُ رأسه من الجامعة
+    second: dict = field(default_factory=dict)       # صنفٌ من ورثة الثانية ← سهمُ رأسه من الجامعة
+    bayt: int = 0                                    # سهامُ بيت المال من الجامعة
+    out_of_scope: str | None = None
+
+    @property
+    def solved(self):
+        return self.state == ("ok",) and self.out_of_scope is None
+
+
+def _siham(r: Result, h: str) -> int:
+    """سهامُ رأسٍ من مصحّ مسألته: نصيبُه من التركة × المصحّ (عددٌ صحيحٌ ضرورةً)."""
+    v = r.per_head.get(h, F(0)) * r.corrected
+    assert v.denominator == 1, (h, v)
+    return int(v)
+
+
+def munasakha(first, deceased, second, madhhab=None):
+    """المناسخة كما في كتب الفرائض (المغني، كتاب الفرائض ص90؛ والرحبيّة):
+
+    ١. صحِّح مسألةَ الميّت الأوّل، واعرف سهامَ الميّت الثاني منها (وهو رأسٌ واحدٌ من صنفه).
+    ٢. صحِّح مسألتَه بورثته.
+    ٣. قابِل سهامَه بمصحّ مسألته: فإن **انقسمت** عليه صحّتا ممّا صحّت منه الأولى؛ وإلّا فإن **وافقته** ضربتَ
+       وفقَ مسألته في الأولى، وإن **باينته** ضربتَ مسألتَه كلَّها فيها — فما بلغ فهو الجامعة.
+    ٤. مَن له شيءٌ من الأولى أخذه مضروباً فيما ضُربت فيه، ومَن له شيءٌ من الثانية أخذه مضروباً في وفق سهام
+       الميّت (أو في سهامه كلِّها عند التباين، أو في خارج قسمتها على مسألته عند الانقسام).
+
+    والأولى إن لم تُحسم أُعلنت برمزها، وكذا الثانية؛ والميّتُ الذي لا سهمَ له فيها لا مناسخةَ بموته.
+    """
+    if first.get(deceased, 0) < 1:
+        raise ValueError(f"الميّت الثاني ليس من ورثة الأولى: {deceased}")
+    r1, r2 = solve(first, madhhab), solve(second, madhhab)
+    if r1.out_of_scope:
+        return Munasakha(r1, r2, out_of_scope=r1.out_of_scope)
+    if r1.unsupported:
+        return Munasakha(r1, r2, state=("u1", r1.unsupported))
+    siham = _siham(r1, deceased)
+    if siham == 0:
+        return Munasakha(r1, r2, state=("nosahm",))
+    if r2.out_of_scope:
+        return Munasakha(r1, r2, out_of_scope=r2.out_of_scope)
+    if r2.unsupported:
+        return Munasakha(r1, r2, state=("u2", r2.unsupported), siham=siham)
+    c1, c2 = r1.corrected, r2.corrected
+    if siham % c2 == 0:                                   # تنقسم سهامُه على مسألته
+        nisba, wafq, first_mult, second_mult = "INQISAM", c2, 1, siham // c2
+    elif gcd(siham, c2) > 1:                              # توافق: وفقُ المسألة ووفقُ السهام
+        w = gcd(siham, c2)
+        nisba, wafq, first_mult, second_mult = "TAWAFUQ", w, c2 // w, siham // w
+    else:                                                 # تباين: المسألةُ كلُّها والسهامُ كلُّها
+        nisba, wafq, first_mult, second_mult = "TABAYUN", 1, c2, siham
+    res = Munasakha(r1, r2, siham=siham, nisba=nisba, wafq=wafq, first_mult=first_mult,
+                    second_mult=second_mult, jamia=c1 * first_mult)
+    for h, k in first.items():
+        heads = k - (1 if h == deceased else 0)
+        if heads > 0 and h in r1.per_head:
+            res.first[h] = _siham(r1, h) * first_mult
+    for h in second:
+        if h in r2.per_head:
+            res.second[h] = _siham(r2, h) * second_mult
+    res.bayt = int(r1.bayt_al_mal * c1) * first_mult + int(r2.bayt_al_mal * c2) * second_mult
+    return res
+
+
+def munasakha_mal(res: Munasakha, heritable: F, mawquf: F) -> dict:
+    """قسمةُ مال الأوّل بسهام الجامعة: نصيبُ الرأس = المال × سهمُه ÷ الجامعة (والموقوفُ إن رُدّ كذلك).
+
+    وموقوفٌ على الإجازة مع بيت مالٍ في الجامعة لا يُقسم: مَن يُجيز عن بيت المال؟ (`WASIYYA_MAA_BAYT_AL_MAL`).
+    المفاتيحُ مفاتيحُ الحلّال: `first:<صنف>` و`second:<صنف>` و`bayt_al_mal`.
+    """
+    if mawquf > 0 and res.bayt > 0:
+        return {"unsupported": "WASIYYA_MAA_BAYT_AL_MAL"}
+    keys = {f"first:{h}": v for h, v in res.first.items()} | {f"second:{h}": v for h, v in res.second.items()}
+    if res.bayt:
+        keys["bayt_al_mal"] = res.bayt
+    return {"unsupported": None,
+            "per_head": {k: heritable * v / res.jamia for k, v in keys.items()},
+            "refused": {k: mawquf * v / res.jamia for k, v in keys.items()}}

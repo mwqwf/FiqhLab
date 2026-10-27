@@ -43,6 +43,23 @@ class FaraidReportTextTest {
         CalcInput(mapOf(Heir.HUSBAND to 1, Heir.KHUNTHA to 1), madhhab = Madhhab.MALIKI),
         // استغراقُ الدين
         CalcInput(mapOf(Heir.SON to 1), gross = "100", debts = "300"),
+        // الدينُ المتعلّقُ بعين التركة: كفت التركةُ الاثنين، ثمّ زاحم التجهيزَ فأُعلن
+        CalcInput(mapOf(Heir.WIFE to 1, Heir.SON to 1), gross = "100000", funeral = "5000", debts = "10000", secured = "30000"),
+        CalcInput(mapOf(Heir.SON to 1), gross = "1000", funeral = "300", secured = "800"),
+        // المناسخة: المأمونيّة بروابط «هو نفسُه» وبمبلغ، وبلا مذهب (امتناعٌ ومقارنة)، وميّتٌ لا سهمَ له
+        CalcInput(mapOf(Heir.FATHER to 1, Heir.MOTHER to 1, Heir.DAUGHTER to 2), madhhab = Madhhab.HANBALI, gross = "5400",
+            munasakha = MunasakhaInput(Heir.DAUGHTER, mapOf(Heir.GRANDFATHER to 1, Heir.GRANDMOTHER_PAT to 1, Heir.FULL_SISTER to 1),
+                mapOf(Heir.GRANDFATHER to Heir.FATHER, Heir.GRANDMOTHER_PAT to Heir.MOTHER, Heir.FULL_SISTER to Heir.DAUGHTER))),
+        CalcInput(mapOf(Heir.FATHER to 1, Heir.MOTHER to 1, Heir.DAUGHTER to 2),
+            munasakha = MunasakhaInput(Heir.DAUGHTER, mapOf(Heir.GRANDFATHER to 1, Heir.GRANDMOTHER_PAT to 1, Heir.FULL_SISTER to 1))),
+        CalcInput(mapOf(Heir.FATHER to 1, Heir.GRANDMOTHER_PAT to 1, Heir.SON to 1), madhhab = Madhhab.SHAFII,
+            munasakha = MunasakhaInput(Heir.GRANDMOTHER_PAT, mapOf(Heir.SON to 1), mapOf(Heir.SON to Heir.FATHER))),
+        // المغني (104): وصيّةٌ فوق الثلث، فالموقوفُ يُبيَّن لكلّ صفٍّ من الجامعة؛ وفي الثانية بيتُ مالٍ عند الشافعيّة
+        CalcInput(mapOf(Heir.WIFE to 1, Heir.DAUGHTER to 1, Heir.FULL_BROTHER to 1), gross = "1040", wasaya = listOf(WasiyyaInput("500")),
+            munasakha = MunasakhaInput(Heir.DAUGHTER, mapOf(Heir.HUSBAND to 1, Heir.MOTHER to 1, Heir.DAUGHTER to 2), mapOf(Heir.MOTHER to Heir.WIFE))),
+        CalcInput(mapOf(Heir.FATHER to 1, Heir.MOTHER to 1, Heir.DAUGHTER to 2), madhhab = Madhhab.SHAFII, gross = "900",
+            wasaya = listOf(WasiyyaInput("600")),
+            munasakha = MunasakhaInput(Heir.DAUGHTER, mapOf(Heir.MAT_GRANDFATHER to 1, Heir.GRANDMOTHER_MAT to 1, Heir.FULL_SISTER to 1))),
     )
 
     @Test
