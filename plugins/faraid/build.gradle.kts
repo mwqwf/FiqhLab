@@ -25,6 +25,8 @@ dependencies {
 // التفاضلية في المصنع. يُعلَن مدخلاً ومخرجاً كي لا يُتخطّى الاختبارُ «محدَّثاً» وقد تغيّرت المسائل أو حُذف الناتج.
 tasks.named<Test>("test") {
     inputs.file(rootProject.file("qa/fixtures/faraid_diff/problems.jsonl"))
+    inputs.file(rootProject.file("qa/fixtures/faraid_diff/munasakhat.jsonl"))
     inputs.file(rootProject.file("qa/fixtures/faraid_golden/cases.jsonl"))
     outputs.file(layout.buildDirectory.file("faraid_diff/kotlin.jsonl"))
+    outputs.file(layout.buildDirectory.file("faraid_diff/kotlin_munasakhat.jsonl"))
 }

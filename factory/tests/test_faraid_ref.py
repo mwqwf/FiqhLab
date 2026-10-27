@@ -185,6 +185,79 @@ class BookCasesTest(unittest.TestCase):
             fr.solve({"WIFE": 5})
 
 
+class MunasakhaBookTest(unittest.TestCase):
+    """المناسخةُ في المرجع الثاني بمسائل المغني (كتاب الفرائض ص90، الورقة 94 في المخزن) بأرقامها."""
+
+    def test_mughni_tabayun_with_awl(self):
+        # امرأةٌ وبنتٌ وأخ، ثم ماتت البنت عن زوجٍ وأمٍّ وابنتين: 8 و13 متباينتان ⇒ 104
+        r = fr.munasakha({"WIFE": 1, "DAUGHTER": 1, "FULL_BROTHER": 1}, "DAUGHTER",
+                         {"HUSBAND": 1, "MOTHER": 1, "DAUGHTER": 2})
+        self.assertTrue(r.solved)
+        self.assertEqual((4, "TABAYUN", 13, 4, 104), (r.siham, r.nisba, r.first_mult, r.second_mult, r.jamia))
+        self.assertEqual({"WIFE": 13, "FULL_BROTHER": 39}, r.first)
+        self.assertEqual({"HUSBAND": 12, "MOTHER": 8, "DAUGHTER": 16}, r.second)
+
+    def test_mughni_six_separated_sisters(self):
+        # زوجٌ وأمٌّ وستُّ أخواتٍ مفترقات، ماتت أختٌ لأمّ: 10 و6، سهامُها 1 ⇒ 60
+        r = fr.munasakha({"HUSBAND": 1, "MOTHER": 1, "FULL_SISTER": 2, "PAT_SISTER": 2, "MAT_SIBLING": 2}, "MAT_SIBLING",
+                         {"MOTHER": 1, "FULL_SISTER": 1, "MAT_SIBLING": 2})
+        self.assertEqual((10, 6, 1, 60), (r.r1.corrected, r.r2.corrected, r.siham, r.jamia))
+        self.assertEqual({"HUSBAND": 18, "MOTHER": 6, "FULL_SISTER": 12, "MAT_SIBLING": 6, "PAT_SISTER": 0}, r.first)
+        self.assertEqual({"MOTHER": 1, "FULL_SISTER": 3, "MAT_SIBLING": 1}, r.second)
+
+    def test_mamuniyya(self):
+        first = {"FATHER": 1, "MOTHER": 1, "DAUGHTER": 2}
+        # الميّتُ الأوّل رجل: الأبُ جدٌّ وارث ⇒ 6 و18 توافقٌ بالنصف ⇒ 54 (أحمد ومالكٌ والشافعيّ على المقاسمة)
+        male = {"GRANDFATHER": 1, "GRANDMOTHER_PAT": 1, "FULL_SISTER": 1}
+        for m in ("HANBALI", "MALIKI", "SHAFII"):
+            r = fr.munasakha(first, "DAUGHTER", male, m)
+            self.assertEqual((2, 18, "TAWAFUQ", 2, 9, 1, 54), (r.siham, r.r2.corrected, r.nisba, r.wafq,
+                                                              r.first_mult, r.second_mult, r.jamia), m)
+            self.assertEqual({"FATHER": 9, "MOTHER": 9, "DAUGHTER": 18}, r.first)
+            self.assertEqual({"GRANDFATHER": 10, "GRANDMOTHER_PAT": 3, "FULL_SISTER": 5}, r.second)
+        self.assertEqual(18, fr.munasakha(first, "DAUGHTER", male, "HANAFI").jamia)   # الجدُّ يحجب الأخت
+        self.assertEqual(("u2", "JADD_MA_AL_IKHWA"), fr.munasakha(first, "DAUGHTER", male).state)
+        # والميّتُ الأوّل امرأة: الأبُ أبو أمٍّ لا يرث، والردُّ عند أحمد ⇒ 6 و4 ⇒ 12؛ وبيتُ المال عند الشافعيّ ⇒ 18
+        female = {"MAT_GRANDFATHER": 1, "GRANDMOTHER_MAT": 1, "FULL_SISTER": 1}
+        r = fr.munasakha(first, "DAUGHTER", female, "HANBALI")
+        self.assertEqual((4, 12, {"GRANDMOTHER_MAT": 1, "FULL_SISTER": 3, "MAT_GRANDFATHER": 0}),
+                         (r.r2.corrected, r.jamia, r.second))
+        s = fr.munasakha(first, "DAUGHTER", female, "SHAFII")
+        self.assertEqual((18, 2), (s.jamia, s.bayt))
+
+    def test_states_and_money(self):
+        # الأولى بلا مذهبٍ في موضع خلاف ⇒ تُعلن؛ والميّتُ المحجوبُ لا سهمَ له ⇒ لا مناسخة
+        self.assertEqual(("u1", "JADD_MA_AL_IKHWA"),
+                         fr.munasakha({"GRANDFATHER": 1, "FULL_BROTHER": 1}, "FULL_BROTHER", {"SON": 1}).state)
+        self.assertEqual(("nosahm",), fr.munasakha({"SON": 1, "FULL_BROTHER": 1}, "FULL_BROTHER", {"SON": 1}).state)
+        with self.assertRaises(ValueError):
+            fr.munasakha({"SON": 1}, "WIFE", {"SON": 1})
+        r = fr.munasakha({"WIFE": 1, "DAUGHTER": 1, "FULL_BROTHER": 1}, "DAUGHTER", {"HUSBAND": 1, "MOTHER": 1, "DAUGHTER": 2})
+        mal = fr.munasakha_mal(r, F(100_000), F(0))
+        self.assertEqual(F(100_000 * 13, 104), mal["per_head"]["first:WIFE"])
+        heads = {"first:WIFE": 1, "first:FULL_BROTHER": 1, "second:HUSBAND": 1, "second:MOTHER": 1, "second:DAUGHTER": 2}
+        self.assertEqual(F(100_000), sum(v * heads[k] for k, v in mal["per_head"].items()))
+        # موقوفٌ مع بيت مالٍ في الجامعة ⇒ يُعلن
+        s = fr.munasakha({"FATHER": 1, "MOTHER": 1, "DAUGHTER": 2}, "DAUGHTER",
+                         {"MAT_GRANDFATHER": 1, "GRANDMOTHER_MAT": 1, "FULL_SISTER": 1}, "SHAFII")
+        self.assertEqual("WASIYYA_MAA_BAYT_AL_MAL", fr.munasakha_mal(s, F(900), F(100))["unsupported"])
+
+    def test_generated_munasakhat_properties(self):
+        """لا سهمَ يضيع في الجامعة، والضربُ كما في الكتب، على المناسخات المولَّدة كلِّها."""
+        solved = 0
+        for p in fd.load_munasakhat():
+            for m in fd.MADHAHIB:
+                r = fr.munasakha(p["first"], p["deceased"], p["second"], m)
+                if not r.solved:
+                    continue
+                solved += 1
+                heads = {h: k - (1 if h == p["deceased"] else 0) for h, k in p["first"].items()}
+                total = sum(v * heads[h] for h, v in r.first.items()) + sum(v * p["second"][h] for h, v in r.second.items())
+                self.assertEqual(r.jamia, total + r.bayt, (p, m))
+                self.assertEqual(r.siham * r.first_mult, r.r2.corrected * r.second_mult, (p, m))
+        self.assertGreater(solved, 3_000)
+
+
 class PropertiesTest(unittest.TestCase):
     """خصائصُ على المسائل المولَّدة كلّها بالمذاهب الأربعة."""
 
@@ -226,6 +299,18 @@ class GeneratorTest(unittest.TestCase):
         for p in probs:
             fr.validate(p["heirs"])
 
+    def test_munasakhat_file_is_the_seeded_generation(self):
+        self.assertEqual(fd.dump_problems(fd.generate_munasakhat()), fd.MUNASAKHAT.read_text(encoding="utf-8"))
+
+    def test_munasakhat_unique_and_valid(self):
+        probs = fd.generate_munasakhat(300, 5)
+        self.assertEqual(300, len({(fd._canon(p["first"]), p["deceased"], fd._canon(p["second"])) for p in probs}))
+        for p in probs:
+            fr.validate(p["first"])
+            fr.validate(p["second"])
+            self.assertGreaterEqual(p["first"][p["deceased"]], 1)
+            F(p["pool"]), F(p["held"])
+
 
 class CompareTest(unittest.TestCase):
     heirs = {"WIFE": 1, "SON": 1}
@@ -255,6 +340,42 @@ class CompareTest(unittest.TestCase):
             self.assertIn("stale", kinds)
             self.assertIn("missing", kinds)
             self.assertTrue((Path(t) / "r.md").exists())
+
+    def munasakha_row(self, **kw):
+        """صفُّ Kotlin لمسألة المغني (104) كما يكتبه `DifferentialExportTest`."""
+        base = {"id": "n", "m": None, "h1": {"WIFE": 1, "DAUGHTER": 1, "FULL_BROTHER": 1}, "d": "DAUGHTER",
+                "h2": {"HUSBAND": 1, "MOTHER": 1, "DAUGHTER": 2},
+                "c1": 8, "b1": 0, "s1": {"WIFE": 1, "DAUGHTER": 4, "FULL_BROTHER": 3}, "k1": [],
+                "c2": 13, "b2": 0, "s2": {"HUSBAND": 3, "MOTHER": 2, "DAUGHTER": 4}, "k2": [],
+                "siham": 4, "nisba": "TABAYUN", "wafq": 1, "fm": 13, "sm": 4, "j": 104,
+                "f": {"WIFE": 13, "FULL_BROTHER": 39}, "s": {"HUSBAND": 12, "MOTHER": 8, "DAUGHTER": 16}, "b": 0,
+                # مالٌ 100 بسهام الجامعة 104: لكلّ رأسٍ 100 × سهمُه ÷ 104
+                "mal": {"u": None, "p": {"first:WIFE": "25/2", "first:FULL_BROTHER": "75/2", "second:HUSBAND": "150/13",
+                                         "second:MOTHER": "100/13", "second:DAUGHTER": "200/13"},
+                        "r": {}}}
+        base.update(kw)
+        return base
+
+    munasakha_problem = {"id": "n", "first": {"WIFE": 1, "DAUGHTER": 1, "FULL_BROTHER": 1}, "deceased": "DAUGHTER",
+                         "second": {"HUSBAND": 1, "MOTHER": 1, "DAUGHTER": 2}, "pool": "100", "held": "0"}
+
+    def test_munasakha_agree_and_diff(self):
+        p = dict(self.munasakha_problem)
+        row = self.munasakha_row()
+        self.assertEqual([], fd.diff_munasakha(p, None, row))
+        self.assertEqual({"jamia"}, {d[0] for d in fd.diff_munasakha(p, None, dict(row, j=105))})
+        self.assertEqual(["second:DAUGHTER"], [d[0] for d in fd.diff_munasakha(p, None, dict(row, s={"HUSBAND": 12, "MOTHER": 8, "DAUGHTER": 15}))])
+        self.assertEqual("state", fd.diff_munasakha(p, None, {"u2": "RADD"})[0][0])
+        self.assertTrue(any(d[0].startswith("mal:per_head") for d in fd.diff_munasakha(
+            p, None, dict(row, mal={"u": None, "p": {"first:WIFE": "13"}, "r": {}}))))
+
+    def test_run_compare_flags_missing_munasakhat(self):
+        with tempfile.TemporaryDirectory() as t:
+            k = Path(t) / "k.jsonl"
+            k.write_text("", encoding="utf-8")
+            stats, _, unknown = fd.run_compare(k, Path(t) / "r.md")
+            self.assertEqual(stats["m_problems"] * len(fd.MADHAHIB), stats["m_unknown"])
+            self.assertIn("المناسخات", (Path(t) / "r.md").read_text(encoding="utf-8"))
 
     def test_known_class(self):
         heirs = {"HUSBAND": 1, "MOTHER": 1, "GRANDFATHER": 1, "MAT_SIBLING": 2, "PAT_BROTHER": 1, "PAT_SISTER": 1}

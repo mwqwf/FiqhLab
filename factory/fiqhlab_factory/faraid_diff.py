@@ -10,6 +10,12 @@
    ورموزُ الخلاف، والمصحّ)، ويكتب التقرير `qa/faraid_diff/report.md`، ويسقط إن وُجد فرقٌ غيرُ معلَّل.
 
 الفروقُ المعلَّلة في `KNOWN` أدناه: كلُّ صنفٍ منها بحكمه (أيُّ التنفيذين على خطأ) وتعليله من القاعدة.
+
+**والمناسخاتُ** (2026-10-27) بالخطوات نفسها: `gen` يولّد أيضاً `qa/fixtures/faraid_diff/munasakhat.jsonl`
+(أولى وميّتٌ منها وورثتُه، ومالٌ وموقوفٌ صناعيّان)، ويصدّرها `DifferentialExportTest` إلى
+`plugins/faraid/build/faraid_diff/kotlin_munasakhat.jsonl`، فتُقارَن الحالُ (لم تُحلّ الأولى · لا سهم · لم تُحلّ
+الثانية) وسهامُ الميّت والنسبةُ والوفقُ والمضروبان والجامعةُ وسهمُ كلّ رأسٍ منها وبيتُ المال، وقسمةُ المال بها
+(`Munasakhat.mal` ↔ `faraid_ref.munasakha_mal`). وفرقٌ مصدرُه فرقٌ معلَّلٌ في إحدى المسألتين يرث تعليلَه.
 """
 from __future__ import annotations
 
@@ -30,6 +36,10 @@ REPORT = ROOT / "qa/faraid_diff/report.md"
 SEED = 20261001
 COUNT = 10_000
 MADHAHIB = (None,) + fr.MADHAHIB
+MUNASAKHAT = ROOT / "qa/fixtures/faraid_diff/munasakhat.jsonl"
+KOTLIN_MUNASAKHAT = ROOT / "plugins/faraid/build/faraid_diff/kotlin_munasakhat.jsonl"
+M_SEED = 20261027
+M_COUNT = 2_000
 
 
 # ── المولّد ─────────────────────────────────────────────────────────────────────────
@@ -146,6 +156,43 @@ def dump_problems(problems):
     return "".join(json.dumps(p, ensure_ascii=False, separators=(",", ":")) + "\n" for p in problems)
 
 
+def generate_munasakhat(count=M_COUNT, seed=M_SEED):
+    """مناسخاتٌ فريدةٌ صحيحة: أولى (نصفُها حول الأنوية) وميّتٌ من أصنافها وورثتُه (وذو رحمٍ أحياناً)، ومعها مالٌ
+    وموقوفٌ صناعيّان كسراً صريحاً («n/d») تُختبر بهما القسمةُ بسهام الجامعة. وقد يكون الميّتُ محجوباً في مذهبٍ
+    دون آخر — فـ«لا سهم» حالٌ تُقارَن أيضاً."""
+    rng = Rng(seed)
+    seen, out = set(), []
+    while len(out) < count:
+        first = {}
+        if rng.below(2):
+            first = dict(rng.pick(CORES))
+            _add_random(rng, first, fr.NASAB, rng.below(2))
+        else:
+            _add_random(rng, first, fr.NASAB, 1 + rng.below(5))
+        if not first or not _valid(first):
+            continue
+        deceased = rng.pick(sorted(first))
+        second = {}
+        _add_random(rng, second, fr.NASAB, 1 + rng.below(4))
+        if rng.below(8) == 0:
+            _add_random(rng, second, fr.ARHAM, 1)
+        if not second or not _valid(second):
+            continue
+        key = (_canon(first), deceased, _canon(second))
+        if key in seen:
+            continue
+        seen.add(key)
+        pool = f"{1 + rng.below(10 ** 9)}/{1 + rng.below(7)}"
+        held = "0" if rng.below(3) else f"{1 + rng.below(10 ** 6)}/{1 + rng.below(5)}"
+        out.append({"id": f"n{len(out) + 1:05d}", "first": dict(_canon(first)), "deceased": deceased,
+                    "second": dict(_canon(second)), "pool": pool, "held": held})
+    return out
+
+
+def load_munasakhat():
+    return [json.loads(line) for line in MUNASAKHAT.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
 def load_problems():
     """المسائل المولَّدة ومسائلُ المجموعة الذهبية (غيرُ مجهولة الحال؛ فالتقديرُ خارج نطاق المرجع)."""
     probs = [json.loads(line) for line in PROBLEMS.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -240,13 +287,124 @@ def classify(heirs, m, diffs):
     return None
 
 
+# ── مقارنةُ المناسخات ───────────────────────────────────────────────────────────────────
+def _kotlin_state(row):
+    """حالُ صفّ Kotlin بصورة `faraid_ref.Munasakha.state`."""
+    if "u1" in row:
+        return ("u1", row["u1"])
+    if row.get("nosahm"):
+        return ("nosahm",)
+    if "u2" in row:
+        return ("u2", row["u2"])
+    return ("ok",)
+
+
+def _sub_row(row, n):
+    """إحدى المسألتين من صفّ المناسخة بصورة صفّ المسألة الواحدة (لتُصنَّف فروقُها بـ`classify`)."""
+    if f"c{n}" not in row:
+        return None
+    return {"u": None, "c": row[f"c{n}"], "b": row.get(f"b{n}", 0), "s": row.get(f"s{n}", {}), "k": row.get(f"k{n}", [])}
+
+
+def diff_munasakha(p, m, row):
+    """فروقُ المناسخة بين التنفيذين لمسألةٍ ومذهب، أو `None` إن خرجت عن نطاق المرجع."""
+    py = fr.munasakha(p["first"], p["deceased"], p["second"], m)
+    if py.out_of_scope:
+        return None
+    if row.get("err"):
+        return [("err", row["err"], None)]
+    ks = _kotlin_state(row)
+    if ks != py.state:
+        return [("state", ks, py.state)]
+    if ks != ("ok",):
+        return []
+    out = []
+    for name, kv, pv in (("siham", row.get("siham"), py.siham), ("nisba", row.get("nisba"), py.nisba),
+                         ("wafq", row.get("wafq"), py.wafq), ("first_mult", row.get("fm"), py.first_mult),
+                         ("second_mult", row.get("sm"), py.second_mult), ("jamia", row.get("j"), py.jamia),
+                         ("bayt", row.get("b", 0), py.bayt)):
+        if kv != pv:
+            out.append((name, kv, pv))
+    kf, ks2 = row.get("f", {}), row.get("s", {})
+    for h, k in sorted(p["first"].items()):
+        if k - (1 if h == p["deceased"] else 0) > 0 and kf.get(h, 0) != py.first.get(h, 0):
+            out.append(("first:" + h, kf.get(h, 0), py.first.get(h, 0)))
+    for h in sorted(p["second"]):
+        if ks2.get(h, 0) != py.second.get(h, 0):
+            out.append(("second:" + h, ks2.get(h, 0), py.second.get(h, 0)))
+    km, pm = row.get("mal", {}), fr.munasakha_mal(py, F(p["pool"]), F(p["held"]))
+    if km.get("u") != pm["unsupported"]:
+        out.append(("mal:unsupported", km.get("u"), pm["unsupported"]))
+    elif not pm["unsupported"]:
+        for part, kk in (("per_head", "p"), ("refused", "r")):
+            got = km.get(kk, {})
+            for key in sorted(set(got) | set(pm[part])):
+                kv, pv = F(got.get(key, "0")), pm[part].get(key, F(0))
+                if kv != pv:
+                    out.append((f"mal:{part}:{key}", kv, pv))
+    return out
+
+
+def classify_munasakha(p, m, row, diffs):
+    """فرقُ مناسخةٍ مصدرُه فرقٌ معلَّلٌ في إحدى مسألتيها (كما يقارنها `diff_one`) يرث رمزَه؛ وإلا فلا تعليل."""
+    for n, heirs in ((1, p["first"]), (2, p["second"])):
+        sub = _sub_row(row, n)
+        if sub is None:
+            continue
+        d = diff_one(heirs, m, sub)
+        code = classify(heirs, m, d) if d else None
+        if code:
+            return code
+    return None
+
+
+def compare_munasakhat(kotlin_path):
+    """يقارن المناسخات؛ ويُرجع (الإحصاء، المعلَّل، غيرَ المعلَّل). وغيابُ ملفّ Kotlin = كلُّ صفٍّ ناقص."""
+    probs = load_munasakhat()
+    rows = defaultdict(dict)
+    if Path(kotlin_path).exists():
+        for line in Path(kotlin_path).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                rows[r["id"]][r["m"]] = r
+    stats, known, unknown = Counter(), defaultdict(list), []
+    for p in probs:
+        for m in MADHAHIB:
+            row = rows.get(p["id"], {}).get(m)
+            if row is None:
+                unknown.append((p, m, [("missing", "لا صفَّ من Kotlin", None)]))
+                continue
+            if (row.get("h1") != p["first"] or row.get("d") != p["deceased"] or row.get("h2") != p["second"]):
+                unknown.append((p, m, [("stale", "صفُّ Kotlin لمسألةٍ أخرى: ناتجٌ قديم", row.get("h1"))]))
+                continue
+            d = diff_munasakha(p, m, row)
+            if d is None:
+                stats["m_excluded"] += 1
+                continue
+            stats["m_compared"] += 1
+            stats["m_" + _kotlin_state(row)[0]] += 1
+            if not d:
+                stats["m_agree"] += 1
+                continue
+            code = classify_munasakha(p, m, row, d)
+            if code:
+                known[code].append((p, m, d))
+            else:
+                unknown.append((p, m, d))
+    stats["m_problems"] = len(probs)
+    stats["m_known"] = sum(len(v) for v in known.values())
+    stats["m_unknown"] = len(unknown)
+    return stats, known, unknown
+
+
 def _fmt(v):
     if isinstance(v, F):
         return str(v)
     return str(v)
 
 
-def run_compare(kotlin_path=KOTLIN_OUT, report_path=REPORT):
+def run_compare(kotlin_path=KOTLIN_OUT, report_path=REPORT, munasakhat_path=None):
+    """`munasakhat_path` افتراضاً جارُ `kotlin_path` (`kotlin_munasakhat.jsonl` في المجلّد نفسه)."""
     probs = load_problems()
     rows = defaultdict(dict)
     for line in Path(kotlin_path).read_text(encoding="utf-8").splitlines():
@@ -282,9 +440,33 @@ def run_compare(kotlin_path=KOTLIN_OUT, report_path=REPORT):
     stats["problems"] = len(probs)
     stats["known"] = sum(len(v) for v in known.values())
     stats["unknown"] = len(unknown)
+    mpath = munasakhat_path or Path(kotlin_path).with_name(KOTLIN_MUNASAKHAT.name)
+    mstats, mknown, munknown = compare_munasakhat(mpath)
+    stats.update(mstats)
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(report_path).write_text(render_report(stats, known, unknown), encoding="utf-8")
-    return stats, known, unknown
+    Path(report_path).write_text(render_report(stats, known, unknown) + render_munasakhat(mstats, mknown, munknown),
+                                 encoding="utf-8")
+    return stats, known, unknown + munknown
+
+
+def render_munasakhat(stats, known, unknown):
+    def show(p, m, d):
+        return (f"- `{p['id']}` {json.dumps(p['first'], ensure_ascii=False)} ← مات {p['deceased']} عن "
+                f"{json.dumps(p['second'], ensure_ascii=False)} · {m}: "
+                + "؛ ".join(f"{a} Kotlin={_fmt(b)} المرجع={_fmt(c)}" for a, b, c in d))
+    L = ["", "## المناسخات (2026-10-27)", "",
+         f"- المسائل: **{stats['m_problems']}** (مولَّدة بالبذرة {M_SEED} في `qa/fixtures/faraid_diff/munasakhat.jsonl`)",
+         f"- الأزواج المقارنة (مسألة × مذهب): **{stats['m_compared']}** — حُلّتا {stats['m_ok']} · لم تُحلّ الأولى "
+         f"{stats['m_u1']} · لا سهمَ للميّت الثاني {stats['m_nosahm']} · لم تُحلّ الثانية {stats['m_u2']}",
+         f"- المستثناة (خارج نطاق المرجع: توريثُ ذوي الأرحام): {stats['m_excluded']}",
+         f"- الاتفاق التامّ (الحال · سهامُ الميّت · النسبة · الوفق · المضروبان · الجامعة · سهمُ كلّ رأس · بيتُ المال · "
+         f"قسمةُ المال): **{stats['m_agree']}**",
+         f"- فروقٌ معلَّلةٌ بفرقٍ في إحدى المسألتين: **{stats['m_known']}** · فروقٌ غيرُ معلَّلة: **{stats['m_unknown']}**", ""]
+    for code, items in sorted(known.items()):
+        L += [f"### {code} — {len(items)} زوجاً", ""] + [show(*x) for x in items[:5]] + [""]
+    if unknown:
+        L += ["### فروقٌ غيرُ معلَّلة", ""] + [show(*x) for x in unknown[:200]]
+    return "\n".join(L) + "\n"
 
 
 def render_report(stats, known, unknown):
@@ -320,7 +502,8 @@ def main(argv=None):
     if a.cmd == "gen":
         PROBLEMS.parent.mkdir(parents=True, exist_ok=True)
         PROBLEMS.write_text(dump_problems(generate()), encoding="utf-8")
-        print(f"✓ {COUNT} مسألة ← {PROBLEMS.relative_to(ROOT)}")
+        MUNASAKHAT.write_text(dump_problems(generate_munasakhat()), encoding="utf-8")
+        print(f"✓ {COUNT} مسألة ← {PROBLEMS.relative_to(ROOT)} · {M_COUNT} مناسخة ← {MUNASAKHAT.relative_to(ROOT)}")
         return 0
     if not Path(a.kotlin).exists():
         print(f"⛔ لا ناتجَ من Kotlin في {a.kotlin}: شغّل :plugins:faraid:test أولاً", file=sys.stderr)
@@ -328,6 +511,8 @@ def main(argv=None):
     stats, known, unknown = run_compare(a.kotlin)
     print(f"المقارنة التفاضلية: {stats['compared']} زوجاً · اتفاق {stats['agree']} · معلَّل {stats['known']}"
           f" · غيرُ معلَّل {stats['unknown']} · مستثنى {stats['excluded']} ← {REPORT.relative_to(ROOT)}")
+    print(f"والمناسخات: {stats['m_compared']} زوجاً · اتفاق {stats['m_agree']} · معلَّل {stats['m_known']}"
+          f" · غيرُ معلَّل {stats['m_unknown']} · مستثنى {stats['m_excluded']}")
     if unknown:
         for p, m, d in unknown[:10]:
             print(f"  ⛔ {p['id']} {p['heirs']} {m}: {d}", file=sys.stderr)
