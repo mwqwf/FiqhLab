@@ -105,6 +105,8 @@ fun LabHome(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
                 if (targetedOk) go(Screen.Lab(null, targeted = true)) else go(Screen.Pro) })
             // مختبر المواريث: حزمة التطوير وحدها حتى M5.3 (D-027)
             if (data.manifest.dev) add(Triple(R.string.faraid_title, R.string.faraid_dev_only) { go(Screen.Faraid) })
+            // حاسبةُ الزكاة: حزمةُ التطوير وحدها حتى تُربط أوجهُها بدعاواها (D-199)
+            if (data.manifest.dev) add(Triple(R.string.zakat_title, R.string.zakat_dev_only) { go(Screen.Zakat) })
         }
         SectionGrid(cards) { (title, hint, onClick), mod ->
             SectionCard(stringResource(title), stringResource(hint), painterResource(R.drawable.ic_nav_lab), mod, onClick)

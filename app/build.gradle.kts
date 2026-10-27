@@ -89,6 +89,7 @@ android {
 dependencies {
     implementation(project(":engine"))
     implementation(project(":plugins:faraid"))
+    implementation(project(":plugins:zakat"))   // حاسبةُ الزكاة (§ك · D-199)
     val composeBom = platform("androidx.compose:compose-bom:2026.06.00")
     implementation(composeBom)
     implementation("androidx.compose.material3:material3")
