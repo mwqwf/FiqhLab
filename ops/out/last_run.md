@@ -1,30 +1,23 @@
-# خلاصةُ شوط 2026-10-27 11:40Z — الخطوة: books
+# خلاصةُ شوط 2026-10-27 11:59Z — الخطوة: extract
 
-- ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
-- (1ج) خطّ كتب المذاهب
-- → python -m fiqhlab_factory.curate autorank salah
+- ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
+- (1) استخراج src:bidayat-al-mujtahid > كتاب الزكاة (حزمة zakat) على 1 شطر
+- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في zakat: 1
+- → python -m fiqhlab_factory.repair values zakat
 ```
-وسمٌ آليٌّ للخلاف داخل المذهب (salah): 0 قولاً
+✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
 ```
-- → python -m fiqhlab_factory.curate autorank faraid
+- → python -m fiqhlab_factory.curate autorank zakat
 ```
-وسمٌ آليٌّ للخلاف داخل المذهب (faraid): 0 قولاً
+وسمٌ آليٌّ للخلاف داخل المذهب (zakat): 0 قولاً
 ```
-- لا كتابَ معلّقاً — السلسلةُ تنتقل إلى استخراج: pack=zakat kitab=كتاب الزكاة remaining=15 
-سجلّ الكتب:
+- الشوطُ التالي في السلسلة: kitab=كتاب الزكاة remaining=14 
+شطر 0:
 ```
-✓ books.json: 8 كتاباً بلا خطأ شكل
-2026-10-27 11:40 بدء hashiyat-al-bajuri-shanshuri: الأوراق 0–217 من AAlexandrina-101583
-2026-10-27 11:41 hashiyat-al-bajuri-shanshuri: قُرئ 218 من 218 ورقة (هذا الشوط: 0)
-✓ hashiyat-al-bajuri-shanshuri.jsonl: 218 صفحة ← 370 مقطعاً · 1 كتاباً
-✓ hashiyat_al_bajuri_shanshuri.p212: {'masail': 4, 'aqwal': 7, 'snapped': 5, 'rejected_excerpt': 2, 'agreed': 5, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p218: {'masail': 4, 'aqwal': 7, 'snapped': 5, 'rejected_excerpt': 2, 'agreed': 5, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p225: {'masail': 7, 'aqwal': 11, 'snapped': 9, 'rejected_excerpt': 2, 'agreed': 9, 'disputed': 0}
-تبقّى من كتاب الفرائض: 0 قطعة
-{'masail': 7, 'aqwal': 11, 'snapped': 9, 'rejected_excerpt': 2, 'agreed': 9, 'disputed': 0, 'remaining': 0}
-✓ وُسم منجزاً: hashiyat-al-bajuri-shanshuri
-2026-10-27 11:57 hashiyat-al-bajuri-shanshuri: أُدخل المخزن واستُخرج بابه كلُّه (370 مقطعاً من «كتاب الفرائض» · 3 قطعة في هذا الشوط)
-2026-10-27 11:57 ==== انتهى خط الكتب
+✓ bidayat_al_mujtahid.p225zakat: {'masail': 6, 'aqwal': 16, 'snapped': 15, 'rejected_excerpt': 1, 'agreed': 13, 'disputed': 2}
+⏱ المهلة 2280ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p227zakat (أطول قطعة 1412ث)
+تبقّى من كتاب الزكاة: 14 قطعة
+{'masail': 6, 'aqwal': 16, 'snapped': 15, 'rejected_excerpt': 1, 'agreed': 13, 'disputed': 2, 'remaining': 14}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
