@@ -106,6 +106,26 @@
        184
       ],
       "measured": "قيس 2026-09-29 من المخزن store/bidayat-al-mujtahid.jsonl (الكتابُ كلُّه مقروءٌ بـGemini): أدنى ورقةٍ وأقصاها لمقاطع المتن في هذا الكتاب دون الورقة 394، إذ الأوراقُ 394–420 «فهرست الجزء الأول» ودخلت المخزنَ بعناوين الكتب نفسها"
+     },
+     {
+      "pack": "zakat",
+      "kitab": "كتاب الزكاة",
+      "scope": "zakat",
+      "leaves": [
+       230,
+       258
+      ],
+      "measured": "D-194: قيس 2026-09-29 في docs/M9_SOURCES_PREP.md §٧ (M11 الزكاة) من المخزن store/bidayat-al-mujtahid.jsonl"
+     },
+     {
+      "pack": "zakat",
+      "kitab": "كتاب زكاة الفطر",
+      "scope": "fitr",
+      "leaves": [
+       258,
+       262
+      ],
+      "measured": "D-194: قيس 2026-09-29 في docs/M9_SOURCES_PREP.md §٧ (M11 الزكاة) من المخزن store/bidayat-al-mujtahid.jsonl"
      }
     ]
    }

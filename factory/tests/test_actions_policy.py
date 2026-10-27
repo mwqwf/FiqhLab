@@ -205,6 +205,9 @@ class ChainPolicyTest(unittest.TestCase):
         b = self.sh[self.sh.index("if want books"):]
         b = b[:b.index("\nfi\n")]
         self.assertIn("adjudicate pending", b)
+        # D-196: قبل التحكيم يُستخرج ما بقي من الحزم التالية في خطّ Gemini (الزكاة أوّلاً)
+        self.assertIn("${FIQHLAB_EXTRACT_PACKS:-zakat}", b)
+        self.assertLess(b.index("FIQHLAB_EXTRACT_PACKS"), b.index("adjudicate pending"))
         self.assertIn("printf 'step=critical\\npack=%s\\n'", b)
         c = self.sh[self.sh.index('if [ "$STEP" = critical ]'):]
         c = c[:c.index("\n  exit 0\nfi\n")]
