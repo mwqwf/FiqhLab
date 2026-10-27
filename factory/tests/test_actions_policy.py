@@ -232,6 +232,16 @@ class ChainPolicyTest(unittest.TestCase):
                   "factory/store/llm_usage.jsonl merge=union"):
             self.assertIn(f, attrs)
 
+    def test_queue_reconciled_after_extraction_d212(self):
+        # D-212: كلُّ شوط استخراجٍ يصالح طابورَ حزمته قبل القفل، فلا يبقى بندٌ يتيمٌ يُحمّر main
+        x = self.sh[self.sh.index("if want extract"):self.sh.index("# (1ب)")]
+        self.assertIn('run python -m fiqhlab_factory.review reconcile "$X_PACK"', x)
+        self.assertLess(x.index('curate autorank "$X_PACK"'), x.index('review reconcile "$X_PACK"'))
+        b = self.sh[self.sh.index("if want books"):]
+        b = b[:b.index('chain_env="$root/factory/store/raw/chain.env"')]
+        self.assertLess(b.index('curate autorank "$ap"'), b.index('review reconcile "$ap"'))
+        self.assertIn("FIQHLAB_EXTRACT_PACKS:-zakat", b)  # كتبُ الزكاة في books.json تُصالَح أيضاً
+
     def test_parallel_shards_and_taqrir_lane_stops_d206(self):
         # D-206: ثلاثةُ أشطارٍ افتراضاً (الإيقاعُ مدّةُ الردّ لا الحدّ)، وسلسلةُ taqrir لا تنتقل إلى مسار main
         self.assertIn('N_SHARDS="${FIQHLAB_SHARDS:-3}"', self.sh)

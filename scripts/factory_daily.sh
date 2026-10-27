@@ -153,6 +153,9 @@ note "انتهى الاستخراج — قطع $X_SOURCE في $X_PACK: $parts"
 run python -m fiqhlab_factory.repair values "$X_PACK"
 # D-193: الخلافُ داخل المذهب («وجهان/قولان/روايتان» في نصّ الصفحة) يُوسم آليّاً فلا يحمرّ حارسُ الاتّساق بلا علّة
 run python -m fiqhlab_factory.curate autorank "$X_PACK"
+# D-212: مصالحةُ الطابور في كلّ شوط — بندٌ لقولٍ غائبٍ (شطرٌ قُطع قبل D-212، أو سطرٌ محذوفٌ أعاده دمجُ الاتّحاد بين
+#   المسارات) كان يُحمّر `test_integrity_2026_09_29` على main حتى تعالجه جلسة؛ والآن يُعالَج في الشوط نفسه
+run python -m fiqhlab_factory.review reconcile "$X_PACK"
 # D-178: **السلسلة الذاتيّة** — الكتابُ التالي الذي بقيت له قطعٌ (الحاليُّ أوّلاً) يُكتب أسطرَ بيئةٍ في ملفٍّ
 #   مستثنىً من الإيداع، فيقرؤه سيرُ العمل ويُطلق الشوطَ التالي بنفسه ما دام عدّادُ السلسلة (`chain`) موجباً.
 #   ولا ملفَّ حين لا يبقى شيء، فتقف السلسلةُ من تلقائها. (الفرائض بلا نطاقٍ بلا مرشّحين فلا سلسلةَ لها؛
@@ -223,7 +226,10 @@ stalled_before=""; [ -f "$stall" ] && stalled_before=$(python3 -c "import json,s
 export FIQHLAB_B_HARD="${FIQHLAB_B_HARD:-2400}"   # D-191: خطُّ الكتب يقرأ ميزانيتَه ليقف الاستخراجُ نظيفاً قبل القاطع
 timeout --signal=INT --kill-after=20 "$FIQHLAB_B_HARD" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
 # D-193: كتبُ المذاهب تحكي الوجهين والقولين في كلّ باب — تُوسم آليّاً من نصّ الصفحة قبل الفحص
-for ap in ${FIQHLAB_CRITICAL_PACKS:-salah faraid}; do run python -m fiqhlab_factory.curate autorank "$ap"; done
+# D-212: وكتبُ الخطّ تكتب في الزكاة أيضاً (books.json) ⇐ تُرتَّب حزمُها كلُّها ثمّ يُصالَح طابورُ كلٍّ منها
+for ap in $(printf '%s\n' ${FIQHLAB_CRITICAL_PACKS:-salah faraid} ${FIQHLAB_EXTRACT_PACKS:-zakat} | awk '!s[$0]++'); do
+  run python -m fiqhlab_factory.curate autorank "$ap"; run python -m fiqhlab_factory.review reconcile "$ap"
+done
 chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
 # ⛔ D-187: علامةُ التعثّر من الشوط السابق **و** هذا الشوط = لا تقدّم في شوطين متتاليين ⇒ تقف السلسلةُ هنا (لا تُطلق تالياً)
 #    وتُسمّى العلّةُ في الخلاصة؛ من يستأنف يقرأ أسطرَ ✗ في «سجلّ الكتب» أدناه ثمّ يطلق `step=books` بعد الإصلاح.
