@@ -6,6 +6,7 @@ import app.fiqhlab.packs.faraid.Heir
 import app.fiqhlab.packs.faraid.Jiha
 import app.fiqhlab.packs.faraid.Madhhab
 import app.fiqhlab.packs.faraid.TarikaCode
+import app.fiqhlab.packs.faraid.TarikaUnsupported
 import app.fiqhlab.packs.faraid.sumExact
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -215,5 +216,182 @@ class FaraidCalcTest {
         val kt = ReportFormat("en", fake).text(k, "student")
         assertTrue(kt.contains("faraid_r_compare") && kt.contains("faraid_r_causes(faraid_jadd_yahjub_al_ikhwa"))
         assertTrue(kt.contains("faraid_step_unsupported_jadd_ma_al_ikhwa"))
+    }
+
+    // ── الدينُ المتعلّقُ بعين التركة (§ي (٢)) ──
+
+    @Test
+    fun securedDebtShowsTheOrderAndIsDeclaredWhenItCompetesWithTheFuneral() {
+        // دينٌ برهنٍ 30000 وتجهيزٌ 5000 ودينٌ مرسلٌ 10000 من تركةٍ 100000: كفت التركةُ الأوّلين فلا أثرَ لترتيبهما
+        val ok = report(CalcInput(mapOf(Heir.WIFE to 1, Heir.SON to 1), gross = "100000", funeral = "5000", debts = "10000",
+            secured = "30000"))
+        val t = ok.tarika!!
+        assertTrue(t.solved)
+        assertEquals(BigInteger.valueOf(500_000), t.funeralPaid)
+        assertEquals(BigInteger.valueOf(4_000_000), t.debtsPaid)        // المرسلُ والمتعلّقُ بالعين معاً
+        assertEquals(BigFraction.of(5_500_000), t.heritable)
+        assertEquals(BigFraction.of(687_500), row(ok, Heir.WIFE).amount)  // ثُمن 55000
+        assertEquals(listOf("faraid_r_gross(100,000.00)", "faraid_r_order", "faraid_r_secured(30,000.00)",
+            "faraid_r_funeral_with_secured(5,000.00)", "faraid_r_debts_with_secured(40,000.00)", "faraid_r_baqi(55,000.00)",
+            "faraid_r_heritable(55,000.00)"), ReportFormat("en", fake).tarikaLines(ok).map(::plain))
+        // وإن لم تكفِ التركةُ التجهيزَ والدينَ المتعلّقَ بعينها معاً: أيُّهما يُقدَّم؟ خلافٌ لم يُربط فيُعلن ولا يُقسم
+        val clash = report(CalcInput(mapOf(Heir.SON to 1), gross = "1000", funeral = "300", secured = "800"))
+        assertEquals(TarikaUnsupported.DAYN_BI_AYN, clash.tarika!!.unsupported)
+        assertTrue(clash.rows.all { it.amount == null })
+        assertEquals(listOf("faraid_r_gross(1,000.00)", "faraid_r_order", "faraid_tarika_unsupported_dayn_bi_ayn"),
+            ReportFormat("en", fake).tarikaLines(clash).map(::plain))
+        // والدينُ المتعلّقُ بالعين وحده إن استغرق التركةَ فهو استغراق: لا إرث (لا «لم يبقَ بعد التجهيز شيء»)
+        val all = report(CalcInput(mapOf(Heir.SON to 1), gross = "1000", secured = "1000"))
+        assertTrue(all.tarika!!.istighraq)
+        assertEquals(listOf("faraid_r_istighraq"), all.warnings.map { it.key })
+        assertEquals("faraid_r_istighraq", plain(ReportFormat("en", fake).tarikaLines(all).last()))
+        // ويُشترط مبلغُ التركة قبله كسائر الحقوق، ويُشرح خطؤه تحت حقله
+        assertEquals(AmountError.GROSS_REQUIRED, check(CalcInput(mapOf(Heir.SON to 1), secured = "10")).fieldErrors["gross"])
+        assertEquals(AmountError.NEGATIVE, check(CalcInput(mapOf(Heir.SON to 1), gross = "10", secured = "-1")).fieldErrors["secured"])
+    }
+
+    // ── المناسخة (§ي (٢)) ──
+
+    /**
+     * المأمونيّة (المغني، كتاب الفرائض ص90) والميّتُ الأوّل رجل، على مذهب أحمد: أبوان وابنتان، ثمّ ماتت إحدى البنتين عن
+     * جدّها (الأب) وجدّتها (الأم) وأختها (البنت الباقية) — «تصحّ المسألتان من أربعةٍ وخمسين».
+     */
+    private val mamuniyya = CalcInput(mapOf(Heir.FATHER to 1, Heir.MOTHER to 1, Heir.DAUGHTER to 2), madhhab = Madhhab.HANBALI,
+        munasakha = MunasakhaInput(Heir.DAUGHTER, mapOf(Heir.GRANDFATHER to 1, Heir.GRANDMOTHER_PAT to 1, Heir.FULL_SISTER to 1),
+            same = mapOf(Heir.GRANDFATHER to Heir.FATHER, Heir.GRANDMOTHER_PAT to Heir.MOTHER, Heir.FULL_SISTER to Heir.DAUGHTER)))
+
+    @Test
+    fun munasakhaMamuniyyaReportAddsUpTheSamePersons() {
+        val r = report(mamuniyya)
+        assertNull(r.unsupported)
+        assertEquals(54L, r.munasakha!!.result!!.jamia)
+        // الأولى من 6 (الأب 1، الأم 1، لكلّ بنتٍ 2) × 9، والثانية من 18 (الجدّة 3، الجدّ 10، الأخت 5) × 1:
+        // البنت الباقية 18 + 5 = 23، والأب 9 + 10 = 19، والأم 9 + 3 = 12 — بترتيب الأصناف
+        assertEquals(listOf(Heir.DAUGHTER, Heir.FATHER, Heir.MOTHER), r.rows.map { it.heir })
+        assertEquals(listOf(23L, 19L, 12L), r.rows.map { it.siham })
+        assertEquals(listOf(Fraction(23, 54), Fraction(19, 54), Fraction(2, 9)), r.rows.map { it.share })   // 12/54 مختصراً
+        assertTrue(r.rows.all { it.side == ShareRow.Side.BOTH })
+        assertEquals(listOf(Heir.FULL_SISTER, Heir.GRANDFATHER, Heir.GRANDMOTHER_PAT), r.rows.map { it.thaniya })
+        val f = ReportFormat("en", fake)
+        assertEquals(listOf("faraid_r_m_ula(6|6)", "faraid_r_m_siham(faraid_heir_daughter|2)", "faraid_r_m_thaniya(6|18)",
+            "faraid_r_m_tawafuq(faraid_wafq_2|9|1)", "faraid_r_m_jamia(6|9|54)"), f.baseLines(r).map(::plain))
+        assertEquals("faraid_r_siham_both(18|5|23)", plain(f.sihamText(r.rows.first())!!))
+        assertEquals("faraid_r_row_both(faraid_r_heir_count(faraid_heir_daughter|1)|faraid_heir_full_sister)", plain(f.rowName(r.rows.first())))
+        assertEquals("faraid_r_m_base", plain(f.baseTitle(r)))
+        // وبلا روابط «هو نفسُه»: ستّةُ صفوف — ثلاثةٌ من الأولى ثمّ ثلاثةٌ من الثانية — والمجموعُ الجامعةُ نفسُها
+        val apart = report(mamuniyya.copy(munasakha = mamuniyya.munasakha!!.copy(same = emptyMap())))
+        assertEquals(listOf(18L, 9L, 9L, 10L, 3L, 5L), apart.rows.map { it.siham })
+        assertEquals(listOf(ShareRow.Side.ULA, ShareRow.Side.ULA, ShareRow.Side.ULA,
+            ShareRow.Side.THANIYA, ShareRow.Side.THANIYA, ShareRow.Side.THANIYA), apart.rows.map { it.side })
+        val sum = apart.rows.fold(Fraction.ZERO) { a, x -> a + x.share }
+        assertTrue("الصفوفُ تستوعب التركة: $sum", sum.n == 1L && sum.d == 1L)
+        // والمقارنةُ تُحمل: الحنفيّةُ يحجبون الأختَ بالجدّ فيختلف نصيبُ البنت والأب
+        assertNotNull(r.munasakha!!.compare)
+    }
+
+    @Test
+    fun munasakhaDividesTheMoneyByTheJamiaAndHoldsWhatAwaitsConsent() {
+        // المغني: امرأةٌ وبنتٌ وأخ، ثمّ ماتت البنت عن زوجٍ وأمٍّ (هي الزوجة) وابنتين — الجامعة 104؛ والتركة 1040
+        val input = CalcInput(mapOf(Heir.WIFE to 1, Heir.DAUGHTER to 1, Heir.FULL_BROTHER to 1), gross = "1040",
+            munasakha = MunasakhaInput(Heir.DAUGHTER, mapOf(Heir.HUSBAND to 1, Heir.MOTHER to 1, Heir.DAUGHTER to 2),
+                same = mapOf(Heir.MOTHER to Heir.WIFE)))
+        val r = report(input)
+        assertEquals(104L, r.munasakha!!.result!!.jamia)
+        // الزوجة (وهي الأمّ في الثانية): 13 + 8 = 21 سهماً = 210.00؛ والأخ 39 = 390.00؛ والزوج 12؛ ولكلّ بنتٍ 16
+        val wife = r.rows.single { it.heir == Heir.WIFE }
+        assertEquals(21L, wife.siham)
+        assertEquals(BigFraction.of(21_000), wife.amount)
+        assertEquals(BigFraction.of(39_000), r.rows.single { it.heir == Heir.FULL_BROTHER }.amount)
+        val daughters = r.rows.single { it.side == ShareRow.Side.THANIYA && it.heir == Heir.DAUGHTER }
+        assertEquals(2, daughters.count)
+        assertEquals(BigFraction.of(16_000), daughters.perHead)
+        assertEquals(BigFraction.of(104_000), r.rows.mapNotNull { it.amount }.sumExact())
+        assertTrue(ReportFormat("en", fake).tarikaLines(r).any { plain(it) == "faraid_r_m_heritable" })
+        // ووصيّةٌ لأجنبيٍّ 500 فوق ثلث 1040: يُنفَّذ الثلث، والموقوفُ يُبيَّن ما يُزاد لكلّ صفٍّ منه إن رُدّ بسهام الجامعة
+        val w = report(input.copy(wasaya = listOf(WasiyyaInput("500"))))
+        val mawquf = w.tarika!!.mawquf
+        assertTrue(mawquf.isPositive)
+        assertEquals(mawquf, w.rows.map { (it.refusedPerHead ?: BigFraction.ZERO) * it.count.toLong() }.sumExact())
+        assertEquals(mawquf * BigFraction.of(21, 104), w.rows.single { it.heir == Heir.WIFE }.refusedPerHead)
+        val lines = ReportFormat("en", fake).tarikaLines(w).map(::plain)
+        assertTrue(lines.any { it.startsWith("faraid_r_mawquf_ijaza(") })
+        assertTrue(lines.any { it.startsWith("  faraid_r_refused_line(faraid_r_row_both(") })
+    }
+
+    @Test
+    fun munasakhaDeclaresWhatItCannotSettleAndComparesTheSchools() {
+        // بلا مذهب: الجدُّ مع الأخت في الثانية موضعُ خلاف ⇒ يُعلن بسببه، والمقارنةُ تحسبها بكلّ مذهب
+        val r = report(mamuniyya.copy(madhhab = null))
+        assertEquals("faraid_r_m_thaniya_unsupported", r.unsupported)
+        assertEquals(listOf("faraid_step_unsupported_jadd_ma_al_ikhwa"), r.unsupportedArgs)
+        assertTrue(r.rows.isEmpty())
+        val c = r.munasakha!!.compare!!
+        // الحنفيّة: الجامعة 18 — الأب 3 + الجدّ 5 = 8/18، والأمّ 3 + 1 = 4/18، والبنت 6 + 0 = 6/18؛ والثلاثة: 19 · 12 · 23 من 54
+        assertEquals(listOf(true, true, false), c.differs)   // البنت · الأب · الأم (الأمُّ 2/9 عند الكلّ)
+        assertEquals(Fraction(4, 9), c.cells[1].getValue(Madhhab.HANAFI).share)
+        assertEquals(Fraction(19, 54), c.cells[1].getValue(Madhhab.HANBALI).share)
+        assertEquals(Fraction(1, 3), c.cells[0].getValue(Madhhab.HANAFI).share)
+        assertTrue("khilaf:jadd_yahjub_al_ikhwa" in c.causes && "khilaf:jadd_muqasama" in c.causes)
+        assertTrue(c.laSahm.isEmpty())
+        // والأولى نفسُها بلا مذهبٍ في موضع خلاف ⇒ تُعلن برمزها
+        val u1 = report(CalcInput(mapOf(Heir.GRANDFATHER to 1, Heir.FULL_BROTHER to 1, Heir.FULL_SISTER to 1),
+            munasakha = MunasakhaInput(Heir.FULL_BROTHER, mapOf(Heir.SON to 1))))
+        assertEquals("faraid_step_unsupported_jadd_ma_al_ikhwa", u1.unsupported)
+        assertNotNull(u1.munasakha!!.compare)
+    }
+
+    @Test
+    fun aDeceasedHeirWithNoShareMeansNoMunasakha() {
+        // أخٌ محجوبٌ بالابن مات قبل القسمة: لا سهمَ له في الأولى ⇒ لا مناسخة، وتُقسم الأولى وحدها ويُقال ذلك
+        val r = report(CalcInput(mapOf(Heir.SON to 1, Heir.FULL_BROTHER to 1), munasakha = MunasakhaInput(Heir.FULL_BROTHER, mapOf(Heir.SON to 2))))
+        assertTrue(r.munasakha!!.laSahm)
+        assertNull(r.unsupported)
+        assertEquals(Fraction.ONE, row(r, Heir.SON).share)
+        assertEquals("faraid_r_m_la_sahm(faraid_heir_full_brother)", plain(ReportFormat("en", fake).laSahmLine(r)!!))
+        assertEquals("faraid_step_munasakha_la_sahm", r.steps.last().textKey)
+        // وأمُّ الأب مع الأب: ترث عند الحنابلة وحدهم ⇒ لا مناسخةَ بموتها عند الثلاثة، والمقارنةُ تقول ذلك
+        val g = report(CalcInput(mapOf(Heir.FATHER to 1, Heir.GRANDMOTHER_PAT to 1, Heir.SON to 1), madhhab = Madhhab.HANBALI,
+            munasakha = MunasakhaInput(Heir.GRANDMOTHER_PAT, mapOf(Heir.SON to 1), same = mapOf(Heir.SON to Heir.FATHER))))
+        assertTrue(!g.munasakha!!.laSahm)
+        assertEquals(listOf(Madhhab.HANAFI, Madhhab.MALIKI, Madhhab.SHAFII), g.munasakha!!.compare!!.laSahm)
+    }
+
+    @Test
+    fun munasakhaInputsAreCheckedWithReasons() {
+        val base = mapOf(Heir.WIFE to 1, Heir.SON to 2)
+        assertEquals(listOf("faraid_err_munasakha_who", "faraid_err_munasakha_heirs"),
+            check(CalcInput(base, munasakha = MunasakhaInput())).munasakhaErrors.map { it.key })
+        assertTrue(!check(CalcInput(base, munasakha = MunasakhaInput())).ok)
+        // ميّتٌ ليس من ورثة الأولى (حُذف بعد اختياره) كمَن لم يُختر
+        assertEquals("faraid_err_munasakha_who",
+            check(CalcInput(base, munasakha = MunasakhaInput(Heir.FATHER, mapOf(Heir.SON to 1)))).munasakhaErrors.single().key)
+        // ورثةُ الثاني المحالون (زوجٌ وزوجة) يُشرحون كورثة الأولى
+        assertEquals("faraid_err_husband_wife",
+            check(CalcInput(base, munasakha = MunasakhaInput(Heir.SON, mapOf(Heir.HUSBAND to 1, Heir.WIFE to 1)))).munasakhaErrors.single().key)
+        // ومع مجهول الحال لا تُحسب
+        assertTrue(check(CalcInput(base + (Heir.HAML to 1), munasakha = MunasakhaInput(Heir.SON, mapOf(Heir.SON to 1))))
+            .munasakhaErrors.any { it.key == "faraid_err_munasakha_majhul" })
+        // «هو نفسُه»: أخوان شقيقان للميّت، والباقي من الأبناء في الأولى واحد ⇒ خطأٌ مشروح
+        val over = check(CalcInput(base, munasakha = MunasakhaInput(Heir.SON, mapOf(Heir.FULL_BROTHER to 2), mapOf(Heir.FULL_BROTHER to Heir.SON))))
+        assertEquals(Msg("faraid_err_munasakha_same", listOf("faraid_heir_son", "1")), over.munasakhaErrors.single())
+        // والمحالُ جنساً لا يُعرض ولا يُعتبر: الأمُّ في الثانية لا تكون إلا الزوجةَ هنا، والأختُ لا تكون الابن
+        assertEquals(listOf(Heir.WIFE), sameCandidates(base, Heir.SON, Heir.MOTHER))
+        assertTrue(validSame(base, MunasakhaInput(Heir.SON, mapOf(Heir.FULL_SISTER to 1), mapOf(Heir.FULL_SISTER to Heir.SON))).isEmpty())
+        // وصحيحٌ: ابنٌ مات عن أمّه (الزوجة) وأخيه (الابن الباقي) وبنته
+        assertTrue(check(CalcInput(base, munasakha = MunasakhaInput(Heir.SON, mapOf(Heir.MOTHER to 1, Heir.FULL_BROTHER to 1, Heir.DAUGHTER to 1),
+            mapOf(Heir.MOTHER to Heir.WIFE, Heir.FULL_BROTHER to Heir.SON)))).ok)
+    }
+
+    @Test
+    fun munasakhaShareTextHasItsSectionsInOrder() {
+        val text = ReportFormat("en", fake).text(report(mamuniyya.copy(gross = "5400")), "student")
+        val order = listOf("faraid_r_heirs_line", "faraid_r_munasakha_line", "faraid_r_shares", "faraid_r_siham_both", "faraid_r_m_base",
+            "faraid_r_m_jamia", "faraid_r_tarika", "faraid_r_m_heritable", "faraid_steps", "faraid_step_munasakha_tawafuq",
+            "faraid_step_munasakha_jamia", "faraid_r_compare", "not_fatwa")
+        val at = order.map { text.indexOf(it) }
+        assertTrue("كلُّ قسمٍ حاضرٌ بترتيبه: $at\n$text", at.all { it >= 0 } && at == at.sorted())
+        val k = ReportFormat("en", fake).text(report(mamuniyya.copy(madhhab = null)), "student")
+        assertTrue(k.contains("faraid_r_m_thaniya_unsupported(faraid_step_unsupported_jadd_ma_al_ikhwa)"))
+        assertTrue(k.contains("faraid_r_causes("))
     }
 }

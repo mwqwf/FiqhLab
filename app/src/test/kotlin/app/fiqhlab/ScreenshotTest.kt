@@ -193,12 +193,12 @@ class ScreenshotTest {
         }
     }
 
-    /** المدخلاتُ فارغة: المذهبُ، والورثةُ أقساماً، والتركةُ بحقولها، والحالاتُ الخاصّة. */
-    @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    /** المدخلاتُ فارغة: المذهبُ، والورثةُ أقساماً، والتركةُ بحقولها (ومنها الدينُ المتعلّقُ بالعين)، والمناسخةُ مطويّةً، والحالاتُ الخاصّة. */
+    @Config(qualifiers = "w411dp-h2900dp-xhdpi")
     @Test fun faraidCalcEmpty() = calc("faraid_calc_empty", "ar", report = false, heirs = emptyMap())
 
     /** المدخلاتُ مملوءة: ورثةٌ وتركةٌ وتجهيزٌ ودينٌ ووصيّتان، وتنبيهُ الثلث والوصيّة لوارث حيّاً تحت الوصايا. */
-    @Config(qualifiers = "w411dp-h3600dp-xhdpi")
+    @Config(qualifiers = "w411dp-h3900dp-xhdpi")
     @Test fun faraidCalcFilled() {
         for (lang in listOf("ar", "en")) calc("faraid_calc_filled", lang, Madhhab.HANBALI, report = false, heirs = AMOUNT_HEIRS) {
             gross = "120000"; funeral = "3000"; debts = "9000"
@@ -207,7 +207,7 @@ class ScreenshotTest {
     }
 
     /** المدخلاتُ بأخطائها: زوجٌ وزوجةٌ معاً، ومبلغٌ لا يُقرأ، وسالب، وثلاثُ منازل — كلٌّ مشروحٌ تحت حقله بالعربية. */
-    @Config(qualifiers = "w411dp-h3000dp-xhdpi")
+    @Config(qualifiers = "w411dp-h3300dp-xhdpi")
     @Test fun faraidCalcErrors() = calc("faraid_calc_errors", "ar", report = false,
         heirs = mapOf(Heir.HUSBAND to 1, Heir.WIFE to 1, Heir.SON to 1)) {
         gross = "مئة ألف"; funeral = "-500"; debts = "12.345"; wasaya += WasiyyaInput("")
@@ -236,6 +236,46 @@ class ScreenshotTest {
     @Config(qualifiers = "w411dp-h1500dp-xhdpi")
     @Test fun faraidReportHaml() = calc("faraid_report_haml", "ar", Madhhab.HANBALI, report = true,
         heirs = mapOf(Heir.WIFE to 1, Heir.FATHER to 1, Heir.MOTHER to 1, Heir.HAML to 1))
+
+    // ── المناسخةُ والدينُ المتعلّقُ بعين التركة (§ي (٢)) ──
+
+    /** المأمونيّة (المغني ص90): ماتت إحدى البنتين قبل القسمة عن جدّها (الأب) وجدّتها (الأم) وأختها (البنت الباقية). */
+    private fun FaraidCalcState.mamuniyya() {
+        munasakhaOn = true
+        mayyit = Heir.DAUGHTER
+        secondCounts.putAll(mapOf(Heir.GRANDFATHER to 1, Heir.GRANDMOTHER_PAT to 1, Heir.FULL_SISTER to 1))
+        same.putAll(mapOf(Heir.GRANDFATHER to Heir.FATHER, Heir.GRANDMOTHER_PAT to Heir.MOTHER, Heir.FULL_SISTER to Heir.DAUGHTER))
+    }
+
+    /** المدخلاتُ بمناسخة: مَن مات قبل القسمة، وورثتُه أقساماً، و«هو نفسُه وارثٌ في الأولى؟» لكلّ صنف؛ ودينٌ برهن. */
+    @Config(qualifiers = "w411dp-h4750dp-xhdpi")
+    @Test fun faraidCalcMunasakha() {
+        for (lang in listOf("ar", "en")) calc("faraid_calc_munasakha", lang, Madhhab.HANBALI, report = false, heirs = MAMUNIYYA) {
+            gross = "5400"; secured = "600"
+            mamuniyya()
+        }
+    }
+
+    /**
+     * تقريرُ المناسخة: صفوفُ الجامعة أشخاصاً — ومَن هو نفسُه في المسألتين بسهامه من كلٍّ — والمسألتان والجامعة، والقسمةُ
+     * بسهامها، والخطواتُ كما في كتب الفرائض، ومقارنةُ المذاهب (الحنفيّةُ يحجبون الأختَ بالجدّ).
+     */
+    @Config(qualifiers = "w411dp-h3050dp-xhdpi")
+    @Test fun faraidReportMunasakha() {
+        for (lang in listOf("ar", "en")) calc("faraid_report_munasakha", lang, Madhhab.HANBALI, report = true, heirs = MAMUNIYYA) {
+            gross = "5400"
+            mamuniyya()
+        }
+    }
+
+    /** تقريرٌ بدينٍ متعلّقٍ بعين التركة: ترتيبُ الحقوق وموضعُ الخلاف فيه، وقد كفت التركةُ الاثنين فلا أثرَ للترتيب. */
+    @Config(qualifiers = "w411dp-h1600dp-xhdpi")
+    @Test fun faraidReportDaynBilAyn() {
+        for (lang in listOf("ar", "en")) calc("faraid_report_dayn_bil_ayn", lang, Madhhab.HANBALI, report = true,
+            heirs = mapOf(Heir.WIFE to 1, Heir.SON to 1, Heir.DAUGHTER to 1)) {
+            gross = "100000"; funeral = "5000"; debts = "10000"; secured = "30000"
+        }
+    }
 
     // ── حاسبةُ الزكاة الاحترافيّة (§ك · D-199): المدخلاتُ ثمّ التقرير — في بناء المطوّر بإنذار «تجريبي» ──
 
@@ -342,6 +382,7 @@ class ScreenshotTest {
         const val SABAB_MASALA = "masala:faraid.b301.mirath_al_qatil"
         const val EXPLAIN_MASALA = "masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"
         val AMOUNT_HEIRS = mapOf(Heir.WIFE to 1, Heir.SON to 1, Heir.DAUGHTER to 2, Heir.FULL_BROTHER to 1)
+        val MAMUNIYYA = mapOf(Heir.FATHER to 1, Heir.MOTHER to 1, Heir.DAUGHTER to 2)
         val ZAKAT_SHOWN = setOf(ZakatKind.NAQD, ZakatKind.DHAHAB, ZakatKind.FIDDA, ZakatKind.ANAM, ZakatKind.FITR)
         /** مالُ الحنابلة: ووزنا المثقال (4.25 غ) والدرهم (2.975 غ) اختيارٌ صريح، إذ لا قيمةَ لمذهبٍ فيهما. */
         val ZAKAT_FILLED = ZakatForm(umla = "SAR", madhhab = app.fiqhlab.packs.zakat.Madhhab.HANBALI,

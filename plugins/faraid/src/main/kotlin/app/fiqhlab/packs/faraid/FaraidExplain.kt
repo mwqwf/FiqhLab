@@ -124,6 +124,75 @@ object FaraidExplain {
         return out
     }
 
+    /**
+     * شرحُ المناسخة كما يعرضها كتابُ فرائض (المغني ص90؛ الرحبيّة): المسألةُ الأولى بخطواتها، فسهامُ الميّت
+     * الثاني منها، فمسألتُه بخطواتها، فالنسبةُ بين سهامه ومصحّ مسألته (انقسامٌ أو توافقٌ أو تباين)، فالجامعة،
+     * فما يُضرب فيه كلُّ فريق، فسهمُ كلّ وارثٍ من الجامعة. وما امتنع يُقال لماذا ويقف الشرحُ عنده.
+     * ⛔ لا حسابَ هنا غيرُ `Munasakhat.solve`: الأعدادُ كلُّها من ناتجه.
+     */
+    fun explainMunasakha(first: Estate, deceased: Heir, second: Estate, madhhab: Madhhab? = null): List<Explained> {
+        if ((first[deceased] ?: 0) <= 0) return listOf(Explained("faraid_step_invalid"))
+        val s1 = runCatching { Faraid.solve(first, madhhab) }.getOrNull() ?: return listOf(Explained("faraid_step_invalid"))
+        val out = mutableListOf(Explained("faraid_step_munasakha_ula", rule = "qaida:faraid.munasakha"))
+        out += explain(first, madhhab)
+        if (!s1.solved) return out
+        val siham = s1.sharesPerHead[deceased] ?: 0L
+        if (siham == 0L) {
+            return out + Explained("faraid_step_munasakha_la_sahm", listOf(heirKey(deceased)), rule = "qaida:faraid.munasakha")
+        }
+        val m = runCatching { Munasakhat.solve(first, deceased, second, madhhab) }.getOrNull()
+            ?: return listOf(Explained("faraid_step_invalid"))
+        out += Explained("faraid_step_munasakha_mayyit", listOf(heirKey(deceased), siham.toString(), s1.corrected.toString()),
+            rule = "qaida:faraid.munasakha.siham")
+        out += Explained("faraid_step_munasakha_thaniya", listOf(heirKey(deceased)), rule = "qaida:faraid.munasakha")
+        out += explain(second, madhhab)
+        if (!m.solved) return out
+        val c2 = m.second.corrected.toString()
+        out += when (m.nisba!!) {
+            Nisba.INQISAM -> Explained("faraid_step_munasakha_inqisam", listOf(siham.toString(), c2, m.jamia.toString()),
+                rule = "qaida:faraid.munasakha.inqisam")
+            Nisba.TAWAFUQ -> Explained(
+                if (m.wafq in WAFQ_NAMED) "faraid_step_munasakha_tawafuq" else "faraid_step_munasakha_tawafuq_juz",
+                listOf(siham.toString(), c2, if (m.wafq in WAFQ_NAMED) "faraid_wafq_${m.wafq}" else m.wafq.toString(),
+                    m.firstMult.toString(), m.secondMult.toString()),
+                rule = "qaida:faraid.munasakha.tawafuq")
+            Nisba.TABAYUN -> Explained("faraid_step_munasakha_tabayun", listOf(siham.toString(), c2),
+                rule = "qaida:faraid.munasakha.tabayun")
+        }
+        out += Explained("faraid_step_munasakha_jamia", listOf(s1.corrected.toString(), m.firstMult.toString(), m.jamia.toString()),
+            rule = "qaida:faraid.munasakha.jamia")
+        out += Explained("faraid_step_munasakha_darb", listOf(m.firstMult.toString(), m.secondMult.toString()),
+            rule = "qaida:faraid.munasakha.darb")
+        // سهمُ كلّ رأسٍ من الجامعة: ورثةُ الأولى ثمّ ورثةُ الثانية، كلٌّ بترتيب الأصناف
+        m.firstShares.keys.sortedBy { it.ordinal }.forEach { h ->
+            val v = s1.sharesPerHead[h] ?: 0L
+            out += Explained("faraid_step_munasakha_sahm_ula",
+                listOf(heirKey(h), v.toString(), m.firstMult.toString(), m.firstShares.getValue(h).toString()))
+        }
+        m.secondShares.keys.sortedBy { it.ordinal }.forEach { h ->
+            val v = m.second.sharesPerHead[h] ?: 0L
+            out += Explained("faraid_step_munasakha_sahm_thaniya",
+                listOf(heirKey(h), v.toString(), m.secondMult.toString(), m.secondShares.getValue(h).toString()))
+        }
+        if (m.baytAlMal > 0) {
+            out += Explained("faraid_step_munasakha_bayt", listOf(m.baytAlMal.toString(), m.jamia.toString()),
+                rule = "qaida:faraid.bayt_al_mal", khilaf = Khilaf.BAYT_AL_MAL)
+        }
+        return out
+    }
+
+    /** الوفقُ المسمّى بكسره في كتب الفرائض («توافقا بالنصف»…)؛ وما فوقه «بجزءٍ من …». */
+    private val WAFQ_NAMED = 2L..10L
+
+    /** مفاتيح شرح المناسخة — تُضمّ إلى `allTextKeys`. */
+    val MUNASAKHA_KEYS = listOf(
+        "faraid_step_munasakha_ula", "faraid_step_munasakha_la_sahm", "faraid_step_munasakha_mayyit",
+        "faraid_step_munasakha_thaniya", "faraid_step_munasakha_inqisam", "faraid_step_munasakha_tawafuq",
+        "faraid_step_munasakha_tawafuq_juz", "faraid_step_munasakha_tabayun", "faraid_step_munasakha_jamia",
+        "faraid_step_munasakha_darb", "faraid_step_munasakha_sahm_ula", "faraid_step_munasakha_sahm_thaniya",
+        "faraid_step_munasakha_bayt",
+    ) + WAFQ_NAMED.map { "faraid_wafq_$it" }
+
     /** مفاتيح شرح التقدير (M5.1) — تُضمّ إلى `allTextKeys`. */
     val TAQDIR_KEYS = TaqdirMethod.ALL.map { "faraid_step_taqdir_$it" } + listOf(
         "faraid_step_taqdir_bila_madhhab", "faraid_step_taqdir_haml_bila_madhhab", "faraid_step_taqdir_khuntha_raja",
@@ -141,6 +210,7 @@ object FaraidExplain {
             "faraid_step_asl", "faraid_step_awl", "faraid_step_radd", "faraid_step_bayt_al_mal",
             "faraid_step_tashih", "faraid_step_sahm")
         keys += TAQDIR_KEYS
+        keys += MUNASAKHA_KEYS
         Unsupported.entries.forEach { keys += "faraid_step_unsupported_${it.name.lowercase()}" }
         PART_CODES.forEach { keys += "faraid_step_${it.replace(':', '_').replace('+', '_')}" }
         Heir.entries.forEach { keys += heirKey(it) }

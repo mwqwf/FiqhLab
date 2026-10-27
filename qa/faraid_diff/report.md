@@ -18,3 +18,16 @@
 - `d01139` {"FULL_BROTHER": 3, "FULL_SISTER": 1, "GRANDFATHER": 1, "HUSBAND": 1, "MAT_SIBLING": 2, "MOTHER": 1} · MALIKI: share:FULL_BROTHER Kotlin=1/21 المرجع=0؛ share:FULL_SISTER Kotlin=1/42 المرجع=0؛ share:GRANDFATHER Kotlin=1/6 المرجع=1/3؛ khilaf Kotlin=['khilaf:jadd_muqasama'] المرجع=['khilaf:jadd_muqasama', 'khilaf:malikiyya']
 - `d01238` {"FULL_BROTHER": 4, "GRANDFATHER": 1, "HUSBAND": 1, "MAT_SIBLING": 2, "MOTHER": 1, "PAT_SISTER": 2} · MALIKI: share:FULL_BROTHER Kotlin=1/24 المرجع=0؛ share:GRANDFATHER Kotlin=1/6 المرجع=1/3؛ khilaf Kotlin=['khilaf:jadd_muqasama', 'khilaf:muadda'] المرجع=['khilaf:jadd_muqasama', 'khilaf:malikiyya']
 
+
+## المناسخات (2026-10-27)
+
+- المسائل: **2000** (مولَّدة بالبذرة 20261027 في `qa/fixtures/faraid_diff/munasakhat.jsonl`)
+- الأزواج المقارنة (مسألة × مذهب): **9956** — حُلّتا 6817 · لم تُحلّ الأولى 856 · لا سهمَ للميّت الثاني 2059 · لم تُحلّ الثانية 224
+- المستثناة (خارج نطاق المرجع: توريثُ ذوي الأرحام): 44
+- الاتفاق التامّ (الحال · سهامُ الميّت · النسبة · الوفق · المضروبان · الجامعة · سهمُ كلّ رأس · بيتُ المال · قسمةُ المال): **9955**
+- فروقٌ معلَّلةٌ بفرقٍ في إحدى المسألتين: **1** · فروقٌ غيرُ معلَّلة: **0**
+
+### MALIKIYYA_MAA_AKHAWAT — 1 زوجاً
+
+- `n01617` {"FULL_BROTHER": 1, "GRANDFATHER": 1, "HUSBAND": 1, "MAT_SIBLING": 2, "MOTHER": 1, "PAT_SISTER": 4} ← مات HUSBAND عن {"FULL_NEPHEW": 2} · MALIKI: first:FULL_BROTHER Kotlin=2 المرجع=0؛ first:GRANDFATHER Kotlin=2 المرجع=4؛ mal:per_head:first:FULL_BROTHER Kotlin=356002624/21 المرجع=0؛ mal:per_head:first:GRANDFATHER Kotlin=356002624/21 المرجع=712005248/21؛ mal:refused:first:FULL_BROTHER Kotlin=94973 المرجع=0؛ mal:refused:first:GRANDFATHER Kotlin=94973 المرجع=189946
+
