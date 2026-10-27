@@ -63,6 +63,7 @@ claim:04b0f9f32cd20e0f
 claim:04bf41020224e00a
 claim:050ae603c1c43630
 claim:050e85624d5a34e2
+claim:0528baeedca52082
 claim:05486952b38c3442
 claim:054a3bf02736ae68
 claim:055506040f3b7fd9
@@ -597,6 +598,7 @@ claim:373a2ed571921a88
 claim:3746299f23fca838
 claim:37588a9497cd6bed
 claim:37592dc63a83582b
+claim:37602c78ed6e13ec
 claim:3784c35c698399cc
 claim:37870f589ecce1e5
 claim:378e1597e89655a0
@@ -824,6 +826,7 @@ claim:4afd8f1d417d1492
 claim:4b331b4b80563da5
 claim:4b38235b109d5c3a
 claim:4b75187f5e40fd4b
+claim:4b76e71067f8cf9f
 claim:4b9ad6cc8101478d
 claim:4bac7b39747dad85
 claim:4bcfc9272961aa0c
@@ -952,6 +955,7 @@ claim:560c7403715ac57a
 claim:561cae7f76301f00
 claim:56403510f4dd0a5f
 claim:5661d7ecfc5132fc
+claim:566aafe5f567b416
 claim:5690f14aec7e09eb
 claim:5698c657ed67f97c
 claim:56a054bb1ebc38f8
@@ -1056,6 +1060,7 @@ claim:5f1d8f72d8e68133
 claim:5f2f0ae80a087e63
 claim:5f511d187cd2438f
 claim:5f61cfcbd1bc1a76
+claim:5f62a9d141e0bc5c
 claim:5f6a3533b05632fd
 claim:5faffc35ad93eeb7
 claim:5fb01a80396de16a
@@ -1240,6 +1245,7 @@ claim:703586e7e6f78c2a
 claim:7040cd2fb51f26dc
 claim:704a30f3b6fc64ca
 claim:704d6e7accc7b357
+claim:7063aebc05de1e45
 claim:7067a5bff113834c
 claim:7087df78910e315b
 claim:70886c4ef531360c
@@ -1578,6 +1584,7 @@ claim:8cd8ba15882a2fce
 claim:8cdca8cfb7c92263
 claim:8d0b2803725b5696
 claim:8d1356fd02da29e5
+claim:8d18e00ffd0c0f7f
 claim:8d3d6c89dde2a6d9
 claim:8d986102cca9cf24
 claim:8d9af12a650db02f
@@ -1679,11 +1686,13 @@ claim:9666872c0239bed9
 claim:966818340990a3cd
 claim:966e8d6135feecf5
 claim:9690feb5cced8f8e
+claim:96a96143df374479
 claim:96c5df19f1aa845a
 claim:96ca9750011b180e
 claim:96ec580f97425100
 claim:9705b43d4a3fa06f
 claim:973910233b7b7c54
+claim:974969bb40949d5a
 claim:9770a581e07c80d1
 claim:97717bff6e9ee16c
 claim:97761318f085f7cf
@@ -1808,6 +1817,7 @@ claim:a12df3221f558e84
 claim:a135a689a25026cf
 claim:a145ea968a2654ac
 claim:a17ba831ed4eb1df
+claim:a18221c47e3fe673
 claim:a1878ba4ec4e281f
 claim:a18d142c0bc02787
 claim:a19815d150fd94fc
@@ -1823,6 +1833,7 @@ claim:a2bb45513ea74303
 claim:a2bb5347e0f19a9e
 claim:a2fa90f9676a1a3f
 claim:a2fc426c9638e40e
+claim:a2fd52be7ab0600b
 claim:a30bf5b95ebb7b88
 claim:a342cc21e527b5fd
 claim:a348e22688e1683f
@@ -1833,6 +1844,7 @@ claim:a368121bbb3dfa63
 claim:a376ead023a8578f
 claim:a3c6836e0f0d679b
 claim:a3cde2a2963987b4
+claim:a3cdf0110079d672
 claim:a4013338ad36319d
 claim:a430e353e9605a3c
 claim:a431c8f4495e6a26
@@ -1891,6 +1903,7 @@ claim:a955306502984f1b
 claim:a95a67f30ab68796
 claim:a9765023aa3761ac
 claim:a98ef84af997467a
+claim:a9c353bcbf3e23bc
 claim:a9d74879268d83b6
 claim:a9db40f955672758
 claim:aa0070fb9febcb53
@@ -2496,6 +2509,7 @@ claim:df1b31486abe6b3d
 claim:df4fc01ee800bc62
 claim:df56f6a7c7189a58
 claim:df5b2bba925a3664
+claim:df76473eaa245e28
 claim:df7ff904b48ef2da
 claim:df84b05426c38669
 claim:df8bb9864775bdcd
@@ -2607,6 +2621,7 @@ claim:e803d96de5548551
 claim:e815e9ac3f0c92d6
 claim:e8484fb88add60a7
 claim:e85086eadc2bd4bf
+claim:e885a2d72cfc65f7
 claim:e8c8fb9cad30ae19
 claim:e8f276b1c381302b
 claim:e8f588154f294d59
@@ -2695,6 +2710,7 @@ claim:efa3820b03218316
 claim:efac5a35e5fe7e10
 claim:efaca58894113d3e
 claim:efba326b2a0562e5
+claim:efd56938457f05dc
 claim:f0348e723b1cd0cf
 claim:f046146ee9a79a5e
 claim:f04fd2ddbd32f439
@@ -2826,6 +2842,7 @@ claim:fa9241dc7a2b201d
 claim:fa9ac8eaa5fbb969
 claim:fab0d8e8a297cdc0
 claim:fabdb14e2ec2b1d8
+claim:fac2b1d0a4b25918
 claim:fac42b74404ce473
 claim:faca10a00be7423e
 claim:facc03b854e012c8
@@ -2844,6 +2861,7 @@ claim:fb8c1f5589438e5a
 claim:fbe0382d5d0a602f
 claim:fc222863bb9b2d7e
 claim:fc24dc2d28225a6b
+claim:fc2877a623cbbb49
 claim:fc37dbb82567662b
 claim:fcca2be6ffc764ae
 claim:fcd8fba71dc88863
@@ -2960,6 +2978,7 @@ loc:0155ec3bb75f5253
 loc:0175a89d1ea8c04e
 loc:019cee9aca6fa1a3
 loc:01af0a14f99376a9
+loc:01cef0bce6d31a17
 loc:01d45320bba5f015
 loc:01e1f4817cf4cb93
 loc:0206584389b6259b
@@ -3198,6 +3217,7 @@ loc:1de548e48722f7f9
 loc:1df5cfbad5a2dcfd
 loc:1e0214f922f335b1
 loc:1e322163645f4318
+loc:1e42d9094396c402
 loc:1e63bfbe8e3d6694
 loc:1e74da47e047e843
 loc:1e8a3e33e6fd8b07
@@ -3353,6 +3373,7 @@ loc:3168cc09d7e7156b
 loc:317c6330a64f7674
 loc:31c88d5b2b928ed0
 loc:31cc6c43377d6de8
+loc:31e7684af45732ec
 loc:31ec9c0e31370a3b
 loc:32025b5c8e5b02a6
 loc:3230db2f1cd1c66a
@@ -3519,6 +3540,7 @@ loc:457c877ecdea1e2c
 loc:45a6ed1a9b26bc82
 loc:45eb04ec5c7acf82
 loc:45f8fc42dda4469f
+loc:45f9093e37094112
 loc:45ff9ad6ef803c14
 loc:460e63a3b89c4768
 loc:461dfd8a34e85f8c
@@ -3592,6 +3614,7 @@ loc:4dd9b86bbdef5293
 loc:4dff0d65876e6519
 loc:4e102f78486e6962
 loc:4e1e97c81b566e2a
+loc:4e26010e8621f2a9
 loc:4e44ab24ec0dd8a7
 loc:4e7034a7de855de2
 loc:4e8da0852fff4c38
@@ -3908,6 +3931,7 @@ loc:716e4c5811a3140a
 loc:7176350112fc9eb9
 loc:71867e310ccdfc5a
 loc:719d2ad5933af495
+loc:71af7dca27544b13
 loc:71b0484b2498e10f
 loc:71b99b189634b8bb
 loc:71db9ab27131f9c9
@@ -4041,6 +4065,7 @@ loc:7f30f876980bc542
 loc:7f35cc7116d7ff18
 loc:7fa67647302c72fc
 loc:7fb8071b0408b6ce
+loc:7fc93743d3a44da5
 loc:7fd933b7651fb959
 loc:7ff197c01582fe7b
 loc:801ba8f5381086c5
@@ -4072,6 +4097,7 @@ loc:826fffc8f93bac85
 loc:8284a0d3c9d6bbe8
 loc:82a6035f4bb861b2
 loc:82ec8f88858af4d2
+loc:8301ecdf8ee22196
 loc:830357831c37afc9
 loc:83040fa861ac7751
 loc:8316aee8633a3067
@@ -4111,6 +4137,7 @@ loc:874770b279bbffcb
 loc:8757f56e6536efb7
 loc:875875ae65810e5d
 loc:875c6b1e74ff71a4
+loc:87633b7111ac7254
 loc:8789ce01e45aa998
 loc:87ac66ee19c825d7
 loc:87b5ba89726131ae
@@ -4316,6 +4343,7 @@ loc:a26ddef1504dd6d5
 loc:a28071c9787c28c7
 loc:a2cae4f5141a0207
 loc:a2d419a99d390dda
+loc:a2e27197f4ec9806
 loc:a333614db4e20b17
 loc:a33dfc2da04f01be
 loc:a34789ff40a3d9eb
@@ -4429,6 +4457,7 @@ loc:b06fb38f4b3a78d3
 loc:b09ff26420b869fd
 loc:b0c343d6630ca6ff
 loc:b125fa3a970a4b15
+loc:b1430026f07ac41e
 loc:b148b5c44ecdb56b
 loc:b16f52bcb8b4bad1
 loc:b17377b7a5a17361
@@ -4439,6 +4468,7 @@ loc:b1ecebed33f3ceea
 loc:b208d1d974c2aedd
 loc:b22acf3f286c43fe
 loc:b23f7a2d740ee4de
+loc:b297bf561c824fff
 loc:b2c258c0d87edecc
 loc:b2d864e95df6fcd8
 loc:b2f8e69fa3fd918c
@@ -4886,11 +4916,13 @@ loc:e56ad9174e10a991
 loc:e5831a666bdd14b1
 loc:e5ee4fdeeaee443c
 loc:e5f08abace498352
+loc:e617dcf127cb3ecf
 loc:e63c0cc5e47ac456
 loc:e63dd3c7c6b47266
 loc:e64773f5809e5089
 loc:e662bfbbb704f498
 loc:e68a58d3de4ac8a0
+loc:e6b86809205af861
 loc:e6e9e1c5a3348d80
 loc:e6f414c6c5343a89
 loc:e6f503c1f5340b04
@@ -4921,6 +4953,7 @@ loc:e95e7e695c74b9f4
 loc:e9926a801d185d41
 loc:e996e122f8e0ce14
 loc:e9a792e12bd86293
+loc:e9a8c2133da9832a
 loc:e9bd557f22e740f3
 loc:e9fd51227b602200
 loc:ea1f84f94d4116c1
@@ -5977,6 +6010,11 @@ masala:zakat.b227zakat.ushr_ard_al_kharaj
 masala:zakat.b227zakat.zakat_al_ard_al_mustajara
 masala:zakat.b227zakat.zakat_al_dayn
 masala:zakat.b227zakat.zakat_al_thimar_al_muhabbasa
+masala:zakat.b229zakat.sale_of_zakat_property
+masala:zakat.b229zakat.zakat_death_after_obligation
+masala:zakat.b229zakat.zakat_jewelry
+masala:zakat.b229zakat.zakat_loss_before_ability
+masala:zakat.b229zakat.zakat_refuser_ruling
 qaida:faraid.3b3e4b693742
 qaida:faraid.dfa245d984e5
 qawl:faraid.b10.fard_albint_alalwahida.other
@@ -8464,6 +8502,24 @@ qawl:zakat.b227zakat.zakat_al_thimar_al_muhabbasa.maliki
 qawl:zakat.b227zakat.zakat_al_thimar_al_muhabbasa.other
 qawl:zakat.b227zakat.zakat_al_thimar_al_muhabbasa.other.2
 qawl:zakat.b227zakat.zakat_al_thimar_al_muhabbasa.other.3
+qawl:zakat.b229zakat.sale_of_zakat_property.hanafi
+qawl:zakat.b229zakat.sale_of_zakat_property.maliki
+qawl:zakat.b229zakat.sale_of_zakat_property.other
+qawl:zakat.b229zakat.sale_of_zakat_property.shafii
+qawl:zakat.b229zakat.zakat_death_after_obligation.hanbali
+qawl:zakat.b229zakat.zakat_death_after_obligation.maliki
+qawl:zakat.b229zakat.zakat_death_after_obligation.other
+qawl:zakat.b229zakat.zakat_death_after_obligation.other.2
+qawl:zakat.b229zakat.zakat_death_after_obligation.shafii
+qawl:zakat.b229zakat.zakat_jewelry.hanafi
+qawl:zakat.b229zakat.zakat_jewelry.maliki
+qawl:zakat.b229zakat.zakat_jewelry.other
+qawl:zakat.b229zakat.zakat_jewelry.shafii
+qawl:zakat.b229zakat.zakat_loss_before_ability.other
+qawl:zakat.b229zakat.zakat_loss_before_ability.other.2
+qawl:zakat.b229zakat.zakat_refuser_ruling.other
+qawl:zakat.b229zakat.zakat_refuser_ruling.other.2
+qawl:zakat.b229zakat.zakat_refuser_ruling.other.3
 sabab:faraid.b139.use_homonym_multiple_meanings
 sabab:faraid.b231.hajb_umm_by_two_siblings
 sabab:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn
@@ -15493,6 +15549,32 @@ text:zakat.b227zakat.zakat_al_thimar_al_muhabbasa.q.ar
 text:zakat.b227zakat.zakat_al_thimar_al_muhabbasa.q.en
 text:zakat.b227zakat.zakat_al_thimar_al_muhabbasa.title.ar
 text:zakat.b227zakat.zakat_al_thimar_al_muhabbasa.title.en
+text:zakat.b229zakat.has_wasiyya.name.ar
+text:zakat.b229zakat.has_wasiyya.name.en
+text:zakat.b229zakat.loss_timing.name.ar
+text:zakat.b229zakat.loss_timing.name.en
+text:zakat.b229zakat.loss_timing.name.value.before_ability.ar
+text:zakat.b229zakat.loss_timing.name.value.before_ability.en
+text:zakat.b229zakat.sale_of_zakat_property.q.ar
+text:zakat.b229zakat.sale_of_zakat_property.q.en
+text:zakat.b229zakat.sale_of_zakat_property.title.ar
+text:zakat.b229zakat.sale_of_zakat_property.title.en
+text:zakat.b229zakat.zakat_death_after_obligation.q.ar
+text:zakat.b229zakat.zakat_death_after_obligation.q.en
+text:zakat.b229zakat.zakat_death_after_obligation.title.ar
+text:zakat.b229zakat.zakat_death_after_obligation.title.en
+text:zakat.b229zakat.zakat_jewelry.q.ar
+text:zakat.b229zakat.zakat_jewelry.q.en
+text:zakat.b229zakat.zakat_jewelry.title.ar
+text:zakat.b229zakat.zakat_jewelry.title.en
+text:zakat.b229zakat.zakat_loss_before_ability.q.ar
+text:zakat.b229zakat.zakat_loss_before_ability.q.en
+text:zakat.b229zakat.zakat_loss_before_ability.title.ar
+text:zakat.b229zakat.zakat_loss_before_ability.title.en
+text:zakat.b229zakat.zakat_refuser_ruling.q.ar
+text:zakat.b229zakat.zakat_refuser_ruling.q.en
+text:zakat.b229zakat.zakat_refuser_ruling.title.ar
+text:zakat.b229zakat.zakat_refuser_ruling.title.en
 var:faraid.b10.bint_count
 var:faraid.b10.has_banat_ibn
 var:faraid.b10.has_female_degree
@@ -16275,3 +16357,5 @@ var:zakat.b225zakat.wealth_type
 var:zakat.b227zakat.beneficiary
 var:zakat.b227zakat.din_origin
 var:zakat.b227zakat.tafrit
+var:zakat.b229zakat.has_wasiyya
+var:zakat.b229zakat.loss_timing
