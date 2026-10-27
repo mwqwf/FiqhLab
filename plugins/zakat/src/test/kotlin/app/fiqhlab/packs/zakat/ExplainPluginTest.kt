@@ -17,8 +17,13 @@ class ExplainPluginTest {
         val keys = ZakatExplain.allTextKeys()
         val seenSabab = mutableSetOf<String>()
         val problems = File(T.root(), "qa/fixtures/zakat_diff/problems.jsonl").readLines().filter { it.isNotBlank() }.take(1500)
-        for (line in problems) {
-            val p = Json.parse(line) as Map<String, Any?>
+            .map { Json.parse(it) as Map<String, Any?> } +
+            // والمجموعةُ الذهبيّة بأوجهها: فيها صورٌ نادرةٌ في المولَّد (حصّةُ سهمٍ صفر…)
+            File(T.root(), "qa/fixtures/zakat_golden/cases.jsonl").readLines().filter { it.isNotBlank() }.map {
+                val c = Json.parse(it) as Map<String, Any?>
+                (c["in"] as Map<String, Any?>) + mapOf("madhhab" to c["madhhab"], "awjuh" to c["awjuh"])
+            }
+        for (p in problems) {
             val input = ZakatData.input(p)
             for (ikh in listOf(Ikhtiyar(), Ikhtiyar(Madhhab.HANAFI), Ikhtiyar(Madhhab.SHAFII, allowUnbound = true),
                 Ikhtiyar((p["madhhab"] as String?)?.let { Madhhab.valueOf(it) }, ZakatData.awjuh(p["awjuh"]), true))) {
@@ -41,7 +46,7 @@ class ExplainPluginTest {
     }
 
     @Test fun `الشرح يعلم الخطوة غير المربوطة`() {
-        val r = Zakat.solve(ZakatInput(huliyDhahab = listOf(Qita(Kasr.of(100), 24))), Ikhtiyar(Madhhab.HANAFI, allowUnbound = true))
+        val r = Zakat.solve(ZakatInput(huliyDhahab = listOf(T.gold("100"))), Ikhtiyar(Madhhab.HANAFI, allowUnbound = true))
         val x = ZakatExplain.explain(r)
         assertTrue(x.any { it.textKey == "zakat_step_wajh" && it.wajh == Awjuh.HULIY.key && it.ghayrMarbut })
         assertTrue(x.filter { it.textKey.startsWith("zakat_sabab_") }.all { it.ghayrMarbut })
@@ -54,11 +59,11 @@ class ExplainPluginTest {
         assertEquals("THABIT", ZakatPlugin.evaluate(g, "masala:x", "-", f + (ZakatPlugin.SUBJECT to "IBIL")).hukm)
         assertEquals("MUNTAFI", ZakatPlugin.evaluate(g, "masala:x", "-", f + (ZakatPlugin.SUBJECT to "GHANAM")).hukm)
         assertEquals("MUNTAFI", ZakatPlugin.evaluate(g, "masala:x", "-", f + (ZakatPlugin.SUBJECT to "BAQAR")).hukm)
-        val huliy = mapOf(ZakatPlugin.INPUT to mapOf("huliy_dhahab" to listOf(listOf("100", 24L))), ZakatPlugin.SUBJECT to "HULIY_DHAHAB")
+        val huliy = mapOf(ZakatPlugin.INPUT to mapOf("huliy_dhahab" to listOf(mapOf("w" to "100", "k" to "24"))), ZakatPlugin.SUBJECT to "HULIY_DHAHAB")
         assertEquals("UNKNOWN", ZakatPlugin.evaluate(g, "masala:x", "-", huliy).hukm)
-        assertEquals("UNKNOWN", ZakatPlugin.evaluate(g, "masala:x", "-", huliy + (ZakatPlugin.MADHHAB to "HANAFI")).hukm)
-        assertEquals("THABIT", ZakatPlugin.evaluate(g, "masala:x", "-",
-            huliy + (ZakatPlugin.MADHHAB to "HANAFI") + (ZakatPlugin.ALLOW_UNBOUND to true)).hukm)
+        assertEquals("UNKNOWN", ZakatPlugin.evaluate(g, "masala:x", "-", huliy + (ZakatPlugin.MADHHAB to "SHAFII")).hukm)
+        assertEquals("MUNTAFI", ZakatPlugin.evaluate(g, "masala:x", "-",
+            huliy + (ZakatPlugin.MADHHAB to "SHAFII") + (ZakatPlugin.ALLOW_UNBOUND to true)).hukm)
     }
 
     @Test fun `الخطوات رموز وقيم`() {
@@ -70,7 +75,7 @@ class ExplainPluginTest {
     }
 
     @Test fun `صف التصدير يقرؤه قارئ JSON`() {
-        val r = Zakat.solve(ZakatInput(ibil = Anam(200), naqd = Kasr.parse("10.5")), Ikhtiyar(Madhhab.SHAFII, allowUnbound = true))
+        val r = Zakat.solve(ZakatInput(ibil = Anam(200), naqd = T.m("10.5")), Ikhtiyar(Madhhab.SHAFII, allowUnbound = true))
         val m = Json.parse(ZakatData.row(r)) as Map<*, *>
         assertTrue((m["r"] as Map<*, *>).containsKey("IBIL"))
     }

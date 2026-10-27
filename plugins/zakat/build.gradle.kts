@@ -31,4 +31,5 @@ tasks.named<Test>("test") {
     inputs.dir(rootProject.file("engine/src"))
     inputs.file(rootProject.file("engine/build.gradle.kts"))
     outputs.file(layout.buildDirectory.file("zakat_diff/kotlin.jsonl"))
+    outputs.file(layout.buildDirectory.file("zakat_diff/umlat.jsonl"))
 }

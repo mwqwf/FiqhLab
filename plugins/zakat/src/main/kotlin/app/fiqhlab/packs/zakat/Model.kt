@@ -4,32 +4,58 @@ package app.fiqhlab.packs.zakat
  * نموذجُ مدخلات حاسبة الزكاة ومخرجاتها (MZ · §ك). لا نصَّ للمستخدم هنا (INV-11): كلُّ ما يُعرض
  * رمزٌ يُبنى عليه مفتاحُ نصٍّ في `ZakatExplain`.
  *
- * ⛔ لا شبكةَ إطلاقاً: سعرُ غرام الذهب والفضّة **يُدخله المستخدم** (`Asar`)، وغيابُه يُعلَن نقصاً
- * (`Hal.NAQIS`) حيث يُحتاج إليه، ولا يُفترض له رقم.
+ * ⛔ لا شبكةَ إطلاقاً: أسعارُ الصرف وسعرُ غرام الذهب والفضّة **يُدخلها المستخدم**، وغيابُ ما يلزم منها
+ * يُعلَن نقصاً (`Hal.NAQIS`) بمفتاحه (`sarf.EUR` · `asar.dhahab`)، ولا يُفترض له رقم.
  */
 
 enum class Madhhab { HANAFI, MALIKI, SHAFII, HANBALI }
 
-/**
- * سبيكةٌ أو قطعةٌ بوزنها وعيارها. الذهبُ عيارُه من 24 (عيار 21 ⇒ 21/24 خالص)، والفضّةُ من 1000
- * (925 ⇒ 925/1000 خالص).
- */
-data class Qita(val gram: Kasr, val iyar: Int)
-
-/** سعرُ الغرام **الخالص** (ذهب عيار 24 · فضّة 1000) بعملة المستخدم؛ `null` = لم يُدخَل. */
-data class Asar(val dhahab: Kasr? = null, val fidda: Kasr? = null)
+/** مبلغٌ بعملته (رمز ISO 4217)؛ `umla = null` = بعملة التقرير. */
+data class Mablagh(val qadr: Kasr, val umla: String? = null)
 
 /**
- * أوزانٌ تحويليّة — ⛔ **تقديراتٌ معاصرةٌ شائعة لا نصٌّ ولا قولُ مذهب**، فهي مدخلٌ قابلٌ للتعديل
- * ويُعرض في الشرح ما استُعمل منها:
- * - `mithqalGram`: وزنُ المثقال (الدينار) بالغرام؛ الشائعُ 4.25.
- * - الدرهمُ سبعةُ أعشار المثقال (وزنُ سبعة: كلُّ عشرة دراهم سبعةُ مثاقيل) — هذا من الأصل لا التقدير.
- * - `saaKg`: وزنُ الصاع بالكيلوغرام لما يُدخَل وزناً؛ الشائعُ 2.04 (ويختلف بالحبّ، وصاعُ الحنفيّة
- *   أكبر — لم يُبنَ وجهاً بعد، فيُعدَّل المدخلُ).
+ * وحداتُ الوزن. الأونصةُ التروية والتولةُ **تعريفان دوليّان بالغرام بالضبط** (لا تقدير):
+ * الأونصةُ التروية = 31.1034768 غ، والتولة = 180 حبّةً ترويّة = 11.6638038 غ. أمّا المثقالُ بالغرام
+ * فموضعُ اختلافٍ بين المعاصرين فهو وجهٌ (`zakat.mithqal_grams`) لا ثابت.
  */
-data class Awzan(val mithqalGram: Kasr = Kasr.of(17, 4), val saaKg: Kasr = Kasr.of(51, 25)) {
-    val dirhamGram: Kasr get() = mithqalGram * Kasr.of(7, 10)
+enum class WahdaWazn { GRAM, KG, OUNCE_TROY, TOLA, MITHQAL }
+
+/**
+ * النقاوة: أجزاءٌ من مقام — قيراطٌ من 24 (عيار 21 ⇒ 21/24) أو بالألف ‰ (916 ⇒ 916/1000). وتُقبل
+ * أجزاءٌ كسريّة («22.5» قيراطاً) لحقلٍ حرّ.
+ */
+data class Naqawa(val ajza: Kasr, val maqam: Int) {
+    val nisba: Kasr get() = ajza / maqam
+
+    companion object {
+        fun qirat(k: Kasr) = Naqawa(k, 24)
+        fun qirat(k: Int) = Naqawa(Kasr.of(k), 24)
+        fun permille(p: Kasr) = Naqawa(p, 1000)
+        fun permille(p: Int) = Naqawa(Kasr.of(p), 1000)
+    }
 }
+
+/** سبيكةٌ أو قطعةٌ بوزنها ووحدته ونقاوتها. **المحتوى الخالص** = الوزن × النقاوة. */
+data class Qita(val wazn: Kasr, val naqawa: Naqawa, val wahda: WahdaWazn = WahdaWazn.GRAM) {
+    companion object {
+        fun qirat(wazn: Kasr, k: Int, wahda: WahdaWazn = WahdaWazn.GRAM) = Qita(wazn, Naqawa.qirat(k), wahda)
+        fun permille(wazn: Kasr, p: Int, wahda: WahdaWazn = WahdaWazn.GRAM) = Qita(wazn, Naqawa.permille(p), wahda)
+    }
+}
+
+/** سعرُ الغرام **الخالص** (ذهب 24 · فضّة 1000) بأيّ عملة؛ `null` = لم يُدخَل. */
+data class Asar(val dhahab: Mablagh? = null, val fidda: Mablagh? = null) {
+    companion object {
+        /** سعران بعملة التقرير. */
+        fun of(dhahab: Kasr? = null, fidda: Kasr? = null) = Asar(dhahab?.let { Mablagh(it) }, fidda?.let { Mablagh(it) })
+    }
+}
+
+/**
+ * ⛔ تقديرٌ معاصرٌ شائع لا نصٌّ ولا قولُ مذهب: وزنُ الصاع بالكيلوغرام لما يُدخَل من الزروع وزناً؛
+ * الشائعُ 2.04 (ويختلف بالحبّ، وصاعُ الحنفيّة أكبر — لم يُبنَ وجهاً بعد، فيُعدَّل المدخل).
+ */
+data class Awzan(val saaKg: Kasr = Kasr.of(51, 25))
 
 /** وحدةُ مقدار الزرع: الصاعُ كيلاً، أو الكيلوغرامُ وزناً (ويُحوَّل بـ`Awzan.saaKg`). */
 enum class Wahda { SAA, KG }
@@ -41,7 +67,7 @@ enum class Wahda { SAA, KG }
 data class Zar(
     val miqdar: Kasr,
     val wahda: Wahda = Wahda.SAA,
-    /** نسبةُ ما سُقي بلا كلفة في `[0, 1]`. */
+    /** نسبةُ ما سُقي بلا كلفة في `[0, 1]` (1 = مطرٌ أو عيونٌ كلَّه · 0 = بكلفةٍ كلَّه). */
     val bilaKulfa: Kasr = Kasr.ONE,
     /** قوتٌ (يُقتات). */
     val qut: Boolean = true,
@@ -54,64 +80,92 @@ data class Zar(
 /** أنعامٌ من صنفٍ واحد بعددها، وسائمةٌ (ترعى أكثرَ الحول) أم معلوفة. */
 data class Anam(val adad: Int, val saima: Boolean = true)
 
+/**
+ * محفظةُ عملةٍ مشفّرة أو أسهم بقيمتها السوقيّة، ونيّةُ اقتنائها (للتجارة أم للاقتناء)، و`hissa`: نصيبُ
+ * السهم من الموجودات الزكويّة للشركة (لا يُطلب إلا حيث يحسم الوجهُ به).
+ */
+data class Haqiba(val qima: Mablagh, val lilTijara: Boolean = false, val hissa: Mablagh? = null)
+
 data class ZakatInput(
-    /** النقدُ والأرصدة بعملة المستخدم. */
-    val naqd: Kasr = Kasr.ZERO,
+    /** عملةُ التقرير (ISO 4217). «XXX» (لا عملة) = لم تُختر: تُعرض القيمُ دقيقةً بلا تقريب. */
+    val umla: String = "XXX",
+    /** سعرُ الصرف: كم وحدةً من عملة التقرير تساوي وحدةً من العملة الأخرى — يُدخله المستخدم. */
+    val sarf: Map<String, Kasr> = emptyMap(),
+    /** النقدُ والأرصدة، كلٌّ بعملته. */
+    val naqd: List<Mablagh> = emptyList(),
     /** عروضُ التجارة بقيمتها يوم الحول. */
-    val urud: Kasr = Kasr.ZERO,
+    val urud: List<Mablagh> = emptyList(),
     /** ديونٌ للمزكّي على مليءٍ مقرٍّ (مرجوّة). */
-    val daynMarju: Kasr = Kasr.ZERO,
+    val daynMarju: List<Mablagh> = emptyList(),
     /** ديونٌ للمزكّي على معسرٍ أو جاحد (غيرُ مرجوّة). */
-    val daynGhayrMarju: Kasr = Kasr.ZERO,
+    val daynGhayrMarju: List<Mablagh> = emptyList(),
     /** ديونٌ حالّةٌ على المزكّي. */
-    val daynAlayh: Kasr = Kasr.ZERO,
+    val daynAlayh: List<Mablagh> = emptyList(),
     val dhahab: List<Qita> = emptyList(),
     val fidda: List<Qita> = emptyList(),
     /** حليُّ الاستعمال المباح — مفصولٌ لأنّ زكاته موضعُ خلاف (`zakat.huliy`). */
     val huliyDhahab: List<Qita> = emptyList(),
     val huliyFidda: List<Qita> = emptyList(),
     val asar: Asar = Asar(),
-    /** حال الحولُ على النقد والذهب والفضّة والعروض والأنعام (الزروعُ والركازُ لا حولَ لهما). */
+    /** العملاتُ المشفّرة — صنفٌ مستقلّ، وتقويمُها وجهٌ (`zakat.crypto`). */
+    val crypto: List<Haqiba> = emptyList(),
+    /** الأسهم — صنفٌ مستقلّ، وتقويمُها وجهٌ (`zakat.ashum`). */
+    val ashum: List<Haqiba> = emptyList(),
+    /** حال الحولُ على الأثمان والعروض والأنعام (الزروعُ والركازُ لا حولَ لهما). */
     val haulTamm: Boolean = true,
     val zuru: List<Zar> = emptyList(),
     val ibil: Anam = Anam(0),
     val baqar: Anam = Anam(0),
     val ghanam: Anam = Anam(0),
     /** الركاز بقيمته. */
-    val rikaz: Kasr = Kasr.ZERO,
+    val rikaz: List<Mablagh> = emptyList(),
     /** عددُ النفوس في زكاة الفطر. */
     val nufus: Int = 0,
     /** تُخرَج الفطرةُ من البُرّ (القمح)؟ — مقدارُها منه موضعُ خلاف (`zakat.fitr_burr`). */
     val fitrBurr: Boolean = false,
     val awzan: Awzan = Awzan(),
 ) {
+    /** كلُّ مبلغٍ مدخَل (لفحص العملات وأسعار صرفها). */
+    val mabaligh: List<Mablagh>
+        get() = naqd + urud + daynMarju + daynGhayrMarju + daynAlayh + rikaz + listOfNotNull(asar.dhahab, asar.fidda) +
+            (crypto + ashum).flatMap { listOfNotNull(it.qima, it.hissa) }
+
     /** مدخلٌ لا معنى له يُرفض بخطأ برمجيّ لا بحكم: ليس مسألةً فقهيّة أصلاً. */
     fun validate() {
-        for ((k, v) in listOf("naqd" to naqd, "urud" to urud, "dayn_marju" to daynMarju,
-            "dayn_ghayr_marju" to daynGhayrMarju, "dayn_alayh" to daynAlayh, "rikaz" to rikaz)) {
-            require(!v.isNegative) { "قيمةٌ سالبة: $k" }
+        require(Umlat.exists(umla)) { "عملةُ التقرير ليست في ISO 4217: $umla" }
+        for ((c, r) in sarf) {
+            require(Umlat.exists(c)) { "عملةٌ ليست في ISO 4217: $c" }
+            require(r.isPositive) { "سعرُ صرفٍ غيرُ موجب: $c" }
         }
-        dhahab.forEach { require(!it.gram.isNegative && it.iyar in 1..24) { "قطعة ذهبٍ لا تصحّ: $it" } }
-        huliyDhahab.forEach { require(!it.gram.isNegative && it.iyar in 1..24) { "حليُّ ذهبٍ لا يصحّ: $it" } }
-        fidda.forEach { require(!it.gram.isNegative && it.iyar in 1..1000) { "قطعة فضّةٍ لا تصحّ: $it" } }
-        huliyFidda.forEach { require(!it.gram.isNegative && it.iyar in 1..1000) { "حليُّ فضّةٍ لا يصحّ: $it" } }
-        asar.dhahab?.let { require(it.isPositive) { "سعرُ الذهب غيرُ موجب" } }
-        asar.fidda?.let { require(it.isPositive) { "سعرُ الفضّة غيرُ موجب" } }
+        for (m in mabaligh) {
+            require(!m.qadr.isNegative) { "مبلغٌ سالب: $m" }
+            m.umla?.let { require(Umlat.exists(it)) { "عملةٌ ليست في ISO 4217: $it" } }
+        }
+        asar.dhahab?.let { require(it.qadr.isPositive) { "سعرُ الذهب غيرُ موجب" } }
+        asar.fidda?.let { require(it.qadr.isPositive) { "سعرُ الفضّة غيرُ موجب" } }
+        for (q in dhahab + fidda + huliyDhahab + huliyFidda) {
+            require(!q.wazn.isNegative) { "وزنٌ سالب: $q" }
+            require(q.naqawa.maqam == 24 || q.naqawa.maqam == 1000) { "مقامُ نقاوةٍ غيرُ معروف: $q" }
+            require(q.naqawa.ajza.isPositive && q.naqawa.nisba <= Kasr.ONE) { "نقاوةٌ خارج (0، 1]: $q" }
+        }
         zuru.forEach {
             require(!it.miqdar.isNegative) { "مقدارٌ سالب" }
             require(!it.bilaKulfa.isNegative && it.bilaKulfa <= Kasr.ONE) { "نسبةُ السقي خارج [0، 1]" }
         }
         for (a in listOf(ibil, baqar, ghanam)) require(a.adad >= 0) { "عددٌ سالب" }
         require(nufus >= 0) { "عددُ النفوس سالب" }
-        require(awzan.mithqalGram.isPositive && awzan.saaKg.isPositive) { "وزنٌ تحويليٌّ غيرُ موجب" }
+        require(awzan.saaKg.isPositive) { "وزنُ الصاع غيرُ موجب" }
     }
 }
 
-/** الأصناف كما تُعرض نتيجتُها؛ والزروعُ صفٌّ لكلّ مدخل (`SinfResult.index`). */
-enum class Sinf { NAQD, DHAHAB, HULIY_DHAHAB, FIDDA, HULIY_FIDDA, ZAR, IBIL, BAQAR, GHANAM, RIKAZ, FITR }
+/** الأصناف كما تُعرض نتيجتُها؛ والزروعُ والعملاتُ المشفّرةُ والأسهمُ صفٌّ لكلّ مدخل (`SinfResult.index`). */
+enum class Sinf { NAQD, CRYPTO, ASHUM, DHAHAB, HULIY_DHAHAB, FIDDA, HULIY_FIDDA, ZAR, IBIL, BAQAR, GHANAM, RIKAZ, FITR }
+
+/** الأصنافُ المتعدّدة المدخلات (مفتاحُها «الصنف#الترتيب»). */
+val MUTAADDID = setOf(Sinf.ZAR, Sinf.CRYPTO, Sinf.ASHUM)
 
 /** الأصنافُ النقديّة: تدخل «مجموعَ الواجب نقداً». الزروعُ والأنعامُ والفطرةُ تُخرَج من أعيانها. */
-val NAQDI = setOf(Sinf.NAQD, Sinf.DHAHAB, Sinf.HULIY_DHAHAB, Sinf.FIDDA, Sinf.HULIY_FIDDA, Sinf.RIKAZ)
+val NAQDI = setOf(Sinf.NAQD, Sinf.CRYPTO, Sinf.ASHUM, Sinf.DHAHAB, Sinf.HULIY_DHAHAB, Sinf.FIDDA, Sinf.HULIY_FIDDA, Sinf.RIKAZ)
 
 enum class Hal {
     /** بلغ النصاب ووجب فيه ما في `khiyarat`. */
@@ -124,13 +178,13 @@ enum class Hal {
     KHILAF_MAWQUF,
     /** ⛔ الوجهُ الحاسمُ غيرُ مربوطٍ بدعوى، والعرضُ لم يُؤذن له (`allowUnbound = false`). */
     GHAYR_MARBUT,
-    /** نقص مدخلٌ لازم (سعرُ الذهب أو الفضّة). */
+    /** نقص مدخلٌ لازم (سعرُ صرفٍ لعملةٍ مستعملة، أو سعرُ الذهب أو الفضّة، أو حصّةُ السهم). */
     NAQIS,
 }
 
 /** نوعُ الواجب. */
 enum class Naw {
-    /** نقدٌ بعملة المستخدم. */
+    /** نقدٌ بعملة التقرير. */
     NAQD,
     /** غراماتُ ذهبٍ كما عُدَّت في النصاب (خالصاً أو بغالبه بحسب `zakat.maghshush`). */
     DHAHAB_GHRAM,
@@ -172,7 +226,7 @@ data class Ikhtiyar(
 
 data class SinfResult(
     val sinf: Sinf,
-    /** ترتيبُ المدخل في الأصناف المتعدّدة (الزروع)؛ وصفرٌ لغيرها. */
+    /** ترتيبُ المدخل في الأصناف المتعدّدة (`MUTAADDID`)؛ وصفرٌ لغيرها. */
     val index: Int = 0,
     val hal: Hal,
     /** بلغ النصاب؟ `null` حيث لا معنى للسؤال أو لم يُحسم. */
@@ -182,25 +236,33 @@ data class SinfResult(
     val sababArgs: List<String> = emptyList(),
     /** الواجب: بدائلُ يُخيَّر بينها (مئتا بعير: أربعُ حقاقٍ أو خمسُ بنات لبون)؛ والأوّلُ الأصل. */
     val khiyarat: List<List<Wajib>> = emptyList(),
-    /** قيمةُ الواجب نقداً للأصناف النقديّة (`null` إن نقص السعر أو لم يجب). */
+    /** قيمةُ الواجب نقداً بعملة التقرير **دقيقةً** للأصناف النقديّة (`null` إن نقص السعر أو لم يجب). */
     val qima: Kasr? = null,
+    /** القيمةُ مقرَّبةً للعرض وحده بخانات عملة التقرير (ISO 4217)؛ `null` إن لم تكن قيمةٌ أو لا خانات. */
+    val qimaMuqarraba: String? = null,
     val awjuh: List<WajhUse> = emptyList(),
     /** الوجهُ الذي توقّف عليه الحكم (`KHILAF_MAWQUF` · `GHAYR_MARBUT`). */
     val mawqufBi: String? = null,
-    /** مفاتيحُ المدخلات الناقصة (`asar.dhahab` · `asar.fidda`). */
+    /** مفاتيحُ المدخلات الناقصة (`asar.dhahab` · `sarf.EUR` · `ashum.hissa`). */
     val missing: Set<String> = emptySet(),
 ) {
-    val key get() = if (sinf == Sinf.ZAR) "ZAR#$index" else sinf.name
+    val key get() = if (sinf in MUTAADDID) "${sinf.name}#$index" else sinf.name
 }
 
 data class ZakatResult(
     val asnaf: List<SinfResult>,
-    /** مجموعُ الواجب نقداً في الأصناف النقديّة؛ `null` إن لم يكتمل (خلافٌ موقوفٌ أو سعرٌ ناقص). */
+    /** مجموعُ الواجب نقداً **دقيقاً** في الأصناف النقديّة؛ `null` إن لم يكتمل (خلافٌ موقوفٌ أو سعرٌ ناقص). */
     val majmuNaqdan: Kasr?,
     val missing: Set<String>,
     val ikhtiyar: Ikhtiyar,
-    /** الأوزانُ التحويليّة المستعملة (تُعرض في الشرح لأنّها تقدير). */
     val awzan: Awzan = Awzan(),
+    /** عملةُ التقرير. */
+    val umla: String = "XXX",
+    /**
+     * المجموعُ مقرَّباً للعرض: يُقرَّب **المجموعُ الدقيق** مرّةً واحدة، لا مجموعُ المقرَّبات —
+     * فلا يتراكم خطأُ تقريبٍ بين الأصناف.
+     */
+    val majmuMuqarrab: String? = null,
 ) {
     /** الأوجهُ المستعملة كلُّها بلا تكرار، بترتيب أوّل ظهور. */
     val awjuh: List<WajhUse> get() = asnaf.flatMap { it.awjuh }.distinct()

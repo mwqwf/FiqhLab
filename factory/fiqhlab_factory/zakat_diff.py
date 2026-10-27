@@ -27,10 +27,13 @@ from collections import Counter, defaultdict
 from fractions import Fraction as F
 from pathlib import Path
 
+from .iso4217 import DIGITS as ISO_DIGITS
+
 ROOT = Path(__file__).resolve().parents[2]
 PROBLEMS = ROOT / "qa/fixtures/zakat_diff/problems.jsonl"
 GOLDEN = ROOT / "qa/fixtures/zakat_golden/cases.jsonl"
 KOTLIN_OUT = ROOT / "plugins/zakat/build/zakat_diff/kotlin.jsonl"
+KOTLIN_UMLAT = ROOT / "plugins/zakat/build/zakat_diff/umlat.jsonl"
 REPORT = ROOT / "qa/zakat_diff/report.md"
 SEED = 20261027
 COUNT = 3000
@@ -58,6 +61,10 @@ AWJUH = {
     "zakat.rikaz_nisab": ("LA_NISAB", "NISAB"),
     "zakat.fitr_burr": ("SAA", "NISF_SAA"),
     "zakat.maghshush": ("KHALIS", "GHALIB"),
+    "zakat.mithqal_grams": ("G4_25", "G4_24", "G4_374"),
+    "zakat.dirham_grams": ("G2_975", "SABAAT_ASHAR_MITHQAL"),
+    "zakat.crypto": ("NAQD", "URUD", "BI_NIYYA"),
+    "zakat.ashum": ("URUD", "BI_NIYYA"),
 }
 
 # ⛔⛔ غيرُ مربوطٍ بدعوى — يُراجع عند استخراج حزمة الزكاة (نسخةٌ ثانيةٌ من MadhahibGhayrMarbuta.kt).
@@ -80,11 +87,16 @@ NISBA = {
     "zakat.rikaz_nisab": ("LA_NISAB", "LA_NISAB", "NISAB", "LA_NISAB"),
     "zakat.fitr_burr": ("NISF_SAA", "SAA", "SAA", "SAA"),
     "zakat.maghshush": ("GHALIB", None, "KHALIS", "KHALIS"),
+    "zakat.mithqal_grams": (None, None, None, None),
+    "zakat.dirham_grams": (None, None, None, None),
+    "zakat.crypto": (None, None, None, None),
+    "zakat.ashum": (None, None, None, None),
 }
 BOUND = False   # لا وجهَ مربوطٌ بعد، ولا نسبةَ مذهبٍ مربوطة
 
-# ── المقادير المنصوصة (نسخةٌ ثانيةٌ مستقلّة الصياغة) ────────────────────────────────────────
-MITHQAL_G = F(17, 4)          # تقديرٌ معاصر، يُعدَّل بالمدخل
+# ── المقادير (نسخةٌ ثانيةٌ مستقلّة الصياغة) ─────────────────────────────────────────────────
+MITHQAL_BY_WAJH = {"G4_25": F("4.25"), "G4_24": F("4.24"), "G4_374": F("4.374")}   # تقديرٌ لا نصّ
+GRAMS_PER_UNIT = {"G": F(1), "KG": F(1000), "OZ": F("31.1034768"), "TOLA": F("11.6638038")}   # تعريفاتٌ دوليّة
 SAA_KG = F(51, 25)            # تقديرٌ معاصر، يُعدَّل بالمدخل
 NISAB_ZURU = 5 * 60           # خمسةُ أوسقٍ بالصاع
 
@@ -158,60 +170,146 @@ def num(v):
 
 
 def res(hal, **kw):
-    r = {"h": hal, "n": None, "s": "", "sa": [], "k": [], "v": None, "a": [], "m": None, "x": []}
+    r = {"h": hal, "n": None, "s": "", "sa": [], "k": [], "v": None, "vr": None, "a": [], "m": None, "x": []}
     r.update(kw)
     return r
 
 
+# ── العملات ─────────────────────────────────────────────────────────────────────────────
+def money_list(v):
+    """قائمةُ (مبلغ، رمز|None) من عددٍ أو قائمة."""
+    if v is None:
+        return []
+    if isinstance(v, list):
+        return [(num(x[0]), x[1] if len(x) > 1 else None) if isinstance(x, list) else (num(x), None) for x in v]
+    return [(num(v), None)]
+
+
+def money_one(v):
+    if isinstance(v, list):
+        return num(v[0]), (v[1] if len(v) > 1 else None)
+    return num(v), None
+
+
+def all_money(p):
+    out = []
+    for k in ("naqd", "urud", "dayn_marju", "dayn_ghayr_marju", "dayn_alayh", "rikaz"):
+        out += money_list(p.get(k))
+    for k in ("dhahab", "fidda"):
+        if (p.get("asar") or {}).get(k) is not None:
+            out.append(money_one(p["asar"][k]))
+    for k in ("crypto", "ashum"):
+        for h in p.get(k) or []:
+            out.append(money_one(h["v"]))
+            if h.get("h") is not None:
+                out.append(money_one(h["h"]))
+    return out
+
+
+def missing_rates(p):
+    """رموزُ `sarf.X` الناقصة لمبالغَ موجبةٍ بعملاتٍ غير عملة التقرير."""
+    report, rates = p.get("umla") or "XXX", p.get("sarf") or {}
+    return sorted({f"sarf.{c}" for a, c in all_money(p) if a > 0 and c is not None and c != report and c not in rates})
+
+
+def to_report(p, amount, cur):
+    if cur is None or cur == (p.get("umla") or "XXX") or amount == 0:
+        return amount
+    return amount * num(p["sarf"][cur])
+
+
+def total_of(p, key):
+    return sum((to_report(p, a, c) for a, c in money_list(p.get(key))), F(0))
+
+
+def display(x, cur):
+    """التقريبُ للعرض: نصفٌ فأكثر يُرفع، بخانات ISO 4217؛ None لعملةٍ بلا خانات."""
+    if x is None:
+        return None
+    d = ISO_DIGITS[cur]
+    if d < 0:
+        return None
+    q = x * 10 ** d
+    n = (2 * q.numerator + q.denominator) // (2 * q.denominator)
+    if d == 0:
+        return str(n)
+    whole, frac = divmod(n, 10 ** d)
+    return f"{whole}.{frac:0{d}d}"
+
+
 # ── وعاءُ الأثمان ───────────────────────────────────────────────────────────────────────
-def _nisab_value(p, pick):
-    """نصابُ النقد بالعملة بحسب وجهه؛ يرفع نقصاً بسعرٍ غائب."""
-    gold_g = MITHQAL_G_of(p) * 20
-    silver_g = MITHQAL_G_of(p) * F(7, 10) * 200
-    pg, ps = price(p, "dhahab"), price(p, "fidda")
-    v = pick("zakat.nisab_naqd")
-    if v == "DHAHAB":
-        if pg is None:
-            raise Stop("NAQIS", missing=["asar.dhahab"])
-        return gold_g * pg
-    if v == "FIDDA":
-        if ps is None:
-            raise Stop("NAQIS", missing=["asar.fidda"])
-        return silver_g * ps
-    miss = [k for k, x in (("asar.dhahab", pg), ("asar.fidda", ps)) if x is None]
-    if miss:
-        raise Stop("NAQIS", missing=miss)
-    return min(gold_g * pg, silver_g * ps)
-
-
-def MITHQAL_G_of(p):
-    return num(p.get("awzan", {}).get("mithqal")) if p.get("awzan", {}).get("mithqal") is not None else MITHQAL_G
-
-
 def SAA_KG_of(p):
-    return num(p.get("awzan", {}).get("saa")) if p.get("awzan", {}).get("saa") is not None else SAA_KG
+    v = (p.get("awzan") or {}).get("saa")
+    return SAA_KG if v is None else num(v)
 
 
 def price(p, k):
-    a = p.get("asar") or {}
-    return num(a[k]) if a.get(k) is not None else None
+    a = (p.get("asar") or {}).get(k)
+    if a is None:
+        return None
+    amount, cur = money_one(a)
+    return to_report(p, amount, cur)
 
 
-def _grams(items):
-    return sum((num(g) for g, _ in items or []), F(0))
+def _need_price(p, k):
+    pr = price(p, k)
+    if pr is None:
+        raise Stop("NAQIS", missing=["asar." + k])
+    return pr
+
+
+def _mithqal(pick):
+    return MITHQAL_BY_WAJH[pick("zakat.mithqal_grams")]
+
+
+def _dirham(pick):
+    return F("2.975") if pick("zakat.dirham_grams") == "G2_975" else _mithqal(pick) * F(7, 10)
+
+
+def _nisab_grams(kind, pick):
+    return _mithqal(pick) * 20 if kind == "G" else _dirham(pick) * 200
+
+
+def _nisab_value(p, pick):
+    """نصابُ النقد بعملة التقرير بحسب وجهه؛ يرفع نقصاً بسعرٍ غائب."""
+    v = pick("zakat.nisab_naqd")
+    if v == "DHAHAB":
+        return _nisab_grams("G", pick) * _need_price(p, "dhahab")
+    if v == "FIDDA":
+        return _nisab_grams("S", pick) * _need_price(p, "fidda")
+    miss = [f"asar.{k}" for k in ("dhahab", "fidda") if price(p, k) is None]
+    if miss:
+        raise Stop("NAQIS", missing=miss)
+    gold = _nisab_grams("G", pick) * price(p, "dhahab")
+    return min(gold, _nisab_grams("S", pick) * price(p, "fidda"))
+
+
+def _purity(it):
+    return num(it["k"]) / 24 if it.get("k") is not None else num(it["pm"]) / 1000
+
+
+def _weight(items):
+    return sum((num(it["w"]) for it in items or []), F(0))
 
 
 def athman(p, pick):
-    keys = (("NAQD", None), ("DHAHAB", "dhahab"), ("HULIY_DHAHAB", "huliy_dhahab"),
-            ("FIDDA", "fidda"), ("HULIY_FIDDA", "huliy_fidda"))
-    cash_in = sum((num(p.get(k)) for k in ("naqd", "urud", "dayn_marju", "dayn_ghayr_marju")), F(0))
-    present = [s for s, f in keys if (cash_in > 0 if f is None else _grams(p.get(f)) > 0)]
+    present = []
+    if any(a > 0 for k in ("naqd", "urud", "dayn_marju", "dayn_ghayr_marju") for a, _ in money_list(p.get(k))):
+        present.append("NAQD")
+    for k, s in (("crypto", "CRYPTO"), ("ashum", "ASHUM")):
+        present += [f"{s}#{i}" for i, h in enumerate(p.get(k) or []) if money_one(h["v"])[0] > 0]
+    for s, f in (("DHAHAB", "dhahab"), ("HULIY_DHAHAB", "huliy_dhahab"), ("FIDDA", "fidda"), ("HULIY_FIDDA", "huliy_fidda")):
+        if _weight(p.get(f)) > 0:
+            present.append(s)
     if not present:
         return {}
     if p.get("haul", True) is False:
         return {s: res("LA_ZAKAT", s="haul") for s in present}
     pick.start()
     try:
+        miss = missing_rates(p)
+        if miss:
+            raise Stop("NAQIS", missing=miss)
         out = _athman(p, pick, present)
         for r in out.values():
             r["a"] = list(pick.seen)
@@ -232,39 +330,70 @@ def _athman(p, pick, present):
     for s, f, j in (("DHAHAB", "dhahab", "G"), ("HULIY_DHAHAB", "huliy_dhahab", "G"),
                     ("FIDDA", "fidda", "S"), ("HULIY_FIDDA", "huliy_fidda", "S")):
         if s in present and (not s.startswith("HULIY") or huliy_in):
-            metal.append((s, j, [(num(g), F(i, 24 if j == "G" else 1000)) for g, i in p.get(f) or []]))
-    if any(g > 0 and F(1, 2) < pu < 1 for _, _, items in metal for g, pu in items):
+            metal.append((s, j, p.get(f) or []))
+    if any(num(it["w"]) > 0 and F(1, 2) < _purity(it) < 1 for _, _, items in metal for it in items):
         ghalib = pick("zakat.maghshush") == "GHALIB"
     else:
         ghalib = False
-    cash = num(p.get("naqd")) + num(p.get("urud"))
-    if num(p.get("dayn_marju")) > 0 and pick("zakat.dayn_marju") == "YUZAKKA_AL_AN":
-        cash += num(p.get("dayn_marju"))
-    if num(p.get("dayn_ghayr_marju")) > 0 and pick("zakat.dayn_ghayr_marju") == "YUZAKKA_AL_AN":
-        cash += num(p.get("dayn_ghayr_marju"))
-    # المكوّنات: [الصنف، الجنس، المعدود، الخالص]
+    if any(num(it["w"]) > 0 and it.get("u") == "MITHQAL" for _, _, items in metal for it in items):
+        _mithqal(pick)
+
+    def grams(it):
+        unit = it.get("u") or "G"
+        return num(it["w"]) * (_mithqal(pick) if unit == "MITHQAL" else GRAMS_PER_UNIT[unit])
+
+    cash = total_of(p, "naqd") + total_of(p, "urud")
+    marju = total_of(p, "dayn_marju")
+    if marju > 0 and pick("zakat.dayn_marju") == "YUZAKKA_AL_AN":
+        cash += marju
+    ghayr = total_of(p, "dayn_ghayr_marju")
+    if ghayr > 0 and pick("zakat.dayn_ghayr_marju") == "YUZAKKA_AL_AN":
+        cash += ghayr
+    # المكوّنات: [مفتاح الصنف، الجنس، المعدود، الخالص]
     parts = []
     if "NAQD" in present:
         if cash > 0:
             parts.append(["NAQD", "C", cash, cash])
         else:
             out["NAQD"] = res("LA_ZAKAT", s="dayn_kharij")
+    crypto_keys = [s for s in present if s.startswith("CRYPTO#")]
+    if crypto_keys:
+        way = pick("zakat.crypto")
+        for s in crypto_keys:
+            h = p["crypto"][int(s.split("#")[1])]
+            if way == "BI_NIYYA" and not h.get("t", False):
+                out[s] = res("LA_ZAKAT", s="niyya")
+            else:
+                v = to_report(p, *money_one(h["v"]))
+                parts.append([s, "C", v, v])
+    stock_keys = [s for s in present if s.startswith("ASHUM#")]
+    if stock_keys:
+        way = pick("zakat.ashum")
+        for s in stock_keys:
+            h = p["ashum"][int(s.split("#")[1])]
+            if way == "URUD" or h.get("t", False):
+                v = to_report(p, *money_one(h["v"]))
+            elif h.get("h") is None:
+                raise Stop("NAQIS", missing=["ashum.hissa"])
+            else:
+                v = to_report(p, *money_one(h["h"]))
+            if v > 0:
+                parts.append([s, "C", v, v])
+            else:
+                out[s] = res("LA_ZAKAT", s="hissa")
     for s, j, items in metal:
-        counted = sum(((g if (ghalib and pu > F(1, 2)) else g * pu) for g, pu in items), F(0))
-        pure = sum((g * pu for g, pu in items), F(0))
+        counted = pure = F(0)
+        for it in items:
+            g, pu = grams(it), _purity(it)
+            pure += g * pu
+            counted += g if (ghalib and pu > F(1, 2)) else g * pu
         parts.append([s, j, counted, pure])
-    debt = num(p.get("dayn_alayh"))
+    debt = total_of(p, "dayn_alayh")
     if debt > 0 and parts and pick("zakat.dayn_yamna") == "YAMNA_FI_AL_ATHMAN":
         for c in parts:
             if debt <= 0:
                 break
-            if c[1] == "C":
-                worth = c[3]
-            else:
-                pr = price(p, "dhahab" if c[1] == "G" else "fidda")
-                if pr is None:
-                    raise Stop("NAQIS", missing=["asar.dhahab" if c[1] == "G" else "asar.fidda"])
-                worth = c[3] * pr
+            worth = c[3] if c[1] == "C" else c[3] * _need_price(p, "dhahab" if c[1] == "G" else "fidda")
             taken = debt if debt < worth else worth
             keep = (worth - taken) / worth
             c[2], c[3] = c[2] * keep, c[3] * keep
@@ -274,8 +403,6 @@ def _athman(p, pick, present):
             out[c[0]] = res("LA_ZAKAT", s="dayn_istighraq")
     alive = [c for c in parts if c[2] > 0]
     kinds = [j for j in ("C", "G", "S") if any(c[1] == j for c in alive)]
-    gold_nisab = MITHQAL_G_of(p) * 20
-    silver_nisab = MITHQAL_G_of(p) * F(7, 10) * 200
     if len(kinds) <= 1:
         groups, mode = [kinds] if kinds else [], None
     else:
@@ -291,24 +418,18 @@ def _athman(p, pick, present):
             t = _nisab_value(p, pick)
             u, sabab, args = tot(mem, "C") / t, "qima", [tot(mem, "C"), t]
         elif len(g) == 1:
-            ng = gold_nisab if g[0] == "G" else silver_nisab
+            ng = _nisab_grams(g[0], pick)
             u, sabab, args = tot(mem, g[0]) / ng, "wazn", [tot(mem, g[0]), ng]
         elif mode == "DAMM_BIL_AJZA":
             u = F(0)
             for j in g:
-                u += tot(mem, j) / (_nisab_value(p, pick) if j == "C" else (gold_nisab if j == "G" else silver_nisab))
+                u += tot(mem, j) / (_nisab_value(p, pick) if j == "C" else _nisab_grams(j, pick))
             sabab, args = "damm_ajza", [u]
         else:
             t = _nisab_value(p, pick)
             v = F(0)
             for j in g:
-                if j == "C":
-                    v += tot(mem, j)
-                else:
-                    pr = price(p, "dhahab" if j == "G" else "fidda")
-                    if pr is None:
-                        raise Stop("NAQIS", missing=["asar.dhahab" if j == "G" else "asar.fidda"])
-                    v += tot(mem, j) * pr
+                v += tot(mem, j) if j == "C" else tot(mem, j) * _need_price(p, "dhahab" if j == "G" else "fidda")
             u, sabab, args = v / t, "damm_qima", [v, t]
         sa = [str(a) for a in args]
         if u < 1:
@@ -435,7 +556,7 @@ def _pairs(w):
 
 # ── الركاز والفطرة ──────────────────────────────────────────────────────────────────────
 def rikaz(p, pick):
-    r = num(p.get("rikaz"))
+    r = total_of(p, "rikaz")
     fifth = r / 5
     if pick("zakat.rikaz_nisab") == "LA_NISAB":
         return res("WAJIB", s="khums", sa=[str(r)], k=[[["NAQD", str(fifth)]]], v=str(fifth))
@@ -443,6 +564,13 @@ def rikaz(p, pick):
     if r < t:
         return res("DUNA_NISAB", n=False, s="khums_nisab", sa=[str(r), str(t)])
     return res("WAJIB", n=True, s="khums_nisab", sa=[str(r), str(t)], k=[[["NAQD", str(fifth)]]], v=str(fifth))
+
+
+def _rikaz_unit(p, pick):
+    miss = missing_rates(p)
+    if miss:
+        raise Stop("NAQIS", missing=miss)
+    return rikaz(p, pick)
 
 
 def fitr(p, pick):
@@ -472,17 +600,22 @@ def solve(p, madhhab=None, awjuh=None, allow=False):
     for kind, key in (("IBIL", "ibil"), ("BAQAR", "baqar"), ("GHANAM", "ghanam")):
         if p.get(key) and int(p[key][0]) > 0:
             out[kind] = _unit(pick, anam, kind, p[key], p, pick)
-    if num(p.get("rikaz")) > 0:
-        out["RIKAZ"] = _unit(pick, rikaz, p, pick)
+    if any(a > 0 for a, _ in money_list(p.get("rikaz"))):
+        out["RIKAZ"] = _unit(pick, _rikaz_unit, p, pick)
     if int(p.get("nufus") or 0) > 0:
         out["FITR"] = _unit(pick, fitr, p, pick)
-    money = [r for k, r in out.items() if k in ("NAQD", "DHAHAB", "HULIY_DHAHAB", "FIDDA", "HULIY_FIDDA", "RIKAZ")]
+    cur = p.get("umla") or "XXX"
+    for r in out.values():
+        r["vr"] = display(None if r["v"] is None else num(r["v"]), cur)
+    money = [r for k, r in out.items() if k.split("#")[0] in ("NAQD", "CRYPTO", "ASHUM", "DHAHAB", "HULIY_DHAHAB",
+                                                             "FIDDA", "HULIY_FIDDA", "RIKAZ")]
     total = None
     if not any(r["h"] in ("KHILAF_MAWQUF", "GHAYR_MARBUT", "NAQIS") for r in money):
         due = [r for r in money if r["h"] == "WAJIB"]
         if all(r["v"] is not None for r in due):
-            total = str(sum((num(r["v"]) for r in due), F(0)))
-    return out, total
+            total = sum((num(r["v"]) for r in due), F(0))
+    # المجموعُ الدقيقُ يُقرَّب مرّةً واحدة (لا مجموعُ المقرَّبات)
+    return out, (None if total is None else str(total)), display(total, cur)
 
 
 def cfg_args(cfg, p):
@@ -535,37 +668,71 @@ IBIL_EDGES = (1, 4, 5, 9, 10, 14, 15, 19, 20, 24, 25, 35, 36, 45, 46, 60, 61, 75
               200, 201, 205, 230, 240, 250, 290, 300, 400, 1000)
 BAQAR_EDGES = (1, 29, 30, 39, 40, 41, 45, 50, 59, 60, 69, 70, 79, 80, 89, 90, 100, 110, 119, 120, 121, 150, 240)
 GHANAM_EDGES = (1, 39, 40, 41, 120, 121, 200, 201, 299, 300, 301, 350, 399, 400, 401, 499, 500, 999, 1000)
-GOLD_G = ("10", "40", "84.99", "85", "85.01", "100", "113.33", "250", "1000")
-SILVER_G = ("50", "300", "594.99", "595", "595.01", "700", "1190", "2000")
-GOLD_IYAR = (24, 24, 22, 21, 18, 14, 12, 9)
-SILVER_IYAR = (1000, 999, 925, 900, 800, 600, 500, 400)
+CURS = ("USD", "EUR", "SAR", "KWD", "BHD", "JOD", "OMR", "TND", "IQD", "LYD", "JPY", "IRR", "EGP", "GBP", "INR", "XXX")
+GOLD_W = {"G": ("10", "40", "84.79", "84.8", "84.99", "85", "85.01", "87.48", "100", "250"),
+          "KG": ("0.08", "0.085", "0.0875", "1"), "OZ": ("2.7", "2.733", "2.75", "3", "10"),
+          "TOLA": ("7.28", "7.3", "10"), "MITHQAL": ("19.99", "20", "20.01", "30")}
+SILVER_W = {"G": ("50", "300", "593.6", "594.99", "595", "595.01", "612.36", "700", "1190", "2000"),
+            "KG": ("0.595", "0.6", "1", "2.5"), "OZ": ("19", "19.13", "20"), "TOLA": ("51", "52"),
+            "MITHQAL": ("139", "140", "141")}
+GOLD_PURITY = ({"k": "24"}, {"k": "24"}, {"k": "22"}, {"k": "21"}, {"k": "18"}, {"k": "14"}, {"k": "12"}, {"k": "10"},
+               {"k": "9"}, {"k": "22.5"}, {"pm": "999"}, {"pm": "916"}, {"pm": "875"}, {"pm": "750"}, {"pm": "585"})
+SILVER_PURITY = ({"pm": "1000"}, {"pm": "999"}, {"pm": "925"}, {"pm": "900"}, {"pm": "800"}, {"pm": "500"})
+UNITS = ("G", "G", "G", "KG", "OZ", "TOLA", "MITHQAL")
 SHARES = ("1", "0", "1/2", "1/3", "2/3", "3/4", "1/4", "0.6", "0.4")
 
 
-def _items(rng, choices, iyars, k):
-    return [[rng.pick(choices) if rng.chance(2, 3) else _dec(rng, 1, 1500), rng.pick(iyars)] for _ in range(k)]
+def _items(rng, weights, purities, k):
+    out = []
+    for _ in range(k):
+        u = rng.pick(UNITS)
+        w = rng.pick(weights[u]) if rng.chance(3, 4) else _dec(rng, 1, 1500 if u == "G" else 40)
+        out.append(dict({"w": w, "u": u}, **rng.pick(purities)))
+    return out
+
+
+def _money(rng, hi, used):
+    """مبلغٌ نصّاً بعملة التقرير، أو `[مبلغ، رمز]` بعملةٍ أخرى."""
+    a = _dec(rng, 0, hi)
+    if rng.chance(1, 2):
+        return [a]
+    c = rng.pick(CURS)
+    used.add(c)
+    return [a, c]
 
 
 def gen_one(rng, i):
-    p = {"id": f"z{i:05d}"}
+    p = {"id": f"z{i:05d}", "umla": rng.pick(CURS)}
+    used = set()
     if rng.chance(7, 10):                                         # وعاءُ الأثمان
         for k, hi in (("naqd", 40000), ("urud", 30000), ("dayn_marju", 8000), ("dayn_ghayr_marju", 8000),
                       ("dayn_alayh", 20000)):
             if rng.chance(2, 5):
-                p[k] = _dec(rng, 0, hi)
-        for k, ch, iy in (("dhahab", GOLD_G, GOLD_IYAR), ("fidda", SILVER_G, SILVER_IYAR),
-                          ("huliy_dhahab", GOLD_G, GOLD_IYAR), ("huliy_fidda", SILVER_G, SILVER_IYAR)):
+                p[k] = [_money(rng, hi, used) for _ in range(1 + rng.below(3))]
+        for k, ws, pu in (("dhahab", GOLD_W, GOLD_PURITY), ("fidda", SILVER_W, SILVER_PURITY),
+                          ("huliy_dhahab", GOLD_W, GOLD_PURITY), ("huliy_fidda", SILVER_W, SILVER_PURITY)):
             if rng.chance(1, 3):
-                p[k] = _items(rng, ch, iy, 1 + rng.below(3))
+                p[k] = _items(rng, ws, pu, 1 + rng.below(3))
         asar = {}
         if rng.chance(4, 5):
-            asar["dhahab"] = _dec(rng, 40, 400)
+            asar["dhahab"] = _money(rng, 400, used)
+            if num(asar["dhahab"][0]) == 0:
+                asar["dhahab"][0] = "61.37"
         if rng.chance(4, 5):
-            asar["fidda"] = _dec(rng, 0, 6) if rng.chance(9, 10) else "1"
-            if num(asar["fidda"]) == 0:
-                asar["fidda"] = "0.75"
+            asar["fidda"] = _money(rng, 6, used)
+            if num(asar["fidda"][0]) == 0:
+                asar["fidda"][0] = "0.75"
         if asar:
             p["asar"] = asar
+        for k in ("crypto", "ashum"):
+            if rng.chance(1, 4):
+                hs = []
+                for _ in range(1 + rng.below(2)):
+                    h = {"v": _money(rng, 20000, used), "t": rng.chance(1, 2)}
+                    if k == "ashum" and rng.chance(2, 3):
+                        h["h"] = _money(rng, 5000, used) if rng.chance(5, 6) else ["0"]
+                    hs.append(h)
+                p[k] = hs
     if rng.chance(1, 20):
         p["haul"] = False
     if rng.chance(2, 5):                                          # الزروع
@@ -584,16 +751,25 @@ def gen_one(rng, i):
             n = rng.pick(edges) if rng.chance(3, 4) else 1 + rng.below(600)
             p[key] = [n, rng.chance(17, 20)]
     if rng.chance(1, 5):
-        p["rikaz"] = _dec(rng, 1, 60000)
+        p["rikaz"] = [_money(rng, 60000, used)]
     if rng.chance(3, 10):
         p["nufus"] = 1 + rng.below(12)
         p["fitr_burr"] = rng.chance(1, 2)
     if rng.chance(1, 10):
-        p["awzan"] = {"mithqal": rng.pick(("4.25", "4.2", "4.457", "4.68")), "saa": rng.pick(("2.04", "2.176", "3.25", "2.5"))}
+        p["awzan"] = {"saa": rng.pick(("2.04", "2.176", "3.25", "2.5"))}
+    sarf = {}
+    drop = rng.chance(1, 6)                                       # سدسُ المسائل ينقصها سعرُ صرفٍ أو أكثر
+    for c in sorted(used):                                        # سعرُ صرفٍ لكلّ عملةٍ مستعملة
+        if c != p["umla"] and (not drop or rng.chance(1, 2)):
+            r = _dec(rng, 0, 500, places=4)
+            sarf[c] = r if num(r) > 0 else "0.0031"
+    if sarf:
+        p["sarf"] = sarf
     p["madhhab"] = rng.pick((None,) + MADHAHIB)
     aw = {}
     for k, vals in AWJUH.items():
-        if rng.chance(3, 10):
+        # وزنا المثقال والدرهم لا قيمةَ لمذهبٍ فيهما فيُسمَّيان صراحةً في أكثر المسائل (كما يختارهما المستخدم)
+        if rng.chance(9, 10) if k in ("zakat.mithqal_grams", "zakat.dirham_grams") else rng.chance(3, 10):
             aw[k] = rng.pick(vals)
     p["awjuh"] = aw
     return p
@@ -630,7 +806,7 @@ def golden_failures():
         if not line.strip():
             continue
         c = json.loads(line)
-        out, total = solve(c["in"], c.get("madhhab"), c.get("awjuh"), c.get("allow_unbound", False))
+        out, total, total_r = solve(c["in"], c.get("madhhab"), c.get("awjuh"), c.get("allow_unbound", False))
         for key, want in c["expect"].items():
             got = out.get(key)
             if got is None:
@@ -642,6 +818,8 @@ def golden_failures():
                     bad.append((c["id"], f"{key}.{f}", g[f], w[f]))
         if "total" in c and (total is None or num(total) != num(c["total"])):
             bad.append((c["id"], "total", total, c["total"]))
+        if "total_r" in c and total_r != c["total_r"]:
+            bad.append((c["id"], "total_r", total_r, c["total_r"]))
     return bad
 
 
@@ -653,13 +831,13 @@ def _norm_k(k):
 def _norm(r):
     return {
         "h": r["h"], "n": r["n"], "s": r["s"], "sa": [num(x) for x in r["sa"]], "k": _norm_k(r["k"]),
-        "v": None if r["v"] is None else num(r["v"]), "a": list(r["a"]), "m": r["m"], "x": sorted(r["x"]),
+        "v": None if r["v"] is None else num(r["v"]), "vr": r["vr"], "a": list(r["a"]), "m": r["m"], "x": sorted(r["x"]),
     }
 
 
 def diff_one(p, cfg, row):
     madhhab, aw, allow = cfg_args("x" + ("*" if cfg.endswith("*") else "") if cfg.startswith("g") else cfg, p)
-    mine, total = solve(p, madhhab, aw, allow)
+    mine, total, total_r = solve(p, madhhab, aw, allow)
     if row.get("err"):
         return [("err", row["err"], None)]
     theirs = row["r"]
@@ -669,11 +847,13 @@ def diff_one(p, cfg, row):
             out.append(("sinf:" + key, key in theirs, key in mine))
             continue
         a, b = _norm(theirs[key]), _norm(mine[key])
-        for f in ("h", "n", "s", "sa", "k", "v", "a", "m", "x"):
+        for f in ("h", "n", "s", "sa", "k", "v", "vr", "a", "m", "x"):
             if a[f] != b[f]:
                 out.append((f"{key}.{f}", a[f], b[f]))
     if (None if row["t"] is None else num(row["t"])) != (None if total is None else num(total)):
         out.append(("total", row["t"], total))
+    if row.get("tr") != total_r:
+        out.append(("total_r", row.get("tr"), total_r))
     return out
 
 
@@ -690,6 +870,24 @@ def classify(p, cfg, diffs):
 
 def crc(line):
     return zlib.crc32(line.encode("utf-8")) & 0xFFFFFFFF
+
+
+def compare_umlat(path, unknown):
+    """جدولُ ISO 4217 هنا مقابلَ ما صدّرته منصّةُ Kotlin: خاناتُ كلّ رمزٍ مشترك تتطابق (وإلا فرقٌ غيرُ معلَّل)،
+    وما زاد في إحداهما (اختلافُ إصدار JDK) يُذكر ولا يُسقط."""
+    if not Path(path).exists():
+        unknown.append(("umlat", "-", [("missing", "لا قائمةَ عملاتٍ من Kotlin", None)]))
+        return {}
+    jvm = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            jvm[r["c"]] = r["d"]
+    for c in sorted(set(jvm) & set(ISO_DIGITS)):
+        if jvm[c] != ISO_DIGITS[c]:
+            unknown.append(("umlat", c, [("digits", jvm[c], ISO_DIGITS[c])]))
+    return {"jvm": len(jvm), "py": len(ISO_DIGITS), "only_jvm": sorted(set(jvm) - set(ISO_DIGITS)),
+            "only_py": sorted(set(ISO_DIGITS) - set(jvm))}
 
 
 def run_compare(kotlin_path=KOTLIN_OUT, report_path=REPORT):
@@ -722,21 +920,27 @@ def run_compare(kotlin_path=KOTLIN_OUT, report_path=REPORT):
             known[code].append((pid, cfg, d))
         else:
             unknown.append((pid, cfg, d))
+    umlat = compare_umlat(Path(kotlin_path).parent / KOTLIN_UMLAT.name, unknown)
     stats["known"] = sum(len(v) for v in known.values())
     stats["unknown"] = len(unknown)
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(report_path).write_text(render_report(stats, known, unknown, hal), encoding="utf-8")
+    Path(report_path).write_text(render_report(stats, known, unknown, hal, umlat), encoding="utf-8")
     return stats, known, unknown
 
 
-def render_report(stats, known, unknown, hal):
+def render_report(stats, known, unknown, hal, umlat=None):
     L = ["# تقرير المقارنة التفاضليّة للزكاة (MZ)", "",
          "> مولَّدٌ آليّاً بـ`python -m fiqhlab_factory.zakat_diff compare` (يُشغَّل في `scripts/check.sh`). لا يُحرَّر باليد.", "",
          f"- المسائل: {COUNT} مولَّدة بالبذرة {SEED} × {len(CFGS)} تهيئة ({' · '.join(CFGS)}) + المجموعة الذهبيّة بتهيئتها",
          f"- الأزواج المقارنة (مسألة × تهيئة): **{stats['compared']}**",
          f"- الاتفاق التامّ: **{stats['agree']}**",
          f"- فروقٌ معلَّلة: **{stats['known']}** · فروقٌ غيرُ معلَّلة: **{stats['unknown']}**",
-         "- توزيعُ الأحوال في صفوف Kotlin: " + " · ".join(f"{k} {v}" for k, v in sorted(hal.items())), ""]
+         "- توزيعُ الأحوال في صفوف Kotlin: " + " · ".join(f"{k} {v}" for k, v in sorted(hal.items()))]
+    if umlat:
+        L.append(f"- عملاتُ ISO 4217: منصّةُ Kotlin {umlat['jvm']} · الجدولُ هنا {umlat['py']}؛ خاناتُ المشترك متطابقة ما لم يُذكر فرق"
+                 + (f"؛ في المنصّة وحدها: {' '.join(umlat['only_jvm'])}" if umlat["only_jvm"] else "")
+                 + (f"؛ هنا وحده: {' '.join(umlat['only_py'])}" if umlat["only_py"] else ""))
+    L.append("")
     for k in KNOWN:
         items = known.get(k["code"], [])
         L += [f"## {k['code']} — {len(items)}", "", k["why"], ""]

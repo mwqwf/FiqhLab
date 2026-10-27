@@ -63,6 +63,12 @@ object MadhahibGhayrMarbuta {
         Awjuh.FITR_BURR.key to row("NISF_SAA", "SAA", "SAA", "SAA"),
         // المغشوش: المالكيّةُ في الرائج منه نقلٌ يُعدّه كالخالص — لا قيمةَ هنا.
         Awjuh.MAGHSHUSH.key to row("GHALIB", null, "KHALIS", "KHALIS"),
+        // وزنُ المثقال والدرهم بالغرام: تقديرٌ معاصرٌ لا قولُ مذهب — لا قيمةَ لأيّ مذهب، فيُختار صراحةً.
+        Awjuh.MITHQAL_GRAMS.key to row(null, null, null, null),
+        Awjuh.DIRHAM_GRAMS.key to row(null, null, null, null),
+        // العملاتُ المشفّرةُ والأسهم: نوازلُ معاصرة لا نصَّ للمتقدّمين فيها — لا قيمةَ لأيّ مذهب.
+        Awjuh.CRYPTO.key to row(null, null, null, null),
+        Awjuh.ASHUM.key to row(null, null, null, null),
     )
 
     fun of(key: String, m: Madhhab): Nisba? = TABLE[key]?.get(m)

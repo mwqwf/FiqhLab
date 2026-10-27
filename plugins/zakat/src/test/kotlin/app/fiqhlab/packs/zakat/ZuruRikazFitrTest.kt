@@ -59,13 +59,13 @@ class ZuruRikazFitrTest {
     }
 
     @Test fun `الركاز`() {
-        val la = T.solve(ZakatInput(rikaz = T.k("1000")), Awjuh.RIKAZ_NISAB.key to "LA_NISAB")
+        val la = T.solve(ZakatInput(rikaz = T.m("1000")), Awjuh.RIKAZ_NISAB.key to "LA_NISAB")
         assertEquals(T.k("200"), la[Sinf.RIKAZ]!!.qima)
         assertEquals(T.k("200"), la.majmuNaqdan)
-        val nisab = T.solve(ZakatInput(rikaz = T.k("1000"), asar = Asar(fidda = T.k("2"))),
+        val nisab = T.solveW(ZakatInput(rikaz = T.m("1000"), asar = Asar.of(fidda = T.k("2"))),
             Awjuh.RIKAZ_NISAB.key to "NISAB", Awjuh.NISAB_NAQD.key to "FIDDA")
         assertEquals(Hal.DUNA_NISAB, nisab[Sinf.RIKAZ]!!.hal)                    // 1000 < 1190
-        val naqis = T.solve(ZakatInput(rikaz = T.k("1000")), Awjuh.RIKAZ_NISAB.key to "NISAB", Awjuh.NISAB_NAQD.key to "FIDDA")
+        val naqis = T.solveW(ZakatInput(rikaz = T.m("1000")), Awjuh.RIKAZ_NISAB.key to "NISAB", Awjuh.NISAB_NAQD.key to "FIDDA")
         assertEquals(Hal.NAQIS, naqis[Sinf.RIKAZ]!!.hal)
         assertNull(naqis.majmuNaqdan)
     }

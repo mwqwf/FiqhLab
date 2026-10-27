@@ -29,7 +29,10 @@ object Awjuh {
      */
     val DAMM = Wajh("zakat.damm_dhahab_fidda", listOf("LA_DAMM", "DAMM_BIL_AJZA", "DAMM_BIL_QIMA"))
 
-    /** نصابُ النقد والعروض (ما لا وزنَ له) يُقدَّر بنصاب الذهب · بنصاب الفضّة · بالأنفع للفقير (الأدنى منهما). */
+    /**
+     * نصابُ النقد الورقيّ والعروض (ما لا وزنَ له) يُقدَّر بنصاب الذهب · بنصاب الفضّة · بالأنفع للفقير
+     * (الأدنى منهما قيمةً).
+     */
     val NISAB_NAQD = Wajh("zakat.nisab_naqd", listOf("DHAHAB", "FIDDA", "ANFA"))
 
     /** ما زاد على نصاب الأثمان: بحسابه قلّ أو كثر · لا شيءَ فيه حتى يبلغ خُمسَ النصاب (الأخماس). */
@@ -80,9 +83,39 @@ object Awjuh {
      */
     val MAGHSHUSH = Wajh("zakat.maghshush", listOf("KHALIS", "GHALIB"))
 
+    /**
+     * وزنُ المثقال (الدينار) بالغرام — ⛔ **تقديراتٌ معاصرةٌ مختلفٌ فيها لا نصّ**: 4.25 (نصابُ الذهب 85غ)،
+     * 4.24 (84.8غ)، 4.374 (87.48غ). والنصابُ نفسُه عشرون مثقالاً ثابتٌ في `Maqadir`.
+     */
+    val MITHQAL_GRAMS = Wajh("zakat.mithqal_grams", listOf("G4_25", "G4_24", "G4_374"))
+
+    /** قيمةُ كلّ وجهٍ للمثقال بالغرام (تقديرٌ لا نصّ). */
+    val MITHQAL_GRAM: Map<String, Kasr> = mapOf(
+        "G4_25" to Kasr.parse("4.25"), "G4_24" to Kasr.parse("4.24"), "G4_374" to Kasr.parse("4.374"),
+    )
+
+    /**
+     * وزنُ الدرهم بالغرام: 2.975 (نصابُ الفضّة 595غ) · سبعةُ أعشار المثقال المختار (`zakat.mithqal_grams`).
+     * ⛔ تقديرٌ معاصرٌ مختلفٌ فيه لا نصّ؛ والنصابُ نفسُه مئتا درهم ثابتٌ في `Maqadir`.
+     */
+    val DIRHAM_GRAMS = Wajh("zakat.dirham_grams", listOf("G2_975", "SABAAT_ASHAR_MITHQAL"))
+
+    /**
+     * العملاتُ المشفّرة: نقدٌ (تُضمّ إلى وعاء الأثمان) · عروضُ تجارة (كذلك بقيمتها) · بحسب نيّة الاقتناء
+     * (للتجارة ⇒ تُضمّ، وللاقتناء ⇒ لا زكاة). والأوّلان متساويان حساباً هنا ومتمايزان حكايةً وربطاً.
+     */
+    val CRYPTO = Wajh("zakat.crypto", listOf("NAQD", "URUD", "BI_NIYYA"))
+
+    /**
+     * الأسهم: عروضُ تجارةٍ بقيمتها السوقيّة كلِّها · بحسب نيّة الاقتناء (للتجارة ⇒ القيمةُ السوقيّة،
+     * وللاقتناء ⇒ نصيبُ السهم من الموجودات الزكويّة للشركة، ويُطلب مدخلاً).
+     */
+    val ASHUM = Wajh("zakat.ashum", listOf("URUD", "BI_NIYYA"))
+
     val ALL: List<Wajh> = listOf(
         HULIY, DAMM, NISAB_NAQD, WAQAS_NAQD, DAYN_YAMNA, DAYN_MARJU, DAYN_GHAYR_MARJU, AWQAS, IBIL_FAWQ_120,
         GHANAM_301, ANAM_MALUFA, NISAB_ZURU, AJNAS_ZURU, SAQY_MUKHTALAT, RIKAZ_NISAB, FITR_BURR, MAGHSHUSH,
+        MITHQAL_GRAMS, DIRHAM_GRAMS, CRYPTO, ASHUM,
     )
 
     fun byKey(key: String): Wajh = ALL.firstOrNull { it.key == key } ?: error("وجهٌ غيرُ معروف: $key")

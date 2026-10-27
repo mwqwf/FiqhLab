@@ -32,7 +32,7 @@ object ZakatExplain {
     val SABAB_CODES = listOf(
         "haul", "huliy", "dayn_kharij", "dayn_istighraq", "wazn", "qima", "damm_ajza", "damm_qima",
         "malufa", "adad", "jadwal", "fawq_120", "awqas_hisab", "thalathin_arbain", "ghanam_301", "kull_mia",
-        "jins", "awsuq", "la_nisab", "khums", "khums_nisab", "fitr",
+        "jins", "awsuq", "la_nisab", "khums", "khums_nisab", "fitr", "niyya", "hissa",
     )
 
     /** قاعدةُ كلّ سبب (`qaida:zakat.*`). */
@@ -47,20 +47,18 @@ object ZakatExplain {
                 wajh = w.key, ghayrMarbut = !w.bound)
         }
         val a = r.ikhtiyar
-        if (r.asnaf.any { it.sinf in NAQDI && it.sinf != Sinf.RIKAZ || it.sinf == Sinf.ZAR }) {
-            // الأوزانُ التحويليّةُ المستعملة تقديرٌ معاصرٌ يُعرض صريحاً
-            val w = r.awzan
-            out += Sharh("zakat_step_awzan", listOf(w.mithqalGram, w.dirhamGram, Maqadir.nisabDhahabGram(w),
-                Maqadir.nisabFiddaGram(w), w.saaKg).map { it.toString() }, rule = "qaida:zakat.awzan")
+        if (r.asnaf.any { it.sinf == Sinf.ZAR }) {
+            // وزنُ الصاع بالكيلوغرام تقديرٌ معاصرٌ يُعرض صريحاً
+            out += Sharh("zakat_step_awzan", listOf(r.awzan.saaKg.toString()), rule = "qaida:zakat.awzan")
         }
         for (s in r.asnaf) {
-            val name = if (s.sinf == Sinf.ZAR) listOf(sinfKey(s.sinf), (s.index + 1).toString()) else listOf(sinfKey(s.sinf))
+            val name = if (s.sinf in MUTAADDID) listOf(sinfKey(s.sinf), (s.index + 1).toString()) else listOf(sinfKey(s.sinf))
             val unbound = s.awjuh.any { !it.bound }
             out += Sharh("zakat_step_hal_${s.hal.name.lowercase()}", name, ghayrMarbut = unbound)
             when (s.hal) {
                 Hal.KHILAF_MAWQUF -> out += Sharh("zakat_step_mawquf", listOf(wajhKey(s.mawqufBi!!)), wajh = s.mawqufBi)
                 Hal.GHAYR_MARBUT -> out += Sharh("zakat_step_ghayr_marbut", listOf(wajhKey(s.mawqufBi!!)), wajh = s.mawqufBi, ghayrMarbut = true)
-                Hal.NAQIS -> out += Sharh("zakat_step_naqis", s.missing.sorted().map(::inputKey))
+                Hal.NAQIS -> out += naqis(s.missing)
                 else -> {
                     out += Sharh("zakat_sabab_${s.sabab}", s.sababArgs, rule = ruleOf(s.sinf, s.sabab), ghayrMarbut = unbound)
                     s.khiyarat.forEachIndexed { i, alt ->
@@ -68,14 +66,16 @@ object ZakatExplain {
                             ghayrMarbut = unbound)
                     }
                     if (s.hal == Hal.WAJIB && s.sinf in NAQDI) {
-                        out += if (s.qima != null) Sharh("zakat_step_qima", listOf(s.qima.toString()))
+                        // القيمةُ الدقيقة كسراً، والمقرَّبةُ للعرض بخانات العملة (أو «-» لعملةٍ بلا خانات)
+                        out += if (s.qima != null) Sharh("zakat_step_qima", listOf(s.qima.toString(), s.qimaMuqarraba ?: "-", r.umla))
                         else Sharh("zakat_step_qima_naqisa", s.missing.sorted().map(::inputKey))
                     }
                 }
             }
         }
         if (r.asnaf.any { it.sinf in NAQDI }) {
-            out += if (r.majmuNaqdan != null) Sharh("zakat_step_majmu", listOf(r.majmuNaqdan.toString()), ghayrMarbut = r.awjuh.any { !it.bound })
+            out += if (r.majmuNaqdan != null) Sharh("zakat_step_majmu", listOf(r.majmuNaqdan.toString(), r.majmuMuqarrab ?: "-", r.umla),
+                ghayrMarbut = r.awjuh.any { !it.bound })
             else Sharh("zakat_step_majmu_naqis")
         }
         if (a.madhhab == null && a.awjuh.isEmpty() && r.asnaf.any { it.hal == Hal.KHILAF_MAWQUF }) {
@@ -84,13 +84,19 @@ object ZakatExplain {
         return out
     }
 
-    val MISSING_KEYS = listOf("asar.dhahab", "asar.fidda")
+    /** النقص: سعرُ صرفٍ لكلّ عملةٍ برمزها (وسيطٌ لا مفتاح)، وغيرُه بمفتاح المدخل. */
+    private fun naqis(missing: Set<String>): List<Sharh> = missing.sorted().map {
+        if (it.startsWith("sarf.")) Sharh("zakat_step_naqis_sarf", listOf(it.removePrefix("sarf.")))
+        else Sharh("zakat_step_naqis", listOf(inputKey(it)))
+    }
+
+    val MISSING_KEYS = listOf("asar.dhahab", "asar.fidda", "ashum.hissa")
 
     /** كلُّ مفاتيح النصوص التي قد يطلبها الشرح — ليتحقّق مولّدُ النصوص (مرحلةُ الواجهة) أن لا مفتاحَ بلا لغتيه. */
     fun allTextKeys(): Set<String> {
         val keys = LinkedHashSet<String>()
         keys += listOf("zakat_step_wajh", "zakat_step_awzan", "zakat_step_mawquf", "zakat_step_ghayr_marbut",
-            "zakat_step_naqis", "zakat_step_wajib", "zakat_step_wajib_aw", "zakat_step_qima", "zakat_step_qima_naqisa",
+            "zakat_step_naqis", "zakat_step_naqis_sarf", "zakat_step_wajib", "zakat_step_wajib_aw", "zakat_step_qima", "zakat_step_qima_naqisa",
             "zakat_step_majmu", "zakat_step_majmu_naqis", "zakat_step_ikhtar_madhhab", "zakat_ikhtiyar")
         Hal.entries.forEach { keys += "zakat_step_hal_${it.name.lowercase()}" }
         SABAB_CODES.forEach { keys += "zakat_sabab_$it" }

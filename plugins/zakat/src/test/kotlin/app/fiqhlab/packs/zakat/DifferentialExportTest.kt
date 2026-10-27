@@ -71,5 +71,8 @@ class DifferentialExportTest {
             }
         }
         assertEquals(jobs.size, rows)
+        // قائمةُ العملات من المنصّة: يقارنها المصنعُ بجدوله الثابت (`iso4217.py`)
+        File(r, "plugins/zakat/build/zakat_diff/umlat.jsonl").writeText(
+            Umlat.all().joinToString("") { "{\"c\":\"${it.code}\",\"d\":${it.digits}}\n" })
     }
 }

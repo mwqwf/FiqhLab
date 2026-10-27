@@ -53,10 +53,15 @@ class GoldenSetTest {
                     val w = (want["v"] as String?)?.let(Kasr::parse)
                     if (got.qima != w) failures += "$id $key: القيمة ${got.qima} ≠ $w"
                 }
+                if ("vr" in want && got.qimaMuqarraba != want["vr"]) failures += "$id $key: المقرَّبة ${got.qimaMuqarraba} ≠ ${want["vr"]}"
+                (want["sa"] as List<String>?)?.let { sa ->
+                    if (got.sababArgs.map(Kasr::parse) != sa.map(Kasr::parse)) failures += "$id $key: وسائط السبب ${got.sababArgs} ≠ $sa"
+                }
                 want["m"]?.let { if (got.mawqufBi != it) failures += "$id $key: الوجه الموقوف ${got.mawqufBi} ≠ $it" }
                 want["x"]?.let { if (got.missing.sorted() != (it as List<String>).sorted()) failures += "$id $key: النواقص ${got.missing} ≠ $it" }
             }
             (c["total"] as String?)?.let { if (r.majmuNaqdan != Kasr.parse(it)) failures += "$id: المجموع ${r.majmuNaqdan} ≠ $it" }
+            (c["total_r"] as String?)?.let { if (r.majmuMuqarrab != it) failures += "$id: المجموعُ المقرَّب ${r.majmuMuqarrab} ≠ $it" }
         }
         assertEquals("إخفاقات المجموعة الذهبية:\n" + failures.joinToString("\n"), 0, failures.size)
     }
