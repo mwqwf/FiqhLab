@@ -76,6 +76,15 @@ class BooksConfigTest(unittest.TestCase):
         for b in books.load()["books"]:
             self.assertEqual(b["store"], b["source_id"].split(":", 1)[1])
 
+    def test_zad_range_stays_inside_one_pack(self):
+        """D-210: «زاد المعاد» بلا عنوانِ «كتاب …»، فمداه كلُّه يُدخَل تحت كتابٍ واحد (D-189) ويُستخرج في حزمةٍ
+        واحدة — فلا يُمدّ إلى قراءة القرآن والجنائز (ص133–146) ولا صلاة الخوف والزكاة (ص146–151) وإلا استُخرجت في `salah`."""
+        [zad] = [b for b in books.load()["books"] if b["source_id"] == "src:zad-al-maad"]
+        self.assertEqual(("AAlexandrina-051321", "salah", "كتاب الطهارة والصلاة"),
+                         (zad["archive"], zad["pack"], zad["kitab"]))
+        self.assertTrue(48 <= zad["leaves"][0] <= zad["leaves"][1] <= 133, zad["leaves"])
+        self.assertNotIn("candidates", zad)   # مرشّحاتُ `m9` تُقرأ من مخزن البداية وحده (test_m9_plan_has_no_part_collisions)
+
     def test_candidate_needs_measurement(self):
         cfg = {"books": [{"source_id": "src:x", "store": "x", "archive": "x", "leaves": [0, 0], "done": True,
                           "candidates": {"m9": [{"pack": "salah", "kitab": "كتاب الصلاة", "scope": "s",
