@@ -1,4 +1,4 @@
-# خلاصةُ شوط 2026-10-27 06:08Z — الخطوة: critical
+# خلاصةُ شوط 2026-10-27 06:10Z — الخطوة: critical
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: critical)
 - (⚡) المسارُ الحرج مركّباً (D-108)
@@ -24,7 +24,7 @@
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 16908 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 16911 كياناً صحيحاً، والمعرّفات ثابتة
 ```
 - ⚠️ لا ImageMagick على المشغّل — تُحفظ الأوراقُ خاماً بلا إعادة ضغط
 - → python -m fiqhlab_factory.audit_visual fetch-leaves salah --workers 4 --timeout 60 --deadline 300
