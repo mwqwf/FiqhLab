@@ -420,6 +420,7 @@ claim:296669bb3270d266
 claim:297ed749df270ad3
 claim:29a48fe5e356e641
 claim:29ea40dd69a3e2b8
+claim:29f31b17b1d4bd6d
 claim:2a23ff4254913533
 claim:2a3b249ea6d6ec88
 claim:2a731c57661ccb48
@@ -984,6 +985,7 @@ claim:60f9d1710a2ad288
 claim:610dc5c8cd05d48f
 claim:61455754484346e2
 claim:615f1774b23b3c62
+claim:6176bfa6422809d0
 claim:618d1d9dd42687a5
 claim:61a6178062780499
 claim:61c0d700ba720db3
@@ -1308,6 +1310,7 @@ claim:808fbfe054efb6ed
 claim:8094cb880a3fc281
 claim:80a57ccfc5b49d93
 claim:80b0392f61e7f82c
+claim:80dbd523238ce299
 claim:80fb12e22eb343ef
 claim:8102332c04d3c5b8
 claim:812b9c35dc382ae2
@@ -1922,6 +1925,7 @@ claim:b91f0c094ee05839
 claim:b923b1b5cd7feb15
 claim:b92b4759352386db
 claim:b930377f84547207
+claim:b936a43dcee01114
 claim:b94954041e2e1651
 claim:b96d6d994b1d5c57
 claim:b9812946672bd75c
@@ -2164,9 +2168,11 @@ claim:cee3aaf376458b77
 claim:cee9ac9c3fe6593e
 claim:cef00254b15e2946
 claim:cf281246c101c077
+claim:cf2f464f8b22fb7b
 claim:cf664e6794673423
 claim:cf7ba41696d1d1a9
 claim:cf8a50827e8fbeb7
+claim:cfc79860e9f47e20
 claim:cfd8268043252c8e
 claim:d04d0f96701b3daf
 claim:d058831468733219
@@ -2427,6 +2433,7 @@ claim:e96b4e2d083a0cba
 claim:e97d140255849b0a
 claim:e97d6ae40a6e10e5
 claim:e97dd65da6423a48
+claim:e981eb7708179314
 claim:e99c564ffdc1034b
 claim:e99f033f4397cf53
 claim:ea12d39cf548797c
@@ -2621,6 +2628,7 @@ claim:fa5d168b2374a41d
 claim:fa9241dc7a2b201d
 claim:fa9ac8eaa5fbb969
 claim:fab0d8e8a297cdc0
+claim:fabdb14e2ec2b1d8
 claim:fac42b74404ce473
 claim:faca10a00be7423e
 claim:faf6f43f30165b34
@@ -3186,6 +3194,7 @@ loc:3b2da1242823e66b
 loc:3b3cb5c439e073d8
 loc:3bac6770d807d644
 loc:3bd036e3ebc87cfb
+loc:3c0e48ebfa5b0536
 loc:3c20133d2dd946cc
 loc:3c3521d9626dde7f
 loc:3c402e45a0488849
@@ -3202,6 +3211,7 @@ loc:3cdd66125041b947
 loc:3ce2715ce5efc627
 loc:3cefe4e30514ca6b
 loc:3d30f6340ea3e93d
+loc:3d553775cf281437
 loc:3dc90d576e22cb6c
 loc:3ddec44a6f77bba8
 loc:3e2eeb67d4eb6758
@@ -3217,6 +3227,7 @@ loc:3f620c82b1e2b3a8
 loc:3f7bc4d49e015b0a
 loc:3f7ed2549b61fae4
 loc:3f8342cd189e3944
+loc:3f8cb2bc5ecd1c33
 loc:3f932024af10d52e
 loc:3fa8bc24e6ff02dd
 loc:3fb35db4c7de7818
@@ -3550,6 +3561,7 @@ loc:6b0748e803e269eb
 loc:6b13e5c23e921664
 loc:6b6a473a356f1003
 loc:6b7dcb011785564f
+loc:6bbef7fe963e138a
 loc:6bcd0792f4c58878
 loc:6bdbdbdbc46c8e35
 loc:6bdc70435fae81a4
@@ -3923,6 +3935,7 @@ loc:996ce3aa50ab4444
 loc:997103838d0f178b
 loc:99bf42debaad5875
 loc:99ddadbe8a230cb0
+loc:99f248b6d114ccc8
 loc:99fa1262d8c1823f
 loc:9a52b8fbfee3e679
 loc:9a6b298951763e39
@@ -4060,6 +4073,7 @@ loc:adf201095fa98ebb
 loc:ae1434f630ab5210
 loc:ae3c1d1299bb1574
 loc:ae3d6e9eb07b5ca6
+loc:ae3dec7c7caaa440
 loc:ae5350cc87cccbe9
 loc:ae54574451b4f067
 loc:ae5d25f34a96a551
@@ -4605,6 +4619,7 @@ loc:f14ba1d0d09f87a8
 loc:f17e7d93729c7497
 loc:f19ef0eee7849c9e
 loc:f1a402e556035bbc
+loc:f1a74021f3a53a97
 loc:f24edb3d0486240f
 loc:f2563fe3ba13f501
 loc:f2bab5bc0db41359
@@ -4693,6 +4708,7 @@ loc:fce983658b4bf63e
 loc:fd1e38e0e2e1027f
 loc:fd5fa3767fdf1f4f
 loc:fd7c4efa81eba52c
+loc:fd9b2a65ba9e639d
 loc:fd9c49093e1c85a2
 loc:fdd83552df91a780
 loc:fde7aaad476ebca6
@@ -4789,6 +4805,11 @@ masala:faraid.b154.iqrar_bi_akh_thumma_jahd_thumma_iqrar_bi_akhar
 masala:faraid.b154.migdar_ma_yadfauhu_al_warith_al_muqir_lil_muqar_bih
 masala:faraid.b158.islam_al_warith_qabla_al_qismah
 masala:faraid.b158.mirath_qatil_amd
+masala:faraid.b16.calling_prior_religions_islam
+masala:faraid.b16.difference_between_nabiy_and_rasul
+masala:faraid.b16.ifrad_salah_about_salam
+masala:faraid.b16.male_condition_for_prophethood
+masala:faraid.b16.scope_of_disliking_ifrad_salah
 masala:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth
 masala:faraid.b162.irth_alqatil_khata
 masala:faraid.b162.itq_alabd_bada_mawt_almurith_qabla_alqisma
@@ -5720,6 +5741,14 @@ qawl:faraid.b158.mirath_qatil_amd.other
 qawl:faraid.b158.mirath_qatil_amd.other.2
 qawl:faraid.b158.mirath_qatil_amd.other.3
 qawl:faraid.b158.mirath_qatil_amd.other.4
+qawl:faraid.b16.calling_prior_religions_islam.other
+qawl:faraid.b16.calling_prior_religions_islam.other.2
+qawl:faraid.b16.difference_between_nabiy_and_rasul.other
+qawl:faraid.b16.difference_between_nabiy_and_rasul.other.2
+qawl:faraid.b16.ifrad_salah_about_salam.other
+qawl:faraid.b16.ifrad_salah_about_salam.other.2
+qawl:faraid.b16.male_condition_for_prophethood.other
+qawl:faraid.b16.scope_of_disliking_ifrad_salah.other
 qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.hanafi
 qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.hanbali
 qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.other
@@ -8633,6 +8662,28 @@ text:faraid.b158.mirath_qatil_amd.q.ar
 text:faraid.b158.mirath_qatil_amd.q.en
 text:faraid.b158.mirath_qatil_amd.title.ar
 text:faraid.b158.mirath_qatil_amd.title.en
+text:faraid.b16.calling_prior_religions_islam.q.ar
+text:faraid.b16.calling_prior_religions_islam.q.en
+text:faraid.b16.calling_prior_religions_islam.title.ar
+text:faraid.b16.calling_prior_religions_islam.title.en
+text:faraid.b16.difference_between_nabiy_and_rasul.q.ar
+text:faraid.b16.difference_between_nabiy_and_rasul.q.en
+text:faraid.b16.difference_between_nabiy_and_rasul.title.ar
+text:faraid.b16.difference_between_nabiy_and_rasul.title.en
+text:faraid.b16.ifrad_salah_about_salam.q.ar
+text:faraid.b16.ifrad_salah_about_salam.q.en
+text:faraid.b16.ifrad_salah_about_salam.title.ar
+text:faraid.b16.ifrad_salah_about_salam.title.en
+text:faraid.b16.is_narrated_form.name.ar
+text:faraid.b16.is_narrated_form.name.en
+text:faraid.b16.male_condition_for_prophethood.q.ar
+text:faraid.b16.male_condition_for_prophethood.q.en
+text:faraid.b16.male_condition_for_prophethood.title.ar
+text:faraid.b16.male_condition_for_prophethood.title.en
+text:faraid.b16.scope_of_disliking_ifrad_salah.q.ar
+text:faraid.b16.scope_of_disliking_ifrad_salah.q.en
+text:faraid.b16.scope_of_disliking_ifrad_salah.title.ar
+text:faraid.b16.scope_of_disliking_ifrad_salah.title.en
 text:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.q.ar
 text:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.q.en
 text:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.title.ar
@@ -13887,6 +13938,7 @@ var:faraid.b154.iqrar_after_denial
 var:faraid.b154.tariqat_al_dafa
 var:faraid.b158.intentional_killing
 var:faraid.b158.islam_before_division
+var:faraid.b16.is_narrated_form
 var:faraid.b162.ikhtilaf_almilal_bayn_alkuffar
 var:faraid.b162.itq_bada_mawt_qabla_qisma
 var:faraid.b162.ittihad_addin_bayn_alkuffar
