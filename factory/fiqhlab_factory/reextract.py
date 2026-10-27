@@ -24,8 +24,8 @@ from pathlib import Path
 
 from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
-from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, arabic_condition, bind, bind_to_masala, claim_rows, page_of_id, slug,
-                      snap)
+from .extract import (HUKMS, MADHHABS, TAQRIR_HOLDER, arabic_condition, bind, bind_to_masala, claim_rows,
+                      page_of_id, slug, snap, taqrir_madhhab, verify_prompt)
 from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
 from .trust import load_store
 
@@ -92,7 +92,7 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
         if stem not in loaded:
             s = sources[stem]
             pg = pages_of(load_store(s["id"]), kitab)
-            loaded[stem] = {"pages": pg, "title": s["title"], "source_id": s["id"],
+            loaded[stem] = {"pages": pg, "title": s["title"], "source_id": s["id"], "taqrir": taqrir_madhhab(s),
                             "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
         return loaded[stem]
 
@@ -172,10 +172,12 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
                    for v in masala.get("variables", [])]
         cond_ar = arabic_condition(cond, q.get("conditions"), vardefs)
         try:
-            verdict, vmodel = ver.ask(VERIFY_PROMPT.format(
+            # D-202: قولُ تقرير كتاب المذهب يُسأل عنه سؤالَه (الجزم بلا نسبةٍ إلى غير المذهب)؛ وغيرُه `VERIFY_PROMPT` حرفاً
+            taq = st["taqrir"] if st["taqrir"] and q.get("madhhab") == st["taqrir"] and q.get("holder") == TAQRIR_HOLDER else ""
+            verdict, vmodel = ver.ask(verify_prompt(
                 title=st["title"], excerpt=literal(excerpt, seg["text"]) or excerpt, who=who, question=question,
-                hukm=hukm, cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")),
-                tag=f"reextract-verify:{qid}")
+                hukm=hukm, cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول."),
+                taqrir=taq), tag=f"reextract-verify:{qid}")
         except Exhausted:  # حصّةُ المحقّق نفدت: ما تمّ مكتوب، والبندُ باقٍ لشوط الغد
             stats["exhausted"] = True
             break

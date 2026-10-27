@@ -153,7 +153,8 @@ run python -m fiqhlab_factory.repair values "$X_PACK"
 run python -m fiqhlab_factory.curate autorank "$X_PACK"
 # D-178: **السلسلة الذاتيّة** — الكتابُ التالي الذي بقيت له قطعٌ (الحاليُّ أوّلاً) يُكتب أسطرَ بيئةٍ في ملفٍّ
 #   مستثنىً من الإيداع، فيقرؤه سيرُ العمل ويُطلق الشوطَ التالي بنفسه ما دام عدّادُ السلسلة (`chain`) موجباً.
-#   ولا ملفَّ حين لا يبقى شيء، فتقف السلسلةُ من تلقائها. (الفرائض بلا مرشّحين فلا سلسلةَ لها.)
+#   ولا ملفَّ حين لا يبقى شيء، فتقف السلسلةُ من تلقائها. (الفرائض بلا نطاقٍ بلا مرشّحين فلا سلسلةَ لها؛
+#   ونطاقُ `taqrir` — إعادةُ استخراج كتب المذاهب بعد D-202 — محورٌ في books.json يُعرف بنطاقه، فتمضي فيه كتاباً كتاباً.)
 rm -f "$chain_env"
 ( cd "$root/factory" && python -m fiqhlab_factory.books next "$X_PACK" "${FIQHLAB_SCOPE:-}" "$X_CHUNK" ) > "$chain_env" 2>/dev/null || : > "$chain_env"
 if [ -s "$chain_env" ]; then

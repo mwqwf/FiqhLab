@@ -10,6 +10,13 @@ M3.5 جداول قرار لكل مذهب · M3.6 طابور مراجعة للم�
   (الطهارة: الوضوء والغسل والتيمم…) — وإلا تصادمت القطعُ التي تبدأ بالصفحة نفسها فتُخطّي الثانيةُ ظنّاً
   أنها استئناف. `--leaves`: قصرُ الباب على مدى أوراقٍ، لأن فهرس الطبعة يدخل المخزنَ أحياناً بعناوين
   الكتب نفسها (فهرست الجزء الأول في بداية المجتهد، الأوراق 394–420). والافتراضيّ بلاهما كما كان حرفاً.
+
+D-202 · تقريرُ كتاب المذهب لمذهبه: مصدرٌ `madhhab_text` بمذهبٍ معيَّن وليس كتابَ مقارنة (`taqrir_madhhab`)
+  يُلحق بموجّه استخراجه نصٌّ مشروط (`TAQRIR_NOTE`): جزمُ المؤلّف بحكمٍ بلا نسبةٍ إلى غيره قولٌ لمذهبه بقائلٍ
+  ثابت (`TAQRIR_HOLDER`)، ويُسأل المدقّقُ عن هذه الأقوال «هل يقرّر المقتطفُ الحكمَ جزماً بلا نسبةٍ إلى غير المذهب»
+  (`VERIFY_TAQRIR_PROMPT`). وكلُّ مصدرٍ سواه موجّهاه بايتاً بايتاً كما كانا. والتكرارُ حتميّ (`attribution_key`):
+  قولان على الموضع نفسه بالنسبة نفسها في المسألة نفسها قولٌ واحد، ومسألةٌ في نطاقٍ جديد كلُّ أقوالها قائمةٌ
+  بموضعها ونسبتها في قطعةٍ سابقةٍ من المصدر نفسه لا تُكتب — والسجلّ في `qa/extract_duplicates.jsonl`.
 """
 from __future__ import annotations
 
@@ -74,21 +81,114 @@ VERIFY_BATCH_PROMPT = """أنت مدقّق مستقل. أمامك مقتطفات
 أعد JSON فقط بهذا الشكل: {{"verdicts": [{{"id": "<معرّف البند>", "agree": true أو false, "condition_supported": true أو false أو null, "why": "سبب قصير"}}, …]}} — بندٌ لكلّ معرّف، بلا زيادة ولا نقص."""
 
 
+# ─── D-202: تقريرُ كتاب المذهب لمذهبه ─────────────────────────────────────────────────────────────────
+# INV-03 يجيز «مذهبُ ص كذا» بنصٍّ من كتب المذهب نفسه؛ والخرشي والتبيين والمهذّب والباجوري تقرّر حكمَ مذهبها
+# بلا تسمية الإمام، فكان القيدُ القديم يُسقط هذه الأقوال أو يَسِمها other (D-201: الخرشي 34 مسألة من 47 ورقة).
+TAQRIR_HOLDER = "تقريرُ المؤلّف في المذهب"
+MADHHAB_AR = {"hanafi": "الحنفيّ", "maliki": "المالكيّ", "shafii": "الشافعيّ", "hanbali": "الحنبليّ",
+              "zahiri": "الظاهريّ"}
+# النصُّ المشروط يُدرج في القالب قبل سطر الجواب — فالقالبُ نفسُه (`EXTRACT_PROMPT`) لا يُمسّ حرفاً
+TAQRIR_ANCHOR = 'أعد JSON فقط: {{"masail":[...]}}'
+TAQRIR_NOTE = """⭐ **هذا الكتابُ في المذهب {ar} نفسِه** (‏madhhab_text)، ومؤلّفُه يقرّر مذهبَه في متنه وشرحه دون أن يسمّي إمامَه في كلّ مسألة. فاستثناءً من قيد «الحكاية قبل الدعوى» أعلاه، في هذا الكتاب وحده:
+- **تقريرُ المؤلّف حكماً بصيغة الجزم** في متنه أو شرحه، بلا نسبةٍ إلى غيره، قولٌ لهذا المذهب: madhhab = "{code}"، وholder = "{holder}" بهذا اللفظ حرفاً.
+- ⛔ وما ليس تقريراً جازماً لا يدخل هذا الاستثناء: «قيل» و«في وجهٍ» و«على روايةٍ» وما في معناها تُنسب كما يقول النصّ على القيد أعلاه، ولا تحمل holder «{holder}».
+- وما ينسبه الكتابُ إلى غير مذهبه (إمامٍ آخر، أو مذهبٍ آخر، أو صحابيٍّ، أو تلميذٍ، أو «الجمهور») يبقى على القيد أعلاه كما هو.
+- والمقتطفُ حرفيٌّ منسوخٌ من النصّ كما في كلّ قول، وهو الجملةُ الجازمةُ نفسُها.
+"""
+
+VERIFY_TAQRIR_PROMPT = """أنت مدقّق مستقل. أمامك مقتطف حرفيّ من كتاب «{title}»، وهو كتابٌ في المذهب {ar} نفسِه، ودعوى مبنيّةٌ عليه.
+المقتطف: «{excerpt}»
+الدعوى: يقرّر المؤلّفُ في مسألة «{question}» أن حكمَ مذهبه ({ar}): {hukm}.
+{cond}
+أجب عن سؤالين منفصلين:
+1. `agree`: هل **يقرّر** المقتطفُ هذا الحكمَ تقريراً جازماً بلا نسبةٍ إلى غير المذهب؟ (لا تشترط أن يسمّي المقتطفُ إمامَ المذهب: كتابُ المذهب يقرّر مذهبَه بلا تسمية.) وأجب false إن حكى الحكمَ بـ«قيل» أو «في وجهٍ» أو «على روايةٍ»، أو نسبه إلى غير المذهب (إمامٍ أو مذهبٍ أو قائلٍ آخر)، أو كان الحكمُ فيه غيرَ المذكور.
+2. `condition_supported`: هل يذكر المقتطف القيدَ المذكور أعلاه؟ (‏null إن لم يكن للقول قيد.)
+أعد JSON فقط: {{"agree": true أو false, "condition_supported": true أو false أو null, "why": "سبب قصير"}}"""
+
+VERIFY_TAQRIR_BATCH_PROMPT = """أنت مدقّق مستقل. أمامك مقتطفاتٌ حرفيّة من كتاب «{title}»، وهو كتابٌ في المذهب {ar} نفسِه، في مسألة «{question}»، ولكلّ مقتطفٍ دعوى أن المؤلّف يقرّر به حكمَ مذهبه.
+لكلّ بندٍ أجب عن سؤالين منفصلين:
+- `agree`: هل **يقرّر** المقتطفُ الحكمَ المذكور تقريراً جازماً بلا نسبةٍ إلى غير المذهب؟ (لا تشترط أن يسمّي المقتطفُ إمامَ المذهب.) وأجب false إن حكاه بـ«قيل» أو «في وجهٍ» أو «على روايةٍ»، أو نسبه إلى غير المذهب، أو كان الحكمُ فيه غيرَ المذكور.
+- `condition_supported`: هل يذكر المقتطف القيدَ المذكور؟ (‏null إن لم يكن للقول قيد.)
+البنود:
+{items}
+أعد JSON فقط بهذا الشكل: {{"verdicts": [{{"id": "<معرّف البند>", "agree": true أو false, "condition_supported": true أو false أو null, "why": "سبب قصير"}}, …]}} — بندٌ لكلّ معرّف، بلا زيادة ولا نقص."""
+
+
+def taqrir_madhhab(src: dict | None) -> str:
+    """مذهبُ التقرير للمصدر، أو "" (D-202): `madhhab_text` بمذهبٍ معيَّن **وليس كتابَ مقارنة**.
+
+    ⛔ كتابُ المقارنة (المغني والشرح الكبير والمحلّى) يجزم مؤلّفُه بترجيحه بين المذاهب لا بتقرير مذهبه
+    (D-043: «نقلُ المغني لمذهب أحمد نصٌّ في المذهب» — والنقلُ يسمّي، فالقيدُ القديم يكفيه)، فيبقى موجّهُه كما كان."""
+    if not isinstance(src, dict):
+        return ""
+    roles = src.get("role") or []
+    m = src.get("madhhab")
+    return m if "madhhab_text" in roles and "comparative" not in roles and m in MADHHAB_AR else ""
+
+
+def is_taqrir_holder(holder) -> bool:
+    """قائلُ التقرير بأيّ رسمٍ أعاده النموذج (بلا شكلٍ أو بهمزةٍ أخرى)."""
+    return isinstance(holder, str) and normalize(holder).startswith(normalize("تقرير المؤلف"))
+
+
+def extract_prompt(*, title: str, text: str, taqrir: str = "") -> str:
+    """موجّهُ الاستخراج: القالبُ كما هو حرفاً، ويُدرج فيه نصُّ التقرير لمصدرٍ مذهبيٍّ وحده (D-202)."""
+    template = EXTRACT_PROMPT
+    if taqrir:
+        note = TAQRIR_NOTE.format(ar=MADHHAB_AR[taqrir], code=taqrir, holder=TAQRIR_HOLDER)
+        template = template.replace(TAQRIR_ANCHOR, note.replace("{", "{{").replace("}", "}}") + TAQRIR_ANCHOR, 1)
+    return template.format(title=title, madhhabs="|".join(MADHHABS), hukms="|".join(HUKMS),
+                           sababs="|".join(SABABS), text=text)
+
+
+def verify_prompt(*, title: str, excerpt: str, who: str, question: str, hukm: str, cond: str,
+                  taqrir: str = "") -> str:
+    """سؤالُ المدقّق عن قولٍ واحد: النسبةُ (‏`VERIFY_PROMPT` كما هو) أو التقريرُ الجازم لقول التقرير (D-202)."""
+    if taqrir:
+        return VERIFY_TAQRIR_PROMPT.format(title=title, ar=MADHHAB_AR[taqrir], excerpt=excerpt, question=question,
+                                           hukm=hukm, cond=cond)
+    return VERIFY_PROMPT.format(title=title, excerpt=excerpt, who=who, question=question, hukm=hukm, cond=cond)
+
+
 def batch_verdicts(ver, *, title: str, question: str, items: list[dict], tag: str) -> dict[str, tuple[dict, str]]:
-    """أحكامُ المحقّق على أقوال مسألةٍ في نداءٍ واحد: {معرّف: (الحكم، النموذج)}. ما غاب من الجواب لا يُخمَّن."""
+    """أحكامُ المحقّق على أقوال مسألةٍ في نداءٍ واحد: {معرّف: (الحكم، النموذج)}. ما غاب من الجواب لا يُخمَّن.
+
+    D-202: أقوالُ التقرير (‏`taqrir` في البند) تُسأل سؤالَها في نداءٍ مستقلّ بعد أقوال النسبة، فلا يتغيّر نداءٌ
+    لمسألةٍ لا تقرير فيها (كلُّ ما سوى كتب المذاهب)."""
+    out: dict[str, tuple[dict, str]] = {}
+    for group in ([it for it in items if not it.get("taqrir")], [it for it in items if it.get("taqrir")]):
+        out.update(_group_verdicts(ver, title=title, question=question, items=group))
+    return out
+
+
+def _group_verdicts(ver, *, title: str, question: str, items: list[dict]) -> dict[str, tuple[dict, str]]:
+    """المسارُ القديم حرفاً لمجموعةٍ من صنفٍ واحد (نسبةٍ أو تقرير)."""
     if not items:
         return {}
+    taq = items[0].get("taqrir") or ""
+    single_tag = "verify-taqrir" if taq else "verify"
+
+    def single(it: dict) -> tuple[dict, str]:
+        return ver.ask(verify_prompt(title=title, excerpt=it["shown"], who=it["who"], question=question,
+                                     hukm=it["hukm"], cond=it["cond_line"], taqrir=taq), tag=f"{single_tag}:{it['qid']}")
+
     if len(items) == 1:
         it = items[0]
-        v, vm = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=it["shown"], who=it["who"], question=question,
-                                             hukm=it["hukm"], cond=it["cond_line"]), tag=f"verify:{it['qid']}")
+        v, vm = single(it)
         return {it["qid"]: (v, vm)}
-    listed = "\n".join(f"[{it['qid']}] المقتطف: «{it['shown']}» — الدعوى: ينسب الكتاب إلى «{it['who']}» أن الحكم: "
-                        f"{it['hukm']}. {it['cond_line']}" for it in items)
+    if taq:
+        listed = "\n".join(f"[{it['qid']}] المقتطف: «{it['shown']}» — الدعوى: يقرّر المؤلّفُ لمذهبه أن الحكم: "
+                            f"{it['hukm']}. {it['cond_line']}" for it in items)
+        batch_prompt = VERIFY_TAQRIR_BATCH_PROMPT.format(title=title, ar=MADHHAB_AR[taq], question=question, items=listed)
+        batch_tag = f"verify-taqrir-batch:{items[0]['qid'].rsplit('.', 1)[0]}"
+    else:
+        listed = "\n".join(f"[{it['qid']}] المقتطف: «{it['shown']}» — الدعوى: ينسب الكتاب إلى «{it['who']}» أن الحكم: "
+                            f"{it['hukm']}. {it['cond_line']}" for it in items)
+        batch_prompt = VERIFY_BATCH_PROMPT.format(title=title, question=question, items=listed)
+        batch_tag = f"verify-batch:{items[0]['qid'].rsplit('.', 1)[0]}"
     out: dict[str, tuple[dict, str]] = {}
     try:
-        v, vm = ver.ask(VERIFY_BATCH_PROMPT.format(title=title, question=question, items=listed),
-                        tag=f"verify-batch:{items[0]['qid'].rsplit('.', 1)[0]}")
+        v, vm = ver.ask(batch_prompt, tag=batch_tag)
         got = v.get("verdicts") if isinstance(v, dict) else v if isinstance(v, list) else None
         for x in got or []:
             if isinstance(x, dict) and x.get("id") in {it["qid"] for it in items}:
@@ -98,9 +198,7 @@ def batch_verdicts(ver, *, title: str, question: str, items: list[dict], tag: st
         pass
     for it in items:   # ما غاب حكمُه يُسأل عنه وحده — لا يُخمَّن ولا يُهمل
         if it["qid"] not in out:
-            v, vm = ver.ask(VERIFY_PROMPT.format(title=title, excerpt=it["shown"], who=it["who"], question=question,
-                                                 hukm=it["hukm"], cond=it["cond_line"]), tag=f"verify:{it['qid']}")
-            out[it["qid"]] = (v, vm)
+            out[it["qid"]] = single(it)
     return out
 
 
@@ -288,6 +386,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
     src = next(json.loads(ln) for ln in (ROOT / "claims" / "common" / "sources.jsonl").read_text(encoding="utf-8").splitlines()
                if ln.strip() and json.loads(ln)["id"] == source_id)
     title = src["title"]
+    taq = taqrir_madhhab(src)   # D-202: "" لكلّ مصدرٍ غير مذهبيّ ⇒ الموجّهان كما كانا حرفاً
     pages: dict[int, list[dict]] = {}
     for s in segs:
         pages.setdefault(s["page"], []).append(s)
@@ -297,6 +396,9 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
     out_dir = ROOT / "claims" / pack
     out_dir.mkdir(parents=True, exist_ok=True)
     review = ROOT / "qa" / "review_queue.jsonl"
+    dup_log = ROOT / "qa" / DUPLICATES_LOG
+    # D-202: الأقوالُ القائمة من هذا المصدر في هذه الحزمة (قطعُ النطاقات الأخرى) — فارغٌ في الاستخراج الأوّل
+    existing = existing_attributions(out_dir, source_id)
     stats = {"masail": 0, "aqwal": 0, "snapped": 0, "rejected_excerpt": 0, "agreed": 0, "disputed": 0}
     # EXTRACT_SHARD="i/n": هذه العملية تأخذ القطع التي ترتيبها ≡ i (mod n) — للتوازي بلا تداخل
     shard, shards = (int(x) for x in os.environ.get("EXTRACT_SHARD", "0/1").split("/"))
@@ -318,8 +420,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
         t_chunk = time.monotonic()
         text = "\n\n".join(f"[صفحة {p}]\n" + "\n".join(s["text"] for s in pages[p]) for p in chunk)
         page_text = {p: "\n".join(s["text"] for s in pages[p]) for p in chunk}
-        draft, model = ext.ask(EXTRACT_PROMPT.format(title=title, madhhabs="|".join(MADHHABS), hukms="|".join(HUKMS),
-                                                     sababs="|".join(SABABS), text=text), tag=f"extract:{part}")
+        draft, model = ext.ask(extract_prompt(title=title, text=text, taqrir=taq), tag=f"extract:{part}")
         rows: list[dict] = []
         masail = draft.get("masail", []) if isinstance(draft, dict) else draft if isinstance(draft, list) else []
         # ⛔ التصادمُ داخل القطعة (قِيس 2026-09-29): `dedupe` يُبقي أوّلَ الكيانين بالمعرّف نفسه ويُسقط
@@ -332,6 +433,45 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 # مسألةٌ بلا عنوانٍ ولا سؤالٍ عربيّ (المسوّدةُ أخرجت {"key":"x"} فارغةً في p23 من الوضوء 2026-10-25):
                 # كان المعرّفُ اللاتينيُّ يصير عنوانَها فيحمّر حارسُ INV-11 — تُقيَّد ولا تُكتب
                 append(review, {"why": "مسألة بلا عنوان ولا سؤال (INV-11)", "page": chunk[0], "draft": m})
+                continue
+            # D-202: قولُ التقرير يُثبَّت قائلُه ومذهبُه من سجلّ المصدر لا من جواب النموذج؛ ثم تُلصق المقتطفاتُ مرّةً
+            #   واحدة، ويُعرف التكرارُ حتميّاً قبل أن يُكتب شيءٌ أو يُدفع ثمنُ تدقيقٍ (`attribution_key`):
+            #   (أ) قولان في المسألة نفسها بالموضع والنسبة والقيد أنفسها قولٌ واحد: يبقى المسمّى (الإمامُ باسمه) قبل
+            #       التقرير ثم الأوّلُ — ترتيبٌ مستقرّ لا يمسّ مصدراً بلا تقرير؛
+            #   (ب) ومسألةٌ كلُّ أقوالها الحيّة قائمةٌ بموضعها ونسبتها في قطعةٍ سابقةٍ من المصدر نفسه (نطاقٌ آخر) لا تُكتب:
+            #       قراءةٌ ثانيةٌ لم تأتِ بجديد؛ وإن أتت بقولٍ جديد كُتبت كاملةً (لا تُبتر معسكراتُها، INV-12)
+            #       وسُجّلت مرشّحةً للدمج (`curate`، سابقة D-107) — والمعرّفاتُ القائمة لا تُمسّ (INV-08).
+            drafts = [x for x in m.get("aqwal") or [] if isinstance(x, dict)]
+            for q in drafts:
+                if taq and is_taqrir_holder(q.get("holder")):
+                    q["madhhab"], q["holder"] = taq, TAQRIR_HOLDER
+            drafts.sort(key=lambda q: q.get("holder") == TAQRIR_HOLDER)
+            snaps: dict[int, tuple[int, str] | None] = {}
+            keys: dict[int, tuple] = {}
+            for i, q in enumerate(drafts):
+                if q.get("hukm") not in HUKMS:
+                    continue
+                snaps[i] = snap(q.get("excerpt", ""), page_text, q.get("page"))
+                if snaps[i]:
+                    key = attribution_key(locus_id(source_id, *snaps[i]),
+                                          q.get("madhhab") if q.get("madhhab") in MADHHABS else "other", q["hukm"],
+                                          q.get("holder"), bind(q.get("conditions") or {"const": True}, "x"))
+                    if key:
+                        keys[i] = key
+            twin: dict[int, int] = {}
+            first: dict[tuple, int] = {}
+            for i, key in keys.items():
+                if key in first:
+                    twin[i] = first[key]
+                else:
+                    first[key] = i
+            live = [i for i in snaps if i not in twin]
+            known = {i: existing[keys[i]] for i in live if i in keys and keys[i] in existing}
+            if live and len(known) == len(live):
+                stats["known_masail"] = stats.get("known_masail", 0) + 1
+                append(dup_log, {"why": "مسألةٌ أقوالُها كلُّها قائمةٌ بموضعها ونسبتها — لم تُكتب (D-202)",
+                                 "run": part, "key": m.get("key", ""), "question": m.get("question_ar", ""),
+                                 "existing": sorted({v for v in known.values()})})
                 continue
             base_mid = f"masala:{pack}.{tag}.{slug(m.get('key', ''))}"  # الصفحة تمنع تصادم المفاتيح بين القطع
             mid, dup = base_mid, 1
@@ -393,17 +533,25 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                     else:
                         append(review, {"why": SABAB_REJECTED, "masala": mid, "excerpt": shown_sb,
                                         "type": sb["type"], "verifier": sv, "model": svm})
+            if known:   # (ب) قراءةٌ جديدةٌ لمسألةٍ قائمة أتت بجديد: تُكتب كاملةً وتُسجَّل مرشّحةً للدمج
+                append(dup_log, {"why": "مسألةٌ في نطاقٍ جديد تشارك مسألةً قائمةً مواضعَ أقوالها — مرشّحةٌ للدمج (D-202)",
+                                 "run": part, "masala": mid, "existing": sorted({v for v in known.values()})})
             seen: dict[str, int] = {}
             pending: list[dict] = []
-            for q in (x for x in m.get("aqwal") or [] if isinstance(x, dict)):
+            for i, q in enumerate(drafts):
                 madhhab = q.get("madhhab") if q.get("madhhab") in MADHHABS else "other"
                 hukm = q.get("hukm") if q.get("hukm") in HUKMS else None
                 if not hukm:
                     continue
+                if i in twin:   # (أ) القولُ نفسُه مكرَّراً في المسألة نفسها: لا يُكتب ولا يستهلك رقماً
+                    stats["duplicate"] = stats.get("duplicate", 0) + 1
+                    append(dup_log, {"why": "قولٌ مكرّرٌ بموضعه ونسبته في المسألة نفسها — بقي الأوّل (D-202)",
+                                     "run": part, "masala": mid, "draft": q, "kept": drafts[twin[i]]})
+                    continue
                 n = seen[madhhab] = seen.get(madhhab, 0) + 1
                 qid = f"qawl:{mid[7:]}.{madhhab}" + (f".{n}" if n > 1 else "")
                 stats["aqwal"] += 1
-                snapped = snap(q.get("excerpt", ""), page_text, q.get("page"))
+                snapped = snaps.get(i)
                 if not snapped:
                     stats["rejected_excerpt"] += 1
                     append(review, {"why": "مقتطف غير موجود في النص (INV-01)", "qawl": qid, "draft": q, "model": model})
@@ -432,6 +580,8 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 pending.append({"qid": qid, "mid": mid, "madhhab": madhhab, "holder": q.get("holder") or "",
                                 "hukm": hukm, "cond": cond, "excerpt": excerpt, "page": page, "seg": seg,
                                 "shown": shown, "who": who,
+                                # D-202: قولُ التقرير يُسأل عنه المدقّقُ سؤالَه (الجزم بلا نسبةٍ إلى غير المذهب)
+                                "taqrir": taq if taq and madhhab == taq and q.get("holder") == TAQRIR_HOLDER else "",
                                 "cond_line": (f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")})
             # أقوالُ المسألة في نداءٍ واحد (وما غاب حكمُه يُسأل عنه وحده)
             verdicts = batch_verdicts(ver, title=title, question=m.get("question_ar", ""), items=pending,
@@ -553,7 +703,7 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
     who = holder or madhhab
     norm = normalize(excerpt)
     shown = literal(norm, seg.get("text", "")) or excerpt
-    lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{norm}".encode()).hexdigest()[:16]
+    lid = locus_id(source_id, page, excerpt)
     cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]  # دعوى لكل قول ولو اشتركا في المقتطف
     rows = [
         {"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
@@ -573,6 +723,60 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
         rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": table_scope or table_scope_of(qid, madhhab),
                      "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
     return rows
+
+
+def locus_id(source_id: str, page: int, excerpt: str) -> str:
+    """معرّفُ الموضع كما يكتبه `claim_rows`: المصدرُ والصفحةُ والمقتطفُ المطبَّع — فالمقتطفُ نفسُه موضعٌ واحد."""
+    return "loc:" + hashlib.sha1(f"{source_id}|{page}|{normalize(excerpt)}".encode()).hexdigest()[:16]
+
+
+def _cond_shape(cond) -> str | None:
+    """شكلُ القيد بلا نطاق القطعة: معرّفُ المتغيّر يُختصر إلى مفتاحه الأخير (‏`var:faraid.b194.radd` ⇐ `radd`)،
+    فيُقارَن قيدُ قراءتين للمسألة نفسها في نطاقين. والقيدُ المعطوبُ لا يطابق شيئاً."""
+    def strip(e):
+        if not isinstance(e, dict):
+            return e
+        if "var" in e:
+            return dict(e, var=str(e["var"]).rsplit(".", 1)[-1])
+        return {k: ([strip(x) for x in v] if isinstance(v, list) else strip(v)) for k, v in e.items()}
+    return None if cond is None else json.dumps(strip(cond), ensure_ascii=False, sort_keys=True, default=str)
+
+
+def attribution_key(lid: str, madhhab: str, hukm: str, holder: str | None, cond) -> tuple | None:
+    """مفتاحُ «القول نفسه من الموضع نفسه» (D-202) على سابقة التعاضد (`corroborate`): المذهبُ نفسُه والحكمُ نفسُه،
+    وصاحبُه نفسُه إن كان other — ومعها الموضعُ نفسُه والقيدُ نفسُه. ‏None لقيدٍ معطوب (لا يطابق شيئاً)."""
+    shape = _cond_shape(cond)
+    if shape is None:
+        return None
+    return (lid, madhhab, hukm, normalize(holder or "") if madhhab == "other" else "", shape)
+
+
+DUPLICATES_LOG = "extract_duplicates.jsonl"
+
+
+def existing_attributions(out_dir: Path, source_id: str) -> dict[tuple, tuple[str, str]]:
+    """{مفتاح النسبة: (القول، المسألة)} لأقوالٍ حيّةٍ في قطعٍ مكتوبةٍ من المصدر نفسه في الحزمة (D-202).
+
+    منه يُعرف أنّ القراءةَ في نطاقٍ جديد (`--scope=taqrir`) أعادت قولاً قائماً بموضعه ونسبته. المتقاعدُ
+    (دعوى أو مسألة) تاريخٌ لا يُعدّ قائماً، فقراءتُه الجديدة تُكتب."""
+    rows = []
+    for f in sorted(out_dir.glob(f"{slug(source_id.split(':', 1)[1])}.p*.jsonl")):
+        rows += [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    claims = {r["id"]: r for r in rows if r.get("entity") == "Claim"}
+    retired = {r["id"] for r in rows if r.get("entity") == "Masala" and r.get("status") == "retired"}
+    out: dict[tuple, tuple[str, str]] = {}
+    for q in (r for r in rows if r.get("entity") == "Qawl" and r.get("masala_id") not in retired):
+        ruling = q.get("ruling") or {}
+        for cid in q.get("claims", []):
+            k = claims.get(cid)
+            if not k or k.get("status") == "retired":
+                continue
+            for lid in k.get("locus_ids", []):
+                key = attribution_key(lid, q.get("madhhab"), ruling.get("hukm"), q.get("holder"),
+                                      ruling.get("conditions"))
+                if key:
+                    out.setdefault(key, (q["id"], q["masala_id"]))
+    return out
 
 
 def table_scope_of(qid: str, madhhab: str) -> str:
