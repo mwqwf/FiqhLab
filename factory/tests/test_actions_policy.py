@@ -213,7 +213,10 @@ class ChainPolicyTest(unittest.TestCase):
         c = c[:c.index("\n  exit 0\nfi\n")]
         self.assertIn('adjudicate pending "$PACK"', c)
         self.assertIn("printf 'step=critical\\npack=%s\\n'", c)
-        self.assertLess(c.index("audit_visual leaves"), c.index("adjudicate pending"))   # بعد المسار كلّه
+        self.assertLess(c.index("audit_visual leaves"), c.index('left=$(cd'))   # العدُّ بعد المسار كلّه
+        # D-197: لا تُطلق السلسلةُ شوطَ تحكيمٍ تالياً إن لم ينقص الطابور
+        self.assertLess(c.index("before_q=$("), c.index("python -m fiqhlab_factory.adjudicate \"$PACK\" --deadline"))
+        self.assertIn('[ "${left:-0}" -ge "${before_q:-0}" ]', c)
         wf = self.wf[self.wf.index("case \"$(val step)\" in"):]
         self.assertIn("critical)", wf)
         self.assertIn('-f step=critical -f pack="$(val pack)" -f chain="$next"', wf)
