@@ -237,6 +237,45 @@ class ScreenshotTest {
     @Test fun faraidReportHaml() = calc("faraid_report_haml", "ar", Madhhab.HANBALI, report = true,
         heirs = mapOf(Heir.WIFE to 1, Heir.FATHER to 1, Heir.MOTHER to 1, Heir.HAML to 1))
 
+    // ── حاسبةُ الزكاة الاحترافيّة (§ك · D-199): المدخلاتُ ثمّ التقرير — في بناء المطوّر بإنذار «تجريبي» ──
+
+    /** الحاسبةُ بحالٍ مبنيّة (أقسامٌ ومدخلات)، على وجه المدخلات أو التقرير؛ و`dev` كبناء المطوّر. */
+    private fun zakat(name: String, lang: String, report: Boolean, form: ZakatForm, shown: Set<ZakatKind>) {
+        captureRoboImage(file("${name}_$lang")) {
+            Screen(lang) { _, u ->
+                val state = remember { ZakatCalcState(form, shown).apply { showReport = report } }
+                ZakatScreen(u, dev = true, initial = state) {}
+            }
+        }
+    }
+
+    /** المدخلاتُ فارغة: عملةُ التقرير (منتقيها مفتوحاً بالأشيع)، والمذهب، والحول، و«أضف ما تملك»، وقسمُ النقد. */
+    @Config(qualifiers = "w411dp-h1350dp-xhdpi")
+    @Test fun zakatCalcEmpty() = zakat("zakat_calc_empty", "ar", false, ZakatForm(naqd = listOf(MablaghIn())), setOf(ZakatKind.NAQD))
+
+    /** المدخلاتُ مملوءة: نقدٌ بثلاث عملات وأسعارُ صرفها، وذهبٌ بالأونصة عيار 21 وحليٌّ بالألف، وسعرُ الفضّة، وغنمٌ وفطرة، والأوجهُ المؤثّرة. */
+    @Config(qualifiers = "w411dp-h5000dp-xhdpi")
+    @Test fun zakatCalcFilled() {
+        for (lang in listOf("ar", "en")) zakat("zakat_calc_filled", lang, false, ZAKAT_FILLED, ZAKAT_SHOWN)
+    }
+
+    /** التقرير: المجموعُ مقرَّباً مرّةً، ثمّ كلُّ صنفٍ بحاله وحوله ووعائه وخالصه وواجبه وأوجهه، ثمّ مقارنةُ المذاهب. */
+    @Config(qualifiers = "w411dp-h2700dp-xhdpi")
+    @Test fun zakatReport() {
+        for (lang in listOf("ar", "en")) zakat("zakat_report", lang, true, ZAKAT_FILLED, ZAKAT_SHOWN)
+    }
+
+    /** الناقصُ يُعلن بعينه: سعرُ صرف اليورو لم يُدخل، فلا يُخمَّن ولا يُجمع. */
+    @Config(qualifiers = "w411dp-h900dp-xhdpi")
+    @Test fun zakatReportNaqis() = zakat("zakat_report_naqis", "ar", true,
+        ZakatForm(umla = "USD", naqd = listOf(MablaghIn("2500", "EUR"), MablaghIn("4000"))), setOf(ZakatKind.NAQD))
+
+    /** بلا مذهب: المحرّكُ يطلب الوجهَ الموقوف بعينه (ذهبٌ عيار 18)، فيُبرز في «ما يتوقّف عليه الحساب». */
+    @Config(qualifiers = "w411dp-h1850dp-xhdpi")
+    @Test fun zakatCalcKhilaf() = zakat("zakat_calc_khilaf", "ar", false,
+        ZakatForm(umla = "EGP", naqd = listOf(MablaghIn("90000")), dhahab = listOf(QitaIn("100", naqawa = "18")), asarDhahab = MablaghIn("4200")),
+        setOf(ZakatKind.NAQD, ZakatKind.DHAHAB))
+
     /** سببُ الخلاف بمقتطف ابن رشد الحرفيّ ومصدره (عدسة الطالب). */
     @Config(qualifiers = "w411dp-h2000dp-xhdpi")
     @Test fun masalaSabab() {
@@ -303,5 +342,13 @@ class ScreenshotTest {
         const val SABAB_MASALA = "masala:faraid.b301.mirath_al_qatil"
         const val EXPLAIN_MASALA = "masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"
         val AMOUNT_HEIRS = mapOf(Heir.WIFE to 1, Heir.SON to 1, Heir.DAUGHTER to 2, Heir.FULL_BROTHER to 1)
+        val ZAKAT_SHOWN = setOf(ZakatKind.NAQD, ZakatKind.DHAHAB, ZakatKind.FIDDA, ZakatKind.ANAM, ZakatKind.FITR)
+        /** مالُ الحنابلة: ووزنا المثقال (4.25 غ) والدرهم (2.975 غ) اختيارٌ صريح، إذ لا قيمةَ لمذهبٍ فيهما. */
+        val ZAKAT_FILLED = ZakatForm(umla = "SAR", madhhab = app.fiqhlab.packs.zakat.Madhhab.HANBALI,
+            naqd = listOf(MablaghIn("20000"), MablaghIn("1000", "USD"), MablaghIn("500", "EUR")),
+            sarf = mapOf("USD" to "3.75", "EUR" to "4.1"),
+            dhahab = listOf(QitaIn("4", app.fiqhlab.packs.zakat.WahdaWazn.OUNCE_TROY, "21"), QitaIn("30", naqawa = "750", bilAlf = true, huliy = true)),
+            asarDhahab = MablaghIn("300"), asarFidda = MablaghIn("3.2"), ghanam = AnamIn("45"), nufus = "5",
+            awjuh = mapOf("zakat.mithqal_grams" to "G4_25", "zakat.dirham_grams" to "G2_975"))
     }
 }

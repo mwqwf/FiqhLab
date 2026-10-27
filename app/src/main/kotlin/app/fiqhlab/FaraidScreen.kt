@@ -82,7 +82,7 @@ fun keyResolver(ctx: Context): Tr {
     }
     return { key, args ->
         val resolved = args.map { a ->
-            if (a.startsWith("faraid_") || a.startsWith("madhhab_")) a.split(',').joinToString("، ") { one(it) } else a
+            if (a.startsWith("faraid_") || a.startsWith("madhhab_") || a.startsWith("zakat_")) a.split(',').joinToString("، ") { one(it) } else a
         }
         val id = ctx.resources.getIdentifier(key, "string", ctx.packageName)
         if (id != 0) ctx.getString(id, *resolved.toTypedArray()) else key
