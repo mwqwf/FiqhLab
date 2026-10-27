@@ -438,6 +438,10 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 print(f"⏱ المهلة {int(deadline)}ث: توقّفٌ نظيفٌ قبل {part} (أطول قطعة {int(max(durations))}ث)", flush=True)
                 break
         t_chunk = time.monotonic()
+        # D-212: بنودُ الطابور تُحبس حتى تُكتب القطعة: شطرٌ قُطع في منتصف قطعته (429 ⇒ `Exhausted`) كان يترك
+        #   في الطابور بنوداً لأقوالٍ لم تُكتب قطّ، فإذا أُعيدت القطعةُ بمعرّفاتٍ أخرى صارت يتيمةً فأحمرَ الفحص.
+        chunk_review: list[dict] = []
+        rq = chunk_review.append
         text = "\n\n".join(f"[صفحة {p}]\n" + "\n".join(s["text"] for s in pages[p]) for p in chunk)
         page_text = {p: "\n".join(s["text"] for s in pages[p]) for p in chunk}
         draft, model = ext.ask(extract_prompt(title=title, text=text, taqrir=taq), tag=f"extract:{part}")
@@ -452,7 +456,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
             if not (m.get("title_ar") or m.get("question_ar")):
                 # مسألةٌ بلا عنوانٍ ولا سؤالٍ عربيّ (المسوّدةُ أخرجت {"key":"x"} فارغةً في p23 من الوضوء 2026-10-25):
                 # كان المعرّفُ اللاتينيُّ يصير عنوانَها فيحمّر حارسُ INV-11 — تُقيَّد ولا تُكتب
-                append(review, {"why": "مسألة بلا عنوان ولا سؤال (INV-11)", "page": chunk[0], "draft": m})
+                rq({"why": "مسألة بلا عنوان ولا سؤال (INV-11)", "page": chunk[0], "draft": m})
                 continue
             # D-202: قولُ التقرير يُثبَّت قائلُه ومذهبُه من سجلّ المصدر لا من جواب النموذج؛ ثم تُلصق المقتطفاتُ مرّةً
             #   واحدة، ويُعرف التكرارُ حتميّاً قبل أن يُكتب شيءٌ أو يُدفع ثمنُ تدقيقٍ (`attribution_key`):
@@ -510,7 +514,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 if not (v.get("ar") or v.get("en")):
                     # متغيّرٌ بلا اسمٍ بأيّ لغة (وقع في p15/p17 من الوضوء 2026-10-25): لا يُعلَن، فأقوالُه
                     # تُقيَّد «شرطاً يقرأ متغيّراً ليس من المسألة» ويسمّيه الإصلاحُ (D-045) لا الاستخراج
-                    append(review, {"why": "متغيّر بلا اسم (INV-11)", "masala": f"masala:{pack}.{tag}.{slug(m.get('key', ''))}",
+                    rq({"why": "متغيّر بلا اسم (INV-11)", "masala": f"masala:{pack}.{tag}.{slug(m.get('key', ''))}",
                                     "draft": v})
                     continue
                 vid = f"var:{pack}.{tag}.{slug(v.get('key', ''))}"  # نطاق القطعة
@@ -542,7 +546,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 got = snap(sb.get("excerpt", ""), page_text, sb.get("page"))
                 sseg = next((sg for sg in pages[got[0]] if got[1] in normalize(sg["text"])), None) if got else None
                 if not sseg:
-                    append(review, {"why": "مقتطف سبب الخلاف غير موجود في النص (INV-01)", "masala": mid, "draft": sb})
+                    rq({"why": "مقتطف سبب الخلاف غير موجود في النص (INV-01)", "masala": mid, "draft": sb})
                 else:
                     shown_sb = literal(got[1], sseg["text"]) or got[1]
                     ok, sv, svm = judge(ver, title=title, excerpt=shown_sb, question=m.get("question_ar", ""),
@@ -553,7 +557,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                                            path=sseg["path"], source_id=source_id, model=model,
                                            version="m3.v1", run=part, vmodel=svm)
                     else:
-                        append(review, {"why": SABAB_REJECTED, "masala": mid, "excerpt": shown_sb,
+                        rq({"why": SABAB_REJECTED, "masala": mid, "excerpt": shown_sb,
                                         "type": sb["type"], "verifier": sv, "model": svm})
             if known:   # (ب) قراءةٌ جديدةٌ لمسألةٍ قائمة أتت بجديد: تُكتب كاملةً وتُسجَّل مرشّحةً للدمج
                 append(dup_log, {"why": "مسألةٌ في نطاقٍ جديد تشارك مسألةً قائمةً مواضعَ أقوالها — مرشّحةٌ للدمج (D-202)",
@@ -576,13 +580,13 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 snapped = snaps.get(i)
                 if not snapped:
                     stats["rejected_excerpt"] += 1
-                    append(review, {"why": "مقتطف غير موجود في النص (INV-01)", "qawl": qid, "draft": q, "model": model})
+                    rq({"why": "مقتطف غير موجود في النص (INV-01)", "qawl": qid, "draft": q, "model": model})
                     continue
                 page, excerpt = snapped
                 seg = next((sg for sg in pages[page] if excerpt in normalize(sg["text"])), None)
                 if seg is None:  # المقتطف يعبر حدّ مقطعين (عنوان بينهما): لا موضع واحد له
                     stats["rejected_excerpt"] += 1
-                    append(review, {"why": "مقتطف يعبر عنواناً", "qawl": qid, "excerpt": excerpt})
+                    rq({"why": "مقتطف يعبر عنواناً", "qawl": qid, "excerpt": excerpt})
                     continue
                 stats["snapped"] += 1
                 shown = literal(excerpt, seg["text"]) or excerpt   # المقتطف بنصّ الطبعة لا بتطبيعه
@@ -591,7 +595,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 if cond is None or not expr_vars(cond) <= set(var_ids):
                     # يُسمّى المتغيّر الغريب بنصّه: «شرطٌ غريب» بلا اسمٍ لا يُعالَج
                     stray = sorted(expr_vars(cond) - set(var_ids)) if cond is not None else []
-                    append(review, {"why": "شرط يقرأ متغيّراً ليس من المسألة", "qawl": qid,
+                    rq({"why": "شرط يقرأ متغيّراً ليس من المسألة", "qawl": qid,
                                     "stray_vars": stray, "masala_vars": sorted(var_ids),
                                     "variables_shape": variables_shape, "draft": q})
                     stats["rejected_excerpt"] += 1
@@ -620,9 +624,11 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                                    seg=it["seg"], source_id=source_id, model=model, run=part, vmodel=vmodel,
                                    verdict=verdict)
                 if not agree:
-                    append(review, {"why": "النموذج الثاني لم يوافق", "qawl": it["qid"], "excerpt": it["shown"],
+                    rq({"why": "النموذج الثاني لم يوافق", "qawl": it["qid"], "excerpt": it["shown"],
                                     "verifier": verdict, "model": vmodel})
         out_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in dedupe(rows)), encoding="utf-8")
+        for r in chunk_review:      # D-212: بعد كتابة القطعة لا قبلها
+            append(review, r)
         durations.append(time.monotonic() - t_chunk)
         print(f"✓ {part}: {stats}", flush=True)
     stats["remaining"] = remaining(pack, source_id, kitab, per_chunk, scope, leaves)
