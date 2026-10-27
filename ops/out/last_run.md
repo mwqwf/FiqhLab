@@ -1,4 +1,4 @@
-# خلاصةُ شوط 2026-10-27 11:10Z — الخطوة: books
+# خلاصةُ شوط 2026-10-27 11:40Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
 - (1ج) خطّ كتب المذاهب
@@ -10,23 +10,21 @@
 ```
 وسمٌ آليٌّ للخلاف داخل المذهب (faraid): 0 قولاً
 ```
-- الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
+- لا كتابَ معلّقاً — السلسلةُ تنتقل إلى استخراج: pack=zakat kitab=كتاب الزكاة remaining=15 
 سجلّ الكتب:
 ```
 ✓ books.json: 8 كتاباً بلا خطأ شكل
-2026-10-27 11:10 بدء hashiyat-al-bajuri-shanshuri: الأوراق 0–217 من AAlexandrina-101583
-2026-10-27 11:10 hashiyat-al-bajuri-shanshuri: قُرئ 218 من 218 ورقة (هذا الشوط: 0)
+2026-10-27 11:40 بدء hashiyat-al-bajuri-shanshuri: الأوراق 0–217 من AAlexandrina-101583
+2026-10-27 11:41 hashiyat-al-bajuri-shanshuri: قُرئ 218 من 218 ورقة (هذا الشوط: 0)
 ✓ hashiyat-al-bajuri-shanshuri.jsonl: 218 صفحة ← 370 مقطعاً · 1 كتاباً
-✓ hashiyat_al_bajuri_shanshuri.p183: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p188: {'masail': 5, 'aqwal': 12, 'snapped': 11, 'rejected_excerpt': 4, 'agreed': 6, 'disputed': 2}
-✓ hashiyat_al_bajuri_shanshuri.p195: {'masail': 9, 'aqwal': 23, 'snapped': 22, 'rejected_excerpt': 8, 'agreed': 11, 'disputed': 4}
-✓ hashiyat_al_bajuri_shanshuri.p203: {'masail': 12, 'aqwal': 31, 'snapped': 22, 'rejected_excerpt': 16, 'agreed': 11, 'disputed': 4}
-✓ hashiyat_al_bajuri_shanshuri.p208: {'masail': 15, 'aqwal': 38, 'snapped': 26, 'rejected_excerpt': 19, 'agreed': 14, 'disputed': 5}
-⏱ المهلة 2339ث: توقّفٌ نظيفٌ قبل hashiyat_al_bajuri_shanshuri.p212 (أطول قطعة 692ث)
-تبقّى من كتاب الفرائض: 3 قطعة
-{'masail': 15, 'aqwal': 38, 'snapped': 26, 'rejected_excerpt': 19, 'agreed': 14, 'disputed': 5, 'remaining': 3}
-2026-10-27 11:38 hashiyat-al-bajuri-shanshuri: استُخرج 5 قطعة وبقي 3 — يُستأنف في الشوط التالي
-2026-10-27 11:38 ==== انتهى خط الكتب
+✓ hashiyat_al_bajuri_shanshuri.p212: {'masail': 4, 'aqwal': 7, 'snapped': 5, 'rejected_excerpt': 2, 'agreed': 5, 'disputed': 0}
+✓ hashiyat_al_bajuri_shanshuri.p218: {'masail': 4, 'aqwal': 7, 'snapped': 5, 'rejected_excerpt': 2, 'agreed': 5, 'disputed': 0}
+✓ hashiyat_al_bajuri_shanshuri.p225: {'masail': 7, 'aqwal': 11, 'snapped': 9, 'rejected_excerpt': 2, 'agreed': 9, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+{'masail': 7, 'aqwal': 11, 'snapped': 9, 'rejected_excerpt': 2, 'agreed': 9, 'disputed': 0, 'remaining': 0}
+✓ وُسم منجزاً: hashiyat-al-bajuri-shanshuri
+2026-10-27 11:57 hashiyat-al-bajuri-shanshuri: أُدخل المخزن واستُخرج بابه كلُّه (370 مقطعاً من «كتاب الفرائض» · 3 قطعة في هذا الشوط)
+2026-10-27 11:57 ==== انتهى خط الكتب
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
