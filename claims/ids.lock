@@ -62,6 +62,7 @@ claim:049f82029d6c36c2
 claim:04b0f9f32cd20e0f
 claim:04bf41020224e00a
 claim:050ae603c1c43630
+claim:050df5dbf5784356
 claim:050e85624d5a34e2
 claim:0528baeedca52082
 claim:05486952b38c3442
@@ -296,6 +297,7 @@ claim:193dc17f82965be2
 claim:195c5662301107ec
 claim:19a3e030d7ca4a12
 claim:19b7813f8c498cd3
+claim:19c8dfbf88246a7c
 claim:19e1829706db1403
 claim:19f3d1bf2cf84637
 claim:1a007ededf0fd40f
@@ -478,6 +480,7 @@ claim:2b541d75d1163d80
 claim:2bba2a84d74c15bd
 claim:2bc944188022cbaf
 claim:2bf5c461d547ed75
+claim:2bf641c3dd032556
 claim:2c2e3f0aced92b27
 claim:2c376e7ae3e8105b
 claim:2c441fd2d6a26863
@@ -592,6 +595,7 @@ claim:368862da8694dda8
 claim:369102de1154f2a1
 claim:369b03c2af007ab9
 claim:36a3bb065a61e2ef
+claim:36a5064904fd58bb
 claim:36c604eb50a416ca
 claim:372f79bbee096a08
 claim:373a2ed571921a88
@@ -634,6 +638,7 @@ claim:39e944a0c9bfbd49
 claim:39edc0f39fc9a46a
 claim:39ef97ec75060748
 claim:39fbf3c20975009e
+claim:3a0d94bebf0e2cd7
 claim:3a11ba4dfda2ac32
 claim:3a341450f3149225
 claim:3a38048ebf63631c
@@ -647,6 +652,7 @@ claim:3b77c91b877cb958
 claim:3b8fd3e6e0d74b14
 claim:3b9e4d2d7b330e68
 claim:3bdda60faeb1e35a
+claim:3be0cdee652ac13f
 claim:3bf44ee273e34d83
 claim:3bfc0079486c8430
 claim:3c0617abf3c7f0e0
@@ -831,6 +837,7 @@ claim:4b9ad6cc8101478d
 claim:4bac7b39747dad85
 claim:4bcfc9272961aa0c
 claim:4bdb808b2af570d8
+claim:4bfe50f82aae1c10
 claim:4c04216f5c6d42ba
 claim:4c05c1b1d69e1fa9
 claim:4c1149412c844dad
@@ -1057,6 +1064,7 @@ claim:5e99a7bfa79a0d44
 claim:5ec6407a8f64affd
 claim:5ed8991db4a339af
 claim:5f1d8f72d8e68133
+claim:5f265b3c1c0e6f15
 claim:5f2f0ae80a087e63
 claim:5f511d187cd2438f
 claim:5f61cfcbd1bc1a76
@@ -1163,6 +1171,7 @@ claim:68d4fea99329b5f8
 claim:68eadfe9b12ef5ac
 claim:6905e9f4d533d4a2
 claim:690fc59d89d76a5d
+claim:691177e977ead535
 claim:69818c1754e97e0e
 claim:6988a99c0d6acec5
 claim:69c86f5f135e95c7
@@ -1594,6 +1603,7 @@ claim:8e0c8cedd9def654
 claim:8e23d81ffa2755e3
 claim:8e545776ea381990
 claim:8e737bce26c4cc08
+claim:8e89708b39c06471
 claim:8e8dd38f7855d6cd
 claim:8eb9edb179d4ed24
 claim:8ec05004a1353d32
@@ -1651,6 +1661,7 @@ claim:931001d16e90383d
 claim:932bb4e219ade8e0
 claim:933d4b3e8369de9a
 claim:93787945c46c2b90
+claim:9398443ad9acebed
 claim:9399e367ec473c11
 claim:939eb4595a538ea0
 claim:93c29c82905f5e52
@@ -1767,6 +1778,7 @@ claim:9da097af2ca0a935
 claim:9dc2fa5cbe64d0aa
 claim:9de1d27c371182c5
 claim:9e44b598a2a433c8
+claim:9e510997bfb02992
 claim:9e5266253fbe3b34
 claim:9e5c08a6078cc4dd
 claim:9e62ffb816792ebf
@@ -1872,6 +1884,7 @@ claim:a67ee6f5de93c96e
 claim:a6d640604a0785c0
 claim:a6db03370fe5b926
 claim:a6fced740855c996
+claim:a6ffc614f5632941
 claim:a76b97c3f81636f5
 claim:a77bddbfbcad25b5
 claim:a77c0ad155cc7895
@@ -1914,6 +1927,7 @@ claim:aa60ba854bc37a5c
 claim:aabe802b9a7efeeb
 claim:aade0e4552c98d65
 claim:aaf519659a54e77b
+claim:ab2898352c214545
 claim:ab444354ff04fd33
 claim:ab45f03c10c6d69f
 claim:ab86960bb264e691
@@ -2351,6 +2365,7 @@ claim:cf2f464f8b22fb7b
 claim:cf664e6794673423
 claim:cf7ba41696d1d1a9
 claim:cf8a50827e8fbeb7
+claim:cf8f21c617f7f824
 claim:cfc79860e9f47e20
 claim:cfd8268043252c8e
 claim:d04d0f96701b3daf
@@ -2421,6 +2436,7 @@ claim:d646a4dc14e44b35
 claim:d6bc82b63670abb3
 claim:d6d11808a08914e0
 claim:d73dad9ff6685785
+claim:d742a8ff79c2cf5d
 claim:d74ce95b424a0bd7
 claim:d76fe429ddcbde45
 claim:d7864ab63d18c486
@@ -2524,6 +2540,7 @@ claim:e03118fc55abbd5a
 claim:e033317ba8db4b29
 claim:e04733dd72680943
 claim:e04b534194bedeea
+claim:e05b59e7059c7e2d
 claim:e060cf244e5f7db5
 claim:e08e5078a43571a5
 claim:e097e106f03ddd08
@@ -3101,6 +3118,7 @@ loc:0fd2e3753d168206
 loc:0ffc71af28445c31
 loc:1019e0ba8b0cd191
 loc:10305c3d58431bd1
+loc:103174852b9df50d
 loc:1042ebf81953b1fb
 loc:10444748b012a3a1
 loc:1072f8aed1036597
@@ -3225,11 +3243,13 @@ loc:1ede072f24d0c80a
 loc:1ee12c5d61d7f1be
 loc:1f10f8205064d886
 loc:1f175e9dba87b5d0
+loc:1f287d5a81c66122
 loc:1f2f4fb23e57d63d
 loc:1f589618f4097e01
 loc:1f9e4a9a5131a01a
 loc:1fa9c878c82dd6a3
 loc:1fbffd068dfc25f2
+loc:1fcb549c414bb9ab
 loc:200a63f9de0f3357
 loc:20529e035def17e2
 loc:206b927c32cb848b
@@ -3813,6 +3833,7 @@ loc:643ff10a115d92ee
 loc:646a7b0c3d87d89c
 loc:647ce1688092c669
 loc:64ad84e5c326c818
+loc:64b7b96ef14634b1
 loc:64d9cc93c5f505d0
 loc:64ecf172be15ac2a
 loc:651ee038fe28d40f
@@ -4232,6 +4253,7 @@ loc:9245c8c6891673d3
 loc:925e5a7ee6664f55
 loc:9266dc2fb3f87e8c
 loc:92aec2a9ecdcd5c9
+loc:92b5232a04155eae
 loc:933acd24e033a041
 loc:93a9d9cefee8cf07
 loc:93be68fe06f88b3a
@@ -4259,6 +4281,7 @@ loc:967618992a93d95a
 loc:96a9c3011332767d
 loc:97050ff437cc0d91
 loc:970c4132a9d1d09c
+loc:971af1ccfbfd8a17
 loc:9723918b3a442af0
 loc:972c9f13dd4e478e
 loc:97a9555b9f3971c9
@@ -4267,6 +4290,7 @@ loc:97cebbbd60517a0b
 loc:97d8e137fb34691e
 loc:98208b95b5dfd71b
 loc:9823768e10db73c4
+loc:985ba26c8f813d8f
 loc:9880426b36d5ed18
 loc:989c99adf1cf3fe9
 loc:98a859ff98cf051b
@@ -4327,6 +4351,7 @@ loc:9f4859462913eac7
 loc:9f86a16527655274
 loc:9fbbfc7ad9ff4b39
 loc:9fed67938a675619
+loc:a03a368de04f8ab1
 loc:a08583eb943b0a4b
 loc:a0ece5a458cc3a37
 loc:a0ee33aae44a59d2
@@ -4433,6 +4458,7 @@ loc:ae1434f630ab5210
 loc:ae3c1d1299bb1574
 loc:ae3d6e9eb07b5ca6
 loc:ae3dec7c7caaa440
+loc:ae4bd616d4e7db67
 loc:ae517507d8843738
 loc:ae5350cc87cccbe9
 loc:ae54574451b4f067
@@ -4444,6 +4470,7 @@ loc:af03cb9056533247
 loc:af0aa4e7f09df669
 loc:af0b919c6f01cfe8
 loc:af161b82075c8af7
+loc:af2a78668b139665
 loc:af5cee47b720e68a
 loc:af6b36c4463eb1b3
 loc:af82e4b006b1020f
@@ -4603,6 +4630,7 @@ loc:c30a41c8e8de314f
 loc:c325cdbd122bd477
 loc:c326569fc578a809
 loc:c34668823cebbe0b
+loc:c3715ba2a813c390
 loc:c3a7db0a9d990b15
 loc:c3ac7f920961d4b1
 loc:c3c6cd9259fd4c7c
@@ -4704,6 +4732,7 @@ loc:ce16a585df348603
 loc:ce1b578d1722e41d
 loc:ce1cd0eef36aa515
 loc:ce406d083e252ba5
+loc:ce44eed541b6380b
 loc:ce51db795c63dcd5
 loc:ce52db56d7551858
 loc:ce62433db28cb5ef
@@ -4749,6 +4778,7 @@ loc:d2facaad85c59790
 loc:d31606db5d9d8d35
 loc:d31b7f7558b71d9e
 loc:d31ea40059c632c6
+loc:d33de0de493b06d8
 loc:d33fb2b908b02720
 loc:d3467a2e53443db3
 loc:d36e2aee3a81ca97
@@ -4817,6 +4847,7 @@ loc:daadcbd5acb28c6d
 loc:dac590e78837f0c6
 loc:daf0e0301040a3d6
 loc:db0a5fbec6a8ecf8
+loc:db112fe0c1cdfe04
 loc:db30cf0b152808ea
 loc:db32a21e236f965a
 loc:db414eee3aa931be
@@ -4840,6 +4871,7 @@ loc:dccd81f1e6913bbd
 loc:dd390e1263a3d859
 loc:dd621b5d0ae912f8
 loc:dda9b5369f94550d
+loc:ddbd9dbc99df89a2
 loc:ddf56b2c099dbdb9
 loc:ddf78339a26fe3d6
 loc:de2af20ed581da79
@@ -5119,7 +5151,9 @@ loc:fa2df6ef12d867eb
 loc:fa521dfda22ba90c
 loc:fa54ea6c7ec2cc2b
 loc:fae4da3de6bdbbfc
+loc:fb536c9ae5ddce8f
 loc:fb90abcf78da19ec
+loc:fbaa22d79955c780
 loc:fc15a6d8976d2dc9
 loc:fc4ae3d7a8d00681
 loc:fc79b1c36a409d7e
@@ -6015,6 +6049,11 @@ masala:zakat.b229zakat.zakat_death_after_obligation
 masala:zakat.b229zakat.zakat_jewelry
 masala:zakat.b229zakat.zakat_loss_before_ability
 masala:zakat.b229zakat.zakat_refuser_ruling
+masala:zakat.b231zakat.zakat_honey
+masala:zakat.b231zakat.zakat_horses
+masala:zakat.b231zakat.zakat_huli_kiraa
+masala:zakat.b231zakat.zakat_non_saimah_livestock
+masala:zakat.b231zakat.zakat_plant_types
 qaida:faraid.3b3e4b693742
 qaida:faraid.dfa245d984e5
 qawl:faraid.b10.fard_albint_alalwahida.other
@@ -8520,6 +8559,21 @@ qawl:zakat.b229zakat.zakat_loss_before_ability.other.2
 qawl:zakat.b229zakat.zakat_refuser_ruling.other
 qawl:zakat.b229zakat.zakat_refuser_ruling.other.2
 qawl:zakat.b229zakat.zakat_refuser_ruling.other.3
+qawl:zakat.b231zakat.zakat_honey.other
+qawl:zakat.b231zakat.zakat_honey.other.2
+qawl:zakat.b231zakat.zakat_horses.hanafi
+qawl:zakat.b231zakat.zakat_horses.other
+qawl:zakat.b231zakat.zakat_horses.other.2
+qawl:zakat.b231zakat.zakat_horses.other.3
+qawl:zakat.b231zakat.zakat_huli_kiraa.maliki
+qawl:zakat.b231zakat.zakat_huli_kiraa.maliki.2
+qawl:zakat.b231zakat.zakat_non_saimah_livestock.maliki
+qawl:zakat.b231zakat.zakat_non_saimah_livestock.other
+qawl:zakat.b231zakat.zakat_non_saimah_livestock.zahiri
+qawl:zakat.b231zakat.zakat_non_saimah_livestock.zahiri.2
+qawl:zakat.b231zakat.zakat_plant_types.hanafi
+qawl:zakat.b231zakat.zakat_plant_types.maliki
+qawl:zakat.b231zakat.zakat_plant_types.other
 sabab:faraid.b139.use_homonym_multiple_meanings
 sabab:faraid.b231.hajb_umm_by_two_siblings
 sabab:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn
@@ -8653,6 +8707,8 @@ sabab:salah.b97salaha.qiraat_basmalah_fil_salah
 sabab:salah.b99salaha.dhikr_in_ruku_and_sujud
 sabab:salah.b99salaha.qiraah_in_ruku_and_sujud
 sabab:salah.b9wudu.takrir_masah_al_ras
+sabab:zakat.b231zakat.zakat_honey
+sabab:zakat.b231zakat.zakat_horses
 src:al-ikhtiyarat-al-fiqhiyya
 src:al-insaf
 src:al-kharshi
@@ -15575,6 +15631,52 @@ text:zakat.b229zakat.zakat_refuser_ruling.q.ar
 text:zakat.b229zakat.zakat_refuser_ruling.q.en
 text:zakat.b229zakat.zakat_refuser_ruling.title.ar
 text:zakat.b229zakat.zakat_refuser_ruling.title.en
+text:zakat.b231zakat.crop_nature.name.ar
+text:zakat.b231zakat.crop_nature.name.en
+text:zakat.b231zakat.crop_nature.name.value.all_earth_produce.ar
+text:zakat.b231zakat.crop_nature.name.value.all_earth_produce.en
+text:zakat.b231zakat.crop_nature.name.value.four_crops_only.ar
+text:zakat.b231zakat.crop_nature.name.value.four_crops_only.en
+text:zakat.b231zakat.crop_nature.name.value.stored_nourishing.ar
+text:zakat.b231zakat.crop_nature.name.value.stored_nourishing.en
+text:zakat.b231zakat.intended_for_breeding.name.ar
+text:zakat.b231zakat.intended_for_breeding.name.en
+text:zakat.b231zakat.is_for_rent.name.ar
+text:zakat.b231zakat.is_for_rent.name.en
+text:zakat.b231zakat.is_male_and_female.name.ar
+text:zakat.b231zakat.is_male_and_female.name.en
+text:zakat.b231zakat.is_sa_imah.name.ar
+text:zakat.b231zakat.is_sa_imah.name.en
+text:zakat.b231zakat.livestock_type.name.ar
+text:zakat.b231zakat.livestock_type.name.en
+text:zakat.b231zakat.livestock_type.name.value.all_three.ar
+text:zakat.b231zakat.livestock_type.name.value.all_three.en
+text:zakat.b231zakat.livestock_type.name.value.camels_and_sheep.ar
+text:zakat.b231zakat.livestock_type.name.value.camels_and_sheep.en
+text:zakat.b231zakat.livestock_type.name.value.cattle.ar
+text:zakat.b231zakat.livestock_type.name.value.cattle.en
+text:zakat.b231zakat.zakat_honey.q.ar
+text:zakat.b231zakat.zakat_honey.q.en
+text:zakat.b231zakat.zakat_honey.title.ar
+text:zakat.b231zakat.zakat_honey.title.en
+text:zakat.b231zakat.zakat_horses.q.ar
+text:zakat.b231zakat.zakat_horses.q.en
+text:zakat.b231zakat.zakat_horses.title.ar
+text:zakat.b231zakat.zakat_horses.title.en
+text:zakat.b231zakat.zakat_huli_kiraa.q.ar
+text:zakat.b231zakat.zakat_huli_kiraa.q.en
+text:zakat.b231zakat.zakat_huli_kiraa.title.ar
+text:zakat.b231zakat.zakat_huli_kiraa.title.en
+text:zakat.b231zakat.zakat_non_saimah_livestock.is_sa_imah.name.ar
+text:zakat.b231zakat.zakat_non_saimah_livestock.is_sa_imah.name.en
+text:zakat.b231zakat.zakat_non_saimah_livestock.q.ar
+text:zakat.b231zakat.zakat_non_saimah_livestock.q.en
+text:zakat.b231zakat.zakat_non_saimah_livestock.title.ar
+text:zakat.b231zakat.zakat_non_saimah_livestock.title.en
+text:zakat.b231zakat.zakat_plant_types.q.ar
+text:zakat.b231zakat.zakat_plant_types.q.en
+text:zakat.b231zakat.zakat_plant_types.title.ar
+text:zakat.b231zakat.zakat_plant_types.title.en
 var:faraid.b10.bint_count
 var:faraid.b10.has_banat_ibn
 var:faraid.b10.has_female_degree
@@ -16359,3 +16461,10 @@ var:zakat.b227zakat.din_origin
 var:zakat.b227zakat.tafrit
 var:zakat.b229zakat.has_wasiyya
 var:zakat.b229zakat.loss_timing
+var:zakat.b231zakat.crop_nature
+var:zakat.b231zakat.intended_for_breeding
+var:zakat.b231zakat.is_for_rent
+var:zakat.b231zakat.is_male_and_female
+var:zakat.b231zakat.is_sa_imah
+var:zakat.b231zakat.livestock_type
+var:zakat.b231zakat.zakat_non_saimah_livestock.is_sa_imah
