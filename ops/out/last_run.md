@@ -1,7 +1,9 @@
-# خلاصةُ شوط 2026-10-27 16:46Z — الخطوة: repair
+# خلاصةُ شوط 2026-10-27 16:46Z — الخطوة: extract
 
-- ==== بدء خط الإنتاج السحابيّ (الخطوة: repair)
-- → timeout --signal=INT --kill-after=20 2520 python -m fiqhlab_factory.repair zakat --deadline=2100
+- ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
+- (1) استخراج src:al-muhadhdhab > كتاب الفرائض (حزمة faraid) على 3 شطر
+- انتهى الاستخراج — قطع src:al-muhadhdhab في faraid: 4
+- → python -m fiqhlab_factory.repair values faraid
 ```
 ✓ masala:zakat.b237zakat.ijma_nisab_alibl: أُعلن 1 متغيّراً، وأُصلح 0 قولاً
 ✓ masala:zakat.b237zakat.zakat_alibl_above_120: أُعلن 1 متغيّراً، وأُصلح 0 قولاً
@@ -11,12 +13,40 @@
 ```
 - → python -m fiqhlab_factory.trust --reindex
 ```
-✓ أُعيد احتساب الرتب: {'R1': 2133, 'R3': 193, 'R0': 446, 'R2': 46} — وتغيّر 9 قولاً في 6 ملفاً
+وسمٌ آليٌّ للخلاف داخل المذهب (faraid): 0 قولاً
+```
+- الشوطُ التالي في السلسلة: kitab=كتاب الفرائض remaining=7 
+شطر 0:
+```
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/extract.py", line 172, in single
+    return ver.ask(verify_prompt(title=title, excerpt=it["shown"], who=it["who"], question=question,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/llm.py", line 286, in ask
+    raise Exhausted("نفدت المفاتيح أو النماذج" + (f" — {detail}" if detail else ""))
+fiqhlab_factory.llm.Exhausted: نفدت المفاتيح أو النماذج — gemma-4-26b-a4b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · gemma-4-31b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · github:deepseek/DeepSeek-V3-0324: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:microsoft/Phi-4: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:xai/grok-3-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK
+```
+شطر 1:
+```
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/extract.py", line 172, in single
+    return ver.ask(verify_prompt(title=title, excerpt=it["shown"], who=it["who"], question=question,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/llm.py", line 286, in ask
+    raise Exhausted("نفدت المفاتيح أو النماذج" + (f" — {detail}" if detail else ""))
+fiqhlab_factory.llm.Exhausted: نفدت المفاتيح أو النماذج — gemma-4-26b-a4b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · gemma-4-31b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · github:deepseek/DeepSeek-V3-0324: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:microsoft/Phi-4: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:xai/grok-3-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK
+```
+شطر 2:
+```
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/extract.py", line 172, in single
+    return ver.ask(verify_prompt(title=title, excerpt=it["shown"], who=it["who"], question=question,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/llm.py", line 286, in ask
+    raise Exhausted("نفدت المفاتيح أو النماذج" + (f" — {detail}" if detail else ""))
+fiqhlab_factory.llm.Exhausted: نفدت المفاتيح أو النماذج — gemma-4-26b-a4b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · gemma-4-31b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · github:deepseek/DeepSeek-V3-0324: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:microsoft/Phi-4: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:xai/grok-3-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK
 ```
 - لا بندَ شارداً ولا كتابَ معلّقاً — تقف السلسلة
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 21052 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 21024 كياناً صحيحاً، والمعرّفات ثابتة
 ```
 - (5) الفحص
 - ✓ الفحص أخضر
