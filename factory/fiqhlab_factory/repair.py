@@ -24,8 +24,8 @@ from pathlib import Path
 from .arabic import normalize
 from .claims import ROOT, expr_vars
 from .arabic import literal
-from .extract import (HUKMS, MADHHABS, VERIFY_PROMPT, append, arabic_condition, batch_verdicts, bind, bind_to_masala, claim_rows, page_of_id,
-                      slug, snap, texts, value_texts)
+from .extract import (HUKMS, MADHHABS, TAQRIR_HOLDER, append, arabic_condition, batch_verdicts, bind, bind_to_masala, claim_rows, page_of_id,
+                      slug, snap, taqrir_madhhab, texts, value_texts)
 from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
 from .reextract import pages_of
 from .trust import load_store
@@ -126,7 +126,7 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
             if stem not in _segs:
                 _segs[stem] = load_store(s["id"])
             pg = pages_of(_segs[stem], book)
-            _loaded[key] = {"pages": pg, "title": s["title"], "source_id": s["id"],
+            _loaded[key] = {"pages": pg, "title": s["title"], "source_id": s["id"], "taqrir": taqrir_madhhab(s),
                             "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
         return _loaded[key]
     ext, ver = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
@@ -242,6 +242,8 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
             pending.append({"qid": qid, "q": q, "cond": cond, "pg": pg, "excerpt": excerpt, "seg": seg,
                             "madhhab": madhhab, "hukm": hukm, "who": q.get("holder") or madhhab,
                             "shown": literal(excerpt, seg["text"]) or excerpt,
+                            # D-202: قولُ تقرير كتاب المذهب يُسأل عنه سؤالَه كما في الاستخراج
+                            "taqrir": st.get("taqrir") if st.get("taqrir") == madhhab and q.get("holder") == TAQRIR_HOLDER else "",
                             "cond_line": (f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")})
         verdicts = batch_verdicts(ver, title=title, question=question, items=pending, tag=f"repair-verify:{mid}")
         for it in pending:
