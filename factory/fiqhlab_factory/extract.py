@@ -307,6 +307,17 @@ def select_segments(segs: list[dict], kitab: str, leaves: tuple[int, int] | None
     return out
 
 
+# D-203: ألفاظُ الترجيح في صياغة النموذج (لا في المقتطف): «ما الطريقة المعتمدة…» (الباجوري ص208) أسقط حارسَ
+#   `trust` (لفظُ ترجيحٍ في نصٍّ لا يملكه قول R3+). تُحذف الكلمةُ بلواحقها، ويبقى السؤالُ سؤالاً.
+_TARJIH_STRIP = re.compile(r"\s*(?:وعليه الفتوى|المذهب عندهم|(?:ال)?(?:معتمد|مشهور|راجح)[ةهاوين]*)(?=\s|[؟?.,،]|$)")
+
+
+def strip_tarjih(text: str) -> str:
+    """يحذف ألفاظَ `trust.TARJIH_WORDS` من نصٍّ صاغه النموذج (عنوانٍ أو سؤال) — لا يُستعمل على مقتطف."""
+    out = re.sub(r"\s{2,}", " ", _TARJIH_STRIP.sub("", text or "")).strip()
+    return re.sub(r"\s+([؟?.,،])", r"\1", out)
+
+
 def parse_args(argv: list[str]) -> dict:
     """الموضعيّةُ كما كانت (pack source kitab [per_chunk])، والعلمان اختياريّان."""
     scope, leaves, pos = "", None, []
@@ -511,6 +522,8 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                          "question_key": f"text:{mid[7:]}.q", "status": "active", "variables": sorted(set(var_ids))})
             m.setdefault("title_ar", m.get("question_ar") or mid)
             m.setdefault("question_ar", m["title_ar"])
+            # D-203: العنوانُ والسؤالُ صياغةُ النموذج لا مقتطف — فلا يحملان لفظَ ترجيح (INV-03)
+            m["title_ar"], m["question_ar"] = strip_tarjih(m["title_ar"]), strip_tarjih(m["question_ar"])
             rows += texts(mid, f"{mid[7:]}.title", "title", m.get("title_ar", ""), m.get("title_en", ""))
             rows += texts(mid, f"{mid[7:]}.q", "question", m.get("question_ar", ""), m.get("question_en", ""))
             stats["masail"] += 1
