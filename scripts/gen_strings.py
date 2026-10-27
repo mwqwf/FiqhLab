@@ -341,7 +341,7 @@ S += FARAID + [
     ("faraid_drill_q", "مات عن هؤلاء الورثة: ما نصيب كل صنف من التركة؟", "The deceased left these heirs: what share of the estate does each group take?"),
     ("faraid_answer_hint", "اكتب نصيب الصنف كلّه كسراً مثل 1/6، و0 للمحجوب", "Write each group's total share as a fraction like 1/6, and 0 if excluded"),
     ("faraid_new_problem", "مسألة أخرى", "Another problem"),
-    ("faraid_clear", "امسح الورثة", "Clear heirs"),
+    ("faraid_clear", "امسح المدخلات", "Clear the inputs"),
     ("pro_title", "الاشتراك الكامل", "Full access"),
     ("pro_free_forever", "يبقى مجانياً للأبد", "Free forever"),
     ("pro_included", "ما يضيفه الاشتراك الكامل", "What full access adds"),
@@ -463,21 +463,148 @@ S += FARAID + [
     ("browse_sources", "في: %1$s", "In: %1$s"),
     ("browse_empty", "لا شيء هنا بعد", "Nothing here yet"),
     ("browse_hint", "الكتب والأبواب كما سمّتها المصادر المدخلة؛ والمسألة تظهر تحت كل بابٍ ذُكرت فيه.", "Books and chapters as the entered sources name them; a question appears under every chapter that mentions it."),
+    # ⛔ مفاتيحُ أُضيفت إلى strings.xml يدوياً بلا المولّد (جدولُ المقارنة · الاختيارات · الدليل · المواضع…)
+    #    فكان تشغيلُ المولّد يمحوها صامتاً؛ أُعيدت إلى المصدر بنصّها (2026-10-27)
+    ("matrix_open", "جدول المقارنة بين المذاهب", "Comparison table across schools"),
+    ("matrix_open_detail", "المسائل صفوفاً والمذاهب أعمدة — حكاية لا ترجيح", "Questions as rows, schools as columns — reported, not adjudicated"),
+    ("matrix_title", "جدول المقارنة: %1$s", "Comparison: %1$s"),
+    ("matrix_masala", "المسألة", "Question"),
+    ("matrix_not_entered", "—", "—"),
+    ("matrix_note", "كل خلية حكمُ قول المذهب كما في المصادر المدخلة؛ و«—» تعني أنه لم يُدخل للمذهب قولٌ في المسألة بعد، لا أنه بلا قول. انقر المسألة لمواضعها وأدلتها.", "Each cell is the school's ruling as entered from the sources; “—” means no opinion of that school has been entered yet, not that it has none. Tap a question for its sources and evidence."),
+    ("ikhtiyarat", "اختيارات العلماء", "Scholars' preferences"),
+    ("ikhtiyar_of", "اختيار %1$s: %2$s", "%1$s preferred: %2$s"),
+    ("ikhtiyar_note", "حكاية اختيارٍ منسوبةٍ بموضعها؛ لا تغيّر رتبة أقوال المذاهب، ومن لم يُدخل اختياره لا يُذكر.", "A reported preference with its source; it does not change the ranking of the schools' opinions, and scholars whose preferences were not entered are not listed."),
+    ("dalil_cited", "الدليل كما ساقه المؤلف: %1$s", "Evidence as cited by the author: %1$s"),
+    ("start_session_hint", "خمسة تمارين من كل الأبواب", "Five exercises across all chapters"),
+    ("practice_mistakes_hint", "على أضعف مهاراتك", "On your weakest skills"),
+    ("page_ref", "ص %1$s", "p. %1$s"),
+    ("vol_page_ref", "ج %1$s ص %2$s", "vol. %1$s p. %2$s"),
+    ("pro_open", "افتح صفحة الاشتراك والخصوصية", "Open subscription and privacy"),
+    ("percent", "%1$d%%", "%1$d%%"),
+    # §ي · D-194: حاسبةُ المواريث الاحترافيّة — مدخلاتُ التركة وتحقّقُها، والتقريرُ بأقسامه ومشاركتُه نصّاً
+    ("faraid_madhhab_pick", "المذهب في مواضع الخلاف", "School for the disputed points"),
+    ("faraid_section_heirs", "الورثة وعددهم", "The heirs and their number"),
+    ("faraid_section_tarika", "التركة", "The estate"),
+    ("faraid_tarika_hint", "اختياريّ: أدخل المبلغ ليُقسم مالاً، وإلا عُرضت الأنصبة كسوراً ونسباً.", "Optional: enter the amount to divide it as money; otherwise shares are shown as fractions and percentages."),
+    ("faraid_tarika_gross", "مبلغ التركة", "Estate amount"),
+    ("faraid_tarika_funeral", "مؤونة التجهيز (الغسل والكفن والدفن)", "Funeral expenses (washing, shroud, burial)"),
+    ("faraid_tarika_debts", "الديون على الميّت", "Debts owed by the deceased"),
+    ("faraid_tarika_wasaya", "الوصايا", "Bequests"),
+    ("faraid_amount_hint", "بعملتك، ومنزلتان عشريّتان على الأكثر", "In your currency, at most two decimal places"),
+    ("faraid_wasiyya_amount", "مبلغ الوصيّة %1$s", "Bequest %1$s amount"),
+    ("faraid_wasiyya_to", "لمن الوصيّة؟", "Bequeathed to whom?"),
+    ("faraid_wasiyya_ajnabi", "لغير وارث", "A non-heir"),
+    ("faraid_wasiyya_add", "أضف وصيّة", "Add a bequest"),
+    ("faraid_wasiyya_remove", "احذف هذه الوصيّة", "Remove this bequest"),
+    ("faraid_special_hint", "حملٌ في البطن، أو وارثٌ مفقود، أو خنثى مشكل: واحدٌ منها في المسألة، ثمّ تُختار جهته.", "An unborn child, a missing heir or an heir of indeterminate sex: one of them per case, then choose the relation."),
+    ("faraid_err_amount_format", "اكتب رقماً فقط، مثل ١٥٠٠٠٠ أو ١٢٥٠٫٥٠", "Numbers only, for example 150000 or 1250.50"),
+    ("faraid_err_amount_negative", "لا يكون المبلغ سالباً", "An amount cannot be negative"),
+    ("faraid_err_amount_decimals", "منزلتان عشريّتان على الأكثر (كالهللة والقرش)", "At most two decimal places (cents)"),
+    ("faraid_err_amount_large", "المبلغ أكبر ممّا تُحسب به المسألة هنا (خمس عشرة خانةً على الأكثر)", "The amount is larger than this calculator handles (at most fifteen digits)"),
+    ("faraid_err_gross_required", "أدخل مبلغ التركة أوّلاً: منه تُخرج المؤونة والديون والوصايا", "Enter the estate amount first: expenses, debts and bequests are taken from it"),
+    ("faraid_err_wasiyya_empty", "أدخل مبلغ الوصيّة أو احذفها", "Enter the bequest amount or remove it"),
+    ("faraid_err_no_heirs", "اختر وارثاً واحداً على الأقلّ ليُحسب التقرير", "Choose at least one heir to build the report"),
+    ("faraid_err_husband_wife", "لا يجتمع زوجٌ وزوجةٌ في تركةٍ واحدة: الميّت رجلٌ له زوجات، أو امرأةٌ لها زوج", "A husband and a wife cannot both inherit one estate: the deceased is either a man with wives or a woman with a husband"),
+    ("faraid_err_wives", "لا تكون أكثر من أربع زوجات", "There cannot be more than four wives"),
+    ("faraid_err_single", "%1$s لا يكون إلا واحداً", "There can only be one %1$s"),
+    ("faraid_err_mafqud_conflict", "لا يكون المفقود %1$s مع مَن في التركة: اختر غيره", "The missing heir cannot be %1$s alongside the heirs entered: choose another"),
+    ("faraid_err_fix_first", "صحّح ما أُشير إليه ليُعرض التقرير", "Fix what is marked to see the report"),
+    ("faraid_warn_thuluth", "الوصايا لغير وارث (%1$s) أكثر من ثلث الباقي بعد التجهيز والديون (%2$s): يُنفَّذ منها الثلث بالمحاصّة، وما زاد موقوفٌ على إجازة الورثة", "Bequests to non-heirs (%1$s) exceed one third of what remains after funeral expenses and debts (%2$s): the third is shared among them pro rata, and the excess awaits the heirs’ consent"),
+    ("faraid_warn_li_warith", "وصيّةٌ لوارث (%1$s): لا تُنفَّذ إلا بإجازة سائر الورثة عند الجمهور، وقيل باطلةٌ ولو أجازوها — فتُوقف ولا تُحسب", "A bequest to an heir (%1$s): most scholars execute it only with the other heirs’ consent, some hold it void even then — so it is held, not counted"),
+    ("faraid_warn_not_heir", "%1$s لا يرث في هذه المسألة، فالوصيّة له كالوصيّة لغير وارث في حدود الثلث", "%1$s does not inherit in this case, so the bequest is treated as one to a non-heir within the third"),
+    ("faraid_warn_li_warith_maybe", "إن كان %1$s وارثاً في هذه المسألة فوصيّته موقوفةٌ على إجازة سائر الورثة؛ ويتبيّن ذلك حين تُحسم المسألة بمذهب", "If %1$s inherits in this case, the bequest awaits the other heirs’ consent; this becomes clear once a school settles the case"),
+    ("faraid_show_report", "اعرض التقرير", "Show the report"),
+    ("faraid_edit_inputs", "عدّل المدخلات", "Edit the inputs"),
+    ("faraid_r_title", "تقرير القسمة", "Division report"),
+    ("faraid_r_text_title", "تقرير قسمة تركة — لباب العلم", "Estate division report — Lubab al-Ilm"),
+    ("faraid_r_share", "شارك التقرير نصّاً", "Share the report as text"),
+    ("faraid_r_heirs_line", "الورثة: %1$s", "Heirs: %1$s"),
+    ("faraid_r_heir_count", "%1$s (%2$s)", "%1$s (%2$s)"),
+    ("faraid_r_shares", "أنصبة الورثة", "Shares of the heirs"),
+    ("faraid_r_col_heir", "الوارث", "Heir"),
+    ("faraid_r_col_share", "النصيب", "Share"),
+    ("faraid_r_col_percent", "النسبة", "Percent"),
+    ("faraid_r_col_amount", "المبلغ", "Amount"),
+    ("faraid_r_per_head", "لكلّ واحد: %1$s", "Each: %1$s"),
+    ("faraid_r_bayt_al_mal", "بيت المال", "Public treasury"),
+    ("faraid_r_mawquf", "موقوفٌ حتى يتبيّن الحال", "Held until the status is known"),
+    ("faraid_r_percent_note", "النسب مقرَّبةٌ إلى منزلتين للعرض، والحكم للكسر.", "Percentages are rounded to two places for display; the fraction is exact."),
+    ("faraid_r_amount_rest", "%1$s و%2$s من أصغر وحدة", "%1$s and %2$s of the smallest unit"),
+    ("faraid_r_base", "أصل المسألة وتصحيحها", "Base and correction of the case"),
+    ("faraid_r_asl", "أصل المسألة: %1$s", "Base of the case: %1$s"),
+    ("faraid_r_awl", "عالت من %1$s إلى %2$s", "Raised (ʿawl) from %1$s to %2$s"),
+    ("faraid_r_no_awl", "لم تعُل", "No ʿawl"),
+    ("faraid_r_tashih", "صحّت من %2$s (كانت %1$s)", "Corrected to %2$s (from %1$s)"),
+    ("faraid_r_no_tashih", "لم تحتج إلى تصحيح", "No correction needed"),
+    ("faraid_r_radd", "رُدّ الفاضل على أصحاب الفروض غير الزوجين", "The surplus was returned to the sharers other than spouses"),
+    ("faraid_r_bayt", "الفاضل لبيت المال: %1$s", "Surplus to the public treasury: %1$s"),
+    ("faraid_r_jamia", "الجامعة لأحوال المجهول: %1$s", "Common denominator of the possible cases: %1$s"),
+    ("faraid_r_mawquf_line", "الموقوف حتى يتبيّن الحال: %1$s", "Held until the status is known: %1$s"),
+    ("faraid_r_tarika", "قسمة المال", "Division of the money"),
+    ("faraid_r_gross", "التركة: %1$s", "Estate: %1$s"),
+    ("faraid_r_funeral", "أُخرجت مؤونة التجهيز أوّلاً: %1$s", "Funeral expenses taken first: %1$s"),
+    ("faraid_r_funeral_unpaid", "لم تكفِ التركةُ التجهيزَ: بقي %1$s على مَن تلزمه نفقة الميّت، لا على التركة", "The estate did not cover the funeral: %1$s remains on whoever was obliged to support the deceased, not on the estate"),
+    ("faraid_r_debts", "ثمّ قُضيت الديون: %1$s", "Then the debts were paid: %1$s"),
+    ("faraid_r_debts_unpaid", "بقي من الدين %1$s لا يُطالَب به الورثة من أموالهم", "%1$s of the debt remains; the heirs owe nothing from their own wealth"),
+    ("faraid_r_istighraq", "استغرقت الديون التركة: لا وصيّةَ ولا إرث", "The debts consume the whole estate: no bequest and no inheritance"),
+    ("faraid_r_nothing_left", "لم يبقَ بعد التجهيز شيءٌ يُقسم", "Nothing remains to divide after the funeral expenses"),
+    ("faraid_r_baqi", "الباقي بعد التجهيز والديون: %1$s", "Remaining after funeral expenses and debts: %1$s"),
+    ("faraid_r_tarika_pending", "يُقسم الباقي حين تُحسم المسألة بمذهب", "The remainder is divided once a school settles the case"),
+    ("faraid_r_thuluth", "ثلثه، وهو حدّ الوصيّة: %1$s", "One third of it, the limit for bequests: %1$s"),
+    ("faraid_r_wasiyya_line", "الوصيّة %1$s (%2$s): نُفّذ %3$s، ووُقف %4$s", "Bequest %1$s (%2$s): %3$s executed, %4$s held"),
+    ("faraid_r_heritable", "الموروث بين الورثة: %1$s", "Inherited by the heirs: %1$s"),
+    ("faraid_r_mawquf_ijaza", "موقوفٌ على إجازة الورثة: %1$s — إن أجازوه فللموصى له، وإن ردّوه قُسم بينهم بأنصبتهم:", "Held pending the heirs’ consent: %1$s — if they consent it goes to the beneficiary; if they refuse it is divided among them by their shares:"),
+    ("faraid_r_refused_line", "%1$s: يُزاد لكلّ واحد %2$s", "%1$s: each receives %2$s more"),
+    ("faraid_r_refused_bayt", "بيت المال: يُزاد %1$s", "Public treasury: %1$s more"),
+    ("faraid_r_undivided", "ما لا ينقسم من أصغر وحدة عند الصرف: %1$s — يُبيَّن ولا يُوزَّع بالتقريب", "Smallest units that cannot be split when paying out: %1$s — shown, not rounded away"),
+    ("faraid_r_taqdir_no_amount", "قسمة المبلغ مع حملٍ أو مفقودٍ أو خنثى لا تُحسب هنا بعدُ: تُعرض الأنصبة كسوراً ونسباً من الموروث", "Dividing the amount with an unborn, missing or indeterminate heir is not computed here yet: shares are shown as fractions and percentages of the inheritance"),
+    ("faraid_tarika_unsupported_dayn_bi_ayn", "على التركة دينٌ متعلّقٌ بعينها لا تكفيه مع التجهيز: أيّهما يُقدَّم؟ لم يُربط بموضعه بعد، فلا يُقسم المال هنا", "A debt secured on the estate competes with the funeral expenses: which comes first is not yet linked to its source, so the money is not divided here"),
+    ("faraid_tarika_unsupported_wasiyya_maa_bayt_al_mal", "في الوصايا ما هو موقوفٌ على الإجازة، وفي المسألة فاضلٌ لبيت المال: مَن يُجيز عن بيت المال؟ لم يُربط بموضعه بعد، فلا يُقسم المال هنا — والأنصبة كسوراً أعلاه", "Part of the bequests awaits consent while a surplus goes to the treasury: who consents on the treasury’s behalf is not yet linked to its source, so the money is not divided here — the shares above are fractions"),
+    ("faraid_r_hajb", "المحجوبون وسبب حجبهم", "Excluded heirs and why"),
+    ("faraid_r_no_hajb", "لا محجوب في هذه المسألة", "No heir is excluded in this case"),
+    ("faraid_r_compare", "مقارنة المذاهب", "Comparison of the schools"),
+    ("faraid_r_compare_note", "تختلف القسمة بين المذاهب في هذه المسألة. حكايةٌ لا ترجيح: كلّ عمودٍ حسابُ مذهبه.", "The schools divide this case differently. Reported, not preferred: each column is that school’s calculation."),
+    ("faraid_r_see_compare", "وانظر كيف يحسبها كلّ مذهب في «مقارنة المذاهب» أدناه.", "See how each school computes it under “Comparison of the schools” below."),
+    ("faraid_r_causes", "موضع الخلاف: %1$s", "Point of disagreement: %1$s"),
+    ("faraid_r_sources_pending", "مواضع هذا الخلاف في كتب الفرائض لم تُربط بالحساب بعد.", "The places of this disagreement in the inheritance books are not yet linked to the calculation."),
+    ("faraid_r_cell_blocked", "محجوب", "Excluded"),
+    ("faraid_r_cell_exhausted", "سقط", "Nothing left"),
+    ("faraid_r_cell_excluded", "لا يرث", "Does not inherit"),
+    ("faraid_r_cell_unsupported", "لا يُحسب هنا", "Not computed here"),
+    ("faraid_r_nothing", "لا شيء", "Nothing"),
 ]
 
 
+# صيغُ الجمع (`<plurals>`): المفتاحُ ثم صيغُ العربية الستّ ثم صيغُ الإنجليزية — كانت في strings.xml
+# يدوياً فيمحوها تشغيلُ المولّد، فصارت هنا (2026-10-27).
+P = [
+    ("masail_count",
+     {"zero": "لا مسائل", "one": "مسألة واحدة", "two": "مسألتان", "few": "%d مسائل", "many": "%d مسألة", "other": "%d مسألة"},
+     {"one": "%d topic", "other": "%d topics"}),
+]
+
+
+def _esc(s: str) -> str:
+    return escape(s).replace(chr(39), chr(92) + chr(39))
+
+
 def write(folder: str, col: int) -> None:
-    rows = "\n".join(f'    <string name="{k}">{escape(v[col]).replace(chr(39), chr(92) + chr(39))}</string>'
-                     for k, *v in S)
+    rows = "\n".join(f'    <string name="{k}">{_esc(v[col])}</string>' for k, *v in S)
+    plurals = "".join(
+        f'\n    <plurals name="{k}">\n'
+        + "".join(f'        <item quantity="{q}">{_esc(t)}</item>\n' for q, t in forms[col].items())
+        + "    </plurals>"
+        for k, *forms in P)
     out = ROOT / "app/src/main/res" / folder / "strings.xml"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text('<?xml version="1.0" encoding="utf-8"?>\n'
                    "<!-- مولَّد من scripts/gen_strings.py — لا يُعدَّل يدوياً. L5: العربية أصل (D-008). -->\n"
-                   f"<resources>\n{rows}\n</resources>\n", encoding="utf-8")
+                   f"<resources>\n{rows}{plurals}\n</resources>\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     assert len({k for k, *_ in S}) == len(S), "مفتاح مكرر"
+    assert not {k for k, *_ in S} & {k for k, *_ in P}, "مفتاح جمعٍ يكرّر نصّاً"
     write("values", 0)
     write("values-en", 1)
     print(f"✓ {len(S)} نصاً × لغتين")

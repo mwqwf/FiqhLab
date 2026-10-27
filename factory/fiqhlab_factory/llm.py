@@ -205,16 +205,22 @@ class Client:
             if json_mode and (provider != "github" or name.startswith("openai/")):
                 body["response_format"] = {"type": "json_object"}
             headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+            if provider == "github":
+                # D-198: الترويستان الموثّقتان لواجهة GitHub Models؛ وبدونهما ردّ الحَكَمُ 2026-10-27
+                #        «HTTP 200 · text/plain · OK» على النماذج الثلاثة بلا جوابٍ واحد
+                headers |= {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
         req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
         with urllib.request.urlopen(req, timeout=300) as r:
             raw, status = r.read(), getattr(r, "status", "?")
             ctype = (getattr(r, "headers", None) or {}).get("Content-Type", "?")
+            final = getattr(r, "url", None) or url   # D-198: تحويلٌ صامتٌ يُسقط جسمَ POST يظهر هنا
         # D-197: ردٌّ ناجحٌ غيرُ JSON (فارغٌ أو صفحة) كان يُسجَّل «JSONDecodeError char 0» بلا قرينة (الحَكَم 2026-10-27)
         try:
             out = json.loads(raw)
         except json.JSONDecodeError:
             snippet = _redact(raw[:200].decode("utf-8", "replace"), [key]) or "‹فارغ›"
-            raise ValueError(f"ردٌّ غيرُ JSON: HTTP {status} · {ctype} · {snippet}") from None
+            moved = "" if final == url else f" · حُوِّل إلى {urllib.parse.urlsplit(final).hostname}{urllib.parse.urlsplit(final).path}"
+            raise ValueError(f"ردٌّ غيرُ JSON: HTTP {status} · {ctype} · {snippet}{moved}") from None
         if spec["kind"] == "gemini":
             parts_out = out["candidates"][0]["content"]["parts"]
             answer = [p for p in parts_out if not p.get("thought")]  # أجزاء التفكير ليست جواباً

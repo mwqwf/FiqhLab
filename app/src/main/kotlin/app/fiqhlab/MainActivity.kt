@@ -195,7 +195,7 @@ private fun AppBody(data: Loaded, ui: UiState) {
         is Screen.Matrix -> BabMatrixScreen(data, ui, s.babId, go, back)
         is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
         is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
-        Screen.Faraid -> FaraidScreen(ui, back)
+        Screen.Faraid -> FaraidScreen(ui, back = back)
         Screen.Pro -> ProScreen(ui, back)
         // الهيكلُ الجذريّ (نمط «منبر» و«مصحفك»): شريطٌ علويٌّ بعنوان التبويب (والمرجعُ باسم التطبيق)،
         // وشريطٌ سفليٌّ بتبويباتٍ موسومةٍ دائماً، ولا سهمَ رجوعٍ في الجذر

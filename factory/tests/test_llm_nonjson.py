@@ -30,6 +30,19 @@ class NonJsonResponseTest(unittest.TestCase):
                 self.assertIn(want, msg)
                 self.assertNotIn("SECRETKEY", msg)       # المفتاحُ لا يظهر في السجلّ
 
+    def test_redirect_and_github_headers_d198(self):
+        """D-198: ترويستا GitHub الموثّقتان تُرسلان، والتحويلُ الصامت يُسمّى بمضيفه."""
+        c = llm.Client(["github:openai/gpt-4.1-mini"])
+        resp = _Resp(b"OK")
+        resp.url = "https://github.com/health"
+        with mock.patch("urllib.request.urlopen", return_value=resp) as op:
+            with self.assertRaises(ValueError) as cm:
+                c._call("github:openai/gpt-4.1-mini", "K", [{"text": "س"}], True)
+        req = op.call_args[0][0]
+        self.assertEqual(req.get_header("Accept"), "application/vnd.github+json")
+        self.assertEqual(req.get_header("X-github-api-version"), "2022-11-28")
+        self.assertIn("حُوِّل إلى github.com/health", str(cm.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
