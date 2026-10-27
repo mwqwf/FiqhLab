@@ -223,11 +223,21 @@ class ChainPolicyTest(unittest.TestCase):
 
     def test_two_lanes_and_push_retry(self):
         # D-195: التحكيمُ مسارٌ متزامنٌ مستقلّ، والدفعُ يُعاد عند السباق، والملفّاتُ الإلحاقيّة تُدمج بالاتّحاد
-        self.assertIn("group: factory-daily-${{ inputs.step == 'critical' && 'critical' || 'main' }}", self.wf)
+        # D-206: ومسارٌ ثالثٌ لنطاق `taqrir`
+        self.assertIn("group: factory-daily-${{ inputs.step == 'critical' && 'critical' || "
+                      "(inputs.scope == 'taqrir' && 'taqrir' || 'main') }}", self.wf)
         self.assertIn("for try in 1 2 3 4; do", self.wf)
         attrs = (ROOT / ".gitattributes").read_text(encoding="utf-8")
-        for f in ("qa/review_queue.jsonl merge=union", "claims/ids.lock merge=union"):
+        for f in ("qa/review_queue.jsonl merge=union", "claims/ids.lock merge=union",
+                  "factory/store/llm_usage.jsonl merge=union"):
             self.assertIn(f, attrs)
+
+    def test_parallel_shards_and_taqrir_lane_stops_d206(self):
+        # D-206: ثلاثةُ أشطارٍ افتراضاً (الإيقاعُ مدّةُ الردّ لا الحدّ)، وسلسلةُ taqrir لا تنتقل إلى مسار main
+        self.assertIn('N_SHARDS="${FIQHLAB_SHARDS:-3}"', self.sh)
+        tail = self.sh[self.sh.index('if [ -s "$chain_env" ]; then\n  note "الشوطُ التالي في السلسلة'):]
+        self.assertLess(tail.index('"${FIQHLAB_SCOPE:-}" = taqrir'), tail.index("step=repair"))
+        self.assertLess(tail.index('"${FIQHLAB_SCOPE:-}" = taqrir'), tail.index("step=books"))
 
     def test_repair_step_has_deadline_and_chains(self):
         b = self.sh[self.sh.index("if want repair"):]
