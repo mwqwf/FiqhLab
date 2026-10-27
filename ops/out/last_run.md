@@ -1,20 +1,41 @@
-# خلاصةُ شوط 2026-10-27 00:13Z — الخطوة: books
+# خلاصةُ شوط 2026-10-27 00:23Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
 - (1ج) خطّ كتب المذاهب
+- ⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف
 - الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
 سجلّ الكتب:
 ```
-✓ books.json: 8 كتاباً بلا خطأ شكل
-2026-10-27 00:13 بدء al-muhadhdhab: الأوراق 38–78 من AAlexandrina-116034
-2026-10-27 00:13 al-muhadhdhab: قُرئ 41 من 41 ورقة (هذا الشوط: 0)
-✓ al-muhadhdhab.jsonl: 41 صفحة ← 79 مقطعاً · 4 كتاباً
-✓ al_muhadhdhab.p30: {'masail': 6, 'aqwal': 12, 'snapped': 12, 'rejected_excerpt': 0, 'agreed': 11, 'disputed': 1}
-⏱ المهلة 900ث: توقّفٌ نظيفٌ قبل al_muhadhdhab.p34 (أطول قطعة 462ث)
-تبقّى من كتاب الفرائض: 1 قطعة
-{'masail': 6, 'aqwal': 12, 'snapped': 12, 'rejected_excerpt': 0, 'agreed': 11, 'disputed': 1, 'remaining': 1}
-2026-10-27 00:21 al-muhadhdhab: استُخرج 1 قطعة وبقي 1 — يُستأنف في الشوط التالي
-2026-10-27 00:21 ==== انتهى خط الكتب
+✗ الورقة 46 · gemini-3.6-flash · مفتاح 14 بعد 7ث: HTTP 503
+✗ الورقة 46 · gemini-3.6-flash · مفتاح 15 بعد 1ث: HTTP 503
+✗ الورقة 46 · gemini-3.1-flash · مفتاح 16 بعد 0ث: HTTP 404
+✗ الورقة 46 · gemini-3.1-flash · مفتاح 17 بعد 0ث: HTTP 404
+✗ الورقة 46 · gemini-3.1-flash · مفتاح 18 بعد 0ث: HTTP 404
+✗ الورقة 46 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
+✓ 47 (8ث · gemini-3.1-flash-lite)
+✓ 48 (9ث · gemini-3.1-flash-lite)
+✓ 49 (11ث · gemini-3.1-flash-lite)
+✓ 50 (8ث · gemini-3.1-flash-lite)
+✓ 51 (9ث · gemini-3.1-flash-lite)
+✓ 52 (8ث · gemini-3.1-flash-lite)
+✓ 53 (8ث · gemini-3.1-flash-lite)
+✓ 54 (8ث · gemini-3.1-flash-lite)
+✓ 55 (8ث · gemini-3.1-flash-lite)
+✓ 56 (8ث · gemini-3.1-flash-lite)
+✗ الورقة 57 · gemini-3.1-flash-lite · مفتاح 19 بعد 2ث: HTTP 503
+✗ الورقة 57 · gemini-3.1-flash-lite · مفتاح 20 بعد 1ث: HTTP 503
+✓ 57 (12ث · gemini-3.1-flash-lite)
+✓ 58 (8ث · gemini-3.1-flash-lite)
+✗ الورقة 59 · gemini-3.1-flash-lite · مفتاح 21 بعد 1ث: HTTP 503
+✗ الورقة 59 · gemini-3.1-flash-lite · مفتاح 22 بعد 1ث: HTTP 503
+✓ 59 (13ث · gemini-3.1-flash-lite)
+✗ الورقة 60 · gemini-3.1-flash-lite · مفتاح 23 بعد 2ث: HTTP 503
+✓ 60 (13ث · gemini-3.1-flash-lite)
+✓ 61 (15ث · gemini-3.1-flash-lite)
+✓ 62 (10ث · gemini-3.1-flash-lite)
+✓ 63 (9ث · gemini-3.1-flash-lite)
+Traceback (most recent call last):
+KeyboardInterrupt
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```

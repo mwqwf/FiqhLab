@@ -4986,6 +4986,8 @@ masala:faraid.b326.khuntha_multiple_inheritance_rule
 masala:faraid.b34.hajb_bil_walad_almamnu_min_alirth
 masala:faraid.b34.ibn_mulaanah_bint_wa_asabat_alumm
 masala:faraid.b34.ibn_mulaanah_umm_wa_umm_ab
+masala:faraid.b34.masalat_al_kharqa
+masala:faraid.b34.qasmat_aljadd_mial_ikwah
 masala:faraid.b46.fard_al_ibnatayn
 masala:faraid.b46.radd_ala_ahl_al_furood
 masala:faraid.b46.suqut_banat_alibn_bistikmal_albanat_al_thuluthayn
@@ -10165,8 +10167,16 @@ text:faraid.b34.ibn_mulaanah_umm_wa_umm_ab.q.ar
 text:faraid.b34.ibn_mulaanah_umm_wa_umm_ab.q.en
 text:faraid.b34.ibn_mulaanah_umm_wa_umm_ab.title.ar
 text:faraid.b34.ibn_mulaanah_umm_wa_umm_ab.title.en
+text:faraid.b34.masalat_al_kharqa.q.ar
+text:faraid.b34.masalat_al_kharqa.q.en
+text:faraid.b34.masalat_al_kharqa.title.ar
+text:faraid.b34.masalat_al_kharqa.title.en
 text:faraid.b34.partial_exclusion_by_barred_child.name.ar
 text:faraid.b34.partial_exclusion_by_barred_child.name.en
+text:faraid.b34.qasmat_aljadd_mial_ikwah.q.ar
+text:faraid.b34.qasmat_aljadd_mial_ikwah.q.en
+text:faraid.b34.qasmat_aljadd_mial_ikwah.title.ar
+text:faraid.b34.qasmat_aljadd_mial_ikwah.title.en
 text:faraid.b34.remainder_destination.name.ar
 text:faraid.b34.remainder_destination.name.en
 text:faraid.b34.remainder_destination.name.value.to_daughter_by_radd.ar
