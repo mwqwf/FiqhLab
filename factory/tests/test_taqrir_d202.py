@@ -297,7 +297,9 @@ class NewScopeDoesNotCollide(unittest.TestCase):
         cands = [(b["source_id"], c) for b in cfg["books"] for c in (b.get("candidates") or {}).get("taqrir", [])]
         self.assertEqual({"src:tabyin-al-haqaiq", "src:al-kharshi", "src:al-muhadhdhab",
                           "src:hashiyat-al-bajuri-shanshuri"}, {s for s, _ in cands})
-        existing = {p.stem for p in (ROOT / "claims" / "faraid").glob("*.jsonl")}
+        # ⛔ قطعُ النطاق نفسِه (‏`…taqrir`) ناتجُ استخراجه لا تصادمٌ: كان الاختبارُ يحمرّ حين كتبت سلسلةُ taqrir (D-206)
+        #    قطعَها فعلاً (`tabyin_al_haqaiq.p231taqrir` …)؛ فالمقارنةُ بالقطع القائمة من غير هذا النطاق وحدها (D-204)
+        existing = {p.stem for p in (ROOT / "claims" / "faraid").glob("*.jsonl") if not p.stem.endswith("taqrir")}
         for sid, c in cands:
             self.assertEqual(("faraid", "كتاب الفرائض", "taqrir"), (c["pack"], c["kitab"], c["scope"]))
             segs = load_store(sid)
