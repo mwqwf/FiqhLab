@@ -1,4 +1,4 @@
-# خلاصةُ شوط 2026-10-27 00:54Z — الخطوة: books
+# خلاصةُ شوط 2026-10-27 01:13Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
 - (1ج) خطّ كتب المذاهب
@@ -6,34 +6,34 @@
 - الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
 سجلّ الكتب:
 ```
-✓ 140 (64ث · gemini-3.6-flash)
-✓ 141 (15ث · gemini-3.1-flash-lite)
-✓ 142 (15ث · gemini-3.1-flash-lite)
-✗ الورقة 143 · gemini-3.1-flash-lite · مفتاح 28 بعد 0ث: HTTP 429
-✓ 143 (21ث · gemini-3.1-flash-lite)
-✓ 144 (11ث · gemini-3.1-flash-lite)
-✓ 145 (16ث · gemini-3.1-flash-lite)
-✗ الورقة 146 · gemini-3.1-flash-lite · مفتاح 29 بعد 0ث: HTTP 429
-✓ 146 (12ث · gemini-3.1-flash-lite)
-✗ الورقة 147 · gemini-3.1-flash-lite · مفتاح 30 بعد 0ث: HTTP 429
-✗ الورقة 147 · gemini-3.1-flash-lite · مفتاح 31 بعد 0ث: HTTP 429
-✗ الورقة 147 · gemini-3.1-flash-lite · مفتاح 32 بعد 0ث: HTTP 429
-✗ الورقة 147 · gemini-3.6-flash · مفتاح 33 بعد 0ث: HTTP 429
-✓ 147 (31ث · gemini-3.6-flash)
-✗ الورقة 148 · gemini-3.1-flash-lite · مفتاح 34 بعد 0ث: HTTP 429
-✗ الورقة 148 · gemini-3.1-flash-lite · مفتاح 35 بعد 3ث: HTTP 503
-✗ الورقة 148 · gemini-3.1-flash-lite · مفتاح 36 بعد 0ث: HTTP 429
-✗ الورقة 148 · gemini-3.6-flash · مفتاح 37 بعد 0ث: HTTP 429
-✗ الورقة 148 · gemini-3.6-flash · مفتاح 38 بعد 2ث: HTTP 503
-✗ الورقة 148 · gemini-3.6-flash · مفتاح 39 بعد 6ث: HTTP 503
-✗ الورقة 148 · gemini-3.1-flash · مفتاح 40 بعد 0ث: HTTP 404
-✗ الورقة 148 · gemini-3.1-flash · مفتاح 41 بعد 0ث: HTTP 404
-✗ الورقة 148 · gemini-3.1-flash · مفتاح 42 بعد 0ث: HTTP 404
-✗ الورقة 148 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
-✗ الورقة 149 · gemini-3.1-flash-lite · مفتاح 0 بعد 0ث: HTTP 429
-✗ الورقة 149 · gemini-3.1-flash-lite · مفتاح 1 بعد 0ث: HTTP 429
-✗ الورقة 149 · gemini-3.1-flash-lite · مفتاح 2 بعد 0ث: HTTP 429
-✗ الورقة 149 · gemini-3.6-flash · مفتاح 3 بعد 12ث: HTTP 503
+✗ الورقة 191 · gemini-3.6-flash · مفتاح 5 بعد 11ث: HTTP 503
+✗ الورقة 191 · gemini-3.6-flash · مفتاح 6 بعد 0ث: HTTP 429
+✗ الورقة 191 · gemini-3.1-flash · مفتاح 7 بعد 0ث: HTTP 404
+✗ الورقة 191 · gemini-3.1-flash · مفتاح 8 بعد 0ث: HTTP 404
+✗ الورقة 191 · gemini-3.1-flash · مفتاح 9 بعد 0ث: HTTP 404
+✗ الورقة 191 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
+✗ الورقة 192 · gemini-3.1-flash-lite · مفتاح 0 بعد 0ث: HTTP 429
+✗ الورقة 192 · gemini-3.1-flash-lite · مفتاح 1 بعد 0ث: HTTP 429
+✗ الورقة 192 · gemini-3.1-flash-lite · مفتاح 2 بعد 0ث: HTTP 429
+✗ الورقة 192 · gemini-3.6-flash · مفتاح 5 بعد 0ث: HTTP 429
+✗ الورقة 192 · gemini-3.6-flash · مفتاح 7 بعد 0ث: HTTP 429
+✗ الورقة 192 · gemini-3.6-flash · مفتاح 11 بعد 0ث: HTTP 429
+✗ الورقة 192 · gemini-3.1-flash · مفتاح 14 بعد 0ث: HTTP 404
+✗ الورقة 192 · gemini-3.1-flash · مفتاح 15 بعد 0ث: HTTP 404
+✗ الورقة 192 · gemini-3.1-flash · مفتاح 19 بعد 0ث: HTTP 404
+✗ الورقة 192 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
+✓ 193 (9ث · gemini-3.1-flash-lite)
+✓ 194 (19ث · gemini-3.1-flash-lite)
+✗ الورقة 195 · gemini-3.1-flash-lite · مفتاح 3 بعد 0ث: HTTP 429
+✓ 195 (44ث · gemini-3.6-flash)
+✗ الورقة 196 · gemini-3.6-flash · مفتاح 12 بعد 0ث: HTTP 429
+✗ الورقة 196 · gemini-3.6-flash · مفتاح 13 بعد 0ث: HTTP 429
+✗ الورقة 196 · gemini-3.6-flash · مفتاح 14 بعد 0ث: HTTP 429
+✗ الورقة 196 · gemini-3.1-flash · مفتاح 23 بعد 0ث: HTTP 404
+✗ الورقة 196 · gemini-3.1-flash · مفتاح 24 بعد 0ث: HTTP 404
+✗ الورقة 196 · gemini-3.1-flash · مفتاح 25 بعد 0ث: HTTP 404
+✗ الورقة 196 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
+✗ الورقة 197 · gemini-3.6-flash · مفتاح 26 بعد 0ث: HTTP 429
 Traceback (most recent call last):
 KeyboardInterrupt
 ```
