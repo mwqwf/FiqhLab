@@ -73,7 +73,9 @@ permissions:
 concurrency:
   # D-195: مساران متوازيان: التحكيمُ (`critical`، نماذج GitHub) مسارٌ مستقلّ عن خطّ Gemini (الاستخراج والكتب والإصلاح)،
   #   فلا يتزاحمان على حصّةٍ واحدة. وفي كلّ مسارٍ شوطٌ واحدٌ جارٍ وواحدٌ منتظر كما كان.
-  group: factory-daily-${{ inputs.step == 'critical' && 'critical' || 'main' }}
+  # D-206: ومسارٌ ثالثٌ لإعادة استخراج كتب المذاهب بنطاق `taqrir` (D-202): كان ينتظر خلفَ سلسلة الزكاة في `main`،
+  #   وإطلاقُه فيه يُلغي شوطَها المنتظر. وسلسلتُه تقف عند آخر محوره ولا تنتقل إلى `main` (factory_daily.sh).
+  group: factory-daily-${{ inputs.step == 'critical' && 'critical' || (inputs.scope == 'taqrir' && 'taqrir' || 'main') }}
   cancel-in-progress: false   # لا يُقطع شوطٌ يكتب في مصدر الحقيقة
 
 jobs:

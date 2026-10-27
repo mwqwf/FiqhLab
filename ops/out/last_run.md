@@ -1,8 +1,8 @@
-# خلاصةُ شوط 2026-10-27 14:04Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-27 14:26Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
 - (1) استخراج src:bidayat-al-mujtahid > كتاب الزكاة (حزمة zakat) على 1 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في zakat: 4
+- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في zakat: 6
 - → python -m fiqhlab_factory.repair values zakat
 ```
 ✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
@@ -11,13 +11,15 @@
 ```
 وسمٌ آليٌّ للخلاف داخل المذهب (zakat): 0 قولاً
 ```
-- الشوطُ التالي في السلسلة: kitab=كتاب الزكاة remaining=11 
+- الشوطُ التالي في السلسلة: kitab=كتاب الزكاة remaining=9 
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p231zakat: {'masail': 5, 'aqwal': 15, 'snapped': 15, 'rejected_excerpt': 0, 'agreed': 15, 'disputed': 0, 'sabab': 2}
-⏱ المهلة 2280ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p233zakat (أطول قطعة 1175ث)
-تبقّى من كتاب الزكاة: 11 قطعة
-{'masail': 5, 'aqwal': 15, 'snapped': 15, 'rejected_excerpt': 0, 'agreed': 15, 'disputed': 0, 'sabab': 2, 'remaining': 11}
+    return self.read(nbytes, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.17/x64/lib/python3.11/ssl.py", line 1179, in read
+    return self._sslobj.read(len, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
