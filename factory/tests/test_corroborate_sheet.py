@@ -283,6 +283,17 @@ class LegacyRunTest(Base):
         self.assertIn("ids.lock", str(e.exception))
         self.assertEqual(self.snapshot(), before)
 
+class CliSourcesTest(unittest.TestCase):
+    def test_b_src_reaches_export_d200(self):
+        """D-200: `--a-src`/`--b-src` يصلان إلى `export_sheet`، وبدونهما البدايةُ والمغني كما كانا."""
+        from unittest import mock
+        with mock.patch.object(cs, "export_sheet") as ex:
+            cs.main(["export", "faraid", "--out", "o", "--key", "k", "--b-src", "src:al-kharshi"])
+            cs.main(["export", "faraid", "--out", "o", "--key", "k"])
+        self.assertEqual(ex.call_args_list[0].kwargs["b_src"], "src:al-kharshi")
+        self.assertEqual(ex.call_args_list[0].kwargs["a_src"], cs.A_SRC)
+        self.assertEqual(ex.call_args_list[1].kwargs["b_src"], cs.B_SRC)
+
 
 if __name__ == "__main__":
     unittest.main()

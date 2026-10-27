@@ -21,7 +21,7 @@
 
 ⛔ **لا نداءَ نموذجٍ في هذا الملفّ:** الحكمُ لأسطول وكلاءٍ خارجيّ يقرأ الدفعات (D-111).
 
-تشغيل: python -m fiqhlab_factory.corroborate_sheet export <pack> --out DIR --key KEY [--seed S] [--batch N] [--exclude-keys K1,K2]
+تشغيل: python -m fiqhlab_factory.corroborate_sheet export <pack> --out DIR --key KEY [--seed S] [--batch N] [--exclude-keys K1,K2] [--a-src SRC] [--b-src SRC]
        python -m fiqhlab_factory.corroborate_sheet ingest <pack> --dir DIR --key KEY [--dry-run]
 """
 from __future__ import annotations
@@ -495,8 +495,10 @@ def main(argv: list[str]) -> int:
         for k in filter(None, opts.get("--exclude-keys", "").split(",")):
             prior |= {(v["a"], v["b"]) for v in json.loads(Path(k).read_text(encoding="utf-8"))["items"].values()
                       if v["kind"] == "real"}
+        # D-200: `--b-src` كتابُ مذهبٍ غيرُ المغني (التبيين · الخرشي · المهذّب · الباجوري) ليبلغ قولُ مذهبه R2
         export_sheet(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 20)),
-                     int(opts.get("--seed", 101)), exclude=prior)
+                     int(opts.get("--seed", 101)), exclude=prior,
+                     a_src=opts.get("--a-src", A_SRC), b_src=opts.get("--b-src", B_SRC))
         return 0
     r = ingest_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
     return 0 if r["calibration"]["pass"] else 1
