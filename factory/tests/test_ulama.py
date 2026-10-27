@@ -21,6 +21,10 @@ MT0 = {
 # كتبُ ابن تيمية وابن القيم ومن جمع اختياراتِه: الانتماءُ على العالِم لا على الكتاب (D-135 §٢)
 NO_MADHHAB = {"src:al-ikhtiyarat-al-fiqhiyya", "src:majmuat-fatawa-ibn-taymiyya", "src:ilam-al-muwaqqiin",
               "src:zad-al-maad"}
+# ما ثبتت طبعتُه القديمة بصورة عنوانها فصار نصُّه مشحوناً (D-210)، ومعه ما يلزم أن يحمله سطرُ طبعته دليلاً:
+# العنصرُ، والسنة، والمطبعة، وموضعُ صفحة العنوان، والقرار
+VERIFIED = {"src:zad-al-maad": ("AAlexandrina-051321", "1347", "المطبعة المصرية", "صفحةُ العنوان (الورقة 1)",
+                                "D-210")}
 ALLOW = {"included": [{"id": "alim:ok", "name": "مقبول"}], "excluded": [{"group": "م", "ids": ["alim:bad"]}]}
 
 
@@ -43,11 +47,25 @@ class SourcesRegistryTest(unittest.TestCase):
 
     def test_not_shippable_until_edition_verified(self):
         s = sources()
-        for sid in MT0:
+        for sid in sorted(MT0.keys() - VERIFIED.keys()):
             with self.subTest(sid):
                 self.assertFalse(s[sid]["shippable_text"])
                 self.assertEqual("unverified", s[sid]["license"])
                 self.assertIn("⏳", s[sid]["edition"])
+
+    def test_verified_edition_ships_with_its_evidence(self):
+        """D-210: طبعةٌ قديمةٌ ثبتت بصورة عنوانها (لا تحقيقَ حديثاً ولا «حقوق الطبع محفوظة») يُشحن متنُها،
+        وسطرُ طبعتها يحمل دليلَه؛ وكتابُ ابن القيّم اجتهادٌ لا تقريرُ مذهب فلا `madhhab_text` (D-043 · D-202)."""
+        s = sources()
+        for sid, evidence in VERIFIED.items():
+            with self.subTest(sid):
+                self.assertTrue(s[sid]["shippable_text"])
+                self.assertEqual("public-domain", s[sid]["license"])
+                self.assertNotIn("⏳", s[sid]["edition"])
+                for needle in evidence:
+                    self.assertIn(needle, s[sid]["edition"])
+                self.assertNotIn("madhhab_text", s[sid]["role"])
+                self.assertNotIn("madhhab", s[sid])
 
     def test_madhhab_on_scholar_not_book(self):
         s = sources()

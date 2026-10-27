@@ -49,8 +49,11 @@ USAGE = Path(__file__).resolve().parents[1] / "store" / "llm_usage.jsonl"  # س�
 #    (قِيس ثانيةً في الشوط 40136079901: القفزةُ ثانيتان × 43 مفتاحاً = 86ث لكلّ نداء، فصار النداءُ الواحد دقيقتين؛
 #    والحدُّ مشتركٌ فالمرورُ على المفاتيح عبث ⇒ القفزةُ 0.2ث والجولةُ 10ث وأربعُ جولاتٍ ثم الاحتياطُ من عائلةٍ أخرى.)
 THROTTLE_SLEEP = float(os.environ.get("FIQHLAB_429_SLEEP", "0.2"))
-THROTTLE_ROUND_SLEEP = float(os.environ.get("FIQHLAB_429_ROUND_SLEEP", "10"))
-THROTTLE_ROUNDS = int(os.environ.get("FIQHLAB_429_ROUNDS", "2"))   # قِيس: Gemma تجيب ~1/دقيقة فالاحتياطُ أولى من الانتظار
+# D-212: كان الاحتياطُ أولى من الانتظار (جولتان × 10ث) — ثم مات احتياطُ المحقّق (GitHub Models، D-198)، وصار الشطرُ
+#   يسقط بـ`Exhausted` بعد عشرين ثانيةً من 429 فتضيع قطعتُه؛ والقياسُ (2026-10-27 16:00–17:00) أن النجاحَ يعود في
+#   الدقيقة نفسها (18–24 نداءً ناجحاً في كلّ عشر دقائق مع 429 بينها): حدٌّ دقيقيٌّ لا يوميّ ⇒ الانتظارُ أنفع.
+THROTTLE_ROUND_SLEEP = float(os.environ.get("FIQHLAB_429_ROUND_SLEEP", "20"))
+THROTTLE_ROUNDS = int(os.environ.get("FIQHLAB_429_ROUNDS", "5"))
 
 # مزوّدون مجانيّون بلا بطاقة (D-052). `kind`: شكلُ الطلب — `gemini` الأصليّ، أو المتوافقُ مع
 # OpenAI الذي تتكلّمه البقيّةُ كلُّها. و`url` دالّةٌ لأن حسابَ Cloudflare جزءٌ من عنوانه.
