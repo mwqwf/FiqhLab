@@ -1,15 +1,20 @@
-# خلاصةُ شوط 2026-10-27 19:42Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-27 20:31Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
 - (1) استخراج src:hashiyat-al-bajuri-shanshuri > كتاب الفرائض (حزمة faraid) على 3 شطر
 - انتهى الاستخراج — قطع src:hashiyat-al-bajuri-shanshuri في faraid: 87
 - → python -m fiqhlab_factory.repair values faraid
 ```
-وسمٌ آليٌّ للخلاف داخل المذهب (salah): 0 قولاً
+وسمٌ آليٌّ للخلاف داخل المذهب (salah): 2 قولاً
+  qawl:salah.b100.travel_on_friday.shafii.2 ⇐ qawl · آليّاً من نصّ الصفحة «فيه قولان» قبل المقتطف: خلافٌ داخل المذهب لا تناقض (D-193)
+  qawl:salah.b100.travel_on_friday.shafii.3 ⇐ qawl · آليّاً من نصّ الصفحة «فيه قولان» قبل المقتطف: خلافٌ داخل المذهب لا تناقض (D-193)
+✓ التصحيح: نُقل 0 قولاً · تقاعد 0 مكرَّراً · 0 مسألةً مدموجة · 2 رتبةً في المذهب · 0 متغيّراً مفكوكاً
+✓ سؤالُ القيمة: 0 نصَّ سؤالٍ أُعيد · 0 قولاً أُعيد ترميزه · 0 أُسقط · 0 مسألةً حُجبت (value_question:held)
+✓ قيمةُ الجواب: 0 قولاً · 0 نصَّ قيمةٍ صُحّح · 0 مسألةً رُفع حجبُها
 ```
 - → python -m fiqhlab_factory.review reconcile salah
 ```
-✓ مصالحةُ الطابور (salah): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 720 ⇐ 720
+✓ مصالحةُ الطابور (salah): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 731 ⇐ 731
 ```
 - → python -m fiqhlab_factory.curate autorank faraid
 ```
@@ -17,7 +22,7 @@
 ```
 - → python -m fiqhlab_factory.review reconcile faraid
 ```
-✓ مصالحةُ الطابور (faraid): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 706 ⇐ 706
+✓ مصالحةُ الطابور (faraid): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 731 ⇐ 731
 ```
 - الشوطُ التالي في السلسلة: kitab=كتاب الفرائض remaining=10 
 شطر 0:
@@ -31,38 +36,28 @@
 ```
 - → python -m fiqhlab_factory.review reconcile zakat
 ```
-✓ hashiyat_al_bajuri_shanshuri.p83taqrir: {'masail': 2, 'aqwal': 5, 'snapped': 1, 'rejected_excerpt': 4, 'agreed': 1, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p89taqrir: {'masail': 6, 'aqwal': 12, 'snapped': 7, 'rejected_excerpt': 5, 'agreed': 7, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p109taqrir: {'masail': 8, 'aqwal': 27, 'snapped': 22, 'rejected_excerpt': 5, 'agreed': 21, 'disputed': 1}
-⏱ المهلة 2280ث: توقّفٌ نظيفٌ قبل hashiyat_al_bajuri_shanshuri.p115taqrir (أطول قطعة 685ث)
-تبقّى من كتاب الفرائض: 11 قطعة
-{'masail': 8, 'aqwal': 27, 'snapped': 22, 'rejected_excerpt': 5, 'agreed': 21, 'disputed': 1, 'remaining': 11}
+✓ مصالحةُ الطابور (zakat): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 731 ⇐ 731
 ```
 - الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
 سجلّ الكتب:
 ```
-    return self.read(nbytes, buffer)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.17/x64/lib/python3.11/ssl.py", line 1179, in read
-    return self._sslobj.read(len, buffer)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-KeyboardInterrupt
+✓ books.json: 9 كتاباً بلا خطأ شكل
+2026-10-27 20:31 بدء zad-al-maad: الأوراق 48–133 من AAlexandrina-051321
+2026-10-27 20:31 zad-al-maad: قُرئ 86 من 86 ورقة (هذا الشوط: 0)
+✓ zad-al-maad.jsonl: 86 صفحة ← 108 مقطعاً · 1 كتاباً
+✓ zad_al_maad.p96: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 1}
+✓ zad_al_maad.p100: {'masail': 5, 'aqwal': 22, 'snapped': 20, 'rejected_excerpt': 2, 'agreed': 16, 'disputed': 4}
+✓ zad_al_maad.p104: {'masail': 11, 'aqwal': 35, 'snapped': 33, 'rejected_excerpt': 2, 'agreed': 25, 'disputed': 8, 'sabab': 2}
+⏱ المهلة 2340ث: توقّفٌ نظيفٌ قبل zad_al_maad.p108 (أطول قطعة 870ث)
+تبقّى من كتاب الطهارة والصلاة: 7 قطعة
+{'masail': 11, 'aqwal': 35, 'snapped': 33, 'rejected_excerpt': 2, 'agreed': 25, 'disputed': 8, 'sabab': 2, 'remaining': 7}
+2026-10-27 20:59 zad-al-maad: استُخرج 3 قطعة وبقي 7 — يُستأنف في الشوط التالي
+2026-10-27 20:59 ==== انتهى خط الكتب
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 23183 كياناً صحيحاً، والمعرّفات ثابتة
+✗ masala:salah.b100.travel_on_friday: حكمان متناقضان لـ«hanbali» من المصدر نفسه بلا وسم رواية/وجه: JAIZ ≠ LA_YAJUZ (qawl:salah.b100.travel_on_friday.hanbali, qawl:salah.b100.travel_on_friday.hanbali.2)
 ```
+- ⚠️ فشلت (1): python -m fiqhlab_factory.claims --lock
 - (5) الفحص
-- ✓ الفحص أخضر
-- → python -m fiqhlab_factory.ready faraid
-```
-  ⛔ 18 قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)
-  ⛔ 59 مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)
-  ⛔ 2 قولاً حكمُه مفصَّلٌ في النصّ ومرمَّزٌ بلا قيد — يُعاد صوغه أو يُسقط (‏`recast` · D-139)
-  ⛔ 248 قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)
-  ⛔ faraid: آخر تدقيق لم يجتز (مرّت 1 مزوّرة: claim:5ce5ff45a9695be8(condition→correct) · الدقّة 97.50% دون العتبة 98%)
-  ⛔ faraid: 716 دعوى في الحزمة اليوم ليست في مجتمع الورقة faraid.v6.jsonl (أوّلها claim:00446dc9126102ed) — أعد السحب (D-140)
-  ⛔ faraid: التعدادُ الشامل (faraid.census.jsonl) لم يكتمل — موثوقٌ صحيح 645 من 1120 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 475 (D-141)
-  ⛔ مسائلُ متغيّرُها الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ) — تُحجب أو تُعاد صياغتُها: 18 — أوّلُها: masala:faraid.b109taqrir.ijtema_jihatay_fard: المتغيّرُ var:faraid.b109taqrir.mode يفرّق القائلين ولا يغيّر الحكم (THABIT) — سؤالُ قيمةٍ لم يُصَغ ثنائياً (‏`curate reframe … drop_var`) ولم يُحجب (‏`curate hold`)
-```
-- ==== انتهى خط الإنتاج
+- ⛔ الفحص أحمر (1) — انظر آخر السجل
