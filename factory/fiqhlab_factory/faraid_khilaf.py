@@ -18,10 +18,18 @@
 رمزاً واحداً؛ وA8 شرطُه «100٪ قبل أيّ عرضٍ خارج `dev`» — فيصير اكتمالُ الربط مانعاً مع MW.7 حين تخرج
 الشاشة. أمّا سلامةُ ما رُبط فتمنع من اليوم: ربطٌ كاذبٌ أسوأ من غيابه.
 
+**الترقية (D-201):** `relink` يرقّي **المرشّحَ المحرَّر** (‏`candidates`) الذي بلغ ≥R2 — بتعاضدٍ أو غيره — إلى ربط:
+يملأ `links[مذهب]` ويحذف `unlinked[مذهب]` حتمياً. ⛔ لا يربط قولاً ليس مرشّحاً ولو بلغ R2 في مسائل الرمز:
+المعنى (أيُّ قولٍ هو موضعُ هذا الرمز) قرارٌ محرَّرٌ في `candidates` لا يُستنتج من الرتبة — ففي مسائل الرمز
+أقوالٌ للمذهب نفسه بعكس معناه (‏`b295…hanafi.2` «يتوارثون» تحت `la_tawaruth`). فذلك يُبلَّغ للمراجعة فقط.
+ولا يُحذف صفٌّ ولا مرشّحٌ ولا يُغيَّر رمز، والملفُّ لا يُكتب إن زادت أخطاءُ `check`.
+
 تشغيل: python -m fiqhlab_factory.faraid_khilaf
+       python -m fiqhlab_factory.faraid_khilaf relink [--dry-run]
 """
 from __future__ import annotations
 
+import copy
 import json
 import re
 import sys
@@ -179,7 +187,8 @@ def check(rows: list[dict], c: Corpus, codes: dict[str, str]) -> dict:
             if e := qawl_err(code, m, mid, qid):
                 errors.append(f"مرشّح: {e}")
                 continue
-            if _rank_ok(full.entities[qid].get("trust")):
+            if _rank_ok(full.entities[qid].get("trust")) and qid not in {
+                    x.get("qawl_id") for x in links.get(m) or []}:
                 upgradable.append(f"{code}@{m}: المرشّح {qid} بلغ {full.entities[qid]['trust']} — يُرقّى إلى ربط")
     missing = sorted(set(codes) - seen)
     khilaf_rows = [r for r in rows if r.get("kind") == "khilaf" and r["code"] in codes]
@@ -240,7 +249,91 @@ def report(c: Corpus | None = None) -> dict:
     return r
 
 
+def relink(rows: list[dict], c: Corpus) -> tuple[list[dict], list[dict], list[str]]:
+    """يرقّي المرشّحين الذين بلغوا ≥R2 إلى روابط لكلّ (رمز، مذهب) بلا ربط. حتميّ وخالص: لا يكتب شيئاً.
+    يُرجع (الصفوفَ الجديدة، ما رُقّي، ما بلغ ≥R2 في مسائل الرمز وليس مرشّحاً — للمراجعة)."""
+    full = getattr(c, "origin", None) or c
+    by_masala: dict[str, list[dict]] = {}
+    for q in full.of("Qawl"):
+        by_masala.setdefault(q.get("masala_id", ""), []).append(q)
+    out, promoted, review = [], [], []
+    for r in rows:
+        r = copy.deepcopy(r)
+        out.append(r)
+        if r.get("kind") != "khilaf":
+            continue
+        links, why_not = dict(r.get("links") or {}), dict(r.get("unlinked") or {})
+        changed = False
+        for m in r.get("madhahib") or []:
+            if links.get(m):
+                continue
+            new = []
+            for cand in r.get("candidates") or []:
+                mid, qid = cand.get("masala_id", ""), cand.get("qawl_id", "")
+                if cand.get("madhhab") != m or full.types.get(qid) != "Qawl" or full.types.get(mid) != "Masala":
+                    continue
+                q = full.entities[qid]
+                if q["masala_id"] != mid or q["madhhab"] != m or full.entities[mid].get("status") != "active" \
+                        or q.get("status") == "retired" or not _rank_ok(q.get("trust")):
+                    continue
+                new.append({"masala_id": mid, "qawl_id": qid,
+                            "why": f"{str(cand.get('why', '')).strip()} — رُقّي من المرشّحين: بلغ {q['trust']}"})
+            if new:
+                links[m] = new
+                why_not.pop(m, None)
+                changed = True
+                promoted += [{"code": r["code"], "madhhab": m, "qawl_id": x["qawl_id"],
+                              "trust": full.entities[x["qawl_id"]]["trust"]} for x in new]
+                continue
+            cands = {x.get("qawl_id") for x in r.get("candidates") or []}
+            for mid in r.get("masail") or []:
+                for q in sorted(by_masala.get(mid, []), key=lambda q: q["id"]):
+                    # قولٌ سمّاه سببُ عدم الربط (‏«b114.hanbali.3») قد حُسم معناه تحريراً فلا يُعاد التنبيهُ إليه
+                    short = q["id"].split(":", 1)[-1].split(".", 1)[-1].replace(mid.rsplit(".", 1)[-1] + ".", "")
+                    named = q["id"] in str(why_not.get(m, "")) or short in str(why_not.get(m, ""))
+                    if q.get("madhhab") == m and q["id"] not in cands and q.get("status") != "retired" \
+                            and _rank_ok(q.get("trust")) and not named:
+                        review.append(f"{r['code']}@{m}: {q['id']} بلغ {q['trust']} وليس مرشّحاً محرَّراً — "
+                                      "يُراجَع معناه ثم يُضاف إلى candidates")
+        if changed:
+            r["links"], r["unlinked"] = links, why_not
+    return out, promoted, review
+
+
+def write_map(rows: list[dict], path: Path = MAP) -> None:
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
+def relink_main(dry_run: bool = False, path: Path = MAP, c: Corpus | None = None,
+                codes: dict[str, str] | None = None) -> dict:
+    if c is None:
+        from .pack import pack_corpus
+        c = pack_corpus("faraid")
+    rows, errs = load_map(path)
+    if errs:
+        raise SystemExit("✗ الجسرُ معطوب فلا يُرقّى:\n" + "\n".join(errs[:5]))
+    codes = codes if codes is not None else solver_codes()
+    before = check(rows, c, codes)
+    new, promoted, review = relink(rows, c)
+    after = check(new, c, codes)
+    if set(after["errors"]) - set(before["errors"]):
+        raise SystemExit("✗ الترقيةُ تُحدث أخطاءً فلم يُكتب شيء:\n" + "\n".join(sorted(set(after["errors"]) - set(before["errors"]))[:10]))
+    if promoted and not dry_run:
+        write_map(new, path)
+    b, a = before["stats"]["pairs_linked"], after["stats"]["pairs_linked"]
+    print(f"✓ relink: رُقّي {len(promoted)} ربطاً — (رمز × مذهب) مربوط {b} ⇐ {a} من {after['stats']['pairs']}"
+          + (" (تجربةٌ بلا كتابة)" if dry_run else ""))
+    for p in promoted:
+        print(f"  + {p['code']}@{p['madhhab']}: {p['qawl_id']} ({p['trust']})")
+    for x in review:
+        print(f"  ⚠️ {x}")
+    return {"promoted": promoted, "review": review, "before": b, "after": a}
+
+
 def main(argv: list[str]) -> int:
+    if argv and argv[0] == "relink":
+        relink_main(dry_run="--dry-run" in argv)
+        return 0
     return 1 if report()["errors"] else 0
 
 

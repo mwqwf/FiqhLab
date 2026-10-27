@@ -22,6 +22,7 @@
 ⛔ **لا نداءَ نموذجٍ في هذا الملفّ:** الحكمُ لأسطول وكلاءٍ خارجيّ يقرأ الدفعات (D-111).
 
 تشغيل: python -m fiqhlab_factory.corroborate_sheet export <pack> --out DIR --key KEY [--seed S] [--batch N] [--exclude-keys K1,K2] [--a-src SRC] [--b-src SRC]
+       python -m fiqhlab_factory.corroborate_sheet export-bridge <pack> --out DIR --key KEY [--seed S] [--batch N] [--exclude-keys K1,K2] [--b-src SRC …]
        python -m fiqhlab_factory.corroborate_sheet ingest <pack> --dir DIR --key KEY [--dry-run]
 """
 from __future__ import annotations
@@ -251,6 +252,21 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 20, seed: in
         raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(forged)}) — لا ورقةَ بلا مسطرة")
     items = real + forged
     rnd.shuffle(items)
+    key, files = write_sheet(ctx, items, out, key_path, batch,
+                             {"pack": pack, "seed": seed, "tool": TOOL, "a_src": a_src, "b_src": b_src})
+    n_real = sum(1 for v in key.values() if v["kind"] == "real")
+    n_forged = len(key) - n_real
+    print(f"✓ ورقةُ تعاضدٍ عمياء: {n_real} زوجاً حقيقياً + {n_forged} مزوّرة "
+          f"({n_forged / max(len(key), 1):.0%}) في {len(files)} دفعة")
+    return {"real": n_real, "forged": n_forged, "batches": files,
+            "by_kind": {k: sum(1 for v in key.values() if v["kind"] == k) for k in ("real",) + KINDS}}
+
+
+def write_sheet(ctx: dict, items: list[tuple[str, str, str, str | None]], out: Path, key_path: Path,
+                batch: int, header: dict, extra: dict | None = None) -> tuple[dict, list[str]]:
+    """يكتب الدفعاتِ العمياء والمفتاحَ المنفصل بصيغةٍ واحدةٍ يقرؤها `ingest_sheet` (‏`export` و`export-bridge`).
+    `items` مخلوطةٌ سلفاً: (النوع، قول أ، قول ب، الحكمُ المقلوبُ أو None). و`extra` حقولٌ في المفتاح بعد `items`."""
+    c = ctx["c"]
     out.mkdir(parents=True, exist_ok=True)
     key, sheet = {}, []
     for kind, a, b, flipped in items:
@@ -274,14 +290,9 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 20, seed: in
         "اكتب الأحكام في verdicts_<رقم>.json: [{\"id\": \"p001\", \"verdict\": \"same\", \"why\": \"…\"}]\n",
         encoding="utf-8")
     key_path.parent.mkdir(parents=True, exist_ok=True)
-    key_path.write_text(json.dumps({"pack": pack, "seed": seed, "tool": TOOL, "a_src": a_src, "b_src": b_src,
-                                    "items": key}, ensure_ascii=False, indent=1), encoding="utf-8")
-    n_real = sum(1 for v in key.values() if v["kind"] == "real")
-    n_forged = len(key) - n_real
-    print(f"✓ ورقةُ تعاضدٍ عمياء: {n_real} زوجاً حقيقياً + {n_forged} مزوّرة "
-          f"({n_forged / max(len(key), 1):.0%}) في {len(files)} دفعة")
-    return {"real": n_real, "forged": n_forged, "batches": files,
-            "by_kind": {k: sum(1 for v in key.values() if v["kind"] == k) for k in ("real",) + KINDS}}
+    key_path.write_text(json.dumps({**header, "items": key, **(extra or {})}, ensure_ascii=False, indent=1),
+                        encoding="utf-8")
+    return key, files
 
 
 def key_sha(items: dict) -> str:
@@ -486,15 +497,22 @@ def main(argv: list[str]) -> int:
         opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
         mirror_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]))
         return 0
-    if len(argv) < 2 or argv[0] not in ("export", "ingest"):
+    if len(argv) < 2 or argv[0] not in ("export", "export-bridge", "ingest"):
         print(__doc__)
         return 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    prior: set[tuple[str, str]] = set()
+    for k in filter(None, opts.get("--exclude-keys", "").split(",")):
+        prior |= {(v["a"], v["b"]) for v in json.loads(Path(k).read_text(encoding="utf-8"))["items"].values()
+                  if v["kind"] == "real"}
+    if argv[0] == "export-bridge":
+        # D-201: الورقةُ الموجَّهةُ لفجوات جسر خلاف المواريث (`corroborate_bridge`)؛ `--b-src` يتكرّر
+        from .corroborate_bridge import BOOKS, export_bridge
+        books = tuple(x for i, a in enumerate(argv[:-1]) if a == "--b-src" for x in argv[i + 1].split(",") if x)
+        export_bridge(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 20)),
+                      int(opts.get("--seed", 101)), exclude=prior, books=books or BOOKS)
+        return 0
     if argv[0] == "export":
-        prior: set[tuple[str, str]] = set()
-        for k in filter(None, opts.get("--exclude-keys", "").split(",")):
-            prior |= {(v["a"], v["b"]) for v in json.loads(Path(k).read_text(encoding="utf-8"))["items"].values()
-                      if v["kind"] == "real"}
         # D-200: `--b-src` كتابُ مذهبٍ غيرُ المغني (التبيين · الخرشي · المهذّب · الباجوري) ليبلغ قولُ مذهبه R2
         export_sheet(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 20)),
                      int(opts.get("--seed", 101)), exclude=prior,
