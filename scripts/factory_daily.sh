@@ -71,7 +71,7 @@ SRC_SLUGS="${FIQHLAB_SOURCES:-bidayat-al-mujtahid al-mughni}"
 SRC_UNDERS=$(printf '%s' "$SRC_SLUGS" | tr '-' '_')
 if [ "$STEP" = critical ]; then
   note '(⚡) المسارُ الحرج مركّباً (D-108)'
-  run python -m fiqhlab_factory.adjudicate "$PACK" --deadline "${FIQHLAB_ADJ_DEADLINE:-780}"
+  run python -m fiqhlab_factory.adjudicate "$PACK" --deadline "${FIQHLAB_ADJ_DEADLINE:-2100}"
   run python -m fiqhlab_factory.trust --reindex
   run python -m fiqhlab_factory.corroborate "$PACK" $SRC_UNDERS
   run python -m fiqhlab_factory.sabab verify "$PACK" --limit 40
@@ -114,7 +114,8 @@ x_flags=("$X_CHUNK")
 [ -n "${FIQHLAB_LEAVES:-}" ] && x_flags+=("--leaves=$FIQHLAB_LEAVES")
 # D-178: مهلةُ الاستخراج 16 دقيقة (960ث) دون سقف الوظيفة (25 د): لا تبدأ قطعةٌ لا تتّسع، فيُختم الشوطُ نظيفاً
 #   ويبقى للإيداع والدفع والسلسلة ما يكفي. (كانت الأشواطُ 20–24 تُقطع عند السقف وتضيع القطعةُ الجارية.)
-x_flags+=("--deadline=${FIQHLAB_X_DEADLINE:-960}")
+# D-195: المهلُ بنسبة السقف الجديد (55 د): الاستخراج 38 د، والقاطع 42 د، والكتب 40 د، والإصلاح والتحكيم 35 د
+x_flags+=("--deadline=${FIQHLAB_X_DEADLINE:-2280}")
 x_slug=$(printf '%s' "${X_SOURCE#src:}" | tr -c 'a-z0-9\n' '_')
 # ⛔ الأشطارُ شطرٌ واحدٌ افتراضاً (قِيس 2026-10-24): حدُّ Gemma حدُّ المشروع (~15 نداءً/دقيقة) فالتوازي لا يزيد
 #    الإنتاجَ بل يُسرع إلى 429؛ `FIQHLAB_SHARDS` يرفعه حين تتعدّد المشاريع
@@ -130,7 +131,7 @@ chain_env="$root/factory/store/raw/chain.env"
 #   شاذّةٌ (جولاتُ 429) تتجاوزها فيقتل المشغّلُ الشوطَ كلَّه بلا إيداعٍ ولا سلسلة. `timeout` يقطع الاستخراجَ وحده
 #   ويبقى ما كُتب، ثمّ يمضي الخطُّ إلى الإصلاح والسلسلة والإيداع.
 # (الشوط 66 بلغ السقفَ بقاطع 1320ث: التجهيزُ والإصلاحُ والقفلُ والإيداعُ تحتاج ~5 دقائق بعده) 
-X_HARD="${FIQHLAB_X_HARD:-1140}"
+X_HARD="${FIQHLAB_X_HARD:-2520}"
 pids=()
 for i in $(seq 0 $((N_SHARDS - 1))); do
   ( cd "$root/factory" && EXTRACT_SHARD="$i/$N_SHARDS" timeout --signal=INT --kill-after=20 "$X_HARD" \
@@ -171,7 +172,7 @@ if want repair; then
 # D-182: مهلةٌ نظيفة بين المسائل (الإصلاحُ نداءان لكلّ قول: 253 قولاً في الصلاة لا تتّسع في شوط)، ثمّ ملفُّ السلسلة:
 #   `repair` ما بقي بندٌ شارد، وإلا `books` ما بقي كتابٌ معلّق — فتجري الحزمةُ كلُّها بلا تدخّل
 # المهلةُ النظيفة أقصر (720ث: مسألةٌ ذاتُ أقوالٍ كثيرة قد تطول) وقاطعٌ صلب كالاستخراج (الشوط 79 بلغ السقف)
-run timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1140}" python -m fiqhlab_factory.repair "$PACK" "--deadline=${FIQHLAB_R_DEADLINE:-720}"
+run timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-2520}" python -m fiqhlab_factory.repair "$PACK" "--deadline=${FIQHLAB_R_DEADLINE:-2100}"
 repair_rc=${LAST_RC:-0}
 run python -m fiqhlab_factory.trust --reindex
 chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
@@ -209,7 +210,7 @@ note '(1ج) خطّ كتب المذاهب'
 #    لأنّه `if: always()`، لكنّ الفحصَ لم يُختم والدقائقُ ضاعت). والقراءةُ البصريّة ~5 أوراق/دقيقة فتكفي 16 دقيقةً لـ~80 ورقة.
 stall="$root/factory/store/raw/books.stall.json"
 stalled_before=""; [ -f "$stall" ] && stalled_before=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['leaves'])" "$stall" 2>/dev/null || echo "?")
-export FIQHLAB_B_HARD="${FIQHLAB_B_HARD:-960}"   # D-191: خطُّ الكتب يقرأ ميزانيتَه ليقف الاستخراجُ نظيفاً قبل القاطع
+export FIQHLAB_B_HARD="${FIQHLAB_B_HARD:-2400}"   # D-191: خطُّ الكتب يقرأ ميزانيتَه ليقف الاستخراجُ نظيفاً قبل القاطع
 timeout --signal=INT --kill-after=20 "$FIQHLAB_B_HARD" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
 # D-193: كتبُ المذاهب تحكي الوجهين والقولين في كلّ باب — تُوسم آليّاً من نصّ الصفحة قبل الفحص
 for ap in ${FIQHLAB_CRITICAL_PACKS:-salah faraid}; do run python -m fiqhlab_factory.curate autorank "$ap"; done

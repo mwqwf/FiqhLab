@@ -71,7 +71,9 @@ permissions:
   models: read
 
 concurrency:
-  group: factory-daily
+  # D-195: مساران متوازيان: التحكيمُ (`critical`، نماذج GitHub) مسارٌ مستقلّ عن خطّ Gemini (الاستخراج والكتب والإصلاح)،
+  #   فلا يتزاحمان على حصّةٍ واحدة. وفي كلّ مسارٍ شوطٌ واحدٌ جارٍ وواحدٌ منتظر كما كان.
+  group: factory-daily-${{ inputs.step == 'critical' && 'critical' || 'main' }}
   cancel-in-progress: false   # لا يُقطع شوطٌ يكتب في مصدر الحقيقة
 
 jobs:
@@ -79,7 +81,7 @@ jobs:
     # حارسان لا واحد: بوّابةُ الإنفاق، **و`main` وحدَها** — فلا يكتب في مصدر الحقيقة شوطٌ من فرع
     if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest      # المشغّل القياسيّ وحده (×1). ⛔ لا macOS ولا Windows
-    timeout-minutes: 25         # سقفٌ صلب: 25 × 30 يوماً = 750 دقيقة/شهر
+    timeout-minutes: 55         # D-195: خطّةُ برو بأمر المالك 2026-10-27 «ضاعف السرعة» (كان 25 بـD-058): ما بعد الخطّ ثابتٌ ~7 د فيذهب أكثرُ الشوط إلى العمل
     steps:
       - uses: actions/checkout@v7
         with:
@@ -182,8 +184,12 @@ jobs:
             # ⛔ شوطان متتابعان يكتبان `ops/out/last_run.md` فيتعارضان عند إعادة الأساس ويضيع إيداعُ الثاني
             #    («Everything up-to-date»، وقع 2026-10-24 في الشوط 40132635038): عند التعارض تُؤخذ نسخةُ هذا
             #    الشوط (`-X theirs` في إعادة الأساس = الإيداعُ المعاد)؛ ملفّاتُ الدعاوى إلحاقيّةٌ فلا تتعارض
-            git pull --rebase --autostash -X theirs origin main || { git rebase --abort 2>/dev/null || true; git pull --no-rebase --no-edit -X ours origin main || true; }
-            git push origin HEAD:main
+            # D-195: مساران متوازيان قد يدفعان معاً — يُعاد السحبُ والدفعُ حتى أربع مرّات بدل أن يضيع إيداعُ الثاني صامتاً
+            for try in 1 2 3 4; do
+              git pull --rebase --autostash -X theirs origin main || { git rebase --abort 2>/dev/null || true; git pull --no-rebase --no-edit -X ours origin main || true; }
+              if git push origin HEAD:main; then break; fi
+              echo "⚠️ رُفض الدفع (سباقٌ مع المسار الآخر) — محاولة $try"; sleep $((try * 7))
+            done
           fi
 
       # D-178: الشوطُ التالي في السلسلة — بعد الإيداع والدفع، وقبل أن ينتهي هذا الشوط فيصطفّ التالي منتظراً

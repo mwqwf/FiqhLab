@@ -19,7 +19,7 @@ note() { echo "$(date -u '+%Y-%m-%d %H:%M') $*" | tee -a "$log"; }
 python -m fiqhlab_factory.books check >>"$log" 2>&1 || { note '⛔ books.json فيه خطأ شكل — انظر books.log'; exit 1; }
 mapfile -t books < <(python -m fiqhlab_factory.books pending)
 # D-191: ميزانيةُ الشوط تُعرف هنا (يمرّرها خطُّ المصنع) ليقف الاستخراجُ بمهلةٍ نظيفة قبل القاطع فتُسجَّل حصيلتُه
-START=$(date +%s); B_HARD="${FIQHLAB_B_HARD:-960}"
+START=$(date +%s); B_HARD="${FIQHLAB_B_HARD:-2400}"
 left_seconds() { echo $(( B_HARD - ( $(date +%s) - START ) - 60 )); }
 # ⛔ D-191: حجمُ القطعة وحدودُها كما يستخرج الخطُّ نفسُه (BOOK_CHUNK، بلا --leaves): بحجمٍ آخر تختلف أسماءُ القطع
 #   فلا يبلغ العدُّ صفراً أبداً ولا يُوسم الكتاب (قِيس 2026-10-26: القطعُ p231/p235 بحجم 4 والعدُّ بحجم 2 قال «بقي 10»)
