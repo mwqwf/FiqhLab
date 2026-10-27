@@ -308,13 +308,22 @@ def select_segments(segs: list[dict], kitab: str, leaves: tuple[int, int] | None
 
 
 # D-203: ألفاظُ الترجيح في صياغة النموذج (لا في المقتطف): «ما الطريقة المعتمدة…» (الباجوري ص208) أسقط حارسَ
-#   `trust` (لفظُ ترجيحٍ في نصٍّ لا يملكه قول R3+). تُحذف الكلمةُ بلواحقها، ويبقى السؤالُ سؤالاً.
-_TARJIH_STRIP = re.compile(r"\s*(?:وعليه الفتوى|المذهب عندهم|(?:ال)?(?:معتمد|مشهور|راجح)[ةهاوين]*)(?=\s|[؟?.,،]|$)")
+#   `trust` (لفظُ ترجيحٍ في نصٍّ لا يملكه قول R3+).
+# D-208: **تُبدَّل ولا تُحذف**، وفي كلّ ما يصوغه النموذج (العنوانُ والسؤالُ واسمُ المتغيّر ونصوصُ قيمه): «الجانب الراجح
+#   عند التعارض» (الخرشي ص230، علاماتُ الخنثى) حذفُ «الراجح» منه يُفسد المعنى، و«المقدَّم» يحفظه بلا لفظ ترجيح.
+_TARJIH_SWAP = (("وعليه الفتوى", ""), ("المذهب عندهم", "قولهم"),
+                ("الراجحة", "المقدَّمة"), ("الراجح", "المقدَّم"), ("راجحة", "مقدَّمة"), ("راجح", "مقدَّم"),
+                ("المعتمدة", "المتَّبعة"), ("المعتمد", "المتَّبع"), ("معتمدة", "متَّبعة"), ("معتمد", "متَّبع"),
+                ("المشهورة", "الشائعة"), ("المشهور", "الشائع"), ("مشهورة", "شائعة"), ("مشهور", "شائع"))
+_TARJIH_RX = re.compile(r"(?<![\w])(" + "|".join(re.escape(a) for a, _ in _TARJIH_SWAP) + r")(?![\w])")
+_SWAP = dict(_TARJIH_SWAP)
 
 
 def strip_tarjih(text: str) -> str:
-    """يحذف ألفاظَ `trust.TARJIH_WORDS` من نصٍّ صاغه النموذج (عنوانٍ أو سؤال) — لا يُستعمل على مقتطف."""
-    out = re.sub(r"\s{2,}", " ", _TARJIH_STRIP.sub("", text or "")).strip()
+    """يبدّل ألفاظَ `trust.TARJIH_WORDS` في نصٍّ صاغه النموذج (عنوانٍ أو سؤالٍ أو اسمِ متغيّرٍ أو قيمته) بما لا يرجّح —
+    لا يُستعمل على مقتطف (INV-01)."""
+    out = _TARJIH_RX.sub(lambda m: _SWAP[m.group(1)], text or "")
+    out = re.sub(r"\s{2,}", " ", out).strip()
     return re.sub(r"\s+([؟?.,،])", r"\1", out)
 
 
@@ -516,7 +525,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                              "type": v.get("type") if v.get("type") in ("bool", "enum", "int") else "bool",
                              **({"values": [str(x) for x in v["values"]]} if v.get("values") else {}),
                              **({"role": v["role"]} if v.get("role") in ("shart", "mani", "sabab") else {})})
-                rows += texts(vid, f"{vid[4:]}.name", "name", v.get("ar", ""), v.get("en", ""))
+                rows += texts(vid, f"{vid[4:]}.name", "name", strip_tarjih(v.get("ar", "")), v.get("en", ""))
                 rows += value_texts(vid, v)
             rows.append({"entity": "Masala", "id": mid, "bab_id": bab, "title_key": f"text:{mid[7:]}.title",
                          "question_key": f"text:{mid[7:]}.q", "status": "active", "variables": sorted(set(var_ids))})
@@ -806,6 +815,7 @@ def value_texts(vid: str, v: dict) -> list[dict]:
     (‏`Search.conditions`)، فلا يُفترض شكلُ المعرّف في موضعين.
     """
     ar = v.get("values_ar") if isinstance(v.get("values_ar"), dict) else {}
+    ar = {k: strip_tarjih(str(x or "")) for k, x in ar.items()}   # D-208: صياغةُ النموذج بلا لفظ ترجيح
     en = v.get("values_en") if isinstance(v.get("values_en"), dict) else {}
     out: list[dict] = []
     for raw in (v.get("values") or []):
