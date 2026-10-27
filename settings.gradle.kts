@@ -71,6 +71,8 @@ rootProject.name = "fiqhlab"
 include(":engine")
 // :plugins:faraid — إضافة حزمة المواريث (M5.1): منطق الباب في حزمته (INV-05).
 include(":plugins:faraid")
+// :plugins:zakat — إضافة حزمة الزكاة (MZ · §ك): المحرّك الحسابيّ وجداولُه وأوجهُ الخلاف في حزمته (INV-05).
+include(":plugins:zakat")
 // :app يُستثنى بـ-Pfiqhlab.android=off (بيئة بلا SDK أندرويد، كالجلسات السحابية)،
 // فيبقى المحرك مبنيّاً ومُختبَراً حيث لا يمكن بناء التطبيق.
 if ((providers.gradleProperty("fiqhlab.android").orNull ?: "on") != "off") {
