@@ -21,8 +21,22 @@
 والحكمُ المستنبَط: أوّلُ لفظِ حكمٍ بعد النمط (اسماً أو فعلاً)، مع «لا/عدم/غير» سالبةً («غير مسنون» ⇐ `MUNTAFI`،
 «عدم جواز» ⇐ `LA_YAJUZ`)، فإن تلا السالبَ «بل …» أُخذ ما بعد «بل».
 
+**الربطُ بالمسألة (D-211) — بؤرةُ الحكم لا الجملةُ كلُّها:** ردّ الحكّامُ 61 ربطاً من 64 لأنّ الجملة تشارك المسألةَ لفظاً
+عامّاً («الجمعة» في «يوم الجمعة»، «التشهّد» في «رفع اليدين من التشهّد»، «السلام» في «سلامة العاقبة»). فالربطُ اليوم:
+- **التاءُ المربوطة جزءٌ من الكلمة** (`_tnorm`/`_stem`): «الجمعة» غيرُ «الجمع»، و«سلامة» غيرُ «السلام»، و«الجماعة» غيرُ «الجماع»؛
+  وجمعُها ومثنّاها («ات/تين/تان») يعودان إليها.
+- **الوزنُ بـIDF على مسائل الحزمة نفسها** (`_index`): (العنوان 2 · السؤال 1 · المتغيّر 1) × ‎ln(1 + N/df)‎، بعد إسقاط العامّ (D-186).
+- **البؤرةُ جملةُ الحكم** (`_focus`): من لفظ الحكم إلى أوّل فاصل («قال» · «إذا/لو» · «كما» · «لأنّ» · «وهو» · «بل» · «وإن» …) أو حكمٍ
+  جديد، ويسارُه حتى فاصلٍ للنمط الصريح («والصحيح أنهما…» موضوعُه قبله) وللفعل بلا عاطف («ويستحبّ/ولا يجوز» يبدأ جملةً جديدة).
+- **المطابقةُ في البؤرة وحدها** (`_rank_masail`): مصطلحان مميِّزان على الأقلّ (لا لفظٌ واحد)، والعتبةُ 0.34 من وزن المسألة، ونصفُ وزن عنوانها
+  (`TITLE_MIN`)، ولفظان من عنوانها متقاربان فيها (`PHRASE_GAP`) — موضوعُ المسألة عبارةٌ لا ألفاظٌ متفرّقة.
+- **المرشّحُ الأوحدُ الواضح**: مسألتان يطابقهما اللفظُ نفسُه ⇐ `unclear`، إلا أن تُسمّى الأولى بكلّ ألفاظها دون الثانية.
+- **لا يُربط ما ليس اختيارَه** (`_excluded`): حكايةُ قول غيره («قول بعض أصحابنا…»، «وقال القاضي…») ⇐ `hikaya`، و«واختاره الكرخي» ⇐
+  `hikaya`، والتشبيهُ بعد «كما» ⇐ `tashbih` — إلا الشيخَ وأحمد («قال أحمد وغيره يجوز…» يبقى).
+والقياسُ على أحكام الحكّام القائمة (`gold`): الثلاثةُ المقبولة باقيةٌ بمسألتها وقولها، والمردودُ لا يعود إلى مسألته.
+
 **حدودُ الأداة — ما يبقى للمحكّم:**
-- جملةٌ بلا مسألةٍ تبلغ العتبة (0.34 من وزن مصطلحات المسألة وبمصطلحَين على الأقلّ) تبقى `unlinked`: تُعرض في الملفّ ولا تدخل الورقة.
+- جملةٌ بلا مسألةٍ تجتاز قواعدَ الربط تبقى `unlinked` (أو `unclear`/`hikaya`/`tashbih` بسببها): تُعرض في الملفّ ولا تدخل الورقة.
 - مسألةٌ فيها قولان بالحكم نفسه، أو جملةٌ بلا لفظِ حكم: تُربط بالمسألة بلا قول (`scope: masala`) ولا تدخل ورقة.
 - لا قولَ في المسألة بالحكم المستنبَط (`link: no_qawl_with_hukm` — اختيارٌ خارج الأقوال المُدخلة): ورقتُه مستقلّة (D-207، أدناه).
 - الاختيارُ المقيَّد («إلا إذا…»، «في روايةٍ») يُحصد بقيده في المقتطف، والحكّامُ يردّون ما لا يطابق القولَ المعروض.
@@ -38,6 +52,7 @@
 
 تشغيل:
   python -m fiqhlab_factory.ikhtiyarat harvest <pack>                                   # حتميّ، بلا شبكة
+  python -m fiqhlab_factory.ikhtiyarat gold    <pack> [--show]                          # الربطُ على أحكام الأوراق السابقة
   python -m fiqhlab_factory.ikhtiyarat export  <pack> --out DIR --key KEY [--seed S] [--forged N] [--limit N]
   python -m fiqhlab_factory.ikhtiyarat apply   <pack> --dir DIR --key KEY [--dry-run]
   python -m fiqhlab_factory.ikhtiyarat export-other <pack> --out DIR --key KEY [--seed S] [--forged N] [--limit N]
@@ -48,6 +63,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import sys
 import time
@@ -64,13 +80,19 @@ ALIM = "alim:ibn-taymiyya"
 CANDIDATES = ROOT / "qa" / "ikhtiyarat_candidates.jsonl"
 REJECTED = "اختيارٌ منسوبٌ إلى ابن تيمية لم يوافق عليه الحكّام"
 VERSION = "ikhtiyarat.v1"
-MIN_SCORE = 0.34          # أدنى نسبةٍ من وزن مصطلحات المسألة
-MIN_MATCHED = 2           # وأدنى عددٍ من مصطلحاتها (مصطلحٌ واحدٌ إن لم يكن للمسألة إلا مصطلحان)
+MIN_SCORE = 0.34          # أدنى نسبةٍ من وزن مصطلحات المسألة (في بؤرة الحكم)
+MIN_MATCHED = 2           # وأدنى عددٍ من مصطلحاتها — مصطلحٌ واحدٌ لا يعيّن مسألة إلا مسألةً ليس لها غيرُه (D-211)
 BEFORE_WORDS = 8          # كلماتٌ قبل النمط تدخل المقتطف (موضوعُ الجملة يسبق فعلَها)
 MAX_WORDS = 30            # وأقصى امتدادٍ بعده
 WEAK = 0.85               # معاملُ ثقة أنماط الفعل المجرّد
 GENERIC_SHARE = 0.2       # مصطلحٌ في خُمس مسائل الحزمة فأكثر عامٌّ لا يميّز مسألة («صلاة» في 181 من 383 مسألةً)
 GENERIC_MIN_MASAIL = 10   # ولا يُحكم بالعموم في حزمةٍ أصغر من هذا (عيّناتُ الاختبار)
+TITLE_MIN = 0.5           # D-211: ألفاظُ البؤرة تسمّي نصفَ وزن عنوان المسألة (IDF) على الأقلّ
+PHRASE_GAP = 3            # ولفظان مختلفان من العنوان متقاربان فيها: بينهما لفظتان على الأكثر
+FOCUS_WORDS = 12          # أقصى امتداد البؤرة بعد لفظ الحكم (وقبلَه حدُّ المقتطف: `BEFORE_WORDS`)
+CLEAR_MARGIN = 0.1        # مرشّحٌ ثانٍ بغير ألفاظ الأوّل وبدرجةٍ دون هذا الفارق عنه ⇐ لا مرشّحَ واضح
+# روابطُ لا مسألةَ فيها (scope: unlinked) — كلٌّ بسببه في `reason`
+LINK_UNCLEAR, LINK_HIKAYA, LINK_TASHBIH = "unclear", "hikaya", "tashbih"
 
 # ── الأنماط (بعد التطبيع: الهمزات والتاء المربوطة والألف المقصورة موحّدة) ──────────────────────
 _SHAYKH = r"(?:الشيخ|شيخ الاسلام|شيخنا|ابن تيميه|ابو العباس)"
@@ -122,8 +144,19 @@ _STOP = {normalize(w) for w in (
     "مسنون سنه مندوب ثابت منتف المنع منع يجزي يجزيه الا اذ اما فاما ولو حينئذ مطلقا جميعا احد شيء شي بعض كلها ايضا الان"
 ).split()}
 _PREFIXES = ("وال", "فال", "بال", "كال", "لل", "ال", "و", "ف", "ب", "ل", "ك")
-_SUFFIXES = ("هما", "تين", "ات", "ون", "ين", "ان", "هم", "هن", "ها", "ه", "ي", "ك")
+_SUFFIXES = ("هما", "تين", "تان", "ات", "ون", "ين", "ان", "هم", "هن", "ها", "ه", "ي", "ك")
+_TA_PLURAL = ("تين", "تان", "ات")   # مثنّى ما آخرُه تاءٌ مربوطةٌ وجمعُه يعودان إليها: ركعتين/ركعات ⇐ ركعة
 _PUNCT = re.compile(r"[^\w\s]")
+# D-211: `normalize` يجعل التاءَ المربوطة هاءً فيجرّدها `_stem` كأنها ضمير — فكانت «الجمعة» و«الجمع» جذعاً واحداً («جمع»)
+# فربطت خمسَ جملٍ عن «الجمع» (بين الصلاتين، و«جمعها»، و«جمع قبر») بمسألة حكم صلاة الجمعة، وجملتَي «سلامة العاقبة» بمسألة
+# ردّ السلام. فتُحفظ التاءُ في المصطلحات ببديلٍ مؤقّت (حرفٌ عربيٌّ لا يمسّه `normalize`) ثمّ تعود؛ ونصُّ المخزن يحفظها:
+# «الصلاه» و«الجمعه» صفرٌ في «الاختيارات».
+_TA = "\u06c3"   # ARABIC LETTER TEH MARBUTA GOAL
+
+
+def _tnorm(text: str) -> str:
+    """`normalize` بتاءٍ مربوطةٍ محفوظة."""
+    return normalize(text.replace("ة", _TA)).replace(_TA, "ة")
 
 
 def _stem(tok: str) -> str:
@@ -131,35 +164,41 @@ def _stem(tok: str) -> str:
         if tok.startswith(p) and len(tok) - len(p) >= 3:
             tok = tok[len(p):]
             break
+    if tok.endswith("ة"):   # التاءُ المربوطة من الكلمة لا ضميرٌ يُجرَّد
+        return tok
     for s in _SUFFIXES:
         if tok.endswith(s) and len(tok) - len(s) >= 3:
-            tok = tok[:-len(s)]
-            break
+            return tok[:-len(s)] + ("ة" if s in _TA_PLURAL else "")
     return tok
 
 
+def _term(tok: str) -> str | None:
+    """مصطلحُ لفظةٍ واحدة (بعد `_tnorm`) أو None: لا أداةَ ولا لفظَ حكمٍ ولا ما قصر عن ثلاثة أحرف."""
+    tok = _PUNCT.sub("", tok)
+    if not tok or tok.isdigit() or tok.replace("ة", "ه") in _STOP:   # `_STOP` بالتطبيع المعتاد (هاءً)
+        return None
+    st = _stem(tok)
+    return st if len(st) >= 3 and st.replace("ة", "ه") not in _STOP else None
+
+
 def terms(text: str) -> set[str]:
-    """مصطلحاتُ نصٍّ مطبَّعٍ: جذوعٌ بلا أدواتٍ ولا ألفاظِ حكمٍ ولا ما قصر عن ثلاثة أحرف."""
-    out = set()
-    for tok in _PUNCT.sub(" ", normalize(text)).split():
-        if tok in _STOP or tok.isdigit():
-            continue
-        st = _stem(tok)
-        if len(st) >= 3 and st not in _STOP and tok not in _STOP:
-            out.add(st)
-    return out
+    """مصطلحاتُ نصٍّ: جذوعٌ بلا أدواتٍ ولا ألفاظِ حكمٍ ولا ما قصر عن ثلاثة أحرف، والتاءُ المربوطة محفوظة (D-211)."""
+    return {t for t in map(_term, _PUNCT.sub(" ", _tnorm(text)).split()) if t}
 
 
-def masala_terms(c, pack: str) -> dict[str, dict[str, int]]:
-    """لكلّ مسألةٍ حيّةٍ في الحزمة: المصطلحُ ⇐ وزنُه (العنوان 2، والسؤالُ وأسماءُ المتغيّرات 1)."""
+def _index(c, pack: str) -> tuple[dict[str, dict[str, float]], dict[str, set[str]], dict[str, float]]:
+    """(أوزانُ مصطلحات كلّ مسألةٍ حيّة، ومصطلحاتُ عنوانها، وIDF كلِّ مصطلح) على مسائل الحزمة نفسها (D-211).
+    الوزنُ = (العنوان 2، والسؤالُ وأسماءُ المتغيّرات 1) × ‎ln(1 + N/df)‎: ما يميّز مسألةً من مسائل حزمتها يثقل، وما يشيع فيها يخفّ."""
     ar = {(t["key"], t.get("kind")): t["body"] for t in c.of("Text") if t["lang"] == "ar"}
     names = {t["key"]: t["body"] for t in c.of("Text") if t["lang"] == "ar" and t.get("kind") == "name"}
-    out: dict[str, dict[str, int]] = {}
+    out: dict[str, dict[str, float]] = {}
+    titles: dict[str, set[str]] = {}
     for m in c.of("Masala"):
         if m.get("bab_id") != f"bab:{pack}" or m.get("status", "active") == "retired":
             continue
-        w: dict[str, int] = {}
-        for t in terms(ar.get((m["title_key"], "title"), "")):
+        w: dict[str, float] = {}
+        head = terms(ar.get((m["title_key"], "title"), ""))
+        for t in head:
             w[t] = w.get(t, 0) + 2
         for t in terms(ar.get((m.get("question_key"), "question"), "")):
             w[t] = w.get(t, 0) + 1
@@ -168,13 +207,24 @@ def masala_terms(c, pack: str) -> dict[str, dict[str, int]]:
             for t in terms(names.get(v.get("name_key", ""), "")):
                 w[t] = w.get(t, 0) + 1
         if w:
-            out[m["id"]] = w
+            out[m["id"]], titles[m["id"]] = w, head
     # ⛔ المصطلحُ العامّ يُسقَط من كلّ المسائل: كان «صلا» وحدَه (في 47٪ من مسائل الصلاة) يربط جملةً عن تأخير الصلاة أو الأذان
     #    بمسألة وجوب التشهّد (مصطلحاها «صلا» و«تشهد» فيكفيها مصطلحٌ واحد) بدرجة 0.5 — رُصد 2026-10-26 في أوّل حصاد.
-    for t in generic_terms(out):
-        for w in out.values():
-            w.pop(t, None)
-    return {mid: w for mid, w in out.items() if w}
+    generic = generic_terms(out)
+    out = {mid: {t: x for t, x in w.items() if t not in generic} for mid, w in out.items()}
+    out = {mid: w for mid, w in out.items() if w}
+    df: dict[str, int] = {}
+    for w in out.values():
+        for t in w:
+            df[t] = df.get(t, 0) + 1
+    idf = {t: math.log(1 + len(out) / n) for t, n in df.items()}
+    return ({mid: {t: x * idf[t] for t, x in w.items()} for mid, w in out.items()},
+            {mid: titles[mid] - generic for mid in out}, idf)
+
+
+def masala_terms(c, pack: str) -> dict[str, dict[str, float]]:
+    """لكلّ مسألةٍ حيّةٍ في الحزمة: المصطلحُ ⇐ وزنُه بـIDF (`_index`)، بعد إسقاط المصطلح العامّ (D-186)."""
+    return _index(c, pack)[0]
 
 
 def generic_terms(index: dict[str, dict[str, int]], share: float = GENERIC_SHARE,
@@ -189,36 +239,74 @@ def generic_terms(index: dict[str, dict[str, int]], share: float = GENERIC_SHARE
     return {t for t, n in df.items() if n / len(index) >= share}
 
 
-def match_masala(sentence: str, index: dict[str, dict[str, int]]) -> list[tuple[float, str, list[str]]]:
-    """المسائلُ مرتّبةً بالدرجة (نسبةُ الوزن المطابَق) ثمّ بالمعرّف — حتميّ؛ ما دون العتبة لا يُعاد."""
-    st = terms(sentence)
+def _positions(tokens: list[str], keep=None) -> dict[str, list[int]]:
+    """المصطلح ⇐ مواضعُه في اللفظات (`keep`: المواضعُ المعتبرة وحدها، وإلا كلُّها)."""
+    out: dict[str, list[int]] = {}
+    for i, tok in enumerate(tokens):
+        if keep is None or i in keep:
+            if (t := _term(tok)):
+                out.setdefault(t, []).append(i)
+    return out
+
+
+def _near(head: set[str], pos: dict[str, list[int]]) -> bool:
+    """لفظان مختلفان من العنوان بينهما `PHRASE_GAP - 1` لفظةً على الأكثر — الموضوعُ عبارةٌ لا ألفاظٌ متفرّقة."""
+    at = sorted((i, t) for t in head for i in pos.get(t, ()))
+    return any(t1 != t2 and abs(j - i) <= PHRASE_GAP for k, (i, t1) in enumerate(at) for j, t2 in at[k + 1:])
+
+
+def _rank_masail(pos: dict[str, list[int]], index: dict[str, dict[str, float]],
+                 titles: dict[str, set[str]] | None = None,
+                 idf: dict[str, float] | None = None) -> list[tuple[float, str, list[str]]]:
+    """المسائلُ التي تجتاز قواعدَ الربط مرتّبةً بالدرجة (نسبةُ الوزن المطابَق) ثمّ بالمعرّف — حتميّ (D-211):
+    مصطلحان على الأقلّ (أو مصطلحُ المسألة الوحيد)، و`MIN_SCORE`؛ ومع `titles`: نصفُ وزن العنوان (`TITLE_MIN`) ولفظان منه متقاربان."""
+    have = set(pos)
     out = []
     for mid, w in index.items():
-        hit = sorted(t for t in w if t in st)
-        need = MIN_MATCHED if len(w) > 2 else 1
-        if len(hit) < need:
+        hit = sorted(t for t in w if t in have)
+        if len(hit) < min(MIN_MATCHED, len(w)):
             continue
         score = sum(w[t] for t in hit) / sum(w.values())
-        if score >= MIN_SCORE:
-            out.append((round(score, 3), mid, hit))
+        if score < MIN_SCORE:
+            continue
+        if titles is not None:
+            head = titles.get(mid) or set(w)
+            weight = {t: (idf or {}).get(t, 1.0) for t in head}
+            if sum(weight[t] for t in head if t in have) < TITLE_MIN * sum(weight.values()):
+                continue
+            if len(head) >= 2 and not _near(head, pos):
+                continue
+        out.append((round(score, 3), mid, hit))
     return sorted(out, key=lambda x: (-x[0], x[1]))
 
 
-def hukm_of(text: str) -> tuple[str | None, str]:
-    """أوّلُ لفظِ حكمٍ في النصّ (مع سالبه)؛ وإن تلاه «بل …» أُخذ ما بعد «بل». يعيد (الرمز، اللفظ)."""
+def match_masala(sentence: str, index: dict[str, dict[str, float]], titles: dict[str, set[str]] | None = None,
+                 idf: dict[str, float] | None = None) -> list[tuple[float, str, list[str]]]:
+    """`_rank_masail` على مصطلحات النصّ كلِّه (والحصادُ يمرّر بؤرةَ الحكم وحدها)."""
+    return _rank_masail(_positions(_tnorm(sentence).split()), index, titles, idf)
+
+
+def _hukm_at(text: str) -> tuple[str | None, str, int, int]:
+    """(الرمز، اللفظ، بدايتُه، نهايتُه) لأوّل لفظِ حكمٍ في النصّ (مع سالبه)؛ وإن تلاه «بل …» فما بعد «بل»."""
     found = []
     for rx, h, nh in _CUE_RE:
         for m in rx.finditer(text):
             found.append((m.start(), m.end(), (nh if m.group("neg") else h), m.group(0), bool(m.group("neg"))))
     if not found:
-        return None, ""
+        return None, "", -1, -1
     found.sort()
     pos, end, h, word, neg = found[0]
     if neg:
         bal = _BAL.search(text, end)
         later = [f for f in found if bal and f[0] > bal.start() and not f[4]]
         if later:
-            _, _, h, word, _ = later[0]
+            pos, end, h, word, _ = later[0]
+    return h, word, pos, end
+
+
+def hukm_of(text: str) -> tuple[str | None, str]:
+    """أوّلُ لفظِ حكمٍ في النصّ (مع سالبه)؛ وإن تلاه «بل …» أُخذ ما بعد «بل». يعيد (الرمز، اللفظ)."""
+    h, word, _, _ = _hukm_at(text)
     return h, word
 
 
@@ -242,8 +330,20 @@ def _word_bound(text: str, pos: int, n: int, back: bool) -> int:
     return pos + len(" ".join(words[:n]))
 
 
+def _tok_at(clause: str, s0: int, x: int) -> int:
+    """عددُ لفظات المقتطف (`clause[s0:…]` بلا «،: » في أوّله) قبل الموضع `x` — أي رقمُ اللفظة التي تبدأ عنده."""
+    return len(clause[s0:x].lstrip(" ،:").split())
+
+
+def _marks(clause: str, s0: int, s: int, e: int, cue: tuple[int, int] | None) -> dict:
+    """مواضعُ النمط ولفظِ الحكم في لفظات المقتطف (`at` · `at_end` · `cue_at`، وNone بلا لفظ حكم) — للبؤرة (D-211)."""
+    return {"at": _tok_at(clause, s0, s), "at_end": _tok_at(clause, s0, e) - 1,
+            "cue_at": _tok_at(clause, s0, cue[1]) - 1 if cue else None}
+
+
 def sentences(text: str) -> list[dict]:
-    """جملُ الاختيار في نصٍّ مطبَّع: نوعُها وموضعُها ومقتطفُها (حرفيٌّ من النصّ) وحكمُها المستنبَط."""
+    """جملُ الاختيار في نصٍّ مطبَّع: نوعُها وموضعُها ومقتطفُها (حرفيٌّ من النصّ) وحكمُها المستنبَط،
+    ومواضعُ نمطها ولفظِ حكمها في لفظات المقتطف (`at`/`at_end`/`cue_at`)."""
     out: list[dict] = []
     for a, b in _clauses(text):
         clause = text[a:b]
@@ -263,9 +363,10 @@ def sentences(text: str) -> list[dict]:
             end = min(nxt, _word_bound(clause, e, MAX_WORDS, back=False), len(clause))
             s0 = _word_bound(clause, s, BEFORE_WORDS, back=True)
             taken.append((s, end))
-            h, word = hukm_of(clause[e:end])
+            h, word, cs, ce = _hukm_at(clause[e:end])
             out.append({"kind": kind, "pos": a + s0, "sentence": clause[s0:end].strip(" ،:"), "hukm": h,
-                        "hukm_word": word, "strength": 1.0})
+                        "hukm_word": word, "strength": 1.0,
+                        **_marks(clause, s0, s, e, (e + cs, e + ce) if h else None)})
         verbs = [m for m in _VERB.finditer(clause) if not any(x <= m.start() < y for x, y in taken)]
         vstarts = sorted(set(starts + [m.start() for m in verbs]))
         for m in verbs:
@@ -276,11 +377,101 @@ def sentences(text: str) -> list[dict]:
             s0 = _word_bound(clause, s, BEFORE_WORDS, back=True)
             # لا يبتلع المقتطفُ ذيلَ جملةٍ صريحةٍ سبقته
             s0 = max([s0] + [y for x, y in taken if y <= s])
-            h, word = hukm_of(clause[s:end])
+            h, word, cs, ce = _hukm_at(clause[s:end])
             kind = ("la_" if m.group("neg") else "") + _VERBS[m.group("verb")]
             out.append({"kind": kind, "pos": a + s0, "sentence": clause[s0:end].strip(" ،:"), "hukm": h,
-                        "hukm_word": word, "strength": WEAK})
+                        "hukm_word": word, "strength": WEAK,
+                        **_marks(clause, s0, s, e, (s + cs, s + ce) if h else None)})
     return sorted(out, key=lambda r: r["pos"])
+
+
+# ── بؤرةُ الحكم (D-211): جملةُ لفظ الحكم وحدها، لا المقتطفُ كلُّه ──────────────────────────────────
+# فاصلٌ يبدأ جملةً جديدة (بعاطفٍ أو بلا عاطف): حكايةٌ · شرطٌ أو ظرف · انتقالٌ · تعليلٌ أو تشبيه · ابتداءٌ جديد
+_NARRATE = {normalize(w) for w in "قال قالت قالوا يقول يقال قيل قول حكي حكى روي نقل علله".split()}
+_BREAK = _NARRATE | {normalize(w) for w in (
+    "نص اذا لو لولا متى كلما حيث اذ اما كذلك ثم لكن باب فصل لان لانه لانها لانهما لانهم كما فان فانه فانها "
+    "وهو وهي وهذا وهذه فهو فهي فهذا فهذه").split()}
+# ولا تقطع إلا يمينَ الحكم: «لا يجب بل يستحبّ» حكمٌ واحد يختاره `hukm_of`، و«ولا/وإن…» بعده جملةٌ أخرى
+_BREAK_RIGHT = {normalize(w) for w in "بل ولا فلا ولم وان وانه وانها".split()}
+_NEG_CONJ = {"ولا", "فلا", "ولم", "فلم"}
+_RELATIVE = {normalize(w) for w in "الذي التي الذين اللذين اللتين اللاتي اللواتي".split()}
+_TASHBIH = {"كما", "وكما", "فكما"}
+# القائلُ الذي لا تُعدّ حكايتُه حكايةَ غيره: الشيخُ نفسُه، وأحمدُ الذي يُستدلّ بنصّه في هذا الكتاب
+_OWN = [normalize(p).split() for p in ("الشيخ", "شيخنا", "شيخ الإسلام", "أبو العباس", "ابن تيمية", "أحمد",
+                                        "الإمام أحمد", "أبو عبد الله", "الإمام")]
+# بعد «قال» أو «اختاره» بلا قائلٍ مسمًّى («وقال في موضع آخر…»، «واختاره في…»): القائلُ صاحبُ الكتاب
+_IMPLICIT = {normalize(w) for w in "في عن عنه عنهم من على له هو ايضا ان انه".split()}
+_NOUN_CUE = re.compile(r"[وف]?(?:ال)?(?:واجب|واجبه|فرض|سنه|مستحب|مستحبه|مسنون|مسنونه|جايز|جايزه|حرام|محرم|مكروه|مكروهه"
+                       r"|مباح|مباحه|باطل|باطله)")
+_VERB_TOKEN = re.compile(r"[وف]?(?:" + "|".join(_VERBS) + ")")
+
+
+def _bare(tok: str) -> str:
+    """اللفظةُ بلا واوِ العطف أو فائه إن كان ما بعدهما فاصلاً («وقال» ⇐ «قال»، «ولو» ⇐ «لو»)."""
+    return tok[1:] if len(tok) > 2 and tok[0] in "وف" and tok[1:] in _BREAK else tok
+
+
+def _is_break(tok: str, right: bool) -> bool:
+    return _bare(tok) in _BREAK or (right and tok in _BREAK_RIGHT)
+
+
+def _is_cue(tok: str) -> bool:
+    """لفظةٌ تبدأ حكماً جديداً (فعلُ حكمٍ أو اسمُه أو مصدرُه)."""
+    return bool(_VERB_TOKEN.fullmatch(tok) or _NOUN_CUE.fullmatch(tok)
+                or any(rx.fullmatch(tok) for rx, _, _ in _CUE_RE))
+
+
+def _own(toks: list[str], i: int) -> bool:
+    return any(toks[i:i + len(p)] == p for p in _OWN)
+
+
+def _focus(toks: list[str], s: dict) -> tuple[set[int], int | None]:
+    """(مواضعُ بؤرة الحكم في لفظات المقتطف، وموضعُ فاصلها الأيسر أو None). البؤرةُ: النمطُ إلى لفظ الحكم ما لم يعترض فاصل
+    («قال أبو العباس… لو فعل… محرّم» حكمُها في جملةٍ أخرى)، ثمّ يمينُه إلى فاصلٍ أو حكمٍ جديد (`FOCUS_WORDS`)، ويسارُه حتى فاصلٍ
+    للنمط الصريح (موضوعُ «والصحيح أنهما…» قبله) وللفعل بلا عاطفٍ ولا موصول («ويستحبّ…/ولا يجوز…» يبدأ جملةً موضوعُها بعده)."""
+    at, at_end, cue = s["at"], s["at_end"], s.get("cue_at")
+    explicit = s["kind"] in EXPLICIT
+    hi = at_end
+    for i in range(at_end + 1, (cue if cue is not None else at_end) + 1):
+        if _is_break(toks[i], right=False):
+            break
+        hi = i
+    idx = set(range(at, hi + 1))
+    first, prev = toks[at], (toks[at - 1] if at else "")
+    conj = first in _NEG_CONJ or prev in _NEG_CONJ \
+        or (first[:1] in "وف" and _VERB_TOKEN.fullmatch(first[1:]) is not None)   # «ويستحبّ» · «ولا يجوز» · «ولم يستحبّ»
+    left_ok = explicit or not (conj or prev in _RELATIVE)
+    left = None
+    if left_ok:
+        for i in range(at - 1, -1, -1):
+            idx.add(i)
+            if _is_break(toks[i], right=False):
+                left = i
+                break
+    for i in range(hi + 1, min(len(toks), hi + 1 + FOCUS_WORDS)):
+        if _is_break(toks[i], right=True) or _is_cue(toks[i]):
+            break
+        idx.add(i)
+    return idx, left
+
+
+def _excluded(toks: list[str], s: dict, left: int | None) -> str | None:
+    """`tashbih` أو `hikaya` لجملةٍ ليست اختيارَه، وإلا None: فعلُ حكمٍ بعد «كما» تشبيهٌ يُستشهد به · «واختاره/واختارها» بعده
+    مختارٌ مسمًّى غيرُ الشيخ · فعلُ حكمٍ في جملةٍ تبدأ بحكاية قولِ قائلٍ مسمًّى غيرِ الشيخ وأحمد («قول بعض أصحابنا لا يجوز…»).
+    ⛔ والنمطُ الصريح («والصحيح…»، «قال أبو العباس…») تبنٍّ بلفظه: لا يُعدّ ما قبله حكايةً تُسقطه."""
+    at, kind = s["at"], s["kind"]
+    if kind in EXPLICIT:
+        if kind == "ikhtara" and re.fullmatch(r"[وف]?اختار(?:ه|ها)", toks[at]) and at + 1 < len(toks):
+            nxt = toks[at + 1]
+            if not _own(toks, at + 1) and nxt not in _IMPLICIT and not _is_break(nxt, True) and not _is_cue(nxt):
+                return LINK_HIKAYA
+        return None
+    if (toks[at - 1] if at else "") in _TASHBIH:
+        return LINK_TASHBIH
+    if left is not None and _bare(toks[left]) in _NARRATE and left + 1 < len(toks) \
+            and not _own(toks, left + 1) and toks[left + 1] not in _IMPLICIT:
+        return LINK_HIKAYA
+    return None
 
 
 def _qawls_of(c, mid: str) -> list[dict]:
@@ -288,13 +479,66 @@ def _qawls_of(c, mid: str) -> list[dict]:
                   key=lambda q: q["id"])
 
 
+class Linker:
+    """ربطُ جملة الاختيار بمسألةٍ من الحزمة (D-211) — فهرسُ الحزمة يُبنى مرّةً لكلّ حصاد."""
+
+    def __init__(self, c, pack: str):
+        self.index, self.titles, self.idf = _index(c, pack)
+
+    def link(self, s: dict, shown: str) -> dict:
+        """`{masala_id, link, score, matched, focus, why}` لجملةٍ من `sentences` بنصّها الحرفيّ `shown`.
+        `link`: `masala` · `unlinked` · `unclear` (مسألتان بالدليل نفسه أو متقاربتان) · `hikaya` · `tashbih`."""
+        toks = s["sentence"].split()
+        lex = _tnorm(shown).split()
+        if len(lex) != len(toks):   # لم يُستردّ الأصلُ لفظةً بلفظة: المصطلحاتُ من المطبَّع (التاءُ المربوطة هاءٌ فيه)
+            lex = toks
+        f, left = _focus(toks, s)
+        out = {"masala_id": None, "link": "unlinked", "score": 0.0, "matched": [],
+               "focus": " ".join(toks[i] for i in sorted(f))}
+        why = [f"بؤرةُ الحكم «{out['focus']}»"]
+        if (skip := _excluded(toks, s, left)):
+            why.append("حكايةُ قولِ غيره أو اختيارِه بلا تبنٍّ — لا تُربط" if skip == LINK_HIKAYA
+                       else "تشبيهٌ بعد «كما» يُستشهد به لا حكمُ مسألة — لا يُربط")
+            return dict(out, link=skip, why=why)
+        pos = _positions(lex, f)
+        ranked = _rank_masail(pos, self.index, self.titles, self.idf)
+        if not ranked:
+            why.append("لا مسألةَ في الحزمة تبلغ عتبةَ المطابقة في بؤرة الحكم")
+            return dict(out, why=why)
+        score, mid, hit = ranked[0]
+        out.update(score=score, matched=hit)
+        if (doubt := _unclear(ranked, pos, self.index)):
+            why.append(f"⚠ لا مرشّحَ واضح: {mid} و{doubt}")
+            return dict(out, link=LINK_UNCLEAR, why=why)
+        why.append(f"مطابقةُ {len(hit)} مصطلحاً من المسألة ({'، '.join(hit)}) في بؤرة الحكم بدرجة {score:.2f}")
+        return dict(out, masala_id=mid, link="masala", why=why)
+
+
+def _unclear(ranked: list[tuple[float, str, list[str]]], pos: dict[str, list[int]],
+             index: dict[str, dict[str, float]]) -> str | None:
+    """«المسألةُ الثانية — سببُ الغموض» إن لم يكن الأوّلُ مرشّحاً واضحاً، وإلا None: مسألةٌ أخرى يطابقها اللفظُ نفسُه ولا تتفرّد الأولى
+    بتسمية كلّ ألفاظها («سجود التلاوة واجب» يسمّي مسألةَ حكمه كلَّها دون «سجود التلاوة في الأوقات المنهيّ عنها»)، أو أخرى بألفاظٍ
+    غيرِ ألفاظها ودرجةٍ دون `CLEAR_MARGIN` عنها."""
+    score, mid, hit = ranked[0]
+
+    def named(m: str) -> bool:   # المسألةُ مسمّاةٌ في البؤرة بكلّ ألفاظها
+        return all(t in pos for t in index[m])
+
+    same = [m for _, m, h in ranked[1:] if h == hit]
+    if same and not (named(mid) and not any(named(m) for m in same)):
+        return f"{same[0]} — اللفظُ نفسُه ({'، '.join(hit)})"
+    close = [m for sc, m, h in ranked[1:] if h != hit and score - sc < CLEAR_MARGIN]
+    return f"{close[0]} — درجتان متقاربتان" if close else None
+
+
 def harvest(pack: str, claims_dir: Path | None = None, store: Path | None = None, source_id: str = SOURCE,
             kitab=None) -> list[dict]:
-    """مرشّحو الاختيارات حتميّاً: لكلٍّ نمطُه ومقتطفُه وصفحتُه ومسألتُه المرشَّحة وقولُه (إن تبيّن الحكم) ودرجتُه وسببُه."""
+    """مرشّحو الاختيارات حتميّاً: لكلٍّ نمطُه ومقتطفُه وصفحتُه ومسألتُه المرشَّحة وقولُه (إن تبيّن الحكم) ودرجتُه وسببُه
+    وبؤرةُ حكمه التي رُبط بها (D-211)."""
     c = load(claims_dir or ROOT / "claims")
     if kitab is None:   # D-177: كتبُ الحزمة من مواضعها؛ حزمةٌ بلا مواضع ⇐ لا حصاد
         kitab = pack_kitabs(c, pack)
-    index = masala_terms(c, pack)
+    linker = Linker(c, pack)
     segs = load_store(source_id, store) if store else load_store(source_id)
     out: list[dict] = []
     for seg in segs:
@@ -304,14 +548,11 @@ def harvest(pack: str, claims_dir: Path | None = None, store: Path | None = None
         for s in sentences(text):
             if len(s["sentence"]) < 8:
                 continue
-            ranked = match_masala(s["sentence"], index)
-            mid, qid, link, score, hit = None, None, "unlinked", 0.0, []
-            why = [f"نمطُ «{KIND_AR.get(s['kind'], s['kind'])}»"]
-            if ranked:
-                score, mid, hit = ranked[0]
-                why.append(f"مطابقةُ {len(hit)} مصطلحاً من المسألة ({'، '.join(hit)}) بدرجة {score:.2f}")
-                if len(ranked) > 1 and ranked[0][0] - ranked[1][0] < 0.1:
-                    why.append(f"⚠ مسألةٌ ثانيةٌ قريبة {ranked[1][1]} ({ranked[1][0]:.2f})")
+            shown = literal(s["sentence"], seg["text"]) or s["sentence"]
+            got = linker.link(s, shown)
+            mid, qid, link, score, hit = got["masala_id"], None, got["link"], got["score"], got["matched"]
+            why = [f"نمطُ «{KIND_AR.get(s['kind'], s['kind'])}»"] + got["why"]
+            if mid:
                 if s["hukm"]:
                     same = [q for q in _qawls_of(c, mid) if (q.get("ruling") or {}).get("hukm") == s["hukm"]]
                     if len(same) == 1:
@@ -326,14 +567,12 @@ def harvest(pack: str, claims_dir: Path | None = None, store: Path | None = None
                 else:
                     link = "no_hukm"
                     why.append("لا لفظَ حكمٍ في الجملة — القولُ للمحكّم")
-            else:
-                why.append("لا مسألةَ في الحزمة تبلغ عتبةَ المطابقة")
-            shown = literal(s["sentence"], seg["text"]) or s["sentence"]
             out.append({"kind": s["kind"], "source_id": source_id, "page": page, "path": seg["path"],
                         "excerpt": s["sentence"], "shown": shown, "hukm": s["hukm"], "alim_id": ALIM,
                         "masala_id": mid, "qawl_id": qid, "score": score,
-                        "confidence": round(score * s["strength"], 3), "matched": hit, "link": link,
-                        "scope": "qawl" if qid else ("masala" if mid else "unlinked"), "reason": " · ".join(why)})
+                        "confidence": round(score * s["strength"], 3) if mid else 0.0, "matched": hit, "link": link,
+                        "scope": "qawl" if qid else ("masala" if mid else "unlinked"), "focus": got["focus"],
+                        "reason": " · ".join(why)})
     out.sort(key=lambda r: (r["page"] or 0, r["excerpt"]))
     return [r for r in out if not r["masala_id"] or r["masala_id"].startswith(f"masala:{pack}.")]
 
@@ -350,9 +589,10 @@ def write_candidates(rows: list[dict], path: Path = CANDIDATES, pack: str | None
 def summary(rows: list[dict]) -> dict:
     out: dict = {"all": len(rows), "qawl": sum(r["scope"] == "qawl" for r in rows),
                  "masala": sum(r["scope"] == "masala" for r in rows), "unlinked": sum(r["scope"] == "unlinked" for r in rows),
-                 "by_kind": {}}
+                 "by_link": {}, "by_kind": {}}
     for r in rows:
         out["by_kind"][r["kind"]] = out["by_kind"].get(r["kind"], 0) + 1
+        out["by_link"][r["link"]] = out["by_link"].get(r["link"], 0) + 1
     return out
 
 
@@ -430,10 +670,18 @@ def _rows(path: Path) -> list[dict]:
     return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()] if path.exists() else []
 
 
+def judged_pairs(root: Path = ROOT) -> set[tuple[str, str]]:
+    """(المسألة، الجملة) لكلّ ما ردّه حكّامُ ورقتَي الاختيارات أو أحالوه للصياغة (الطابور) — لا يُعرض ثانيةً طلباً لحكمٍ آخر
+    (D-048): ⛔ كانت الورقةُ الثانية (2026-10-26) تعيد تسعةً من المردودين في الأولى لأنّ `pending` لم يقرأ الطابور."""
+    return {(q.get("masala"), q.get("excerpt")) for q in _sb._queued(root / "qa" / "review_queue.jsonl")
+            if q.get("why") in (REJECTED, REJECTED_OTHER, CONFLICT_OTHER)}
+
+
 def pending(pack: str, candidates: Path = CANDIDATES, root: Path = ROOT) -> list[dict]:
     c = load(root / "claims")
-    have = _have(c)
-    return [r for r in _rows(candidates) if (r.get("masala_id") or "").startswith(f"masala:{pack}.") and _askable(r, c, have)]
+    have, judged = _have(c), judged_pairs(root)
+    return [r for r in _rows(candidates) if (r.get("masala_id") or "").startswith(f"masala:{pack}.") and _askable(r, c, have)
+            and (r["masala_id"], r["excerpt"]) not in judged]
 
 
 BRIEF = """# تعليمات الحَكَم الأعمى — ورقة «اختيارات ابن تيمية» ({date})
@@ -689,9 +937,8 @@ class _Other:
             for q in qs:
                 if q.get("alim_id") == alim:
                     self.recorded.setdefault(mid, set()).add(q["ruling"]["hukm"])
-        self.judged = {(q.get("masala"), q.get("hukm"), q.get("excerpt"))
-                       for q in _sb._queued(root / "qa" / "review_queue.jsonl")
-                       if q.get("why") in (REJECTED_OTHER, CONFLICT_OTHER)}
+        # ما حكم فيه حكّامُ أيٍّ من الورقتين لهذه المسألة بهذه الجملة (D-048) — لا بالحكم وحده: الحكمُ مستنبَطٌ من الجملة نفسِها
+        self.judged = judged_pairs(root)
 
     def status(self, r: dict) -> str | None:
         """None: يُعرض على الحكّام؛ وإلا رمزُ سبب إبعاده (`SKIP_AR`)."""
@@ -705,7 +952,7 @@ class _Other:
             return "stale"
         if (mid, _locus_of(r)) in self.done:
             return "done"
-        if (mid, h, r["excerpt"]) in self.judged:
+        if (mid, r["excerpt"]) in self.judged:
             return "judged"
         if self.jawab & set(m.get("variables", [])) or any(
                 isinstance((q.get("ruling") or {}).get("value"), dict) for q in self.live.get(mid, [])):
@@ -1038,8 +1285,80 @@ def apply_other_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path 
     return _sb.finish_panel(rep, report_path, stats, False)
 
 
+# ══ المعيارُ الذهبيّ (D-211): أحكامُ الحكّام في أوراق الاختيارات القائمة مسطرةٌ للربط ═══════════════════════════════
+
+def gold_sheets(pack: str, root: Path = ROOT) -> list[tuple[Path, Path]]:
+    """أوراقُ اختيارات الحزمة المحكومة `qa/adjudication/ikhtiyarat_<pack>_*` (ومجلّداتُها الفرعيّة): (المجلّد، مفتاحُه) لكلّ مجلّدٍ
+    فيه الورقةُ وأحكامُ حكّام — والمفتاحُ `key.json` داخله (أوراقُ 2026-10-26) أو `<المجلّد>.key.json` بجواره (D-207)."""
+    out = []
+    for d in sorted((root / "qa" / "adjudication").glob(f"ikhtiyarat_{pack}_*")):
+        if not d.is_dir():
+            continue
+        for sub in [d] + sorted(p for p in d.iterdir() if p.is_dir()):
+            if (sub / "batch_01.json").exists() and any(sub.glob("judge_*.json")):
+                key = sub / "key.json" if (sub / "key.json").exists() else sub.with_name(f"{sub.name}.key.json")
+                if key.exists():
+                    out.append((sub, key))
+    return out
+
+
+def gold(pack: str, root: Path = ROOT, sheets: list[tuple[Path, Path]] | None = None) -> list[dict]:
+    """البنودُ الحقيقيّةُ المحكومة في أوراق الحزمة: الجملةُ وصفحتُها ومسألتُها وقولُها (الفئة الأولى) أو حكمُها (الثانية)، و`accepted`
+    إن قبلها كلُّ الحكّام (ما كُتب) وإلا فمردودة، و`why` أسبابُهم. الجملةُ المعروضةُ في ورقتين تُعدّ بعدد عرضها."""
+    out = []
+    for sheet, key_path in (gold_sheets(pack, root) if sheets is None else sheets):
+        whole = json.loads(key_path.read_text(encoding="utf-8"))
+        judges = _sb.read_judges(sheet)
+        for cid, v in sorted(whole["items"].items()):
+            if v["kind"] != "real":
+                continue
+            ident = json.loads(v["ident"])
+            votes = {n: j.get(cid, ("abstain", ""))[0] for n, j in judges.items()}
+            out.append({"sheet": sheet.name if sheet.parent.name == "adjudication" else f"{sheet.parent.name}/{sheet.name}",
+                        "id": cid, "source_id": ident[0], "page": ident[1], "excerpt": ident[2], "masala_id": ident[3],
+                        ("hukm" if whole.get("what") == NAME_OTHER else "qawl_id"): ident[4],
+                        "accepted": bool(votes) and all(x == "accept" for x in votes.values()),
+                        "why": {n: j.get(cid, ("", ""))[1] for n, j in judges.items()}})
+    return out
+
+
+def gold_report(rows: list[dict], items: list[dict]) -> dict:
+    """أثرُ حصادٍ (`rows`) على المعيار الذهبيّ: المقبولُ أباقٍ بمسألته وقوله؟ (⛔ `lost` يجب أن تبقى فارغة) والمردودُ أعاد إلى
+    مسألته (`kept`)، أم سقط ربطُه (`by_link`: سببُ سقوطه، و`relinked` ما رُبط بمسألةٍ أخرى)؟"""
+    by: dict[tuple, list[dict]] = {}
+    for r in rows:
+        by.setdefault((r["page"], r["excerpt"]), []).append(r)
+    rep: dict = {"accepted": 0, "accepted_kept": 0, "lost": [], "rejected": 0, "rejected_kept": 0, "kept": [],
+                 "relinked": 0, "by_link": {}}
+    for g in items:
+        rs = by.get((g["page"], g["excerpt"]), [])
+        same = [r for r in rs if r.get("masala_id") == g["masala_id"]]
+        if g["accepted"]:
+            rep["accepted"] += 1
+            ok = any(r.get("qawl_id") == g["qawl_id"] for r in same) if g.get("qawl_id") else bool(same)
+            rep["accepted_kept"] += ok
+            if not ok:
+                rep["lost"].append(g)
+            continue
+        rep["rejected"] += 1
+        if same:
+            rep["rejected_kept"] += 1
+            rep["kept"].append(g)
+            continue
+        rep["relinked"] += any(r.get("masala_id") for r in rs)
+        link = rs[0]["link"] if rs else "gone"
+        rep["by_link"][link] = rep["by_link"].get(link, 0) + 1
+    return rep
+
+
+def _gold_line(rep: dict) -> str:
+    return (f"المقبولُ الباقي بمسألته وقوله {rep['accepted_kept']}/{rep['accepted']} · المردودُ الباقي في مسألته "
+            f"{rep['rejected_kept']}/{rep['rejected']} (سقط ربطُ {rep['rejected'] - rep['rejected_kept']}: "
+            f"{json.dumps(rep['by_link'], ensure_ascii=False)}، منها إلى مسألةٍ أخرى {rep['relinked']})")
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("harvest", "export", "apply", "export-other", "apply-other"):
+    if len(argv) < 2 or argv[0] not in ("harvest", "gold", "export", "apply", "export-other", "apply-other"):
         print(__doc__)
         return 0 if argv and argv[0] in ("-h", "--help") else 2
     cmd, pack = argv[0], argv[1]
@@ -1050,7 +1369,18 @@ def main(argv: list[str]) -> int:
         if not rows:
             print(f"⚠ لا مرشّحَ: المخزنُ {SOURCE} فارغٌ أو لا كتابَ من كتب الحزمة {sorted(pack_kitabs(load(ROOT / 'claims'), pack))}")
         print("✓ مرشّحو الاختيارات:", json.dumps(summary(rows), ensure_ascii=False), "⇐", CANDIDATES.relative_to(ROOT))
+        other, skipped = pending_other(pack)
+        print(f"  تنتظر الورقةَ الأولى {len(pending(pack))} · والثانيةَ {len(other)} (بعد استبعاد المحكوم فيه، D-048)"
+              + _skipped_line(skipped))
         return 0
+    if cmd == "gold":
+        items = gold(pack)
+        rep = gold_report(harvest(pack), items)
+        print(f"✓ المعيارُ الذهبيّ ({len(gold_sheets(pack))} أوراق، {len(items)} بنداً حقيقيّاً): " + _gold_line(rep))
+        if "--show" in argv:
+            for g in rep["lost"] + rep["kept"]:
+                print(f"  ✗ {g['sheet']} {g['id']} ص{g['page']} {g['masala_id']}: {g['excerpt'][:90]}")
+        return 1 if rep["lost"] else 0
     if cmd == "export":
         export_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", 2711)),
                      forged=int(opts.get("--forged", 12)), limit=int(opts.get("--limit", 0)))
