@@ -192,6 +192,7 @@ claim:11f4b9ba4e6b9794
 claim:120a43c57ebed712
 claim:1210c2b954584c12
 claim:122d4dab71e1b53a
+claim:126b8a2084603c92
 claim:129af33ce30909cd
 claim:129e2831c47ffb17
 claim:129f0f000bed61d2
@@ -411,6 +412,7 @@ claim:291183f353d10cae
 claim:2937ba7a1f989ec5
 claim:293ea35e9c3722ac
 claim:29430b36d1ce16fc
+claim:29445af359dcad60
 claim:294ca390d5ad28fb
 claim:294d295d69a6af1b
 claim:2965aa49e7b08451
@@ -856,6 +858,7 @@ claim:5496f47d168a7e8b
 claim:54b6bc937e07ef16
 claim:54d62a382db30ba4
 claim:54eab0f4d0ecd4f1
+claim:54ec2fffe39eec8b
 claim:55023ae51e0944d3
 claim:550d1de21749a6fa
 claim:55133539402118a4
@@ -1122,6 +1125,7 @@ claim:6f0139c6d40bcbf7
 claim:6f1a45a599ff32b0
 claim:6f3b1c354e86882a
 claim:6f3d430665d7608b
+claim:6f500e37fe283fcf
 claim:6f6054a47e009bab
 claim:6f70e3b09c9e9b26
 claim:6f796ab5ad158b32
@@ -1354,6 +1358,7 @@ claim:84a22d1ecfd7b0ce
 claim:84d0ee8ae4c7d2c3
 claim:84ee26bea586cc4d
 claim:84f1eda3c72bfb7e
+claim:851bc1403d020b81
 claim:85639599cee37c0e
 claim:856ea0ab51f8d863
 claim:857b813f117449b5
@@ -1649,6 +1654,7 @@ claim:a03a20ffacb1906e
 claim:a0414a5028b1a34d
 claim:a04e0d9cc8d3d658
 claim:a0731232a8818163
+claim:a09af549e0983ced
 claim:a0b494dc496a4087
 claim:a0ba595882f86983
 claim:a0f5f9f4a885cf61
@@ -1770,6 +1776,7 @@ claim:acdfb3789e198d63
 claim:acf0a6a3ff38426f
 claim:acf2cee30d5fda11
 claim:acf6cf85da1e43d7
+claim:acf74cb6e9c64ae5
 claim:acf9c5b131f7360f
 claim:ad02940f981f7234
 claim:ad0de4bafc17f8b4
@@ -1924,6 +1931,7 @@ claim:ba1862d2340b87ce
 claim:ba18bb204ec2cdcd
 claim:ba25d3da3d0a0555
 claim:ba2ed1b1b9a85b43
+claim:ba48139310eafdc0
 claim:ba5c81e9604b568d
 claim:ba840793777b6df6
 claim:ba8c2e429378db93
@@ -2010,6 +2018,7 @@ claim:c1adfbba86e6c157
 claim:c1bab43ba66c1775
 claim:c1c3cceb2944358c
 claim:c1e755798d0d148d
+claim:c200c489d5a8db48
 claim:c20af760b71f0f63
 claim:c21104eda9cc26ae
 claim:c24244466c626a68
@@ -2227,6 +2236,7 @@ claim:d7864ab63d18c486
 claim:d790b9fd3c0e5e3f
 claim:d7b114bed60bfc50
 claim:d7e455d14ab3d64e
+claim:d7f286173b09c775
 claim:d7f69dfa458ff604
 claim:d8024f32fc7b3cc8
 claim:d81e497a6f16fa3f
@@ -2445,6 +2455,7 @@ claim:ec88c7168edfbb57
 claim:ec8fa0b36e68857c
 claim:ec92ef44c0617f02
 claim:ec9aacb4b422b481
+claim:ecade17530ee47fe
 claim:ecc265133d5fb747
 claim:eccab179375efd29
 claim:ecd8cc65fbc35ed1
@@ -2634,6 +2645,7 @@ claim:fe01fde568fbae68
 claim:fe1e79910448043c
 claim:fe1ebfe942f606a8
 claim:fe264bf492b30858
+claim:fe27fd373cc75b36
 claim:fe49e96bb7f302a3
 claim:fe54a7ff7d02ce00
 claim:fe6336e14cb0851b
@@ -2866,6 +2878,7 @@ loc:12d8acf4edca5326
 loc:12fbad683abfafc8
 loc:131f9eb940706e22
 loc:1335e8e67c1ed550
+loc:138c2de258606dde
 loc:13a0cb5f47b19f0e
 loc:13f7efab405c89c3
 loc:1415f770aba9f59d
@@ -3490,6 +3503,7 @@ loc:65d3e2fbf135f360
 loc:65d9030045d786ca
 loc:65da9af6f8a807e0
 loc:65fc7fd0be68fa42
+loc:660f7dca50f44f67
 loc:663fdb7f27aca17b
 loc:6646ab4f4625da46
 loc:666c1dd8c7a8be1e
@@ -3747,6 +3761,7 @@ loc:83de4694c59b33b7
 loc:8409e83b5e817432
 loc:8419a3ff94e6fa3b
 loc:842e6cebfedd93bd
+loc:846d2c99d0f37ffd
 loc:849a66c1d36bf2b7
 loc:84b32287144e08b9
 loc:84b85769a5c8e285
@@ -3857,6 +3872,7 @@ loc:925e5a7ee6664f55
 loc:9266dc2fb3f87e8c
 loc:92aec2a9ecdcd5c9
 loc:933acd24e033a041
+loc:93a9d9cefee8cf07
 loc:93be68fe06f88b3a
 loc:93e67b98666d0516
 loc:93f12d02082fa153
@@ -3996,6 +4012,7 @@ loc:a900531840e1099c
 loc:a954130e37bc2b8e
 loc:a9c79eaec5fb2619
 loc:a9e23eedfe489ec1
+loc:a9f8ee26d9f13123
 loc:aa0ba90c54615fc0
 loc:aa275a79f840cd3c
 loc:aa3f91de06b43e22
@@ -4050,6 +4067,7 @@ loc:afb3f44aa400bd08
 loc:afeccb9cdb76b910
 loc:b031de1b067e0e52
 loc:b03a7120fc850a6e
+loc:b03abd03f929bc14
 loc:b06fb38f4b3a78d3
 loc:b09ff26420b869fd
 loc:b0c343d6630ca6ff
@@ -4124,6 +4142,7 @@ loc:ba8cb5f798072d6a
 loc:ba933c58a3f88d22
 loc:bac95a6b464b558f
 loc:bae20b5a8eac9da8
+loc:bafff4d330707027
 loc:bb1ad61a62de7aea
 loc:bb1e9c46bc502225
 loc:bb237c56e23695da
@@ -4228,6 +4247,7 @@ loc:c7b87ff625b96b0e
 loc:c7f2514c67715b87
 loc:c8073dcbe4c897a5
 loc:c80e8ceb0a34e9fa
+loc:c818ba573c6ded17
 loc:c81a7d4419a9f241
 loc:c82da8dc73105d4b
 loc:c84ee4a56cb28655
@@ -4291,6 +4311,7 @@ loc:cfb620b09a45e7e1
 loc:cfbca74505d9f0ae
 loc:cfcec7cc4eef3f5b
 loc:cfedd5c852ffd1bb
+loc:cffa11df0056a7c2
 loc:d00dae2cf6ffb9b4
 loc:d01dced4296670ce
 loc:d041e08dec7c5d4b
@@ -4356,6 +4377,7 @@ loc:d7646a0b5c389e3b
 loc:d7b2816a73bbcb67
 loc:d7f5c660e64a675a
 loc:d84def61757994ef
+loc:d861081239771f94
 loc:d8826f851fe68c1a
 loc:d8a7e24c51e25ec4
 loc:d8b5695d92a078f1
@@ -4466,6 +4488,7 @@ loc:e3bebf8fe639f199
 loc:e3d1b062cee38031
 loc:e40b968fb37aeaf1
 loc:e41711c0bc416225
+loc:e429061ae5f587c5
 loc:e4343e9a74a09b66
 loc:e45dfe1c4cc0fa5d
 loc:e480725f5cee8ef2
@@ -4619,6 +4642,7 @@ loc:f7771c9faa5b9259
 loc:f799e08322f2c5fa
 loc:f7d926b46df2b932
 loc:f7e48a18b8620b29
+loc:f815a7748070cd20
 loc:f81c2c943affe3e5
 loc:f876b026ccba2481
 loc:f87fbb8d507361a4
@@ -4916,8 +4940,14 @@ masala:faraid.b298.iqrar_ahad_al_ibnain_bi_akh
 masala:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh
 masala:faraid.b298.miraath_walad_al_mulaana
 masala:faraid.b30.akhawan_min_umm_ahaduhuma_ibn_amm
+masala:faraid.b30.awl_in_inheritance
+masala:faraid.b30.cousin_uterine_brother_inheritance
 masala:faraid.b30.ibn_mulaana_bint_wa_asabat_al_umm
 masala:faraid.b30.ikhtilaf_ibn_mulaana_bint_wa_mawla
+masala:faraid.b30.khuntha_urine_quantity
+masala:faraid.b30.radd_and_dhawu_al_arham_without_just_imam
+masala:faraid.b30.tasib_ibn_ibn_to_banat_ibn
+masala:faraid.b30.twins_lian_inheritance
 masala:faraid.b301.al_hukm_bi_al_qafah
 masala:faraid.b301.ilhaq_al_walad_bi_rajulayni
 masala:faraid.b301.islam_al_warith_qabl_al_qisma
@@ -6197,10 +6227,22 @@ qawl:faraid.b298.miraath_walad_al_mulaana.hanbali.2
 qawl:faraid.b298.miraath_walad_al_mulaana.maliki
 qawl:faraid.b298.miraath_walad_al_mulaana.maliki.2
 qawl:faraid.b30.akhawan_min_umm_ahaduhuma_ibn_amm.other
+qawl:faraid.b30.awl_in_inheritance.other
+qawl:faraid.b30.awl_in_inheritance.other.2
+qawl:faraid.b30.cousin_uterine_brother_inheritance.other
+qawl:faraid.b30.cousin_uterine_brother_inheritance.shafii
 qawl:faraid.b30.ibn_mulaana_bint_wa_asabat_al_umm.hanafi
 qawl:faraid.b30.ibn_mulaana_bint_wa_asabat_al_umm.other
 qawl:faraid.b30.ikhtilaf_ibn_mulaana_bint_wa_mawla.other
 qawl:faraid.b30.ikhtilaf_ibn_mulaana_bint_wa_mawla.other.2
+qawl:faraid.b30.khuntha_urine_quantity.shafii
+qawl:faraid.b30.khuntha_urine_quantity.shafii.2
+qawl:faraid.b30.radd_and_dhawu_al_arham_without_just_imam.shafii
+qawl:faraid.b30.radd_and_dhawu_al_arham_without_just_imam.shafii.2
+qawl:faraid.b30.tasib_ibn_ibn_to_banat_ibn.other
+qawl:faraid.b30.tasib_ibn_ibn_to_banat_ibn.shafii
+qawl:faraid.b30.twins_lian_inheritance.shafii
+qawl:faraid.b30.twins_lian_inheritance.shafii.2
 qawl:faraid.b301.al_hukm_bi_al_qafah.maliki
 qawl:faraid.b301.al_hukm_bi_al_qafah.other
 qawl:faraid.b301.al_hukm_bi_al_qafah.shafii
@@ -9821,6 +9863,18 @@ text:faraid.b30.akhawan_min_umm_ahaduhuma_ibn_amm.title.ar
 text:faraid.b30.akhawan_min_umm_ahaduhuma_ibn_amm.title.en
 text:faraid.b30.asabat_al_umm_mawjud.name.ar
 text:faraid.b30.asabat_al_umm_mawjud.name.en
+text:faraid.b30.awl_in_inheritance.q.ar
+text:faraid.b30.awl_in_inheritance.q.en
+text:faraid.b30.awl_in_inheritance.title.ar
+text:faraid.b30.awl_in_inheritance.title.en
+text:faraid.b30.cousin_uterine_brother_inheritance.q.ar
+text:faraid.b30.cousin_uterine_brother_inheritance.q.en
+text:faraid.b30.cousin_uterine_brother_inheritance.title.ar
+text:faraid.b30.cousin_uterine_brother_inheritance.title.en
+text:faraid.b30.daughters_exhaust_twothirds.name.ar
+text:faraid.b30.daughters_exhaust_twothirds.name.en
+text:faraid.b30.denied_by_lian.name.ar
+text:faraid.b30.denied_by_lian.name.en
 text:faraid.b30.ibn_mulaana_bint_wa_asabat_al_umm.q.ar
 text:faraid.b30.ibn_mulaana_bint_wa_asabat_al_umm.q.en
 text:faraid.b30.ibn_mulaana_bint_wa_asabat_al_umm.title.ar
@@ -9829,6 +9883,30 @@ text:faraid.b30.ikhtilaf_ibn_mulaana_bint_wa_mawla.q.ar
 text:faraid.b30.ikhtilaf_ibn_mulaana_bint_wa_mawla.q.en
 text:faraid.b30.ikhtilaf_ibn_mulaana_bint_wa_mawla.title.ar
 text:faraid.b30.ikhtilaf_ibn_mulaana_bint_wa_mawla.title.en
+text:faraid.b30.is_uterine_brother.name.ar
+text:faraid.b30.is_uterine_brother.name.en
+text:faraid.b30.khuntha_urine_quantity.q.ar
+text:faraid.b30.khuntha_urine_quantity.q.en
+text:faraid.b30.khuntha_urine_quantity.title.ar
+text:faraid.b30.khuntha_urine_quantity.title.en
+text:faraid.b30.no_agnate_no_just_imam.name.ar
+text:faraid.b30.no_agnate_no_just_imam.name.en
+text:faraid.b30.radd_and_dhawu_al_arham_without_just_imam.q.ar
+text:faraid.b30.radd_and_dhawu_al_arham_without_just_imam.q.en
+text:faraid.b30.radd_and_dhawu_al_arham_without_just_imam.title.ar
+text:faraid.b30.radd_and_dhawu_al_arham_without_just_imam.title.en
+text:faraid.b30.shares_exceed_estate.name.ar
+text:faraid.b30.shares_exceed_estate.name.en
+text:faraid.b30.tasib_ibn_ibn_to_banat_ibn.q.ar
+text:faraid.b30.tasib_ibn_ibn_to_banat_ibn.q.en
+text:faraid.b30.tasib_ibn_ibn_to_banat_ibn.title.ar
+text:faraid.b30.tasib_ibn_ibn_to_banat_ibn.title.en
+text:faraid.b30.twins_lian_inheritance.q.ar
+text:faraid.b30.twins_lian_inheritance.q.en
+text:faraid.b30.twins_lian_inheritance.title.ar
+text:faraid.b30.twins_lian_inheritance.title.en
+text:faraid.b30.urinates_from_both.name.ar
+text:faraid.b30.urinates_from_both.name.en
 text:faraid.b30.waratha.name.ar
 text:faraid.b30.waratha.name.en
 text:faraid.b30.waratha.name.value.bint_wa_bint_ibn_wa_mawla_umm.ar
@@ -13929,6 +14007,12 @@ var:faraid.b298.iqrar_one_son
 var:faraid.b298.pregnancy_duration_years
 var:faraid.b298.sole_heir_acknowledgment
 var:faraid.b30.asabat_al_umm_mawjud
+var:faraid.b30.daughters_exhaust_twothirds
+var:faraid.b30.denied_by_lian
+var:faraid.b30.is_uterine_brother
+var:faraid.b30.no_agnate_no_just_imam
+var:faraid.b30.shares_exceed_estate
+var:faraid.b30.urinates_from_both
 var:faraid.b30.waratha
 var:faraid.b30.waratha_tarkat
 var:faraid.b301.bi_ilmihi
