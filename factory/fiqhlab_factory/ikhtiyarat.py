@@ -23,15 +23,26 @@
 
 **حدودُ الأداة — ما يبقى للمحكّم:**
 - جملةٌ بلا مسألةٍ تبلغ العتبة (0.34 من وزن مصطلحات المسألة وبمصطلحَين على الأقلّ) تبقى `unlinked`: تُعرض في الملفّ ولا تدخل الورقة.
-- مسألةٌ فيها قولان بالحكم نفسه، أو لا قولَ بالحكم المستنبَط (اختيارٌ خارج الأقوال المُدخلة ⇐ قولٌ `other` لا يكتبه هذا الملفّ)،
-  أو جملةٌ بلا لفظِ حكم: تُربط بالمسألة بلا قول (`scope: masala`) ولا تدخل الورقة.
+- مسألةٌ فيها قولان بالحكم نفسه، أو جملةٌ بلا لفظِ حكم: تُربط بالمسألة بلا قول (`scope: masala`) ولا تدخل ورقة.
+- لا قولَ في المسألة بالحكم المستنبَط (`link: no_qawl_with_hukm` — اختيارٌ خارج الأقوال المُدخلة): ورقتُه مستقلّة (D-207، أدناه).
 - الاختيارُ المقيَّد («إلا إذا…»، «في روايةٍ») يُحصد بقيده في المقتطف، والحكّامُ يردّون ما لا يطابق القولَ المعروض.
 - ما وراء الكتب التي تشهد بها مواضعُ الحزمة (`pack_kitabs`) لا يُحصد، وحواشي المحقّق (`origin ≠ author`) لا تُقرأ.
+
+**الفئةُ الثانية (D-207): اختيارُه في مسألةٍ تحكيها المدوّنةُ بأقوالٍ أخرى ولا قولَ فيها بحكمه.** يُكتب له **قولٌ جديد** في المسألة
+بعد إجماع ورقةٍ عمياءٍ مستقلّة (`export-other` ثمّ `apply-other`): `madhhab: other` والقائلُ ثابتٌ «ابن تيمية (الاختيارات للبعلي)»
+و`alim_id` العالِم، وحكمُه حكمُ الاختيار، وقيدُه القيدُ الذي تشترك فيه أقوالُ المسألة الموثوقةُ كلُّها (فرضُ سؤالها) وإلا «بلا قيد»؛
+ودعواه بموضعه في المخزن ومقتطفِه الحرفيّ بمسار الاستخراج نفسِه (`extract.claim_rows`، INV-01)، ومعرّفُه بعد أعلى لاحقةٍ في المدوّنة
+والقفل (`recast.fresh_id`، INV-08)، ورتبتُه من `trust.compute_rank` وحده. ثمّ يُربط به كيانُ `Ikhtiyar` كالفئة الأولى. ولا يتكرّر:
+قولُه القائمُ في المسألة بالحكم نفسه يُربط به ولا يُكتب ثانٍ؛ وحكمان له في مسألةٍ واحدة لا يفصلهما قيدٌ لا يُكتبان بل يذهبان إلى الطابور.
+والمرشّحُ الذي لا يُجاب سؤالُ مسألته برمز حكمٍ مطلق (سؤالُ وصفٍ، أو جوابُه قيمة، أو الحكمُ من غير صنف فعله) لا يدخل الورقة ويُعدّ بسببه.
 
 تشغيل:
   python -m fiqhlab_factory.ikhtiyarat harvest <pack>                                   # حتميّ، بلا شبكة
   python -m fiqhlab_factory.ikhtiyarat export  <pack> --out DIR --key KEY [--seed S] [--forged N] [--limit N]
   python -m fiqhlab_factory.ikhtiyarat apply   <pack> --dir DIR --key KEY [--dry-run]
+  python -m fiqhlab_factory.ikhtiyarat export-other <pack> --out DIR --key KEY [--seed S] [--forged N] [--limit N]
+  python -m fiqhlab_factory.ikhtiyarat apply-other  <pack> --dir DIR --key KEY [--dry-run]
+  ثمّ: python -m fiqhlab_factory.claims --lock   (ويُودَع `claims/ids.lock` مع الدعاوى)
 """
 from __future__ import annotations
 
@@ -39,6 +50,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 from . import sabab as _sb
@@ -365,17 +377,24 @@ def _alim_name(c, alim_id: str) -> str:
     return alim_id.split(":", 1)[1]
 
 
-def _qawl_label(c, qid: str) -> str:
+def _hukm_ar(c, h: str) -> str:
+    """لفظُ الحكم العربيّ من معجم المدوّنة (`term:hukm.*`)، وإلا البديلُ الثابت — لا رمزَ لاتينيّاً لقارئ (INV-11)."""
+    terms = {t["id"].split(".", 1)[1].upper(): t["ar"] for t in c.of("Term") if t["id"].startswith("term:hukm.")}
+    return terms.get(h, HUKM_AR.get(h, h))
+
+
+def _qawl_label(c, qid: str, q: dict | None = None) -> str:
+    """«القائل: الحكم» — والقولُ الجديدُ الذي لم يُكتب بعدُ يُمرَّر بنفسه (`q`)."""
     holders = {t["id"].split(".", 1)[1]: t["ar"] for t in c.of("Term") if t["id"].startswith("term:madhhab.")}
-    hukm_ar = {t["id"].split(".", 1)[1].upper(): t["ar"] for t in c.of("Term") if t["id"].startswith("term:hukm.")}
-    q = c.entities.get(qid, {})
+    q = q if q is not None else c.entities.get(qid, {})
     who = q.get("holder") or holders.get(q.get("madhhab", ""), q.get("madhhab", ""))
     h = (q.get("ruling") or {}).get("hukm", "")
-    return f"{who}: {hukm_ar.get(h, HUKM_AR.get(h, h))}"
+    return f"{who}: {_hukm_ar(c, h)}"
 
 
-def ikhtiyar_rows(r: dict, c, *, pack: str, vmodel: str, run: str) -> list[dict]:
-    """صفوفُ اختيارٍ **أجمع الحكّامُ عليه**: موضعٌ (جملةُ الكتاب) ودعوى `ikhtiyar` R1 وكيانُ `Ikhtiyar` — ولا شيءَ في `Qawl.claims`."""
+def ikhtiyar_rows(r: dict, c, *, pack: str, vmodel: str, run: str, qawl: dict | None = None) -> list[dict]:
+    """صفوفُ اختيارٍ **أجمع الحكّامُ عليه**: موضعٌ (جملةُ الكتاب) ودعوى `ikhtiyar` R1 وكيانُ `Ikhtiyar` — ولا شيءَ في `Qawl.claims`.
+    `qawl`: القولُ المستهدَف حين يُكتب في الشوط نفسه فليس في المدوّنة بعدُ (D-207)."""
     source_id, excerpt, page, qid = r["source_id"], r["excerpt"], r["page"], r["qawl_id"]
     alim = r.get("alim_id", ALIM)
     lid = "loc:" + _h(source_id, page, excerpt)
@@ -386,7 +405,7 @@ def ikhtiyar_rows(r: dict, c, *, pack: str, vmodel: str, run: str) -> list[dict]
         {"entity": "Locus", "id": lid, "source_id": source_id, "path": r["path"], "page": page,
          "excerpt": shown, "excerpt_hash": excerpt_hash(shown)},
         {"entity": "Claim", "id": cid, "kind": "ikhtiyar", "subject_ref": xid,
-         "statement": f"اختار {_alim_name(c, alim)} في هذه المسألة قولَ «{_qawl_label(c, qid)}» "
+         "statement": f"اختار {_alim_name(c, alim)} في هذه المسألة قولَ «{_qawl_label(c, qid, qawl)}» "
                       f"(بصيغة «{KIND_AR.get(r['kind'], r['kind'])}»)",
          "locus_ids": [lid], "extractor": {"model": "harvest", "version": VERSION, "run": run},
          "verifier": {"models": [vmodel], "agree": True}, "trust": "R1", "status": "active"},
@@ -431,15 +450,17 @@ BRIEF = """# تعليمات الحَكَم الأعمى — ورقة «اختي�
 """
 
 
-def _round_robin(kinds: dict[str, list[dict]], n: int) -> list[tuple[str, None, dict]]:
-    """بالتناوب بين الأنواع حتى `n`، بلا تكرارِ بندٍ معروض (المقتطفُ والمسألةُ والقولُ والصفحة)."""
-    seen, out, idx = set(), [], {k: 0 for k in kinds}
+def _round_robin(kinds: dict[str, list[dict]], n: int, fields: tuple[str, ...] = ("excerpt", "question", "qawl", "page"),
+                 seen: set[str] | None = None) -> list[tuple[str, None, dict]]:
+    """بالتناوب بين الأنواع حتى `n`، بلا تكرارِ بندٍ معروض (`fields`: المقتطفُ والمسألةُ والقولُ والصفحة)،
+    ولا بندٍ يطابق ما في `seen` (البنودُ الحقيقيّةُ نفسُها: مزوّرةٌ تطابق حقيقيّاً حرفاً ليست مزوّرة)."""
+    seen, out, idx = set(seen or ()), [], {k: 0 for k in kinds}
     while len(out) < n and any(idx[k] < len(v) for k, v in kinds.items()):
         for k, v in kinds.items():
             while idx[k] < len(v) and len(out) < n:
                 x = v[idx[k]]
                 idx[k] += 1
-                sig = json.dumps([x.get("excerpt"), x.get("question"), x.get("qawl"), x.get("page")], ensure_ascii=False)
+                sig = json.dumps([x.get(f) for f in fields], ensure_ascii=False)
                 if sig not in seen:
                     seen.add(sig)
                     out.append((k, None, x))
@@ -519,7 +540,7 @@ def export_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT, can
 
 def apply_decisions(pack: str, decide, *, candidates: Path = CANDIDATES, root: Path = ROOT) -> dict:
     """يكتب المجمَعَ عليه (Locus · Claim · Ikhtiyar) في `claims/<pack>/ikhtiyarat.<slug>.jsonl`، وغيرَه إلى الطابور."""
-    from .extract import append, dedupe
+    from .extract import append
     from .ulama import guard as ulama_guard
     c = load(root / "claims")
     have = _have(c)
@@ -547,30 +568,41 @@ def apply_decisions(pack: str, decide, *, candidates: Path = CANDIDATES, root: P
         stats["accepted"] += 1
         if r["excerpt"] in judged:
             lifted.add(r["excerpt"])
-        slug = r["source_id"].split(":", 1)[1].replace("-", "_")
+        slug = _slug(r["source_id"])
         rows = ikhtiyar_rows(r, c, pack=pack, vmodel=vmodel, run=f"{NAME}.{slug}")
         have.add(rows[-1]["id"])
         rows_of.setdefault(slug, []).extend(rows)
-    for slug, rows in rows_of.items():
-        f = root / "claims" / pack / f"{NAME}.{slug}.jsonl"
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in dedupe(_rows(f) + rows)), encoding="utf-8")
+    # ⛔ المدوّنةُ تُفحص بعد الكتابة (التحميلُ وحرّاسُ ترجيحات العلماء): خطأٌ جديدٌ يُردّ ويُرفع
+    _write_checked(root, pack, rows_of, lambda c2: c2.errors or ulama_guard(c2))
+    # ولا يخرج من الطابور ما قُبل إلا بعد أن ثبتت كتابتُه (كان يخرج قبل الفحص فيضيع إن رُدّت الملفّات)
     if lifted:
         _sb._unqueue(queue, REJECTED, lambda q: q.get("excerpt") in lifted)
-    # ⛔ المدوّنةُ تُفحص بعد الكتابة (التحميلُ وحرّاسُ ترجيحات العلماء): خطأٌ جديدٌ يُردّ ويُرفع
-    c2 = load(root / "claims")
-    errors = c2.errors or ulama_guard(c2)
-    if errors:
-        for slug in rows_of:
-            f = root / "claims" / pack / f"{NAME}.{slug}.jsonl"
-            new_ids = {x.get("id") for x in rows_of[slug]}
-            keep = [x for x in _rows(f) if x.get("id") not in new_ids]
-            if keep:
-                f.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in keep), encoding="utf-8")
-            else:
-                f.unlink()
-        raise SystemExit("✗ ظهر في المدوّنة خطأٌ بعد الكتابة فرُدّت الصفوف:\n  " + "\n  ".join(errors[:8]))
     return stats
+
+
+def _slug(source_id: str) -> str:
+    return source_id.split(":", 1)[1].replace("-", "_")
+
+
+def _write_checked(root: Path, pack: str, rows_of: dict[str, list[dict]], check) -> None:
+    """يكتب الصفوفَ في `claims/<pack>/ikhtiyarat.<slug>.jsonl` ثمّ يفحص المدوّنة (`check(c) -> [أخطاء]`)؛ فإن ظهر خطأٌ
+    رُدّ كلُّ ملفٍّ **بنصّه قبل الكتابة** حرفاً. ⛔ كان الردُّ يحذف من الملفّ كلَّ صفٍّ بمعرّفٍ كتبه الشوط، وفيها موضعٌ
+    قائمٌ من قبل تشترك فيه دعوى اختيارٍ سابقة (الجملةُ نفسُها لقولٍ آخر) فيُمحى معرّفٌ مقفل (INV-08)."""
+    from .extract import dedupe
+    before: dict[Path, str | None] = {}
+    for slug, rows in rows_of.items():
+        f = root / "claims" / pack / f"{NAME}.{slug}.jsonl"
+        before[f] = f.read_text(encoding="utf-8") if f.exists() else None
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in dedupe(_rows(f) + rows)), encoding="utf-8")
+    errors = check(load(root / "claims")) if rows_of else []
+    if errors:
+        for f, text in before.items():
+            if text is None:
+                f.unlink(missing_ok=True)
+            else:
+                f.write_text(text, encoding="utf-8")
+        raise SystemExit("✗ ظهر في المدوّنة خطأٌ بعد الكتابة فرُدّت الملفّات كما كانت:\n  " + "\n  ".join(errors[:8]))
 
 
 def apply_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
@@ -586,8 +618,428 @@ def apply_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path = ROOT
     return _sb.finish_panel(rep, report_path, stats, False)
 
 
+# ══ الفئةُ الثانية (D-207): اختيارٌ في مسألةٍ لا قولَ فيها بحكمه ⇐ قولٌ جديدٌ للعالِم بموضعه ═════════════════════
+
+NAME_OTHER = "ikhtiyarat_other"
+OTHER_LINK = "no_qawl_with_hukm"
+# القائلُ ثابتٌ لكلّ قولٍ يُكتب من هذا الكتاب — لا يُصاغ من الجملة؛ والكتابُ في القوس لأنه حكايةُ البعليّ عن الشيخ (INV-03)
+HOLDER = "ابن تيمية (الاختيارات للبعلي)"
+VERSION_OTHER = "ikhtiyarat.other.v1"
+REJECTED_OTHER = "قولٌ لابن تيمية خارج الأقوال المُدخلة لم يوافق عليه الحكّام"
+CONFLICT_OTHER = "اختياران لابن تيمية في مسألةٍ واحدة بحكمين لا يفصلهما قيد — للصياغة لا للكتابة"
+SEED_OTHER = 2027
+MIN_FORGED_OTHER = 12      # بعتبة 85٪ يُحتمل للحَكَم خطأٌ واحدٌ في 12 ولا يُحتمل اثنان
+FORGED_SHARE = 0.2         # ونسبةُ المزوّرات من الورقة لا تقلّ عن الخُمس (D-141)
+# مزوّرةُ «حكمٌ مقلوب»: ضدٌّ لا يصدق مع الأصل بحال. ⛔ لا «لا يجوز» لـ«حرام» ولا «جائز» لـ«مكروه»: كلاهما يصدق مع أصله
+# فيقبله الحَكَمُ بحقّ ويُحسب عليه (درسُ ورقة b26: المزوّرةُ الصادقة تُسقط المسطرة لا الحَكَم).
+FLIP = {"WAJIB": "MUNTAFI", "MANDUB": "MAKRUH", "MUBAH": "HARAM", "JAIZ": "LA_YAJUZ", "LA_YAJUZ": "JAIZ",
+        "HARAM": "JAIZ", "MAKRUH": "MANDUB", "SAHIH": "BATIL", "BATIL": "SAHIH", "FASID": "SAHIH",
+        "THABIT": "MUNTAFI", "MUNTAFI": "WAJIB"}
+SKIP_AR = {
+    "stale": "تغيّرت المسألة (غابت أو تقاعدت، أو صار فيها قولٌ حيٌّ لغيره بالحكم نفسه — يُعاد الحصادُ فيُربط به)",
+    "done": "كُتب اختيارُه في هذا الموضع من قبل",
+    "judged": "حكم فيه حكّامٌ من قبل (ردٌّ أو تعارض) — لا يُعاد عرضُه طلباً لحكمٍ آخر (D-048)",
+    "valued": "جوابُ المسألة قيمةٌ لا رمزُ حكم (P-012) — لا يُكتب فيها قولٌ بلا قيمة",
+    "wh": "سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)",
+    "class": "الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)",
+}
+
+
+def _is_other(r: dict, pack: str) -> bool:
+    return r.get("link") == OTHER_LINK and bool(r.get("hukm")) \
+        and (r.get("masala_id") or "").startswith(f"masala:{pack}.")
+
+
+def _locus_of(r: dict) -> str:
+    """معرّفُ موضع الجملة كما يكتبه `ikhtiyar_rows` و`extract.claim_rows` معاً (المصدرُ والصفحةُ والمقتطفُ المطبَّع)."""
+    return "loc:" + _h(r["source_id"], r["page"], r["excerpt"])
+
+
+def other_ident(r: dict) -> str:
+    """بصمةُ البند الحقيقيّ في مفتاح ورقة الفئة الثانية: الجملةُ وموضعُها ومسألتُها والحكمُ المعروض."""
+    return _sb.ident([r["source_id"], r["page"], r["excerpt"], r.get("masala_id"), r.get("hukm"), "other"])
+
+
+class _Other:
+    """ما يُحكم به على مرشّحي الفئة الثانية من المدوّنة والطابور، محسوباً مرّةً واحدة."""
+
+    def __init__(self, c, root: Path, pack: str, alim: str = ALIM):
+        from .claims import JAWAB
+        self.c, self.pack, self.alim = c, pack, alim
+        # أقوالُ كلّ مسألةٍ الحيّة (لها دعوى غيرُ متقاعدة) — والقولُ المتقاعدُ تاريخٌ لا يشهد بحكمٍ ولا بقيد
+        self.live: dict[str, list[dict]] = {}
+        for q in sorted(c.of("Qawl"), key=lambda q: q["id"]):
+            if any((c.entities.get(k) or {}).get("status") != "retired" for k in q.get("claims", [])):
+                self.live.setdefault(q["masala_id"], []).append(q)
+        self.questions = {t["owner_ref"]: t["body"] for t in c.of("Text")
+                          if t.get("kind") == "question" and t["lang"] == "ar"}
+        self.jawab = {v["id"] for v in c.of("Variable") if v.get("role") == JAWAB}
+        # اختياراتُ العالِم المكتوبة: مواضعُها في كلّ مسألة، وأحكامُه المسجَّلة فيها (أهدافُ اختياراته وأقوالُه هو)
+        self.done: set[tuple[str, str]] = set()
+        self.recorded: dict[str, set[str]] = {}
+        for x in c.of("Ikhtiyar"):
+            k = c.entities.get(x["claim_id"]) or {}
+            if x["alim_id"] != alim or k.get("status") == "retired":
+                continue
+            self.done |= {(x["masala_id"], lid) for lid in k.get("locus_ids", [])}
+            for qid in x["target_qawl_ids"]:
+                if (h := ((c.entities.get(qid) or {}).get("ruling") or {}).get("hukm")):
+                    self.recorded.setdefault(x["masala_id"], set()).add(h)
+        for mid, qs in self.live.items():
+            for q in qs:
+                if q.get("alim_id") == alim:
+                    self.recorded.setdefault(mid, set()).add(q["ruling"]["hukm"])
+        self.judged = {(q.get("masala"), q.get("hukm"), q.get("excerpt"))
+                       for q in _sb._queued(root / "qa" / "review_queue.jsonl")
+                       if q.get("why") in (REJECTED_OTHER, CONFLICT_OTHER)}
+
+    def status(self, r: dict) -> str | None:
+        """None: يُعرض على الحكّام؛ وإلا رمزُ سبب إبعاده (`SKIP_AR`)."""
+        from .lint_claims import allowed_hukms, question_class, question_kind
+        c, mid, h = self.c, r.get("masala_id") or "", r.get("hukm")
+        m = c.entities.get(mid) if c.types.get(mid) == "Masala" else None
+        if not m or m.get("status") == "retired" or r.get("alim_id", ALIM) != self.alim or self.alim not in c.entities:
+            return "stale"
+        # قولٌ حيٌّ لغيره بحكم الاختيار نفسِه: الاختيارُ قولُه — مسارُه الفئةُ الأولى بعد إعادة الحصاد، لا قولٌ مكرَّرُ الحكم
+        if any(q["ruling"]["hukm"] == h and q.get("alim_id") != self.alim for q in self.live.get(mid, [])):
+            return "stale"
+        if (mid, _locus_of(r)) in self.done:
+            return "done"
+        if (mid, h, r["excerpt"]) in self.judged:
+            return "judged"
+        if self.jawab & set(m.get("variables", [])) or any(
+                isinstance((q.get("ruling") or {}).get("value"), dict) for q in self.live.get(mid, [])):
+            return "valued"
+        question = self.questions.get(mid, "")
+        if question_kind(question) == "wh":
+            return "wh"
+        cls, verb = question_class(question)
+        if cls and h not in allowed_hukms(cls, verb):
+            return "class"
+        return None
+
+    def premise(self, mid: str) -> dict:
+        """قيدُ القول الجديد: القيدُ الذي تشترك فيه أقوالُ المسألة الحيّة الموثوقة (≥R1) لغيره **كلُّها** — وهو فرضُ سؤالها
+        («ما حكم صلاة الرجل في ثوب الحرير؟» وكلُّ أقوالها بقيد «لبسُ الحرير: نعم»)؛ وإلا «بلا قيد». ⛔ «بلا قيد» في مسألةٍ
+        فرضُها قيدٌ يقول الحكمَ في غير حالها أيضاً (جدولُ القرار والتمرين)، وهي دعوى لم يقلها الكتاب."""
+        conds = {json.dumps(q["ruling"]["conditions"], ensure_ascii=False, sort_keys=True)
+                 for q in self.live.get(mid, []) if q.get("alim_id") != self.alim and q.get("trust", "R0") != "R0"}
+        return json.loads(conds.pop()) if len(conds) == 1 else {"const": True}
+
+    def own_qawl(self, mid: str, hukm: str) -> dict | None:
+        """قولُ العالِم القائمُ في المسألة بهذا الحكم — يُربط به الاختيارُ ولا يُكتب ثانٍ."""
+        return next((q for q in self.live.get(mid, []) if q.get("alim_id") == self.alim
+                     and q["ruling"]["hukm"] == hukm), None)
+
+
+def pending_other(pack: str, candidates: Path = CANDIDATES, root: Path = ROOT,
+                  ctx: _Other | None = None) -> tuple[list[dict], dict[str, int]]:
+    """مرشّحو الفئة الثانية الذين يُعرضون على الحكّام، وعددُ المُبعَدين بأسبابهم (`SKIP_AR`)."""
+    ctx = ctx or _Other(load(root / "claims"), root, pack)
+    real: list[dict] = []
+    skipped: dict[str, int] = {}
+    for r in _rows(candidates):
+        if not _is_other(r, pack):
+            continue
+        why = ctx.status(r)
+        if why:
+            skipped[why] = skipped.get(why, 0) + 1
+        else:
+            real.append(r)
+    return real, skipped
+
+
+def _skipped_line(skipped: dict[str, int]) -> str:
+    return "".join(f"\n  · {n} {SKIP_AR.get(k, k)}" for k, n in sorted(skipped.items()))
+
+
+def _bases(ctx: _Other) -> list[dict]:
+    """أصولُ مزوّرة «الحكم المقلوب»: اختياراتٌ **أجمع عليها حكّامٌ من قبل** وحدها — حكمُها ثابتٌ فضدُّه باطلٌ يقيناً.
+    ⛔ لا المرشّحُ نفسُه: حكمُه استنباطٌ آليّ قد يخطئ («ولم يستحبّ» يُقرأ استحباباً) فيصدق مقلوبُه فيُحسب على الحَكَم."""
+    c, out = ctx.c, []
+    for x in sorted(c.of("Ikhtiyar"), key=lambda x: x["id"]):
+        if x["alim_id"] != ctx.alim or not x["masala_id"].startswith(f"masala:{ctx.pack}."):
+            continue
+        k = c.entities.get(x["claim_id"]) or {}
+        if k.get("status") != "active" or (k.get("verifier") or {}).get("agree") is not True or not k.get("locus_ids"):
+            continue
+        loc = c.entities.get(k["locus_ids"][0]) or {}
+        h = ((c.entities.get(x["target_qawl_ids"][0]) or {}).get("ruling") or {}).get("hukm")
+        if loc.get("page") is None or h not in FLIP:
+            continue
+        out.append({"source_id": loc["source_id"], "page": loc["page"], "excerpt": normalize(loc["excerpt"]),
+                    "shown": loc["excerpt"], "masala_id": x["masala_id"], "hukm": h})
+    return out
+
+
+OTHER_BRIEF = """# تعليمات الحَكَم الأعمى — ورقة «قولُ {alim} خارج الأقوال المُدخلة» ({date})
+اقرأ `batch_01.json` وهذا الملفّ **وحدهما** — لا تقرأ أيَّ ملفٍّ آخر في المستودع، ولا ملفّاتِ أحكام غيرك (`judge_*.json`) إن وجدتها هنا.
+
+**ما وراء الورقة:** «الاختيارات الفقهيّة» كتابٌ جمع فيه البعليُّ اختياراتِ {alim}. وكلُّ بندٍ هنا مسألةٌ تحكيها مدوّنتُنا بأقوالٍ أخرى
+ولا قولَ فيها بالحكم المعروض؛ فإن قُبل البندُ كُتب في المسألة **قولٌ جديد** قائلُه «{holder}» بالحكم والقيد المعروضين، وموضعُه هذه الجملة.
+حقولُ البند: `question` سؤالُ المسألة · `hukm` الحكمُ المنسوب إليه («منتفٍ» نفيُ ما يسأل عنه السؤال، و«ثابت» إثباتُه) ·
+`qualifier` قيدُه («بلا قيد» = في المسألة كلّها) · `excerpt` جملةٌ من الكتاب · `context` نصُّ الصفحة `page` كاملاً (مقروءٌ آلياً من
+الطبعة، فيه أخطاءُ قراءة) · `claim` الدعوى بلفظها.
+
+**السؤالُ الواحد:** هل ينسب نصُّ «الاختيارات» في هذا الموضع إلى {alim} هذا الحكمَ في هذه المسألة بقيدها؟ **أركانُ القبول أربعة، وكلُّها شرط:**
+1. **الجملة في هذه الصفحة:** `excerpt` موجودٌ حرفياً في `context` (مع تسامحٍ في أخطاء القراءة والهمزات والتشكيل). جملةٌ ليست في الصفحة ⇒ ردّ،
+   **ولو صدقت الدعوى في صفحةٍ أخرى**.
+2. **في هذه المسألة بعينها:** موضوعُ الجملة هو موضوعُ `question` نفسُه، لا مسألةٌ أخرى تشاركها لفظاً («الصلاة»، «الجمع»، «التشهّد»…).
+   وحكمٌ في الجملة على فعلٍ غير المسؤول عنه («يُستحبّ رفعُ اليدين» عن سؤال «هل التشهّد واجب؟») ⇒ ردّ.
+3. **الحكمُ حكمُه هو:** الجملةُ تقرّر `hukm` اختياراً له — «واختار الشيخ…»، «والصحيح/والأظهر…»، أو تقريرُ الكتاب الحكمَ بلا نسبةٍ إلى غيره
+   (فالكتابُ كلُّه اختياراتُه). فإن حكت الجملةُ قولَ غيره ولم يتبنّه («قال بعضُ أصحابنا…» ثم ردّه، «وهو قولُ فلان» حكايةً)، أو كان حكمُها
+   غيرَ `hukm` (وجوبٌ لا استحباب، تحريمٌ لا كراهة، نفيٌ لا إثبات)، أو لم يكن `hukm` جواباً عن `question` كما صيغ ⇒ ردّ.
+4. **القيد:** إن قيّد الكتابُ الاختيارَ بقيدٍ لا يحمله `qualifier` («إلا إذا…»، «لمن…»، «في النافلة دون الفريضة») ⇒ ردّ؛ وكذا قيدٌ في
+   `qualifier` لا تحمله الجملةُ ولا يقتضيه سؤالُ المسألة نفسُه.
+- ⛔ لا تحكم على صواب الاختيار ولا على نسبته إلى الشيخ من خارج الكتاب: السؤالُ **هل يحكيه هذا الكتابُ في هذا الموضع** فحسب.
+- `accept` إن ثبتت الأربعة؛ `reject` إن سقط واحدٌ منها؛ `abstain` فقط إن تعذّر الجزمُ حقاً بعد التحقّق (والتوقّفُ لا يُقبل به بند).
+- في الورقة بنودٌ **مزوّرةٌ عمداً** (حكمٌ مقلوبٌ إلى ضدّه · جملةٌ نُسبت إلى مسألةٍ أخرى · جملةٌ من صفحةٍ أخرى)، ولا يُطبَّق شيءٌ إن مرّ منها
+  ما يزيد على 15٪ عند أيّ حَكَم.
+- اكتب حكمك في هذا المجلّد باسم `judge_<حرفك>.json` (مثلاً `judge_A.json`): قائمة JSON بعدد البنود، كلُّ عنصرٍ
+  `{{"id": "s001", "verdict": "accept|reject|abstain", "why": "سببٌ قصيرٌ بالعربية يسمّي ما في الصفحة"}}`.
+  احكم في **كلّ** البنود؛ بندٌ بلا حكمٍ يُسقط ورقتك كلَّها.
+"""
+
+
+def export_other_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
+                       store: Path | None = None, seed: int = SEED_OTHER, forged: int = MIN_FORGED_OTHER,
+                       limit: int = 0) -> dict:
+    """ورقةُ الفئة الثانية العمياء (D-207): المرشّحون المنتظرون بالحكم والقيد اللذين سيُكتبان، ومزوّراتٌ لا تقلّ عن الخُمس
+    من ثلاثة أنواع بالتناوب (حكمٌ مقلوبٌ على اختيارٍ مُجمَعٍ عليه · مسألةٌ أخرى · صفحةٌ أخرى)، والمفتاحُ خارج المجلّد."""
+    import math
+    import random
+    from .audit_visual import _arabic, say_expr
+    # ⛔ لا تُكتب ورقةٌ فوق أحكامٍ صدرت: معرّفاتُ البنود (s001…) تُعاد من الصفر، فيقع حكمُ بندٍ على غيره صامتاً
+    if out.is_dir() and any(out.glob("judge_*.json")):
+        raise SystemExit(f"✗ في {out} أحكامُ حكّام — صدّر الورقةَ الجديدة في مجلّدٍ آخر")
+    c = load(root / "claims")
+    ctx = _Other(c, root, pack)
+    real, skipped = pending_other(pack, candidates, root, ctx)
+    if limit:
+        real = real[:limit]
+    if not real:
+        raise SystemExit("✗ لا مرشّحَ لقولٍ جديدٍ ينتظر الحكم — لا ورقة" + _skipped_line(skipped))
+    titles = {s["id"]: s["title"] for s in c.of("Source")}
+    alim = _alim_name(c, ALIM)
+    ar = _arabic(c)
+    index = masala_terms(c, pack)
+    rnd = random.Random(seed)
+    texts: dict = {}
+
+    def page_text(sid, page):
+        if (sid, page) not in texts:
+            texts[(sid, page)] = _sb.page_context(sid, page, store)
+        return texts[(sid, page)]
+
+    def shown(x: dict) -> dict:
+        qual = say_expr(ctx.premise(x["masala_id"]), ar)
+        hukm = _hukm_ar(c, x["hukm"])
+        return {"title": titles.get(x["source_id"], x["source_id"]), "page": x["page"], "alim": alim,
+                "question": ctx.questions.get(x["masala_id"], x["masala_id"]), "hukm": hukm,
+                "qualifier": qual or "بلا قيد", "excerpt": x.get("shown") or x["excerpt"],
+                "claim": f"تنسب هذه الجملةُ في هذه الصفحة إلى {alim} اختياراً له في هذه المسألة بعينها الحكمَ «{hukm}» "
+                         + (f"بقيد: {qual}" if qual else "بلا قيد"),
+                "context": page_text(x["source_id"], x["page"])}
+
+    items = [("real", other_ident(r), shown(r)) for r in real]
+    bases = _bases(ctx)
+    # ١) حكمٌ مقلوب: جملةُ اختيارٍ أُجمع عليه في مسألته، بضدّ حكمه
+    flips = [shown(dict(b, hukm=FLIP[b["hukm"]])) for b in bases]
+    rnd.shuffle(flips)
+    # ٢) مسألةٌ أخرى: الجملةُ في صفحتها تُنسب إلى أبعد مسألةٍ في الحزمة عنها لفظاً (ولها سؤالٌ وأقوالٌ حيّة)
+    pool = real + bases
+    strays = []
+    for x in pool:
+        mine = terms(x["excerpt"])
+        far = sorted((len([t for t in w if t in mine]), mid) for mid, w in index.items()
+                     if mid != x["masala_id"] and mid in ctx.questions and ctx.live.get(mid))
+        if far:
+            strays.append(shown(dict(x, masala_id=far[0][1])))
+    rnd.shuffle(strays)
+    # ٣) صفحةٌ أخرى: الجملةُ تُعرض مع صفحةٍ من الكتاب ليست فيها
+    kitab = pack_kitabs(c, pack)
+    pages = sorted({s.get("page") for s in (load_store(SOURCE, store) if store else load_store(SOURCE))
+                    if s.get("page") is not None and in_kitab(s, kitab) and s.get("origin", "author") == "author"})
+    moved, turn = [], 0
+    for x in pool:
+        avail = [p for p in pages if p != x["page"] and page_text(x["source_id"], p)
+                 and normalize(x["excerpt"]) not in normalize(page_text(x["source_id"], p))]
+        if avail:
+            moved.append(shown(dict(x, page=avail[turn % len(avail)])))
+            turn += 1
+    rnd.shuffle(moved)
+    need = max(forged, math.ceil(FORGED_SHARE / (1 - FORGED_SHARE) * len(real)))
+    fields = ("excerpt", "question", "hukm", "qualifier", "page")
+    real_sigs = {json.dumps([s.get(f) for f in fields], ensure_ascii=False) for _, _, s in items}
+    made = _round_robin({"flip": flips, "other_masala": strays, "other_page": moved}, need, fields, real_sigs)
+    if len(made) < need:
+        raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(made)}؛ أصولُ القلب المُجمَعُ عليها {len(bases)}) — "
+                         "لا ورقةَ بلا مسطرة")
+    brief = OTHER_BRIEF.format(date=time.strftime("%Y-%m-%d"), alim=alim, holder=HOLDER)
+    res = _sb.write_sheet(out, key_path, items + made, what=NAME_OTHER, pack=pack, seed=seed, brief=brief)
+    res["skipped"] = skipped
+    print(f"✓ ورقةُ الفئة الثانية العمياء: {res['real']} حقيقيّ + {res['forged']} مزوّرة ⇐ {out}" + _skipped_line(skipped))
+    return res
+
+
+def _queue_item(why: str, r: dict, v: dict, vmodel: str, **extra) -> dict:
+    return {"why": why, "masala": r["masala_id"], "hukm": r["hukm"], "page": r["page"], "excerpt": r["excerpt"],
+            "verifier": v, "model": vmodel, **extra}
+
+
+def _rank(cx, q: dict, segs_of: dict, store: Path | None) -> str:
+    """رتبةُ القول من `trust.compute_rank` وحده (لا تُكتب باليد)، ومواضعُ دعاواه متحقَّقةٌ من المخزن (INV-01)."""
+    from .trust import compute_rank, verify_locus
+    ok = {}
+    for k in q.get("claims", []):
+        for lid in (cx.entities.get(k) or {}).get("locus_ids", []):
+            if (loc := cx.entities.get(lid)) is not None:
+                sid = loc["source_id"]
+                segs = segs_of.setdefault(sid, load_store(sid, store) if store else load_store(sid))
+                ok[lid] = verify_locus(loc, segs)
+    return compute_rank(cx, q, ok)
+
+
+def apply_other_decisions(pack: str, decide, *, candidates: Path = CANDIDATES, root: Path = ROOT,
+                          store: Path | None = None, sheet: str = "", stamp: str | None = None) -> dict:
+    """للمُجمَع عليه: قولٌ جديدٌ للعالِم (أو قولُه القائمُ بالحكم نفسه) وكيانُ `Ikhtiyar` مربوطٌ به؛ والمردودُ والمتعارضُ
+    إلى الطابور. الكلُّ أو لا شيء: موضعٌ لا يُتحقَّق أو معرّفٌ مستعملٌ يوقف الشوط قبل أيّ كتابة، والمدوّنةُ تُفحص بعدها."""
+    from .claims import Corpus, key_of, purged_ids
+    from .extract import append, claim_rows
+    from .recast import fresh_id
+    from .trust import consistency, verify_locus
+    from .ulama import guard as ulama_guard
+    stamp = stamp or time.strftime("%Y-%m-%d")
+    c = load(root / "claims")
+    ctx = _Other(c, root, pack)
+    lock = root / "claims" / "ids.lock"
+    # ⛔ INV-08: المعرّفُ الجديدُ بعد أعلى لاحقةٍ في المدوّنة **والقفل** معاً — لا يُعاد معرّفٌ نُقّي أو تقاعد
+    #    (ولا ما نُقّي منه بحادثةٍ موثّقة: `claims --lock` يُسقطه من القفل ويبقى في `ids.purged` شاهداً — D-179)
+    taken = (set(lock.read_text(encoding="utf-8").split()) if lock.exists() else set()) | set(c.entities) | purged_ids(lock)
+    stats = {"asked": 0, "accepted": 0, "rejected": 0, "conflict": 0, "new_qawls": 0, "linked": 0, "skipped": 0}
+    queued: list[dict] = []
+    accepted: dict[str, list[tuple[dict, dict, str]]] = {}
+    for r in _rows(candidates):
+        if not _is_other(r, pack):
+            continue
+        got = None if ctx.status(r) else decide(r)
+        if got is None:
+            stats["skipped"] += 1
+            continue
+        stats["asked"] += 1
+        ok, v, vmodel = got
+        if not ok:
+            stats["rejected"] += 1
+            queued.append(_queue_item(REJECTED_OTHER, r, v, vmodel))
+            continue
+        accepted.setdefault(r["masala_id"], []).append((r, v, vmodel))
+
+    alim = _alim_name(c, ctx.alim)
+    segs_of: dict[str, list[dict]] = {}
+    rows_of: dict[str, list[dict]] = {}
+    born: list[dict] = []
+    errors: list[str] = []
+    for mid, items in sorted(accepted.items()):
+        # ⛔ حكمان للعالِم في مسألةٍ واحدة بلا قيدٍ يفصلهما (من الورقة أو مع ما سُجّل له فيها من قبل) لا يُكتبان: يتناقضان
+        #    في جدول القرار وفي حارس الاتّساق، والفصلُ بينهما صياغةٌ لا حكمٌ أعمى
+        hukms = {r["hukm"] for r, _, _ in items} | ctx.recorded.get(mid, set())
+        if len(hukms) > 1:
+            stats["conflict"] += len(items)
+            queued += [_queue_item(CONFLICT_OTHER, r, v, vmodel, hukms=sorted(hukms)) for r, v, vmodel in items]
+            continue
+        target = ctx.own_qawl(mid, items[0][0]["hukm"])
+        for r, v, vmodel in sorted(items, key=lambda x: (x[0]["page"] or 0, x[0]["excerpt"])):
+            slug = _slug(r["source_id"])
+            rows = rows_of.setdefault(slug, [])
+            if target is None:
+                sid = r["source_id"]
+                segs = segs_of.setdefault(sid, load_store(sid, store) if store else load_store(sid))
+                seg = next((s for s in segs if s.get("page") == r["page"] and s.get("path") == r["path"]
+                            and s.get("origin", "author") == "author" and r["excerpt"] in normalize(s["text"])), None)
+                if seg is None:
+                    errors.append(f"{mid} ص{r['page']}: الجملةُ ليست في مقطعٍ من متن المؤلف في المخزن (INV-01)")
+                    continue
+                nq = fresh_id(f"qawl:{mid[len('masala:'):]}.other", taken)
+                loc, claim, qawl, table = claim_rows(
+                    qid=nq, mid=mid, madhhab="other", holder=HOLDER, hukm=r["hukm"], cond=ctx.premise(mid),
+                    excerpt=r["excerpt"], page=r["page"], seg=seg, source_id=sid, model="harvest",
+                    run=f"{NAME}.{slug}", vmodel=vmodel, verdict={"agree": True, "condition_supported": True},
+                    version=VERSION_OTHER)
+                if (why := verify_locus(loc, segs)):
+                    errors.append(f"{nq}: {why} (INV-01)")
+                    continue
+                if claim["id"] in taken:
+                    errors.append(f"{nq}: معرّفُ الدعوى {claim['id']} مستعملٌ من قبل (INV-08)")
+                    continue
+                taken.add(claim["id"])
+                qawl["alim_id"] = ctx.alim
+                claim["history"] = [f"{stamp} قولُ {alim} خارج الأقوال المُدخلة: أجمع عليه الحكّامُ العُمي "
+                                    f"(الورقة {sheet or '—'}، {VERSION_OTHER}) — D-207"]
+                rows += [loc, claim, qawl, table]
+                born.append(qawl)
+                target = qawl
+                stats["new_qawls"] += 1
+            else:
+                stats["linked"] += 1
+            stats["accepted"] += 1
+            rows += ikhtiyar_rows(dict(r, qawl_id=target["id"]), c, pack=pack, vmodel=vmodel, run=f"{NAME}.{slug}",
+                                  qawl=target)
+    if errors:
+        raise SystemExit("✗ لم يُكتب شيء:\n  " + "\n  ".join(errors[:8]))
+
+    # الرتبةُ من `compute_rank` على المدوّنة كما ستُكتب — وR0 (موضعٌ لم يُتحقَّق) لا يُكتب قولاً مقبولاً
+    if born:
+        probe = Corpus(entities=dict(c.entities), types=dict(c.types))
+        for rows in rows_of.values():
+            for x in rows:
+                y = {k: val for k, val in x.items() if k != "entity"}
+                probe.entities.setdefault(key_of(x["entity"], y), y)
+                probe.types.setdefault(key_of(x["entity"], y), x["entity"])
+        for q in born:
+            q["trust"] = _rank(probe, probe.entities[q["id"]], segs_of, store)
+            if q["trust"] == "R0":
+                errors.append(f"{q['id']}: رتبتُه المستحقّة R0 — دعواه لم تتحقّق")
+        if errors:
+            raise SystemExit("✗ لم يُكتب شيء:\n  " + "\n  ".join(errors[:8]))
+
+    before = set(consistency(c))
+
+    def check(c2) -> list[str]:
+        if c2.errors:
+            return c2.errors
+        errs = ulama_guard(c2) + [e for e in consistency(c2) if e not in before]
+        for q in born:   # ⛔ ولا تُرفع رتبةٌ باليد: المكتوبةُ هي ما يحسبه `compute_rank` على المدوّنة المكتوبة
+            if (got := _rank(c2, c2.entities[q["id"]], segs_of, store)) != q["trust"]:
+                errs.append(f"{q['id']}: الرتبةُ المكتوبة {q['trust']} والمستحقّة {got}")
+        return errs
+
+    _write_checked(root, pack, rows_of, check)
+    queue = root / "qa" / "review_queue.jsonl"
+    have = {(q.get("why"), q.get("masala"), q.get("hukm"), q.get("excerpt")) for q in _sb._queued(queue)}
+    for item in queued:
+        if (item["why"], item["masala"], item["hukm"], item["excerpt"]) not in have:
+            append(queue, item)
+    return stats
+
+
+def apply_other_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
+                      store: Path | None = None, threshold: float = _sb.PANEL_THRESHOLD, min_judges: int = _sb.PANEL_MIN,
+                      dry_run: bool = False) -> dict:
+    """يعاير كلَّ حَكَمٍ وحده بالمزوّرات (⛔ دون 85٪ عند أيٍّ منهم، أو دون ثلاثة حكّام، لا يُكتب حرف)، ثمّ يكتب
+    ما أجمعوا على قبوله وحده (D-207)."""
+    rep, report_path = _sb.run_panel(sheet_dir, key_path, NAME_OTHER, threshold, min_judges)
+    if not rep["pass"] or dry_run:
+        if rep["pass"]:
+            print("✓ (تجربة) " + ", ".join(f"{d['id']}: {'قبول' if d['ok'] else 'طابور'}" for d in rep["decisions"].values()))
+        return _sb.finish_panel(rep, report_path, None, dry_run)
+    stats = apply_other_decisions(pack, _sb.panel_decide(rep, other_ident), candidates=candidates, root=root,
+                                  store=store, sheet=rep["key_sha"])
+    print(f"✓ طُبّقت ورقةُ الفئة الثانية: {stats} — التالي: python -m fiqhlab_factory.claims --lock")
+    return _sb.finish_panel(rep, report_path, stats, False)
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("harvest", "export", "apply"):
+    if len(argv) < 2 or argv[0] not in ("harvest", "export", "apply", "export-other", "apply-other"):
         print(__doc__)
         return 0 if argv and argv[0] in ("-h", "--help") else 2
     cmd, pack = argv[0], argv[1]
@@ -603,6 +1055,13 @@ def main(argv: list[str]) -> int:
         export_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", 2711)),
                      forged=int(opts.get("--forged", 12)), limit=int(opts.get("--limit", 0)))
         return 0
+    if cmd == "export-other":
+        export_other_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", SEED_OTHER)),
+                           forged=int(opts.get("--forged", MIN_FORGED_OTHER)), limit=int(opts.get("--limit", 0)))
+        return 0
+    if cmd == "apply-other":
+        r = apply_other_sheet(pack, Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
+        return 0 if r.get("pass") else 1
     r = apply_sheet(pack, Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
     return 0 if r.get("pass") else 1
 
