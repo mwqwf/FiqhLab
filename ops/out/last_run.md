@@ -1,10 +1,10 @@
-# خلاصةُ شوط 2026-10-27 06:33Z — الخطوة: critical
+# خلاصةُ شوط 2026-10-27 06:39Z — الخطوة: critical
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: critical)
 - (⚡) المسارُ الحرج مركّباً (D-108)
 - → python -m fiqhlab_factory.adjudicate salah --deadline 2100
 ```
-✗ لا تحكيمَ اليوم: نفدت الحصة أثناء المعايرة بعد 0 من 20 — لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة [github:meta/Llama-4-Scout-17B-16E-Instruct: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:mistral-ai/mistral-small-2503: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:openai/gpt-4.1-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK]
+✗ لا تحكيمَ اليوم: نفدت الحصة أثناء المعايرة بعد 0 من 20 — لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة [ghazure:Mistral-small: URLError <urlopen error [Errno -2] Name or service not known> · ghazure:gpt-4.1-mini: URLError <urlopen error [Errno -2] Name or service not known> · github:meta/Llama-4-Scout-17B-16E-Instruct: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:mistral-ai/mistral-small-2503: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:openai/gpt-4.1-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK]
 ```
 - → python -m fiqhlab_factory.trust --reindex
 ```
