@@ -71,6 +71,7 @@ SRC_SLUGS="${FIQHLAB_SOURCES:-bidayat-al-mujtahid al-mughni}"
 SRC_UNDERS=$(printf '%s' "$SRC_SLUGS" | tr '-' '_')
 if [ "$STEP" = critical ]; then
   note '(⚡) المسارُ الحرج مركّباً (D-108)'
+  before_q=$(cd "$root/factory" && python -m fiqhlab_factory.adjudicate pending "$PACK" 2>/dev/null || echo 0)
   run python -m fiqhlab_factory.adjudicate "$PACK" --deadline "${FIQHLAB_ADJ_DEADLINE:-2100}"
   run python -m fiqhlab_factory.trust --reindex
   run python -m fiqhlab_factory.corroborate "$PACK" $SRC_UNDERS
@@ -87,7 +88,10 @@ if [ "$STEP" = critical ]; then
   #   (التحكيمُ يقف عند مهلته بنقطة حفظ)، وإلا وقفت السلسلة هنا وسُمّي ذلك في الخلاصة.
   chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
   left=$(cd "$root/factory" && python -m fiqhlab_factory.adjudicate pending "$PACK" 2>/dev/null || echo 0)
-  if [ "${left:-0}" -gt 0 ] 2>/dev/null; then
+  # D-197: شوطٌ لم يُنقص الطابورَ بندًا (حَكَمٌ معطوبٌ أو حصّةٌ نافدة) لا يُطلق تالياً — دارت السلسلةُ كلَّ 3 دقائق بلا حكم
+  if [ "${left:-0}" -gt 0 ] 2>/dev/null && [ "${left:-0}" -ge "${before_q:-0}" ] 2>/dev/null; then
+    note "⛔ التحكيمُ لم يحسم بندًا في هذا الشوط (الطابور $before_q ⇐ $left) — تقف سلسلةُ التحكيم؛ انظر سطرَ «لا تحكيمَ اليوم» أعلاه"
+  elif [ "${left:-0}" -gt 0 ] 2>/dev/null; then
     printf 'step=critical\npack=%s\n' "$PACK" > "$chain_env"; note "الشوطُ التالي في السلسلة: critical ($PACK · بقي $left بنداً في الطابور)"
   else
     note "طابورُ $PACK صافٍ — تقف السلسلةُ بعد المسار الحرج"

@@ -207,7 +207,14 @@ class Client:
             headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
         req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
         with urllib.request.urlopen(req, timeout=300) as r:
-            out = json.loads(r.read())
+            raw, status = r.read(), getattr(r, "status", "?")
+            ctype = (getattr(r, "headers", None) or {}).get("Content-Type", "?")
+        # D-197: ردٌّ ناجحٌ غيرُ JSON (فارغٌ أو صفحة) كان يُسجَّل «JSONDecodeError char 0» بلا قرينة (الحَكَم 2026-10-27)
+        try:
+            out = json.loads(raw)
+        except json.JSONDecodeError:
+            snippet = _redact(raw[:200].decode("utf-8", "replace"), [key]) or "‹فارغ›"
+            raise ValueError(f"ردٌّ غيرُ JSON: HTTP {status} · {ctype} · {snippet}") from None
         if spec["kind"] == "gemini":
             parts_out = out["candidates"][0]["content"]["parts"]
             answer = [p for p in parts_out if not p.get("thought")]  # أجزاء التفكير ليست جواباً
