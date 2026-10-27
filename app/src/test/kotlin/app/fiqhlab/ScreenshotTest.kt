@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.LayoutDirection
 import app.fiqhlab.packs.faraid.Heir
+import app.fiqhlab.packs.faraid.Madhhab
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -175,6 +176,67 @@ class ScreenshotTest {
         Column(Modifier.padding(Spacing.l)) { HeirSections(counts) }
     }
 
+    // ── حاسبةُ المواريث الاحترافيّة (§ي · D-194): المدخلاتُ ثمّ التقرير ──
+    // ⛔ بطولٍ يسع الصفحةَ كلَّها: الحاسبةُ مدخلاتٌ طويلةٌ وتقريرٌ بأقسام، واللقطةُ المقصوصةُ حارسٌ أعمى.
+
+    /** الحاسبةُ بحالٍ مبنيّة (ورثةٌ وتركةٌ ومذهب)، على وجه المدخلات أو التقرير. */
+    private fun calc(name: String, lang: String, madhhab: Madhhab? = null, report: Boolean,
+                     heirs: Map<Heir, Int>, fill: FaraidCalcState.() -> Unit = {}) {
+        captureRoboImage(file("${name}_$lang")) {
+            Screen(lang) { _, u ->
+                u.lens = "student"
+                val state = remember {
+                    FaraidCalcState(madhhab).apply { counts.putAll(heirs); fill(); showReport = report }
+                }
+                FaraidScreen(u, state) {}
+            }
+        }
+    }
+
+    /** المدخلاتُ فارغة: المذهبُ، والورثةُ أقساماً، والتركةُ بحقولها، والحالاتُ الخاصّة. */
+    @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    @Test fun faraidCalcEmpty() = calc("faraid_calc_empty", "ar", report = false, heirs = emptyMap())
+
+    /** المدخلاتُ مملوءة: ورثةٌ وتركةٌ وتجهيزٌ ودينٌ ووصيّتان، وتنبيهُ الثلث والوصيّة لوارث حيّاً تحت الوصايا. */
+    @Config(qualifiers = "w411dp-h3600dp-xhdpi")
+    @Test fun faraidCalcFilled() {
+        for (lang in listOf("ar", "en")) calc("faraid_calc_filled", lang, Madhhab.HANBALI, report = false, heirs = AMOUNT_HEIRS) {
+            gross = "120000"; funeral = "3000"; debts = "9000"
+            wasaya += WasiyyaInput("40000"); wasaya += WasiyyaInput("5000", Heir.SON)
+        }
+    }
+
+    /** المدخلاتُ بأخطائها: زوجٌ وزوجةٌ معاً، ومبلغٌ لا يُقرأ، وسالب، وثلاثُ منازل — كلٌّ مشروحٌ تحت حقله بالعربية. */
+    @Config(qualifiers = "w411dp-h3000dp-xhdpi")
+    @Test fun faraidCalcErrors() = calc("faraid_calc_errors", "ar", report = false,
+        heirs = mapOf(Heir.HUSBAND to 1, Heir.WIFE to 1, Heir.SON to 1)) {
+        gross = "مئة ألف"; funeral = "-500"; debts = "12.345"; wasaya += WasiyyaInput("")
+    }
+
+    /** تقريرٌ بلا مبلغ: مسألةٌ عائلةٌ (زوجٌ وأختان شقيقتان وأمّ) — الأنصبةُ كسراً ونسبةً، والأصلُ والعول. */
+    @Config(qualifiers = "w411dp-h1300dp-xhdpi")
+    @Test fun faraidReportPlain() = calc("faraid_report_plain", "ar", report = true,
+        heirs = mapOf(Heir.HUSBAND to 1, Heir.FULL_SISTER to 2, Heir.MOTHER to 1))
+
+    /** تقريرٌ بمبلغٍ ودينٍ ووصيّة: قسمةُ المال بترتيبها، والموقوفُ على الإجازة، والمحجوب. */
+    @Config(qualifiers = "w411dp-h1900dp-xhdpi")
+    @Test fun faraidReportAmount() {
+        for (lang in listOf("ar", "en")) calc("faraid_report_amount", lang, Madhhab.HANBALI, report = true, heirs = AMOUNT_HEIRS) {
+            gross = "120000"; funeral = "3000"; debts = "9000"
+            wasaya += WasiyyaInput("40000"); wasaya += WasiyyaInput("5000", Heir.SON)
+        }
+    }
+
+    /** تقريرٌ فيه خلافٌ بين المذاهب (الجدّ مع الإخوة) بلا مذهب: الامتناعُ معلَن، والمقارنةُ جدولاً بالمبالغ. */
+    @Config(qualifiers = "w411dp-h1200dp-xhdpi")
+    @Test fun faraidReportKhilaf() = calc("faraid_report_khilaf", "ar", report = true,
+        heirs = mapOf(Heir.WIFE to 1, Heir.GRANDFATHER to 1, Heir.FULL_BROTHER to 2)) { gross = "80000" }
+
+    /** حالةُ حمل (الحنابلة): ما يُعطاه كلٌّ الآن، والموقوفُ للحمل، والأحوالُ والجامعة. */
+    @Config(qualifiers = "w411dp-h1500dp-xhdpi")
+    @Test fun faraidReportHaml() = calc("faraid_report_haml", "ar", Madhhab.HANBALI, report = true,
+        heirs = mapOf(Heir.WIFE to 1, Heir.FATHER to 1, Heir.MOTHER to 1, Heir.HAML to 1))
+
     /** سببُ الخلاف بمقتطف ابن رشد الحرفيّ ومصدره (عدسة الطالب). */
     @Config(qualifiers = "w411dp-h2000dp-xhdpi")
     @Test fun masalaSabab() {
@@ -240,5 +302,6 @@ class ScreenshotTest {
         const val UNFORMULATED_MASALA = "masala:faraid.b298.iqrar_al_ibn_al_wahid_bi_akh"
         const val SABAB_MASALA = "masala:faraid.b301.mirath_al_qatil"
         const val EXPLAIN_MASALA = "masala:faraid.b106.tafdil_wa_taswiya_khal_wa_khala"
+        val AMOUNT_HEIRS = mapOf(Heir.WIFE to 1, Heir.SON to 1, Heir.DAUGHTER to 2, Heir.FULL_BROTHER to 1)
     }
 }
