@@ -1,10 +1,10 @@
-# خلاصةُ شوط 2026-10-27 06:16Z — الخطوة: critical
+# خلاصةُ شوط 2026-10-27 06:19Z — الخطوة: critical
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: critical)
 - (⚡) المسارُ الحرج مركّباً (D-108)
 - → python -m fiqhlab_factory.adjudicate salah --deadline 2100
 ```
-✗ لا تحكيمَ اليوم: نفدت الحصة أثناء المعايرة بعد 0 من 20 — لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة [github:meta/Llama-4-Scout-17B-16E-Instruct: JSONDecodeError Expecting value: line 1 column 1 (char 0) · github:mistral-ai/mistral-small-2503: JSONDecodeError Expecting value: line 1 column 1 (char 0) · github:openai/gpt-4.1-mini: JSONDecodeError Expecting value: line 1 column 1 (char 0)]
+✗ لا تحكيمَ اليوم: نفدت الحصة أثناء المعايرة بعد 0 من 20 — لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة [github:meta/Llama-4-Scout-17B-16E-Instruct: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:mistral-ai/mistral-small-2503: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:openai/gpt-4.1-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK]
 ```
 - → python -m fiqhlab_factory.trust --reindex
 ```
@@ -42,5 +42,5 @@
 ✓	184	0	qa/audits/leaves/bidayat-al-mujtahid/184.jpg
 — 170 ورقة مطلوبة لدعاوى salah النشطة: موجودٌ 170 وناقصٌ 0
 ```
-- الشوطُ التالي في السلسلة: critical (salah · بقي 104 بنداً في الطابور)
+- ⛔ التحكيمُ لم يحسم بندًا في هذا الشوط (الطابور 104 ⇐ 104) — تقف سلسلةُ التحكيم؛ انظر سطرَ «لا تحكيمَ اليوم» أعلاه
 - ==== انتهى المسارُ الحرج — الإيداعُ والدفعُ في خطوة المسار التالية
