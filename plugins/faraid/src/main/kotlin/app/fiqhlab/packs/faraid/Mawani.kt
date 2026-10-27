@@ -100,6 +100,6 @@ object MunasakhatMutaaddida {
         if (deaths.size > 1) return MunasakhaChain(unsupported = Unsupported.MUNASAKHAT_MUTAADDIDA)
         val (h, e) = deaths.single()
         val m = Munasakhat.solve(first, h, e, madhhab)
-        return MunasakhaChain(m, m.second.unsupported ?: m.first.unsupported)
+        return MunasakhaChain(m, m.unsupported)
     }
 }
