@@ -1,46 +1,46 @@
-# خلاصةُ شوط 2026-10-27 06:39Z — الخطوة: critical
+# خلاصةُ شوط 2026-10-27 05:59Z — الخطوة: books
 
-- ==== بدء خط الإنتاج السحابيّ (الخطوة: critical)
-- (⚡) المسارُ الحرج مركّباً (D-108)
-- → python -m fiqhlab_factory.adjudicate salah --deadline 2100
+- ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
+- (1ج) خطّ كتب المذاهب
+- ⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف
+- → python -m fiqhlab_factory.curate autorank salah
 ```
-✗ لا تحكيمَ اليوم: نفدت الحصة أثناء المعايرة بعد 0 من 20 — لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة [ghazure:Mistral-small: URLError <urlopen error [Errno -2] Name or service not known> · ghazure:gpt-4.1-mini: URLError <urlopen error [Errno -2] Name or service not known> · github:meta/Llama-4-Scout-17B-16E-Instruct: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:mistral-ai/mistral-small-2503: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:openai/gpt-4.1-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK]
+وسمٌ آليٌّ للخلاف داخل المذهب (salah): 0 قولاً
 ```
-- → python -m fiqhlab_factory.trust --reindex
+- → python -m fiqhlab_factory.curate autorank faraid
 ```
-✓ أُعيد احتساب الرتب: {'R1': 1667, 'R0': 523, 'R3': 119, 'R2': 43} — وتغيّر 0 قولاً في 0 ملفاً
+وسمٌ آليٌّ للخلاف داخل المذهب (faraid): 0 قولاً
 ```
-- → python -m fiqhlab_factory.corroborate salah bidayat_al_mujtahid al_mughni
+- الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
+سجلّ الكتب:
 ```
-{'matched': 0, 'unmatched': 0, 'claims_joined': 0, 'qawl_added': 0}
-```
-- → python -m fiqhlab_factory.sabab verify salah --limit 40
-```
-✓ تحقّقُ أسباب الخلاف: {'asked': 0, 'accepted': 0, 'rejected': 0, 'skipped': 27}
-```
-- → python -m fiqhlab_factory.edges_harvest verify salah --limit 40
-```
-✓ تحقّقُ الحوافّ المحكيّة: {'asked': 0, 'accepted': 0, 'rejected': 0, 'skipped': 15}
+✓ books.json: 8 كتاباً بلا خطأ شكل
+2026-10-27 05:59 بدء hashiyat-al-bajuri-shanshuri: الأوراق 0–217 من AAlexandrina-101583
+2026-10-27 05:59 hashiyat-al-bajuri-shanshuri: قُرئ 218 من 218 ورقة (هذا الشوط: 0)
+✓ hashiyat-al-bajuri-shanshuri.jsonl: 218 صفحة ← 370 مقطعاً · 1 كتاباً
+✓ hashiyat_al_bajuri_shanshuri.p65: {'masail': 3, 'aqwal': 5, 'snapped': 5, 'rejected_excerpt': 2, 'agreed': 1, 'disputed': 2}
+✓ hashiyat_al_bajuri_shanshuri.p69: {'masail': 6, 'aqwal': 10, 'snapped': 9, 'rejected_excerpt': 3, 'agreed': 4, 'disputed': 3}
+✓ hashiyat_al_bajuri_shanshuri.p73: {'masail': 9, 'aqwal': 14, 'snapped': 13, 'rejected_excerpt': 3, 'agreed': 7, 'disputed': 4}
+✓ hashiyat_al_bajuri_shanshuri.p77: {'masail': 11, 'aqwal': 18, 'snapped': 17, 'rejected_excerpt': 3, 'agreed': 11, 'disputed': 4, 'sabab': 1}
+✓ hashiyat_al_bajuri_shanshuri.p81: {'masail': 14, 'aqwal': 26, 'snapped': 20, 'rejected_excerpt': 8, 'agreed': 11, 'disputed': 7, 'sabab': 1}
+Traceback (most recent call last):
+KeyboardInterrupt
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 16911 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 17131 كياناً صحيحاً، والمعرّفات ثابتة
 ```
-- ⚠️ لا ImageMagick على المشغّل — تُحفظ الأوراقُ خاماً بلا إعادة ضغط
-- → python -m fiqhlab_factory.audit_visual fetch-leaves salah --workers 4 --timeout 60 --deadline 300
+- (5) الفحص
+- ✓ الفحص أخضر
+- → python -m fiqhlab_factory.ready faraid
 ```
-✓ أوراق التدقيق: {'needed': 170, 'had': 170, 'fetched': 0, 'failed': 0, 'late': 0, 'mb': 40.0}
+  ⛔ 16 قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)
+  ⛔ 38 مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)
+  ⛔ 1 قولاً حكمُه مفصَّلٌ في النصّ ومرمَّزٌ بلا قيد — يُعاد صوغه أو يُسقط (‏`recast` · D-139)
+  ⛔ 121 قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)
+  ⛔ faraid: آخر تدقيق لم يجتز (مرّت 1 مزوّرة: claim:5ce5ff45a9695be8(condition→correct) · الدقّة 97.50% دون العتبة 98%)
+  ⛔ faraid: 429 دعوى في الحزمة اليوم ليست في مجتمع الورقة faraid.v6.jsonl (أوّلها claim:02bb18a359342ca1) — أعد السحب (D-140)
+  ⛔ faraid: التعدادُ الشامل (faraid.census.jsonl) لم يكتمل — موثوقٌ صحيح 645 من 833 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 188 (D-141)
+  ⛔ مسائلُ متغيّرُها الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ) — تُحجب أو تُعاد صياغتُها: 20 — أوّلُها: masala:faraid.b115.divorce_in_terminal_illness_inheritance: المتغيّرُ var:faraid.b115.divorce_type يفرّق القائلين ولا يغيّر الحكم (THABIT) — سؤالُ قيمةٍ لم يُصَغ ثنائياً (‏`curate reframe … drop_var`) ولم يُحجب (‏`curate hold`)
 ```
-- → python -m fiqhlab_factory.audit_visual leaves salah
-```
-✓	178	12	qa/audits/leaves/bidayat-al-mujtahid/178.jpg
-✓	179	8	qa/audits/leaves/bidayat-al-mujtahid/179.jpg
-✓	180	12	qa/audits/leaves/bidayat-al-mujtahid/180.jpg
-✓	181	4	qa/audits/leaves/bidayat-al-mujtahid/181.jpg
-✓	182	4	qa/audits/leaves/bidayat-al-mujtahid/182.jpg
-✓	183	9	qa/audits/leaves/bidayat-al-mujtahid/183.jpg
-✓	184	0	qa/audits/leaves/bidayat-al-mujtahid/184.jpg
-— 170 ورقة مطلوبة لدعاوى salah النشطة: موجودٌ 170 وناقصٌ 0
-```
-- ⛔ التحكيمُ لم يحسم بندًا في هذا الشوط (الطابور 104 ⇐ 104) — تقف سلسلةُ التحكيم؛ انظر سطرَ «لا تحكيمَ اليوم» أعلاه
-- ==== انتهى المسارُ الحرج — الإيداعُ والدفعُ في خطوة المسار التالية
+- ==== انتهى خط الإنتاج
