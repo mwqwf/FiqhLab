@@ -14,3 +14,5 @@ ops/play/*.csv -text
 qa/review_queue.jsonl merge=union
 qa/*_log.jsonl merge=union
 claims/ids.lock merge=union
+# D-206: سجلُّ النداءات يُلحق به كلُّ مسار (ثلاثةٌ متوازية)؛ الاتّحادُ لا يُسقط أسطرَ أحدها
+factory/store/llm_usage.jsonl merge=union
