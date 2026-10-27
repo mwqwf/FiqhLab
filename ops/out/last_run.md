@@ -1,9 +1,9 @@
-# خلاصةُ شوط 2026-10-27 15:10Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-27 15:27Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
-- (1) استخراج src:bidayat-al-mujtahid > كتاب الزكاة (حزمة zakat) على 3 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في zakat: 11
-- → python -m fiqhlab_factory.repair values zakat
+- (1) استخراج src:tabyin-al-haqaiq > كتاب الفرائض (حزمة faraid) على 3 شطر
+- انتهى الاستخراج — قطع src:tabyin-al-haqaiq في faraid: 18
+- → python -m fiqhlab_factory.repair values faraid
 ```
 ✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
 ```
@@ -11,32 +11,28 @@
 ```
 وسمٌ آليٌّ للخلاف داخل المذهب (faraid): 0 قولاً
 ```
-- الشوطُ التالي في السلسلة: kitab=كتاب الزكاة remaining=4 
+- الشوطُ التالي في السلسلة: kitab=كتاب الفرائض remaining=24 
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p237zakat: {'masail': 3, 'aqwal': 10, 'snapped': 8, 'rejected_excerpt': 10, 'agreed': 0, 'disputed': 0, 'sabab': 0}
-✓ bidayat_al_mujtahid.p243zakat: {'masail': 7, 'aqwal': 22, 'snapped': 20, 'rejected_excerpt': 11, 'agreed': 11, 'disputed': 0, 'sabab': 1}
-✓ bidayat_al_mujtahid.p249zakat: {'masail': 10, 'aqwal': 32, 'snapped': 30, 'rejected_excerpt': 11, 'agreed': 21, 'disputed': 0, 'sabab': 2}
-تبقّى من كتاب الزكاة: 6 قطعة
-{'masail': 10, 'aqwal': 32, 'snapped': 30, 'rejected_excerpt': 11, 'agreed': 21, 'disputed': 0, 'sabab': 2, 'remaining': 6}
+✓ tabyin_al_haqaiq.p237taqrir: {'masail': 4, 'aqwal': 6, 'snapped': 6, 'rejected_excerpt': 0, 'agreed': 6, 'disputed': 0}
+✓ tabyin_al_haqaiq.p243taqrir: {'masail': 8, 'aqwal': 14, 'snapped': 14, 'rejected_excerpt': 8, 'agreed': 6, 'disputed': 0}
+✓ tabyin_al_haqaiq.p249taqrir: {'masail': 10, 'aqwal': 17, 'snapped': 16, 'rejected_excerpt': 9, 'agreed': 8, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+{'masail': 10, 'aqwal': 17, 'snapped': 16, 'rejected_excerpt': 9, 'agreed': 8, 'disputed': 0, 'remaining': 0}
 ```
 شطر 1:
 ```
-✓ bidayat_al_mujtahid.p239zakat: {'masail': 8, 'aqwal': 25, 'snapped': 25, 'rejected_excerpt': 0, 'agreed': 22, 'disputed': 3, 'sabab': 3}
-⏱ المهلة 2280ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p245zakat (أطول قطعة 1401ث)
-تبقّى من كتاب الزكاة: 4 قطعة
-{'masail': 8, 'aqwal': 25, 'snapped': 25, 'rejected_excerpt': 0, 'agreed': 22, 'disputed': 3, 'sabab': 3, 'remaining': 4}
+تبقّى من كتاب الفرائض: 3 قطعة
+{'masail': 0, 'aqwal': 0, 'snapped': 0, 'rejected_excerpt': 0, 'agreed': 0, 'disputed': 0, 'remaining': 3}
 ```
 شطر 2:
 ```
-✓ bidayat_al_mujtahid.p241zakat: {'masail': 5, 'aqwal': 11, 'snapped': 11, 'rejected_excerpt': 0, 'agreed': 10, 'disputed': 1, 'sabab': 2}
-⏱ المهلة 2280ث: توقّفٌ نظيفٌ قبل bidayat_al_mujtahid.p247zakat (أطول قطعة 1102ث)
-تبقّى من كتاب الزكاة: 5 قطعة
-{'masail': 5, 'aqwal': 11, 'snapped': 11, 'rejected_excerpt': 0, 'agreed': 10, 'disputed': 1, 'sabab': 2, 'remaining': 5}
+تبقّى من كتاب الفرائض: 3 قطعة
+{'masail': 0, 'aqwal': 0, 'snapped': 0, 'rejected_excerpt': 0, 'agreed': 0, 'disputed': 0, 'remaining': 3}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 19132 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 19204 كياناً صحيحاً، والمعرّفات ثابتة
 ```
 - (5) الفحص
 - ✓ الفحص أخضر
