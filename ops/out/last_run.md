@@ -1,40 +1,41 @@
-# خلاصةُ شوط 2026-10-27 00:42Z — الخطوة: books
+# خلاصةُ شوط 2026-10-27 00:54Z — الخطوة: books
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
 - (1ج) خطّ كتب المذاهب
+- ⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف
 - الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
 سجلّ الكتب:
 ```
-✗ الورقة 97 · gemini-3.1-flash · مفتاح 19 بعد 0ث: HTTP 404
-✗ الورقة 97 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
-✗ الورقة 98 · gemini-3.1-flash-lite · مفتاح 21 بعد 0ث: HTTP 429
-✗ الورقة 98 · gemini-3.1-flash-lite · مفتاح 22 بعد 0ث: HTTP 429
-✗ الورقة 98 · gemini-3.1-flash-lite · مفتاح 23 بعد 0ث: HTTP 429
-✗ الورقة 98 · gemini-3.6-flash · مفتاح 24 بعد 0ث: HTTP 429
-✗ الورقة 98 · gemini-3.6-flash · مفتاح 25 بعد 0ث: HTTP 429
-✗ الورقة 98 · gemini-3.6-flash · مفتاح 26 بعد 0ث: HTTP 429
-✗ الورقة 98 · gemini-3.1-flash · مفتاح 27 بعد 0ث: HTTP 404
-✗ الورقة 98 · gemini-3.1-flash · مفتاح 28 بعد 0ث: HTTP 404
-✗ الورقة 98 · gemini-3.1-flash · مفتاح 29 بعد 0ث: HTTP 404
-✗ الورقة 98 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
-✗ الورقة 99 · gemini-3.1-flash-lite · مفتاح 32 بعد 0ث: HTTP 429
-✗ الورقة 99 · gemini-3.1-flash-lite · مفتاح 36 بعد 0ث: HTTP 429
-✗ الورقة 99 · gemini-3.1-flash-lite · مفتاح 37 بعد 0ث: HTTP 429
-✗ الورقة 99 · gemini-3.6-flash · مفتاح 39 بعد 0ث: HTTP 429
-✗ الورقة 99 · gemini-3.6-flash · مفتاح 40 بعد 0ث: HTTP 429
-✗ الورقة 99 · gemini-3.6-flash · مفتاح 41 بعد 0ث: HTTP 429
-✗ الورقة 99 · gemini-3.1-flash · مفتاح 42 بعد 0ث: HTTP 404
-✗ الورقة 99 · gemini-3.1-flash · مفتاح 0 بعد 0ث: HTTP 404
-✗ الورقة 99 · gemini-3.1-flash · مفتاح 1 بعد 0ث: HTTP 404
-✗ الورقة 99 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
-✗ الورقة 100 · gemini-3.1-flash-lite · مفتاح 38 بعد 0ث: HTTP 429
-✗ الورقة 100 · gemini-3.6-flash · مفتاح 17 بعد 0ث: HTTP 429
-✗ الورقة 100 · gemini-3.6-flash · مفتاح 35 بعد 0ث: HTTP 429
-✗ الورقة 100 · gemini-3.1-flash · مفتاح 20 بعد 0ث: HTTP 404
-✗ نفدت المفاتيح عند الورقة 100
-2026-10-27 00:51 hashiyat-al-bajuri-shanshuri: قُرئ 100 من 218 ورقة (هذا الشوط: 36)
-2026-10-27 00:51 hashiyat-al-bajuri-shanshuri: لم يكتمل (حصة) — يُستأنف غداً، ولا يُدخل المخزن ناقصاً
-2026-10-27 00:51 ==== انتهى خط الكتب
+✓ 140 (64ث · gemini-3.6-flash)
+✓ 141 (15ث · gemini-3.1-flash-lite)
+✓ 142 (15ث · gemini-3.1-flash-lite)
+✗ الورقة 143 · gemini-3.1-flash-lite · مفتاح 28 بعد 0ث: HTTP 429
+✓ 143 (21ث · gemini-3.1-flash-lite)
+✓ 144 (11ث · gemini-3.1-flash-lite)
+✓ 145 (16ث · gemini-3.1-flash-lite)
+✗ الورقة 146 · gemini-3.1-flash-lite · مفتاح 29 بعد 0ث: HTTP 429
+✓ 146 (12ث · gemini-3.1-flash-lite)
+✗ الورقة 147 · gemini-3.1-flash-lite · مفتاح 30 بعد 0ث: HTTP 429
+✗ الورقة 147 · gemini-3.1-flash-lite · مفتاح 31 بعد 0ث: HTTP 429
+✗ الورقة 147 · gemini-3.1-flash-lite · مفتاح 32 بعد 0ث: HTTP 429
+✗ الورقة 147 · gemini-3.6-flash · مفتاح 33 بعد 0ث: HTTP 429
+✓ 147 (31ث · gemini-3.6-flash)
+✗ الورقة 148 · gemini-3.1-flash-lite · مفتاح 34 بعد 0ث: HTTP 429
+✗ الورقة 148 · gemini-3.1-flash-lite · مفتاح 35 بعد 3ث: HTTP 503
+✗ الورقة 148 · gemini-3.1-flash-lite · مفتاح 36 بعد 0ث: HTTP 429
+✗ الورقة 148 · gemini-3.6-flash · مفتاح 37 بعد 0ث: HTTP 429
+✗ الورقة 148 · gemini-3.6-flash · مفتاح 38 بعد 2ث: HTTP 503
+✗ الورقة 148 · gemini-3.6-flash · مفتاح 39 بعد 6ث: HTTP 503
+✗ الورقة 148 · gemini-3.1-flash · مفتاح 40 بعد 0ث: HTTP 404
+✗ الورقة 148 · gemini-3.1-flash · مفتاح 41 بعد 0ث: HTTP 404
+✗ الورقة 148 · gemini-3.1-flash · مفتاح 42 بعد 0ث: HTTP 404
+✗ الورقة 148 أعيت كلَّ النماذج (HTTP 404) — تُسجَّل فارغةً بعلامة خطأ ويُمضى
+✗ الورقة 149 · gemini-3.1-flash-lite · مفتاح 0 بعد 0ث: HTTP 429
+✗ الورقة 149 · gemini-3.1-flash-lite · مفتاح 1 بعد 0ث: HTTP 429
+✗ الورقة 149 · gemini-3.1-flash-lite · مفتاح 2 بعد 0ث: HTTP 429
+✗ الورقة 149 · gemini-3.6-flash · مفتاح 3 بعد 12ث: HTTP 503
+Traceback (most recent call last):
+KeyboardInterrupt
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
