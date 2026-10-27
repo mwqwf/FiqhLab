@@ -222,6 +222,16 @@ if [ -n "$stalled_before" ] && [ -f "$stall" ]; then
 elif [ -n "$(cd "$root/factory" && python -m fiqhlab_factory.books pending 2>/dev/null)" ]; then
   printf 'step=books\n' > "$chain_env"; note 'الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)'
 else
+  # D-196: انتهت الكتبُ ⇐ استخراجُ الحزم التالية في خطّ Gemini (الزكاة أوّلاً — §ك) ما بقيت لها قطع؛
+  #   والتحكيمُ صار مساراً موازياً مستقلّاً (D-195) فلا يحتاج خطُّ Gemini أن ينتظره
+  for xp in ${FIQHLAB_EXTRACT_PACKS:-zakat}; do
+    ( cd "$root/factory" && python -m fiqhlab_factory.books next "$xp" "" 2 ) > "$chain_env" 2>/dev/null || : > "$chain_env"
+    if [ -s "$chain_env" ]; then break; fi
+  done
+  if [ -s "$chain_env" ]; then
+    note "لا كتابَ معلّقاً — السلسلةُ تنتقل إلى استخراج: $(grep -E '^(pack|kitab|remaining)=' "$chain_env" | tr '\n' ' ')"
+  else
+  rm -f "$chain_env"
   # D-190: انتهت الكتبُ ⇐ المسارُ الحرج للحزمة التي ينتظر طابورُها (الصلاة أوّلاً ثمّ الفرائض)، وإلا تقف السلسلة
   next_pack=""
   for cp in ${FIQHLAB_CRITICAL_PACKS:-salah faraid}; do
@@ -232,6 +242,7 @@ else
     printf 'step=critical\npack=%s\n' "$next_pack" > "$chain_env"; note "لا كتابَ معلّقاً — السلسلةُ تنتقل إلى المسار الحرج (critical · $next_pack · $n بنداً)"
   else
     note 'لا كتابَ معلّقاً ولا طابورَ تحكيم — تقف السلسلة'
+  fi
   fi
 fi
 # ذيلُ سجلّ الكتب (مستثنىً من الإيداع) إلى الخلاصة المودَعة: «قُرئ 0» بلا سببٍ لا يُصلَح (وقع 2026-10-24)

@@ -104,7 +104,7 @@ class BooksConfigTest(unittest.TestCase):
         cfg = books.load()
         cands = [c for b in cfg["books"] for c in (b.get("candidates") or {}).get("m9", [])]
         self.assertGreaterEqual(len(cands), 7)
-        self.assertEqual(7, len(books.plan(cfg, "m9")))
+        self.assertEqual(len(cands), len(books.plan(cfg, "m9")))   # D-196: الزكاة وزكاة الفطر أُضيفتا (9)
         segs = load_store("src:bidayat-al-mujtahid")
         if not segs:
             self.skipTest("مخزن بداية المجتهد غير موجود")
