@@ -1195,7 +1195,82 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
     return stats
 
 
+# D-193: وسمُ الخلاف داخل المذهب آليّاً من نصّ الكتاب. كتبُ المذاهب (المهذّب، حاشية الباجوري…) تحكي «وجهين» و«قولين»
+#   و«روايتين» في كلّ باب، فيحمرّ حارسُ الاتّساق بحكمين «متناقضين» للمذهب من المصدر نفسه ما لم يُوسما. فلكلّ مجموعةٍ
+#   يُنذر بها الحارس يُقرأ **نصُّ الصفحة** حول مقتطف كلّ قول (AUTORANK_BEFORE حرفاً قبله والمقتطفُ نفسُه)، وأقربُ لفظٍ
+#   من الثلاثة يحسم الرتبة؛ وما لا لفظَ قريباً له يبقى للحَكَم (يبقى الحارسُ أحمرَ) — لا تخمين.
+AUTORANK_BEFORE = 600
+# التصريحُ بالخلاف «(ف)فيه وجهان/قولان/روايتان» يُقدَّم على أقرب لفظ: «ففيه وجهان بناءً على القولين في …» وجهان لا قولان
+_DECLARE = re.compile(r"(?:ف?في(?:ه|ها)|وفي(?:ه|ها))\s+(وجهان|قولان|روايتان)")
+_DECLARED = {"وجهان": "wajh", "قولان": "qawl", "روايتان": "riwaya"}
+_RANK_WORDS = (("wajh", re.compile(r"وجه(?:ان|ين)|الوجه(?:ين|ان)|أحد الوجهين|احد الوجهين|قول بعض أصحابنا|قول بعض اصحابنا")),
+               ("qawl", re.compile(r"قول(?:ان|ين)|القول(?:ين|ان)|أحد قولي|احد قولي|قولي الشافعي")),
+               ("riwaya", re.compile(r"رواي(?:تان|تين)|الرواي(?:تين|تان)|رواية (?:أخرى|ثانية|ثالثة|اخرى)|عنه رواية")))
+
+
+def _rank_word(window: str) -> tuple[str, str] | None:
+    """آخرُ تصريحٍ «فيه وجهان/قولان/روايتان» في النافذة، وإلا أقربُ لفظِ خلافٍ إلى المقتطف: (الرتبة، اللفظ)."""
+    declared = list(_DECLARE.finditer(window))
+    if declared:
+        m = declared[-1]
+        return _DECLARED[m.group(1)], m.group(0)
+    best = None
+    for rank, rx in _RANK_WORDS:
+        for m in rx.finditer(window):
+            if best is None or m.end() > best[2]:
+                best = (rank, m.group(0), m.end())
+    return (best[0], best[1]) if best else None
+
+
+def autorank_ops(pack: str, base: Path | None = None) -> list[dict]:
+    """عملياتُ `rank` لكلّ مجموعةٍ ينذر بها حارسُ الاتّساق ويسمّي نصُّ الصفحة خلافَها (وجهين/قولين/روايتين)."""
+    from .arabic import normalize
+    from .trust import consistency, load_store
+    c = load(base or ROOT / "claims")
+    stores: dict[str, str] = {}
+    ops: list[dict] = []
+    for err in consistency(c):
+        ids = re.findall(rf"qawl:{re.escape(pack)}\.[\w.]+", err)
+        if len(ids) < 2:
+            continue
+        found = []
+        for qid in ids:
+            q = c.entities.get(qid) or {}
+            loc = next((c.entities[li] for cid in q.get("claims", []) if cid in c.entities
+                        for li in c.entities[cid].get("locus_ids", []) if li in c.entities), None)
+            if not loc:
+                break
+            sid = loc["source_id"]
+            if sid not in stores:
+                stores[sid] = normalize("\n".join(r["text"] for r in load_store(sid)))
+            page_text, ex = stores[sid], normalize(loc["excerpt"])
+            i = page_text.find(ex[:40])
+            window = (page_text[max(0, i - AUTORANK_BEFORE):i] if i >= 0 else "") + ex
+            found.append((qid, _rank_word(window)))
+        if len(found) != len(ids) or any(w is None for _, w in found):
+            continue
+        ranks = {w[0] for _, w in found}
+        if len(ranks) != 1:     # ألفاظٌ مختلفة (وجهٌ وقول) في مجموعةٍ واحدة: للحَكَم لا للآلة
+            continue
+        for qid, (rank, word) in found:
+            ops.append({"op": "rank", "qawl": qid, "rank": rank,
+                        "why": f"آليّاً من نصّ الصفحة «{word}» قبل المقتطف: خلافٌ داخل المذهب لا تناقض (D-193)"})
+    return ops
+
+
 def main(argv: list[str]) -> int:
+    if argv and argv[0] == "autorank":   # D-193: python -m fiqhlab_factory.curate autorank <pack> [--dry-run]
+        pack = next((a for a in argv[1:] if not a.startswith("--")), "faraid")
+        ops = autorank_ops(pack)
+        print(f"وسمٌ آليٌّ للخلاف داخل المذهب ({pack}): {len(ops)} قولاً")
+        for o in ops:
+            print(f"  {o['qawl']} ⇐ {o['rank']} · {o['why']}")
+        if ops and "--dry-run" not in argv:
+            plan = ROOT / "qa" / f"curation_{pack}_autorank.jsonl"
+            with plan.open("a", encoding="utf-8") as f:
+                f.writelines(json.dumps(o, ensure_ascii=False) + "\n" for o in ops)
+            _say(apply(ops, pack))
+        return 0
     if not argv or argv[0] != "apply":
         print(__doc__)
         return 2
