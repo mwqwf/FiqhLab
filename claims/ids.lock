@@ -130,6 +130,7 @@ claim:08ca51f1415f7246
 claim:08cd4eba554567b3
 claim:08d81ec8b608ac36
 claim:08d83a72fe0cd94d
+claim:08f9eb0d29635676
 claim:0901d8f6ccf8615e
 claim:092f78b8cb774321
 claim:0993c9db65984dbd
@@ -141,6 +142,7 @@ claim:09ff42997adc2990
 claim:0a09d899650a4ea6
 claim:0a15e5d548e6ecb2
 claim:0a2871cc8f71bc93
+claim:0a55b352a563ab5b
 claim:0a5de6cdb2afafe2
 claim:0a6b16db5a26adcc
 claim:0a6b214068ffaf85
@@ -810,6 +812,7 @@ claim:3aead1e4d6984051
 claim:3b150d806b845f1e
 claim:3b43c5911474ae5a
 claim:3b662cff529266fd
+claim:3b6e3650b47df275
 claim:3b77c91b877cb958
 claim:3b82c32f702e0e76
 claim:3b8fd3e6e0d74b14
@@ -934,6 +937,7 @@ claim:43a49e1179d292cb
 claim:43aae49742a1887a
 claim:43b9f08874ce532e
 claim:43bdee4f7559830b
+claim:43c5c17cce25cac4
 claim:43c9da8af9255e30
 claim:43ea5d930263470f
 claim:43f00b2d0d1656c7
@@ -1060,6 +1064,7 @@ claim:4c9012bb47c9cd2f
 claim:4c92e2f5d2fe862c
 claim:4ca522eaabc83033
 claim:4cb7e108641ea99e
+claim:4cbb0caa25f3bf8f
 claim:4cc636cb9f4ac57f
 claim:4cdec34527d2a9a2
 claim:4cfd259c4ded104c
@@ -1110,6 +1115,7 @@ claim:505590880a46ceb9
 claim:505748c1ed20634b
 claim:505f1285a4db4a86
 claim:506db4391ed8b2a7
+claim:507b61d3b5801884
 claim:508bc66f8a4285f4
 claim:50a2a41a4dc51e1b
 claim:50a7a6e4e34adfc1
@@ -1708,6 +1714,7 @@ claim:79d91b6da5390fec
 claim:7a068d1f039d4779
 claim:7a0cedc9fc4e1ecb
 claim:7a0d9f1b3f02a4cb
+claim:7a2492eb8fce1844
 claim:7a34dd0f2af53169
 claim:7a4253e5d5a19603
 claim:7a539efb012b1e0c
@@ -1755,6 +1762,7 @@ claim:7cf8420aafa5a1b2
 claim:7d002ea5da92b87f
 claim:7d29b889d6961dde
 claim:7d2e28fec550f8d2
+claim:7d535943e61c0192
 claim:7d761c00f7ad252f
 claim:7d7da7cab6e55187
 claim:7d7f4629ad7acd40
@@ -1816,6 +1824,7 @@ claim:821064004e7a103f
 claim:821b24a10936337b
 claim:8224ff9027e600fd
 claim:823f32bc79df1bbb
+claim:82435bdfc0707014
 claim:82599f187dc7a26e
 claim:826560e969b21899
 claim:826b0f7f42643551
@@ -1831,6 +1840,7 @@ claim:82e03f3a04d94d27
 claim:82f4d8905af76678
 claim:83048c5f45aae7f4
 claim:8308f446f2bfe777
+claim:830a0dd2c6499eaf
 claim:83158c9a03ea63aa
 claim:83472455f5942c14
 claim:835162d9c39dcce6
@@ -1943,6 +1953,7 @@ claim:8a1a8acf2b8f1ec0
 claim:8a2509bd199118fb
 claim:8a2c8ea3e2453f9a
 claim:8a4746154ebcb7b0
+claim:8a739b5542dcf56d
 claim:8a90623662267a52
 claim:8aa899234ec31728
 claim:8ad59535d50bd1dc
@@ -2022,6 +2033,7 @@ claim:900d030982a1299d
 claim:901424f446b0ade0
 claim:901f5d9bf9f3547a
 claim:902a792317fb222d
+claim:902cef22be319465
 claim:90329eda64243efe
 claim:903d7ff4badd064d
 claim:904822078a88e555
@@ -2069,6 +2081,7 @@ claim:93787945c46c2b90
 claim:9398443ad9acebed
 claim:9399e367ec473c11
 claim:939eb4595a538ea0
+claim:93a549384387e163
 claim:93c29c82905f5e52
 claim:93f35e7ae2555d44
 claim:93fd88506b04d3f1
@@ -2608,6 +2621,7 @@ claim:b8b31fbd36586edd
 claim:b8bf471df3c810a5
 claim:b8c64e5be1ccce46
 claim:b8c9f55d7a2abc73
+claim:b8d58af45a0b179f
 claim:b8fda2bcd66d9919
 claim:b8ff0281005ba6e1
 claim:b9033f2a92542e3b
@@ -2639,6 +2653,7 @@ claim:ba2ed1b1b9a85b43
 claim:ba420704db87aba5
 claim:ba48139310eafdc0
 claim:ba5c81e9604b568d
+claim:ba75915b55656de6
 claim:ba840793777b6df6
 claim:ba8c2e429378db93
 claim:bac5811289ea9ba6
@@ -2725,6 +2740,7 @@ claim:c01e996610e5f6c5
 claim:c033ada855aac90f
 claim:c042da2ac5a4fec8
 claim:c062741b92949bd0
+claim:c069886a1af8f7f4
 claim:c077e98f8a64e8ff
 claim:c086d1e45198a60e
 claim:c08cab1dba426890
@@ -2915,6 +2931,7 @@ claim:cdb8d6ae37b9f864
 claim:cdbc71c041ba07f3
 claim:cdc7e6cb129f2cc1
 claim:ce15a94fa9877de8
+claim:ce196f10e6ff225b
 claim:ce1ecd65b3ffedcb
 claim:ce2785fe09542e55
 claim:ce4b130680438da8
@@ -2984,6 +3001,7 @@ claim:d2f5dac7e7f4638b
 claim:d2ffa20a17caccd6
 claim:d31194cd9087a060
 claim:d322247c87d8dd90
+claim:d341aad4eff5a53d
 claim:d35e7155dfa1da36
 claim:d35f937e9015dfdb
 claim:d3737f582d4b9a88
@@ -3302,6 +3320,7 @@ claim:e981eb7708179314
 claim:e98783591d518b0d
 claim:e99c564ffdc1034b
 claim:e99f033f4397cf53
+claim:e9af45f81a1d7f7c
 claim:e9e5752943270b4a
 claim:e9e7c8c2bb4ee5e6
 claim:ea12d39cf548797c
@@ -3370,6 +3389,7 @@ claim:eea667e4ff30ac8b
 claim:eec0cddeb53e9620
 claim:eedde5d9a6917626
 claim:eee5a3ebf928aa40
+claim:eef0edf24ab2b120
 claim:ef21c3f6cbc615b7
 claim:ef2b9cc36b4e35c7
 claim:ef300553777a9f81
@@ -3576,6 +3596,7 @@ claim:fcf099c77c0a4a37
 claim:fd1f31c33ba9c452
 claim:fd2075b4973bad2a
 claim:fd5ddb3be6b46cca
+claim:fd8a4feddbcac5bf
 claim:fd8e698d3e0f8200
 claim:fdadcc9ef147c329
 claim:fdb9ce61cdfd67f9
@@ -3939,6 +3960,7 @@ loc:191903f02408325a
 loc:191f8ed107452372
 loc:191fef5e22ce2b33
 loc:194b1d9b1e4f5690
+loc:19542bf8e6b6b6d8
 loc:195ac1fc18d30f76
 loc:19625d0d84d9876a
 loc:197402e87a831b12
@@ -4191,6 +4213,7 @@ loc:3267561d3036e91b
 loc:328526c7cbe4cdff
 loc:328b2e4705cb6b7a
 loc:329784b49aaa094b
+loc:329ff56e0ab47b22
 loc:32ae3aee0976962e
 loc:32c5a97ee8f032a0
 loc:32ca46e87991537a
@@ -4213,6 +4236,7 @@ loc:3419ddcd16b57878
 loc:343d8d4722dc2e31
 loc:344c7d9e6f3bdcdf
 loc:34575c81040067d0
+loc:345981a72c43e9c7
 loc:348430b46cc1c9ee
 loc:3489063296286df3
 loc:348a30a61e0288b8
@@ -4620,6 +4644,7 @@ loc:5a80fef3e7d816ac
 loc:5aa7b2e6af4b88f4
 loc:5abb548968a00273
 loc:5adafcd08284a330
+loc:5af3bf868315f650
 loc:5b0deb093e4ed7e4
 loc:5b0f3a05c14c0624
 loc:5b2b8a60e9f6061e
@@ -4733,6 +4758,7 @@ loc:654a595ddf809e51
 loc:655c303184cb7d3d
 loc:656f6e512ab5c769
 loc:6589b3363ea90a91
+loc:65b63049c5a40db1
 loc:65d2507b25789656
 loc:65d3e2fbf135f360
 loc:65d9030045d786ca
@@ -4971,6 +4997,7 @@ loc:796589e56f993837
 loc:7965a0c2ee12f348
 loc:797a863b6368d708
 loc:79924fb71ea35d28
+loc:79b1b1a48c126378
 loc:79be0ebdfedc39b0
 loc:79ebeae3b4d5c9b0
 loc:7a13f20d19e3b81e
@@ -5188,6 +5215,7 @@ loc:8cf9d99dd3b03e8e
 loc:8d19b051dee90ded
 loc:8d28c1a166c448b2
 loc:8d3aba4722d5908c
+loc:8d3dbbfcfe9d238d
 loc:8d40b3828aa04b90
 loc:8d683cfa86a4f880
 loc:8d68d481bb8cf63f
@@ -5501,6 +5529,7 @@ loc:ace3f766f9ab0218
 loc:acf692a4bb6fe2fe
 loc:ad0d1ca46336500a
 loc:ad1ad5df77bfa9fd
+loc:ad1d276c578a5ece
 loc:ad1dc382be29f9c0
 loc:ad4cbe6e722ccd7f
 loc:ad5ae20c6eba7a26
@@ -5629,6 +5658,7 @@ loc:b83524553cb54bf6
 loc:b8598e32fee8f227
 loc:b8783728e68a9100
 loc:b89fcae33aac86f1
+loc:b8c1dd28cae15f63
 loc:b8d21fb39d282c23
 loc:b8db09ca2362b143
 loc:b8f20be1e74aba3b
@@ -6230,6 +6260,7 @@ loc:ef404ec06c5099f1
 loc:ef4b908d345ee149
 loc:ef57f1892cf9121a
 loc:ef72cd87a5c77c61
+loc:ef7367ec958ef4c9
 loc:ef9e33e589a5a448
 loc:efd0f143228e4c7f
 loc:eff2d2c069f708a2
@@ -6384,6 +6415,7 @@ loc:fe3fb3db80d08133
 loc:fe45ea3f957e921b
 loc:fe55d6df822226e7
 loc:fe9185b9971c6056
+loc:feacf7650df34197
 loc:fec91b10f65e552a
 loc:fed0fb4b9be79d23
 loc:fed8035714332b7b
@@ -7211,6 +7243,8 @@ masala:salah.b127salaha.kalam_hal_khutbah
 masala:salah.b127salaha.rad_salam_tashmit_khutbah
 masala:salah.b127salaha.tahiyyat_masjid_khatib_on_minbar
 masala:salah.b127salaha.taiyin_suwar_ratibah_jumuah
+masala:salah.b128.itmam_al_musafir_iza_tazawwaj
+masala:salah.b128.tatawwu_fi_alsafar
 masala:salah.b129salaha.ghusl_jumuah_hukm
 masala:salah.b129salaha.ghusl_jumuah_shart
 masala:salah.b129salaha.jumuah_adab_consensus
@@ -7222,6 +7256,9 @@ masala:salah.b129salaha.sale_after_adhan_validity
 masala:salah.b131salaha.distance_for_shortening_prayer
 masala:salah.b131salaha.starting_point_of_shortening
 masala:salah.b131salaha.travel_purpose_for_shortening
+masala:salah.b132.qasr_ahli_makkah_arafa
+masala:salah.b132.qasr_in_short_travel
+masala:salah.b132.sabab_jam_arafa
 masala:salah.b133salaha.aljam_bayn_alssalatayn_biarafah_walmuzdalifah
 masala:salah.b133salaha.aljam_bayn_alssalatayn_fi_ghayr_arafah_walmuzdalifah
 masala:salah.b133salaha.muddat_aliqama_almuqatia_lillqasr
@@ -9597,6 +9634,13 @@ qawl:salah.b127salaha.tahiyyat_masjid_khatib_on_minbar.maliki
 qawl:salah.b127salaha.tahiyyat_masjid_khatib_on_minbar.other
 qawl:salah.b127salaha.taiyin_suwar_ratibah_jumuah.hanafi
 qawl:salah.b127salaha.taiyin_suwar_ratibah_jumuah.maliki
+qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.hanafi
+qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.hanbali
+qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.maliki
+qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.other
+qawl:salah.b128.tatawwu_fi_alsafar.hanbali
+qawl:salah.b128.tatawwu_fi_alsafar.other
+qawl:salah.b128.tatawwu_fi_alsafar.other.2
 qawl:salah.b129salaha.ghusl_jumuah_hukm.other
 qawl:salah.b129salaha.ghusl_jumuah_hukm.zahiri
 qawl:salah.b129salaha.ghusl_jumuah_shart.other
@@ -9631,6 +9675,20 @@ qawl:salah.b131salaha.travel_purpose_for_shortening.hanbali
 qawl:salah.b131salaha.travel_purpose_for_shortening.maliki
 qawl:salah.b131salaha.travel_purpose_for_shortening.other
 qawl:salah.b131salaha.travel_purpose_for_shortening.shafii
+qawl:salah.b132.qasr_ahli_makkah_arafa.hanbali
+qawl:salah.b132.qasr_ahli_makkah_arafa.hanbali.2
+qawl:salah.b132.qasr_ahli_makkah_arafa.maliki
+qawl:salah.b132.qasr_ahli_makkah_arafa.other
+qawl:salah.b132.qasr_ahli_makkah_arafa.other.2
+qawl:salah.b132.qasr_ahli_makkah_arafa.shafii
+qawl:salah.b132.qasr_in_short_travel.hanbali
+qawl:salah.b132.qasr_in_short_travel.other
+qawl:salah.b132.qasr_in_short_travel.other.2
+qawl:salah.b132.qasr_in_short_travel.shafii
+qawl:salah.b132.sabab_jam_arafa.hanafi
+qawl:salah.b132.sabab_jam_arafa.hanbali
+qawl:salah.b132.sabab_jam_arafa.maliki
+qawl:salah.b132.sabab_jam_arafa.shafii
 qawl:salah.b135salaha.al_jam_fi_al_hadhar_li_ghayr_udhr.maliki
 qawl:salah.b135salaha.al_jam_fi_al_hadhar_li_ghayr_udhr.zahiri
 qawl:salah.b135salaha.al_jam_fi_al_hadhar_lil_matar.maliki
@@ -17085,6 +17143,22 @@ text:salah.b127salaha.taiyin_suwar_ratibah_jumuah.title.ar
 text:salah.b127salaha.taiyin_suwar_ratibah_jumuah.title.en
 text:salah.b127salaha.talked_during_khutbah.name.ar
 text:salah.b127salaha.talked_during_khutbah.name.en
+text:salah.b128.itmam_al_musafir_iza_tazawwaj.q.ar
+text:salah.b128.itmam_al_musafir_iza_tazawwaj.q.en
+text:salah.b128.itmam_al_musafir_iza_tazawwaj.title.ar
+text:salah.b128.itmam_al_musafir_iza_tazawwaj.title.en
+text:salah.b128.marries_in_travel_town.name.ar
+text:salah.b128.marries_in_travel_town.name.en
+text:salah.b128.tatawwu_fi_alsafar.q.ar
+text:salah.b128.tatawwu_fi_alsafar.q.en
+text:salah.b128.tatawwu_fi_alsafar.title.ar
+text:salah.b128.tatawwu_fi_alsafar.title.en
+text:salah.b128.tatawwu_timing.name.ar
+text:salah.b128.tatawwu_timing.name.en
+text:salah.b128.tatawwu_timing.name.value.night_and_witr.ar
+text:salah.b128.tatawwu_timing.name.value.night_and_witr.en
+text:salah.b128.tatawwu_timing.name.value.ratiba_before_after.ar
+text:salah.b128.tatawwu_timing.name.value.ratiba_before_after.en
 text:salah.b129salaha.ghusl_jumuah_hukm.q.ar
 text:salah.b129salaha.ghusl_jumuah_hukm.q.en
 text:salah.b129salaha.ghusl_jumuah_hukm.title.ar
@@ -17177,6 +17251,32 @@ text:salah.b131salaha.travel_purpose_for_shortening.q.ar
 text:salah.b131salaha.travel_purpose_for_shortening.q.en
 text:salah.b131salaha.travel_purpose_for_shortening.title.ar
 text:salah.b131salaha.travel_purpose_for_shortening.title.en
+text:salah.b132.cause_of_jam.name.ar
+text:salah.b132.cause_of_jam.name.en
+text:salah.b132.cause_of_jam.name.value.nusuk.ar
+text:salah.b132.cause_of_jam.name.value.nusuk.en
+text:salah.b132.cause_of_jam.name.value.safar.ar
+text:salah.b132.cause_of_jam.name.value.safar.en
+text:salah.b132.is_ahli_makkah.name.ar
+text:salah.b132.is_ahli_makkah.name.en
+text:salah.b132.qasr_ahli_makkah_arafa.q.ar
+text:salah.b132.qasr_ahli_makkah_arafa.q.en
+text:salah.b132.qasr_ahli_makkah_arafa.title.ar
+text:salah.b132.qasr_ahli_makkah_arafa.title.en
+text:salah.b132.qasr_in_short_travel.q.ar
+text:salah.b132.qasr_in_short_travel.q.en
+text:salah.b132.qasr_in_short_travel.title.ar
+text:salah.b132.qasr_in_short_travel.title.en
+text:salah.b132.sabab_jam_arafa.q.ar
+text:salah.b132.sabab_jam_arafa.q.en
+text:salah.b132.sabab_jam_arafa.title.ar
+text:salah.b132.sabab_jam_arafa.title.en
+text:salah.b132.travel_distance.name.ar
+text:salah.b132.travel_distance.name.en
+text:salah.b132.travel_distance.name.value.long_travel.ar
+text:salah.b132.travel_distance.name.value.long_travel.en
+text:salah.b132.travel_distance.name.value.short_travel.ar
+text:salah.b132.travel_distance.name.value.short_travel.en
 text:salah.b133salaha.aljam_bayn_alssalatayn_biarafah_walmuzdalifah.q.ar
 text:salah.b133salaha.aljam_bayn_alssalatayn_biarafah_walmuzdalifah.q.en
 text:salah.b133salaha.aljam_bayn_alssalatayn_biarafah_walmuzdalifah.title.ar
@@ -21340,12 +21440,17 @@ var:salah.b127salaha.imam_on_minbar
 var:salah.b127salaha.is_quran
 var:salah.b127salaha.specifying_surah
 var:salah.b127salaha.talked_during_khutbah
+var:salah.b128.marries_in_travel_town
+var:salah.b128.tatawwu_timing
 var:salah.b129salaha.time_definition
 var:salah.b129salaha.traveler_distance
 var:salah.b129salaha.traveler_fear_status
 var:salah.b131salaha.start_location
 var:salah.b131salaha.travel_distance
 var:salah.b131salaha.travel_purpose
+var:salah.b132.cause_of_jam
+var:salah.b132.is_ahli_makkah
+var:salah.b132.travel_distance
 var:salah.b133salaha.hindered_without_stay_intent
 var:salah.b133salaha.intended_stay_duration
 var:salah.b133salaha.is_outside_arafah_muzdalifah
