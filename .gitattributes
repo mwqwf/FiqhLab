@@ -10,3 +10,7 @@ packs_dev/**/manifest.json text eol=lf
 factory/data/quran/*.jz binary
 # أمان البيانات: بايتاتُ قالب Google والإقرار تُحفظ كما هي (CRLF) لأن بصمتها في الإيصال
 ops/play/*.csv -text
+# D-195: مساران متوازيان يُلحقان بالملفّات نفسها؛ الدمجُ بالاتّحاد لا يُسقط أسطرَ أحدهما عند إعادة الأساس
+qa/review_queue.jsonl merge=union
+qa/*_log.jsonl merge=union
+claims/ids.lock merge=union

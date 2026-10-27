@@ -109,7 +109,7 @@ class CriticalStepTest(unittest.TestCase):
         text = (ROOT / ".github/workflows/factory-daily.yml").read_text(encoding="utf-8")
         self.assertRegex(text, r"(?m)^  models: read$")
         self.assertIn("GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}", text)
-        self.assertIn("timeout-minutes: 25", text, "⛔ السقفُ لا يُرفع بلا إذن (D-058)")
+        self.assertIn("timeout-minutes: 55", text, "⛔ السقفُ لا يُرفع بلا إذن (D-058 ← D-195 بأمر المالك)")
 
 
 class FactoryRunSafetyTest(unittest.TestCase):
@@ -169,7 +169,7 @@ class ChainPolicyTest(unittest.TestCase):
 
     def test_script_writes_chain_only_from_extract_with_deadline(self):
         x = self.sh[self.sh.index("if want extract"):self.sh.index("# (1ب)")]
-        self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-960}", x)
+        self.assertIn("--deadline=${FIQHLAB_X_DEADLINE:-2280}", x)
         self.assertIn('repair values "$X_PACK"', x)          # الأسماءُ والقيمُ الناقصة تُلحَق في الشوط نفسه
         self.assertIn("books next", x)
         self.assertEqual(2, x.count("books next"))            # قبل الاستخراج (احتياطاً للقطع) وبعده (طازجاً)
@@ -186,10 +186,10 @@ class ChainPolicyTest(unittest.TestCase):
         b = self.sh[self.sh.index("if want books"):]
         b = b[:b.index("\nfi\n")]
         # D-185: قاطعُ الكتب مستقلٌّ (960ث) لأنّ القراءةَ البصريّة تستهلكه كلَّه، وبعده ~6 دقائق مقيسة (قفل+فحص+إيداع)
-        self.assertIn('export FIQHLAB_B_HARD="${FIQHLAB_B_HARD:-960}"', b)
+        self.assertIn('export FIQHLAB_B_HARD="${FIQHLAB_B_HARD:-2400}"', b)
         self.assertIn('timeout --signal=INT --kill-after=20 "$FIQHLAB_B_HARD" bash', b)
-        self.assertNotIn('"${FIQHLAB_X_HARD:-1140}" bash', b)
-        self.assertLessEqual(960 + 6 * 60 + 120, 25 * 60)   # القاطع + ما بعده + هامش ≤ سقف الوظيفة
+        self.assertNotIn('"${FIQHLAB_X_HARD:-2520}" bash', b)
+        self.assertLessEqual(2400 + 7 * 60 + 300, 55 * 60)   # القاطع + ما بعده + هامش ≤ سقف الوظيفة
         self.assertIn("printf 'step=books\\n' > \"$chain_env\"", b)
         pipe = (ROOT / "scripts" / "books_pipeline.sh").read_text(encoding="utf-8")
         self.assertIn("books mark-done", pipe)
@@ -215,10 +215,18 @@ class ChainPolicyTest(unittest.TestCase):
         self.assertIn("critical)", wf)
         self.assertIn('-f step=critical -f pack="$(val pack)" -f chain="$next"', wf)
 
+    def test_two_lanes_and_push_retry(self):
+        # D-195: التحكيمُ مسارٌ متزامنٌ مستقلّ، والدفعُ يُعاد عند السباق، والملفّاتُ الإلحاقيّة تُدمج بالاتّحاد
+        self.assertIn("group: factory-daily-${{ inputs.step == 'critical' && 'critical' || 'main' }}", self.wf)
+        self.assertIn("for try in 1 2 3 4; do", self.wf)
+        attrs = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+        for f in ("qa/review_queue.jsonl merge=union", "claims/ids.lock merge=union"):
+            self.assertIn(f, attrs)
+
     def test_repair_step_has_deadline_and_chains(self):
         b = self.sh[self.sh.index("if want repair"):]
         b = b[:b.index("\nfi\n")]
-        self.assertIn('"--deadline=${FIQHLAB_R_DEADLINE:-720}"', b)
-        self.assertIn('timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-1140}" python -m fiqhlab_factory.repair', b)
+        self.assertIn('"--deadline=${FIQHLAB_R_DEADLINE:-2100}"', b)
+        self.assertIn('timeout --signal=INT --kill-after=20 "${FIQHLAB_X_HARD:-2520}" python -m fiqhlab_factory.repair', b)
         self.assertIn("printf 'step=repair\\npack=%s\\n'", b)
 
