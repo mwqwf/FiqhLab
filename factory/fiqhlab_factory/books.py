@@ -7,7 +7,8 @@
 - `pack` (افتراضيّاً `faraid`) و`kitab` (افتراضيّاً «كتاب الفرائض») و`scope` (افتراضيّاً فارغ)؛
 - `margin` (افتراضيّاً فارغ ⇐ `modern_addition` في ingest) — `other_work` حين يكون الهامشُ كتاباً
   آخر لمؤلّفٍ قديم (D-014)؛
-- `candidates`: مدياتٌ **مقيسةٌ** لأبوابٍ قادمة (M9…) تُقرأ ولا تُشغَّل تلقائياً.
+- `candidates`: مدياتٌ **مقيسةٌ** لأبوابٍ قادمة (M9…) تُقرأ ولا تُشغَّل تلقائياً؛ ومحورُ `taqrir` (D-202)
+  إعادةُ استخراج باب الفرائض من كتب المذاهب بنطاقٍ جديد بعد أن صار تقريرُ المؤلّف قولاً لمذهبه.
 
 ⛔⛔ **واسمُ المخزن هو لاحقةُ معرّف المصدر حتماً**: `trust.load_store` يفتح `store/<لاحقة المصدر>.jsonl`،
 والخطُّ يُدخل المخزنَ باسم `store`. فإن اختلفا أُدخل الكتابُ ثم قال الاستخراجُ «لا نصّ في المخزن»
@@ -149,6 +150,19 @@ def next_candidate(cfg: dict, axis: str, pack: str, scope: str, per_chunk: int =
     return None
 
 
+def axis_of(cfg: dict, pack: str, scope: str) -> str:
+    """محورُ المرشّحات الذي فيه الحزمةُ والنطاقُ معاً، وإلا `m9` كما كان (D-202).
+
+    سلسلةُ الاستخراج (‏`books next <pack> <scope>`) كانت مثبّتةً على `m9`؛ ومحورُ `taqrir` (إعادةُ استخراج
+    كتب المذاهب بنطاقٍ جديد بعد D-202) يُعرف بنطاقه، فتمضي السلسلةُ فيه كتاباً بعد كتاب. والنطاقُ لازمٌ في
+    كلّ مرشّح، فالنطاقُ الفارغ (الفرائض من المغني) لا يطابق محوراً ويبقى على `m9` بلا مرشّحٍ كما كان."""
+    for b in cfg.get("books", []):
+        for axis, rows in (b.get("candidates") or {}).items():
+            if scope and any(c.get("pack") == pack and c.get("scope") == scope for c in rows):
+                return axis
+    return "m9"
+
+
 def mark_done(cfg: dict, store: str, path: Path | None = None, when: str = "") -> bool:
     """`done: true` للكتاب بعد إدخاله المخزنَ واستخراجِ بابه (D-180): كان يُوسم يدويّاً فتبقى الكتبُ «معلّقة»
     إلى الأبد ويعيد الخطُّ قراءتها. الملفُّ يُكتب بالتنسيق نفسه (مسافةٌ واحدة، عربيّةٌ غيرُ مهرَّبة)."""
@@ -170,7 +184,8 @@ def main(argv: list[str]) -> int:
         print(("✓ وُسم منجزاً: " if ok else "✗ لا كتابَ معلّقاً باسم: ") + argv[1])
         return 0 if ok else 1
     if cmd == "next":   # books next <pack> <scope> [per_chunk] — أسطرُ بيئةٍ للشوط التالي، أو لا شيء
-        nxt = next_candidate(cfg, "m9", argv[1], argv[2] if len(argv) > 2 else "",
+        scope = argv[2] if len(argv) > 2 else ""
+        nxt = next_candidate(cfg, axis_of(cfg, argv[1], scope), argv[1], scope,
                              int(argv[3]) if len(argv) > 3 else 2)
         if nxt:
             for k, v in nxt.items():
