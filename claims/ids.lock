@@ -168,6 +168,7 @@ claim:0efa1b0db8b1f3f6
 claim:0f04e90a6d3bb591
 claim:0f2597333b7e096c
 claim:0f38909e39632955
+claim:0f43c393cb825c15
 claim:0f9f5920ac5f3257
 claim:0fb0e8d0b75074d2
 claim:0ff8bbced053524a
@@ -780,6 +781,7 @@ claim:4c1149412c844dad
 claim:4c14c48911386ca0
 claim:4c269e3d7d9df989
 claim:4c2733d44dd075dc
+claim:4c427dab817e0b60
 claim:4c4ef4c10e14e1a1
 claim:4c7ad9410d1795a9
 claim:4c7b86c97342eca6
@@ -946,6 +948,7 @@ claim:5b58219eedd0946f
 claim:5b6d13a30f85c3e2
 claim:5b916bc5c5da1ad4
 claim:5babf4e5e8df05cc
+claim:5bb443da1f691ad5
 claim:5bc8efb4417c1194
 claim:5bcc30f2afee6911
 claim:5bd26486f3bb5bd9
@@ -1252,6 +1255,8 @@ claim:78e7f137a9b445ed
 claim:78f40eb1ae822bc5
 claim:7901ac06ee11df20
 claim:79128b2ff27eb173
+claim:791582bc0b4834e4
+claim:79175d1661d748dd
 claim:7923ba507cd5e9c9
 claim:796d1d141a37ff4d
 claim:797111237b43ae0e
@@ -1565,6 +1570,7 @@ claim:9495e04f826bcf79
 claim:952a133dfb22ef44
 claim:9549bf9a0b01b3f0
 claim:957dd33edae898f6
+claim:958dfdcbdb26a794
 claim:959e5343f2645187
 claim:95a3d14f89591bc1
 claim:95abc26bc4d96a12
@@ -1711,6 +1717,7 @@ claim:a23399c37c7fb1f9
 claim:a2636a39450badcb
 claim:a26802e0497835a2
 claim:a2b5d3c9ff3312c3
+claim:a2bb45513ea74303
 claim:a2bb5347e0f19a9e
 claim:a2fa90f9676a1a3f
 claim:a2fc426c9638e40e
@@ -1766,6 +1773,7 @@ claim:a83d8597f3f303a6
 claim:a842c91a95f87dbf
 claim:a8757863a45040e6
 claim:a8953ec482b41ccd
+claim:a8ba76302d546b49
 claim:a8c11ff89c66b6a9
 claim:a8c78a2a474d27e3
 claim:a8d0d62559e70551
@@ -1810,6 +1818,7 @@ claim:acaad30c01d812b5
 claim:acad573439675fa5
 claim:acb8d84c2f3c921a
 claim:acceb6f11b06cc4a
+claim:acd0a88520a08688
 claim:acdfb3789e198d63
 claim:acf0a6a3ff38426f
 claim:acf2cee30d5fda11
@@ -1897,6 +1906,7 @@ claim:b3b55710c1889c3a
 claim:b3b6de9860a9411c
 claim:b3ba981555bf47d1
 claim:b3cfb3a415539fc1
+claim:b3d77c00b1de3c45
 claim:b3e951d447a78e09
 claim:b3e965aa4adc041e
 claim:b3f8f2574f1612f0
@@ -1944,6 +1954,7 @@ claim:b8801badb4e9512f
 claim:b881d595c6a737e3
 claim:b88fe9ba7915c025
 claim:b892dce07d57347f
+claim:b89571b78c9f7c11
 claim:b89836f3bd44a7fb
 claim:b89961818b1fbfe4
 claim:b89d05a1b7883f66
@@ -2012,6 +2023,7 @@ claim:be212090f25cccf1
 claim:be227b959f73b88a
 claim:be2ff85b199ed53c
 claim:be42ae0dc7bfdb39
+claim:be58505a69014476
 claim:be5969dc753fa97b
 claim:be5d187163815170
 claim:be8353bb2e38de2f
@@ -2674,6 +2686,7 @@ claim:faf6f43f30165b34
 claim:fb03eaaeee9e3569
 claim:fb0481c2ae280e2e
 claim:fb15bd3b2f6bb4bf
+claim:fb17190a1c59e270
 claim:fb50776ceb2a18b9
 claim:fb5b9fe906a7c5d0
 claim:fb66f378d02072b7
@@ -2901,6 +2914,7 @@ loc:0e8d2e3a58afe4df
 loc:0e9f303b2e8caadd
 loc:0ef9b6715273f82f
 loc:0f26df2506913b29
+loc:0f2b97f84b613a89
 loc:0f611a4db4586e45
 loc:0f703f90f1d481c1
 loc:0f83eb156b9ea58e
@@ -3038,6 +3052,7 @@ loc:20529e035def17e2
 loc:206b927c32cb848b
 loc:20874d8838b831ea
 loc:20d42bb7450df648
+loc:20dec15ae1266599
 loc:211fdbfdde0cc224
 loc:217df6cfb0d705a3
 loc:2192f839e68fc24b
@@ -3122,6 +3137,7 @@ loc:2b7da21d16f61148
 loc:2b88d6ee0c52b1c2
 loc:2bd54cbdcee10027
 loc:2bdf989a9caa75b4
+loc:2beb561b29122bda
 loc:2c0021218e57efc8
 loc:2c1c209de6d8a9d6
 loc:2c4ee471130cd51d
@@ -3142,6 +3158,7 @@ loc:2e10ddb37af72d5b
 loc:2e11e5ec25d65fb3
 loc:2e4e6661ee7d6b63
 loc:2e5131591d5642c3
+loc:2e66e75dfa3e0d5d
 loc:2e938c2ffc7813e8
 loc:2e9f17804c87dc49
 loc:2ebd1b7b992dad27
@@ -3153,6 +3170,7 @@ loc:2fc982c13d1b7650
 loc:2fcd817b12e03861
 loc:2fcee491b2ffe71c
 loc:2ff7bae696268d45
+loc:300d154c23396528
 loc:304f1d06f8dbf49f
 loc:30d564e54505eb99
 loc:30fb765f88555ec7
@@ -3383,6 +3401,7 @@ loc:4dd3d2c0692d7853
 loc:4dd8afe35702f37c
 loc:4dd9b86bbdef5293
 loc:4dff0d65876e6519
+loc:4e102f78486e6962
 loc:4e1e97c81b566e2a
 loc:4e44ab24ec0dd8a7
 loc:4e7034a7de855de2
@@ -3614,6 +3633,7 @@ loc:6ad5c337abe256ab
 loc:6b0748e803e269eb
 loc:6b13e5c23e921664
 loc:6b6a473a356f1003
+loc:6b6b56510cab0f62
 loc:6b7dcb011785564f
 loc:6bbef7fe963e138a
 loc:6bcd0792f4c58878
@@ -3836,6 +3856,7 @@ loc:82ec8f88858af4d2
 loc:830357831c37afc9
 loc:83040fa861ac7751
 loc:8316aee8633a3067
+loc:83264c68f7d57f62
 loc:836131ea3eb7b228
 loc:8380f9e8430cc6fb
 loc:83de4694c59b33b7
@@ -3854,6 +3875,7 @@ loc:85dd05f475d64c82
 loc:85efad3d7ff3d67f
 loc:85f7932ca3efe360
 loc:862f4ea637d485f6
+loc:863b589c6b1e9988
 loc:8645f4849c301c95
 loc:8649aa80b0476062
 loc:867b28e8cf417417
@@ -3928,6 +3950,7 @@ loc:8e761e0d93528dba
 loc:8ea1274597b30cfc
 loc:8ec4770a66da25fb
 loc:8ed4096872060652
+loc:8f134846ec832476
 loc:8f48b143367509b6
 loc:8f4e494729166d74
 loc:8f8f821a453d11f6
@@ -4027,6 +4050,7 @@ loc:9cf22c01009b4e9d
 loc:9d1581d8e44c3bd7
 loc:9d48645823ab9b30
 loc:9d7eb914141dff3b
+loc:9db5b68dc004f6f2
 loc:9db671e0151e130e
 loc:9dcd64ad3422d36f
 loc:9df662f866df836d
@@ -4202,6 +4226,7 @@ loc:b5bcc21ff292e800
 loc:b5dc47145b292d87
 loc:b5e91648d4d82db2
 loc:b61a27cffd122c16
+loc:b6289316ac54bdc6
 loc:b63bcbe027f23657
 loc:b64c4a462377aa7d
 loc:b68858d74f242866
@@ -4633,6 +4658,7 @@ loc:ea55a5a64b17f89e
 loc:ea605402c3d364dd
 loc:ea71a4290f0831ca
 loc:eab2db5ecc22769e
+loc:ead1b9b869ce11b3
 loc:eae11a9a29f9886d
 loc:eaf08f41ee3931d7
 loc:eb059be28542539c
@@ -5136,6 +5162,11 @@ masala:faraid.b54.inheritance_of_paternal_grandmother_equal_rank
 masala:faraid.b54.maternal_near_grandmother_blocking_paternal_distant
 masala:faraid.b54.maximum_number_of_inheriting_grandmothers
 masala:faraid.b54.paternal_near_grandmother_blocking_maternal_distant
+masala:faraid.b57.acknowledgement_heir_circular
+masala:faraid.b57.female_apostate_estate
+masala:faraid.b57.kufr_one_religion
+masala:faraid.b57.murtad_islam_before_division
+masala:faraid.b57.murtad_joining_dar_al_harb
 masala:faraid.b58.adad_al_jaddat_al_warithat
 masala:faraid.b58.ibna_amm_ahaduhuma_akh_li_umm
 masala:faraid.b58.jaddah_abawiyyah_hayat_ibn
@@ -6568,6 +6599,18 @@ qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali
 qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali.2
 qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali.3
 qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.maliki
+qawl:faraid.b57.acknowledgement_heir_circular.hanbali
+qawl:faraid.b57.acknowledgement_heir_circular.maliki
+qawl:faraid.b57.acknowledgement_heir_circular.shafii
+qawl:faraid.b57.acknowledgement_heir_circular.zahiri
+qawl:faraid.b57.female_apostate_estate.hanafi
+qawl:faraid.b57.kufr_one_religion.maliki
+qawl:faraid.b57.kufr_one_religion.shafii
+qawl:faraid.b57.kufr_one_religion.shafii.2
+qawl:faraid.b57.murtad_islam_before_division.hanbali
+qawl:faraid.b57.murtad_islam_before_division.shafii
+qawl:faraid.b57.murtad_joining_dar_al_harb.hanafi
+qawl:faraid.b57.murtad_joining_dar_al_harb.shafii
 qawl:faraid.b58.adad_al_jaddat_al_warithat.hanbali
 qawl:faraid.b58.adad_al_jaddat_al_warithat.hanbali.2
 qawl:faraid.b58.ibna_amm_ahaduhuma_akh_li_umm.hanafi
@@ -7896,6 +7939,7 @@ sabab:faraid.b231.hajb_umm_by_two_siblings
 sabab:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn
 sabab:faraid.b289.hajb_al_jadd_lil_ikhwah
 sabab:faraid.b301.mirath_al_qatil
+sabab:faraid.b57.kufr_one_religion
 sabab:salah.b103salaha.qunut_in_subh_and_prayers
 sabab:salah.b105salaha.hukm_aljalsatayn
 sabab:salah.b107salaha.as_sujud_ala_al_jabhah_wa_al_anf
@@ -10686,6 +10730,40 @@ text:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.title.ar
 text:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.title.en
 text:faraid.b54.relates_through_non_inheriting_male.name.ar
 text:faraid.b54.relates_through_non_inheriting_male.name.en
+text:faraid.b57.acknowledged_by_sole_heir.name.ar
+text:faraid.b57.acknowledged_by_sole_heir.name.en
+text:faraid.b57.acknowledgement_heir_circular.q.ar
+text:faraid.b57.acknowledgement_heir_circular.q.en
+text:faraid.b57.acknowledgement_heir_circular.title.ar
+text:faraid.b57.acknowledgement_heir_circular.title.en
+text:faraid.b57.different_religions.name.ar
+text:faraid.b57.different_religions.name.en
+text:faraid.b57.female_apostate_estate.q.ar
+text:faraid.b57.female_apostate_estate.q.en
+text:faraid.b57.female_apostate_estate.title.ar
+text:faraid.b57.female_apostate_estate.title.en
+text:faraid.b57.gender.name.ar
+text:faraid.b57.gender.name.en
+text:faraid.b57.gender.name.value.female.ar
+text:faraid.b57.gender.name.value.female.en
+text:faraid.b57.gender.name.value.male.ar
+text:faraid.b57.gender.name.value.male.en
+text:faraid.b57.islam_before_division.name.ar
+text:faraid.b57.islam_before_division.name.en
+text:faraid.b57.joined_dar_al_harb.name.ar
+text:faraid.b57.joined_dar_al_harb.name.en
+text:faraid.b57.kufr_one_religion.q.ar
+text:faraid.b57.kufr_one_religion.q.en
+text:faraid.b57.kufr_one_religion.title.ar
+text:faraid.b57.kufr_one_religion.title.en
+text:faraid.b57.murtad_islam_before_division.q.ar
+text:faraid.b57.murtad_islam_before_division.q.en
+text:faraid.b57.murtad_islam_before_division.title.ar
+text:faraid.b57.murtad_islam_before_division.title.en
+text:faraid.b57.murtad_joining_dar_al_harb.q.ar
+text:faraid.b57.murtad_joining_dar_al_harb.q.en
+text:faraid.b57.murtad_joining_dar_al_harb.title.ar
+text:faraid.b57.murtad_joining_dar_al_harb.title.en
 text:faraid.b58.adad_al_jaddat_al_warithat.explain_expert.v1.ar
 text:faraid.b58.adad_al_jaddat_al_warithat.explain_expert.v1.en
 text:faraid.b58.adad_al_jaddat_al_warithat.explain_simple.v1.ar
@@ -14516,6 +14594,11 @@ var:faraid.b54.grandmothers_count
 var:faraid.b54.near_from_father_and_distant_from_mother
 var:faraid.b54.near_from_mother_and_distant_from_father
 var:faraid.b54.relates_through_non_inheriting_male
+var:faraid.b57.acknowledged_by_sole_heir
+var:faraid.b57.different_religions
+var:faraid.b57.gender
+var:faraid.b57.islam_before_division
+var:faraid.b57.joined_dar_al_harb
 var:faraid.b58.count_exceeds_three
 var:faraid.b58.has_two_kinships
 var:faraid.b58.is_maternal_brother
