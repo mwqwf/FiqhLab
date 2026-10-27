@@ -49,6 +49,9 @@ ARBITER = [
     "github:meta/Llama-4-Scout-17B-16E-Instruct",
 ]
 ARBITER_FALLBACK = [
+    # D-198: النقطةُ الأقدم لـGitHub Models بالرمز نفسه — العائلاتُ نفسُها (openai · mistral) فلا يتغيّر الاستقلال
+    "ghazure:gpt-4.1-mini",
+    "ghazure:Mistral-small",
     "groq:openai/gpt-oss-120b",
     "cloudflare:@cf/openai/gpt-oss-120b",
 ]
