@@ -64,11 +64,6 @@ PROVIDERS: dict[str, dict] = {
     "github": {"kind": "openai", "env": ("GITHUB_MODELS_TOKEN", "GITHUB_TOKEN"),
                "host": "models.github.ai",
                "url": lambda m, k: "https://models.github.ai/inference/chat/completions"},
-    # D-198: نقطةُ GitHub Models الأقدم الرسميّة، بالرمز نفسه، حين تردّ `models.github.ai` «200 OK» بلا جواب
-    #        (الشوطان 161 و2026-10-27 06:33). أسماءُ نماذجها بلا ناشر (`gpt-4.1-mini`)، والحارسُ مضيفُها وحده.
-    "ghazure": {"kind": "openai", "env": ("GITHUB_MODELS_TOKEN", "GITHUB_TOKEN"),
-                "host": "models.inference.ai.azure.com",
-                "url": lambda m, k: "https://models.inference.ai.azure.com/chat/completions"},
     "openrouter": {"kind": "openai", "env": ("OPENROUTER_API_KEY",),
                    "url": lambda m, k: "https://openrouter.ai/api/v1/chat/completions"},
     "cloudflare": {"kind": "openai", "env": ("CLOUDFLARE_API_TOKEN",),
@@ -207,7 +202,7 @@ class Client:
             body = {"model": name, "temperature": 0, "messages": [{"role": "user", "content": _openai_parts(parts)}]}
             # ⛔ GitHub Models لا يقبل `response_format` إلا في نماذج OpenAI، ورفضُه 400 يُميت
             #    النموذجَ للشوط كلِّه؛ و`parse_json` يستخرج الكائنَ من النصّ الحرّ على كل حال.
-            if json_mode and (provider not in ("github", "ghazure") or name.startswith(("openai/", "gpt-"))):
+            if json_mode and (provider != "github" or name.startswith("openai/")):
                 body["response_format"] = {"type": "json_object"}
             headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
             if provider == "github":
