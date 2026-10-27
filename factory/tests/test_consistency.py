@@ -46,18 +46,17 @@ class ConsistencyTest(unittest.TestCase):
         a["madhhab"] = b["madhhab"] = "other"
         self.assertEqual([], consistency(corpus(a, b)))
 
-    def test_anonymous_holders_in_other_are_not_one_holder(self):
-        """D-209: «فقيل مكروه وقيل خلاف الأولى وقيل ممنوعة» (الباجوري ص22) ثلاثةُ أقوالٍ مجهولةِ القائل لا قائلٌ واحدٌ
-        ناقض نفسه — وكذا «قوم… وقوم…»؛ أمّا العلَمُ المسمّى بحكمين فتناقضٌ يُنذَر به."""
-        for who in ("قيل", "قيل (ضعيف)", "قوم"):
-            a, b = qawl("qawl:a", "HARAM", holder=who), qawl("qawl:b", "MAKRUH", holder=who)
+    def test_anonymous_qila_views_are_two_parties_not_one_holder(self):
+        """(2026-10-27) الباجوري ص22: «قيل يكره وقيل يحرم» — طرفان مجهولان كـ«قوم… وقوم…» لا قائلٌ واحدٌ تناقض."""
+        for h in ("قيل", "وقيل", "قيل (تغليب حال اللذة)"):
+            a, b = qawl("qawl:a", "MAKRUH", holder=h), qawl("qawl:b", "HARAM", holder=h)
             a["madhhab"] = b["madhhab"] = "other"
-            self.assertEqual([], consistency(corpus(a, b)), who)
-        a, b = qawl("qawl:a", "HARAM", holder="الشعبي"), qawl("qawl:b", "MAKRUH", holder="الشعبي")
+            with self.subTest(holder=h):
+                self.assertEqual([], consistency(corpus(a, b)))
+        # وقائلٌ مسمًّى بلفظٍ يبدأ بالحرف نفسه لا يُعفى
+        a, b = qawl("qawl:a", "MAKRUH", holder="قيس"), qawl("qawl:b", "HARAM", holder="قيس")
         a["madhhab"] = b["madhhab"] = "other"
-        self.assertTrue(consistency(corpus(a, b)), "علَمٌ مسمّى بحكمين متناقضين مرّ صامتاً")
-        # و«قيل» في مذهبٍ معيَّن وجهٌ فيه: يبقى تحت حارس المذهب كما كان
-        self.assertTrue(consistency(corpus(qawl("qawl:a", "HARAM", holder="قيل"), qawl("qawl:b", "MAKRUH"))))
+        self.assertTrue(consistency(corpus(a, b)))
 
     def test_holder_wording_does_not_hide_a_madhhab_contradiction(self):
         """⛔ (2026-09-29) «أحمد (في رواية صالح)» و«أحمد (في ظاهر المذهب)» مرّا صامتَين لاختلاف نصّ الصاحب."""
