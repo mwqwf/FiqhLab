@@ -1,39 +1,64 @@
-# خلاصةُ شوط 2026-10-27 16:15Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-27 16:46Z — الخطوة: extract
 
 - ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
-- (1) استخراج src:bidayat-al-mujtahid > كتاب زكاة الفطر (حزمة zakat) على 3 شطر
-- انتهى الاستخراج — قطع src:bidayat-al-mujtahid في zakat: 18
-- → python -m fiqhlab_factory.repair values zakat
+- (1) استخراج src:al-muhadhdhab > كتاب الفرائض (حزمة faraid) على 3 شطر
+- انتهى الاستخراج — قطع src:al-muhadhdhab في faraid: 4
+- → python -m fiqhlab_factory.repair values faraid
 ```
-✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
+✓ masala:zakat.b237zakat.ijma_nisab_alibl: أُعلن 1 متغيّراً، وأُصلح 0 قولاً
+✓ masala:zakat.b237zakat.zakat_alibl_above_120: أُعلن 1 متغيّراً، وأُصلح 0 قولاً
+✓ masala:zakat.b237zakat.zakat_almadan: أُعلن 1 متغيّراً، وأُصلح 0 قولاً
+✓ masala:zakat.b243zakat.x: أُعلن 1 متغيّراً، وأُصلح 1 قولاً
+✓ الإصلاح: {'masail': 4, 'declared': 4, 'fixed': 1, 'agreed': 1, 'disputed': 0, 'failed': 8}
 ```
-- → python -m fiqhlab_factory.curate autorank zakat
+- → python -m fiqhlab_factory.trust --reindex
 ```
-وسمٌ آليٌّ للخلاف داخل المذهب (zakat): 0 قولاً
+وسمٌ آليٌّ للخلاف داخل المذهب (faraid): 0 قولاً
 ```
-- لا كتابَ باقياً في الحزمة zakat — السلسلةُ تنتقل إلى الإصلاح (repair)
+- الشوطُ التالي في السلسلة: kitab=كتاب الفرائض remaining=7 
 شطر 0:
 ```
-✓ bidayat_al_mujtahid.p253fitr: {'masail': 7, 'aqwal': 20, 'snapped': 19, 'rejected_excerpt': 1, 'agreed': 17, 'disputed': 2, 'sabab': 1}
-تبقّى من كتاب زكاة الفطر: 1 قطعة
-{'masail': 7, 'aqwal': 20, 'snapped': 19, 'rejected_excerpt': 1, 'agreed': 17, 'disputed': 2, 'sabab': 1, 'remaining': 1}
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/extract.py", line 172, in single
+    return ver.ask(verify_prompt(title=title, excerpt=it["shown"], who=it["who"], question=question,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/llm.py", line 286, in ask
+    raise Exhausted("نفدت المفاتيح أو النماذج" + (f" — {detail}" if detail else ""))
+fiqhlab_factory.llm.Exhausted: نفدت المفاتيح أو النماذج — gemma-4-26b-a4b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · gemma-4-31b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · github:deepseek/DeepSeek-V3-0324: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:microsoft/Phi-4: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:xai/grok-3-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK
 ```
 شطر 1:
 ```
-✓ bidayat_al_mujtahid.p255fitr: {'masail': 11, 'aqwal': 27, 'snapped': 25, 'rejected_excerpt': 2, 'agreed': 25, 'disputed': 0, 'sabab': 2}
-تبقّى من كتاب زكاة الفطر: 0 قطعة
-{'masail': 11, 'aqwal': 27, 'snapped': 25, 'rejected_excerpt': 2, 'agreed': 25, 'disputed': 0, 'sabab': 2, 'remaining': 0}
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/extract.py", line 172, in single
+    return ver.ask(verify_prompt(title=title, excerpt=it["shown"], who=it["who"], question=question,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/llm.py", line 286, in ask
+    raise Exhausted("نفدت المفاتيح أو النماذج" + (f" — {detail}" if detail else ""))
+fiqhlab_factory.llm.Exhausted: نفدت المفاتيح أو النماذج — gemma-4-26b-a4b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · gemma-4-31b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · github:deepseek/DeepSeek-V3-0324: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:microsoft/Phi-4: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:xai/grok-3-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK
 ```
 شطر 2:
 ```
-✓ bidayat_al_mujtahid.p257fitr: {'masail': 0, 'aqwal': 0, 'snapped': 0, 'rejected_excerpt': 0, 'agreed': 0, 'disputed': 0}
-تبقّى من كتاب زكاة الفطر: 2 قطعة
-{'masail': 0, 'aqwal': 0, 'snapped': 0, 'rejected_excerpt': 0, 'agreed': 0, 'disputed': 0, 'remaining': 2}
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/extract.py", line 172, in single
+    return ver.ask(verify_prompt(title=title, excerpt=it["shown"], who=it["who"], question=question,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/FiqhLab/FiqhLab/factory/fiqhlab_factory/llm.py", line 286, in ask
+    raise Exhausted("نفدت المفاتيح أو النماذج" + (f" — {detail}" if detail else ""))
+fiqhlab_factory.llm.Exhausted: نفدت المفاتيح أو النماذج — gemma-4-26b-a4b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · gemma-4-31b-it: HTTP 429 { "error": { "code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED" } } · github:deepseek/DeepSeek-V3-0324: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:microsoft/Phi-4: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:xai/grok-3-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK
 ```
+- لا بندَ شارداً ولا كتابَ معلّقاً — تقف السلسلة
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 20327 كياناً صحيحاً، والمعرّفات ثابتة
+✓ الدعاوى: 21024 كياناً صحيحاً، والمعرّفات ثابتة
 ```
-- ⚠️ فشلت (1): python -m fiqhlab_factory.claims --lock
 - (5) الفحص
-- ⛔ الفحص أحمر (1) — انظر آخر السجل
+- ✓ الفحص أخضر
+- → python -m fiqhlab_factory.ready zakat
+```
+  التعدادُ الشامل (D-141): لم يُبدأ — python -m fiqhlab_factory.audit_visual census zakat
+  ⛔ 4 قولاً في رتبة R0 لا تُشحن — يرفعها التحكيم (في الطابور 7 بنداً)
+  ⛔ 6 قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)
+  ⛔ 29 مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)
+  ⛔ 11 قولاً حكمُه مفصَّلٌ في النصّ ومرمَّزٌ بلا قيد — يُعاد صوغه أو يُسقط (‏`recast` · D-139)
+  ⛔ 2 قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)
+  ⛔ zakat: لا تدقيق عشوائي مسجَّل — شغّل audit sample ثم audit report (D-022)
+  ⛔ مسائلُ متغيّرُها الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ) — تُحجب أو تُعاد صياغتُها: 11 — أوّلُها: masala:zakat.b231zakat.zakat_plant_types: المتغيّرُ var:zakat.b231zakat.crop_nature يفرّق القائلين ولا يغيّر الحكم (WAJIB) — سؤالُ قيمةٍ لم يُصَغ ثنائياً (‏`curate reframe … drop_var`) ولم يُحجب (‏`curate hold`)
+```
+- ==== انتهى خط الإنتاج
