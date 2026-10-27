@@ -1,11 +1,14 @@
-# خلاصةُ شوط 2026-10-27 20:34Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-27 21:02Z — الخطوة: books
 
-- ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
-- (1) استخراج src:hashiyat-al-bajuri-shanshuri > كتاب الفرائض (حزمة faraid) على 3 شطر
-- انتهى الاستخراج — قطع src:hashiyat-al-bajuri-shanshuri في faraid: 97
-- → python -m fiqhlab_factory.repair values faraid
+- ==== بدء خط الإنتاج السحابيّ (الخطوة: books)
+- (1ج) خطّ كتب المذاهب
+- → python -m fiqhlab_factory.curate autorank salah
 ```
-✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0}
+وسمٌ آليٌّ للخلاف داخل المذهب (salah): 0 قولاً
+```
+- → python -m fiqhlab_factory.review reconcile salah
+```
+✓ مصالحةُ الطابور (salah): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 763 ⇐ 763
 ```
 - → python -m fiqhlab_factory.curate autorank faraid
 ```
@@ -13,33 +16,32 @@
 ```
 - → python -m fiqhlab_factory.review reconcile faraid
 ```
-✓ مصالحةُ الطابور (faraid): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 774 ⇐ 774
+✓ مصالحةُ الطابور (faraid): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 763 ⇐ 763
 ```
-- انتهى محورُ taqrir (D-202) — تقف سلسلتُه في مسارها
-شطر 0:
+- → python -m fiqhlab_factory.curate autorank zakat
 ```
-✓ hashiyat_al_bajuri_shanshuri.p87taqrir: {'masail': 0, 'aqwal': 0, 'snapped': 0, 'rejected_excerpt': 0, 'agreed': 0, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p94taqrir: {'masail': 3, 'aqwal': 3, 'snapped': 2, 'rejected_excerpt': 1, 'agreed': 2, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p113taqrir: {'masail': 8, 'aqwal': 9, 'snapped': 4, 'rejected_excerpt': 5, 'agreed': 4, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p119taqrir: {'masail': 10, 'aqwal': 12, 'snapped': 6, 'rejected_excerpt': 6, 'agreed': 6, 'disputed': 0, 'sabab': 1}
-تبقّى من كتاب الفرائض: 1 قطعة
-{'masail': 10, 'aqwal': 12, 'snapped': 6, 'rejected_excerpt': 6, 'agreed': 6, 'disputed': 0, 'sabab': 1, 'remaining': 1}
+وسمٌ آليٌّ للخلاف داخل المذهب (zakat): 0 قولاً
 ```
 شطر 1:
 ```
-✓ hashiyat_al_bajuri_shanshuri.p115taqrir: {'masail': 3, 'aqwal': 11, 'snapped': 8, 'rejected_excerpt': 3, 'agreed': 7, 'disputed': 1}
-✓ hashiyat_al_bajuri_shanshuri.p121taqrir: {'masail': 4, 'aqwal': 16, 'snapped': 10, 'rejected_excerpt': 6, 'agreed': 9, 'disputed': 1}
-تبقّى من كتاب الفرائض: 5 قطعة
-{'masail': 4, 'aqwal': 16, 'snapped': 10, 'rejected_excerpt': 6, 'agreed': 9, 'disputed': 1, 'remaining': 5}
+✓ مصالحةُ الطابور (zakat): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 763 ⇐ 763
 ```
 شطر 2:
 ```
-✓ hashiyat_al_bajuri_shanshuri.p85taqrir: {'masail': 8, 'aqwal': 9, 'snapped': 3, 'rejected_excerpt': 6, 'agreed': 2, 'disputed': 1}
-✓ hashiyat_al_bajuri_shanshuri.p91taqrir: {'masail': 12, 'aqwal': 14, 'snapped': 7, 'rejected_excerpt': 7, 'agreed': 5, 'disputed': 2}
-✓ hashiyat_al_bajuri_shanshuri.p111taqrir: {'masail': 15, 'aqwal': 18, 'snapped': 10, 'rejected_excerpt': 8, 'agreed': 8, 'disputed': 2}
-✓ hashiyat_al_bajuri_shanshuri.p117taqrir: {'masail': 19, 'aqwal': 24, 'snapped': 13, 'rejected_excerpt': 11, 'agreed': 9, 'disputed': 4}
-تبقّى من كتاب الفرائض: 0 قطعة
-{'masail': 19, 'aqwal': 24, 'snapped': 13, 'rejected_excerpt': 11, 'agreed': 9, 'disputed': 4, 'remaining': 0}
+✓ books.json: 9 كتاباً بلا خطأ شكل
+2026-10-27 21:02 بدء zad-al-maad: الأوراق 48–133 من AAlexandrina-051321
+2026-10-27 21:02 zad-al-maad: قُرئ 86 من 86 ورقة (هذا الشوط: 0)
+✓ zad-al-maad.jsonl: 86 صفحة ← 108 مقطعاً · 1 كتاباً
+✓ zad_al_maad.p108: {'masail': 2, 'aqwal': 7, 'snapped': 7, 'rejected_excerpt': 0, 'agreed': 7, 'disputed': 0, 'sabab': 1}
+✓ zad_al_maad.p112: {'masail': 5, 'aqwal': 14, 'snapped': 14, 'rejected_excerpt': 0, 'agreed': 14, 'disputed': 0, 'sabab': 2}
+✓ zad_al_maad.p116: {'masail': 7, 'aqwal': 20, 'snapped': 20, 'rejected_excerpt': 0, 'agreed': 20, 'disputed': 0, 'sabab': 2}
+✓ zad_al_maad.p120: {'masail': 11, 'aqwal': 29, 'snapped': 29, 'rejected_excerpt': 0, 'agreed': 29, 'disputed': 0, 'sabab': 2}
+✓ zad_al_maad.p124: {'masail': 12, 'aqwal': 34, 'snapped': 34, 'rejected_excerpt': 4, 'agreed': 29, 'disputed': 1, 'sabab': 2}
+⏱ المهلة 2339ث: توقّفٌ نظيفٌ قبل zad_al_maad.p128 (أطول قطعة 468ث)
+تبقّى من كتاب الطهارة والصلاة: 2 قطعة
+{'masail': 12, 'aqwal': 34, 'snapped': 34, 'rejected_excerpt': 4, 'agreed': 29, 'disputed': 1, 'sabab': 2, 'remaining': 2}
+2026-10-27 21:33 zad-al-maad: استُخرج 5 قطعة وبقي 2 — يُستأنف في الشوط التالي
+2026-10-27 21:33 ==== انتهى خط الكتب
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
