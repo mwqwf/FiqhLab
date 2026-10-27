@@ -46,6 +46,19 @@ class ConsistencyTest(unittest.TestCase):
         a["madhhab"] = b["madhhab"] = "other"
         self.assertEqual([], consistency(corpus(a, b)))
 
+    def test_anonymous_holders_in_other_are_not_one_holder(self):
+        """D-209: «فقيل مكروه وقيل خلاف الأولى وقيل ممنوعة» (الباجوري ص22) ثلاثةُ أقوالٍ مجهولةِ القائل لا قائلٌ واحدٌ
+        ناقض نفسه — وكذا «قوم… وقوم…»؛ أمّا العلَمُ المسمّى بحكمين فتناقضٌ يُنذَر به."""
+        for who in ("قيل", "قيل (ضعيف)", "قوم"):
+            a, b = qawl("qawl:a", "HARAM", holder=who), qawl("qawl:b", "MAKRUH", holder=who)
+            a["madhhab"] = b["madhhab"] = "other"
+            self.assertEqual([], consistency(corpus(a, b)), who)
+        a, b = qawl("qawl:a", "HARAM", holder="الشعبي"), qawl("qawl:b", "MAKRUH", holder="الشعبي")
+        a["madhhab"] = b["madhhab"] = "other"
+        self.assertTrue(consistency(corpus(a, b)), "علَمٌ مسمّى بحكمين متناقضين مرّ صامتاً")
+        # و«قيل» في مذهبٍ معيَّن وجهٌ فيه: يبقى تحت حارس المذهب كما كان
+        self.assertTrue(consistency(corpus(qawl("qawl:a", "HARAM", holder="قيل"), qawl("qawl:b", "MAKRUH"))))
+
     def test_holder_wording_does_not_hide_a_madhhab_contradiction(self):
         """⛔ (2026-09-29) «أحمد (في رواية صالح)» و«أحمد (في ظاهر المذهب)» مرّا صامتَين لاختلاف نصّ الصاحب."""
         c = corpus(qawl("qawl:a", "HARAM", holder="مالك (في رواية)"), qawl("qawl:b", "JAIZ", holder="مالك"))
