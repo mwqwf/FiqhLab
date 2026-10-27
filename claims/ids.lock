@@ -551,6 +551,7 @@ claim:37d34e24c4922bf1
 claim:38188a7c3f957215
 claim:382a578bfc306a05
 claim:386068665a6f48b0
+claim:3865b6e8acb7f2c8
 claim:3883426839d604b2
 claim:389ef1c3bec6c777
 claim:38a852d3cdad0d57
@@ -701,6 +702,7 @@ claim:45ab06c137aa2500
 claim:45b1715fa9968553
 claim:45c967ad401a9c61
 claim:45d01d82d68ce065
+claim:45d75e07f5120059
 claim:4604dc0597e5b895
 claim:464b8078c87fd5b3
 claim:466836a41d762f93
@@ -711,6 +713,7 @@ claim:46904b2b03995474
 claim:469c852cd5f9f959
 claim:46b8e3771d6e0fb7
 claim:46bd29b6fe2bf4e5
+claim:46ee980eb7a57a70
 claim:47086b92860dca20
 claim:4728e9b2213b1934
 claim:473531ec608a6144
@@ -972,6 +975,7 @@ claim:60f9d1710a2ad288
 claim:610dc5c8cd05d48f
 claim:61455754484346e2
 claim:615f1774b23b3c62
+claim:618d1d9dd42687a5
 claim:61a6178062780499
 claim:61c0d700ba720db3
 claim:620ded3f1d0a9beb
@@ -1262,6 +1266,7 @@ claim:7cf8420aafa5a1b2
 claim:7d002ea5da92b87f
 claim:7d29b889d6961dde
 claim:7d2e28fec550f8d2
+claim:7d761c00f7ad252f
 claim:7d7da7cab6e55187
 claim:7d7f4629ad7acd40
 claim:7d805fd43abbae38
@@ -2094,6 +2099,7 @@ claim:cb5a996276e1f6ba
 claim:cb5e8dc1b7c615bb
 claim:cb68b87755b2a76d
 claim:cb888c952d431193
+claim:cb8faf66f8c071fd
 claim:cbcd5c9a9cd21f38
 claim:cbe203df31939bb2
 claim:cbf5bd31027ab5ff
@@ -2257,6 +2263,7 @@ claim:dc41dc1dbb2245f3
 claim:dc593cfdd91c4558
 claim:dca1718145c8bcb8
 claim:dce6897e5ad492b3
+claim:dcf705f1331e2781
 claim:dd1e5479a5a7340d
 claim:dd4b3388b141d3e6
 claim:dd8351ba04ea59e9
@@ -2462,6 +2469,7 @@ claim:ef8f7d4904998422
 claim:efa2f78b4bc6a1d4
 claim:efa3820b03218316
 claim:efac5a35e5fe7e10
+claim:efaca58894113d3e
 claim:efba326b2a0562e5
 claim:f0348e723b1cd0cf
 claim:f04fd2ddbd32f439
@@ -2853,6 +2861,7 @@ loc:13f7efab405c89c3
 loc:1415f770aba9f59d
 loc:142a5602e98824ff
 loc:146de0b0fea2565f
+loc:14707edfaa5d69ee
 loc:14d12ada7565a7d4
 loc:14ee0a13b7c7d0c6
 loc:154f1231dd3a656b
@@ -3438,6 +3447,7 @@ loc:625d287df8582767
 loc:6267b1db6fb4e485
 loc:6295c8b2ec5f07f2
 loc:629c7c7bcf5ef263
+loc:62bf7c1745dcb58b
 loc:62d5b3ad3905facc
 loc:62e63910191ddfc4
 loc:63847755cc53ad25
@@ -3809,6 +3819,7 @@ loc:9008c6a18d813b09
 loc:900c3aba987ad5da
 loc:900e5386894e3402
 loc:902d7f32e18f3719
+loc:908c808617d68f37
 loc:908ece247b261fbf
 loc:90e199983b7dd42b
 loc:91169a1906ec2d53
@@ -3913,6 +3924,7 @@ loc:9f86a16527655274
 loc:9fbbfc7ad9ff4b39
 loc:9fed67938a675619
 loc:a08583eb943b0a4b
+loc:a0ece5a458cc3a37
 loc:a0ee33aae44a59d2
 loc:a110a638cae87e99
 loc:a1243aba6a952a69
@@ -4433,6 +4445,7 @@ loc:e3a878dae4935df0
 loc:e3b0bf66a5a0581e
 loc:e3bebf8fe639f199
 loc:e3d1b062cee38031
+loc:e40b968fb37aeaf1
 loc:e41711c0bc416225
 loc:e4343e9a74a09b66
 loc:e45dfe1c4cc0fa5d
@@ -4478,6 +4491,7 @@ loc:ea1f84f94d4116c1
 loc:ea29c7f79e0e02bd
 loc:ea55a5a64b17f89e
 loc:ea605402c3d364dd
+loc:ea71a4290f0831ca
 loc:eab2db5ecc22769e
 loc:eae11a9a29f9886d
 loc:eaf08f41ee3931d7
@@ -4580,6 +4594,7 @@ loc:f6b43ac795f0986f
 loc:f70c848f0d5b50d0
 loc:f733a7d89ba06d03
 loc:f75d841b926bedb1
+loc:f75e6968d33a545d
 loc:f7771c9faa5b9259
 loc:f799e08322f2c5fa
 loc:f7d926b46df2b932
@@ -4744,7 +4759,11 @@ masala:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud
 masala:faraid.b178.tawaruth_kuffar_nikah_in_iddah
 masala:faraid.b178.tawaruth_nikah_al_habla_min_zawj
 masala:faraid.b178.tawaruth_nikah_al_habla_min_zina
+masala:faraid.b18.bay_al_tarika_idha_kana_ad_dayn_akthar_min_qimatiha
 masala:faraid.b18.father_share_with_female_child
+masala:faraid.b18.infisakh_al_aqd_bi_al_tahaluf_qabl_al_itq
+masala:faraid.b18.intiqal_malk_al_tarika_qabl_qada_ad_dayn
+masala:faraid.b18.mukatabat_as_saghir_wal_majnun
 masala:faraid.b18.umariyatan_mother_share
 masala:faraid.b182.divorce_three_before_consummation_in_illness
 masala:faraid.b182.inheritance_with_two_kinships
@@ -5752,7 +5771,15 @@ qawl:faraid.b178.tawaruth_nikah_al_habla_min_zina.other
 qawl:faraid.b178.tawaruth_nikah_al_habla_min_zina.other.2
 qawl:faraid.b178.tawaruth_nikah_al_habla_min_zina.other.3
 qawl:faraid.b178.tawaruth_nikah_al_habla_min_zina.shafii
+qawl:faraid.b18.bay_al_tarika_idha_kana_ad_dayn_akthar_min_qimatiha.shafii
+qawl:faraid.b18.bay_al_tarika_idha_kana_ad_dayn_akthar_min_qimatiha.shafii.2
 qawl:faraid.b18.father_share_with_female_child.other
+qawl:faraid.b18.infisakh_al_aqd_bi_al_tahaluf_qabl_al_itq.shafii
+qawl:faraid.b18.infisakh_al_aqd_bi_al_tahaluf_qabl_al_itq.shafii.2
+qawl:faraid.b18.intiqal_malk_al_tarika_qabl_qada_ad_dayn.other
+qawl:faraid.b18.intiqal_malk_al_tarika_qabl_qada_ad_dayn.shafii
+qawl:faraid.b18.mukatabat_as_saghir_wal_majnun.other
+qawl:faraid.b18.mukatabat_as_saghir_wal_majnun.other.2
 qawl:faraid.b18.umariyatan_mother_share.other.2
 qawl:faraid.b18.umariyatan_mother_share.other.3
 qawl:faraid.b18.umariyatan_mother_share.other.4
@@ -8674,6 +8701,10 @@ text:faraid.b178.tawaruth_nikah_al_habla_min_zina.q.ar
 text:faraid.b178.tawaruth_nikah_al_habla_min_zina.q.en
 text:faraid.b178.tawaruth_nikah_al_habla_min_zina.title.ar
 text:faraid.b178.tawaruth_nikah_al_habla_min_zina.title.en
+text:faraid.b18.bay_al_tarika_idha_kana_ad_dayn_akthar_min_qimatiha.q.ar
+text:faraid.b18.bay_al_tarika_idha_kana_ad_dayn_akthar_min_qimatiha.q.en
+text:faraid.b18.bay_al_tarika_idha_kana_ad_dayn_akthar_min_qimatiha.title.ar
+text:faraid.b18.bay_al_tarika_idha_kana_ad_dayn_akthar_min_qimatiha.title.en
 text:faraid.b18.father_share_with_female_child.q.ar
 text:faraid.b18.father_share_with_female_child.q.en
 text:faraid.b18.father_share_with_female_child.title.ar
@@ -8684,6 +8715,32 @@ text:faraid.b18.has_female_descendant.name.ar
 text:faraid.b18.has_female_descendant.name.en
 text:faraid.b18.has_male_descendant.name.ar
 text:faraid.b18.has_male_descendant.name.en
+text:faraid.b18.infisakh_al_aqd_bi_al_tahaluf_qabl_al_itq.q.ar
+text:faraid.b18.infisakh_al_aqd_bi_al_tahaluf_qabl_al_itq.q.en
+text:faraid.b18.infisakh_al_aqd_bi_al_tahaluf_qabl_al_itq.title.ar
+text:faraid.b18.infisakh_al_aqd_bi_al_tahaluf_qabl_al_itq.title.en
+text:faraid.b18.intiqal_malk_al_tarika_qabl_qada_ad_dayn.q.ar
+text:faraid.b18.intiqal_malk_al_tarika_qabl_qada_ad_dayn.q.en
+text:faraid.b18.intiqal_malk_al_tarika_qabl_qada_ad_dayn.title.ar
+text:faraid.b18.intiqal_malk_al_tarika_qabl_qada_ad_dayn.title.en
+text:faraid.b18.mawaqif_al_warith_wal_ghurama.name.ar
+text:faraid.b18.mawaqif_al_warith_wal_ghurama.name.en
+text:faraid.b18.mawaqif_al_warith_wal_ghurama.name.value.bazala_al_warith_al_qima.ar
+text:faraid.b18.mawaqif_al_warith_wal_ghurama.name.value.bazala_al_warith_al_qima.en
+text:faraid.b18.mawaqif_al_warith_wal_ghurama.name.value.lam_yabzul.ar
+text:faraid.b18.mawaqif_al_warith_wal_ghurama.name.value.lam_yabzul.en
+text:faraid.b18.mukatabat_as_saghir_wal_majnun.q.ar
+text:faraid.b18.mukatabat_as_saghir_wal_majnun.q.en
+text:faraid.b18.mukatabat_as_saghir_wal_majnun.title.ar
+text:faraid.b18.mukatabat_as_saghir_wal_majnun.title.en
+text:faraid.b18.qada_ad_dayn_hasal.name.ar
+text:faraid.b18.qada_ad_dayn_hasal.name.en
+text:faraid.b18.sifat_al_mukatab.name.ar
+text:faraid.b18.sifat_al_mukatab.name.en
+text:faraid.b18.sifat_al_mukatab.name.value.baligh_raqil.ar
+text:faraid.b18.sifat_al_mukatab.name.value.baligh_raqil.en
+text:faraid.b18.sifat_al_mukatab.name.value.saghir_aw_majnun.ar
+text:faraid.b18.sifat_al_mukatab.name.value.saghir_aw_majnun.en
 text:faraid.b18.spouse_type.name.ar
 text:faraid.b18.spouse_type.name.en
 text:faraid.b18.spouse_type.name.value.husband.ar
@@ -8694,6 +8751,12 @@ text:faraid.b18.umariyatan_mother_share.q.ar
 text:faraid.b18.umariyatan_mother_share.q.en
 text:faraid.b18.umariyatan_mother_share.title.ar
 text:faraid.b18.umariyatan_mother_share.title.en
+text:faraid.b18.waqt_at_tahaluf.name.ar
+text:faraid.b18.waqt_at_tahaluf.name.en
+text:faraid.b18.waqt_at_tahaluf.name.value.bad_al_itq.ar
+text:faraid.b18.waqt_at_tahaluf.name.value.bad_al_itq.en
+text:faraid.b18.waqt_at_tahaluf.name.value.qabl_al_itq.ar
+text:faraid.b18.waqt_at_tahaluf.name.value.qabl_al_itq.en
 text:faraid.b182.divorce_three_before_consummation_in_illness.q.ar
 text:faraid.b182.divorce_three_before_consummation_in_illness.q.en
 text:faraid.b182.divorce_three_before_consummation_in_illness.title.ar
@@ -13640,7 +13703,11 @@ var:faraid.b178.nikah_without_witnesses
 var:faraid.b18.has_children_or_siblings
 var:faraid.b18.has_female_descendant
 var:faraid.b18.has_male_descendant
+var:faraid.b18.mawaqif_al_warith_wal_ghurama
+var:faraid.b18.qada_ad_dayn_hasal
+var:faraid.b18.sifat_al_mukatab
 var:faraid.b18.spouse_type
+var:faraid.b18.waqt_at_tahaluf
 var:faraid.b182.divorced_thrice_before_consummation_in_death_sickness
 var:faraid.b182.has_two_valid_kinships
 var:faraid.b186.fi_marad_al_mawt
