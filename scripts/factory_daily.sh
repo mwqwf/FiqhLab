@@ -144,6 +144,8 @@ note "انتهى الاستخراج — قطع $X_SOURCE في $X_PACK: $parts"
 # (1أ) ما نقص من نصوص المتغيّرات (الاسمُ والقيم — INV-11) يُلحَق في الشوط نفسه، فلا يبقى الفحصُ أحمرَ
 #      حتى شوطٍ يدويّ (وقع 2026-10-25: ثمانيةُ متغيّراتٍ بلا اسم منعت القفلَ في شوطَي السلسلة 25 و26)
 run python -m fiqhlab_factory.repair values "$X_PACK"
+# D-193: الخلافُ داخل المذهب («وجهان/قولان/روايتان» في نصّ الصفحة) يُوسم آليّاً فلا يحمرّ حارسُ الاتّساق بلا علّة
+run python -m fiqhlab_factory.curate autorank "$X_PACK"
 # D-178: **السلسلة الذاتيّة** — الكتابُ التالي الذي بقيت له قطعٌ (الحاليُّ أوّلاً) يُكتب أسطرَ بيئةٍ في ملفٍّ
 #   مستثنىً من الإيداع، فيقرؤه سيرُ العمل ويُطلق الشوطَ التالي بنفسه ما دام عدّادُ السلسلة (`chain`) موجباً.
 #   ولا ملفَّ حين لا يبقى شيء، فتقف السلسلةُ من تلقائها. (الفرائض بلا مرشّحين فلا سلسلةَ لها.)
@@ -209,6 +211,8 @@ stall="$root/factory/store/raw/books.stall.json"
 stalled_before=""; [ -f "$stall" ] && stalled_before=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['leaves'])" "$stall" 2>/dev/null || echo "?")
 export FIQHLAB_B_HARD="${FIQHLAB_B_HARD:-960}"   # D-191: خطُّ الكتب يقرأ ميزانيتَه ليقف الاستخراجُ نظيفاً قبل القاطع
 timeout --signal=INT --kill-after=20 "$FIQHLAB_B_HARD" bash "$root/scripts/books_pipeline.sh" || note '⚠️ خطّ الكتب لم يكتمل (حصة أو مهلة) — يُستأنف'
+# D-193: كتبُ المذاهب تحكي الوجهين والقولين في كلّ باب — تُوسم آليّاً من نصّ الصفحة قبل الفحص
+for ap in ${FIQHLAB_CRITICAL_PACKS:-salah faraid}; do run python -m fiqhlab_factory.curate autorank "$ap"; done
 chain_env="$root/factory/store/raw/chain.env"; rm -f "$chain_env"
 # ⛔ D-187: علامةُ التعثّر من الشوط السابق **و** هذا الشوط = لا تقدّم في شوطين متتاليين ⇒ تقف السلسلةُ هنا (لا تُطلق تالياً)
 #    وتُسمّى العلّةُ في الخلاصة؛ من يستأنف يقرأ أسطرَ ✗ في «سجلّ الكتب» أدناه ثمّ يطلق `step=books` بعد الإصلاح.
