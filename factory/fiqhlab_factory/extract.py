@@ -17,6 +17,13 @@ D-202 · تقريرُ كتاب المذهب لمذهبه: مصدرٌ `madhhab_te
   (`VERIFY_TAQRIR_PROMPT`). وكلُّ مصدرٍ سواه موجّهاه بايتاً بايتاً كما كانا. والتكرارُ حتميّ (`attribution_key`):
   قولان على الموضع نفسه بالنسبة نفسها في المسألة نفسها قولٌ واحد، ومسألةٌ في نطاقٍ جديد كلُّ أقوالها قائمةٌ
   بموضعها ونسبتها في قطعةٍ سابقةٍ من المصدر نفسه لا تُكتب — والسجلّ في `qa/extract_duplicates.jsonl`.
+
+D-215 · كتبُ الاختيار: مصدرٌ دورُه `ikhtiyar` وليس `madhhab_text` (`is_ikhtiyar_source`، أوّلُها «زاد المعاد») يُلحق
+  بموجّه استخراجه، في الموضع نفسه، نصٌّ مشروط (`ikhtiyar_note`): جزمُ المؤلّف أو ترجيحُه بلا نسبةٍ إلى غيره قولٌ له،
+  وما ينقله عن «شيخنا/شيخ الإسلام» قولٌ لشيخه — كلاهما `other` بقائلٍ ثابتٍ ومعرّفِ عالِم من جدول الكتاب
+  (`IKHTIYAR_BOOKS`) لا من جواب النموذج (`ikhtiyar_holder` يطبّع أيَّ رسم)؛ ووصفُ هدي النبيّ ﷺ دليلٌ لا قول. ويُسأل
+  المدقّقُ عنهما سؤالَهما (`VERIFY_IKHTIYAR_PROMPT` في نداءٍ مستقلّ بعد أقوال النسبة). وكتابُ اختيارٍ بلا صوتٍ في
+  الجدول لا يُستخرج، وكلُّ مصدرٍ سواه موجّهاه بايتاً بايتاً كما كانا. ونطاقُ قطعه `ikhtiyar` (`IKHTIYAR_SCOPE`).
 """
 from __future__ import annotations
 
@@ -27,6 +34,7 @@ import os
 import re
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from .arabic import literal, normalize
@@ -114,6 +122,183 @@ VERIFY_TAQRIR_BATCH_PROMPT = """أنت مدقّق مستقل. أمامك مقت�
 أعد JSON فقط بهذا الشكل: {{"verdicts": [{{"id": "<معرّف البند>", "agree": true أو false, "condition_supported": true أو false أو null, "why": "سبب قصير"}}, …]}} — بندٌ لكلّ معرّف، بلا زيادة ولا نقص."""
 
 
+# ─── D-215: كتبُ الاختيار — جزمُ المؤلّف قولٌ له، ونقلُه عن شيخه قولٌ لشيخه ─────────────────────────────────────
+# «زاد المعاد» (D-210) كتابُ هديٍ واختيار لا كتابُ مذهب: يحكي ابنُ القيّم المذاهبَ ثمّ يجزم أو يرجّح بنفسه («والصواب…» ·
+# «قلت…»)، وينقل اختيارَ شيخه («قاله شيخنا»). والموجّهُ العامّ يلتقط الحكايةَ وحدها: قطعُه الاثنتان والعشرون به 144 قولاً في
+# 68 مسألة، صوتُ المؤلّف فيها 3 وصوتُ شيخه 8 بستّة رسوم («شيخنا» · «شيخنا (ابن تيمية)» · «أبو العباس بن تيمية» · «ابن تيمية»
+# · «شيخ الإسلام ابن تيمية» · «شيخ الإسلام ابن تيمية (شيخنا)»). والمذهبُ other دائماً: اختيارُ العالِم ليس مذهبَ أحد (INV-03 ·
+# D-135 §٣) فلا يتجاوز R2 (‏`trust.compute_rank`)، ولو عُدّ جزمُه تقريراً لصار «مذهبَ الحنابلة» R3 (D-210 §٥).
+IKHTIYAR_SCOPE = "ikhtiyar"
+# كتابُ الاختيار ⇐ اسمُه القصيرُ في قوس القائل، وصاحبُ الاختيار (مؤلّفُه: اسمُه القصير ومعرّفُ العالِم الذي اسمُه في السجلّ هو
+# `Source.author` — يحرسه الاختبار)، وشيخُه الذي يسمّيه «شيخنا» و«شيخ الإسلام» (أو لا شيخ).
+# والقائلُ الثابت «الاسم (الكتاب)» على سابقة D-207 «ابن تيمية (الاختيارات للبعلي)»: الاسمُ القصيرُ المشهور، والكتابُ في القوس
+# حكايةٌ تسمّي موضعَ النسبة (INV-03) — والشيخُ أحوجُ إليه: اختيارُه هنا بنقل تلميذه لا من كتابه — وقائلٌ واحدٌ لكلّ (عالِمٍ، كتاب)
+# تجتمع عليه رسومُه، فيرى حارسُ الاتّساق (‏`trust.consistency`) تناقضَه ويطابقه مفتاحُ التكرار (‏`attribution_key`).
+# ⛔ كتابُ اختيارٍ ليس هنا لا يُستخرج (`run`): بالموجّه العامّ يضيع صوتُ مؤلّفه، وقائلُه الثابت قرارٌ لا يُخمَّن
+#    («الاختيارات» للبعليّ صاحبُ الاختيار فيها ابنُ تيمية لا جامعُها — D-207).
+IKHTIYAR_BOOKS = {
+    "src:zad-al-maad": {"book": "زاد المعاد", "own": ("ابن القيّم", "alim:ibn-al-qayyim"),
+                        "shaykh": ("ابن تيمية", "alim:ibn-taymiyya")},
+}
+# رسومُ العالِم بعد `_core` (التطبيعُ، و«ابن» ⇐ «بن»): تُقبل وحدها، أو بعد لقبٍ من ألقاب مقامه
+ALIM_FORMS = {
+    "alim:ibn-al-qayyim": ("بن القيم", "بن قيم الجوزيه", "بن القيم الجوزيه", "شمس الدين بن القيم",
+                           "شمس الدين بن قيم الجوزيه", "ابو عبد الله بن القيم", "ابو عبد الله بن قيم الجوزيه",
+                           "محمد بن ابي بكر بن قيم الجوزيه"),
+    "alim:ibn-taymiyya": ("بن تيميه", "ابو العباس بن تيميه", "ابو العباس احمد بن تيميه", "احمد بن تيميه",
+                          "تقي الدين بن تيميه", "تقي الدين ابو العباس بن تيميه"),
+}
+# وما لا يُقبل إلا بعد لقب («شيخنا أبو العباس»): «أبو العباس» وحدها كنيةُ غيره أيضاً (ابنُ سُريجٍ الشافعيّ)
+ALIM_AFTER_TITLE = {"alim:ibn-taymiyya": ("ابو العباس", "تقي الدين", "تقي الدين ابو العباس")}
+# ألقابُ المقام: المؤلّفُ يسمّي نفسَه بلا اسم («قلت» · «المصنف»)، ويسمّي شيخَه «شيخنا» و«شيخ الإسلام».
+# ⛔ و«الشيخ» وحدها لا تُعدّ: هي في عُرف الحنابلة الموفّقُ ابنُ قدامة، فتبقى كما أعادها النموذج.
+OWN_TITLES = ("المولف", "المصنف", "صاحب الكتاب", "قلت")
+SHAYKH_TITLES = ("شيخنا", "شيخ الاسلام")
+
+
+@dataclass(frozen=True)
+class Voice:
+    """صوتٌ في كتاب اختيار (D-215): صاحبُ القول بقائلٍ ثابتٍ ومعرّفِ عالِم."""
+    role: str      # "own": المؤلّفُ نفسُه · "shaykh": شيخُه الذي ينقل عنه
+    name: str      # «ابن القيّم»
+    holder: str    # «ابن القيّم (زاد المعاد)» — القائلُ الثابت حرفاً
+    alim: str      # «alim:ibn-al-qayyim»
+    book: str      # «زاد المعاد»
+    author: str    # اسمُ صاحب الكتاب القصير (للموجّهين)
+    shaykh: str    # اسمُ شيخه القصير، أو ""
+
+
+def _book_voices(sid: str) -> dict[str, Voice]:
+    b = IKHTIYAR_BOOKS[sid]
+    (author, own_alim), (shaykh, shaykh_alim) = b["own"], b.get("shaykh") or ("", "")
+    out = {"own": Voice("own", author, f"{author} ({b['book']})", own_alim, b["book"], author, shaykh)}
+    if shaykh:
+        out["shaykh"] = Voice("shaykh", shaykh, f"{shaykh} ({b['book']})", shaykh_alim, b["book"], author, shaykh)
+    return out
+
+
+IKHTIYAR_VOICES = {sid: _book_voices(sid) for sid in IKHTIYAR_BOOKS}
+VOICE_OF_HOLDER = {v.holder: v for vs in IKHTIYAR_VOICES.values() for v in vs.values()}
+
+# النصُّ المشروط في موضع نصّ التقرير نفسِه (قبل سطر الجواب)، فالقالبُ لا يُمسّ حرفاً؛ ولا يكون المصدرُ كتابَ مذهبٍ واختيارٍ معاً
+IKHTIYAR_NOTE = """⭐ **هذا الكتابُ كتابُ اختيار** (‏ikhtiyar) لا كتابُ مذهب: مؤلّفُه {author} يحكي أقوالَ غيره ثم يجزم بحكمٍ أو يرجّحه بنفسه{shaykh_clause}. فاستثناءً من قيد «الحكاية قبل الدعوى» أعلاه، في هذا الكتاب وحده:
+- **جزمُ المؤلّف بحكمٍ أو ترجيحُه** بلا نسبةٍ إلى غيره («والصواب…» · «والصحيح…» · «قلت…» · «والذي نختاره…» · «وهذا أعدل الأقوال») قولٌ له: madhhab = "other"، وholder = "{own_holder}" بهذا اللفظ حرفاً.
+{shaykh_line}- ⛔ **وصفُ هدي النبيّ ﷺ وفعلِه** («كان يفعل…» · «لم يكن من هديه…» · «ولم يصحّ عنه…») دليلٌ لا قول: لا تكتبه قولاً إلا إن رتّب عليه المؤلّفُ حكماً جازماً بلفظه، والمقتطفُ حينئذٍ جملةُ الحكم نفسُها لا جملةُ الوصف.
+- وما يحكيه عن غيره (إمامٍ، أو مذهبٍ، أو صحابيٍّ، أو تلميذٍ، أو «الجمهور»، أو «قيل») يبقى على القيد أعلاه كما هو، ولا يحمل holder «{own_holder}»{shaykh_holder_or}.
+- والمقتطفُ حرفيٌّ منسوخٌ من النصّ كما في كلّ قول، وهو جملةُ الجزم أو النقل نفسُها.
+"""
+IKHTIYAR_SHAYKH_LINE = """- وما ينقله عن شيخه {shaykh} («شيخنا» · «شيخ الإسلام») قولٌ لشيخه: madhhab = "other"، وholder = "{shaykh_holder}" بهذا اللفظ حرفاً.
+"""
+
+VERIFY_IKHTIYAR_PROMPT = """أنت مدقّق مستقل. أمامك مقتطف حرفيّ من كتاب «{title}»، وهو كتابُ اختيار: يحكي فيه مؤلّفُه {author} أقوالَ غيره ويجزم بحكمٍ أو يرجّحه بنفسه{shaykh_clause}، ودعوى مبنيّةٌ عليه.
+المقتطف: «{excerpt}»
+الدعوى: {claim} في مسألة «{question}» أن الحكم: {hukm}.
+{cond}
+أجب عن سؤالين منفصلين:
+1. `agree`: هل **يقرّر** المقتطفُ هذا الحكمَ {voice} بلا نسبةٍ إلى غيره؟ (لا تشترط أن يسمّي المقتطفُ المؤلّفَ: المؤلّفُ يتكلّم بنفسه بلا تسمية.) وأجب false إن كان المقتطفُ وصفاً لهدي النبيّ ﷺ أو فعله لم يرتّب عليه المؤلّفُ حكماً جازماً، أو نسب الحكمَ إلى غير {who}، أو كان الحكمُ فيه غيرَ المذكور.
+2. `condition_supported`: هل يذكر المقتطف القيدَ المذكور أعلاه؟ (‏null إن لم يكن للقول قيد.)
+أعد JSON فقط: {{"agree": true أو false, "condition_supported": true أو false أو null, "why": "سبب قصير"}}"""
+
+VERIFY_IKHTIYAR_BATCH_PROMPT = """أنت مدقّق مستقل. أمامك مقتطفاتٌ حرفيّة من كتاب «{title}»، وهو كتابُ اختيار: يحكي فيه مؤلّفُه {author} أقوالَ غيره ويجزم بحكمٍ أو يرجّحه بنفسه{shaykh_clause}، في مسألة «{question}»، ولكلّ مقتطفٍ دعوى أن المؤلّف يختار به حكماً أو ينقله عن شيخه.
+لكلّ بندٍ أجب عن سؤالين منفصلين:
+- `agree`: هل **يقرّر** المقتطفُ الحكمَ المذكور كما تقول دعواه — اختياراً للمؤلّف نفسه (جزماً أو ترجيحاً) أو نقلاً عن شيخه — بلا نسبةٍ إلى غيره؟ (لا تشترط أن يسمّي المقتطفُ المؤلّف.) وأجب false إن كان وصفاً لهدي النبيّ ﷺ أو فعله لم يرتّب عليه المؤلّفُ حكماً جازماً، أو نسب الحكمَ إلى غير صاحب الدعوى (إمامٍ أو مذهبٍ أو صحابيٍّ أو «قيل»)، أو كان اختياراً للمؤلّف والدعوى تنسبه إلى شيخه أو العكس، أو كان الحكمُ فيه غيرَ المذكور.
+- `condition_supported`: هل يذكر المقتطف القيدَ المذكور؟ (‏null إن لم يكن للقول قيد.)
+البنود:
+{items}
+أعد JSON فقط بهذا الشكل: {{"verdicts": [{{"id": "<معرّف البند>", "agree": true أو false, "condition_supported": true أو false أو null, "why": "سبب قصير"}}, …]}} — بندٌ لكلّ معرّف، بلا زيادة ولا نقص."""
+
+
+def is_ikhtiyar_source(src) -> bool:
+    """كتابُ اختيار (D-215): دورُه `ikhtiyar` وليس `madhhab_text` — و«الإنصاف» كتابُ مذهبٍ فيه اختيار، فحكمُه التقرير (D-202)."""
+    roles = (src.get("role") or []) if isinstance(src, dict) else []
+    return "ikhtiyar" in roles and "madhhab_text" not in roles
+
+
+def ikhtiyar_voices(src) -> dict[str, Voice] | None:
+    """صوتا كتاب الاختيار (`{"own": …, "shaykh": …}`) أو None لغيره — فالموجّهان كما كانا حرفاً (D-215)."""
+    return IKHTIYAR_VOICES.get(src.get("id")) if is_ikhtiyar_source(src) else None
+
+
+_PARENS = re.compile(r"\([^)]*\)|\[[^\]]*\]")
+_HONORIFIC = re.compile(r"(?<![\w])(?:(?:رحمه|رحمهما|رحمهم) الله(?: تعالي)?|قدس الله (?:روحه|سره)(?: العزيز)?"
+                        r"|رضي الله عنه)(?![\w])")
+_MARKS = re.compile(r"[«»\"'“”:؛،,.!؟?]")
+_LEAD = re.compile(r"^(?:[وف]?(?:قال|قاله|ذكره|اختاره|اختيار|كما قال)|الامام|العلامه|الحافظ|الشيخ)\s+")
+
+
+def _core(holder) -> str:
+    """القائلُ بلا قوسٍ ولا ترحّمٍ ولا علامةٍ ولا صدرِ حكاية («قاله شيخنا» ⇐ «شيخنا»)، و«ابن» ⇐ «بن» («أبو العباس بن تيمية»)."""
+    h = normalize(holder) if isinstance(holder, str) else ""
+    h = _MARKS.sub(" ", _HONORIFIC.sub(" ", _PARENS.sub(" ", h)))
+    h = re.sub(r"(?<![\w])ابن(?![\w])", "بن", h)
+    h = re.sub(r"\s+", " ", h).strip()
+    while m := _LEAD.match(h):
+        h = h[m.end():]
+    return h
+
+
+def _titled(h: str, titles: tuple[str, ...]) -> tuple[str, bool]:
+    """ينزع من صدر القائل ألقابَ المقام ما تتابعت («شيخنا شيخ الإسلام…»)، ويقول هل نزع شيئاً."""
+    titled = False
+    while t := next((t for t in titles if h == t or h.startswith(t + " ")), None):
+        h, titled = h[len(t):].strip(), True
+    return h, titled
+
+
+def ikhtiyar_holder(holder, voices: dict[str, Voice] | None) -> Voice | None:
+    """صوتُ القائل في كتاب الاختيار بأيّ رسمٍ أعاده النموذج (D-215، على منوال `is_taqrir_holder`)، أو None.
+
+    المؤلّفُ: اسمُه بأيّ رسم («ابن القيم» · «ابن قيم الجوزية» · «ابنُ القيِّم») أو لقبُه («المصنف» · «المؤلف» · «قلت» ·
+    «صاحب زاد المعاد»)؛ وشيخُه: «شيخنا» و«شيخ الإسلام» وحدهما أو مع اسمه، واسمُه («ابن تيمية» · «أبو العباس بن تيمية»).
+    ⛔ وما سوى ذلك يبقى كما أعاده النموذج: «شيخنا أبو الحجاج المزي» · «شيخ الإسلام الهروي» · «أبو العباس» وحدها (ابنُ سريج)
+    · «الشيخ» وحدها · وقائلان معاً («ابن القيم وشيخه»)."""
+    if not voices:
+        return None
+    h = _core(holder)
+    for cand in (h, h[1:] if h.startswith("و") else ""):   # «وشيخنا»: واوُ العطف
+        if not cand:
+            continue
+        for v in voices.values():
+            titles = OWN_TITLES + (f"صاحب {normalize(v.book)}",) if v.role == "own" else SHAYKH_TITLES
+            rest, titled = _titled(cand, titles)
+            if (titled and not rest) or rest in ALIM_FORMS.get(v.alim, ()) \
+                    or (titled and rest in ALIM_AFTER_TITLE.get(v.alim, ())):
+                return v
+    return None
+
+
+def voice_of(holder, voices: dict[str, Voice] | None) -> Voice | None:
+    """صوتُ القائل الثابت **حرفاً** في هذا الكتاب: بعد تطبيع `run` (وفي بند الطابور الذي يقرؤه الإصلاحُ وإعادةُ الاستخراج)."""
+    return next((v for v in (voices or {}).values() if v.holder == holder), None)
+
+
+def _shaykh_clause(v: Voice) -> str:
+    return f"، وينقل اختياراتِ شيخه {v.shaykh}" if v.shaykh else ""
+
+
+def ikhtiyar_note(voices: dict[str, Voice]) -> str:
+    """نصُّ كتاب الاختيار في موجّه الاستخراج بصوتيه الثابتين (D-215)."""
+    own, sh = voices["own"], voices.get("shaykh")
+    return IKHTIYAR_NOTE.format(
+        author=own.author, shaykh_clause=_shaykh_clause(own), own_holder=own.holder,
+        shaykh_line=IKHTIYAR_SHAYKH_LINE.format(shaykh=sh.name, shaykh_holder=sh.holder) if sh else "",
+        shaykh_holder_or=f" ولا «{sh.holder}»" if sh else "")
+
+
+def _voice_claim(v: Voice) -> str:
+    """الدعوى كما تُعرض على المدقّق: اختيارُ المؤلّف أو نقلُه عن شيخه."""
+    return f"يختار المؤلّفُ ({v.name})" if v.role == "own" else f"ينقل المؤلّفُ عن شيخه ({v.name})"
+
+
+def _voice_terms(v: Voice) -> tuple[str, str]:
+    """(صفةُ التقرير المسؤول عنه، ومَن لا يُنسب الحكمُ إلى غيره) لصوت القول."""
+    if v.role == "own":
+        return ("اختياراً للمؤلّف نفسه — جزماً أو ترجيحاً —",
+                "المؤلّف نفسه (" + ("شيخِه أو " if v.shaykh else "") + "إمامٍ أو مذهبٍ أو صحابيٍّ أو «قيل»)")
+    return (f"نقلاً عن شيخ المؤلّف ({v.name}: «شيخنا» أو «شيخ الإسلام») قولاً له",
+            "شيخه (المؤلّفِ نفسِه أو إمامٍ أو مذهبٍ أو صحابيٍّ أو «قيل»)")
+
+
 def taqrir_madhhab(src: dict | None) -> str:
     """مذهبُ التقرير للمصدر، أو "" (D-202): `madhhab_text` بمذهبٍ معيَّن **وليس كتابَ مقارنة**.
 
@@ -131,22 +316,34 @@ def is_taqrir_holder(holder) -> bool:
     return isinstance(holder, str) and normalize(holder).startswith(normalize("تقرير المؤلف"))
 
 
-def extract_prompt(*, title: str, text: str, taqrir: str = "") -> str:
-    """موجّهُ الاستخراج: القالبُ كما هو حرفاً، ويُدرج فيه نصُّ التقرير لمصدرٍ مذهبيٍّ وحده (D-202)."""
+def extract_prompt(*, title: str, text: str, taqrir: str = "", ikhtiyar: dict[str, Voice] | None = None) -> str:
+    """موجّهُ الاستخراج: القالبُ كما هو حرفاً، ويُدرج فيه نصُّ التقرير لمصدرٍ مذهبيٍّ وحده (D-202)، أو نصُّ كتاب
+    الاختيار بصوتيه لكتاب اختيارٍ وحده (D-215) — في الموضع نفسِه قبل سطر الجواب."""
     template = EXTRACT_PROMPT
+    note = ""
     if taqrir:
         note = TAQRIR_NOTE.format(ar=MADHHAB_AR[taqrir], code=taqrir, holder=TAQRIR_HOLDER)
+    elif ikhtiyar:
+        note = ikhtiyar_note(ikhtiyar)
+    if note:
         template = template.replace(TAQRIR_ANCHOR, note.replace("{", "{{").replace("}", "}}") + TAQRIR_ANCHOR, 1)
     return template.format(title=title, madhhabs="|".join(MADHHABS), hukms="|".join(HUKMS),
                            sababs="|".join(SABABS), text=text)
 
 
 def verify_prompt(*, title: str, excerpt: str, who: str, question: str, hukm: str, cond: str,
-                  taqrir: str = "") -> str:
-    """سؤالُ المدقّق عن قولٍ واحد: النسبةُ (‏`VERIFY_PROMPT` كما هو) أو التقريرُ الجازم لقول التقرير (D-202)."""
+                  taqrir: str = "", ikhtiyar: str = "") -> str:
+    """سؤالُ المدقّق عن قولٍ واحد: النسبةُ (‏`VERIFY_PROMPT` كما هو)، أو التقريرُ الجازم لقول التقرير (D-202)، أو اختيارُ
+    المؤلّف ونقلُه عن شيخه لقولٍ قائلُه صوتٌ ثابتٌ في كتاب اختيار (`ikhtiyar` = القائلُ الثابت، D-215)."""
     if taqrir:
         return VERIFY_TAQRIR_PROMPT.format(title=title, ar=MADHHAB_AR[taqrir], excerpt=excerpt, question=question,
                                            hukm=hukm, cond=cond)
+    if ikhtiyar:
+        v = VOICE_OF_HOLDER[ikhtiyar]
+        voice, owner = _voice_terms(v)
+        return VERIFY_IKHTIYAR_PROMPT.format(title=title, author=v.author, shaykh_clause=_shaykh_clause(v),
+                                             excerpt=excerpt, claim=_voice_claim(v), question=question, hukm=hukm,
+                                             cond=cond, voice=voice, who=owner)
     return VERIFY_PROMPT.format(title=title, excerpt=excerpt, who=who, question=question, hukm=hukm, cond=cond)
 
 
@@ -154,23 +351,29 @@ def batch_verdicts(ver, *, title: str, question: str, items: list[dict], tag: st
     """أحكامُ المحقّق على أقوال مسألةٍ في نداءٍ واحد: {معرّف: (الحكم، النموذج)}. ما غاب من الجواب لا يُخمَّن.
 
     D-202: أقوالُ التقرير (‏`taqrir` في البند) تُسأل سؤالَها في نداءٍ مستقلّ بعد أقوال النسبة، فلا يتغيّر نداءٌ
-    لمسألةٍ لا تقرير فيها (كلُّ ما سوى كتب المذاهب)."""
+    لمسألةٍ لا تقرير فيها (كلُّ ما سوى كتب المذاهب). D-215: وأقوالُ صوتَي كتاب الاختيار (‏`ikhtiyar` في البند: القائلُ
+    الثابت) في نداءٍ مستقلٍّ كذلك بعد أقوال النسبة — فلا يتغيّر نداءٌ لمسألةٍ بلا صوتٍ منهما."""
     out: dict[str, tuple[dict, str]] = {}
-    for group in ([it for it in items if not it.get("taqrir")], [it for it in items if it.get("taqrir")]):
+    for group in ([it for it in items if not it.get("taqrir") and not it.get("ikhtiyar")],
+                  [it for it in items if it.get("taqrir")],
+                  [it for it in items if it.get("ikhtiyar") and not it.get("taqrir")]):
         out.update(_group_verdicts(ver, title=title, question=question, items=group))
     return out
 
 
 def _group_verdicts(ver, *, title: str, question: str, items: list[dict]) -> dict[str, tuple[dict, str]]:
-    """المسارُ القديم حرفاً لمجموعةٍ من صنفٍ واحد (نسبةٍ أو تقرير)."""
+    """المسارُ القديم حرفاً لمجموعةٍ من صنفٍ واحد (نسبةٍ أو تقريرٍ أو صوتِ كتاب اختيار)."""
     if not items:
         return {}
     taq = items[0].get("taqrir") or ""
-    single_tag = "verify-taqrir" if taq else "verify"
+    ikh = "" if taq else (items[0].get("ikhtiyar") or "")
+    single_tag = "verify-taqrir" if taq else "verify-ikhtiyar" if ikh else "verify"
 
     def single(it: dict) -> tuple[dict, str]:
         return ver.ask(verify_prompt(title=title, excerpt=it["shown"], who=it["who"], question=question,
-                                     hukm=it["hukm"], cond=it["cond_line"], taqrir=taq), tag=f"{single_tag}:{it['qid']}")
+                                     hukm=it["hukm"], cond=it["cond_line"], taqrir=taq,
+                                     ikhtiyar=(it.get("ikhtiyar") or "") if ikh else ""),
+                       tag=f"{single_tag}:{it['qid']}")
 
     if len(items) == 1:
         it = items[0]
@@ -181,6 +384,13 @@ def _group_verdicts(ver, *, title: str, question: str, items: list[dict]) -> dic
                             f"{it['hukm']}. {it['cond_line']}" for it in items)
         batch_prompt = VERIFY_TAQRIR_BATCH_PROMPT.format(title=title, ar=MADHHAB_AR[taq], question=question, items=listed)
         batch_tag = f"verify-taqrir-batch:{items[0]['qid'].rsplit('.', 1)[0]}"
+    elif ikh:
+        v0 = VOICE_OF_HOLDER[ikh]
+        listed = "\n".join(f"[{it['qid']}] المقتطف: «{it['shown']}» — الدعوى: {_voice_claim(VOICE_OF_HOLDER[it['ikhtiyar']])} "
+                            f"أن الحكم: {it['hukm']}. {it['cond_line']}" for it in items)
+        batch_prompt = VERIFY_IKHTIYAR_BATCH_PROMPT.format(title=title, author=v0.author, shaykh_clause=_shaykh_clause(v0),
+                                                           question=question, items=listed)
+        batch_tag = f"verify-ikhtiyar-batch:{items[0]['qid'].rsplit('.', 1)[0]}"
     else:
         listed = "\n".join(f"[{it['qid']}] المقتطف: «{it['shown']}» — الدعوى: ينسب الكتاب إلى «{it['who']}» أن الحكم: "
                             f"{it['hukm']}. {it['cond_line']}" for it in items)
@@ -407,6 +617,10 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                if ln.strip() and json.loads(ln)["id"] == source_id)
     title = src["title"]
     taq = taqrir_madhhab(src)   # D-202: "" لكلّ مصدرٍ غير مذهبيّ ⇒ الموجّهان كما كانا حرفاً
+    ikh = ikhtiyar_voices(src)  # D-215: صوتا كتاب الاختيار، وNone لكلّ مصدرٍ سواه ⇒ الموجّهان كما كانا حرفاً
+    if is_ikhtiyar_source(src) and not ikh:
+        raise SystemExit(f"⛔ {source_id} كتابُ اختيار بلا صوتٍ ثابتٍ في `extract.IKHTIYAR_BOOKS`: بالموجّه العامّ يضيع صوتُ "
+                         "مؤلّفه ونقلُه عن شيخه — يُضاف قائلاه الثابتان وعالِماهما قراراً قبل استخراجه (D-215)")
     pages: dict[int, list[dict]] = {}
     for s in segs:
         pages.setdefault(s["page"], []).append(s)
@@ -419,6 +633,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
     dup_log = ROOT / "qa" / DUPLICATES_LOG
     # D-202: الأقوالُ القائمة من هذا المصدر في هذه الحزمة (قطعُ النطاقات الأخرى) — فارغٌ في الاستخراج الأوّل
     existing = existing_attributions(out_dir, source_id)
+    aliases = voice_aliases(existing, ikh)   # D-215: فارغٌ لكلّ مصدرٍ ليس كتابَ اختيار
     stats = {"masail": 0, "aqwal": 0, "snapped": 0, "rejected_excerpt": 0, "agreed": 0, "disputed": 0}
     # EXTRACT_SHARD="i/n": هذه العملية تأخذ القطع التي ترتيبها ≡ i (mod n) — للتوازي بلا تداخل
     shard, shards = (int(x) for x in os.environ.get("EXTRACT_SHARD", "0/1").split("/"))
@@ -444,7 +659,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
         rq = chunk_review.append
         text = "\n\n".join(f"[صفحة {p}]\n" + "\n".join(s["text"] for s in pages[p]) for p in chunk)
         page_text = {p: "\n".join(s["text"] for s in pages[p]) for p in chunk}
-        draft, model = ext.ask(extract_prompt(title=title, text=text, taqrir=taq), tag=f"extract:{part}")
+        draft, model = ext.ask(extract_prompt(title=title, text=text, taqrir=taq, ikhtiyar=ikh), tag=f"extract:{part}")
         rows: list[dict] = []
         masail = draft.get("masail", []) if isinstance(draft, dict) else draft if isinstance(draft, list) else []
         # ⛔ التصادمُ داخل القطعة (قِيس 2026-09-29): `dedupe` يُبقي أوّلَ الكيانين بالمعرّف نفسه ويُسقط
@@ -469,6 +684,10 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
             for q in drafts:
                 if taq and is_taqrir_holder(q.get("holder")):
                     q["madhhab"], q["holder"] = taq, TAQRIR_HOLDER
+                elif ikh and (heard := ikhtiyar_holder(q.get("holder"), ikh)):
+                    # D-215: صوتُ المؤلّف أو شيخه بأيّ رسم ⇐ قائلُه الثابت ومذهبُه other من جدول الكتاب لا من جواب النموذج
+                    #   (قبل اللصق ومفتاح التكرار وبنود الطابور، فيقرأ الإصلاحُ وإعادةُ الاستخراج القائلَ الثابت حرفاً)
+                    q["madhhab"], q["holder"] = "other", heard.holder
             drafts.sort(key=lambda q: q.get("holder") == TAQRIR_HOLDER)
             snaps: dict[int, tuple[int, str] | None] = {}
             keys: dict[int, tuple] = {}
@@ -491,6 +710,9 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                     first[key] = i
             live = [i for i in snaps if i not in twin]
             known = {i: existing[keys[i]] for i in live if i in keys and keys[i] in existing}
+            # D-215: قولٌ قائمٌ بالموضع والحكم والقيد أنفسها قائلُه رسمٌ آخرُ لصوتٍ ثابت («شيخنا» في قطعةٍ بالموجّه العامّ)
+            #   ليس «قائماً» — القائلُ الثابت قراءةٌ أصحّ فتُكتب المسألة — لكنّ المسألةَ مرشّحةٌ للدمج به (‏`renamed`)
+            renamed = {i: aliases[keys[i]] for i in live if i in keys and i not in known and keys[i] in aliases}
             if live and len(known) == len(live):
                 stats["known_masail"] = stats.get("known_masail", 0) + 1
                 append(dup_log, {"why": "مسألةٌ أقوالُها كلُّها قائمةٌ بموضعها ونسبتها — لم تُكتب (D-202)",
@@ -559,9 +781,12 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                     else:
                         rq({"why": SABAB_REJECTED, "masala": mid, "excerpt": shown_sb,
                                         "type": sb["type"], "verifier": sv, "model": svm})
-            if known:   # (ب) قراءةٌ جديدةٌ لمسألةٍ قائمة أتت بجديد: تُكتب كاملةً وتُسجَّل مرشّحةً للدمج
+            if known or renamed:   # (ب) قراءةٌ جديدةٌ لمسألةٍ قائمة أتت بجديد: تُكتب كاملةً وتُسجَّل مرشّحةً للدمج
                 append(dup_log, {"why": "مسألةٌ في نطاقٍ جديد تشارك مسألةً قائمةً مواضعَ أقوالها — مرشّحةٌ للدمج (D-202)",
-                                 "run": part, "masala": mid, "existing": sorted({v for v in known.values()})})
+                                 "run": part, "masala": mid,
+                                 "existing": sorted({v for v in known.values()} | {v for v in renamed.values()}),
+                                 # D-215: القائمُ الذي قائلُه رسمٌ لصوتٍ ثابت صار بقائله الثابت هنا — يُقاعَد بعد الدمج
+                                 **({"renamed": sorted({v for v in renamed.values()})} if renamed else {})})
             seen: dict[str, int] = {}
             pending: list[dict] = []
             for i, q in enumerate(drafts):
@@ -603,11 +828,16 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 # القيد يُعرض بألفاظ المسألة لا بلغة الآلة، ويُسأل عنه **منفصلاً** عن النسبة:
                 # خلطُهما كان يُنتج اعتراضاً على دعوى النسبة لأن المقتطف لم يذكر شرطاً مصاغاً JSON.
                 cond_ar = arabic_condition(cond, q.get("conditions"), m.get("variables") or [])
+                # D-215: صوتُ كتاب الاختيار (القائلُ الثابت بعد التطبيع أعلاه) يُسأل عنه المدقّقُ سؤالَه ويُكتب بمعرّف عالِمه
+                voice = voice_of(q.get("holder"), ikh) if madhhab == "other" else None
+                if voice:
+                    stats["ikhtiyar"] = stats.get("ikhtiyar", 0) + 1
                 pending.append({"qid": qid, "mid": mid, "madhhab": madhhab, "holder": q.get("holder") or "",
                                 "hukm": hukm, "cond": cond, "excerpt": excerpt, "page": page, "seg": seg,
                                 "shown": shown, "who": who,
                                 # D-202: قولُ التقرير يُسأل عنه المدقّقُ سؤالَه (الجزم بلا نسبةٍ إلى غير المذهب)
                                 "taqrir": taq if taq and madhhab == taq and q.get("holder") == TAQRIR_HOLDER else "",
+                                "ikhtiyar": voice.holder if voice else "", "alim_id": voice.alim if voice else None,
                                 "cond_line": (f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")})
             # أقوالُ المسألة في نداءٍ واحد (وما غاب حكمُه يُسأل عنه وحده)
             verdicts = batch_verdicts(ver, title=title, question=m.get("question_ar", ""), items=pending,
@@ -622,7 +852,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 rows += claim_rows(qid=it["qid"], mid=it["mid"], madhhab=it["madhhab"], holder=it["holder"],
                                    hukm=it["hukm"], cond=it["cond"], excerpt=it["excerpt"], page=it["page"],
                                    seg=it["seg"], source_id=source_id, model=model, run=part, vmodel=vmodel,
-                                   verdict=verdict)
+                                   verdict=verdict, alim_id=it["alim_id"])
                 if not agree:
                     rq({"why": "النموذج الثاني لم يوافق", "qawl": it["qid"], "excerpt": it["shown"],
                                     "verifier": verdict, "model": vmodel})
@@ -713,8 +943,11 @@ def texts(owner: str, key: str, kind: str, ar: str, en: str) -> list[dict]:
 def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond: dict,
                excerpt: str, page: int, seg: dict, source_id: str,
                model: str, run: str, vmodel: str, verdict: dict | None,
-               table_scope: str | None = None, version: str = "m3.v1") -> list[dict]:
+               table_scope: str | None = None, version: str = "m3.v1", alim_id: str | None = None) -> list[dict]:
     """صفوفُ القول الواحد بعد تحقّقه: موضعٌ ودعوى وقولٌ وجدولُ قرارٍ عند الموافقة.
+
+    ‏`alim_id` (D-215): العالِمُ صاحبُ القول بمعرّفه لصوتَي كتاب الاختيار (المخطط يقرّه منذ D-135)؛ وبلاه — كلُّ ما سواهما —
+    صفُّ القول كما كان حرفاً.
 
     ⛔ **الرتبة تُكتب هنا وحدها** لكل مسارات المصنع (استخراجٌ وإصلاحٌ وإعادةُ استخراج):
     R1 عند موافقة المدقّق وR0 عند نزاعه، والدعوى `active` أو `disputed`. وكان هذا
@@ -743,7 +976,8 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
                       **({"condition_supported": cond_ok} if isinstance(cond_ok, bool) else {})},
          "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"},
         {"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab,
-         **({"holder": holder} if holder else {}), "rank_in_madhhab": "unknown",
+         **({"holder": holder} if holder else {}), **({"alim_id": alim_id} if alim_id else {}),
+         "rank_in_madhhab": "unknown",
          "ruling": {"hukm": hukm, "conditions": cond}, "trust": "R1" if agree else "R0",
          "claims": [cid]},
     ]
@@ -804,6 +1038,19 @@ def existing_attributions(out_dir: Path, source_id: str) -> dict[tuple, tuple[st
                                       ruling.get("conditions"))
                 if key:
                     out.setdefault(key, (q["id"], q["masala_id"]))
+    return out
+
+
+def voice_aliases(existing: dict[tuple, tuple[str, str]], voices: dict[str, Voice] | None) -> dict[tuple, tuple[str, str]]:
+    """مفاتيحُ الأقوال القائمة (`existing_attributions`) التي قائلُها رسمٌ آخرُ لصوتٍ ثابت، بقائله الثابت (D-215).
+
+    قطعُ الموجّه العامّ كتبت «شيخنا» و«شيخ الإسلام ابن تيمية»… قائلين؛ والقراءةُ بالنطاق الجديد تكتب «ابن تيمية (زاد المعاد)».
+    فلا يُعدّ القديمُ «قائماً» (لو عُدّ لما كُتب القائلُ الثابت أبداً وبقي القائلُ الذي لا يُعرف)، بل تُسجَّل مسألتُه مرشّحةً
+    للدمج بالجديدة — ولا يُمسّ القديم (INV-08)."""
+    out: dict[tuple, tuple[str, str]] = {}
+    for (lid, madhhab, hukm, holder, shape), val in existing.items():
+        if madhhab == "other" and (v := ikhtiyar_holder(holder, voices)) and normalize(v.holder) != holder:
+            out.setdefault((lid, "other", hukm, normalize(v.holder), shape), val)
     return out
 
 
