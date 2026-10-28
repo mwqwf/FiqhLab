@@ -241,6 +241,7 @@ claim:1123419b1c164708
 claim:112a305e744f9752
 claim:11387df0ced9790a
 claim:113d3659d0bc640d
+claim:114dd17f44211c02
 claim:115ea4bc9c42a8d2
 claim:116b31c6ce14a920
 claim:118ce235c833f022
@@ -926,6 +927,7 @@ claim:41650786f275b4c5
 claim:4167ae5992bcbc95
 claim:4199f84abb375c2a
 claim:41a02f957f8c32b7
+claim:41a7d349bf31e7fa
 claim:41ab98c3128e9ddf
 claim:41b8492cf3d4adec
 claim:41c02e4b437b69d2
@@ -993,6 +995,7 @@ claim:462f9c5a439cfc09
 claim:464b8078c87fd5b3
 claim:46564e6a3d0caece
 claim:465988d9a888bbd9
+claim:4660e9cd3ed68dba
 claim:4665f7fcc5fae1e8
 claim:466836a41d762f93
 claim:4678699e33ac10ac
@@ -1330,6 +1333,7 @@ claim:5d309e7456acb4ee
 claim:5d36a8aa7085b6f8
 claim:5d3d0e637bbf7900
 claim:5d41ea3539276067
+claim:5d637a37fe3cd95d
 claim:5d8dc6f1a6ea3171
 claim:5d9cd94e4aa592b0
 claim:5dae2d00aabde37b
@@ -1619,6 +1623,7 @@ claim:71c7131e6db0262b
 claim:71d97ad4f1a64925
 claim:71dc21f8a2de8bc0
 claim:71e367b0ed4d8fb9
+claim:71e4e037ba4017cd
 claim:71ec2f3e0bf0313f
 claim:7219232faac0717e
 claim:72473a9ad9afb69e
@@ -2244,6 +2249,7 @@ claim:9e44b598a2a433c8
 claim:9e510997bfb02992
 claim:9e51fb494f2d5c4d
 claim:9e5266253fbe3b34
+claim:9e53dc9bede8a6b8
 claim:9e5c08a6078cc4dd
 claim:9e62ffb816792ebf
 claim:9e7b96fccf54ed08
@@ -2936,6 +2942,7 @@ claim:cbecc340347263f7
 claim:cbf5bd31027ab5ff
 claim:cc2229b4f8008be3
 claim:cc268c4086c37066
+claim:cc40adeb9c59549c
 claim:cc464285f954ed1f
 claim:cc74242032466b9a
 claim:cc797e3915cf310d
@@ -3219,6 +3226,7 @@ claim:e01ff7e6c783a2ed
 claim:e0237a43f48487a8
 claim:e03118fc55abbd5a
 claim:e033317ba8db4b29
+claim:e037e836d816261b
 claim:e04733dd72680943
 claim:e04b534194bedeea
 claim:e05b59e7059c7e2d
@@ -3343,6 +3351,7 @@ claim:e8b3a1f05cacf355
 claim:e8b838998021a0d7
 claim:e8c8fb9cad30ae19
 claim:e8dc05969d9ea4c9
+claim:e8dd7f8206b637de
 claim:e8f276b1c381302b
 claim:e8f588154f294d59
 claim:e9004035d527d7be
@@ -3887,6 +3896,7 @@ loc:0e25da5c292f3d85
 loc:0e2daad3b393af58
 loc:0e2ee5d0770bc499
 loc:0e40bd071499564a
+loc:0e7d49e8318c5902
 loc:0e8d2e3a58afe4df
 loc:0e90a794707d9a68
 loc:0e9f303b2e8caadd
@@ -5007,6 +5017,7 @@ loc:76cf12c402c19134
 loc:76d19f29fa35f699
 loc:76d2e2016627f45e
 loc:76ecae930de84339
+loc:76ef429a36adcd9b
 loc:76f75aa0bf651ec1
 loc:76fb714dfffc5830
 loc:76fbb49501bfe8aa
@@ -5049,6 +5060,7 @@ loc:79924fb71ea35d28
 loc:79b1b1a48c126378
 loc:79be0ebdfedc39b0
 loc:79ebeae3b4d5c9b0
+loc:7a0384abc9cf676c
 loc:7a13f20d19e3b81e
 loc:7a18d69737466f50
 loc:7a32c1d4ee24e077
@@ -5056,6 +5068,7 @@ loc:7a4631c325aa0c34
 loc:7a4e4934fa83ebc5
 loc:7a539e03483a315c
 loc:7a648c33911654e0
+loc:7a682787120cef02
 loc:7a689728111327f6
 loc:7a78c37c2bcd47eb
 loc:7a7d86f7a0de280f
@@ -5226,6 +5239,7 @@ loc:89a11b0ce3308495
 loc:89b08cbd8479fb2a
 loc:89bc68700ec9a793
 loc:89c5869721c092d3
+loc:89eff1478faafda4
 loc:89f40869f878a422
 loc:89f822eb888b89eb
 loc:8a279f92b4e226a8
@@ -5241,6 +5255,7 @@ loc:8abe043bf62bdf3e
 loc:8abe0856cfbbeb21
 loc:8b1a1da336b39f72
 loc:8b209ab5c66354e9
+loc:8b3be1a1f1b095bd
 loc:8b5fc5b43ea13ee3
 loc:8b71e8ff3c78d521
 loc:8b8d0e93638b5455
@@ -5357,6 +5372,7 @@ loc:956c193dfb3d008c
 loc:956d4cf96c97382a
 loc:9589b92ff1675f01
 loc:95a408729e9078e7
+loc:95b3de591f1d0f0b
 loc:95d5df048562851c
 loc:96535bbf31cd1b25
 loc:967618992a93d95a
@@ -7567,6 +7583,10 @@ masala:salah.b66najas.masah_najasah_place
 masala:salah.b66najas.nadh_najasah
 masala:salah.b68.nahnahah_in_salah
 masala:salah.b68.qunut_fajr
+masala:salah.b68ikhtiyar.ishara_fi_salah
+masala:salah.b68ikhtiyar.jahr_bi_dhikr_liltaleem
+masala:salah.b68ikhtiyar.nahnahah_fi_salah
+masala:salah.b68ikhtiyar.qunut_fajr_ratib
 masala:salah.b68najas.ghasl_najasa_number_of_washes
 masala:salah.b68najas.istijmar_number_of_stones
 masala:salah.b68najas.istiqbal_qibla_qada_haja
@@ -10464,6 +10484,15 @@ qawl:salah.b68.nahnahah_in_salah.hanbali
 qawl:salah.b68.qunut_fajr.other
 qawl:salah.b68.qunut_fajr.other.2
 qawl:salah.b68.qunut_fajr.other.3
+qawl:salah.b68ikhtiyar.ishara_fi_salah.other
+qawl:salah.b68ikhtiyar.ishara_fi_salah.other.2
+qawl:salah.b68ikhtiyar.jahr_bi_dhikr_liltaleem.other
+qawl:salah.b68ikhtiyar.nahnahah_fi_salah.hanbali
+qawl:salah.b68ikhtiyar.nahnahah_fi_salah.other
+qawl:salah.b68ikhtiyar.qunut_fajr_ratib.other
+qawl:salah.b68ikhtiyar.qunut_fajr_ratib.other.2
+qawl:salah.b68ikhtiyar.qunut_fajr_ratib.other.3
+qawl:salah.b68ikhtiyar.qunut_fajr_ratib.other.4
 qawl:salah.b68najas.ghasl_najasa_number_of_washes.hanafi
 qawl:salah.b68najas.ghasl_najasa_number_of_washes.hanbali
 qawl:salah.b68najas.ghasl_najasa_number_of_washes.maliki
@@ -19446,6 +19475,30 @@ text:salah.b68.qunut_fajr.q.ar
 text:salah.b68.qunut_fajr.q.en
 text:salah.b68.qunut_fajr.title.ar
 text:salah.b68.qunut_fajr.title.en
+text:salah.b68ikhtiyar.ishara_fi_salah.q.ar
+text:salah.b68ikhtiyar.ishara_fi_salah.q.en
+text:salah.b68ikhtiyar.ishara_fi_salah.title.ar
+text:salah.b68ikhtiyar.ishara_fi_salah.title.en
+text:salah.b68ikhtiyar.jahr_bi_dhikr_liltaleem.q.ar
+text:salah.b68ikhtiyar.jahr_bi_dhikr_liltaleem.q.en
+text:salah.b68ikhtiyar.jahr_bi_dhikr_liltaleem.title.ar
+text:salah.b68ikhtiyar.jahr_bi_dhikr_liltaleem.title.en
+text:salah.b68ikhtiyar.lilhajah.name.ar
+text:salah.b68ikhtiyar.lilhajah.name.en
+text:salah.b68ikhtiyar.mufhima.name.ar
+text:salah.b68ikhtiyar.mufhima.name.en
+text:salah.b68ikhtiyar.nahnahah_fi_salah.q.ar
+text:salah.b68ikhtiyar.nahnahah_fi_salah.q.en
+text:salah.b68ikhtiyar.nahnahah_fi_salah.title.ar
+text:salah.b68ikhtiyar.nahnahah_fi_salah.title.en
+text:salah.b68ikhtiyar.qasdu_taleem.name.ar
+text:salah.b68ikhtiyar.qasdu_taleem.name.en
+text:salah.b68ikhtiyar.qunut_fajr_ratib.q.ar
+text:salah.b68ikhtiyar.qunut_fajr_ratib.q.en
+text:salah.b68ikhtiyar.qunut_fajr_ratib.title.ar
+text:salah.b68ikhtiyar.qunut_fajr_ratib.title.en
+text:salah.b68ikhtiyar.wujud_nazilah.name.ar
+text:salah.b68ikhtiyar.wujud_nazilah.name.en
 text:salah.b68najas.ghasl_najasa_number_of_washes.q.ar
 text:salah.b68najas.ghasl_najasa_number_of_washes.q.en
 text:salah.b68najas.ghasl_najasa_number_of_washes.title.ar
@@ -21875,6 +21928,10 @@ var:salah.b66najas.place_scope
 var:salah.b68.has_nahnahah
 var:salah.b68.is_nazilah
 var:salah.b68.is_ratib
+var:salah.b68ikhtiyar.lilhajah
+var:salah.b68ikhtiyar.mufhima
+var:salah.b68ikhtiyar.qasdu_taleem
+var:salah.b68ikhtiyar.wujud_nazilah
 var:salah.b68najas.num_stones
 var:salah.b68najas.place_type
 var:salah.b68najas.wash_requirement
