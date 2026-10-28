@@ -541,6 +541,10 @@ def holders(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
                         "source": L.get("source_id"), "page": L.get("page"), "excerpt": L.get("excerpt"),
                         "missing": [TAQRIR_HOLDER], "weak": [], "ocr": [], "adjacent_only": [], "taqrir": True})
             continue
+        # D-209: ودعوى التعاضد في كتابٍ **في مذهب القول نفسه** تشهد بالمذهب والحكم لا بلفظ القائل (‏`corroborate` يطلب
+        # صاحبَه نفسَه في `other` وحده): «أبو حنيفة وأصحابه» من المغني يعضده التبيينُ بـ«وبه أخذ أصحابنا» (جسرُ D-217)
+        if _is_corroboration(k) and q.get("madhhab") not in (None, "", "other") and taqrir_attested(c, q, loci):
+            continue
         names = split_holder(q.get("holder") or "")
         if not names:
             continue

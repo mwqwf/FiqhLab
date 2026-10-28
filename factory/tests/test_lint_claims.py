@@ -858,6 +858,23 @@ class MadhhabBooksD209(unittest.TestCase):
         s = store({10: "وبه قال مالك"}, "bidayat-al-mujtahid")
         self.assertEqual((L.holders(c, s), L.guard(c, s, exempt=set())), ([], []))
 
+    def test_madhhab_book_corroboration_is_not_asked_for_the_imam(self):
+        """دعوى تعاضدٍ لقول إمامٍ في كتابٍ في مذهبه تشهد بالمذهب والحكم («أبو حنيفة» يعضده التبيين بـ«أصحابنا» — جسرُ D-217)؛
+        ⛔ وفي كتاب مذهبٍ آخر، أو لقول `other` (صاحبُه نفسُه مطلوب، P-013)، يبقى القائلُ مطلوباً."""
+        page = {32: "وما فضل يرد على ذوي الفروض بقدر فرضهم وبه أخذ أصحابنا"}
+
+        def run(madhhab, src):
+            c = self.with_sources(corpus([{"holder": "أبو ثور", "madhhab": madhhab, "source": src, "page": 32,
+                                           "excerpt": "وما فضل يرد على ذوي الفروض بقدر فرضهم"}]))
+            c.entities["claim:c0"]["extractor"] = {"model": "deterministic:corroborate_sheet"}
+            s = store(page, src)
+            return L.holders(c, s), L.guard(c, s, exempt=set())
+
+        self.assertEqual(run("shafii", "al-muhadhdhab"), ([], []))
+        self.assertEqual(1, len(run("maliki", "al-muhadhdhab")[1]))     # كتابُ مذهبٍ آخر
+        self.assertEqual(1, len(run("other", "al-muhadhdhab")[1]))      # `other`: صاحبُه نفسُه
+        self.assertEqual(1, len(run("shafii", "bidayat-al-mujtahid")[1]))  # كتابُ مقارنة
+
     def test_every_real_taqrir_claim_is_attested(self):
         """على المدوّنة الحقيقيّة: كلُّ دعوى حيّةٍ لقول تقريرٍ في كتاب مذهبه (D-202)، فلا يُعلَّم منها شيء."""
         from fiqhlab_factory.claims import load
