@@ -114,6 +114,7 @@ claim:07476f2dbefaac02
 claim:0759239ed053e19b
 claim:077ff5ccd4126b5a
 claim:07973384843a9e1b
+claim:079e6458a73cb6da
 claim:07bc7244a5e1745b
 claim:07ed611d0727b68a
 claim:07f8d3362caed626
@@ -444,6 +445,7 @@ claim:1f27eb727bb0a36d
 claim:1f55da4ccfe3cd4f
 claim:1f5d1887944e1dbe
 claim:1f6216809228c1fb
+claim:1f65fd8797197704
 claim:1f73857ac0b2ce46
 claim:1f8e5f8f35eb91bf
 claim:1f982efbf74a825f
@@ -775,6 +777,7 @@ claim:37af2b7ed4a00a19
 claim:37b4d5097ed19335
 claim:37bc85515edbe6ad
 claim:37c22182ff889872
+claim:37cb7a3fbcad74b2
 claim:37ccbed90cdf24a8
 claim:37d34e24c4922bf1
 claim:38188a7c3f957215
@@ -849,6 +852,7 @@ claim:3c5411bab1113b0a
 claim:3c61f360f8836b2c
 claim:3c64c38ae4f06835
 claim:3c78667fd3714bad
+claim:3c86937e47061f41
 claim:3c935a346f9ab777
 claim:3c9de7cc3f0314e5
 claim:3ca30c90149d7e11
@@ -856,6 +860,7 @@ claim:3cafab43915d7fbc
 claim:3cd40e6717386f0a
 claim:3ce0c5c547443c7a
 claim:3cfb6a1dd7021619
+claim:3cffef88e3b37d08
 claim:3d0accd16492fce9
 claim:3d0b11215a8e74a6
 claim:3d0c95535aec302e
@@ -1013,6 +1018,7 @@ claim:469c852cd5f9f959
 claim:46b3f535d64d3537
 claim:46b8e3771d6e0fb7
 claim:46bd29b6fe2bf4e5
+claim:46e15a95cc7a11e4
 claim:46ee980eb7a57a70
 claim:46fc9d028f6c1eff
 claim:47086b92860dca20
@@ -1160,6 +1166,7 @@ claim:510bd7d722b990ce
 claim:5148e6da17e9b60d
 claim:514ba4945ebbb6a1
 claim:5176f1ed7a0b944e
+claim:518cc1061475c873
 claim:519c11caf9f8fbe4
 claim:51a1e7c4bef24b62
 claim:51b171359c45dff4
@@ -1184,6 +1191,7 @@ claim:524add47c9c2e0a0
 claim:5270a6d883147a41
 claim:52875d990df568e1
 claim:52906c6698766618
+claim:5292d8a4889605d7
 claim:52c0dcd5a47f7f3c
 claim:52ccbf2bd2834793
 claim:52cebd24e8f30295
@@ -1287,6 +1295,7 @@ claim:59c31e31c3871ff0
 claim:59c49843d8422a17
 claim:59f7b0b6e2858087
 claim:59f8aa9b2f05bc8f
+claim:5a082ddc592f8345
 claim:5a132f5233c03463
 claim:5a1b96090cc70054
 claim:5a2f37b368751965
@@ -1964,6 +1973,7 @@ claim:87fc27be062245e8
 claim:88012f1ef4edee9f
 claim:88162e3771d27085
 claim:882df7f9626ab1a6
+claim:882e47e11b473630
 claim:8842ffdb7eed5f1f
 claim:88492bf12bc663fd
 claim:884db490bff9455a
@@ -2026,9 +2036,11 @@ claim:8bcc3c5d21216f59
 claim:8bfc7ba4820710c1
 claim:8c1310c58e4d24e9
 claim:8c272e9a1390c014
+claim:8c380a1800146c42
 claim:8c732f8a76a90472
 claim:8c75b2a6fed913de
 claim:8c761bf046fc876f
+claim:8c7a95d968060d5b
 claim:8c975f78dd39a830
 claim:8c99541c4bf498e0
 claim:8cc05de09666be1a
@@ -2114,6 +2126,7 @@ claim:9206b123f274a969
 claim:920cc102fe5a787f
 claim:920cf346c494c1c2
 claim:921d0d0647273bd4
+claim:92258d5603ecd5a1
 claim:9228aedce0893d9c
 claim:922bf263a7bcb909
 claim:922df6878a87ced1
@@ -2133,6 +2146,7 @@ claim:9399e367ec473c11
 claim:939eb4595a538ea0
 claim:93a549384387e163
 claim:93c29c82905f5e52
+claim:93d495ea4e7ff286
 claim:93f35e7ae2555d44
 claim:93fd88506b04d3f1
 claim:940121f1645ba184
@@ -2210,6 +2224,7 @@ claim:99579581cd4e0471
 claim:9964e8426b511753
 claim:996a5d5b54093a39
 claim:996d3e0d05c12bb4
+claim:996d4d4a7053a937
 claim:996fc725e615cf76
 claim:9982f8e6889e1176
 claim:999572764ed38d2a
@@ -2219,6 +2234,7 @@ claim:99a4abb38706e994
 claim:99c3409239a26446
 claim:99d6357c64800695
 claim:99f35f2e88d03698
+claim:99fdb54ae9ba6ece
 claim:9a20a1faf206cca7
 claim:9a3901c0ed4af980
 claim:9a430cec44b3b08c
@@ -2232,6 +2248,7 @@ claim:9ae674ea4a67f20c
 claim:9b112b8cccc03df9
 claim:9b1a9cf80a5c6f88
 claim:9b27190b72eb52fa
+claim:9b2bdcc3cb951ac5
 claim:9b4409d03f99eaa6
 claim:9b46df5604384f72
 claim:9b4f10303abe2236
@@ -2401,6 +2418,7 @@ claim:a65165491d9429b4
 claim:a6593aa74af3af1c
 claim:a65df0dc59dbc85e
 claim:a67ee6f5de93c96e
+claim:a68686886a84b0b3
 claim:a6ad064ac201799d
 claim:a6b042df8a4b8276
 claim:a6d640604a0785c0
@@ -2577,6 +2595,7 @@ claim:b12af6935519f2a0
 claim:b13f030fd9ae6de7
 claim:b1414c51dd9d07e1
 claim:b172d6d770847ff2
+claim:b18edcaf8f704c2d
 claim:b1a664967c759468
 claim:b1b6284bd1d1dd35
 claim:b1c6ed208c6e63de
@@ -3020,6 +3039,7 @@ claim:cea686f21278e79c
 claim:cecd9bb5eb6da8c7
 claim:ced8dc8947bb86da
 claim:cedfd33e9ef16e57
+claim:cee10a681db6bb98
 claim:cee3aaf376458b77
 claim:cee9ac9c3fe6593e
 claim:cef00254b15e2946
@@ -3095,6 +3115,7 @@ claim:d3f55c728abe1234
 claim:d40e273e845b4865
 claim:d42b782cb5463803
 claim:d4549f5f2ebe7d1a
+claim:d460469a2d244691
 claim:d4620e21aa27a9f2
 claim:d46c48205fe47886
 claim:d4727720f56465c5
@@ -3137,6 +3158,7 @@ claim:d7864ab63d18c486
 claim:d790b9fd3c0e5e3f
 claim:d7b114bed60bfc50
 claim:d7c46c1f491a1fb5
+claim:d7d13471db0b6584
 claim:d7e370646d8c371f
 claim:d7e455d14ab3d64e
 claim:d7f286173b09c775
@@ -3407,6 +3429,7 @@ claim:e98783591d518b0d
 claim:e99c564ffdc1034b
 claim:e99f033f4397cf53
 claim:e9af45f81a1d7f7c
+claim:e9d599d4f8c8303b
 claim:e9e5752943270b4a
 claim:e9e7c8c2bb4ee5e6
 claim:ea12d39cf548797c
@@ -3566,6 +3589,7 @@ claim:f4b597d06f6daa36
 claim:f4c36abdd4f3506c
 claim:f4d52cf493c4e200
 claim:f4dcefd03954617f
+claim:f4fb947550aff140
 claim:f5297adc9e8a8997
 claim:f52bc409ff1b60e6
 claim:f545e466452f6798
@@ -3612,6 +3636,7 @@ claim:f7d7da7b6bdaa94e
 claim:f80f2ce171c20ddd
 claim:f80f5b1e58739747
 claim:f8322c219f86cc27
+claim:f8452876f838ef86
 claim:f857d96969f4a403
 claim:f886bd4b93cb701c
 claim:f899d5c3c92ea91d
@@ -4131,6 +4156,7 @@ loc:1fa9c878c82dd6a3
 loc:1fabcc2815152215
 loc:1fbffd068dfc25f2
 loc:1fcb549c414bb9ab
+loc:1fd655a78c693f1f
 loc:200a63f9de0f3357
 loc:20529e035def17e2
 loc:206b927c32cb848b
@@ -4370,6 +4396,7 @@ loc:378a3e9f5646a741
 loc:37951ac53e0a9dd9
 loc:37b2cf5e4bc4d68a
 loc:37b79cf4dc3a0a90
+loc:37bef339fb7a9f3a
 loc:37dbd54f8ad12126
 loc:37ed964123b3df58
 loc:38010742785eacfb
@@ -4671,6 +4698,7 @@ loc:52abb1540d641ca2
 loc:52ada8b0ab5b427f
 loc:52ba99f7f3244a80
 loc:52e7f8a70de43ea3
+loc:52f3fd3cd5595f80
 loc:52fac8714e54611e
 loc:531fbb7aa028576f
 loc:5333834448fdcee0
@@ -4733,6 +4761,7 @@ loc:5904e5e4bdcb7492
 loc:5911f7f9e1c83059
 loc:591264ef269f5462
 loc:595785408c819629
+loc:5971c7fbb5968dc0
 loc:597f967c47ba2ad6
 loc:598012182d0b9d96
 loc:5984ea63ddcccd0c
@@ -4880,6 +4909,7 @@ loc:66fc306a848d6329
 loc:670d3ecc75966eed
 loc:67162f582f43336f
 loc:671f818013a8eea4
+loc:672935d05b8dce94
 loc:672efc4e22d94fd6
 loc:677b09748985a61f
 loc:6798da739ca19163
@@ -4891,6 +4921,7 @@ loc:68459486d5f80a77
 loc:685e671bcdb95db1
 loc:68b47fd9b0030f75
 loc:68f99c1ae257484c
+loc:690049070edd4706
 loc:6900a5dc7c2bb593
 loc:690a990516e0c6ff
 loc:690be2c6ea901f33
@@ -4961,6 +4992,7 @@ loc:6e426401c16a4a50
 loc:6e741ec31a03f6bd
 loc:6e767ce5e607950c
 loc:6e9663b61d2b7316
+loc:6ebef5d37da132e0
 loc:6f0870d35080d7b8
 loc:6f23140e533ff462
 loc:6f26874147796162
@@ -5025,9 +5057,11 @@ loc:73e9acce592eaeb9
 loc:73f5d21572d84d78
 loc:740dff56edcac6eb
 loc:741984eb6be19dc5
+loc:741bead1b03a91a1
 loc:7477b79b57e125c2
 loc:748206163b70fe2b
 loc:74836281bf4d921d
+loc:7493744219d29443
 loc:7493c28193f659d2
 loc:74b462a1b242bc43
 loc:74b63f7387d9b78c
@@ -5406,6 +5440,7 @@ loc:93f12d02082fa153
 loc:93fb4edbd9229faa
 loc:940d3c5fd67f88da
 loc:94134d6eedfd38af
+loc:9413fab1a72dfd77
 loc:9421cfc8b8b79422
 loc:943e9added535e3b
 loc:945d3f374bc65a06
@@ -5420,6 +5455,7 @@ loc:94febfd72da0be9a
 loc:950fa26c1f013b7a
 loc:951a6b4a659d689f
 loc:951e373886a3b18e
+loc:95523ea2e1076204
 loc:956c193dfb3d008c
 loc:956d4cf96c97382a
 loc:9589b92ff1675f01
@@ -5769,6 +5805,7 @@ loc:b723e2c8030b9d10
 loc:b736e85c520585dd
 loc:b73a12b515a6de85
 loc:b74b153dbf3b16f3
+loc:b76e519b3e9df11a
 loc:b77a53279cf86d79
 loc:b78aac8d1e2d65f0
 loc:b79605d994b4fa2e
@@ -5949,6 +5986,7 @@ loc:c80e8ceb0a34e9fa
 loc:c818ba573c6ded17
 loc:c81a7d4419a9f241
 loc:c82da8dc73105d4b
+loc:c84006dec908acf6
 loc:c84ee4a56cb28655
 loc:c86c0c1e6ecc14d9
 loc:c87eb38784dd88fa
@@ -6321,6 +6359,7 @@ loc:e9409e04538f7684
 loc:e9451f2cef61c73e
 loc:e955f14ba58f0cdb
 loc:e95e7e695c74b9f4
+loc:e965da95227b77ee
 loc:e9926a801d185d41
 loc:e996e122f8e0ce14
 loc:e9a792e12bd86293
@@ -7283,6 +7322,11 @@ masala:salah.b100.ghusl_jumuah_ruling
 masala:salah.b100.jumuah_vs_arafah_preference
 masala:salah.b100.praying_at_midday_jumuah
 masala:salah.b100.travel_on_friday
+masala:salah.b100ikhtiyar.afdalaiyyat_jumuah_wa_arafah
+masala:salah.b100ikhtiyar.ghusl_jumuah_wujub
+masala:salah.b100ikhtiyar.insat_lilkhutbah
+masala:salah.b100ikhtiyar.safar_yawm_al_jumuah
+masala:salah.b100ikhtiyar.salah_waqt_zawal_jumuah
 masala:salah.b101salaha.duaa_in_ruku
 masala:salah.b101salaha.duaa_non_quranic_words
 masala:salah.b101salaha.number_of_taslimat
@@ -7756,6 +7800,8 @@ masala:salah.b93salaha.killing_snake_and_scorpion_in_prayer
 masala:salah.b93salaha.matching_intention_between_imam_and_follower
 masala:salah.b93salaha.speaking_during_prayer
 masala:salah.b96.tashahhud_taslim_sujud_tilawah
+masala:salah.b96ikhtiyar.sujud_tilawah_salam_tashahhud
+masala:salah.b96ikhtiyar.sujud_tilawah_takbir_raf
 masala:salah.b97salaha.alqadr_alwajib_minal_qiraah
 masala:salah.b97salaha.basmalah_ayah_minal_quran
 masala:salah.b97salaha.qiraat_basmalah_fil_salah
@@ -9550,6 +9596,27 @@ qawl:salah.b100.travel_on_friday.other.2
 qawl:salah.b100.travel_on_friday.shafii
 qawl:salah.b100.travel_on_friday.shafii.2
 qawl:salah.b100.travel_on_friday.shafii.3
+qawl:salah.b100ikhtiyar.afdalaiyyat_jumuah_wa_arafah.other
+qawl:salah.b100ikhtiyar.afdalaiyyat_jumuah_wa_arafah.other.2
+qawl:salah.b100ikhtiyar.ghusl_jumuah_wujub.other.2
+qawl:salah.b100ikhtiyar.ghusl_jumuah_wujub.other.3
+qawl:salah.b100ikhtiyar.ghusl_jumuah_wujub.other.4
+qawl:salah.b100ikhtiyar.insat_lilkhutbah.other
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.hanafi
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.hanbali
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.hanbali.2
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.hanbali.3
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.maliki
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.maliki.2
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.other
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.other.2
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.shafii
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.shafii.2
+qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.shafii.3
+qawl:salah.b100ikhtiyar.salah_waqt_zawal_jumuah.maliki
+qawl:salah.b100ikhtiyar.salah_waqt_zawal_jumuah.other
+qawl:salah.b100ikhtiyar.salah_waqt_zawal_jumuah.shafii
+qawl:salah.b100ikhtiyar.salah_waqt_zawal_jumuah.shafii.2
 qawl:salah.b101salaha.duaa_in_ruku.maliki
 qawl:salah.b101salaha.duaa_in_ruku.other
 qawl:salah.b101salaha.duaa_non_quranic_words.hanafi
@@ -10849,6 +10916,10 @@ qawl:salah.b93salaha.speaking_during_prayer.other.2
 qawl:salah.b93salaha.speaking_during_prayer.shafii
 qawl:salah.b96.tashahhud_taslim_sujud_tilawah.hanbali
 qawl:salah.b96.tashahhud_taslim_sujud_tilawah.shafii
+qawl:salah.b96ikhtiyar.sujud_tilawah_salam_tashahhud.hanbali
+qawl:salah.b96ikhtiyar.sujud_tilawah_salam_tashahhud.other
+qawl:salah.b96ikhtiyar.sujud_tilawah_salam_tashahhud.shafii
+qawl:salah.b96ikhtiyar.sujud_tilawah_takbir_raf.other
 qawl:salah.b97salaha.alqadr_alwajib_minal_qiraah.hanafi.2
 qawl:salah.b97salaha.alqadr_alwajib_minal_qiraah.maliki
 qawl:salah.b97salaha.alqadr_alwajib_minal_qiraah.maliki.2
@@ -16700,6 +16771,48 @@ text:salah.b100.travel_time.name.value.after_zawal.ar
 text:salah.b100.travel_time.name.value.after_zawal.en
 text:salah.b100.travel_time.name.value.before_zawal.ar
 text:salah.b100.travel_time.name.value.before_zawal.en
+text:salah.b100ikhtiyar.afdalaiyyat_jumuah_wa_arafah.q.ar
+text:salah.b100ikhtiyar.afdalaiyyat_jumuah_wa_arafah.q.en
+text:salah.b100ikhtiyar.afdalaiyyat_jumuah_wa_arafah.title.ar
+text:salah.b100ikhtiyar.afdalaiyyat_jumuah_wa_arafah.title.en
+text:salah.b100ikhtiyar.fear_losing_companions.name.ar
+text:salah.b100ikhtiyar.fear_losing_companions.name.en
+text:salah.b100ikhtiyar.ghusl_jumuah_wujub.q.ar
+text:salah.b100ikhtiyar.ghusl_jumuah_wujub.q.en
+text:salah.b100ikhtiyar.ghusl_jumuah_wujub.title.ar
+text:salah.b100ikhtiyar.ghusl_jumuah_wujub.title.en
+text:salah.b100ikhtiyar.has_bad_odor.name.ar
+text:salah.b100ikhtiyar.has_bad_odor.name.en
+text:salah.b100ikhtiyar.insat_lilkhutbah.q.ar
+text:salah.b100ikhtiyar.insat_lilkhutbah.q.en
+text:salah.b100ikhtiyar.insat_lilkhutbah.title.ar
+text:salah.b100ikhtiyar.insat_lilkhutbah.title.en
+text:salah.b100ikhtiyar.is_friday.name.ar
+text:salah.b100ikhtiyar.is_friday.name.en
+text:salah.b100ikhtiyar.is_jihad.name.ar
+text:salah.b100ikhtiyar.is_jihad.name.en
+text:salah.b100ikhtiyar.is_obedience.name.ar
+text:salah.b100ikhtiyar.is_obedience.name.en
+text:salah.b100ikhtiyar.preferred_day.name.ar
+text:salah.b100ikhtiyar.preferred_day.name.en
+text:salah.b100ikhtiyar.preferred_day.name.value.arafah.ar
+text:salah.b100ikhtiyar.preferred_day.name.value.arafah.en
+text:salah.b100ikhtiyar.preferred_day.name.value.friday.ar
+text:salah.b100ikhtiyar.preferred_day.name.value.friday.en
+text:salah.b100ikhtiyar.safar_yawm_al_jumuah.q.ar
+text:salah.b100ikhtiyar.safar_yawm_al_jumuah.q.en
+text:salah.b100ikhtiyar.safar_yawm_al_jumuah.title.ar
+text:salah.b100ikhtiyar.safar_yawm_al_jumuah.title.en
+text:salah.b100ikhtiyar.salah_waqt_zawal_jumuah.q.ar
+text:salah.b100ikhtiyar.salah_waqt_zawal_jumuah.q.en
+text:salah.b100ikhtiyar.salah_waqt_zawal_jumuah.title.ar
+text:salah.b100ikhtiyar.salah_waqt_zawal_jumuah.title.en
+text:salah.b100ikhtiyar.travel_timing.name.ar
+text:salah.b100ikhtiyar.travel_timing.name.en
+text:salah.b100ikhtiyar.travel_timing.name.value.after_zawal.ar
+text:salah.b100ikhtiyar.travel_timing.name.value.after_zawal.en
+text:salah.b100ikhtiyar.travel_timing.name.value.before_zawal.ar
+text:salah.b100ikhtiyar.travel_timing.name.value.before_zawal.en
 text:salah.b101salaha.duaa_in_ruku.q.ar
 text:salah.b101salaha.duaa_in_ruku.q.en
 text:salah.b101salaha.duaa_in_ruku.title.ar
@@ -20438,6 +20551,14 @@ text:salah.b96.tashahhud_taslim_sujud_tilawah.q.ar
 text:salah.b96.tashahhud_taslim_sujud_tilawah.q.en
 text:salah.b96.tashahhud_taslim_sujud_tilawah.title.ar
 text:salah.b96.tashahhud_taslim_sujud_tilawah.title.en
+text:salah.b96ikhtiyar.sujud_tilawah_salam_tashahhud.q.ar
+text:salah.b96ikhtiyar.sujud_tilawah_salam_tashahhud.q.en
+text:salah.b96ikhtiyar.sujud_tilawah_salam_tashahhud.title.ar
+text:salah.b96ikhtiyar.sujud_tilawah_salam_tashahhud.title.en
+text:salah.b96ikhtiyar.sujud_tilawah_takbir_raf.q.ar
+text:salah.b96ikhtiyar.sujud_tilawah_takbir_raf.q.en
+text:salah.b96ikhtiyar.sujud_tilawah_takbir_raf.title.ar
+text:salah.b96ikhtiyar.sujud_tilawah_takbir_raf.title.en
 text:salah.b97salaha.alqadr_alwajib_minal_qiraah.q.ar
 text:salah.b97salaha.alqadr_alwajib_minal_qiraah.q.en
 text:salah.b97salaha.alqadr_alwajib_minal_qiraah.title.ar
@@ -21908,6 +22029,13 @@ var:salah.b100.for_jihad
 var:salah.b100.has_bad_odor
 var:salah.b100.is_jumuah_day
 var:salah.b100.travel_time
+var:salah.b100ikhtiyar.fear_losing_companions
+var:salah.b100ikhtiyar.has_bad_odor
+var:salah.b100ikhtiyar.is_friday
+var:salah.b100ikhtiyar.is_jihad
+var:salah.b100ikhtiyar.is_obedience
+var:salah.b100ikhtiyar.preferred_day
+var:salah.b100ikhtiyar.travel_timing
 var:salah.b101salaha.formula
 var:salah.b101salaha.prayer_role
 var:salah.b103salaha.duaa_formula
