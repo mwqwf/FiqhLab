@@ -9,6 +9,8 @@
   آخر لمؤلّفٍ قديم (D-014)؛
 - `candidates`: مدياتٌ **مقيسةٌ** لأبوابٍ قادمة (M9…) تُقرأ ولا تُشغَّل تلقائياً؛ ومحورُ `taqrir` (D-202)
   إعادةُ استخراج باب الفرائض من كتب المذاهب بنطاقٍ جديد بعد أن صار تقريرُ المؤلّف قولاً لمذهبه.
+- ⛔ **كتابُ الاختيار** (دورُه `ikhtiyar` وليس `madhhab_text`، D-215) لا يُستخرج إلا بنطاق `ikhtiyar` وبصوتين ثابتين في
+  `extract.IKHTIYAR_BOOKS`، والنطاقُ لا يُعطى لغيره — فاسمُ القطعة يقول بأيّ موجّهٍ استُخرجت (`check` بسجلّ المصادر).
 
 ⛔⛔ **واسمُ المخزن هو لاحقةُ معرّف المصدر حتماً**: `trust.load_store` يفتح `store/<لاحقة المصدر>.jsonl`،
 والخطُّ يُدخل المخزنَ باسم `store`. فإن اختلفا أُدخل الكتابُ ثم قال الاستخراجُ «لا نصّ في المخزن»
@@ -39,6 +41,8 @@ MARGINS = ("", "modern_addition", "other_work")
 #    وتنزاح الأعمدة (نطاقٌ فارغ ثم margin=other_work ⇐ يُقرأ النطاقُ other_work).
 SEP = "\x1f"
 COLUMNS = ("store", "archive", "from", "to", "layout", "source_id", "pack", "kitab", "scope", "margin")
+# حجمُ قطعة خطّ الكتب كما يستخرج `books_pipeline.sh` (‏`FIQHLAB_BOOK_CHUNK` افتراضاً) — به تُعدّ القطعُ الباقية (D-191)
+BOOK_CHUNK = 4
 
 
 def load(path: Path = BOOKS) -> dict:
@@ -50,6 +54,14 @@ def source_ids(path: Path = SOURCES) -> set[str]:
         return set()
     return {json.loads(ln)["id"] for ln in path.read_text(encoding="utf-8").splitlines()
             if ln.strip() and json.loads(ln).get("entity") == "Source"}
+
+
+def source_rows(path: Path = SOURCES) -> dict[str, dict]:
+    """{معرّف المصدر: سطرُه في السجلّ} — لأدوار المصدر في `check` (D-215)."""
+    if not path.exists():
+        return {}
+    rows = (json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip())
+    return {r["id"]: r for r in rows if r.get("entity") == "Source"}
 
 
 def with_defaults(b: dict) -> dict:
@@ -73,8 +85,9 @@ def _check_range(where: str, r) -> list[str]:
     return [f"{where}: مدى مقلوب {r}"] if r[0] > r[1] else []
 
 
-def check(cfg: dict, known_sources: set[str] | None = None) -> list[str]:
-    """أخطاءُ الشكل التي تُفسد الخطَّ بعد إنفاقٍ لا قبله."""
+def check(cfg: dict, known_sources: set[str] | None = None, sources: dict[str, dict] | None = None) -> list[str]:
+    """أخطاءُ الشكل التي تُفسد الخطَّ بعد إنفاقٍ لا قبله. و`sources` (سطورُ السجلّ بمعرّفها) تُفحص بها كتبُ الاختيار (D-215)."""
+    from .extract import IKHTIYAR_BOOKS, IKHTIYAR_SCOPE, is_ikhtiyar_source, remaining
     errs: list[str] = []
     seen: set[tuple[str, str]] = set()
     for i, raw in enumerate(cfg.get("books", [])):
@@ -102,6 +115,21 @@ def check(cfg: dict, known_sources: set[str] | None = None) -> list[str]:
             errs.append(f"{where}: margin غير معروف «{b['margin']}»")
         if not b["kitab"].startswith("كتاب"):
             errs.append(f"{where}: الكتاب «{b['kitab']}» لا يبدأ بـ«كتاب» فلن يطابق عنوانَ المخزن")
+        src = (sources or {}).get(sid)
+        if src is not None:
+            # D-215: كتابُ الاختيار بالموجّه العامّ يُضيّع صوتَ مؤلّفه ونقلَه عن شيخه، وقطعُه بلا نطاقٍ لا تُعرف من قطع الموجّه القديم
+            if is_ikhtiyar_source(src) and not raw.get("done"):
+                if b["scope"] != IKHTIYAR_SCOPE:
+                    errs.append(f"{where}: كتابُ اختيارٍ معلّقٌ بنطاق «{b['scope']}» — يُستخرج بنطاق «{IKHTIYAR_SCOPE}» "
+                                "وحده (D-215)")
+                if sid not in IKHTIYAR_BOOKS:
+                    errs.append(f"{where}: كتابُ اختيارٍ بلا صوتين ثابتين في `extract.IKHTIYAR_BOOKS` — يرفضه الاستخراج (D-215)")
+            if b["scope"] == IKHTIYAR_SCOPE and not is_ikhtiyar_source(src):
+                errs.append(f"{where}: نطاقُ «{IKHTIYAR_SCOPE}» لكتابٍ ليس كتابَ اختيار — يُسمّي قطعَه بموجّهٍ لم يُستخرج به (D-215)")
+            # ⛔ ومنجزٌ بنطاق الاختيار وقطعُه لم تُكتب = كتابٌ لا يعود إليه الخطّ أبداً (وسمٌ دمجه شوطٌ قديمٌ مع النطاق الجديد)
+            elif b["scope"] == IKHTIYAR_SCOPE and raw.get("done") and \
+                    (left := remaining(b["pack"], sid, b["kitab"], BOOK_CHUNK, b["scope"])):
+                errs.append(f"{where}: موسومٌ منجزاً وبقيت {left} قطعةً بنطاق «{IKHTIYAR_SCOPE}» — يُزال `done` فيعود إليه الخطّ (D-215)")
         key = (sid, b["pack"])
         if not raw.get("done") and key in seen:
             errs.append(f"{where}: مدخلان غير منجزين للمصدر والحزمة نفسيهما — يُقرأ أحدهما فوق الآخر")
@@ -199,7 +227,7 @@ def main(argv: list[str]) -> int:
         for c in plan(cfg, argv[1] if len(argv) > 1 else "m9"):
             print(c)
         return 0
-    errs = check(cfg, source_ids())
+    errs = check(cfg, source_ids(), source_rows())
     for e in errs:
         print("✗", e)
     if not errs:

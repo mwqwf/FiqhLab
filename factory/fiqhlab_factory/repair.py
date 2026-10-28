@@ -25,7 +25,7 @@ from .arabic import normalize
 from .claims import ROOT, expr_vars
 from .arabic import literal
 from .extract import (HUKMS, MADHHABS, TAQRIR_HOLDER, append, arabic_condition, batch_verdicts, bind, bind_to_masala, claim_rows, page_of_id,
-                      slug, snap, taqrir_madhhab, texts, value_texts)
+                      ikhtiyar_voices, slug, snap, taqrir_madhhab, texts, value_texts, voice_of)
 from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
 from .reextract import pages_of
 from .trust import load_store
@@ -127,6 +127,7 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
                 _segs[stem] = load_store(s["id"])
             pg = pages_of(_segs[stem], book)
             _loaded[key] = {"pages": pg, "title": s["title"], "source_id": s["id"], "taqrir": taqrir_madhhab(s),
+                            "ikhtiyar": ikhtiyar_voices(s),   # D-215: صوتا كتاب الاختيار، وNone لغيره
                             "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
         return _loaded[key]
     ext, ver = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
@@ -239,11 +240,14 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
                 failed_qawls[qid] = "حكمٌ خارج القائمة"
                 continue
             cond_ar = arabic_condition(cond, q.get("conditions"), vardefs)
+            # D-215: قائلُ البند صوتٌ ثابتٌ لكتاب الاختيار (طبّعه الاستخراجُ قبل أن يقيّده) ⇐ سؤالُه ومعرّفُ عالِمه كما في الاستخراج
+            voice = voice_of(q.get("holder"), st.get("ikhtiyar")) if madhhab == "other" else None
             pending.append({"qid": qid, "q": q, "cond": cond, "pg": pg, "excerpt": excerpt, "seg": seg,
                             "madhhab": madhhab, "hukm": hukm, "who": q.get("holder") or madhhab,
                             "shown": literal(excerpt, seg["text"]) or excerpt,
                             # D-202: قولُ تقرير كتاب المذهب يُسأل عنه سؤالَه كما في الاستخراج
                             "taqrir": st.get("taqrir") if st.get("taqrir") == madhhab and q.get("holder") == TAQRIR_HOLDER else "",
+                            "ikhtiyar": voice.holder if voice else "", "alim_id": voice.alim if voice else None,
                             "cond_line": (f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")})
         verdicts = batch_verdicts(ver, title=title, question=question, items=pending, tag=f"repair-verify:{mid}")
         for it in pending:
@@ -256,7 +260,7 @@ def repair(pack: str, kitab: str | None = None, deadline: float = 0) -> dict:
             new_rows += claim_rows(qid=qid, mid=mid, madhhab=it["madhhab"], holder=q.get("holder") or "", hukm=it["hukm"],
                                    cond=it["cond"], excerpt=excerpt, page=pg, seg=seg, source_id=source_id,
                                    model="repair", version="m3.v1.repair", run=f.stem, vmodel=vmodel,
-                                   verdict=verdict)
+                                   verdict=verdict, alim_id=it["alim_id"])
             if not agree:
                 # ⛔⛔ كان هذا البندُ يُلحق بقائمةٍ في الذاكرة **لا تُكتب أبداً**، ثم يُمحى بندُ
                 #    «الشرط» من الملفّ ⇒ قولٌ R0 مختلَفٌ فيه **خارجَ الطابور**: لا يراه الحَكَم،

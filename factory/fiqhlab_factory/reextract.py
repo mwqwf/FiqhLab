@@ -25,7 +25,7 @@ from pathlib import Path
 from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
 from .extract import (HUKMS, MADHHABS, TAQRIR_HOLDER, arabic_condition, bind, bind_to_masala, claim_rows,
-                      page_of_id, slug, snap, taqrir_madhhab, verify_prompt)
+                      ikhtiyar_voices, page_of_id, slug, snap, taqrir_madhhab, verify_prompt, voice_of)
 from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
 from .trust import load_store
 
@@ -93,6 +93,7 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
             s = sources[stem]
             pg = pages_of(load_store(s["id"]), kitab)
             loaded[stem] = {"pages": pg, "title": s["title"], "source_id": s["id"], "taqrir": taqrir_madhhab(s),
+                            "ikhtiyar": ikhtiyar_voices(s),   # D-215: صوتا كتاب الاختيار، وNone لغيره
                             "page_text": {p: "\n".join(x["text"] for x in v) for p, v in pg.items()}}
         return loaded[stem]
 
@@ -174,10 +175,12 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
         try:
             # D-202: قولُ تقرير كتاب المذهب يُسأل عنه سؤالَه (الجزم بلا نسبةٍ إلى غير المذهب)؛ وغيرُه `VERIFY_PROMPT` حرفاً
             taq = st["taqrir"] if st["taqrir"] and q.get("madhhab") == st["taqrir"] and q.get("holder") == TAQRIR_HOLDER else ""
+            # D-215: وصوتُ كتاب الاختيار (القائلُ الثابت في البند) يُسأل عنه سؤالَه كما في الاستخراج
+            voice = voice_of(q.get("holder"), st["ikhtiyar"]) if q.get("madhhab") == "other" else None
             verdict, vmodel = ver.ask(verify_prompt(
                 title=st["title"], excerpt=literal(excerpt, seg["text"]) or excerpt, who=who, question=question,
                 hukm=hukm, cond=(f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول."),
-                taqrir=taq), tag=f"reextract-verify:{qid}")
+                taqrir=taq, ikhtiyar=voice.holder if voice else ""), tag=f"reextract-verify:{qid}")
         except Exhausted:  # حصّةُ المحقّق نفدت: ما تمّ مكتوب، والبندُ باقٍ لشوط الغد
             stats["exhausted"] = True
             break
@@ -186,7 +189,8 @@ def reextract(pack: str, kitab: str = "كتاب الفرائض") -> dict:
         madhhab = q.get("madhhab") if q.get("madhhab") in MADHHABS else "other"
         new = claim_rows(qid=qid, mid=mid, madhhab=madhhab, holder=q.get("holder") or "", hukm=hukm, cond=cond,
                          excerpt=excerpt, page=pg, seg=seg, source_id=st["source_id"],
-                         model="reextract", run=f.stem, vmodel=vmodel, verdict=verdict)
+                         model="reextract", run=f.stem, vmodel=vmodel, verdict=verdict,
+                         alim_id=voice.alim if voice else None)
         have = {(x.get("entity"), x.get("id")) for x in chunk}
         have |= {("DecisionTable", x.get("masala_id"), x.get("source_scope")) for x in chunk
                  if x.get("entity") == "DecisionTable"}
