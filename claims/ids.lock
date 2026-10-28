@@ -649,6 +649,7 @@ claim:2de0b76990fedd1b
 claim:2dea215aead8dab7
 claim:2df89b3ba76bec82
 claim:2dfae126594dc849
+claim:2dfcf062efa98ec7
 claim:2e1943844b60b25c
 claim:2e1c8e61169c382e
 claim:2e20a796c70e8aad
@@ -1022,6 +1023,7 @@ claim:466836a41d762f93
 claim:4678699e33ac10ac
 claim:46793da81e41c5a6
 claim:467fa081aa214552
+claim:468a6edf5a1ffbcc
 claim:468ef12ffb471b5d
 claim:46904b2b03995474
 claim:469c852cd5f9f959
@@ -1159,6 +1161,7 @@ claim:4fc1ac22247c318e
 claim:4fc56feac364f1d0
 claim:4fc660c8a3c25863
 claim:4fda713368e3870d
+claim:4fee14170bb3fa20
 claim:4ff00e64dfa26ecd
 claim:502cc0752256556f
 claim:5039cc2321735420
@@ -1931,6 +1934,7 @@ claim:84006ce44b7c36df
 claim:841c3e8beccd4c64
 claim:842bef762e3763c1
 claim:842e3d9af34bc531
+claim:843fe5daca2dbbe4
 claim:84477ce0b7e653a9
 claim:845138494d1e6c51
 claim:8473b570bbb723df
@@ -2209,6 +2213,7 @@ claim:96c5df19f1aa845a
 claim:96ca9750011b180e
 claim:96ec580f97425100
 claim:9705b43d4a3fa06f
+claim:971ee9248bfd1368
 claim:973910233b7b7c54
 claim:974969bb40949d5a
 claim:9770a581e07c80d1
@@ -2301,6 +2306,7 @@ claim:9d8c0122f4783dc9
 claim:9da097af2ca0a935
 claim:9dc2fa5cbe64d0aa
 claim:9dd49bbb01749ebc
+claim:9ddb986e94c80989
 claim:9de1d27c371182c5
 claim:9e44b598a2a433c8
 claim:9e510997bfb02992
@@ -2804,6 +2810,7 @@ claim:bd144c0042b6528d
 claim:bd1f158f2e5fc66b
 claim:bd3a9e94c9b27d3d
 claim:bd56836766647c0b
+claim:bd7b5211edfd9c56
 claim:bdbff6ed27b15e68
 claim:bdca7776ea947522
 claim:bdea3797472dd2aa
@@ -3158,6 +3165,7 @@ claim:d54760abe51d53e5
 claim:d5634c41f3aff1f1
 claim:d57c38f43c65f098
 claim:d580f28b2fed6274
+claim:d583785f79ea114f
 claim:d584ca91d67f0ceb
 claim:d592040ed4b48f20
 claim:d5ae96d8ea0283c8
@@ -3348,6 +3356,7 @@ claim:e2af539a545b9765
 claim:e2b077b03faa1273
 claim:e2b6f13d71a48f99
 claim:e2c55882597b6646
+claim:e2dde3c5257094d0
 claim:e2f47fd686901167
 claim:e2fb00e0549b6c4f
 claim:e307df7281fb8558
@@ -4386,6 +4395,7 @@ loc:33319df4d01d31ef
 loc:334b0ad3b79cf27d
 loc:3378969743cd12ed
 loc:33852a559be67f39
+loc:338cbd0dfc67ec62
 loc:339fc831aa18ac4f
 loc:33bfff3b8fba3a36
 loc:33ccd234ed098989
@@ -5374,6 +5384,7 @@ loc:8aae5838ef29e6ca
 loc:8ab87e4b7801f294
 loc:8abe043bf62bdf3e
 loc:8abe0856cfbbeb21
+loc:8af60e9bbc9e0a23
 loc:8b1a1da336b39f72
 loc:8b209ab5c66354e9
 loc:8b3be1a1f1b095bd
@@ -6132,12 +6143,14 @@ loc:d0e66bd1e9fd1613
 loc:d1530c006f322c17
 loc:d19bd14256d43bbc
 loc:d1add40c020b9a8b
+loc:d1b6e81a6749486d
 loc:d1ccc1ae180c85e3
 loc:d1e76955e638f165
 loc:d1f7e6927ae2ba9e
 loc:d20cff592f5eef57
 loc:d239a643dd80fc3f
 loc:d2473885b0dffaa4
+loc:d25c52af69525d54
 loc:d27411887f407a0d
 loc:d27f6e4314c54a34
 loc:d29b1374a6a89b3c
@@ -6217,6 +6230,7 @@ loc:d94345a4a2e2a002
 loc:d946fe8003eec7e8
 loc:d9591fd1c4a0b64b
 loc:d959902896c7042a
+loc:d9615d519fc8f521
 loc:d96aba5598917aff
 loc:d988b8b100c66bac
 loc:d9c9958f4b3fc359
@@ -7475,6 +7489,7 @@ masala:salah.b123salaha.jumuah_jamaah_count
 masala:salah.b123salaha.jumuah_on_traveler_and_slave
 masala:salah.b123salaha.muezzin_count_jumuah
 masala:salah.b124.kusuf_ruku_number
+masala:salah.b124ikhtiyar.kusuf_num_of_ruku
 masala:salah.b125salaha.alqadr_almujzi_min_alkhutba
 masala:salah.b125salaha.ishtirat_aljulus_bayn_alkhutbatayn
 masala:salah.b125salaha.ishtirat_alkhutba_fialjumua
@@ -7488,6 +7503,9 @@ masala:salah.b127salaha.tahiyyat_masjid_khatib_on_minbar
 masala:salah.b127salaha.taiyin_suwar_ratibah_jumuah
 masala:salah.b128.itmam_al_musafir_iza_tazawwaj
 masala:salah.b128.tatawwu_fi_alsafar
+masala:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar
+masala:salah.b128ikhtiyar.istiqbal_al_qibla_takbirat_ihram_nafila_rahila
+masala:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj
 masala:salah.b129salaha.ghusl_jumuah_hukm
 masala:salah.b129salaha.ghusl_jumuah_shart
 masala:salah.b129salaha.jumuah_adab_consensus
@@ -9979,6 +9997,15 @@ qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.other
 qawl:salah.b128.tatawwu_fi_alsafar.hanbali
 qawl:salah.b128.tatawwu_fi_alsafar.other
 qawl:salah.b128.tatawwu_fi_alsafar.other.2
+qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.hanbali
+qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.other
+qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.other.2
+qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.other.3
+qawl:salah.b128ikhtiyar.istiqbal_al_qibla_takbirat_ihram_nafila_rahila.other
+qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.hanafi
+qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.hanbali
+qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.maliki
+qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.other
 qawl:salah.b129salaha.ghusl_jumuah_hukm.other
 qawl:salah.b129salaha.ghusl_jumuah_hukm.zahiri
 qawl:salah.b129salaha.ghusl_jumuah_shart.other
@@ -17630,6 +17657,10 @@ text:salah.b124.kusuf_ruku_number.q.ar
 text:salah.b124.kusuf_ruku_number.q.en
 text:salah.b124.kusuf_ruku_number.title.ar
 text:salah.b124.kusuf_ruku_number.title.en
+text:salah.b124ikhtiyar.kusuf_num_of_ruku.q.ar
+text:salah.b124ikhtiyar.kusuf_num_of_ruku.q.en
+text:salah.b124ikhtiyar.kusuf_num_of_ruku.title.ar
+text:salah.b124ikhtiyar.kusuf_num_of_ruku.title.en
 text:salah.b125salaha.al_insat.name.ar
 text:salah.b125salaha.al_insat.name.en
 text:salah.b125salaha.almisr_walsultan.name.ar
@@ -17722,6 +17753,24 @@ text:salah.b128.tatawwu_timing.name.value.night_and_witr.ar
 text:salah.b128.tatawwu_timing.name.value.night_and_witr.en
 text:salah.b128.tatawwu_timing.name.value.ratiba_before_after.ar
 text:salah.b128.tatawwu_timing.name.value.ratiba_before_after.en
+text:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.q.ar
+text:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.q.en
+text:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.title.ar
+text:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.title.en
+text:salah.b128ikhtiyar.is_tatawwu.name.ar
+text:salah.b128ikhtiyar.is_tatawwu.name.en
+text:salah.b128ikhtiyar.istiqbal_al_qibla_takbirat_ihram_nafila_rahila.q.ar
+text:salah.b128ikhtiyar.istiqbal_al_qibla_takbirat_ihram_nafila_rahila.q.en
+text:salah.b128ikhtiyar.istiqbal_al_qibla_takbirat_ihram_nafila_rahila.title.ar
+text:salah.b128ikhtiyar.istiqbal_al_qibla_takbirat_ihram_nafila_rahila.title.en
+text:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.q.ar
+text:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.q.en
+text:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.title.ar
+text:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.title.en
+text:salah.b128ikhtiyar.musaafir_tazawwaja.name.ar
+text:salah.b128ikhtiyar.musaafir_tazawwaja.name.en
+text:salah.b128ikhtiyar.shart_istiqbal_qibla.name.ar
+text:salah.b128ikhtiyar.shart_istiqbal_qibla.name.en
 text:salah.b129salaha.ghusl_jumuah_hukm.q.ar
 text:salah.b129salaha.ghusl_jumuah_hukm.q.en
 text:salah.b129salaha.ghusl_jumuah_hukm.title.ar
@@ -22296,6 +22345,9 @@ var:salah.b127salaha.specifying_surah
 var:salah.b127salaha.talked_during_khutbah
 var:salah.b128.marries_in_travel_town
 var:salah.b128.tatawwu_timing
+var:salah.b128ikhtiyar.is_tatawwu
+var:salah.b128ikhtiyar.musaafir_tazawwaja
+var:salah.b128ikhtiyar.shart_istiqbal_qibla
 var:salah.b129salaha.time_definition
 var:salah.b129salaha.traveler_distance
 var:salah.b129salaha.traveler_fear_status
