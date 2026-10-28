@@ -217,6 +217,20 @@ class SmallSheetTest(unittest.TestCase):
         self.assertTrue(adj._hukm_taken(c, "qawl:faraid.p5.hanbali", "SAHIH"), "الجوابُ نعم كـ«ثابت»")
         self.assertFalse(adj._hukm_taken(c, "qawl:faraid.p5.hanbali", "LA_YAJUZ"))
 
+    def test_no_hukm_forgery_when_the_same_holder_holds_both_sides(self):
+        # ورقة الزكاة 28ب: «بعض أصحاب مالك» يوجبون الزكاة في التين (WAJIB) و«بعضهم» ينفونها (LA_YAJUZ) بالقيد نفسه؛
+        # فقلبُ النافي إلى «جائز» صدق بالموجِب فقبله الحكّامُ بحقّ وسقطت معايرتُهم
+        c = self.ctxt()
+        cond = {"var": "var:fig", "op": "eq", "value": True}
+        for q, h in (("qawl:faraid.p5.hanbali", "LA_YAJUZ"), ("qawl:faraid.p6.hanbali", "WAJIB")):
+            c["entities"][q]["ruling"] = {"hukm": h, "conditions": cond}
+            c["entities"][q]["holder"] = "بعض أصحاب مالك"
+            c["entities"][q]["masala_id"] = "masala:faraid.fig"   # بمعزلٍ عن أقوال «أحمد» في مسألة التهيئة
+        self.assertTrue(adj._hukm_taken(c, "qawl:faraid.p5.hanbali", "JAIZ"))
+        # وبقيدٍ آخر حالتان لا جهتان: القلبُ كاذبٌ فيبقى مسطرة
+        c["entities"]["qawl:faraid.p6.hanbali"]["ruling"]["conditions"] = {"var": "var:fig", "op": "eq", "value": False}
+        self.assertFalse(adj._hukm_taken(c, "qawl:faraid.p5.hanbali", "JAIZ"))
+
 
 if __name__ == "__main__":
     unittest.main()

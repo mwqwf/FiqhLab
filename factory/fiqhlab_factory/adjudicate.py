@@ -504,7 +504,9 @@ def _hukm_taken(ctxt: dict, qid: str, forged: str) -> bool:
     from .audit_visual import ANSWER
     ents = ctxt["entities"]
     code = forged.rsplit("(", 1)[-1].rstrip(")") if "(" in forged else forged
-    mid = (ents.get(qid) or {}).get("masala_id")
+    base = ents.get(qid) or {}
+    mid = base.get("masala_id")
+    side = lambda h: ANSWER.get(h, h)   # noqa: E731 — جهةُ الجواب: نعم/لا، أو الرمزُ نفسُه إن لم يكن ثنائيّاً
     for q in ents.values():
         if q.get("entity") != "Qawl" or q.get("masala_id") != mid or q.get("id") == qid:
             continue
@@ -512,6 +514,13 @@ def _hukm_taken(ctxt: dict, qid: str, forged: str) -> bool:
             continue
         h = (q.get("ruling") or {}).get("hukm")
         if h == code or (h in ANSWER and code in ANSWER and ANSWER[h] == ANSWER[code]):
+            return True
+        # (2026-10-28، ورقة الزكاة 28ب): القائلُ نفسُه بالقيد نفسه في الجهتين («بعض أصحاب مالك» يوجبون الزكاة في
+        #   التين و«بعضُهم» ينفونها) ⇐ قلبُ أحدهما يصدق بالآخر فيقبله الحَكَمُ بحقّ — وكان `WAJIB` خارج جدول
+        #   نعم/لا فلم يُرَ مطابقاً لـ`JAIZ` المقلوب
+        if (q.get("holder") == base.get("holder") and (q.get("ruling") or {}).get("conditions")
+                == (base.get("ruling") or {}).get("conditions")
+                and side(h) != side((base.get("ruling") or {}).get("hukm"))):
             return True
     return False
 
