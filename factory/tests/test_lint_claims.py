@@ -790,6 +790,163 @@ class CompoundQuestions(unittest.TestCase):
             self.assertEqual(L._masala_exemptions(p), {"masala:a"})
 
 
+class MadhhabBooksD209(unittest.TestCase):
+    """D-209: كتبُ المذاهب في حارس القائل — الجدولُ كلُّ مصدرٍ مسجَّل، وعُرفُ التقرير بكتاب مذهبه، ومؤلّفُ الكتاب باسمه،
+    وألفاظُ الاصطلاح ليست أعلاماً. والمقتطفاتُ من نصوص المخزن الحقيقيّة (الخرشي · المهذّب · الباجوري)."""
+    TAQRIR = "تقريرُ المؤلّف في المذهب"
+    SOURCES_ROWS = {"src:al-kharshi": ("maliki", ["madhhab_text"], "محمد بن عبد الله الخرشي"),
+                    "src:al-muhadhdhab": ("shafii", ["madhhab_text"], "أبو إسحاق الشيرازي"),
+                    "src:al-mughni": ("hanbali", ["comparative", "dalil", "madhhab_text"], "ابن قدامة المقدسي"),
+                    "src:bidayat-al-mujtahid": (None, ["comparative"], "ابن رشد الحفيد")}
+
+    def with_sources(self, c: Corpus) -> Corpus:
+        """يحقن كياناتِ المصادر كما في السجلّ — فلا يقرأ الاختبارُ السجلَّ الحقيقيّ."""
+        for sid, (m, role, author) in self.SOURCES_ROWS.items():
+            c.entities[sid] = {"id": sid, "entity": "Source", "madhhab": m, "role": role, "author": author}
+            c.types[sid] = "Source"
+        return c
+
+    def run_guard(self, aqwal: list[dict], pages: dict, src: str) -> tuple[list, list]:
+        c = self.with_sources(corpus(aqwal))
+        s = store(pages, src)
+        return L.holders(c, s), L.guard(c, s, exempt=set())
+
+    def test_every_registered_source_is_read(self):
+        """⛔ كانت الخرشي والتبيين والمهذّب والباجوري و«الاختيارات» خارج `SOURCES` فسقطت دعاواها كلُّها بسطر «ليس في
+        SOURCES» (139 في faraid). القاعدة: كلُّ مصدرٍ مسجَّلٍ في `claims/common/sources.jsonl` يقرؤه الحارس."""
+        reg = L._registered()
+        self.assertTrue(reg)
+        self.assertEqual(set(), {sid.split(":", 1)[1] for sid in reg} - set(L.SOURCES))
+        for s in ("al-kharshi", "tabyin-al-haqaiq", "al-muhadhdhab", "hashiyat-al-bajuri-shanshuri",
+                  "al-ikhtiyarat-al-fiqhiyya"):
+            self.assertIn(s, L.SOURCES)
+
+    def test_no_real_claim_falls_on_an_unread_source(self):
+        """على المدوّنة والمخزن الحقيقيّين: لا سطرَ «ليس في SOURCES» في حارس أيّ حزمة."""
+        if not (L.STORE / "al-kharshi.jsonl").exists():
+            self.skipTest("لا مخزن")
+        from fiqhlab_factory.claims import load
+        c, s = load(L.ROOT / "claims"), L.load_store()
+        self.assertEqual([], [x for x in L.guard(c, s) if "ليس في `lint_claims.SOURCES`" in x])
+
+    def test_taqrir_holder_is_attested_by_its_madhhab_book(self):
+        """قائلُ التقرير في كتاب مذهبه يُثبته الكتابُ نفسُه — ولا اسمَ في الصفحة (الخرشي ص230 · المالكيّ)."""
+        page = {230: "واما الخنثي فان بال من الذكر فهو ذكر وان بال من الفرج فهو انثي"}
+        a = {"holder": self.TAQRIR, "madhhab": "maliki", "source": "al-kharshi", "page": 230,
+             "excerpt": "فان بال من الذكر فهو ذكر"}
+        self.assertEqual(self.run_guard([a], page, "al-kharshi"), ([], []))
+
+    def test_taqrir_holder_outside_its_madhhab_book_fires(self):
+        """⛔ في كتاب مقارنةٍ (المغني · البداية) أو كتابِ مذهبٍ آخر لا يُثبته شيء — وكان يمرّ صامتاً لأنّ «المؤلّف» يطابق
+        `AUTHOR`؛ والسطرُ يسمّيه بسببه ولا يتوقّف على نصّ الصفحة."""
+        for src, madhhab in (("al-mughni", "hanbali"), ("bidayat-al-mujtahid", "maliki"), ("al-kharshi", "shafii"),
+                             ("al-muhadhdhab", "maliki")):
+            a = {"holder": self.TAQRIR, "madhhab": madhhab, "source": src, "page": 10, "excerpt": "لا يرث القاتل"}
+            h, g = self.run_guard([a], {10: "لا يرث القاتل"}, src)
+            self.assertEqual([[self.TAQRIR]], [x["missing"] for x in h], src)
+            self.assertTrue(h[0]["taqrir"])
+            self.assertEqual(1, len(g), src)
+            self.assertIn("في غير كتاب مذهبه", g[0])
+            h, g = self.run_guard([a], {}, src)          # بلا نصٍّ للورقة: الحكمُ بالكتاب لا بالصفحة
+            self.assertEqual(1, len(g), src)
+
+    def test_taqrir_corroboration_claim_is_not_asked_for_the_holder(self):
+        """دعوى التعاضد على قول تقرير (‏`deterministic:corroborate…`) تشهد بالمذهب والحكم من كتابٍ آخر — لا بلفظ القائل."""
+        c = self.with_sources(corpus([{"holder": self.TAQRIR, "madhhab": "maliki", "source": "bidayat-al-mujtahid",
+                                       "excerpt": "وبه قال مالك"}]))
+        c.entities["claim:c0"]["extractor"] = {"model": "deterministic:corroborate_sheet"}
+        s = store({10: "وبه قال مالك"}, "bidayat-al-mujtahid")
+        self.assertEqual((L.holders(c, s), L.guard(c, s, exempt=set())), ([], []))
+
+    def test_madhhab_book_corroboration_is_not_asked_for_the_imam(self):
+        """دعوى تعاضدٍ لقول إمامٍ في كتابٍ في مذهبه تشهد بالمذهب والحكم («أبو حنيفة» يعضده التبيين بـ«أصحابنا» — جسرُ D-217)؛
+        ⛔ وفي كتاب مذهبٍ آخر، أو لقول `other` (صاحبُه نفسُه مطلوب، P-013)، يبقى القائلُ مطلوباً."""
+        page = {32: "وما فضل يرد على ذوي الفروض بقدر فرضهم وبه أخذ أصحابنا"}
+
+        def run(madhhab, src):
+            c = self.with_sources(corpus([{"holder": "أبو ثور", "madhhab": madhhab, "source": src, "page": 32,
+                                           "excerpt": "وما فضل يرد على ذوي الفروض بقدر فرضهم"}]))
+            c.entities["claim:c0"]["extractor"] = {"model": "deterministic:corroborate_sheet"}
+            s = store(page, src)
+            return L.holders(c, s), L.guard(c, s, exempt=set())
+
+        self.assertEqual(run("shafii", "al-muhadhdhab"), ([], []))
+        self.assertEqual(1, len(run("maliki", "al-muhadhdhab")[1]))     # كتابُ مذهبٍ آخر
+        self.assertEqual(1, len(run("other", "al-muhadhdhab")[1]))      # `other`: صاحبُه نفسُه
+        self.assertEqual(1, len(run("shafii", "bidayat-al-mujtahid")[1]))  # كتابُ مقارنة
+
+    def test_every_real_taqrir_claim_is_attested(self):
+        """على المدوّنة الحقيقيّة: كلُّ دعوى حيّةٍ لقول تقريرٍ في كتاب مذهبه (D-202)، فلا يُعلَّم منها شيء."""
+        from fiqhlab_factory.claims import load
+        from fiqhlab_factory.extract import is_taqrir_holder
+        c = load(L.ROOT / "claims")
+        mine = [k for k, q in L._active_attributions(c, None) if is_taqrir_holder(q.get("holder"))]
+        self.assertTrue(mine)
+        self.assertEqual([], [h for h in L.holders(c, {}) if h.get("taqrir")])
+
+    def test_the_book_author_by_name_is_attested_by_his_book(self):
+        """«الخرشي» في شرح الخرشي يُثبته كتابُه كـ«المؤلّف»؛ وفي المغني يُطلب في الصفحة؛ والاسمُ المجرّد («محمد») لا يكفي."""
+        page = {230: "اقول والظاهر ترجيح الاسبقيه ثم ان جمع بين القولين بان حمل كلام اللخمي بترجيح الاسبقيه"}
+        a = {"holder": "الخرشي / اللخمي", "madhhab": "maliki", "source": "al-kharshi", "page": 230,
+             "excerpt": "اقول والظاهر ترجيح الاسبقيه"}
+        self.assertEqual(self.run_guard([a], page, "al-kharshi"), ([], []))
+        h, g = self.run_guard([dict(a, source="al-mughni")], page, "al-mughni")
+        self.assertEqual([["الخرشي"]], [x["missing"] for x in h])
+        h, _ = self.run_guard([dict(a, holder="محمد واللخمي")], page, "al-kharshi")
+        self.assertEqual(["محمد"], h[0]["missing"] + h[0]["weak"])
+        self.assertEqual({"محمد بن عبد الله الخرشي", "الخرشي"},
+                         L.author_forms({"author": "محمد بن عبد الله الخرشي"}))
+        self.assertEqual({"ابن قدامه المقدسي", "المقدسي", "ابن قدامه"}, L.author_forms({"author": "ابن قدامة المقدسي"}))
+
+    def test_terminology_is_not_a_name(self):
+        """ألفاظُ الاصطلاح في كتب المذاهب ليست أعلاماً: الجماعيُّ بأداة التعريف وبدونها، و«مقابل…» و«غير…»، وقيدُ الترجيح
+        بين قوسين — والقائلُ المسمّى معها يبقى مطلوباً."""
+        for holder, names in (("الإجماع / العامة", []), ("الأصحاب (الصحيح)", []), ("وجه في المذهب", []),
+                              ("وجه آخر في المذهب", []), ("وجه عند الأصحاب (مذهب أهل التنزيل)", []),
+                              ("مقابل المذهب", []), ("مقابل المشهور", []), ("غير الشارح", []),
+                              ("الشافعية (القول الثاني)", []), ("الجمهور (القول الأصح)", []),
+                              ("أصحاب الشافعي (الوجه الأول والأصح)", []), ("قيل (وهو الراجح)", ["قيل"]),
+                              ("مالك (القول الآخر)", ["مالك"]), ("الأكثر", []),
+                              ("قول بناء على عدم إعادة اللعان", []), ("قول بالتوريث عن مالك", ["مالك"]),
+                              ("القول الأول", []), ("القول الثاني", []), ("طريقة الإطلاق", []), ("طريقة التفصيل", []),
+                              # والترضّي والترحّم في ذيل الاسم وما بعدهما ليسا من العلَم (الباجوري ص121)
+                              ("عمر بن الخطاب رضي الله عنه أولاً", ["عمر بن الخطاب"]),
+                              ("الشافعي رحمه الله تعالى", ["الشافعي"]),
+                              # و«رواية أخرى عن» قيدٌ صدرُه كلُّه، ووصفُ المعسكر باسم فاعلٍ مجموع ليس علَماً (زاد المعاد)
+                              ("رواية أخرى عن أحمد", ["احمد"]), ("القائلون بعدم انتقالها", []),
+                              ("المثبتون لتحية المسجد", []),
+                              # ⛔ ما ليس اصطلاحاً يبقى: «نص الشافعي» علَمٌ يُطلب، و«أصحابه» ليست «الأصحّ»، و«قول بلال» علَم،
+                              #    والترتيبُ والطريقُ وصفٌ إذا كانا الجزءَ كلَّه وحده
+                              ("نص الشافعي", ["نص الشافعي"]), ("مالك (وأصحابه وابن القاسم)", ["مالك", "ابن القاسم"]),
+                              ("قول بلال", ["قول بلال"]), ("طريقة ابن سريج", ["طريقه ابن سريج"]),
+                              ("القول الثاني لمالك", ["القول الثاني لمالك"])):
+            self.assertEqual(names, L.split_holder(holder), holder)
+
+    def test_malik_full_name_is_attested_by_malik_with_a_cue(self):
+        """«مالك بن أنس» يُثبته «وهذا مذهب مالك» (زاد المعاد ص62)؛ و«مالك» بلا قرينةٍ ملتبسٌ (‏`weak`) لا ثابت."""
+        a = {"holder": "مالك بن أنس", "madhhab": "maliki", "source": "al-mughni", "page": 62,
+             "excerpt": "بل من الناس من قال يتورك في التشهدين"}
+        ok = {62: "بل من الناس من قال يتورك في التشهدين وهذا مذهب مالك رضي الله عنه"}
+        self.assertEqual(self.run_guard([a], ok, "al-mughni"), ([], []))
+        bare = {62: "بل من الناس من قال يتورك في التشهدين والعبد مالك امره"}
+        h, _ = self.run_guard([a], bare, "al-mughni")
+        self.assertEqual([["مالك بن انس"]], [x["weak"] for x in h])
+
+    def test_real_page_wajh_and_ashab_pass_and_imam_still_fires(self):
+        """المهذّب ص25: «ففيه وجهان … أحدهما لا يجب بيعها» بقائل «وجه في المذهب» يمرّ؛ و«الشافعي» في صفحةٍ لا تسمّيه يُعلَّم
+        (‏`claim:29445af359dcad60` قبل D-209 — خطأُ نسبةٍ حقيقيّ طريقُه `recast` لا الكاشف)."""
+        p25 = {25: "ففيه وجهان بناء علي القولين فيما يفدي به المولي جنايه العبد احدهما لا يجب بيعها"}
+        a = {"holder": "وجه في المذهب", "madhhab": "shafii", "source": "al-muhadhdhab", "page": 25,
+             "excerpt": "احدهما لا يجب بيعها"}
+        self.assertEqual(self.run_guard([a], p25, "al-muhadhdhab"), ([], []))
+        p31 = {31: "واما ابن الابن فانه يعصب من يحاذيه من اخواته وبنات عمه وقال ابو ثور اذا استكمل البنات الثلثين"}
+        b = {"holder": "الشافعي وأصحابه", "madhhab": "shafii", "source": "al-muhadhdhab", "page": 31,
+             "excerpt": "واما ابن الابن فانه يعصب من يحاذيه"}
+        h, g = self.run_guard([b], p31, "al-muhadhdhab")
+        self.assertEqual([["الشافعي"]], [x["missing"] for x in h])
+        self.assertEqual(1, len(g))
+
+
 class HikayaHeadTest(unittest.TestCase):
     """«بحكاية ابن المنذر» قائلُه ابن المنذر: «بحكاية» قيدٌ يُنزع (D-141)."""
 
