@@ -463,13 +463,36 @@ def holders(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
                 if rank[got] < rank[best]:
                     best = got
             {None: missing, "weak": weak, "adjacent": adjacent, "ocr": ocr}.get(best, []).append(n)
-        if missing or weak or ocr:
+        if (missing or weak or ocr) and not ikhtiyar_voice_attested(store, q, loci):   # D-215
             L = loci[0] if loci else {}
             out.append({"claim": k["id"], "qawl": q["id"], "masala": q["masala_id"], "holder": q.get("holder"),
                         "madhhab": q.get("madhhab"), "hukm": q["ruling"]["hukm"], "trust": q.get("trust"),
                         "source": L.get("source_id"), "page": L.get("page"), "excerpt": L.get("excerpt"),
                         "missing": missing, "weak": weak, "ocr": ocr, "adjacent_only": adjacent})
     return out
+
+
+# D-215 · صوتا كتاب الاختيار (‏`extract.IKHTIYAR_BOOKS`): قائلاه الثابتان لا يردان في الصفحة بلفظهما («ابن القيّم (زاد المعاد)»):
+# - صوتُ المؤلّف بمعرّفه من مواضع كتابه يُثبته الكتابُ نفسُه — كالمؤلّف في «ولنا» (‏`AUTHOR`) وصاحبِ «الاختيارات» (‏`BOOK_SUBJECT`)؛
+# - وصوتُ شيخه يُثبته لقبُه أو اسمُه في صفحة موضعه أو المجاورة («قاله شيخنا» · «شيخ الإسلام» · «ابن تيمية»)، وإلا عُلّم غائباً.
+#   ⛔ لا «أبو العباس» وحدها (كنيةُ ابن سُريجٍ أيضاً) ولا «الشيخ» وحدها (الموفّقُ في عُرف الحنابلة).
+SHAYKH_PAGE_FORMS = ("شيخنا", "شيخ الاسلام", "ابن تيميه")
+
+
+def ikhtiyar_voice_attested(store: dict, q: dict, loci: list[dict]) -> bool:
+    """قولٌ قائلُه صوتٌ ثابتٌ لكتاب الاختيار الذي فيه كلُّ مواضعه، بمعرّف عالِمه — والشيخُ بلقبه في صفحته (D-215)."""
+    from .extract import IKHTIYAR_VOICES
+    if not loci or not q.get("alim_id"):
+        return False
+    for L in loci:
+        v = next((v for v in (IKHTIYAR_VOICES.get(L.get("source_id")) or {}).values()
+                  if v.holder == q.get("holder") and v.alim == q["alim_id"]), None)
+        if v is None:
+            return False
+        if v.role == "shaykh" and not any(attest(f, _pages(store, _src(L), L["page"]), fuzzy=False) == "ok"
+                                          for f in SHAYKH_PAGE_FORMS):
+            return False
+    return True
 
 
 EXEMPT = ROOT / "qa" / "lint" / "holder_exempt.jsonl"

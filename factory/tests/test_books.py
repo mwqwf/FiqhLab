@@ -63,7 +63,8 @@ class ExtractParamsTest(unittest.TestCase):
 
 class BooksConfigTest(unittest.TestCase):
     def test_repo_books_json_is_clean(self):
-        self.assertEqual([], books.check(books.load(), books.source_ids()))
+        # D-215: بسطور السجلّ كما يفحصها `books check` (نطاقُ كتب الاختيار ووسمُها)
+        self.assertEqual([], books.check(books.load(), books.source_ids(), books.source_rows()))
 
     def test_store_must_equal_source_suffix(self):
         cfg = {"books": [{"source_id": "src:hashiyat-al-bajuri-shanshuri", "store": "bajuri-shanshuri",
