@@ -27,6 +27,17 @@ class RankWordTest(unittest.TestCase):
         self.assertEqual("riwaya", curate._rank_word("وعنه رواية أخرى أنه لا يرث")[0])
         self.assertEqual("riwaya", curate._rank_word("واختلفت الرواية عن أحمد في ذلك")[0])
 
+    def test_plural_riwayat_of_zad_al_maad(self):
+        # زاد المعاد ص102: «ثلاثة أقوال وهي روايات منصوصات عن أحمد» — الأقربُ إلى المقتطف «روايات» فهي روايات
+        self.assertEqual("riwaya", curate._rank_word(
+            "واما قبله فللعلماء ثلاثة اقوال وهي روايات منصوصات عن احمد احدها لا يجوز والثاني يجوز")[0])
+        # ص133: «فجعل الشافعي وأحمد في إحدى الروايات عنه…» و«وأحمد في الرواية الأخرى عنه»
+        self.assertEqual("riwaya", curate._rank_word("فجعل الشافعي وأحمد في إحدى الروايات عنه التأثير للسفر الطويل")[0])
+        self.assertEqual("wajh", curate._rank_word("وفي المسألة ثلاثة أوجه أحدها")[0])
+        # ⛔ وروايات الحديث وأقوال الصحابة ليست خلافاً داخل المذهب
+        self.assertIsNone(curate._rank_word("وفي بعض الروايات أنه صلى ركعتين"))
+        self.assertIsNone(curate._rank_word("وهذه أقوال الصحابة في المسألة"))
+
     def test_every_alternative_matches_its_own_normalized_phrase_d205(self):
         from fiqhlab_factory.arabic import normalize
         for rank, rx in curate._RANK_WORDS:
