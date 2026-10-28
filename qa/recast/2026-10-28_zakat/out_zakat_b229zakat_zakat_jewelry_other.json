@@ -1,0 +1,14 @@
+{
+ "qawl": "qawl:zakat.b229zakat.zakat_jewelry.other",
+ "aqwal": [
+  {
+   "who": "الليث",
+   "madhhab": "other",
+   "hukm": "MUNTAFI",
+   "conditions": {
+    "const": true
+   },
+   "excerpt": "ذهب فقهاء الحجاز مالك والليث والشافعي الى انه لا زكاة فيه اذا أرد بدل زينة واللباس"
+  }
+ ]
+}
