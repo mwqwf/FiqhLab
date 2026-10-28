@@ -159,6 +159,20 @@ class SmallSheetTest(unittest.TestCase):
             r = adj.export_sheet("faraid", tmp / "sheet", tmp / "sheet.key.json", seed=3, **kw)
         return r, json.loads((tmp / "sheet.key.json").read_text(encoding="utf-8"))["items"]
 
+    def test_dry_run_writes_nothing(self):
+        # (2026-10-28) كان `export … --dry-run` يكتب الورقةَ والمفتاحَ صامتاً
+        tmp = Path(tempfile.mkdtemp())
+        rows = [{"why": adj.DISPUTE, "qawl": f"qawl:faraid.p{i}.hanbali"} for i in range(2)]
+        from fiqhlab_factory import audit_visual
+        with mock.patch.object(adj, "_load", lambda pack: self.ctxt()), \
+                mock.patch.object(adj, "_rows", lambda p: rows), \
+                mock.patch.object(audit_visual, "_arabic", lambda c=None: {"hukm": {}}), \
+                mock.patch.object(audit_visual, "say_expr", lambda e, ar: ""):
+            r = adj.export_sheet("faraid", tmp / "sheet", tmp / "sheet.key.json", seed=3,
+                                 only={"qawl:faraid.p0.hanbali"}, min_forged=6, dry_run=True)
+        self.assertEqual((1, 6, []), (r["real"], r["forged"], r["batches"]))
+        self.assertFalse((tmp / "sheet").exists() or (tmp / "sheet.key.json").exists())
+
     def test_only_the_named_qawl_with_few_forgeries(self):
         r, key = self.export(only={"qawl:faraid.p0.hanbali"}, min_forged=6)
         self.assertEqual((1, 6), (r["real"], r["forged"]))

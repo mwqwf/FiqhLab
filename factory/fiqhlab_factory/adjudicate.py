@@ -17,7 +17,7 @@
 ولا في المدقّقين `human:` — بل `arbiter:<النموذج>` و«تحكيمٌ آليّ»، فمن قرأ السجلّ عرف من حكم.
 
 تشغيل: python -m fiqhlab_factory.adjudicate <pack> [--limit N] [--dry-run] [--deadline ثوانٍ]
-   أو بورقةٍ عمياء (D-111): adjudicate export <pack> --out DIR --key KEY [--batch N] [--seed S] [--min-forged N≥20]
+   أو بورقةٍ عمياء (D-111): adjudicate export <pack> --out DIR --key KEY [--batch N] [--seed S] [--min-forged N≥20] [--dry-run]
                         [--only QAWL,…] [--forged N]   # ورقةٌ صغيرةٌ لأقوالٍ مسمّاة بـN مزوّرةً (≥4)
                         ثم adjudicate ingest <pack> --dir DIR --key KEY [--dry-run]
    وإعادةُ تحكيمٍ مضبوطة (D-171): adjudicate rejudge <pack> --qawl QAWL --sheet DIR --key KEY --why "…" [--dry-run]
@@ -570,7 +570,7 @@ def _locus_twins(ctxt: dict, real: list[dict]) -> set[str]:
 
 def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: int = 94,
                  forged_share: float = 0.2, exclude: set[str] | None = None, only: set[str] | None = None,
-                 min_forged: int = 20) -> dict:
+                 min_forged: int = 20, dry_run: bool = False) -> dict:
     """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل.
     `only`: ورقةٌ صغيرةٌ لأقوالٍ مسمّاةٍ من الطابور وحدها؛ و`min_forged` أدنى المزوّرات (لا أقلّ من 4: بعتبة 85٪
     لا تجتاز الورقةُ إلا بردّها كلّها)."""
@@ -618,6 +618,10 @@ def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: in
         raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(forged)}) — لا ورقةَ بلا مسطرة")
     items = [("real", c) for c in real] + forged
     rnd.shuffle(items)
+    if dry_run:   # (2026-10-28) كان `--dry-run` يُتجاهل صامتاً فتُكتب الورقةُ والمفتاح — الأعدادُ وحدها بلا كتابة
+        print(f"(تجربة) ورقةٌ عمياء: {len(real)} بنداً حقيقياً + {len(forged)} مزوّرة في "
+              f"{math.ceil(len(items) / batch)} دفعة — لم يُكتب شيء")
+        return {"real": len(real), "forged": len(forged), "batches": []}
     out.mkdir(parents=True, exist_ok=True)
     key, sheet = {}, []
     for i, (kind, c) in enumerate(items, 1):
@@ -891,7 +895,8 @@ def main(argv: list[str]) -> int:
                      int(opts.get("--seed", 94)), exclude=prior, only=only,
                      # `--forged N` (≥4) للورقة الصغيرة المسمّاة؛ وإلا `--min-forged` ولا أقلّ من 20
                      min_forged=(int(opts["--forged"]) if "--forged" in opts
-                                 else max(20, int(opts.get("--min-forged", 20)))))
+                                 else max(20, int(opts.get("--min-forged", 20)))),
+                     dry_run="--dry-run" in argv)
         return 0
     if argv[0] == "ingest":
         r = ingest_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
