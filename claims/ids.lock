@@ -169,6 +169,7 @@ claim:0b2bb126e3c9ef47
 claim:0b31110b296858a7
 claim:0b4050e385630885
 claim:0b54950206ab5ef4
+claim:0b683845136898db
 claim:0b782f2f2acc3bda
 claim:0b8c05895976efc1
 claim:0ba642505898bce0
@@ -188,6 +189,7 @@ claim:0cd156bebbc8d1c5
 claim:0cf02e3ef8dc0b54
 claim:0cfa8580c8138976
 claim:0cfb80d69ca2b2d1
+claim:0d080ef2620b1c59
 claim:0d18fbf55e0aeec1
 claim:0d215a7becd43555
 claim:0d2382cd31c30339
@@ -305,6 +307,7 @@ claim:153e3ea81a7d7a36
 claim:154146f68f03d56f
 claim:1547c82752186589
 claim:15549deefb5809f4
+claim:1555a12b55f9e0b0
 claim:156079d5402b3ebe
 claim:15870a164c147e83
 claim:158fa85496dae97b
@@ -2555,6 +2558,7 @@ claim:addfa3d9da15003d
 claim:adf03fda98bfb429
 claim:ae22b06812469e6b
 claim:ae5477cbd205b631
+claim:ae5d096194cdc453
 claim:ae5f7fe31184ed87
 claim:ae6918347d2d226c
 claim:ae77e3220112c2f6
@@ -2691,6 +2695,7 @@ claim:b70bf85cecf3d73c
 claim:b70f24dbfec9bde6
 claim:b72403eaecc66e2f
 claim:b729c97e141549b1
+claim:b74469a6d6dec6ba
 claim:b748d19584130aa0
 claim:b76fb74856e3bf22
 claim:b772733320b4bc6b
@@ -2718,6 +2723,7 @@ claim:b89836f3bd44a7fb
 claim:b89961818b1fbfe4
 claim:b89d05a1b7883f66
 claim:b89fd9f173eca98e
+claim:b8adf2a937f3adb4
 claim:b8b31fbd36586edd
 claim:b8bf471df3c810a5
 claim:b8c64e5be1ccce46
@@ -2958,6 +2964,7 @@ claim:c7d80712dd32213b
 claim:c7db25d8394cfd84
 claim:c7f18cf3e3fe7807
 claim:c81efe6e2850d986
+claim:c8207f59d4ff43f8
 claim:c8286475e8ce827c
 claim:c8697e5908d1bf93
 claim:c89b52bd7c66a8e2
@@ -3755,6 +3762,7 @@ claim:fed6ac437261ce71
 claim:fee5ec04c25459ec
 claim:fef5f30e5b2ff7dc
 claim:ff04daf6c157b1fb
+claim:ff06b60bbe4e48ea
 claim:ff0b68d7cfcfdafa
 claim:ff0b6c84fae65f6b
 claim:ff1eb2c3a4578213
@@ -3922,6 +3930,7 @@ loc:0846c648c32773f6
 loc:084786f4e42128a7
 loc:08546c6c987a685b
 loc:0868346a5aec1ba0
+loc:0878d9365901c5fe
 loc:08938b323a9a6bec
 loc:08cf3c01059784a6
 loc:08e19d18863d13ad
@@ -4029,6 +4038,7 @@ loc:11ca74457d131e8f
 loc:11ed26ad69fe99f2
 loc:11f365c892b11d13
 loc:120927cf89d8a85a
+loc:1211fdd7099622b9
 loc:122713fca43c67c5
 loc:123075ee5c2a21fd
 loc:1230bbd13049c236
@@ -4775,6 +4785,7 @@ loc:586cc0eb59a7d6f5
 loc:5873ada5529638e9
 loc:587e5a49f15a0aab
 loc:58a1ac628119be8a
+loc:58b7756faea20cb4
 loc:58c6faf1ef153a7f
 loc:58dd409e2a4fd6fe
 loc:58e7242c681aea38
@@ -5377,6 +5388,7 @@ loc:8bd9f26b55c7e67d
 loc:8bdfb84908117e2d
 loc:8bf3758c6e6e7a23
 loc:8bf6831db3f290fd
+loc:8c236eaeb9919d66
 loc:8c3dc3bf3d4e2e06
 loc:8c402a30736da1a8
 loc:8c5aa635e2ec9285
@@ -7449,6 +7461,11 @@ masala:salah.b120.opening_eid_and_istisqa_khutba
 masala:salah.b120.sujud_knees_or_hands_first
 masala:salah.b120.sunna_after_jumuah_place
 masala:salah.b120.wearing_red_garment_men
+masala:salah.b120ikhtiyar.iftitah_khutbatay_aleid_wa_al_istisqa
+masala:salah.b120ikhtiyar.lubs_al_ahmar_lil_rijal
+masala:salah.b120ikhtiyar.salah_nafilah_qabl_aljumuah
+masala:salah.b120ikhtiyar.salah_sundah_bad_aljumuah
+masala:salah.b120ikhtiyar.takbirat_salat_aleid
 masala:salah.b121salaha.qiraat_al_mamum_khalf_al_imam
 masala:salah.b121salaha.salat_al_mamumin_khalf_al_imam_al_junub
 masala:salah.b121salaha.wujub_jumuah_ala_al_ayan
@@ -9905,6 +9922,14 @@ qawl:salah.b120.sunna_after_jumuah_place.other
 qawl:salah.b120.sunna_after_jumuah_place.other.2
 qawl:salah.b120.wearing_red_garment_men.other
 qawl:salah.b120.wearing_red_garment_men.other.2
+qawl:salah.b120ikhtiyar.iftitah_khutbatay_aleid_wa_al_istisqa.other
+qawl:salah.b120ikhtiyar.iftitah_khutbatay_aleid_wa_al_istisqa.other.2
+qawl:salah.b120ikhtiyar.iftitah_khutbatay_aleid_wa_al_istisqa.other.3
+qawl:salah.b120ikhtiyar.lubs_al_ahmar_lil_rijal.other
+qawl:salah.b120ikhtiyar.salah_nafilah_qabl_aljumuah.other
+qawl:salah.b120ikhtiyar.salah_sundah_bad_aljumuah.other
+qawl:salah.b120ikhtiyar.salah_sundah_bad_aljumuah.other.2
+qawl:salah.b120ikhtiyar.takbirat_salat_aleid.hanbali
 qawl:salah.b121salaha.qiraat_al_mamum_khalf_al_imam.maliki
 qawl:salah.b121salaha.qiraat_al_mamum_khalf_al_imam.maliki.2
 qawl:salah.b121salaha.wujub_jumuah_ala_al_ayan.other
@@ -17509,6 +17534,32 @@ text:salah.b120.wearing_red_garment_men.q.ar
 text:salah.b120.wearing_red_garment_men.q.en
 text:salah.b120.wearing_red_garment_men.title.ar
 text:salah.b120.wearing_red_garment_men.title.en
+text:salah.b120ikhtiyar.iftitah_khutbatay_aleid_wa_al_istisqa.q.ar
+text:salah.b120ikhtiyar.iftitah_khutbatay_aleid_wa_al_istisqa.q.en
+text:salah.b120ikhtiyar.iftitah_khutbatay_aleid_wa_al_istisqa.title.ar
+text:salah.b120ikhtiyar.iftitah_khutbatay_aleid_wa_al_istisqa.title.en
+text:salah.b120ikhtiyar.lubs_al_ahmar_lil_rijal.q.ar
+text:salah.b120ikhtiyar.lubs_al_ahmar_lil_rijal.q.en
+text:salah.b120ikhtiyar.lubs_al_ahmar_lil_rijal.title.ar
+text:salah.b120ikhtiyar.lubs_al_ahmar_lil_rijal.title.en
+text:salah.b120ikhtiyar.makan_alsalah.name.ar
+text:salah.b120ikhtiyar.makan_alsalah.name.en
+text:salah.b120ikhtiyar.makan_alsalah.name.value.al_bayt.ar
+text:salah.b120ikhtiyar.makan_alsalah.name.value.al_bayt.en
+text:salah.b120ikhtiyar.makan_alsalah.name.value.al_masjid.ar
+text:salah.b120ikhtiyar.makan_alsalah.name.value.al_masjid.en
+text:salah.b120ikhtiyar.salah_nafilah_qabl_aljumuah.q.ar
+text:salah.b120ikhtiyar.salah_nafilah_qabl_aljumuah.q.en
+text:salah.b120ikhtiyar.salah_nafilah_qabl_aljumuah.title.ar
+text:salah.b120ikhtiyar.salah_nafilah_qabl_aljumuah.title.en
+text:salah.b120ikhtiyar.salah_sundah_bad_aljumuah.q.ar
+text:salah.b120ikhtiyar.salah_sundah_bad_aljumuah.q.en
+text:salah.b120ikhtiyar.salah_sundah_bad_aljumuah.title.ar
+text:salah.b120ikhtiyar.salah_sundah_bad_aljumuah.title.en
+text:salah.b120ikhtiyar.takbirat_salat_aleid.q.ar
+text:salah.b120ikhtiyar.takbirat_salat_aleid.q.en
+text:salah.b120ikhtiyar.takbirat_salat_aleid.title.ar
+text:salah.b120ikhtiyar.takbirat_salat_aleid.title.en
 text:salah.b121salaha.imam_state.name.ar
 text:salah.b121salaha.imam_state.name.en
 text:salah.b121salaha.imam_state.name.value.alim.ar
@@ -22224,6 +22275,7 @@ var:salah.b120.opening_phrase
 var:salah.b120.pray_location
 var:salah.b120.prostration_manner
 var:salah.b120.red_garment_type
+var:salah.b120ikhtiyar.makan_alsalah
 var:salah.b121salaha.imam_state
 var:salah.b121salaha.prayer_mode
 var:salah.b123salaha.count
