@@ -1,70 +1,48 @@
-# خلاصةُ شوط 2026-10-27 18:26Z — الخطوة: extract
+# خلاصةُ شوط 2026-10-27 21:47Z — الخطوة: critical
 
-- ==== بدء خط الإنتاج السحابيّ (الخطوة: extract)
-- (1) استخراج src:hashiyat-al-bajuri-shanshuri > كتاب الفرائض (حزمة faraid) على 3 شطر
-- انتهى الاستخراج — قطع src:hashiyat-al-bajuri-shanshuri في faraid: 71
-- → python -m fiqhlab_factory.repair values faraid
+- ==== بدء خط الإنتاج السحابيّ (الخطوة: critical)
+- (⚡) المسارُ الحرج مركّباً (D-108)
+- → python -m fiqhlab_factory.adjudicate salah --deadline 2100
 ```
-وسمٌ آليٌّ للخلاف داخل المذهب (salah): 0 قولاً
+✗ لا تحكيمَ اليوم: نفدت الحصة أثناء المعايرة بعد 0 من 20 — لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة [github:meta/Llama-4-Scout-17B-16E-Instruct: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:mistral-ai/mistral-small-2503: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:openai/gpt-4.1-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK]
 ```
-- → python -m fiqhlab_factory.review reconcile salah
+- → python -m fiqhlab_factory.trust --reindex
 ```
-✓ مصالحةُ الطابور (salah): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 609 ⇐ 609
+✓ أُعيد احتساب الرتب: {'R1': 2391, 'R3': 277, 'R0': 495, 'R2': 46} — وتغيّر 85 قولاً في 44 ملفاً
 ```
-- → python -m fiqhlab_factory.curate autorank faraid
+- → python -m fiqhlab_factory.corroborate salah bidayat_al_mujtahid al_mughni
 ```
-وسمٌ آليٌّ للخلاف داخل المذهب (faraid): 2 قولاً
-  qawl:faraid.b50taqrir.killer_inheritance_from_bayt_al_mal.shafii ⇐ wajh · آليّاً من نصّ الصفحة «وجهان» قبل المقتطف: خلافٌ داخل المذهب لا تناقض (D-193)
-  qawl:faraid.b50taqrir.killer_inheritance_from_bayt_al_mal.shafii.2 ⇐ wajh · آليّاً من نصّ الصفحة «وجهان» قبل المقتطف: خلافٌ داخل المذهب لا تناقض (D-193)
-✓ التصحيح: نُقل 0 قولاً · تقاعد 0 مكرَّراً · 0 مسألةً مدموجة · 2 رتبةً في المذهب · 0 متغيّراً مفكوكاً
-✓ سؤالُ القيمة: 0 نصَّ سؤالٍ أُعيد · 0 قولاً أُعيد ترميزه · 0 أُسقط · 0 مسألةً حُجبت (value_question:held)
-✓ قيمةُ الجواب: 0 قولاً · 0 نصَّ قيمةٍ صُحّح · 0 مسألةً رُفع حجبُها
+{'matched': 0, 'unmatched': 0, 'claims_joined': 0, 'qawl_added': 0}
 ```
-- → python -m fiqhlab_factory.review reconcile faraid
+- → python -m fiqhlab_factory.sabab verify salah --limit 40
 ```
-✓ مصالحةُ الطابور (faraid): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 645 ⇐ 645
+✓ تحقّقُ أسباب الخلاف: {'asked': 0, 'accepted': 0, 'rejected': 0, 'skipped': 27}
 ```
-- الشوطُ التالي في السلسلة: kitab=كتاب الفرائض remaining=26 
-شطر 0:
+- → python -m fiqhlab_factory.edges_harvest verify salah --limit 40
 ```
-✓ hashiyat_al_bajuri_shanshuri.p50taqrir: {'masail': 4, 'aqwal': 9, 'snapped': 9, 'rejected_excerpt': 0, 'agreed': 7, 'disputed': 2, 'sabab': 0}
-⏱ المهلة 2280ث: توقّفٌ نظيفٌ قبل hashiyat_al_bajuri_shanshuri.p57taqrir (أطول قطعة 1955ث)
-تبقّى من كتاب الفرائض: 26 قطعة
-{'masail': 4, 'aqwal': 9, 'snapped': 9, 'rejected_excerpt': 0, 'agreed': 7, 'disputed': 2, 'sabab': 0, 'remaining': 26}
-```
-- → python -m fiqhlab_factory.review reconcile zakat
-```
-✓ hashiyat_al_bajuri_shanshuri.p46taqrir: {'masail': 4, 'aqwal': 7, 'snapped': 7, 'rejected_excerpt': 0, 'agreed': 7, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p52taqrir: {'masail': 6, 'aqwal': 13, 'snapped': 11, 'rejected_excerpt': 2, 'agreed': 11, 'disputed': 0}
-✓ hashiyat_al_bajuri_shanshuri.p59taqrir: {'masail': 13, 'aqwal': 29, 'snapped': 26, 'rejected_excerpt': 3, 'agreed': 23, 'disputed': 3}
-⏱ المهلة 2280ث: توقّفٌ نظيفٌ قبل hashiyat_al_bajuri_shanshuri.p65taqrir (أطول قطعة 1119ث)
-تبقّى من كتاب الفرائض: 27 قطعة
-{'masail': 13, 'aqwal': 29, 'snapped': 26, 'rejected_excerpt': 3, 'agreed': 23, 'disputed': 3, 'remaining': 27}
-```
-- الشوطُ التالي في السلسلة: books (كتبٌ معلّقة)
-سجلّ الكتب:
-```
-✓ hashiyat_al_bajuri_shanshuri.p48taqrir: {'masail': 6, 'aqwal': 10, 'snapped': 9, 'rejected_excerpt': 1, 'agreed': 6, 'disputed': 3}
-⏱ المهلة 2280ث: توقّفٌ نظيفٌ قبل hashiyat_al_bajuri_shanshuri.p55taqrir (أطول قطعة 1073ث)
-تبقّى من كتاب الفرائض: 28 قطعة
-{'masail': 6, 'aqwal': 10, 'snapped': 9, 'rejected_excerpt': 1, 'agreed': 6, 'disputed': 3, 'remaining': 28}
+✓ تحقّقُ الحوافّ المحكيّة: {'asked': 0, 'accepted': 0, 'rejected': 0, 'skipped': 15}
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✓ الدعاوى: 21556 كياناً صحيحاً، والمعرّفات ثابتة
+✗ masala:salah.b100.travel_on_friday: حكمان متناقضان لـ«hanbali» من المصدر نفسه بلا وسم رواية/وجه: JAIZ ≠ LA_YAJUZ (qawl:salah.b100.travel_on_friday.hanbali, qawl:salah.b100.travel_on_friday.hanbali.2)
+✗ masala:salah.b132.qasr_ahli_makkah_arafa: حكمان متناقضان لـ«hanbali» من المصدر نفسه بلا وسم رواية/وجه: JAIZ ≠ LA_YAJUZ (qawl:salah.b132.qasr_ahli_makkah_arafa.hanbali, qawl:salah.b132.qasr_ahli_makkah_arafa.hanbali.2)
 ```
 - ⚠️ فشلت (1): python -m fiqhlab_factory.claims --lock
-- (5) الفحص
-- ✓ الفحص أخضر
-- → python -m fiqhlab_factory.ready faraid
+- ⚠️ لا ImageMagick على المشغّل — تُحفظ الأوراقُ خاماً بلا إعادة ضغط
+- → python -m fiqhlab_factory.audit_visual fetch-leaves salah --workers 4 --timeout 60 --deadline 300
 ```
-  ⛔ 6 قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)
-  ⛔ 22 مسألةً سؤالُها مركّبٌ أو سؤالُ قيمةٍ برمزٍ ثنائيّ — تُعاد صياغتُه أو تُحجب (‏`curate` · D-141)
-  ⛔ 1 قولاً حكمُه مفصَّلٌ في النصّ ومرمَّزٌ بلا قيد — يُعاد صوغه أو يُسقط (‏`recast` · D-139)
-  ⛔ 183 قولاً قائلُه أو مقتطفُه لا تُثبته صفحتُه — يُعاد إلى الطابور (‏`lint_claims` · D-134)
-  ⛔ faraid: آخر تدقيق لم يجتز (مرّت 1 مزوّرة: claim:5ce5ff45a9695be8(condition→correct) · الدقّة 97.50% دون العتبة 98%)
-  ⛔ faraid: 565 دعوى في الحزمة اليوم ليست في مجتمع الورقة faraid.v6.jsonl (أوّلها claim:0159f505f53ef287) — أعد السحب (D-140)
-  ⛔ faraid: التعدادُ الشامل (faraid.census.jsonl) لم يكتمل — موثوقٌ صحيح 645 من 969 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 324 (D-141)
-  ⛔ مسائلُ متغيّرُها الرأيُ نفسُه (سؤالُ قيمةٍ لم يُصَغ) — تُحجب أو تُعاد صياغتُها: 5 — أوّلُها: masala:faraid.b18taqrir.ikhtilaf_thalathat_abid_fi_ada: المتغيّرُ var:faraid.b18taqrir.tariq_ashab يفرّق القائلين ولا يغيّر الحكم (JAIZ) — سؤالُ قيمةٍ لم يُصَغ ثنائياً (‏`curate reframe … drop_var`) ولم يُحجب (‏`curate hold`)
+✓ أوراق التدقيق: {'needed': 212, 'had': 169, 'fetched': 43, 'failed': 0, 'late': 0, 'mb': 54.5}
 ```
-- ==== انتهى خط الإنتاج
+- → python -m fiqhlab_factory.audit_visual leaves salah
+```
+✓	119	2	qa/audits/leaves/zad-al-maad/119.jpg
+✓	120	0	qa/audits/leaves/zad-al-maad/120.jpg
+✓	121	6	qa/audits/leaves/zad-al-maad/121.jpg
+✓	123	3	qa/audits/leaves/zad-al-maad/123.jpg
+✓	130	4	qa/audits/leaves/zad-al-maad/130.jpg
+✓	131	3	qa/audits/leaves/zad-al-maad/131.jpg
+✓	133	14	qa/audits/leaves/zad-al-maad/133.jpg
+— 212 ورقة مطلوبة لدعاوى salah النشطة: موجودٌ 212 وناقصٌ 0
+```
+- ⛔ التحكيمُ لم يحسم بندًا في هذا الشوط (الطابور 34 ⇐ 34) — تقف سلسلةُ التحكيم؛ انظر سطرَ «لا تحكيمَ اليوم» أعلاه
+- ==== انتهى المسارُ الحرج — الإيداعُ والدفعُ في خطوة المسار التالية
