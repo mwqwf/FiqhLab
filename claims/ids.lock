@@ -148,6 +148,7 @@ claim:09e68a6a86d318b3
 claim:09ff42997adc2990
 claim:0a09d899650a4ea6
 claim:0a15e5d548e6ecb2
+claim:0a20c5c74624f6cb
 claim:0a2871cc8f71bc93
 claim:0a55b352a563ab5b
 claim:0a5de6cdb2afafe2
@@ -204,6 +205,7 @@ claim:0e03d1f7911b8ca4
 claim:0e1666ab28f2bd6b
 claim:0e2317e644f03273
 claim:0e308b0ed8d9ae5d
+claim:0e42116ed70ddf42
 claim:0e4598aa83c1f2f3
 claim:0e47bdbf96208c7b
 claim:0e521c57d39fa630
@@ -226,6 +228,7 @@ claim:0faf9b07d7728f2e
 claim:0fb0e8d0b75074d2
 claim:0ff8bbced053524a
 claim:1004819a668993cc
+claim:1006b7798b435296
 claim:101cda6ce522de75
 claim:103df4b5f2b7a617
 claim:104b2c50a5120ec8
@@ -550,6 +553,7 @@ claim:26c2aebe0dc69462
 claim:26f27b7acdcfbb1d
 claim:26f2f53f18c44b47
 claim:27010bd87550d1cc
+claim:27163b1fdc20f7c4
 claim:27525cfb04d455ac
 claim:275ec7c4407009ab
 claim:276e8fa285abc9bd
@@ -1078,6 +1082,7 @@ claim:4afd8f1d417d1492
 claim:4b331b4b80563da5
 claim:4b38235b109d5c3a
 claim:4b4076c4394f25df
+claim:4b46f88c75941e4e
 claim:4b75187f5e40fd4b
 claim:4b76e71067f8cf9f
 claim:4b77c16f2d456fe3
@@ -1143,6 +1148,7 @@ claim:4f186f98a074906f
 claim:4f3a97adef0cdb2c
 claim:4f6975f645068a57
 claim:4f6f79697fc1456d
+claim:4f8aeffe821ace1d
 claim:4fbb568f306c38f4
 claim:4fbb8abd51506e54
 claim:4fbde46f0ca02dcf
@@ -1278,6 +1284,7 @@ claim:57f3a44468c20c21
 claim:5800bb941be200cf
 claim:580c3f977b054fe8
 claim:583f5df905becdf6
+claim:584279b17bc72800
 claim:584d1aa8f6a8d895
 claim:58526024f97cf513
 claim:587a02acd3b13f5e
@@ -1427,6 +1434,7 @@ claim:6293e55415c9e704
 claim:6298b99d9098bd62
 claim:62b8ae6866899e64
 claim:62c56f0c602fabfe
+claim:62ce877ac122b006
 claim:62d9c2a8fca76db8
 claim:62dd130a924ced8b
 claim:62e284669b0aff1a
@@ -2038,6 +2046,7 @@ claim:8b8365ed02326705
 claim:8b952f0f560604a5
 claim:8b954c7d390adf3f
 claim:8baf0a75d9b061f2
+claim:8bbff068bc00d6a5
 claim:8bcc3c5d21216f59
 claim:8bfc7ba4820710c1
 claim:8c1310c58e4d24e9
@@ -3282,6 +3291,7 @@ claim:dfbce3f62ab6130c
 claim:dfd605649f57ae69
 claim:dfe1406a8049ab8e
 claim:dfe44aa2709590c1
+claim:dff7c6653ce1a554
 claim:e006411f12515510
 claim:e00b198a4c2000bd
 claim:e00c17525b5da6e3
@@ -3748,6 +3758,7 @@ claim:ff04daf6c157b1fb
 claim:ff0b68d7cfcfdafa
 claim:ff0b6c84fae65f6b
 claim:ff1eb2c3a4578213
+claim:ff2474d8bc3aeeaa
 claim:ff2ae9aaf008247b
 claim:ff394743d20e29ed
 claim:ff3c59d98ed366da
@@ -3872,6 +3883,7 @@ loc:0497b225aa12241d
 loc:049b24014ae25a83
 loc:04b7d3ec757d7c65
 loc:04c7c3d027a83a17
+loc:04c8239f1a070ff3
 loc:04d4c2a4113296f5
 loc:04dcce10ad03784c
 loc:04e152cfe54d3f41
@@ -4070,6 +4082,7 @@ loc:16d1bb954de47d29
 loc:16d6aba240522080
 loc:17211f3ba5fac40f
 loc:17298298b37e77f4
+loc:174bf6c74d9f183e
 loc:17b2c10411849ecb
 loc:17b9822d7fcf9aa2
 loc:17bb54f18631949f
@@ -4889,6 +4902,7 @@ loc:643ec47a21e8591c
 loc:643ff10a115d92ee
 loc:646a7b0c3d87d89c
 loc:647ce1688092c669
+loc:647e3a83ae1f97ba
 loc:6487619bef0de7f3
 loc:64ad84e5c326c818
 loc:64b7b96ef14634b1
@@ -5318,6 +5332,7 @@ loc:87b9325918702e44
 loc:87e500323ed17c53
 loc:87f24e9e223a4b10
 loc:8800a2df41486fff
+loc:882d26cd0665048c
 loc:882daa9ce438699e
 loc:8859aa890570bda0
 loc:885a57df9437d3cf
@@ -5387,6 +5402,7 @@ loc:8dc8d1ea3dc35790
 loc:8dd504bc2dbed08f
 loc:8df167528fb68c78
 loc:8e05312703629ed9
+loc:8e4c946b34a97fc2
 loc:8e58435573128019
 loc:8e6cd65095a341bc
 loc:8e761e0d93528dba
@@ -5879,6 +5895,7 @@ loc:bcd6411f8f9ddd6d
 loc:bcf5c740b9070666
 loc:bcf632e15938eb48
 loc:bd10f23ed732bc1f
+loc:bd1d6e5223d2a76b
 loc:bd48f4939f4586be
 loc:bd67723babc8d918
 loc:bd77f81841430631
@@ -5945,6 +5962,7 @@ loc:c3faa71de51c8982
 loc:c3ff403c914b55f7
 loc:c4031b66d72fc872
 loc:c4251caea51e82f6
+loc:c42a5565d45f7bd2
 loc:c4313edcbd48b5ff
 loc:c43172398152dd01
 loc:c436dbffedf18419
@@ -5985,6 +6003,7 @@ loc:c6ed819e94a5cb70
 loc:c711ca0ff5bb081a
 loc:c718c3a22db9759e
 loc:c71d52ed46df34fc
+loc:c71e04f29695a50c
 loc:c7312b9e349b2f26
 loc:c75e099c20927e30
 loc:c789f6a9fc1d1cbd
@@ -6183,6 +6202,7 @@ loc:d91f618f081d9414
 loc:d92ae33305fee1ce
 loc:d937439cdca2559a
 loc:d94345a4a2e2a002
+loc:d946fe8003eec7e8
 loc:d9591fd1c4a0b64b
 loc:d959902896c7042a
 loc:d96aba5598917aff
@@ -6475,6 +6495,7 @@ loc:f2563fe3ba13f501
 loc:f2bab5bc0db41359
 loc:f2c9d7ac843f22ad
 loc:f2cbe9b93feb0b31
+loc:f2dcbd4af2be5217
 loc:f2e331a67206f088
 loc:f2e5299196aab9b9
 loc:f2f902d766569cc6
@@ -6595,6 +6616,7 @@ loc:fdd83552df91a780
 loc:fde7aaad476ebca6
 loc:fdfe7ce7084cbde8
 loc:fe0a1b0fc24b7c31
+loc:fe143e7f17de4c12
 loc:fe358d58af0bc8dd
 loc:fe379cc9509a9a3c
 loc:fe3f5a39339579ad
@@ -7406,6 +7428,10 @@ masala:salah.b115salaha.two_followers_position
 masala:salah.b115salaha.woman_follower_position
 masala:salah.b116.sunnah_before_jumuah
 masala:salah.b116.tahiyyat_almasjid_during_khutbah
+masala:salah.b116ikhtiyar.ghusl_for_other_ibadat
+masala:salah.b116ikhtiyar.nature_of_jumuah_prayer
+masala:salah.b116ikhtiyar.rakatain_during_khutbah_nature
+masala:salah.b116ikhtiyar.sunnah_qabliyah_jumuah
 masala:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum
 masala:salah.b117salaha.following_imam_general_rule
 masala:salah.b117salaha.isra_to_mosque_on_iqamah
@@ -9823,6 +9849,17 @@ qawl:salah.b116.sunnah_before_jumuah.other
 qawl:salah.b116.sunnah_before_jumuah.other.2
 qawl:salah.b116.tahiyyat_almasjid_during_khutbah.other
 qawl:salah.b116.tahiyyat_almasjid_during_khutbah.other.2
+qawl:salah.b116ikhtiyar.ghusl_for_other_ibadat.other
+qawl:salah.b116ikhtiyar.nature_of_jumuah_prayer.other
+qawl:salah.b116ikhtiyar.nature_of_jumuah_prayer.other.2
+qawl:salah.b116ikhtiyar.rakatain_during_khutbah_nature.other
+qawl:salah.b116ikhtiyar.rakatain_during_khutbah_nature.other.2
+qawl:salah.b116ikhtiyar.rakatain_during_khutbah_nature.other.3
+qawl:salah.b116ikhtiyar.sunnah_qabliyah_jumuah.hanbali
+qawl:salah.b116ikhtiyar.sunnah_qabliyah_jumuah.maliki
+qawl:salah.b116ikhtiyar.sunnah_qabliyah_jumuah.other
+qawl:salah.b116ikhtiyar.sunnah_qabliyah_jumuah.other.2
+qawl:salah.b116ikhtiyar.sunnah_qabliyah_jumuah.other.3
 qawl:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.hanafi
 qawl:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.maliki
 qawl:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.other
@@ -17316,6 +17353,48 @@ text:salah.b116.tahiyyat_almasjid_during_khutbah.q.ar
 text:salah.b116.tahiyyat_almasjid_during_khutbah.q.en
 text:salah.b116.tahiyyat_almasjid_during_khutbah.title.ar
 text:salah.b116.tahiyyat_almasjid_during_khutbah.title.en
+text:salah.b116ikhtiyar.ghusl_for_other_ibadat.q.ar
+text:salah.b116ikhtiyar.ghusl_for_other_ibadat.q.en
+text:salah.b116ikhtiyar.ghusl_for_other_ibadat.title.ar
+text:salah.b116ikhtiyar.ghusl_for_other_ibadat.title.en
+text:salah.b116ikhtiyar.ibadah_type.name.ar
+text:salah.b116ikhtiyar.ibadah_type.name.en
+text:salah.b116ikhtiyar.ibadah_type.name.value.istisqa.ar
+text:salah.b116ikhtiyar.ibadah_type.name.value.istisqa.en
+text:salah.b116ikhtiyar.ibadah_type.name.value.jamarat.ar
+text:salah.b116ikhtiyar.ibadah_type.name.value.jamarat.en
+text:salah.b116ikhtiyar.ibadah_type.name.value.kusuf.ar
+text:salah.b116ikhtiyar.ibadah_type.name.value.kusuf.en
+text:salah.b116ikhtiyar.ibadah_type.name.value.muzdalifah.ar
+text:salah.b116ikhtiyar.ibadah_type.name.value.muzdalifah.en
+text:salah.b116ikhtiyar.ibadah_type.name.value.tawaf.ar
+text:salah.b116ikhtiyar.ibadah_type.name.value.tawaf.en
+text:salah.b116ikhtiyar.is_ratibah_before_jumuah.name.ar
+text:salah.b116ikhtiyar.is_ratibah_before_jumuah.name.en
+text:salah.b116ikhtiyar.jumuah_nature.name.ar
+text:salah.b116ikhtiyar.jumuah_nature.name.en
+text:salah.b116ikhtiyar.jumuah_nature.name.value.independent_prayer.ar
+text:salah.b116ikhtiyar.jumuah_nature.name.value.independent_prayer.en
+text:salah.b116ikhtiyar.jumuah_nature.name.value.shortened_dhuhr.ar
+text:salah.b116ikhtiyar.jumuah_nature.name.value.shortened_dhuhr.en
+text:salah.b116ikhtiyar.nature_of_jumuah_prayer.q.ar
+text:salah.b116ikhtiyar.nature_of_jumuah_prayer.q.en
+text:salah.b116ikhtiyar.nature_of_jumuah_prayer.title.ar
+text:salah.b116ikhtiyar.nature_of_jumuah_prayer.title.en
+text:salah.b116ikhtiyar.rakatain_during_khutbah_nature.q.ar
+text:salah.b116ikhtiyar.rakatain_during_khutbah_nature.q.en
+text:salah.b116ikhtiyar.rakatain_during_khutbah_nature.title.ar
+text:salah.b116ikhtiyar.rakatain_during_khutbah_nature.title.en
+text:salah.b116ikhtiyar.rakatain_intent.name.ar
+text:salah.b116ikhtiyar.rakatain_intent.name.en
+text:salah.b116ikhtiyar.rakatain_intent.name.value.sunnah_jumuah.ar
+text:salah.b116ikhtiyar.rakatain_intent.name.value.sunnah_jumuah.en
+text:salah.b116ikhtiyar.rakatain_intent.name.value.tahiyyat_masjid.ar
+text:salah.b116ikhtiyar.rakatain_intent.name.value.tahiyyat_masjid.en
+text:salah.b116ikhtiyar.sunnah_qabliyah_jumuah.q.ar
+text:salah.b116ikhtiyar.sunnah_qabliyah_jumuah.q.en
+text:salah.b116ikhtiyar.sunnah_qabliyah_jumuah.title.ar
+text:salah.b116ikhtiyar.sunnah_qabliyah_jumuah.title.en
 text:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.q.ar
 text:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.q.en
 text:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.title.ar
@@ -22134,6 +22213,10 @@ var:salah.b115salaha.side
 var:salah.b115salaha.takbir_timing
 var:salah.b116.entering_while_imam_khutbah
 var:salah.b116.is_ratibah_qabliyah
+var:salah.b116ikhtiyar.ibadah_type
+var:salah.b116ikhtiyar.is_ratibah_before_jumuah
+var:salah.b116ikhtiyar.jumuah_nature
+var:salah.b116ikhtiyar.rakatain_intent
 var:salah.b117salaha.entrant_status
 var:salah.b119salaha.mamum_action
 var:salah.b119salaha.takbir_timing
