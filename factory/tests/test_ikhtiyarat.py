@@ -94,20 +94,37 @@ class SentencesTest(unittest.TestCase):
 
     def test_lexical_terms_strip_tools_and_hukm_words(self):
         self.assertEqual({"دعاء", "ركوع"}, ik.terms("هل يجوز الدعاء في الركوع؟"))
-        self.assertEqual({"جمع", "صلا", "مطر"}, ik.terms("واختار جواز الجمع بين الصلاتين للمطر"))   # «الصلاتين» و«صلاة» جذعٌ واحد
+        self.assertEqual({"جمع", "صلاة", "مطر"}, ik.terms("واختار جواز الجمع بين الصلاتين للمطر"))   # «الصلاتين» و«صلاة» جذعٌ واحد
+
+    def test_the_closed_ta_belongs_to_the_word(self):
+        # D-211: كانت «الجمعة» و«الجمع» جذعاً واحداً «جمع» (التاءُ هاءٌ بعد التطبيع فتُجرَّد ضميراً)، فرُبطت جملُ الجمع بين
+        # الصلاتين بمسألة صلاة الجمعة، و«سلامة العاقبة» بمسألة ردّ السلام، و«القبلة» تسقط لأنّ «قبل» أداة
+        self.assertEqual({"صلاة"}, ik.terms("صلاة الجمعة") & ik.terms("الجمع بين الصلاتين"))
+        self.assertTrue(ik.terms("بشرط سلامة العاقبة").isdisjoint(ik.terms("رد السلام في الصلاة")))
+        self.assertNotEqual(ik.terms("صلاة الجماعة"), ik.terms("صلاة الجماع"))
+        self.assertEqual({"قبلة"}, ik.terms("استقبال القبلة") - {"استقبال"})
+        # ومثنّى ما آخرُه تاءٌ وجمعُه يعودان إليها، والضميرُ وحده يُجرَّد
+        self.assertEqual({"ركعة"}, ik.terms("الركعتين") | ik.terms("ركعات") | ik.terms("الركعة"))
+        self.assertEqual({"ثوب"}, ik.terms("ثوبه"))
+        # والنصُّ المطبَّع قبلُ (التاءُ فيه هاءٌ) يبقى على الجذع القديم — فلا يطابق ما حُفظت تاؤه
+        self.assertEqual({"جمع"}, ik.terms(normalize("الجمعة")))
 
 
 class GenericTermsTest(unittest.TestCase):
     def test_a_term_shared_by_a_fifth_of_the_pack_no_longer_links_alone(self):
-        # عشرُ مسائل: «صلا» في ثلاثٍ منها (30٪) و«تشهد» في واحدة — فالعامُّ يسقط ولا تبقى مسألةٌ بلا مصطلح
-        index = {f"masala:p.b1.m{i}": {"صلا": 3, f"مصطلح{i}": 2} for i in range(3)}
+        # عشرُ مسائل: «صلاة» في ثلاثٍ منها (30٪) و«تشهد» في واحدة — فالعامُّ يسقط ولا تبقى مسألةٌ بلا مصطلح
+        index = {f"masala:p.b1.m{i}": {"صلاة": 3, f"مصطلح{i}": 2} for i in range(3)}
         index.update({f"masala:p.b1.n{i}": {f"اخر{i}": 2, f"ثان{i}": 1} for i in range(7)})
-        index["masala:p.b1.m0"]["تشهد"] = 3
-        self.assertEqual({"صلا"}, ik.generic_terms(index))
+        index["masala:p.b1.m0"] = {"صلاة": 3, "تشهد": 3}   # مسألةُ وجوب التشهّد: لم يبقَ لها بعد العامّ إلا «تشهد»
+        self.assertEqual({"صلاة"}, ik.generic_terms(index))
         self.assertEqual(set(), ik.generic_terms(dict(list(index.items())[:5])))       # حزمةٌ صغيرة: لا حكمَ بالعموم
         stripped = {mid: {t: n for t, n in w.items() if t not in ik.generic_terms(index)} for mid, w in index.items()}
         self.assertEqual([], ik.match_masala("ولا يجوز تأخير الصلاة عن وقتها", stripped))
         self.assertEqual("masala:p.b1.m0", ik.match_masala("واختار الشيخ وجوب التشهد", stripped)[0][1])
+        # D-211: ومسألةٌ لها مصطلحان لا يربطها أحدُهما وحده («مصطلح1» من غير صاحبه)
+        two = stripped | {"masala:p.b1.m1": {"مصطلح1": 2, "اخر": 1}}
+        self.assertEqual([], ik.match_masala("واختار الشيخ وجوب مصطلح1", two))
+        self.assertEqual("masala:p.b1.m1", ik.match_masala("واختار الشيخ وجوب مصطلح1 الاخر", two)[0][1])
 
 
 class HarvestTest(unittest.TestCase):
@@ -125,9 +142,8 @@ class HarvestTest(unittest.TestCase):
         return [r for r in self.rows if r["kind"] == kind]
 
     def test_candidates_link_to_masala_and_qawl_with_visible_score_and_reason(self):
-        want = {"yajuz": ("duaa_ruku", "other"), "la_yukrah": ("duaa_ruku", "other"),   # «…ولا يكره» ذيلُ الجملة نفسِها
-                "ikhtara_shaykh": ("qunut_fajr", "hanafi"), "azhar": ("tashahhud_awwal", "hanbali"),
-                "ikhtara": ("jam_matar", "maliki")}
+        want = {"yajuz": ("duaa_ruku", "other"), "ikhtara_shaykh": ("qunut_fajr", "hanafi"),
+                "azhar": ("tashahhud_awwal", "hanbali"), "ikhtara": ("jam_matar", "maliki")}
         for kind, (slug, madhhab) in want.items():
             with self.subTest(kind):
                 (r,) = self.by_kind(kind)
@@ -135,9 +151,15 @@ class HarvestTest(unittest.TestCase):
                                  (r["masala_id"], r["qawl_id"], r["scope"], r["link"]))
                 self.assertGreaterEqual(r["score"], ik.MIN_SCORE)
                 self.assertIn("مطابقة", r["reason"])
+                self.assertIn("بؤرةُ الحكم", r["reason"])
                 self.assertIn(ik.KIND_AR[kind], r["reason"])
                 self.assertEqual(ik.ALIM, r["alim_id"])
         self.assertLess(self.by_kind("yajuz")[0]["confidence"], self.by_kind("yajuz")[0]["score"])   # فعلٌ مجرّد
+        # D-211: «…ولا يكره» يبدأ جملةً بعاطف وبؤرتُه لا تسمّي من المسألة شيئاً — لا يُربط وحده (وكان يُربط بلفظ «الركوع»
+        # وحده قبل نافذته)، والجملةُ نفسُها مربوطةٌ بـ«ويجوز الدعاء في الركوع» قبله
+        (tail,) = self.by_kind("la_yukrah")
+        self.assertEqual((None, "unlinked", "ولا يكره"), (tail["masala_id"], tail["link"], tail["focus"]))
+        self.assertIn("الدعاء في الركوع", self.by_kind("yajuz")[0]["focus"])
 
     def test_excerpt_is_verbatim_from_the_store(self):
         page40 = next(json.loads(ln) for ln in FIXTURE.read_text(encoding="utf-8").splitlines() if '"page": 40' in ln
@@ -210,15 +232,15 @@ class SheetTest(unittest.TestCase):
 
     def test_blind_sheet_mixes_three_forgery_kinds_and_hides_the_key(self):
         res = self.export()
-        self.assertEqual(5, res["real"])
+        self.assertEqual(4, res["real"])        # «ويجوز…» · «واختار الشيخ…» · «والأظهر…» · «واختار جواز…» («ولا يكره» لا يُربط: D-211)
         self.assertEqual(6, res["forged"])
         items = self.key_items()
         self.assertEqual({"real", "flip", "other_masala", "other_page"}, {v["kind"] for v in items.values()})
         sheet = json.loads((self.out / "batch_01.json").read_text(encoding="utf-8"))
-        self.assertEqual(11, len(sheet))
+        self.assertEqual(10, len(sheet))
         for s in sheet:
             self.assertEqual({"id", "title", "page", "alim", "question", "qawl", "excerpt", "claim", "context"}, set(s))
-        self.assertNotEqual(["real"] * 5, [items[s["id"]]["kind"] for s in sheet[:5]])    # مخلوطة
+        self.assertNotEqual(["real"] * 4, [items[s["id"]]["kind"] for s in sheet[:4]])    # مخلوطة
         self.assertFalse(self.key.resolve().is_relative_to(self.out.resolve()))
         brief = (self.out / "BRIEF.md").read_text(encoding="utf-8")
         self.assertIn("ابن تيمية", brief)
@@ -259,11 +281,11 @@ class SheetTest(unittest.TestCase):
         self.judge("C", reject_one)                                                  # يردّ بنداً حقيقيّاً واحداً
         rep = ik.apply_sheet(P, self.out, self.key, root=self.root, candidates=self.cand)
         self.assertTrue(rep["pass"])
-        self.assertEqual({"asked": 5, "accepted": 4, "rejected": 1, "skipped": 3}, rep["stats"])
+        self.assertEqual({"asked": 4, "accepted": 3, "rejected": 1, "skipped": 4}, rep["stats"])
         c = load(self.root / "claims")
         self.assertEqual([], c.errors)
         xs = c.of("Ikhtiyar")
-        self.assertEqual(4, len(xs))                      # قولُ الدعاء في الركوع بموضعَين
+        self.assertEqual(3, len(xs))                      # الدعاءُ في الركوع · القنوت · الجمع للمطر
         targets = {x["target_qawl_ids"][0] for x in xs}
         self.assertEqual({f"qawl:{P}.b1.duaa_ruku.other", f"qawl:{P}.b1.qunut_fajr.hanafi", f"qawl:{P}.b1.jam_matar.maliki"}, targets)
         for x in xs:
@@ -291,10 +313,19 @@ class SheetTest(unittest.TestCase):
         (f,) = list((self.root / "claims" / P).glob("ikhtiyarat.*.jsonl"))
         self.assertEqual("ikhtiyarat.al_ikhtiyarat_al_fiqhiyya.jsonl", f.name)
         self.assertIn(ik.REJECTED, (self.root / "qa" / "review_queue.jsonl").read_text(encoding="utf-8"))
-        self.assertEqual(["azhar"], [r["kind"] for r in ik.pending(P, self.cand, self.root)])
+        # والمردودُ («والأظهر وجوب التشهد») لا يُعرض ثانيةً طلباً لحكمٍ آخر (D-048) — كانت ورقةُ 2026-10-26 الثانية تعيد تسعةً
+        self.assertEqual([], ik.pending(P, self.cand, self.root))
         self.assertTrue(rep["applied"])
         with self.assertRaises(SystemExit):   # لا يُعاد تطبيقُ حكمٍ قديم
             ik.apply_sheet(P, self.out, self.key, root=self.root, candidates=self.cand)
+        # ولا في الورقة الثانية: الجملةُ نفسُها لمسألتها بحكمٍ لا قولَ به هناك مُبعَدةٌ بأنها محكومٌ فيها
+        (azhar,) = self.by_kind_in_file("azhar")
+        ik.write_candidates([dict(azhar, link=ik.OTHER_LINK, hukm="MUNTAFI", qawl_id=None, scope="masala")], self.cand)
+        self.assertEqual(([], {"judged": 1}), ik.pending_other(P, self.cand, self.root))
+
+    def by_kind_in_file(self, kind):
+        return [r for r in (json.loads(ln) for ln in self.cand.read_text(encoding="utf-8").splitlines() if ln.strip())
+                if r["kind"] == kind]
 
     def test_dry_run_writes_nothing(self):
         self.export()
@@ -316,6 +347,202 @@ class SheetTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             ik._write_checked(self.root, P, {"al_ikhtiyarat_al_fiqhiyya": [old, new]}, lambda c: ["خطأ"])
         self.assertEqual(before, f.read_text(encoding="utf-8"))
+
+
+# ══ D-211: الربطُ ببؤرة الحكم — جملٌ حرفيّةٌ من أوراق الحكّام (2026-10-26 و2026-10-27) ومسائلُها كما في مدوّنة الصلاة ══════
+# (المعرّف، العنوان، السؤال، [(المذهب، الحكم)]) — ومعها مسائلُ أخرى من الباب تُبقي «الجمعة» و«الجمع» دون الخُمس كما في الحزمة
+LINK_MASAIL = [
+    ("hukm_jumuah_obligation", "حكم صلاة الجمعة", "ما حكم صلاة الجمعة على المكلفين؟", [("hanafi", "WAJIB")]),
+    ("ghusl_jumuah_hukm", "حكم غسل الجمعة", "ما حكم الغسل لصلاة الجمعة؟", [("zahiri", "WAJIB")]),
+    ("hukm_of_iqama", "حكم الإقامة للصلاة", "ما حكم الإقامة للصلاة؟", [("zahiri", "WAJIB"), ("other", "MANDUB")]),
+    ("hukm_sujud_al_tilawah", "حكم سجود التلاوة", "هل سجود التلاوة واجب أم سنة؟", [("hanafi", "WAJIB"), ("shafii", "MANDUB")]),
+    ("sujud_tilawah_forbidden_times", "سجود التلاوة في الأوقات المنهي عن الصلاة فيها",
+     "ما حكم أداء سجود التلاوة في الأوقات المنهي عن الصلاة فيها؟", [("maliki", "MAKRUH")]),
+    ("killing_snake", "قتل العقرب والحية في الصلاة", "هل يجوز للمصلي قتل العقرب والحية أثناء الصلاة؟", [("other", "JAIZ")]),
+    ("rad_salam_fi_salah", "رد السلام في الصلاة", "هل يجوز رد السلام في الصلاة أو بعد الفراغ منها؟", [("other", "JAIZ")]),
+    ("wudu_mass_dhakar", "الوضوء من مس الذكر", "هل يجب الوضوء من مس الذكر؟", [("shafii", "WAJIB"), ("hanafi", "MUNTAFI")]),
+    ("wujub_tashahhud", "وجوب التشهد في الصلاة", "هل التشهد في الصلاة واجب أو غير واجب؟", [("shafii", "WAJIB")]),
+    ("jam_ghayr_arafah", "الجمع بين الصلاتين في غير عرفة والمزدلفة",
+     "هل يجوز الجمع بين الصلاتين في غير موقعي عرفة والمزدلفة؟", [("hanafi", "LA_YAJUZ")]),
+    ("jam_arafah", "الجمع بين الصلاتين بعرفة والمزدلفة",
+     "ما حكم الجمع بين الظهر والعصر بعرفة وبين المغرب والعشاء بالمزدلفة؟", [("other", "MANDUB")]),
+    ("qiraat_haid", "قراءة القرآن للحائض", "هل تجوز قراءة القرآن للمرأة الحائض؟", [("other", "LA_YAJUZ")]),
+    ("qiraat_junub", "قراءة القرآن للجنب", "هل تجوز قراءة القرآن للجنب؟", [("other", "LA_YAJUZ")]),
+    ("satr_awra", "ستر العورة في الصلاة", "هل يجب ستر العورة في الصلاة؟", [("other", "WAJIB")]),
+    ("istiqbal_qibla", "استقبال القبلة في النافلة", "هل يجب استقبال القبلة في صلاة النافلة على الراحلة؟", [("other", "MUNTAFI")]),
+    ("niyya", "النية في الصلاة", "هل النية شرط في صحة الصلاة؟", [("other", "WAJIB")]),
+    ("takbir_eid", "التكبير في صلاة العيدين", "كم يكبر في صلاة العيدين؟", [("other", "MANDUB")]),
+]
+# (الورقة/البند، النصّ حرفاً كما عُرض على الحكّام، نوعُ المرشّح، المنتظَر): ("link", المسألة، المذهب) يبقى مربوطاً بقوله؛
+# ("drop", المسألةُ المحكومة، الرابطُ الجديد) يسقط ربطُه الكاذب بسببه
+LINK_CASES = [
+    # مقبولةٌ بإجماع الحكّام الثلاثة (2026-10-26 الجولة الأولى) — ⛔ لا يُسقطها الربط
+    ("r1/s015", "ولا أعرف بينهما فرقا باب الاذان والاقامة والصحيح انهما فرض كفاية وهو ظاهر مذهب احمد وغيره", "sahih",
+     ("link", "hukm_of_iqama", "zahiri")),
+    ("r1/s017", "على ثلاث والله اعلم باب سجود التلاوة قال ابو العباس والذى تبين لى ان سجود التلاوة واجب مطلقا في الصلاة "
+     "وغيرها وهو رواية عن أحمد", "ikhtara_shaykh", ("link", "hukm_sujud_al_tilawah", "hanafi")),
+    ("r1/s019", "الصلاة الحية والعقرب وقد قال احمد وغيره يجوز له ان يذهب الى النمل فيأخذه ويقتل به الحية والعقرب ثم يعيده الى "
+     "مكانه", "yajuz", ("link", "killing_snake", "other")),
+    # مردودةٌ بإجماعهم: لفظٌ مشتركٌ بمعنى آخر — «الجمع» غيرُ «الجمعة»، و«سلامة» غيرُ «السلام»، و«ذكره» غيرُ «الذكر»
+    ("other/s030", "ولا يجوز تأخير الصلاة عن وقتها لغير الجمع وأما المسافر العادم للماء اذا علم انه يجد الماء بعد الوقت",
+     "la_yajuz", ("drop", "hukm_jumuah_obligation", "unlinked")),
+    ("other/s003", "ويجوز الجمع للمرضع اذا كان يشق عليها غسل الثوب في وقت كل صلاة ونص عليه", "yajuz",
+     ("drop", "ghusl_jumuah_hukm", "unlinked")),
+    ("r2/s009", "بالاجماع وقال أبو الخطاب يحتمل عصيانه لانه يجوز له التأخير بشرط سلامة العاقبة", "yajuz",
+     ("drop", "rad_salam_fi_salah", "unlinked")),
+    ("other/s005", "ولا يجوز ان يقدم العامي على فعل لا يعلم جوازه ويفسق به ان كان مما يفسق به ذكره القاضي", "la_yajuz",
+     ("drop", "wudu_mass_dhakar", "unlinked")),
+    # لفظُ المسألة حاضرٌ بمعناه والحكمُ على فعلٍ آخر — خارج بؤرة الحكم
+    ("other/s035", "على سورة السجدة وهل أتي يوم الجمعة ولا يجوز التطوع مضطجعا لغير عذر وهو قول جمهور العلماء", "la_yajuz",
+     ("drop", "hukm_jumuah_obligation", "unlinked")),
+    ("r1/s022", "ويستحب للمؤذن أن يرفع فمه ووجهه الى السماء اذا اذن أو اقام ونص عليه أحمد", "yustahabb",
+     ("drop", "hukm_of_iqama", "unlinked")),
+    ("other/s017", "ويسن رفع اليدين اذا قام المصلي من التشهد الاول الى الثالثة وهو رواية عن الامام احمد", "yustahabb",
+     ("drop", "wujub_tashahhud", "unlinked")),
+    # حكايةُ قول غيره بلا تبنٍّ، واختيارُ غيره، والتشبيه
+    ("other/s045", "الوقت بحسب امكانه وأما قول بعض أصحابنا لا يجوز تأخيرها عن وقتها الا نوع جمعها أو مشتغل بشرطها فهذا الم "
+     "يقله أحد قبله من الاصحاب", "la_yajuz", ("drop", "hukm_jumuah_obligation", "hikaya")),
+    ("r1/s029", "لم يسمعها وهو وجه في مذهب احمد واختاره الكرخي من الحنفية وكذا كل ذكر واجب", "ikhtara",
+     ("drop", "wudu_mass_dhakar", "hikaya")),
+    ("other/s008", "كما يستحب للذى يتشهد عقيب الوضوء أن يرفع رأسه الى السماء", "yustahabb", ("drop", "wujub_tashahhud", "tashbih")),
+    # لا مرشّحَ واضح: مسألتان يطابقهما اللفظُ نفسُه ولا تُسمّى إحداهما بكلّ ألفاظها
+    ("other/s042", "قبل ان يغيب الشفق وعلله أحمد بأنه يجوز له الجمع ويجمع ويقصر بمزدلفة وعرفة مطلقا وهو مذهب مالك", "yajuz",
+     ("drop", "jam_ghayr_arafah", "unclear")),
+    ("r1/s007", "قوله تعالى أو عدل ذلك صياما ولهذا لا يجوز ان يستغنى بقراءتها ثلاث مرات عن قراءة سائر القرآن لحاجته الى الامر "
+     "والنهى والقصص", "la_yajuz", ("drop", "qiraat_haid", "unclear")),
+]
+
+
+def build_link(root: Path) -> Path:
+    """مدوّنةُ `LINK_MASAIL` (بابُ الصلاة) ومخزنُ «الاختيارات» بجمل `LINK_CASES`، كلُّ جملةٍ في صفحةٍ (100 فصاعداً)."""
+    common = [
+        {"entity": "Bab", "id": f"bab:{P}", "name_key": f"text:bab.{P}"}, text(f"text:bab.{P}", f"bab:{P}", "name", "الصلاة"),
+        {"entity": "Source", "id": "src:bk", "title": "كتاب المقارنة", "author": "مؤلف", "role": ["comparative"],
+         "edition": "طبعة", "text_origin": "author", "license": "public-domain", "shippable_text": True},
+        {"entity": "Source", "id": ik.SOURCE, "title": "الاختيارات الفقهية", "author": "البعلي", "death_ah": 803,
+         "role": ["ikhtiyar"], "edition": "1329هـ", "text_origin": "author", "license": "unverified", "shippable_text": False},
+        {"entity": "Alim", "id": ik.ALIM, "name_key": "text:alim.ibn-taymiyya", "era": "mutaqaddim", "death_ah": 728,
+         "affiliation": "hanbali"},
+        text("text:alim.ibn-taymiyya", ik.ALIM, "name", "ابن تيمية"),
+    ]
+    rows, bk = [], []
+    for i, (slug, title, q, qawls) in enumerate(LINK_MASAIL, 1):
+        mid = f"masala:{P}.b9.{slug}"
+        rows += [{"entity": "Masala", "id": mid, "bab_id": f"bab:{P}", "title_key": f"text:{P}.b9.{slug}.t",
+                  "question_key": f"text:{P}.b9.{slug}.q", "status": "active", "variables": []},
+                 text(f"text:{P}.b9.{slug}.t", mid, "title", title), text(f"text:{P}.b9.{slug}.q", mid, "question", q)]
+        for madhhab, hukm in qawls:
+            qid, lid, cid = f"qawl:{P}.b9.{slug}.{madhhab}", f"loc:{slug}.{madhhab}", f"claim:{slug}.{madhhab}"
+            ex = f"وقال {madhhab} في {title}"
+            rows += [{"entity": "Locus", "id": lid, "source_id": "src:bk", "path": ["كتاب الصلاة"], "page": i, "excerpt": ex,
+                      "excerpt_hash": excerpt_hash(ex)},
+                     {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid, "statement": madhhab,
+                      "locus_ids": [lid], "trust": "R1", "status": "active", "verifier": {"models": ["m"], "agree": True}},
+                     {"entity": "Qawl", "id": qid, "masala_id": mid, "madhhab": madhhab, "holder": madhhab,
+                      "rank_in_madhhab": "unknown", "ruling": {"hukm": hukm, "conditions": {"const": True}},
+                      "trust": "R1", "claims": [cid]}]
+            bk.append({"path": ["كتاب الصلاة"], "page": i, "origin": "author", "text": ex})
+    pages = [{"path": ["كتاب الصلاة"], "page": 100 + i, "leaf": 100 + i, "origin": "author", "text": t}
+             for i, (_, t, _, _) in enumerate(LINK_CASES)]
+    for rel, data in (("claims/common/c.jsonl", common), (f"claims/{P}/x.jsonl", rows), ("store/bk.jsonl", bk),
+                      (f"store/{ik.SOURCE.split(':', 1)[1]}.jsonl", pages)):
+        f = root / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in data), encoding="utf-8")
+    (root / "qa").mkdir()
+    return root / "store"
+
+
+class LinkTest(unittest.TestCase):
+    """D-211: الجملةُ الصحيحةُ تبقى مربوطةً بمسألتها وقولها، والكاذبةُ يسقط ربطُها بسببها — بنصوص الأوراق نفسِها."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        root = Path(cls.tmp.name)
+        store = build_link(root)
+        cls.corpus = load(root / "claims")
+        cls.rows = ik.harvest(P, claims_dir=root / "claims", store=store)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def row(self, page: int, kind: str) -> dict:
+        (r,) = [r for r in self.rows if r["page"] == page and r["kind"] == kind]
+        return r
+
+    def test_the_index_keeps_friday_apart_from_combining_and_weighs_by_idf(self):
+        self.assertEqual([], self.corpus.errors)
+        index = ik.masala_terms(self.corpus, P)
+        self.assertFalse(any("صلاة" in w for w in index.values()))             # العامُّ ساقط (D-186)
+        self.assertEqual({"جمعة", "مكلف"}, set(index[f"masala:{P}.b9.hukm_jumuah_obligation"]))
+        self.assertEqual({"جمع", "عرفة", "مزدلفة", "موقع"}, set(index[f"masala:{P}.b9.jam_ghayr_arafah"]))
+        # IDF على مسائل الحزمة: «موقع» في مسألةٍ واحدة و«جمع» في مسألتين — فالورودُ الواحدُ للنادرة أثقل
+        w = index[f"masala:{P}.b9.jam_ghayr_arafah"]
+        self.assertGreater(w["موقع"] / 1, w["جمع"] / 3)   # (السؤالُ وحده 1، والعنوانُ والسؤالُ 2 + 1)
+
+    def test_true_links_stay_and_false_links_drop_with_their_reason(self):
+        for i, (case, _, kind, want) in enumerate(LINK_CASES):
+            with self.subTest(case):
+                r = self.row(100 + i, kind)
+                if want[0] == "link":
+                    _, slug, madhhab = want
+                    self.assertEqual((f"masala:{P}.b9.{slug}", f"qawl:{P}.b9.{slug}.{madhhab}", "qawl", "hukm"),
+                                     (r["masala_id"], r["qawl_id"], r["scope"], r["link"]))
+                else:
+                    _, slug, link = want
+                    self.assertNotEqual(f"masala:{P}.b9.{slug}", r["masala_id"])
+                    self.assertEqual((None, "unlinked", link), (r["masala_id"], r["scope"], r["link"]))
+                    self.assertFalse(r["confidence"])
+
+    def test_the_focus_is_the_rulings_own_clause(self):
+        # النمطُ الصريح: موضوعُ «والصحيح أنهما…» قبله حتى «باب»، ويمينُه حتى «وهو»
+        self.assertEqual("باب الاذان والاقامه والصحيح انهما فرض كفايه", self.row(100, "sahih")["focus"])
+        # الفعلُ بلا عاطف: يسارُه حتى «قال»، ويمينُه حتى «ثم» — فيبلغ «الحية والعقرب» العاشرةَ بعده
+        self.assertEqual("قال احمد وغيره يجوز له ان يذهب الي النمل فياخذه ويقتل به الحيه والعقرب", self.row(102, "yajuz")["focus"])
+        # «ولا يجوز…» يبدأ جملةً موضوعُها بعده: «يوم الجمعة» قبله ليس منها
+        self.assertEqual("ولا يجوز التطوع مضطجعا لغير عذر", self.row(107, "la_yajuz")["focus"])
+        # والشرطُ فاصل: «إذا أذّن أو أقام» ليس موضوعَ «يستحبّ»
+        self.assertEqual("ويستحب للموذن ان يرفع فمه ووجهه الي السماء", self.row(108, "yustahabb")["focus"])
+        # و«واختاره الكرخي»: اختيارُ غيره
+        self.assertIn("الكرخي", self.row(111, "ikhtara")["focus"])
+
+    def test_the_reason_names_the_rule(self):
+        self.assertIn("حكايةُ قولِ غيره", self.row(110, "la_yajuz")["reason"])
+        self.assertIn("تشبيهٌ بعد «كما»", self.row(112, "yustahabb")["reason"])
+        self.assertIn("لا مرشّحَ واضح", self.row(113, "yajuz")["reason"])
+        self.assertIn("لا مسألةَ في الحزمة", self.row(103, "la_yajuz")["reason"])
+        # والمرشّحُ الواضح: «سجود التلاوة» يسمّي مسألةَ حكمه بكلّ ألفاظها دون مسألة الأوقات المنهيّ عنها
+        self.assertNotIn("لا مرشّحَ واضح", self.row(101, "ikhtara_shaykh")["reason"])
+
+
+class GoldTest(unittest.TestCase):
+    """D-211 على المدوّنة والمخزن الحقيقيّين: أحكامُ حكّام أوراق الاختيارات معيارٌ ذهبيّ للربط (بلا شبكة)."""
+    SHEETS = ["ikhtiyarat_salah_2026-10-26/round1", "ikhtiyarat_salah_2026-10-26/round2", "ikhtiyarat_salah_2026-10-27_other"]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = ik.harvest("salah")
+        cls.sheets = {f"{d.parent.name}/{d.name}" if d.parent.name != "adjudication" else d.name: (d, k)
+                      for d, k in ik.gold_sheets("salah")}
+
+    def test_the_three_sheets_are_read_with_their_verdicts(self):
+        items = ik.gold("salah", sheets=[self.sheets[s] for s in self.SHEETS])
+        self.assertEqual((64, 3), (len(items), sum(g["accepted"] for g in items)))
+        self.assertEqual({"hukm_of_iqama", "killing_snake_and_scorpion_in_prayer", "hukm_sujud_al_tilawah"},
+                         {g["masala_id"].rsplit(".", 1)[1] for g in items if g["accepted"]})
+
+    def test_no_accepted_ikhtiyar_loses_its_masala_or_qawl(self):
+        # ⛔ في كلّ ورقةٍ محكومة (ولو جاءت بعد هذا القرار): ما قبله الحكّامُ يبقى مربوطاً بمسألته وقوله
+        rep = ik.gold_report(self.rows, ik.gold("salah"))
+        self.assertGreaterEqual(rep["accepted"], 3)
+        self.assertEqual([], [(g["sheet"], g["id"]) for g in rep["lost"]])
+
+    def test_no_rejected_item_of_the_three_sheets_returns_to_its_masala(self):
+        rep = ik.gold_report(self.rows, ik.gold("salah", sheets=[self.sheets[s] for s in self.SHEETS]))
+        self.assertEqual(61, rep["rejected"])
+        self.assertEqual([], [(g["sheet"], g["id"], g["masala_id"]) for g in rep["kept"]])
 
 
 # ══ الفئةُ الثانية (D-207): اختيارٌ في مسألةٍ لا قولَ فيها بحكمه ⇐ قولٌ جديدٌ لابن تيمية ══════════════════════
