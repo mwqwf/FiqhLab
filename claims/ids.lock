@@ -219,6 +219,7 @@ claim:0f43c393cb825c15
 claim:0f54742ae4f8226d
 claim:0f6b4556b7d78b1a
 claim:0f9f5920ac5f3257
+claim:0faf9b07d7728f2e
 claim:0fb0e8d0b75074d2
 claim:0ff8bbced053524a
 claim:1004819a668993cc
@@ -1734,6 +1735,7 @@ claim:79bb1d11c9b7d7da
 claim:79c31879e5c47899
 claim:79c5d8d735880e3b
 claim:79d91b6da5390fec
+claim:79f7f0b2a57c584b
 claim:7a068d1f039d4779
 claim:7a0cedc9fc4e1ecb
 claim:7a0d9f1b3f02a4cb
@@ -1798,6 +1800,7 @@ claim:7e035dc734202158
 claim:7e036de99dbc84be
 claim:7e101adf7e8eec23
 claim:7e67a007cfc67127
+claim:7e8e6e465d69af07
 claim:7e950d86fd1771e8
 claim:7ea3bd54678e493d
 claim:7ea6deeafbd2a61f
@@ -10786,6 +10789,7 @@ qawl:zakat.b229zakat.zakat_death_after_obligation.shafii
 qawl:zakat.b229zakat.zakat_jewelry.hanafi
 qawl:zakat.b229zakat.zakat_jewelry.maliki
 qawl:zakat.b229zakat.zakat_jewelry.other
+qawl:zakat.b229zakat.zakat_jewelry.other.2
 qawl:zakat.b229zakat.zakat_jewelry.shafii
 qawl:zakat.b229zakat.zakat_loss_before_ability.other
 qawl:zakat.b229zakat.zakat_loss_before_ability.other.2
@@ -10907,6 +10911,7 @@ qawl:zakat.b247zakat.hawl_ribh_al_mal.shafii
 qawl:zakat.b247zakat.ijma_istifadat_mal_ikmal_nisab.other
 qawl:zakat.b249zakat.hawl_nasal_al_ghanam.hanafi
 qawl:zakat.b249zakat.hawl_nasal_al_ghanam.maliki
+qawl:zakat.b249zakat.hawl_nasal_al_ghanam.maliki.2
 qawl:zakat.b249zakat.hawl_nasal_al_ghanam.other
 qawl:zakat.b249zakat.hawl_nasal_al_ghanam.shafii
 qawl:zakat.b249zakat.sirf_al_zakat_li_sinf_wahid.hanafi
@@ -10935,6 +10940,7 @@ qawl:zakat.b251zakat.interpretation_of_fi_al_riqab.shafii
 qawl:zakat.b251zakat.interpretation_of_fi_sabil_allah.hanafi
 qawl:zakat.b251zakat.interpretation_of_fi_sabil_allah.maliki
 qawl:zakat.b251zakat.interpretation_of_fi_sabil_allah.other
+qawl:zakat.b251zakat.interpretation_of_fi_sabil_allah.other.2
 qawl:zakat.b251zakat.interpretation_of_fi_sabil_allah.shafii
 qawl:zakat.b251zakat.mualafatu_qulubuhum_share.hanafi
 qawl:zakat.b251zakat.mualafatu_qulubuhum_share.maliki

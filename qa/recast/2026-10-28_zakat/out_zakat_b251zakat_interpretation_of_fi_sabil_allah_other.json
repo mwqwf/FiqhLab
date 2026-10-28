@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:zakat.b251zakat.interpretation_of_fi_sabil_allah.other",
+ "aqwal": [
+  {
+   "who": "غيره",
+   "madhhab": "other",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "var:zakat.b251zakat.sabil_allah_meaning",
+    "op": "eq",
+    "value": "hajj_and_umrah"
+   },
+   "excerpt": "وقال غيره الحجاج والعمار"
+  }
+ ]
+}
