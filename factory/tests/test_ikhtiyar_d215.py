@@ -672,8 +672,9 @@ class ZadBooksEntry(unittest.TestCase):
                 mutate(b)
             return books.check(c, ids, rows)
         # كتابُ اختيارٍ معلّقٌ بلا النطاق ⇐ بالموجّه العامّ تُسمّى قطعُه كالقديمة
+        # (يُرفع وسمُ «منجز» لأن الحارسَ للمعلَّق وحده، و«زاد المعاد» وُسم منجزاً 2026-10-28 فسقط الاختبارُ بلا عيب)
         self.assertTrue(any("يُستخرج بنطاق" in e for e in errs(
-            lambda b: b.pop("scope", None) if b["source_id"] == ZAD_ID else None)))
+            lambda b: (b.pop("scope", None), b.pop("done", None)) if b["source_id"] == ZAD_ID else None)))
         # النطاقُ لكتابٍ ليس كتابَ اختيار
         self.assertTrue(any("ليس كتابَ اختيار" in e for e in errs(
             lambda b: b.update(scope=extract.IKHTIYAR_SCOPE) if b["source_id"] == "src:bidayat-al-mujtahid" else None)))
