@@ -1,0 +1,28 @@
+{"masala": "masala:salah.b49tayammum.tayammum_substitute_minor", "verdict": "ok", "why": "«هل التيمم بدل من الطهارة الصغرى؟» JAIZ = نعم، والنصّ «اتفق العلماء على أن هذه الطهارة هى بدل من الطهارة الصغرى»"}
+{"masala": "masala:salah.b49tayammum.tayammum_substitute_major", "verdict": "ok", "why": "«هل يكون التيمم بدلاً من الكبرى؟» JAIZ (عليّ وعامة الفقهاء «يرون ان التيمم يكون بدلا») = نعم · LA_YAJUZ (عمر وابن مسعود «لا يريانها بدلا») = لا"}
+{"masala": "masala:salah.b83salaha.takhyir_sifat_al_adhan", "verdict": "ok", "why": "«هل … وردت على التخيير…؟» القولان JAIZ «انما وردت على التخيير» = نعم للشقّ الأوّل، ولا قولَ مقابلاً مرمَّزاً يُعرض بالجواب نفسه"}
+{"masala": "masala:salah.b124.kusuf_ruku_number", "verdict": "ok", "why": "«هل تشرع … بأكثر من ركوعين؟» JAIZ «وان الجميع جائز» = نعم"}
+{"masala": "masala:salah.b168salahb.salah_alzalzala_wa_alayatai", "verdict": "ok", "why": "«هل تشرع الصلاة للزلزلة؟» أبو حنيفة JAIZ «ان صلى للزلزلة فقد أحسن والا فلا حرج» = نعم"}
+{"masala": "masala:salah.b60ikhtiyar.jilsat_al_istiraha", "verdict": "ok-after-reframe", "why": "بعد إعادة الصياغة في الخطّة: «هل تُشرع جلسة الاستراحة…؟» MANDUB · JAIZ لمن احتاج = نعم"}
+{"masala": "masala:salah.b116.tahiyyat_almasjid_during_khutbah", "verdict": "ok", "why": "«هل تشرع تحية المسجد والإمام يخطب؟» LA_YAJUZ «من منع من فعلها في هذه الحال» = لا"}
+{"masala": "masala:salah.b137salaha.salat_khawf_after_prophet", "verdict": "ok", "why": "«هل تصلى صلاة الخوف بعده بإمام واحد؟» JAIZ «جائزة» = نعم · LA_YAJUZ أبو يوسف «لا تصلى» = لا"}
+{"masala": "masala:salah.b168salahb.wakt_salah_alkusuf", "verdict": "ok", "why": "«هل تصلى صلاة الكسوف في أوقات النهي؟» الشافعي JAIZ «تصلى فى جميع الاوقات» = نعم · أبو حنيفة ومالك LA_YAJUZ «لا تصلى» = لا"}
+{"masala": "masala:salah.b168salahb.salah_kusuf_alqamar", "verdict": "ok", "why": "«هل تصلى لكسوف القمر في جماعة؟» مالك وأبو حنيفة LA_YAJUZ «لا يصلى له في جماعة» = لا"}
+{"masala": "masala:salah.b64najas.izalat_al_najasa_bi_ghayr_al_maa", "verdict": "ok", "why": "«هل تطهر النجاسة بغير الماء؟» أبو حنيفة JAIZ «يزيل عين النجاسة» = نعم · مالك والشافعي LA_YAJUZ «لا تزال النجاسة بما سوى الماء» = لا"}
+{"masala": "masala:salah.b132ikhtiyar.hukm_hadith_muadh_jam_taqdim", "verdict": "ok-polarity", "why": "«هل حديث معاذ صحيح؟» الحاكم BATIL «الحديث موضوع» = لا · ابن القيّم SAHIH «حكمه بالوضع … غير مسلم» = نعم — القطبيّةُ على وجهها (والمتغيّرُ hadith_mawdu صورةُ الرأي: خارج هذا الصنف)"}
+{"masala": "masala:salah.b51tayammum.wat_al_zawjah_liman_yajuz_lahu_al_tayammum", "verdict": "ok", "why": "«هل لمن ليس عنده ماء أن يطأ أهله؟» JAIZ = نعم · LA_YAJUZ = لا، بنصّ «أن يطأ أهله أم لا يطأها»"}
+{"masala": "masala:salah.b17wudu.taharat_ma_al_bahr", "verdict": "ok-polarity", "why": "«هل ماء البحر طاهر مطهر؟» SAHIH = نعم — القطبيّةُ على وجهها (ونسبةُ «إجماع» مع «فان فيه خلافا في الصدر الاول شاذ» مسألةُ قائلٍ لا قطبيّة)"}
+{"masala": "masala:salah.b141salaha.bina_ala_ma_mada", "verdict": "ok", "why": "«هل يبني المصلي…؟» JAIZ (الرعاف/الكوفيون «يبنى») = نعم · LA_YAJUZ «لا يبنى» = لا"}
+{"masala": "masala:salah.b168salahb.jahr_israr_fi_salah_alkusuf", "verdict": "ok-polarity", "why": "الطبري JAIZ بقيد takhyir «وخير فى ذلك كله الطبرى» = نعم يجهر إن شاء — لا قلب؛ وMANDUB للآخرين لفظُ حكمٍ بقيد الجهر/الإسرار"}
+{"masala": "masala:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house", "verdict": "ok", "why": "«هل يركع…؟» الشافعي وأشهب JAIZ «يركع» = نعم · أبو حنيفة وابن القاسم LA_YAJUZ «لا يركع» = لا"}
+{"masala": "masala:salah.b127salaha.tahiyyat_masjid_khatib_on_minbar", "verdict": "ok", "why": "«هل يركع الداخل والإمام يخطب؟» مالك LA_YAJUZ «لا يركع» = لا"}
+{"masala": "masala:salah.b107salaha.jalsat_al_istirahah", "verdict": "ok-polarity·note", "why": "«هل يستوي قاعداً…؟» مالك LA_YAJUZ «واختار آخرون ان ينهض» = لا — القطبيّةُ على وجهها؛ ⚠ لكنّ النصّ «اختار» لا تحريم، فـLA_YAJUZ أشدّ من نصّه (صنفُ قوّة الحكم، خارج هذا المسح، يُذكر في D-222)"}
+{"masala": "masala:salah.b153salaha.sujud_for_forgetting_qunut", "verdict": "ok-polarity·note", "why": "«هل يسجد لترك القنوت؟» الشافعي JAIZ «ويسجد له» = نعم · مالك LA_YAJUZ «ليس يسجد … لانه عنده مستحب» = لا — ⚠ «ليس يسجد» نفيُ مشروعيّةٍ لا تحريم (صنفُ قوّة الحكم)"}
+{"masala": "masala:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar", "verdict": "ok", "why": "«هل يشرع التطوع في السفر؟» أحمد JAIZ «أرجو أن لا يكون بالتطوع في السفر بأس» · ابن القيّم JAIZ «ولم يكن يمنع من التطوع» = نعم"}
+{"masala": "masala:salah.b160salahb.qunut_in_witr", "verdict": "ok", "why": "«هل يشرع القنوت في الوتر؟» JAIZ «وأجازه الشافعي…/قوم» = نعم بقيد الوقت · مالك LA_YAJUZ (never) = لا"}
+{"masala": "masala:salah.b162salahb.naqd_al_witr", "verdict": "ok", "why": "«هل يشرع … أن ينقض وتره؟» بعضهم JAIZ «يشفع الوتر الاول» = نعم"}
+{"masala": "masala:salah.b172salahb.raf_alyadayn_takbirat_eid", "verdict": "ok", "why": "«هل يشرع رفع اليدين…؟» JAIZ بقيد choice «ومنهم من خير» = نعم على التخيير"}
+{"masala": "masala:salah.b72.sujud_al_sahw_ghayr_al_mansus", "verdict": "ok", "why": "«هل يشرع سجود السهو في غير المواضع الخمسة؟» داود LA_YAJUZ «لا يسجد أحد للسهو الا في الخمسة» = لا"}
+{"masala": "masala:salah.b83salaha.tatwhib_in_fajr_adhan", "verdict": "ok", "why": "«هل يشرع قول الصلاة خير من النوم؟» الشافعي LA_YAJUZ «انه لا يقال» = لا"}
+{"masala": "masala:salah.b64najas.qaleel_al_najasa", "verdict": "ok", "why": "«هل يعفى عن قليل النجاسات؟» أبو حنيفة ومحمد ومالك JAIZ «معفو عنه» = نعم · الشافعي LA_YAJUZ «قليلها وكثيرها سواء» = لا"}
+{"masala": "masala:salah.b111salaha.iadat_assalah_liman_salla_fi_jamaah", "verdict": "ok", "why": "«هل يعيد…؟» أحمد وداود JAIZ «بل يعيد» = نعم · الأكثر LA_YAJUZ «لا يعيد» = لا"}

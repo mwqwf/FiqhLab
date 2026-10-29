@@ -1,0 +1,12 @@
+{
+ "claims": 109,
+ "masail": 48,
+ "by_tier": {
+  "A": 31,
+  "B": 78
+ },
+ "masail_by_tier": {
+  "A": 10,
+  "B": 38
+ }
+}
