@@ -53,13 +53,15 @@ class FaraidMatrixTest {
         assertTrue(Khilaf.TASHRIK in b.causes && Khilaf.NO_TASHRIK in b.causes)
         assertFalse(a.row(HUSBAND).differs)
         assertTrue(a.row(HUSBAND).causes.isEmpty())
-        // التشريك عند مالكٍ مربوطٌ بقوله في الحمارية بعد تعاضد D-172 (≥R2)، وعند الشافعيّ ما زال R1 ⇐ يُعلَّم ولا يُكتم
+        // التشريك عند مالكٍ مربوطٌ بقوله في الحمارية بعد تعاضد D-172 (≥R2)، وعند الشافعيّ رُبط بورقة الجسر الثانية (D-217)
         val t = a.sources[Khilaf.TASHRIK]!!
         assertEquals(setOf(MALIKI, SHAFII), t.keys)
         (t[MALIKI] as KhilafSource.Linked).refs.forEach {
             assertTrue(it.masalaId.startsWith("masala:faraid.b22.") && it.qawlId.endsWith(".maliki"))
         }
-        assertTrue((t[SHAFII] as KhilafSource.Unlinked).reason.startsWith(KhilafSource.NOT_LINKED))
+        (t[SHAFII] as KhilafSource.Linked).refs.forEach {
+            assertTrue(it.masalaId.startsWith("masala:faraid.") && it.qawlId.startsWith("qawl:faraid."))
+        }
         // ونفيُه عند الحنفية والحنابلة مربوطٌ بمسألةٍ وقول
         a.sources[Khilaf.NO_TASHRIK]!!.values.forEach { s ->
             s as KhilafSource.Linked
@@ -90,7 +92,8 @@ class FaraidMatrixTest {
         assertEquals(Fraction.ZERO, a.baytAlMal[HANAFI])
         assertTrue(Khilaf.RADD in d.causes && Khilaf.BAYT_AL_MAL in d.causes)
         assertTrue(a.sources[Khilaf.RADD]!![HANBALI] is KhilafSource.Linked)
-        assertTrue(a.sources[Khilaf.RADD]!![HANAFI] is KhilafSource.Unlinked)
+        // الردُّ عند الحنفية رُبط بورقة الجسر الثانية (D-217)؛ وغيرُ المربوط يُعلَّم — يحرسه «رمز غائب عن الخريطة»
+        assertTrue(a.sources[Khilaf.RADD]!![HANAFI] is KhilafSource.Linked)
     }
 
     @Test fun `رمز غائب عن الخريطة يعلم ولا يسقط`() {
