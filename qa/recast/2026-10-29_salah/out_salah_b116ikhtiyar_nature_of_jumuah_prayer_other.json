@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b116ikhtiyar.nature_of_jumuah_prayer.other",
+ "aqwal": [
+  {
+   "who": "بعضُ الذين قالوا إنّ للجمعة سنةً قبلها",
+   "madhhab": "other",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "jumuah_nature",
+    "op": "eq",
+    "value": "shortened_dhuhr"
+   },
+   "excerpt": "والذين قالوا ان لها سنة منهم من احتج انها\nظهر مقصورة فيثبت لها أحكام الظهر"
+  }
+ ]
+}

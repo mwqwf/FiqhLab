@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b131salaha.distance_for_shortening_prayer.other.2",
+ "aqwal": [
+  {
+   "who": "قوم",
+   "madhhab": "other",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "travel_distance",
+    "op": "eq",
+    "value": "fear_only"
+   },
+   "excerpt": "وذهب قوم الى خامس\nكما قلنا وهو ان القصر لا يجوز الا للخائف لقوله تعالى (ان خفتم أن يفتنكم الذين كفروا)"
+  }
+ ]
+}

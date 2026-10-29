@@ -1,0 +1,14 @@
+{
+ "qawl": "qawl:faraid.b310.max_inheriting_grandmothers.maliki",
+ "aqwal": [
+  {
+   "who": "مالك",
+   "madhhab": "maliki",
+   "hukm": "THABIT",
+   "conditions": {
+    "const": true
+   },
+   "excerpt": "وهو غاية\nما ينكسر فيه الفرائض عندما لك لأنه لا يورث أكثر من جدتين"
+  }
+ ]
+}

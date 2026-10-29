@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b93salaha.speaking_during_prayer.other.2",
+ "aqwal": [
+  {
+   "who": "الأوزاعي",
+   "madhhab": "other",
+   "hukm": "SAHIH",
+   "conditions": {
+    "var": "reason_for_speaking",
+    "op": "eq",
+    "value": "saving_life_or_major_matter"
+   },
+   "excerpt": "وشذا الا زاعي فقال من تكلم في الصلاة لا حياء نفس أولا مر كبير فانه\nببني"
+  }
+ ]
+}

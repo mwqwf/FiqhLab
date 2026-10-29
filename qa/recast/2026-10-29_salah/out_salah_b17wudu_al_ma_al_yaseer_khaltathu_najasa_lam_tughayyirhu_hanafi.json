@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.hanafi",
+ "aqwal": [
+  {
+   "who": "أبو حنيفة (بحد ألا تسري الحركة)",
+   "madhhab": "hanafi",
+   "hukm": "BATIL",
+   "conditions": {
+    "var": "water_quantity",
+    "op": "eq",
+    "value": "small"
+   },
+   "excerpt": "فقالوا ان كان قليلا كان نجسا وان كان كثيرا لم يكن نجسا\nوهؤلاء اختلفوا في الحد بين القليل والكثير فذهب أبو حنيفة الى ان الحد في هذا هو أن يكون\nالماء من الكثرة بحيث اذا حركه آدمى من أحد طرفيه لم تسر الحركة الى الطرف الثاني منه"
+  }
+ ]
+}

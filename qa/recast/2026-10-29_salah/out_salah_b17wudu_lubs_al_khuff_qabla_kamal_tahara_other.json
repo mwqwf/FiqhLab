@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.other",
+ "aqwal": [
+  {
+   "who": "إسحاق",
+   "madhhab": "other",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "timing_of_wearing",
+    "op": "eq",
+    "value": "before_completion"
+   },
+   "excerpt": "فقال مالك لا يمسح على الخفين\nلانه لا لبس للخف قبل تمام الطهارة وهو قول الشافعي واحمد واسحاق"
+  }
+ ]
+}

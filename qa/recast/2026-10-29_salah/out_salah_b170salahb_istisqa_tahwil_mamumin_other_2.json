@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b170salahb.istisqa_tahwil_mamumin.other.2",
+ "aqwal": [
+  {
+   "who": "محمد بن الحسن (رسمه في النصّ «الاماحمد بن الحسن») والليث بن سعد وبعض أصحاب مالك",
+   "madhhab": "other",
+   "hukm": "MUNTAFI",
+   "conditions": {
+    "var": "mamumin_turn",
+    "op": "eq",
+    "value": "no_turn_cloaks"
+   },
+   "excerpt": "الاماحمد بن الحسن والليث بن سعد وبعض أصحاب مالك\nفان الناس عندهم لا يحولون أرديتهم بتحويل الامام لانه لم ينقل ذلك"
+  }
+ ]
+}
