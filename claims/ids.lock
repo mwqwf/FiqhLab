@@ -1054,6 +1054,7 @@ claim:4799743c7aced683
 claim:479c1a504a570c51
 claim:47af9a5eaacfd491
 claim:47c7734e45b2d935
+claim:47e88b52ea795af0
 claim:48007d8c16a39e1e
 claim:4806385e8ca724d9
 claim:480b0ab6798be8db
@@ -2179,6 +2180,7 @@ claim:92f63b140f180488
 claim:931001d16e90383d
 claim:932bb4e219ade8e0
 claim:933d4b3e8369de9a
+claim:936639f70e14a8aa
 claim:93787945c46c2b90
 claim:9398443ad9acebed
 claim:9399e367ec473c11
@@ -6226,6 +6228,7 @@ loc:d58e170fc2bf5e43
 loc:d5a5cfa746c23c53
 loc:d5bb1a7891834b0e
 loc:d5e8cddc15686afc
+loc:d6134f308e57f5c4
 loc:d634eb713180f3e1
 loc:d63c4b9560e17b58
 loc:d6524174e65d8b5f
@@ -9287,7 +9290,9 @@ qawl:faraid.b32taqrir.inheritance_between_disowned_twins.other
 qawl:faraid.b32taqrir.inheritance_between_disowned_twins.shafii
 qawl:faraid.b32taqrir.radd_and_dhawu_al_arham_without_just_imam.other
 qawl:faraid.b32taqrir.tafdil_talab_al_ilm_ala_salat_al_nafila.other
+qawl:faraid.b32taqrir.tafdil_talab_al_ilm_ala_salat_al_nafila.other.2
 qawl:faraid.b32taqrir.tafdil_talab_al_ilm_ala_salat_al_nafila.shafii
+qawl:faraid.b32taqrir.tafdil_talab_al_ilm_ala_salat_al_nafila.shafii.2
 qawl:faraid.b32taqrir.two_cousins_one_uterine_brother.other
 qawl:faraid.b32taqrir.two_cousins_one_uterine_brother.shafii
 qawl:faraid.b34.hajb_bil_walad_almamnu_min_alirth.other

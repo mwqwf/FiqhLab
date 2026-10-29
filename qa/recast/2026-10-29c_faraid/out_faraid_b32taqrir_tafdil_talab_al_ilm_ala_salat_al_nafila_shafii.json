@@ -1,0 +1,14 @@
+{
+ "qawl": "qawl:faraid.b32taqrir.tafdil_talab_al_ilm_ala_salat_al_nafila.shafii",
+ "aqwal": [
+  {
+   "who": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "THABIT",
+   "conditions": {
+    "const": true
+   },
+   "excerpt": "المنقول عن الامام الشافعى رضى الله عنه وقوله طلب العلم أفضل من صلاة النافلة أي طلب العلم النافع أكثر"
+  }
+ ]
+}
