@@ -58,6 +58,15 @@ class ConsistencyTest(unittest.TestCase):
         a["madhhab"] = b["madhhab"] = "other"
         self.assertTrue(consistency(corpus(a, b)))
 
+    def test_taa_marbuta_generic_holders_are_two_parties(self):
+        """(2026-10-29) زاد المعاد: «طائفة من الفقهاء» تكرهه و«طائفة» تستحبّه — كان النمطُ يُطابَق بعد التطبيع
+        («طايفه») بصيغة «طائفة» فلا يطابق أبداً، فاحمرّ القفل."""
+        for h in ("طائفة من الفقهاء", "جماعة من السلف", "الطائفة الأخرى"):
+            a, b = qawl("qawl:a", "MAKRUH", holder=h), qawl("qawl:b", "MANDUB", holder=h)
+            a["madhhab"] = b["madhhab"] = "other"
+            with self.subTest(holder=h):
+                self.assertEqual([], consistency(corpus(a, b)))
+
     def test_holder_wording_does_not_hide_a_madhhab_contradiction(self):
         """⛔ (2026-09-29) «أحمد (في رواية صالح)» و«أحمد (في ظاهر المذهب)» مرّا صامتَين لاختلاف نصّ الصاحب."""
         c = corpus(qawl("qawl:a", "HARAM", holder="مالك (في رواية)"), qawl("qawl:b", "JAIZ", holder="مالك"))
