@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.shafii",
+ "aqwal": [
+  {
+   "who": "الشافعي (بحد القلتين)",
+   "madhhab": "shafii",
+   "hukm": "BATIL",
+   "conditions": {
+    "var": "water_quantity",
+    "op": "eq",
+    "value": "small"
+   },
+   "excerpt": "وذهب الشافعي الى ان الحد في ذلك هو قلتان من قلال هجر"
+  }
+ ]
+}

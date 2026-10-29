@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:faraid.b312taqrir.ghayat_asnaf_inkisar_al_faridha.maliki",
+ "aqwal": [
+  {
+   "who": "مالك",
+   "madhhab": "maliki",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "asnaf_count",
+    "op": "eq",
+    "value": "up_to_three"
+   },
+   "excerpt": "وان وقع الانكسار في المسئلة على ثلاثة أصناف وهو غاية\nما ينكسر فيه الفرائض عندما لك"
+  }
+ ]
+}

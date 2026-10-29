@@ -1,0 +1,27 @@
+{
+ "qawl": "qawl:salah.b172salahb.qada_eid_baad_zawal.other.2",
+ "aqwal": [
+  {
+   "who": "الأوزاعي وإسحاق",
+   "madhhab": "other",
+   "hukm": "MANDUB",
+   "conditions": {
+    "var": "learned_after_zawal",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "وقال آخرون يخرجون الى الصلاة فى غداة ثانى العيد و به\nقال الاوزاعي وأحمد وإسحاق"
+  },
+  {
+   "who": "أبو بكر بن المنذر",
+   "madhhab": "other",
+   "hukm": "MANDUB",
+   "conditions": {
+    "var": "learned_after_zawal",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "قال الاوزاعي وأحمد وإسحاق قال أبو بكر بن المنذر و به نقول لحديث رويناه عن النبي\nعليه الصلاة والسلام : انه أمرهم أن يفطروا فاذا أصبحوا أن يعودوا الى مصلاهم"
+  }
+ ]
+}

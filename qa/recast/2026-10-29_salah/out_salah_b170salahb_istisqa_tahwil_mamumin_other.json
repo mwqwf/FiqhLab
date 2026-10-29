@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b170salahb.istisqa_tahwil_mamumin.other",
+ "aqwal": [
+  {
+   "who": "كلّهم (الفقهاء المذكورون في المسألة) إلا من استثناهم النصّ",
+   "madhhab": "other",
+   "hukm": "MANDUB",
+   "conditions": {
+    "var": "mamumin_turn",
+    "op": "eq",
+    "value": "turn_cloaks"
+   },
+   "excerpt": "وكلهم يقول انه اذا حول الامام رداءه قائما أحول الناس أرديتهم جلوسا"
+  }
+ ]
+}

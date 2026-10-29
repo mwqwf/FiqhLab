@@ -85,6 +85,7 @@ claim:050df5dbf5784356
 claim:050e85624d5a34e2
 claim:0528baeedca52082
 claim:053553af45b60bb5
+claim:053d95e0281b3e20
 claim:05486952b38c3442
 claim:054a3bf02736ae68
 claim:055506040f3b7fd9
@@ -272,6 +273,7 @@ claim:129f0f000bed61d2
 claim:12dab8dd93619734
 claim:12ef41614ec2e816
 claim:1307821943c2cdd1
+claim:131691810c631f2f
 claim:132fe8e9a5874251
 claim:134277960e7b9399
 claim:134432f31ccc9838
@@ -309,6 +311,7 @@ claim:1547c82752186589
 claim:15549deefb5809f4
 claim:1555a12b55f9e0b0
 claim:156079d5402b3ebe
+claim:15744a7e7c88e25a
 claim:15870a164c147e83
 claim:158fa85496dae97b
 claim:15931330f76aba57
@@ -517,6 +520,7 @@ claim:2424876b57f89e96
 claim:24267e461545e6cc
 claim:242c4956efe7802f
 claim:244a994f632835b8
+claim:2453e9852cd83c6e
 claim:2478c4bb9867e439
 claim:24831b62e9fbe1da
 claim:24ab18c99a9d71b1
@@ -579,6 +583,7 @@ claim:28a50c471f49b681
 claim:28a820ba91f403ab
 claim:28ab95de03d402bf
 claim:28ebed3d545b7f18
+claim:28f9596920bf3e73
 claim:291183f353d10cae
 claim:2913086c8db9963f
 claim:2929d096282330df
@@ -1088,6 +1093,7 @@ claim:4abef27f050bf12a
 claim:4ae1ea78bdc29a43
 claim:4ae3aeca8f09aa49
 claim:4afd8f1d417d1492
+claim:4b07a01d4e14ee0c
 claim:4b331b4b80563da5
 claim:4b38235b109d5c3a
 claim:4b4076c4394f25df
@@ -1453,6 +1459,7 @@ claim:62e9db04601ea265
 claim:630199b05d280276
 claim:6313155c69f6810d
 claim:631f9790178b2a33
+claim:634faf837673f7b4
 claim:63502f3f774e368d
 claim:6377ba54b4d7c060
 claim:637adcd89466743e
@@ -1509,6 +1516,7 @@ claim:66f3574d639ae783
 claim:670f12974eebfc71
 claim:671b9a379704a3ec
 claim:6726a6e467522138
+claim:67283c3cb132294e
 claim:673d16b758fc2efb
 claim:673fea02f028116a
 claim:674066fd9b83cdcc
@@ -1853,6 +1861,7 @@ claim:7dbbed9e8bc52b21
 claim:7e035dc734202158
 claim:7e036de99dbc84be
 claim:7e101adf7e8eec23
+claim:7e301e5c42b4d718
 claim:7e67a007cfc67127
 claim:7e8e6e465d69af07
 claim:7e950d86fd1771e8
@@ -1946,6 +1955,7 @@ claim:8473b570bbb723df
 claim:847daa9987dbb122
 claim:848c639b113366a9
 claim:84a22d1ecfd7b0ce
+claim:84cd5dd5ad669f57
 claim:84d0ee8ae4c7d2c3
 claim:84ee26bea586cc4d
 claim:84f1eda3c72bfb7e
@@ -2000,6 +2010,7 @@ claim:88012f1ef4edee9f
 claim:88162e3771d27085
 claim:882df7f9626ab1a6
 claim:882e47e11b473630
+claim:882fbad652c6931a
 claim:8842ffdb7eed5f1f
 claim:88492bf12bc663fd
 claim:884db490bff9455a
@@ -2259,6 +2270,7 @@ claim:9982f8e6889e1176
 claim:999572764ed38d2a
 claim:999a6cb2b18391cd
 claim:99a032b56db40d68
+claim:99a0c2169abedd3e
 claim:99a4abb38706e994
 claim:99c3409239a26446
 claim:99d6357c64800695
@@ -2662,6 +2674,7 @@ claim:b3976b8b44060b4c
 claim:b3a4c04fadd26879
 claim:b3b55710c1889c3a
 claim:b3b6de9860a9411c
+claim:b3ba84eee9d99c50
 claim:b3ba981555bf47d1
 claim:b3cfb3a415539fc1
 claim:b3d77c00b1de3c45
@@ -3250,6 +3263,7 @@ claim:dad788444e7ddb68
 claim:dae27a8ef118f025
 claim:dae6de9ac77bf380
 claim:daee81e44b32874f
+claim:db29df6f8a773306
 claim:db33ee9572562bda
 claim:db38d623c0dd943f
 claim:db50fd401d605d69
@@ -3427,6 +3441,7 @@ claim:e606fee7e5ce0061
 claim:e60be203fa37a0a0
 claim:e61619f51ce28fce
 claim:e61a65505b39fa8b
+claim:e64011f6f1d0066f
 claim:e65453474a09f1d6
 claim:e66a99d8e41306ff
 claim:e68a0938941a60d2
@@ -3795,6 +3810,7 @@ claim:ff394743d20e29ed
 claim:ff3c59d98ed366da
 claim:ff52251629911a47
 claim:ff63a98dad3058e2
+claim:ff9bcfc01db4cc0b
 claim:ffafeab7d2c3629a
 claim:ffc026e9fdd01c82
 dalil:faraid.352f114cb523
@@ -4116,6 +4132,7 @@ loc:16d6aba240522080
 loc:17211f3ba5fac40f
 loc:17298298b37e77f4
 loc:174bf6c74d9f183e
+loc:17815f0263df2017
 loc:17b2c10411849ecb
 loc:17b9822d7fcf9aa2
 loc:17bb54f18631949f
@@ -4366,6 +4383,7 @@ loc:2fc52b3dd7a17158
 loc:2fc982c13d1b7650
 loc:2fcd817b12e03861
 loc:2fcee491b2ffe71c
+loc:2fd2c0a806b5fb77
 loc:2fe8be43c4566ada
 loc:2ff7bae696268d45
 loc:300d154c23396528
@@ -5727,6 +5745,7 @@ loc:aadadea524bd3d79
 loc:aae52ec439dfe7fe
 loc:ab0c2a848b60fcc1
 loc:ab2454023b347a35
+loc:ab3bf5c9204e6c5c
 loc:ab554a61687319ec
 loc:ab627c04cd66182e
 loc:ab8293251fcc74ab
@@ -6410,6 +6429,7 @@ loc:e70df80785f9a49a
 loc:e71d821ebd3a2d68
 loc:e748555650f5fb2c
 loc:e7508d658efc15cc
+loc:e781eae942bce7d9
 loc:e791d32b159cce5a
 loc:e795234db2f7e1a9
 loc:e7a5e87566b22e37
@@ -6431,6 +6451,7 @@ loc:e8faf337384d8881
 loc:e928a94fed8a8380
 loc:e9409e04538f7684
 loc:e9451f2cef61c73e
+loc:e95435432e2f42b3
 loc:e955f14ba58f0cdb
 loc:e95e7e695c74b9f4
 loc:e965da95227b77ee
@@ -9222,7 +9243,9 @@ qawl:faraid.b310.awl_in_inheritance.other
 qawl:faraid.b310.awl_in_inheritance.zahiri
 qawl:faraid.b310.inqirad_al_asr_in_ijma.maliki
 qawl:faraid.b310.max_inheriting_grandmothers.maliki
+qawl:faraid.b310.max_inheriting_grandmothers.maliki.2
 qawl:faraid.b312taqrir.ghayat_asnaf_inkisar_al_faridha.maliki
+qawl:faraid.b312taqrir.ghayat_asnaf_inkisar_al_faridha.maliki.2
 qawl:faraid.b314.qismat_al_tarikah_in_mata_bad_al_waratha_bi_nafs_al_jihah.other
 qawl:faraid.b314taqrir.ishtirat_al_aqal_dun_al_ushr_fi_al_tadakhul.maliki
 qawl:faraid.b314taqrir.ishtirat_al_aqal_dun_al_ushr_fi_al_tadakhul.other
@@ -9899,6 +9922,7 @@ qawl:salah.b115salaha.two_followers_position.maliki
 qawl:salah.b115salaha.two_followers_position.other
 qawl:salah.b115salaha.two_followers_position.shafii
 qawl:salah.b115salaha.woman_follower_position.other
+qawl:salah.b115salaha.woman_follower_position.other.2
 qawl:salah.b116.sunnah_before_jumuah.hanbali
 qawl:salah.b116.sunnah_before_jumuah.maliki
 qawl:salah.b116.sunnah_before_jumuah.other
@@ -9908,6 +9932,7 @@ qawl:salah.b116.tahiyyat_almasjid_during_khutbah.other.2
 qawl:salah.b116ikhtiyar.ghusl_for_other_ibadat.other
 qawl:salah.b116ikhtiyar.nature_of_jumuah_prayer.other
 qawl:salah.b116ikhtiyar.nature_of_jumuah_prayer.other.2
+qawl:salah.b116ikhtiyar.nature_of_jumuah_prayer.other.3
 qawl:salah.b116ikhtiyar.rakatain_during_khutbah_nature.other
 qawl:salah.b116ikhtiyar.rakatain_during_khutbah_nature.other.2
 qawl:salah.b116ikhtiyar.rakatain_during_khutbah_nature.other.3
@@ -9922,6 +9947,7 @@ qawl:salah.b117salaha.dhikr_rising_from_ruku_imam_and_mamum.other
 qawl:salah.b117salaha.following_imam_general_rule.other
 qawl:salah.b117salaha.isra_to_mosque_on_iqamah.other
 qawl:salah.b117salaha.isra_to_mosque_on_iqamah.other.2
+qawl:salah.b117salaha.isra_to_mosque_on_iqamah.other.3
 qawl:salah.b117salaha.ruku_before_reaching_row.hanafi
 qawl:salah.b117salaha.ruku_before_reaching_row.hanafi.2
 qawl:salah.b117salaha.ruku_before_reaching_row.maliki
@@ -10051,6 +10077,7 @@ qawl:salah.b131salaha.distance_for_shortening_prayer.hanbali
 qawl:salah.b131salaha.distance_for_shortening_prayer.maliki
 qawl:salah.b131salaha.distance_for_shortening_prayer.other
 qawl:salah.b131salaha.distance_for_shortening_prayer.other.2
+qawl:salah.b131salaha.distance_for_shortening_prayer.other.3
 qawl:salah.b131salaha.distance_for_shortening_prayer.shafii
 qawl:salah.b131salaha.distance_for_shortening_prayer.zahiri
 qawl:salah.b131salaha.starting_point_of_shortening.maliki
@@ -10273,6 +10300,7 @@ qawl:salah.b15wudu.mash_khuff_munkhariq.other.2
 qawl:salah.b15wudu.mash_khuff_munkhariq.shafii
 qawl:salah.b15wudu.taharat_rijlayn_shart_mash.other
 qawl:salah.b15wudu.taharat_rijlayn_shart_mash.other.2
+qawl:salah.b15wudu.taharat_rijlayn_shart_mash.other.3
 qawl:salah.b15wudu.tawqit_mash_khuffayn.hanafi
 qawl:salah.b15wudu.tawqit_mash_khuffayn.maliki
 qawl:salah.b15wudu.tawqit_mash_khuffayn.shafii
@@ -10341,6 +10369,8 @@ qawl:salah.b170salahb.istisqa_salah.hanafi
 qawl:salah.b170salahb.istisqa_salah.other
 qawl:salah.b170salahb.istisqa_tahwil_mamumin.other
 qawl:salah.b170salahb.istisqa_tahwil_mamumin.other.2
+qawl:salah.b170salahb.istisqa_tahwil_mamumin.other.3
+qawl:salah.b170salahb.istisqa_tahwil_mamumin.other.4
 qawl:salah.b170salahb.istisqa_tahwil_rida_how.other
 qawl:salah.b170salahb.istisqa_tahwil_rida_how.shafii
 qawl:salah.b170salahb.istisqa_tahwil_rida_when.maliki
@@ -10360,6 +10390,8 @@ qawl:salah.b172salahb.qada_eid_baad_zawal.hanbali
 qawl:salah.b172salahb.qada_eid_baad_zawal.maliki
 qawl:salah.b172salahb.qada_eid_baad_zawal.other
 qawl:salah.b172salahb.qada_eid_baad_zawal.other.2
+qawl:salah.b172salahb.qada_eid_baad_zawal.other.3
+qawl:salah.b172salahb.qada_eid_baad_zawal.other.4
 qawl:salah.b172salahb.qada_eid_baad_zawal.shafii
 qawl:salah.b172salahb.qada_salat_eid_liman_fatahu_alimam.hanbali
 qawl:salah.b172salahb.qada_salat_eid_liman_fatahu_alimam.other
@@ -10412,10 +10444,12 @@ qawl:salah.b178salahb.sujud_tilawah_reciter_ijma.other
 qawl:salah.b178salahb.sujud_tilawah_takbir.maliki
 qawl:salah.b178salahb.sujud_tilawah_takbir.other
 qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.hanafi
+qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.hanafi.2
 qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.maliki
 qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.maliki.2
 qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.maliki.3
 qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.shafii
+qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.shafii.2
 qawl:salah.b17wudu.al_ma_al_yaseer_khaltathu_najasa_lam_tughayyirhu.zahiri
 qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.hanafi
 qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.hanbali
@@ -10426,6 +10460,7 @@ qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.other.3
 qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.other.4
 qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.other.5
 qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.other.6
+qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.other.7
 qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.shafii
 qawl:salah.b17wudu.lubs_al_khuff_qabla_kamal_tahara.zahiri
 qawl:salah.b17wudu.mash_ala_khuff_fawqa_khuff.maliki
@@ -10892,6 +10927,7 @@ qawl:salah.b75salaha.subh_preferred_time.other.4
 qawl:salah.b75salaha.subh_preferred_time.shafii
 qawl:salah.b75salaha.subh_preferred_time.zahiri
 qawl:salah.b76.labth_al_insan_baina_yaday_al_musalli.other
+qawl:salah.b76.labth_al_insan_baina_yaday_al_musalli.other.2
 qawl:salah.b76.taghmid_al_ainain_fi_as_salah.hanbali
 qawl:salah.b76.taghmid_al_ainain_fi_as_salah.other
 qawl:salah.b76ikhtiyar.mowdi_dubur_alsalah_fi_aldua.other
@@ -11063,6 +11099,7 @@ qawl:salah.b93salaha.speaking_during_prayer.hanafi
 qawl:salah.b93salaha.speaking_during_prayer.maliki
 qawl:salah.b93salaha.speaking_during_prayer.other
 qawl:salah.b93salaha.speaking_during_prayer.other.2
+qawl:salah.b93salaha.speaking_during_prayer.other.3
 qawl:salah.b93salaha.speaking_during_prayer.shafii
 qawl:salah.b96.tashahhud_taslim_sujud_tilawah.hanbali
 qawl:salah.b96.tashahhud_taslim_sujud_tilawah.shafii
