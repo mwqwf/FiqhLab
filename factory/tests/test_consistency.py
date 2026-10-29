@@ -48,7 +48,8 @@ class ConsistencyTest(unittest.TestCase):
 
     def test_anonymous_qila_views_are_two_parties_not_one_holder(self):
         """(2026-10-27) الباجوري ص22: «قيل يكره وقيل يحرم» — طرفان مجهولان كـ«قوم… وقوم…» لا قائلٌ واحدٌ تناقض."""
-        for h in ("قيل", "وقيل", "قيل (تغليب حال اللذة)"):
+        # (2026-10-29، D-220) و«طائفة/جماعة» بالتاء المربوطة: زاد المعاد ص83 «وكرهها جماعة من الفقهاء» · «واستحبها طائفة»
+        for h in ("قيل", "وقيل", "قيل (تغليب حال اللذة)", "طائفة من الفقهاء", "جماعة من الفقهاء"):
             a, b = qawl("qawl:a", "MAKRUH", holder=h), qawl("qawl:b", "HARAM", holder=h)
             a["madhhab"] = b["madhhab"] = "other"
             with self.subTest(holder=h):
