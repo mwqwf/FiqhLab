@@ -976,6 +976,7 @@ claim:41c02e4b437b69d2
 claim:41c39fca52e948c0
 claim:41cab6d435dfdba5
 claim:41dccd29384c1494
+claim:41e6bb2661f17249
 claim:41eeab00ef4a8d9f
 claim:427cbfdd073af22c
 claim:429a8a0b68ccb49a
@@ -2149,6 +2150,7 @@ claim:8fcd64e919eca266
 claim:8ff0425dd59977af
 claim:8ff319c5e1c8009e
 claim:8ff32a70973a4d15
+claim:8ff3e438482a7e98
 claim:8ffae06657bbcd2e
 claim:8ffc30e58fb94b4a
 claim:900d030982a1299d
@@ -2678,6 +2680,7 @@ claim:b1c6ed208c6e63de
 claim:b1dc8ccba88c65e7
 claim:b1e09349a663aac9
 claim:b1e2ce4333d69684
+claim:b1ef18abbaae7226
 claim:b1fa58957564bf08
 claim:b202c31b10432aa0
 claim:b208756f1bfde8b1
@@ -3839,6 +3842,7 @@ claim:feb6463576a069e8
 claim:febf0ec239456a29
 claim:fed4c1ec55b72339
 claim:fed6ac437261ce71
+claim:fede6068206d3bcc
 claim:fee5ec04c25459ec
 claim:fef5f30e5b2ff7dc
 claim:ff04daf6c157b1fb
@@ -3921,16 +3925,19 @@ ikhtiyar:salah.ibn-taymiyya.05b364c8f8c1
 ikhtiyar:salah.ibn-taymiyya.090b9885504a
 ikhtiyar:salah.ibn-taymiyya.0b2964d2de18
 ikhtiyar:salah.ibn-taymiyya.1d70723e43f4
+ikhtiyar:salah.ibn-taymiyya.2ff9c187beee
 ikhtiyar:salah.ibn-taymiyya.323bf16fb2dc
 ikhtiyar:salah.ibn-taymiyya.4ed924554ffc
 ikhtiyar:salah.ibn-taymiyya.636094f7eb68
 ikhtiyar:salah.ibn-taymiyya.7b38a4237647
 ikhtiyar:salah.ibn-taymiyya.9692a0eb7543
 ikhtiyar:salah.ibn-taymiyya.a234e3914bce
+ikhtiyar:salah.ibn-taymiyya.b0c3522075b0
 ikhtiyar:salah.ibn-taymiyya.b0e0f002542c
 ikhtiyar:salah.ibn-taymiyya.cb92b831e2f6
 ikhtiyar:salah.ibn-taymiyya.d08962243acd
 ikhtiyar:salah.ibn-taymiyya.d9b3a9391143
+ikhtiyar:salah.ibn-taymiyya.e14d77029240
 ikhtiyar:salah.ibn-taymiyya.e567861077d7
 istidlal:faraid.b10.fard_albint_alalwahida.other.5e0efb48
 istidlal:faraid.b10.fard_banat_alibn_ma_albint.other.12a8b5a7
@@ -5318,6 +5325,7 @@ loc:7a90d59b24e58cd8
 loc:7aa03b0c10fdee53
 loc:7aa6650889230e52
 loc:7aab9d5b81425706
+loc:7aae5cb35b82c158
 loc:7b04a3e958a96009
 loc:7b083d34f58ea4c3
 loc:7b49087eaaef4843
@@ -5461,6 +5469,7 @@ loc:875875ae65810e5d
 loc:875c6b1e74ff71a4
 loc:87633b7111ac7254
 loc:8789ce01e45aa998
+loc:879846e0bf398aaf
 loc:87ac66ee19c825d7
 loc:87b5ba89726131ae
 loc:87b9325918702e44
@@ -6088,6 +6097,7 @@ loc:c30410f01cf37260
 loc:c30a41c8e8de314f
 loc:c325cdbd122bd477
 loc:c326569fc578a809
+loc:c345f43c56125bf8
 loc:c34668823cebbe0b
 loc:c3715ba2a813c390
 loc:c3a7db0a9d990b15
@@ -10201,6 +10211,7 @@ qawl:salah.b132ikhtiyar.sabab_jam_arafah.maliki
 qawl:salah.b132ikhtiyar.sabab_jam_arafah.shafii
 qawl:salah.b132ikhtiyar.tahdid_masafat_assafar.other
 qawl:salah.b132ikhtiyar.tahdid_masafat_assafar.other.2
+qawl:salah.b133salaha.aljam_bayn_alssalatayn_biarafah_walmuzdalifah.other
 qawl:salah.b135salaha.al_jam_fi_al_hadhar_li_ghayr_udhr.maliki
 qawl:salah.b135salaha.al_jam_fi_al_hadhar_li_ghayr_udhr.zahiri
 qawl:salah.b135salaha.al_jam_fi_al_hadhar_lil_matar.maliki
