@@ -4,7 +4,7 @@ import java.math.BigDecimal
 import java.math.BigInteger
 
 /*
- * MW.6 · المحلِّلُ الحتميّ للوصف الحرّ بالإنجليزية (P-015 §هـ(٢) · D-144 · D-261).
+ * MW.6 · المحلِّلُ الحتميّ للوصف الحرّ بالإنجليزية (P-015 §هـ(٢) · D-144 · D-261 · قواعدُ D-262 من مدوّنة المخزن المستقلّة).
  *
  * نظيرُ `WasfParser` العربيّ بالعقد نفسه حرفاً: يُخرج `WasfDraft` (ما فُهم بنداً بنداً، وما لم يُفهم،
  * وأسئلةَ التوضيح برموز `WasfAskCode` نفسها)، قواعدُ ومعجمٌ بلا شبكةٍ ولا نموذجٍ ولا تخزين (INV-07).
@@ -101,7 +101,8 @@ object WasfParserEn {
             listOf("stepsons", "stepdaughters", "stepchildren", "stepbrothers", "stepsisters"))
     }
 
-    internal enum class Adj { FULL, PAT, MAT, HALF, MALE, FEMALE, NON_KIN, LATE, GREAT }
+    /** `NOT_MAT`: «non-maternal» (D-262) — شقيقٌ أو لأب، فيُسأل بينهما. */
+    internal enum class Adj { FULL, PAT, MAT, HALF, MALE, FEMALE, NON_KIN, LATE, GREAT, NOT_MAT }
 
     private val ADJ: Map<String, Adj> = mapOf(
         "full" to Adj.FULL, "germane" to Adj.FULL,
@@ -161,6 +162,19 @@ object WasfParserEn {
         "man" to WasfSex.MALE, "woman" to WasfSex.FEMALE, "he" to WasfSex.MALE, "she" to WasfSex.FEMALE, "lady" to WasfSex.FEMALE,
         "gentleman" to WasfSex.MALE, "person" to null, "someone" to null, "muslim" to null, "guy" to WasfSex.MALE,
     )
+    // ─── D-262: قواعدُ كشفتها مدوّنةُ المخزن المستقلّة (`store_en.jsonl`) ───
+    /** ضميرُ الفاعل يدلّ على المتوفّى إذا تلاه فعلُ موتٍ أو ترك («he died» · «she left»)، لا «he acknowledges». */
+    private val PRON_VERB = setOf("died", "dies", "die", "passed", "perished", "left", "leaves", "leaving", "had", "has", "have", "survived", "leave",
+        "made", "makes", "bequeathed", "willed", "owned", "owns", "owed", "owes")
+    /** موانعُ الإرث في صفة القريب («half-free son» · «a slave son» · «apostate brother»): خارجُ الأصناف المدعومة — يُسأل ولا يُملأ. */
+    private val IMPEDED = setOf("slave", "enslaved", "mukatab", "apostate", "murderer", "killer", "disbelieving", "unfree")
+    /** «his estate» · «her heirs»: المضافُ إليه هو المتوفّى. */
+    private val DECEASED_OWN = setOf("estate", "property", "wealth", "assets", "heirs", "inheritors", "death", "tarika", "inheritance")
+    /** «inherit from his wife»: المذكورُ بعدها هو المتوفّى لا وارث. */
+    private val INHERIT = setOf("inherit", "inherits", "inherited", "inheriting")
+    /** ما بعد «of» ولا يجعل القريبَ قريبَ غيرِ المتوفّى («three sons of whom» · «a son of his»). */
+    private val OF_OK = setOf("whom", "which", "them", "those", "these", "us", "you", "mine", "his", "hers", "him", "her", "theirs", "ours",
+        "deceased", "decedent", "its", "their", "my", "our", "it", "all", "both", "each", "full", "same", "blood")
     private val NEG = setOf("no", "without", "nor", "neither", "never", "none", "not")
     private val DET = setOf("a", "an", "the", "his", "her", "my", "our", "their", "its", "your", "both")
     private val CLAUSE_RESET = setOf("but", "leaving", "left", "survived", "leaves", "has", "had", "have", "with", "plus", "also")
@@ -185,9 +199,14 @@ object WasfParserEn {
     /** عنصرُ سلسلة الإضافة (المضافُ إليه أوّلاً: «son's daughter» = [SON, DAUGHTER]). */
     private data class Elem(val noun: Noun, val adjs: Set<Adj>)
 
+    /**
+     * D-262: `possessor` «his mother's freedman» (المذكورُ مالكٌ لغير قريب) · `foreign` «the son of Li'an» (قريبُ غيرِ
+     * المتوفّى) · `deceasedRef` «inherit from his wife» (هو المتوفّى) · `definite` بأداة التعريف (للإحالة على مذكورٍ قبله).
+     */
     private class Mention(
         val chain: List<Elem>, val count: Int?, val pron: WasfSex?, val first: Boolean, val start: Int, val end: Int, val span: String,
-        val legatee: Boolean,
+        val legatee: Boolean, val possessor: Boolean = false, val foreign: Boolean = false, val deceasedRef: Boolean = false,
+        val definite: Boolean = false,
     )
 
     private data class Pending(val heir: Heir?, val count: Int, val span: String, val pron: WasfSex?, val id: Int)
@@ -214,6 +233,12 @@ object WasfParserEn {
         val moneyConflict = mutableSetOf<MoneyField>()
         var bequestShare: Pair<Int, Int>? = null
         var lastMoneyEnd = -1
+        /** ورد فعلُ موتٍ أو تركٍ قبلُ (ما قبله موضعُ المتوفّى: «the son of Li'an dies leaving…»). */
+        var seenLeave = false
+        /** «a mother (or grandmother)»: «or» بين قريبين بلا نفي — لا يُقطع بواحدٍ منهما (D-262). */
+        var orPending = false
+        var orFrom: Int? = null
+        val weakProns = mutableListOf<WasfSex>()
 
         fun w(i: Int): String? = t.getOrNull(i)?.takeIf { it.kind == K.WORD }?.text
         fun ask(code: WasfAskCode, span: String, options: List<Heir> = emptyList(), count: Int? = null) { asks += WasfAsk(code, span, options, count) }
@@ -224,7 +249,7 @@ object WasfParserEn {
             while (i < n) {
                 val tok = t[i]
                 when (tok.kind) {
-                    K.PUNCT -> { neg = false; clauseStart = i + 1; i++ }
+                    K.PUNCT -> { neg = false; clauseStart = i + 1; if (tok.text !in setOf(",", "(", ")")) orPending = false; i++ }
                     K.HYPHEN, K.POSS, K.SLASH -> i++
                     K.NUM, K.SYM -> i = handleNumber(i)
                     K.WORD -> i = handleWord(i)
@@ -296,6 +321,8 @@ object WasfParserEn {
                 if (c != null && c in 1..60 && startsMention(end)) return mention(end, c, i)
             }
             w(end)?.let { cw -> CURRENCY[cw]?.let { if (currency == null) currency = it; end++ } }
+            // D-262: «one of them» · «two paternal cousins and one of them»: عددٌ بالكلمات بلا عملةٍ ولا مضاعِف، أو قبل «of»، ليس مبلغاً
+            if (currency == null && !num.third && (t[j].kind == K.WORD || w(end) == "of")) { (i until end).forEach { unparsed += t[it].text }; return end }
             val field = moneyFieldBefore(i) ?: fieldAfter(end)
             if (!num.third && currency == null && field == null) { (i until end).forEach { unparsed += t[it].text }; return end }
             val units = num.first.stripTrailingZeros().let { if (it.scale() <= 0) it.toBigIntegerExact() else null }
@@ -355,6 +382,7 @@ object WasfParserEn {
                 if (s == null) return false
                 if (s in NOUNS) return true
                 if (s in ADJ || s in NEUTRAL_ADJ) { k++; continue }
+                if (s == "non" && t.getOrNull(k + 1)?.kind == K.HYPHEN) { k += 2; continue }
                 return false
             }
             return false
@@ -368,14 +396,24 @@ object WasfParserEn {
                 FRACTIONS[w(k)]?.let { fr -> setShare(fr); return k + 1 }
             }
             if (s in NEG) { neg = true; return i + 1 }
+            if (s == "or" && !neg) { orPending = true; orFrom = mentionIds.lastOrNull(); return i + 1 }
             if (s == "and" || s == "but") { if (s == "but" || w(i + 1) !in NEG) neg = false; if (s == "but") clauseStart = i + 1; return i + 1 }
-            if (s in CLAUSE_RESET) { neg = false; clauseStart = i + 1; return i + 1 }
+            if (s in CLAUSE_RESET) {
+                // D-262: «the Li'an child leaving his mother»: القريبُ الوحيدُ المذكورُ قبل أوّل فعل تركٍ هو المتوفّى
+                if (s in KW_ESTATE_STRONG && !seenLeave) subjectIsDeceased(i)
+                if (s in KW_ESTATE_STRONG || s == "survived") seenLeave = true
+                neg = false; clauseStart = i + 1; return i + 1
+            }
             if (s in DEATH) return handleDeath(i)
             if (s == "pregnant" || s == "unborn" || s == "fetus" || s == "foetus" || s == "expecting") { ask(WasfAskCode.HAML, s, listOf(Heir.HAML)); return i + 1 }
             if (s == "missing") return attachToLast(i, WasfAskCode.MAFQUD, Heir.MAFQUD)
             if (s == "intersex" || s == "hermaphrodite" || s == "khuntha") return attachToLast(i, WasfAskCode.KHUNTHA, Heir.KHUNTHA)
             if ((s == "me" || s == "i" || s == "myself" || s == "us" || s == "we") && !neg) { ask(WasfAskCode.PERSPECTIVE, s); return i + 1 }
-            if (s == "he" || s == "she") { DEATH_SUBJ[s]?.let { strong += it }; return i + 1 }
+            if (s == "he" || s == "she") { if (w(i + 1) in PRON_VERB || w(i + 1) in setOf("is", "was") && w(i + 2) == "survived") DEATH_SUBJ[s]?.let { strong += it }; return i + 1 }
+            if ((s == "his" || s == "her") && (i + 1..minOf(n - 1, i + 3)).firstOrNull { w(it) !in setOf("muslim", "own", "entire", "whole", "total", "net") }
+                    ?.let { w(it) in DECEASED_OWN } == true) {
+                strong += if (s == "his") WasfSex.MALE else WasfSex.FEMALE; return i + 1
+            }
             if (s in DEATH_SUBJ && w(i + 1)?.let { it in DEATH || it == "who" } == true) { DEATH_SUBJ[s]?.let { strong += it }; return i + 1 }
             // «The deceased, a man, left…»: «man/woman» لا تكون وارثاً، فهي المتوفّى
             if (s == "man" || s == "woman") { DEATH_SUBJ[s]?.let { strong += it }; return i + 1 }
@@ -402,21 +440,31 @@ object WasfParserEn {
             return i + 1
         }
 
+        /**
+         * «my father died» · «the husband died» · «If the sick husband dies» · «the Li'an child leaving…»: القريبُ الوحيدُ
+         * المذكورُ أوّلَ الجملة (وما قبله كلماتٌ لا قرابةَ فيها) فاعلاً لفعل الموت أو الترك هو المتوفّى.
+         */
+        fun subjectIsDeceased(i: Int): Boolean {
+            val last = mentions.lastOrNull() ?: return false
+            if (!(last.end == i || (last.end until i).all { w(it) in setOf("has", "had", "just", "recently", "sadly") })) return false
+            if (!(last.start <= clauseStart + 1 || (clauseStart until last.start).all { t[it].kind == K.WORD && w(it) !in NOUNS && w(it) !in ONES && w(it) !in TENS })) return false
+            if (last.pron != null || last.chain.size != 1 || mentions.size != 1) return false
+            val id = mentionIds.last()
+            fills.removeAll { it.id == id }
+            asks.removeAll { it.span == last.span }
+            if (last.first) perspective = last.chain[0].noun.e
+            last.chain[0].noun.e.male?.let { strong += if (it) WasfSex.MALE else WasfSex.FEMALE }
+            mentions.clear(); mentionIds.clear()
+            return true
+        }
+
         fun handleDeath(i: Int): Int {
             val s = t[i].text
             val last = mentions.lastOrNull()
-            // «my father died» · «the husband died»: المذكورُ أوّلَ الجملة هو المتوفّى
-            if (last != null && (last.end == i || (last.end until i).all { w(it) in setOf("has", "had", "just", "recently", "sadly") }) && last.start <= clauseStart + 1 &&
-                last.pron == null && last.chain.size == 1 && mentions.size == 1
-            ) {
-                val id = mentionIds.last()
-                fills.removeAll { it.id == id }
-                asks.removeAll { it.span == last.span }
-                if (last.first) perspective = last.chain[0].noun.e
-                last.chain[0].noun.e.male?.let { strong += if (it) WasfSex.MALE else WasfSex.FEMALE }
-                mentions.clear(); mentionIds.clear()
-                return i + 1
-            }
+            val first = !seenLeave
+            seenLeave = true
+            if (first && subjectIsDeceased(i)) return i + 1
+            if (!first && last != null && last.end == i && last.start <= clauseStart + 1 && last.pron == null && last.chain.size == 1 && mentions.size == 1 && subjectIsDeceased(i)) return i + 1
             // «his mother died before him» · «a son who died»: قريبٌ مات
             if (last != null && (last.end until i).all { w(it) in setOf("who", "has", "had", "already", "also", "is", "was", "sadly", "since", "long") }) {
                 val id = mentionIds.last()
@@ -446,6 +494,16 @@ object WasfParserEn {
             var first = false
             var legatee = false
             if (start > 0 && w(start - 1) in setOf("to", "for") && (bequestBefore(start) || w(start - 1) == "for")) legatee = true
+            var definite = start > 0 && (w(start - 1) == "the" || start > 1 && w(start - 2) == "the" && w(start - 1) !in NOUNS && w(start - 1) !in ADJ)
+            // D-262: «inherit from (the non-Muslim) father»: ما بعد «inherit from» هو المتوفّى
+            val deceasedRef = run {
+                var k = start - 1
+                var steps = 0
+                while (k >= 0 && steps < 4 && (t[k].kind == K.HYPHEN || t[k].kind == K.WORD && w(k) != "from" && w(k) !in NOUNS)) { k--; steps++ }
+                w(k) == "from" && w(k - 1) in INHERIT
+            }
+            var possessor = false
+            var foreign = false
             fun det() {
                 while (true) {
                     when (w(j)) {
@@ -453,7 +511,8 @@ object WasfParserEn {
                         "her" -> { pron = WasfSex.FEMALE; j++ }
                         "my", "our" -> { first = true; j++ }
                         "a", "an", "one" -> { if (count == null) count = 1; j++ }
-                        "the", "their", "its" -> j++
+                        "the" -> { definite = true; j++ }
+                        "their", "its" -> j++
                         "both" -> { count = 2; j++ }
                         else -> {
                             val s = w(j)
@@ -473,6 +532,13 @@ object WasfParserEn {
                     if (t[j].kind == K.HYPHEN) { j++; continue }
                     val s = w(j) ?: return null
                     when {
+                        s == "non" && t.getOrNull(j + 1)?.kind == K.HYPHEN && w(j + 2) in setOf("maternal", "uterine") -> { adjs += Adj.NOT_MAT; j += 3 }
+                        // D-262: «half-free» · «partially free» · «slave»: مانعٌ لا جهة
+                        (s == "half" || s == "partially" || s == "partly") && (if (t.getOrNull(j + 1)?.kind == K.HYPHEN) w(j + 2) else w(j + 1)) in setOf("free", "freed") -> {
+                            adjs += Adj.NON_KIN; j += if (t.getOrNull(j + 1)?.kind == K.HYPHEN) 3 else 2
+                        }
+                        s in IMPEDED -> { adjs += Adj.NON_KIN; j++ }
+                        (s == "fully" || s == "free") && w(j + 1).let { it == "free" || it in NOUNS } -> j++
                         s in ADJ -> { adjs += ADJ.getValue(s); j++ }
                         s in NEUTRAL_ADJ -> j++
                         s == "blood" && w(j + 1) in NOUNS -> j++
@@ -490,7 +556,8 @@ object WasfParserEn {
                 val save = j
                 j++
                 det()
-                val e = noun() ?: run { j = save; null } ?: break
+                // D-262: «the daughter's share» · «his mother's freedman»: المذكورُ مالكٌ لغير قريب — لا يُملأ
+                val e = noun() ?: run { if (t.getOrNull(save + 1)?.kind == K.WORD) { possessor = true; j = save + 1 } else j = save; null } ?: break
                 chain += e
             }
             val post = mutableSetOf<Adj>()
@@ -548,20 +615,45 @@ object WasfParserEn {
                     if (pron == null) pron = innerPron
                     first = first || innerFirst
                     postMods()
-                } else { j = save; pron = innerPron; first = innerFirst; count = saveCount }
+                } else {
+                    // D-262: «the son of Li'an» · «the son of a woman» قبل أوّل فعل ترك: موضعُ المتوفّى لا وارث — يُستهلك المضافُ إليه
+                    //   ولا يُملأ. وبعده يبقى كما كان («three maternal uncles of different relationships» سؤال)
+                    val x = w(j)
+                    if (!possessor && !seenLeave && x != null && x !in OF_OK && x !in ADJ && x !in NOUNS && x !in ONES && x !in TENS && x !in NEUTRAL_ADJ) {
+                        foreign = true; j++; pron = innerPron; first = innerFirst; count = saveCount
+                    } else { j = save; pron = innerPron; first = innerFirst; count = saveCount }
+                }
                 if (j == innerStart) j = save
             }
             val lastElem = chain.last()
             val chainOut = chain.dropLast(1) + Elem(lastElem.noun, lastElem.adjs + post)
             val outChain = if (nonKin) chainOut.map { Elem(it.noun, it.adjs + Adj.NON_KIN) } else chainOut
-            return Mention(outChain, count, pron, first, start, j, spanOf(start, j), legatee) to j
+            return Mention(outChain, count, pron, first, start, j, spanOf(start, j), legatee, possessor, foreign, deceasedRef, definite) to j
         }
 
         fun register(m: Mention) {
             val id = ++seq
+            // «his mother's agnates»: الضميرُ للمتوفّى دليلٌ ضعيفٌ على جنسه كضمائر الورثة
+            if (m.possessor) { m.pron?.let { weakProns += it }; return }
+            // D-262: «inherit from his wife» هو المتوفّى؛ و«the son of Li'an» قبل أوّل فعل تركٍ موضعُ المتوفّى — جنسُه دليل، ولا يُملأ
+            if (m.deceasedRef || m.foreign) {
+                if (m.deceasedRef || !seenLeave) m.chain.last().noun.e.male?.let { strong += if (it) WasfSex.MALE else WasfSex.FEMALE }
+                return
+            }
             if (neg || m.legatee) return
             mentions += m; mentionIds += id
+            val disjunct = orPending
+            orPending = false
             resolveMention(m, id)
+            // D-262: «a mother (or grandmother)» · «a child, grandchild, or maternal brother»: لا يُقطع بواحد — سؤالٌ لا ملء
+            if (disjunct) {
+                for (k in listOfNotNull(orFrom, id)) {
+                    val taken = fills.filter { it.id == k }
+                    if (taken.isEmpty()) continue
+                    fills.removeAll { it.id == k }
+                    ask(WasfAskCode.UNKNOWN_RELATIVE, taken.first().span, taken.mapNotNull { it.heir })
+                }
+            }
         }
 
         fun resolveMention(m: Mention, id: Int) {
@@ -582,6 +674,8 @@ object WasfParserEn {
                 is R.Fill -> {
                     if (r.heirs.size > 1) { r.heirs.forEach { fills += Pending(it, 1, m.span, m.pron, id) }; return }
                     val h = r.heirs.single()
+                    // D-262: «a maternal half-brother … the maternal brother»: المعرَّفُ بلا عددٍ إحالةٌ على مذكورٍ قبله لا وارثٌ ثانٍ
+                    if (m.definite && m.count == null && !last.noun.plural && fills.any { it.heir == h }) return
                     if (c == null) { ask(WasfAskCode.COUNT, m.span, listOf(h)); return }
                     fills += Pending(h, c, m.span, m.pron, id)
                 }
@@ -596,7 +690,7 @@ object WasfParserEn {
             }.toSet() + (if (asks.any { it.code == WasfAskCode.COUNT && it.options == listOf(Heir.WIFE) }) setOf(WasfSex.MALE) else emptySet())
             val spousePron = fills.filter { (it.heir == Heir.WIFE || it.heir == Heir.HUSBAND) && it.pron != null }
                 .map { if (it.heir == Heir.WIFE) WasfSex.MALE else WasfSex.FEMALE }.toSet()
-            val prons = fills.filter { it.heir != null && it.heir != Heir.WIFE && it.heir != Heir.HUSBAND }.mapNotNull { it.pron }
+            val prons = fills.filter { it.heir != null && it.heir != Heir.WIFE && it.heir != Heir.HUSBAND }.mapNotNull { it.pron } + weakProns
             var conflict = false
             val sex: WasfSex? = when {
                 strong.size > 1 -> { conflict = true; null }
@@ -646,7 +740,7 @@ object WasfParserEn {
     private val UNKNOWN = R.Ask(WasfAskCode.UNKNOWN_RELATIVE, emptyList())
 
     /** جهةُ الأخ/الأخت من صفاته: شقيق · لأب · لأم، و«half» وحدها لأبٍ أو لأمّ. */
-    private enum class Side { FULL, PAT, MAT, HALF, NONE, CLASH }
+    private enum class Side { FULL, PAT, MAT, HALF, NONE, CLASH, NOT_MAT }
 
     private fun side(a: Set<Adj>): Side {
         val s = buildSet {
@@ -655,6 +749,7 @@ object WasfParserEn {
             if (Adj.MAT in a) add(Side.MAT)
         }
         return when {
+            Adj.NOT_MAT in a -> if (s.isEmpty() && Adj.HALF !in a) Side.NOT_MAT else Side.CLASH
             s.size > 1 -> Side.CLASH
             s.size == 1 -> if (Adj.HALF in a && Side.FULL in s) Side.CLASH else s.single()
             Adj.HALF in a -> Side.HALF
@@ -762,5 +857,6 @@ object WasfParserEn {
     private fun sib(sd: Side, full: Heir, pat: Heir, code: WasfAskCode): R = when (sd) {
         Side.FULL -> fill(full); Side.PAT -> fill(pat); Side.MAT -> fill(Heir.MAT_SIBLING)
         Side.HALF -> ask(code, pat, Heir.MAT_SIBLING); Side.NONE -> ask(code, full, pat, Heir.MAT_SIBLING); Side.CLASH -> UNKNOWN
+        Side.NOT_MAT -> ask(code, full, pat)
     }
 }
