@@ -213,8 +213,11 @@ class TarikaTest {
                     assertTrue(r.perHead.isEmpty() && r.wasayaExecuted.isEmpty())
                     continue
                 }
-                // ١. التجهيز أوّلاً من رأس المال كاملاً
-                assertEquals(t.funeral.min(t.gross), r.funeralPaid)
+                // ١. التجهيز أوّلاً من رأس المال كاملاً — إلا أن يزاحمه المتعلّقُ بالعين وفي المذهب تقديمُه (D-227)
+                val clash = t.securedDebts.signum() > 0 && t.funeral + t.securedDebts > t.gross
+                val ayn = if (clash && TarikaCode.daynBiAynOrder(m) == TarikaCode.DAYN_AL_AYN_QABLA_AL_TAJHIZ)
+                    t.securedDebts.min(t.gross) else BigInteger.ZERO
+                assertEquals(t.funeral.min(t.gross - ayn), r.funeralPaid)
                 // ٢. ثم الدين ممّا بعد التجهيز
                 val debts = t.debts + t.securedDebts
                 assertEquals(debts.min(t.gross - r.funeralPaid), r.debtsPaid)
@@ -316,18 +319,64 @@ class TarikaTest {
     }
 
     @Test fun `كل رمز امتناع تبلغه تركة حقيقية`() {
+        // الدينُ المتعلّقُ بالعين يُعلن بلا مذهبٍ وعند الحنفيّة (لا نصَّ لهم في المخزن، D-227)
         val reaching = mapOf(
-            TarikaUnsupported.DAYN_BI_AYN to (mapOf(Heir.SON to 1) to Tarika(BigInteger.valueOf(100),
-                funeral = BigInteger.valueOf(50), securedDebts = BigInteger.valueOf(60))),
-            TarikaUnsupported.WASIYYA_MAA_BAYT_AL_MAL to (mapOf(Heir.DAUGHTER to 1) to Tarika(BigInteger.valueOf(300),
-                wasaya = listOf(Wasiyya(BigInteger.valueOf(200))))),
+            TarikaUnsupported.DAYN_BI_AYN to Triple(mapOf(Heir.SON to 1), Tarika(BigInteger.valueOf(100),
+                funeral = BigInteger.valueOf(50), securedDebts = BigInteger.valueOf(60)), Madhhab.HANAFI),
+            TarikaUnsupported.WASIYYA_MAA_BAYT_AL_MAL to Triple(mapOf(Heir.DAUGHTER to 1), Tarika(BigInteger.valueOf(300),
+                wasaya = listOf(Wasiyya(BigInteger.valueOf(200)))), Madhhab.SHAFII),
         )
         assertEquals(TarikaUnsupported.entries.toSet(), reaching.keys)
         for ((u, et) in reaching) {
-            val r = TarikaSolver.solve(et.first, et.second, Madhhab.SHAFII)
+            val r = TarikaSolver.solve(et.first, et.second, et.third)
             assertEquals(u, r.unsupported)
             assertFalse(r.solved)
             assertTrue(r.perHead.isEmpty())
+        }
+    }
+
+    @Test fun `الدين المتعلق بالعين يزاحم التجهيز يرتب بالمذهب المسمى (D-227)`() {
+        val son = mapOf(Heir.SON to 1)
+        val t = Tarika(BigInteger.valueOf(1000), funeral = BigInteger.valueOf(300), debts = BigInteger.valueOf(100),
+            securedDebts = BigInteger.valueOf(800))
+        // بلا مذهبٍ وعند الحنفيّة: يُعلن ولا يُرجَّح
+        for (m in listOf(null, Madhhab.HANAFI)) {
+            assertEquals(TarikaUnsupported.DAYN_BI_AYN, TarikaSolver.solve(son, t, m).unsupported)
+        }
+        // المالكيّة والشافعيّة: المرهونُ 800 أوّلاً، ثم التجهيزُ ممّا بقي (200 من 300، والباقي 100 لا يُحمَّل على التركة)،
+        // والمرسلُ 100 لا يبقى له شيء
+        for (m in listOf(Madhhab.MALIKI, Madhhab.SHAFII)) {
+            val r = TarikaSolver.solve(son, t, m)
+            assertNull(r.unsupported)
+            assertTrue(r.solved && r.istighraq)
+            assertEquals(BigInteger.valueOf(200), r.funeralPaid)
+            assertEquals(BigInteger.valueOf(100), r.funeralUnpaid)
+            assertEquals(BigInteger.valueOf(800), r.debtsPaid)
+            assertEquals(BigInteger.valueOf(100), r.debtsUnpaid)
+            assertEquals(BigFraction.of(1000), r.accounted())
+            assertEquals(listOf(TarikaCode.DAYN_AL_AYN_QABLA_AL_TAJHIZ, TarikaCode.DAYN, TarikaCode.TAJHIZ,
+                TarikaCode.TAJHIZ_LA_YAKFI, TarikaCode.ISTIGHRAQ), r.codes)
+        }
+        // الحنابلة: التجهيزُ 300 أوّلاً، ثم الدينُ ممّا بقي 700 من 900
+        val h = TarikaSolver.solve(son, t, Madhhab.HANBALI)
+        assertTrue(h.solved && h.istighraq)
+        assertEquals(BigInteger.valueOf(300), h.funeralPaid)
+        assertEquals(BigInteger.ZERO, h.funeralUnpaid)
+        assertEquals(BigInteger.valueOf(700), h.debtsPaid)
+        assertEquals(BigInteger.valueOf(200), h.debtsUnpaid)
+        assertEquals(listOf(TarikaCode.AL_TAJHIZ_QABLA_DAYN_AL_AYN, TarikaCode.TAJHIZ, TarikaCode.DAYN, TarikaCode.ISTIGHRAQ), h.codes)
+        // والتركةُ إن كفتهما فلا أثرَ للترتيب ولا رمزَ خلافٍ في أيّ مذهب
+        val ok = t.copy(gross = BigInteger.valueOf(2000))
+        for (m in MADHAHIB) {
+            val r = TarikaSolver.solve(son, ok, m)
+            assertTrue(r.codes.none { it.startsWith("khilaf:") })
+            assertEquals(BigInteger.valueOf(300), r.funeralPaid)
+            assertEquals(BigInteger.valueOf(900), r.debtsPaid)
+        }
+        // وفي التزاحم لا يبقى للورثة شيءٌ في أيّ ترتيب: الترتيبُ يحسم بين الغريم والتجهيز لا الإرث
+        for (m in Madhhab.entries.filter { TarikaCode.daynBiAynOrder(it) != null }) {
+            val r = TarikaSolver.solve(son, t.copy(debts = BigInteger.ZERO), m)
+            assertTrue(r.istighraq && r.perHead.isEmpty())
         }
     }
 

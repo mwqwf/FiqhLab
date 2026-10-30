@@ -609,3 +609,47 @@ def munasakha_mal(res: Munasakha, heritable: F, mawquf: F) -> dict:
     return {"unsupported": None,
             "per_head": {k: heritable * v / res.jamia for k, v in keys.items()},
             "refused": {k: mawquf * v / res.jamia for k, v in keys.items()}}
+
+
+# ── الحقوقُ قبل الوصايا والإرث: التجهيزُ والدينُ المتعلّق بالعين والدينُ المرسَل (D-227) ──────────────
+# مرآةُ طبقة التركة (`TarikaSolver`) في ترتيب هذه الحقوق وحده، مكتوبةً من القاعدة: الحقوقُ طابورٌ يُقضى
+# كلٌّ منها بقدر ما بقي من التركة، وترتيبُ الطابور هو موضعُ الخلاف حين لا تكفي التركةُ التجهيزَ والمتعلّقَ
+# بالعين معاً — فإن كفتهما فلا أثرَ للترتيب (التجهيزُ ثم الدينُ كلُّه).
+K_DAYN_AL_AYN_AWWALAN = "khilaf:dayn_al_ayn_qabla_al_tajhiz"   # المالكيّة والشافعيّة (الخرشي ص198 · الباجوري ص44)
+K_TAJHIZ_AWWALAN = "khilaf:al_tajhiz_qabla_dayn_al_ayn"        # الحنابلة (الشرح الكبير ص4)
+T_TAJHIZ = "tarika:tajhiz"
+T_TAJHIZ_LA_YAKFI = "tarika:al_tarika_la_takfi_al_tajhiz"
+T_DAYN = "tarika:dayn"
+T_ISTIGHRAQ = "tarika:istighraq_al_dayn"
+HUQUQ_CODES = (K_DAYN_AL_AYN_AWWALAN, K_TAJHIZ_AWWALAN, T_TAJHIZ, T_TAJHIZ_LA_YAKFI, T_DAYN, T_ISTIGHRAQ)
+# مَن يقدّم ماذا: والحنفيّةُ لا نصَّ لهم في المخزن، فهم وبلا مذهبٍ سواءٌ: يُعلن ولا يُرجَّح
+_AWWAL = {"MALIKI": K_DAYN_AL_AYN_AWWALAN, "SHAFII": K_DAYN_AL_AYN_AWWALAN, "HANBALI": K_TAJHIZ_AWWALAN}
+
+
+def huquq(gross: int, funeral: int = 0, debts: int = 0, secured: int = 0, madhhab: str | None = None) -> dict:
+    """ما يُقضى من التركة قبل الوصايا: `funeral_paid` · `funeral_unpaid` · `debts_paid` · `debts_unpaid` (المرسلُ
+    والمتعلّقُ بالعين معاً) · `baqi` · `istighraq` · `codes` بترتيب القضاء — أو `{"unsupported": "DAYN_BI_AYN"}`."""
+    khilaf = None
+    if secured > 0 and funeral + secured > gross:
+        khilaf = _AWWAL.get(madhhab)
+        if khilaf is None:
+            return {"unsupported": "DAYN_BI_AYN"}
+    if khilaf == K_DAYN_AL_AYN_AWWALAN:
+        queue = (("ayn", secured), ("tajhiz", funeral), ("mursal", debts))
+    else:
+        queue = (("tajhiz", funeral), ("ayn", secured), ("mursal", debts))
+    left, paid, codes = gross, {}, [khilaf] if khilaf else []
+    for name, amount in queue:
+        paid[name] = min(amount, left)
+        left -= paid[name]
+        code = T_TAJHIZ if name == "tajhiz" else T_DAYN
+        if paid[name] > 0 and code not in codes:
+            codes.append(code)
+        if name == "tajhiz" and paid[name] < amount:
+            codes.append(T_TAJHIZ_LA_YAKFI)
+    owed = debts + secured
+    if left == 0 and owed > 0:
+        codes.append(T_ISTIGHRAQ)
+    return {"unsupported": None, "funeral_paid": paid["tajhiz"], "funeral_unpaid": funeral - paid["tajhiz"],
+            "debts_paid": paid["ayn"] + paid["mursal"], "debts_unpaid": owed - paid["ayn"] - paid["mursal"],
+            "baqi": left, "istighraq": left == 0, "codes": codes}
