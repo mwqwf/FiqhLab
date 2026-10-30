@@ -1,0 +1,26 @@
+{
+ "masala": "masala:faraid.b74.akdariyya_case_division",
+ "add": true,
+ "bridge": "khilaf:akdariyya@hanbali",
+ "source": "src:al-sharh-al-kabir",
+ "page": 13,
+ "kitab": "كتاب الفرائض",
+ "why": "الشرح الكبير ص13–14: الأكدريّةُ للجدّ السدسُ وللأخت النصفُ ثم يُقسم سدسُ الجدّ ونصفُ الأخت بينهما على ثلاثة",
+ "aqwal": [
+  {
+   "who": "المؤلف",
+   "madhhab": "hanbali",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "heirs_combination",
+    "op": "eq",
+    "value": "husband_mother_sister_grandfather"
+   },
+   "value": "damm_wa_muqasama",
+   "excerpts": [
+    "زوج وام واخت وجد فان للزوج النصف وللام الثلث وللاخت النصف وللجد السدس ثم يقسم",
+    "سدس الجد ونصف الاخت بينهما على ثلاثة وتصح من سبعة وعشرين"
+   ]
+  }
+ ]
+}
