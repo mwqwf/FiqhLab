@@ -1,0 +1,14 @@
+{
+ "qawl": "qawl:salah.b137salaha.jam_al_marid_fil_hadar.shafii",
+ "aqwal": [
+  {
+   "who": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "const": true
+   },
+   "excerpt": "واما الجمع فى الحضر للمريض فان مالكا أباحه له اذا خاف أن يغمى عليه أو كان به بطن ومنع ذلك الشافعى"
+  }
+ ]
+}

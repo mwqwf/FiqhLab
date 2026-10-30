@@ -426,6 +426,7 @@ claim:1bf62859d0679b6a
 claim:1c178a8330ea9b6b
 claim:1c2ee04fa1104925
 claim:1c4ee83263dda4d4
+claim:1c51b4c42f883946
 claim:1c5525d69e581d20
 claim:1c5cfb00892a7fec
 claim:1c6434f09868b3df
@@ -575,6 +576,7 @@ claim:26273ffe673f85c4
 claim:265e99d5c37ce393
 claim:266b7a5846d0c66b
 claim:26708852e0183538
+claim:26787c58078deb69
 claim:268b650bf970d025
 claim:26920ff650d23afb
 claim:26939b59087a33b5
@@ -2137,6 +2139,7 @@ claim:8b4d309ba50a5582
 claim:8b614861cc9bae87
 claim:8b6584b2cb09cb38
 claim:8b8365ed02326705
+claim:8b92c47f8198a7c6
 claim:8b952f0f560604a5
 claim:8b954c7d390adf3f
 claim:8baf0a75d9b061f2
@@ -2985,6 +2988,7 @@ claim:c077e98f8a64e8ff
 claim:c086d1e45198a60e
 claim:c08cab1dba426890
 claim:c0987755aefc7af7
+claim:c0a92fda0b356485
 claim:c0d286ddca62ae33
 claim:c0d2d2ae6a9a3ca6
 claim:c0d58db64b7b5555
@@ -3861,6 +3865,7 @@ claim:fa2f02408a457109
 claim:fa490abe2b6f3c76
 claim:fa5d168b2374a41d
 claim:fa65c54ccfe6d4b3
+claim:fa663af048441c34
 claim:fa8f5466cf00a7e8
 claim:fa9241dc7a2b201d
 claim:fa9ac8eaa5fbb969
@@ -5070,6 +5075,7 @@ loc:52aa428ae3eeaa84
 loc:52abb1540d641ca2
 loc:52ada8b0ab5b427f
 loc:52ba99f7f3244a80
+loc:52bb1da6911b9f57
 loc:52e7f8a70de43ea3
 loc:52f3fd3cd5595f80
 loc:52fac8714e54611e
@@ -10490,6 +10496,7 @@ qawl:salah.b135salaha.surat_al_jam_fi_al_safar.maliki
 qawl:salah.b135salaha.surat_al_jam_fi_al_safar.shafii
 qawl:salah.b137salaha.jam_al_marid_fil_hadar.maliki
 qawl:salah.b137salaha.jam_al_marid_fil_hadar.shafii
+qawl:salah.b137salaha.jam_al_marid_fil_hadar.shafii.2
 qawl:salah.b137salaha.salat_khawf_after_prophet.other
 qawl:salah.b137salaha.salat_khawf_after_prophet.other.2
 qawl:salah.b137salaha.sifat_salat_al_khawf.hanafi
@@ -10745,8 +10752,11 @@ qawl:salah.b170salahb.istisqa_time_exit.other
 qawl:salah.b170salahb.istisqa_time_exit.other.2
 qawl:salah.b172salahb.ijma_waqt_salat_eid_asli.other
 qawl:salah.b172salahb.ijtima_eid_wa_jumuah.hanafi
+qawl:salah.b172salahb.ijtima_eid_wa_jumuah.hanafi.2
 qawl:salah.b172salahb.ijtima_eid_wa_jumuah.maliki
+qawl:salah.b172salahb.ijtima_eid_wa_jumuah.maliki.2
 qawl:salah.b172salahb.ijtima_eid_wa_jumuah.other
+qawl:salah.b172salahb.ijtima_eid_wa_jumuah.other.2
 qawl:salah.b172salahb.man_tajibu_alahi_salat_eid.hanafi
 qawl:salah.b172salahb.man_tajibu_alahi_salat_eid.other
 qawl:salah.b172salahb.qada_eid_baad_zawal.hanbali
@@ -11127,6 +11137,7 @@ qawl:salah.b60ikhtiyar.istiadha_in_second_rakah.hanbali
 qawl:salah.b60ikhtiyar.istiadha_in_second_rakah.other
 qawl:salah.b60ikhtiyar.jilsat_al_istiraha.hanbali
 qawl:salah.b60ikhtiyar.jilsat_al_istiraha.hanbali.2
+qawl:salah.b60ikhtiyar.jilsat_al_istiraha.hanbali.3
 qawl:salah.b60ikhtiyar.qiraat_surah_in_last_two_rakahs.shafii
 qawl:salah.b60ikhtiyar.qiyam_vs_sujud_afdal.other
 qawl:salah.b60ikhtiyar.qiyam_vs_sujud_afdal.other.2
