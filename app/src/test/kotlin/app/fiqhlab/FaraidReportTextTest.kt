@@ -46,6 +46,9 @@ class FaraidReportTextTest {
         // الدينُ المتعلّقُ بعين التركة: كفت التركةُ الاثنين، ثمّ زاحم التجهيزَ فأُعلن
         CalcInput(mapOf(Heir.WIFE to 1, Heir.SON to 1), gross = "100000", funeral = "5000", debts = "10000", secured = "30000"),
         CalcInput(mapOf(Heir.SON to 1), gross = "1000", funeral = "300", secured = "800"),
+        // …وبالمذهب المسمّى يُرتَّبان: المتعلّقُ بالعين أوّلاً (الشافعيّة)، والتجهيزُ أوّلاً (الحنابلة) — D-236
+        CalcInput(mapOf(Heir.SON to 1), madhhab = Madhhab.SHAFII, gross = "1000", funeral = "300", secured = "800"),
+        CalcInput(mapOf(Heir.SON to 1), madhhab = Madhhab.HANBALI, gross = "1000", funeral = "300", secured = "800"),
         // المناسخة: المأمونيّة بروابط «هو نفسُه» وبمبلغ، وبلا مذهب (امتناعٌ ومقارنة)، وميّتٌ لا سهمَ له
         CalcInput(mapOf(Heir.FATHER to 1, Heir.MOTHER to 1, Heir.DAUGHTER to 2), madhhab = Madhhab.HANBALI, gross = "5400",
             munasakha = MunasakhaInput(Heir.DAUGHTER, mapOf(Heir.GRANDFATHER to 1, Heir.GRANDMOTHER_PAT to 1, Heir.FULL_SISTER to 1),

@@ -188,7 +188,8 @@ object TarikaSolver {
         val zero = BigInteger.ZERO
 
         // ── الدينُ المتعلّق بالعين حين يزاحم التجهيز: يُرتَّب بالمذهب المسمّى، وإلا يُعلن ولا يُرجَّح (D-227) ──
-        val clash = tarika.securedDebts.signum() > 0 && tarika.funeral + tarika.securedDebts > gross
+        // ⛔ ولا تزاحمَ بلا تجهيز: دينٌ بالعين وحده يزيد على التركة استغراقٌ لا موضعُ خلاف (D-236)
+        val clash = tarika.securedDebts.signum() > 0 && tarika.funeral.signum() > 0 && tarika.funeral + tarika.securedDebts > gross
         val order = if (clash) TarikaCode.daynBiAynOrder(madhhab) else null
         if (clash && order == null) return TarikaResult(tarika, unsupported = TarikaUnsupported.DAYN_BI_AYN)
         if (order != null) codes += order

@@ -240,6 +240,26 @@ class FaraidCalcTest {
         assertTrue(clash.rows.all { it.amount == null })
         assertEquals(listOf("faraid_r_gross(1,000.00)", "faraid_r_order", "faraid_tarika_unsupported_dayn_bi_ayn"),
             ReportFormat("en", fake).tarikaLines(clash).map(::plain))
+        // وبالمذهب المسمّى يُرتَّبان (D-227)، والتقريرُ يقول أيَّهما قُدّم وعند مَن — لا «لا أثرَ للترتيب» (D-236)
+        val shafii = report(CalcInput(mapOf(Heir.SON to 1), madhhab = Madhhab.SHAFII, gross = "1000", funeral = "300", secured = "800"))
+        assertTrue(shafii.tarika!!.istighraq)
+        assertEquals(BigInteger.valueOf(80_000), shafii.tarika!!.debtsPaid)
+        assertEquals(BigInteger.valueOf(20_000), shafii.tarika!!.funeralPaid)
+        assertEquals(listOf("faraid_r_gross(1,000.00)", "faraid_r_order_bi_madhhab", "faraid_r_secured_awwalan(800.00|madhhab_shafii)",
+            "faraid_r_funeral_with_secured(200.00)", "faraid_r_funeral_unpaid(100.00)", "faraid_r_istighraq"),
+            ReportFormat("en", fake).tarikaLines(shafii).map(::plain))
+        val hanbali = report(CalcInput(mapOf(Heir.SON to 1), madhhab = Madhhab.HANBALI, gross = "1000", funeral = "300", secured = "800"))
+        assertEquals(listOf("faraid_r_gross(1,000.00)", "faraid_r_order_bi_madhhab", "faraid_r_tajhiz_awwalan(800.00|madhhab_hanbali)",
+            "faraid_r_funeral_with_secured(300.00)", "faraid_r_debts_with_secured(700.00)", "faraid_r_debts_unpaid(100.00)",
+            "faraid_r_istighraq"), ReportFormat("en", fake).tarikaLines(hanbali).map(::plain))
+        // والحنفيّةُ لا نصَّ لهم في المخزن: يبقى معلَناً
+        val hanafi = report(CalcInput(mapOf(Heir.SON to 1), madhhab = Madhhab.HANAFI, gross = "1000", funeral = "300", secured = "800"))
+        assertEquals(TarikaUnsupported.DAYN_BI_AYN, hanafi.tarika!!.unsupported)
+        // وكفت التركةُ الاثنين ولا دينَ مرسل: يُذكر المقضيُّ من المتعلّق بالعين ولا يُسكت عنه
+        val noDebt = report(CalcInput(mapOf(Heir.SON to 1), madhhab = Madhhab.HANBALI, gross = "1000", funeral = "100", secured = "300"))
+        assertEquals(listOf("faraid_r_gross(1,000.00)", "faraid_r_order", "faraid_r_secured(300.00)",
+            "faraid_r_funeral_with_secured(100.00)", "faraid_r_debts_with_secured(300.00)", "faraid_r_baqi(600.00)",
+            "faraid_r_heritable(600.00)"), ReportFormat("en", fake).tarikaLines(noDebt).map(::plain))
         // والدينُ المتعلّقُ بالعين وحده إن استغرق التركةَ فهو استغراق: لا إرث (لا «لم يبقَ بعد التجهيز شيء»)
         val all = report(CalcInput(mapOf(Heir.SON to 1), gross = "1000", secured = "1000"))
         assertTrue(all.tarika!!.istighraq)
