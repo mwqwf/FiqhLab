@@ -95,6 +95,14 @@ class WasfParserTest {
      */
     @Test fun `المحلّل الإنجليزي على مدوّنته بالشرط نفسه`() = measureCorpus("corpus_en.jsonl", "wasf_en_metrics.txt", WasfParserEn::parse)
 
+    /**
+     * المدوّنةُ الإنجليزيّةُ المستقلّة (D-262): نصوصُ القضايا الإنجليزيّة في المستودع بحروفها ومواضعها
+     * (`store_en.jsonl` · `build_store_en.py`، ويحرس مواضعَها `factory/tests/test_faraid_nlu_store_en.py`).
+     * لم يكتبها كاتبُ المحلِّل؛ والشرطُ نفسُه. ⚠️ صغيرةٌ وسجلُّها فقهيٌّ مترجَمٌ آليّاً — لا تُغني عن كتابٍ بشريّ.
+     */
+    @Test fun `المحلّل الإنجليزي على نصوص المخزن المستقلّة بالشرط نفسه`() =
+        measureCorpus("store_en.jsonl", "wasf_store_en_metrics.txt", WasfParserEn::parse)
+
     private fun measureCorpus(name: String, out: String, parser: (String) -> WasfDraft = WasfParser::parse) {
         var gold = 0; var made = 0; var right = 0
         var askGold = 0; var askHit = 0
@@ -271,6 +279,33 @@ class WasfParserTest {
         assertEquals(mapOf(Heir.WIFE to 1, Heir.FULL_BROTHER to 1), WasfConfirmed.confirm(d, mapOf(0 to mapOf(Heir.FULL_BROTHER to 1))).estate)
         val s = "My father died leaving my mother, two sons and me"
         assertEquals(WasfParserEn.parse(s), WasfParserEn.parse(s))
+        englishStoreRules()
+    }
+
+    /** D-262: قواعدُ كشفتها مدوّنةُ المخزن المستقلّة — بصيغٍ غير صيغها. */
+    private fun englishStoreRules() {
+        fun p(s: String) = WasfParserEn.parse(s)
+        // التخيير لا يُقطع فيه بواحد
+        assertTrue(p("She left a husband and a sister or a brother").heirs.keys == setOf(Heir.HUSBAND))
+        assertTrue(WasfAskCode.UNKNOWN_RELATIVE in p("He left a father or a grandfather").asks.map { it.code })
+        // المضافُ إلى غير قريب ليس وارثاً، وضميرُه للمتوفّى
+        assertEquals(mapOf(Heir.SON to 1), p("He left a son; the son's share is the residue").heirs)
+        assertEquals(mapOf(Heir.WIFE to 1), p("He left a wife and his father's friend").heirs)
+        // قريبُ غيرِ المتوفّى قبل فعل الترك هو المتوفّى · وما بعد «inherit from» هو المتوفّى
+        p("The son of my neighbour died leaving a daughter").let { assertEquals(mapOf(Heir.DAUGHTER to 1), it.heirs); assertEquals(WasfSex.MALE, it.deceased) }
+        p("Does the husband inherit from his wife?").let { assertEquals(mapOf(Heir.HUSBAND to 1), it.heirs); assertEquals(WasfSex.FEMALE, it.deceased) }
+        // «If the sick father dies»: الفاعلُ الوحيدُ هو المتوفّى ولو سبقته صفةٌ لا يعرفها المعجم
+        p("If the sick father dies leaving two daughters").let { assertEquals(mapOf(Heir.DAUGHTER to 2), it.heirs); assertEquals(WasfSex.MALE, it.deceased) }
+        // ضميرُ فاعلٍ بلا فعل موتٍ أو ترك لا يدلّ على المتوفّى
+        assertNull(p("The deceased left a son and a daughter, and she says she is owed money").deceased)
+        // المعرَّفُ إحالةٌ لا وارثٌ ثانٍ
+        assertEquals(mapOf(Heir.MAT_SIBLING to 1), p("He left a uterine brother; does the maternal brother take a sixth?").heirs)
+        // العددُ بالكلمات قبل «of» ليس مبلغاً، و«non-maternal» سؤالٌ بين الشقيق والأب
+        assertNull(p("He left two daughters and one of them is married").estate)
+        assertEquals(listOf(Heir.FULL_SISTER, Heir.PAT_SISTER), p("He left a non-maternal sister").asks.single().options)
+        // مانعُ الإرث في الصفة: سؤالٌ لا ملء
+        assertTrue(p("He left a half-free son").items.isEmpty())
+        assertTrue(p("He left a slave daughter").items.isEmpty())
     }
 
     @Test fun `الحتمية والكلمات غير المفهومة تُعاد`() {
