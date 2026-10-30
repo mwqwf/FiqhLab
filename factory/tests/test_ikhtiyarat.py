@@ -853,5 +853,155 @@ class OtherQawlTest(unittest.TestCase):
         self.assertEqual([q["id"]], [h["qawl"] for h in lint_claims.holders(probe, {}) if h["qawl"] == q["id"]])
 
 
+# ══ D-228: ورقةُ الربط — جملٌ بلا مسألة يختار الحكّامُ العُمي مسألتَها من مرشّحين أو «لا شيء» ═══════════════════════
+RUKU = "الركوع بما شاء من امر الدنيا والاخره ولا يكره"          # بقيّةُ جملة الدعاء في الركوع: مسألتُها duaa_ruku
+KALAM = "ولا يجوز للمصلي ان يتكلم في صلاته عامدا لغير مصلحتها"   # مرشّحُها المعجميّ رفعُ اليدين في الجنازة: لا شيء
+
+
+class LinkSheetTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.store = build_other(self.root)
+        self.cand = self.root / "qa" / "ikhtiyarat_candidates.jsonl"
+        ik.write_candidates(ik.harvest(P, claims_dir=self.root / "claims", store=self.store), self.cand)
+        write_lock(load(self.root / "claims"), self.root / "claims" / "ids.lock")
+        # اختياراتٌ مكتوبةٌ بإجماعٍ سابق: هي وحدها البنودُ معلومةُ المسألة
+        first, key1 = self.root / "sheet1", self.root / "keys" / "first.key.json"
+        ik.export_sheet(P, first, key1, root=self.root, candidates=self.cand, store=self.store, forged=6)
+        for n in "ABC":
+            judge_file(first, key1, n, honest)
+        self.assertTrue(ik.apply_sheet(P, first, key1, root=self.root, candidates=self.cand)["pass"])
+        self.harvest()
+        self.out, self.key = self.root / "link", self.root / "keys" / "p.link.key.json"
+        self.links = self.root / "qa" / ik.LINKS.name
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def harvest(self):
+        rows = ik.harvest(P, claims_dir=self.root / "claims", store=self.store)
+        ik.write_candidates(rows, self.cand)
+        return rows
+
+    def export(self, **kw):
+        return ik.export_link_sheet(P, self.out, self.key, root=self.root, candidates=self.cand, store=self.store,
+                                    **{"forged": 6, "batch": 4, **kw})
+
+    def items(self):
+        return json.loads(self.key.read_text(encoding="utf-8"))["items"]
+
+    def sheet(self):
+        return {s["id"]: s for f in sorted(self.out.glob("batch_*.json")) for s in json.loads(f.read_text(encoding="utf-8"))}
+
+    def judges(self, *answer_of, split=False):
+        """`answer_of(cid, item)` ⇐ الجواب؛ ويُكتب كلُّ حَكَمٍ في ملفّاتٍ بالدفعات إن `split`."""
+        sheet = self.sheet()
+        for n, f in zip("ABC", answer_of):
+            rows = [{"id": cid, "verdict": f(cid, v), "why": "اختبار"} for cid, v in self.items().items()]
+            if split:
+                for b in sorted(self.out.glob("batch_*.json")):
+                    mine = {s["id"] for s in json.loads(b.read_text(encoding="utf-8"))}
+                    (self.out / f"judge_{n}_{b.stem.split('_')[1]}.json").write_text(
+                        json.dumps([r for r in rows if r["id"] in mine], ensure_ascii=False), encoding="utf-8")
+            else:
+                (self.out / f"judge_{n}.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+        return sheet
+
+    def truth(self, cid, v):
+        """الحَكَمُ الصادق: المعلومُ بجوابه، والحقيقيّ بمسألته الصحيحة (الدعاء في الركوع) أو «لا شيء»."""
+        if v["kind"] != "real":
+            return v["expect"]
+        mid = f"masala:{P}.b1.duaa_ruku"
+        return f"m{v['offered'].index(mid) + 1}" if json.loads(v["ident"])[2] == RUKU and mid in v["offered"] else "none"
+
+    def apply(self, **kw):
+        return ik.apply_link_sheet(P, self.out, self.key, root=self.root, **kw)
+
+    def test_sheet_offers_choices_with_known_and_forged_items_in_batches(self):
+        res = self.export()
+        self.assertEqual(2, res["real"])                     # «الركوع… ولا يكره» و«ولا يجوز للمصلي أن يتكلم…»
+        self.assertEqual({"no_hukm": 1}, res["skipped"])      # «والصحيح أن المسبوق يدرك…» بلا لفظ حكم
+        self.assertEqual(4, res["known"])                     # الاختياراتُ الأربعة المكتوبة
+        items, sheet = self.items(), self.sheet()
+        self.assertEqual(res["items"], len(sheet))
+        self.assertEqual(res["batches"], len(list(self.out.glob("batch_*.json"))))
+        self.assertGreaterEqual(res["forged"] + res["known"], 6)
+        self.assertLessEqual({"real", "known"}, {v["kind"] for v in items.values()})
+        self.assertTrue({"far", "other_page"} & {v["kind"] for v in items.values()})
+        self.assertFalse(self.key.resolve().is_relative_to(self.out.resolve()))
+        self.assertIn("none", (self.out / "BRIEF.md").read_text(encoding="utf-8"))
+        for cid, v in items.items():
+            s = sheet[cid]
+            self.assertEqual({"id", "title", "page", "excerpt", "choices", "context"}, set(s))
+            self.assertEqual([f"m{i}" for i in range(1, len(v["offered"]) + 1)], [ch["code"] for ch in s["choices"]])
+            self.assertNotIn("masala:", json.dumps(s, ensure_ascii=False))     # لا معرّفَ يدلّ على شيء
+            if v["kind"] == "known":
+                self.assertEqual("m", v["expect"][0])
+            if v["kind"] == "other_page":
+                self.assertEqual("none", v["expect"])
+                self.assertNotIn(normalize(s["excerpt"]), normalize(s["context"]))
+            if v["kind"] == "far":
+                self.assertEqual("none", v["expect"])
+                have = ik.terms(s["excerpt"])
+                idx = ik.masala_terms(load(self.root / "claims"), P)
+                self.assertFalse(any(have & set(idx[m]) for m in v["offered"]))
+
+    def test_consensus_is_kept_in_the_book_and_the_next_harvest_links_it(self):
+        self.export()
+        self.judges(self.truth, self.truth, self.truth, split=True)
+        rep = self.apply()
+        self.assertTrue(rep["pass"], rep["judges"])
+        self.assertEqual({"masala": 1, "none": 1, "split": 0}, rep["stats"])
+        book = ik.judged_links(self.links)
+        self.assertEqual({f"masala:{P}.b1.duaa_ruku", None}, {r["masala_id"] for r in book.values()})
+        self.assertEqual([], [p for p in (self.root / "claims").rglob("*.jsonl") if "link" in p.name])   # لا كتابةَ في claims
+        rows = self.harvest()
+        ruku = [r for r in rows if r["excerpt"] == RUKU][0]
+        self.assertEqual(f"masala:{P}.b1.duaa_ruku", ruku["masala_id"])
+        self.assertIn("D-228", ruku["reason"])
+        self.assertNotEqual("unlinked", ruku["link"])
+        kalam = [r for r in rows if r["excerpt"] == KALAM][0]
+        self.assertIsNone(kalam["masala_id"])
+        # ولا يُعاد عرضُ ما حُكم فيه بالمرشّحين أنفسهم (D-048)
+        real, skipped = ik.pending_link(P, self.cand, self.root)
+        self.assertEqual([], real)
+        self.assertEqual(1, skipped.get("judged"))
+        with self.assertRaises(SystemExit):
+            self.apply()                                         # الورقةُ لا تُطبَّق مرّتين
+
+    def test_a_judge_who_always_says_none_or_a_short_panel_keeps_nothing(self):
+        self.export()
+        self.judges(self.truth, self.truth, lambda cid, v: "none")
+        rep = self.apply()
+        self.assertFalse(rep["pass"])
+        self.assertFalse(rep["judges"]["C"]["known_ok"])
+        self.assertFalse(self.links.exists())
+        for f in self.out.glob("judge_*.json"):
+            f.unlink()
+        self.judges(self.truth, self.truth)
+        self.assertFalse(self.apply()["pass"])
+        self.assertFalse(self.links.exists())
+
+    def test_one_dissent_is_a_split_and_links_nothing(self):
+        self.export()
+
+        def other(cid, v):
+            return "none" if v["kind"] == "real" else v["expect"]
+        self.judges(self.truth, self.truth, other)
+        rep = self.apply()
+        self.assertTrue(rep["pass"])
+        self.assertEqual({"masala": 0, "none": 1, "split": 1}, rep["stats"])
+        self.assertEqual([None, None], [r["masala_id"] for r in ik.judged_links(self.links).values()])
+        self.assertIsNone([r for r in self.harvest() if r["excerpt"] == RUKU][0]["masala_id"])
+
+    def test_the_gold_standard_ignores_link_sheets(self):
+        out = self.root / "qa" / "adjudication" / f"ikhtiyarat_{P}_link"
+        self.out, self.key = out, out.with_name(out.name + ".key.json")
+        self.export()
+        self.judges(self.truth, self.truth, self.truth)
+        self.assertEqual([], [g for g in ik.gold(P, self.root) if g["sheet"].endswith("_link")])
+
+
 if __name__ == "__main__":
     unittest.main()
