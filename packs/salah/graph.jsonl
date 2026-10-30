@@ -1,7 +1,9 @@
 {"affiliation": "hanbali", "death_ah": 751, "entity": "Alim", "era": "mutaqaddim", "id": "alim:ibn-al-qayyim", "name_key": "text:alim.ibn-al-qayyim"}
 {"affiliation": "hanbali", "death_ah": 728, "entity": "Alim", "era": "mutaqaddim", "id": "alim:ibn-taymiyya", "name_key": "text:alim.ibn-taymiyya"}
 {"entity": "Bab", "id": "bab:faraid", "name_key": "text:bab.faraid"}
+{"entity": "Bab", "id": "bab:hajj", "name_key": "text:bab.hajj"}
 {"entity": "Bab", "id": "bab:salah", "name_key": "text:bab.salah"}
+{"entity": "Bab", "id": "bab:sawm", "name_key": "text:bab.sawm"}
 {"entity": "Bab", "id": "bab:zakat", "name_key": "text:bab.zakat"}
 {"entity": "Claim", "extractor": {"model": "gemini-3.6-flash", "run": "bidayat_al_mujtahid.p13wudu", "version": "m3.v1"}, "id": "claim:0124154425a5f48e", "kind": "attribution", "locus_ids": ["loc:df2af562db9ac79f"], "statement": "جمهور فقهاء الامصار: JAIZ", "status": "active", "subject_ref": "qawl:salah.b13wudu.jawas_mash_al_khuffayn.other", "trust": "R1", "verifier": {"agree": true, "models": ["gemma-4-31b-it"]}}
 {"entity": "Claim", "extractor": {"model": "gemini-3.6-flash", "run": "bidayat_al_mujtahid.p127salaha", "version": "m3.v1"}, "id": "claim:01887e97cd0c765e", "kind": "attribution", "locus_ids": ["loc:6bf1776069085f45"], "statement": "بعضهم: MANDUB", "status": "active", "subject_ref": "qawl:salah.b127salaha.tahiyyat_masjid_khatib_on_minbar.other", "trust": "R1", "verifier": {"agree": true, "condition_supported": false, "models": ["gemma-4-31b-it"]}}
@@ -3321,8 +3323,12 @@
 {"body": "Ibn Taymiyya", "entity": "Text", "id": "text:alim.ibn-taymiyya.en", "key": "text:alim.ibn-taymiyya", "kind": "name", "lang": "en", "level": "student", "owner_ref": "alim:ibn-taymiyya", "provenance": "human", "source_lang": "ar"}
 {"body": "الفرائض", "entity": "Text", "id": "text:bab.faraid.ar", "key": "text:bab.faraid", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "bab:faraid", "provenance": "human", "source_lang": "ar"}
 {"body": "Inheritance", "entity": "Text", "id": "text:bab.faraid.en", "key": "text:bab.faraid", "kind": "name", "lang": "en", "level": "student", "owner_ref": "bab:faraid", "provenance": "human", "source_lang": "ar"}
+{"body": "الحجّ", "entity": "Text", "id": "text:bab.hajj.ar", "key": "text:bab.hajj", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "bab:hajj", "provenance": "human", "source_lang": "ar"}
+{"body": "Hajj", "entity": "Text", "id": "text:bab.hajj.en", "key": "text:bab.hajj", "kind": "name", "lang": "en", "level": "student", "owner_ref": "bab:hajj", "provenance": "human", "source_lang": "ar"}
 {"body": "الطهارة والصلاة", "entity": "Text", "id": "text:bab.salah.ar", "key": "text:bab.salah", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "bab:salah", "provenance": "human", "source_lang": "ar"}
 {"body": "Purity and Prayer", "entity": "Text", "id": "text:bab.salah.en", "key": "text:bab.salah", "kind": "name", "lang": "en", "level": "student", "owner_ref": "bab:salah", "provenance": "human", "source_lang": "ar"}
+{"body": "الصيام والاعتكاف", "entity": "Text", "id": "text:bab.sawm.ar", "key": "text:bab.sawm", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "bab:sawm", "provenance": "human", "source_lang": "ar"}
+{"body": "Fasting and Spiritual Retreat", "entity": "Text", "id": "text:bab.sawm.en", "key": "text:bab.sawm", "kind": "name", "lang": "en", "level": "student", "owner_ref": "bab:sawm", "provenance": "human", "source_lang": "ar"}
 {"body": "الزكاة", "entity": "Text", "id": "text:bab.zakat.ar", "key": "text:bab.zakat", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "bab:zakat", "provenance": "human", "source_lang": "ar"}
 {"body": "Zakat", "entity": "Text", "id": "text:bab.zakat.en", "key": "text:bab.zakat", "kind": "name", "lang": "en", "level": "student", "owner_ref": "bab:zakat", "provenance": "human", "source_lang": "ar"}
 {"body": "كون السفر للجهاد", "entity": "Text", "id": "text:salah.b100.for_jihad.name.ar", "key": "text:salah.b100.for_jihad.name", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "var:salah.b100.for_jihad", "provenance": "machine+verified", "source_lang": "ar"}
