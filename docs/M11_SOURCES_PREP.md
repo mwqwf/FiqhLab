@@ -78,6 +78,8 @@ eval $X                                                   # الجولة 2: حا
 ```
 ثم الخطواتُ الحتميّة أعلاه (`repair values` لا يطلب مفتاحاً إن لم ينقص شيء). وما يولد R0 يُحسم بورقةٍ عمياء (`adjudicate export`) ولجنةٍ ثلاثيّة (`judge_A/B/C`)، و`ingest` يرفض غيرَها لحزمةٍ موسومة. والشحنُ بالتعداد الشامل المكتمل وحده.
 
+**الحالة (2026-10-30):** استُخرج الصيام والاعتكاف والحجّ، ونُقّحت، وحُكّمت بلجنتين. `ready sawm` و`ready hajj` لا يمنعهما إلا التعداد. والتالي، متى فُتح `archive.org` في Network access: `python -m fiqhlab_factory.audit_visual census sawm` ثمّ `hajj`، بمدقّقين `claude -p` مستقلّين، ثمّ علاجُ D-239، ثمّ `pack`.
+
 ## ٤) ما جُرّب في هذه الجلسة (والمزوّدُ الملفّيّ لا يصلح للاستخراج: D-237 وP-017)
 - `python -m fiqhlab_factory.extract sawm src:bidayat-al-mujtahid 'كتاب الصيام' 2 --scope=siyam --leaves=200-201` (قطعةٌ واحدة) ⇐ `llm.Exhausted: لا مفاتيحَ لأيّ مزوّدٍ من: gemini`. توقّف قبل أيّ نداءٍ وقبل كتابة أيّ ملفّ، فالاستخراجُ يحتاج مفتاح نموذج. سُجّل ذلك في `.claude/blocked.md`.
 - `books check` و`books plan m11` و`books next` للنطاقات الثلاثة كلُّها خضراء، وأعدادُ القطع الباقية: 13 و3 و26.
