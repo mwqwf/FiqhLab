@@ -31,24 +31,24 @@ class SearchTest {
         fun text(id: String, owner: String, body: String) =
             """{"entity":"Text","id":"$id","key":"k:$id","owner_ref":"$owner","kind":"name","lang":"ar","level":"student","body":"$body"}"""
         val idx = SearchIndex(Graph.fromJsonl(listOf(
-            text("t1", "masala:a", "والزكاة واجبة في المال"),
-            text("t2", "masala:b", "زكاة الفطر"),
+            text("t1", "masala:a", "والكتاب نافع في العلم"),
+            text("t2", "masala:b", "كتاب الطهارة"),
             text("t3", "masala:c", "للأم السدس مع الولد"),
             text("t4", "masala:d", "ليس للقاتل من الميراث شيء"),
             text("t5", "masala:e", "هل يرث القاتل"),
             text("t6", "masala:f", "الله أعلم"),
         ).joinToString("\n")))
-        // كانت «زكاة» لا تجد «والزكاة»، و«سدس» لا تجد «السدس»
-        assertEquals(listOf("masala:b", "masala:a"), idx.search("زكاة"))   // ما طابق بالرمز نفسه أوّلاً
+        // كانت «كتاب» لا تجد «والكتاب»، و«سدس» لا تجد «السدس»
+        assertEquals(listOf("masala:b", "masala:a"), idx.search("كتاب"))   // ما طابق بالرمز نفسه أوّلاً
         assertEquals(listOf("masala:c"), idx.search("سدس"))
-        assertEquals(listOf("masala:a", "masala:b"), idx.search("زكا").sorted())
+        assertEquals(listOf("masala:a", "masala:b"), idx.search("كتا").sorted())
         // والاستعلامُ لا يُجرَّد: «القاتل» يجد ما كان يجده بترتيبه، ولا يُقحم «للقاتل»
         assertEquals(listOf("masala:e"), idx.search("القاتل"))
         assertEquals(listOf("masala:d", "masala:e"), idx.search("قاتل").sorted())
-        // «الزكاة» تجد «والزكاة» (بلا الواو) ولا تجد «زكاة» بلا تعريف
-        assertEquals(listOf("masala:a"), idx.search("الزكاة"))
+        // «الكتاب» تجد «والكتاب» (بلا الواو) ولا تجد «كتاب» بلا تعريف
+        assertEquals(listOf("masala:a"), idx.search("الكتاب"))
         // وشرطُ الأحرف الثلاثة: «الله» لا تصير «له»، و«ولد» لا تصير «لد»
-        assertEquals(listOf("زكاه", "الزكاه"), SearchIndex.variants("والزكاه"))
+        assertEquals(listOf("كتاب", "الكتاب"), SearchIndex.variants("والكتاب"))
         assertTrue(SearchIndex.variants("الله").isEmpty())
         assertTrue(SearchIndex.variants("ولد").isEmpty())
         assertTrue(idx.search("له").isEmpty())
