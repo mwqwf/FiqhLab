@@ -64,6 +64,12 @@
    ويصير **حارسَ بناء** (‏`compound_questions_guard`، إعفاءٌ بالمسألة وسببها) — لا يُربط هنا. **وملحقُه (أ)** قاعدةُ `no_hal`:
    سؤالٌ لا يبدأ بـ«هل» ولا يحويها في جملته الأخيرة («من يثبت له…؟»، «ما حكم…؟») يُعلَّم ليُصنَّف باليد.
 
+**D-224 (بعد ورقتي الصلاة v1/v2، مقترحُ D-222) — كاشفٌ تاسع، معيارُه مكتوبٌ فوق `hal_polarity` قبل تشغيله:**
+٩. **قطبيّةُ «هل»** (‏`hal_polarity`): جوابٌ يُعرض عن سؤال «هل» مقلوباً أو بلا معنى — فعلُ أثرٍ (قطع/كراهة/وجوب/اشتراط) برمزٍ
+   من غير رموزه، أو WAJIB لسؤال الجواز، أو رمزُ جوازٍ/صحّةٍ لفعلٍ غيرِ مصنَّف ليس في القائمة البيضاء (قلبُ الأصل)، أو «هل…أم…»
+   وأجوبتُها جهةٌ واحدة بمقتطفين مختلفين. ويصير **حارسَ بناء** (‏`hal_polarity_guard`، إعفاءٌ بالدعوى وسببها) مربوطاً في
+   `pack.release_checks` و`ready` و`curate release`.
+
 تشغيل: python -m fiqhlab_factory.lint_claims [<pack>] [--json DIR]
 """
 from __future__ import annotations
@@ -1662,6 +1668,152 @@ def compound_questions_guard(c: Corpus, exempt: set[str] | None = None) -> list[
             for h in compound_questions(c)["hits"] if h["masala"] not in exempt and not h["held"]]
 
 
+# ═══════════════ D-224: قطبيّةُ «هل» (‏`hal_polarity`) — مقترحُ D-222 (أ/ب/ج) وصنفُ WAJIB من `salah.v2` ═══════════════
+#
+# العلّة: سؤالُ «هل» بفعلٍ والرمزُ يُجيب فعلاً آخر، فتعرض الواجهةُ جوابَه نعم/لا مقلوباً أو بلا معنى
+# (`audit_visual.ANSWER`: THABIT/JAIZ/SAHIH = نعم · MUNTAFI/LA_YAJUZ/BATIL/FASID = لا). فاتت `hukm_class_guard` لأنّ
+# الفعلَ غيرَ المصنَّف يُعدّ ولا يُمنع: «هل يقطع…؟» SAHIH (‏`salah.v1`)، «هل يُشترط…؟» JAIZ (‏`salah.v1`)،
+# «هل تشترط اللذة…؟» WAJIB لنصٍّ يقول «سواء خرج بلذة أو بغير لذة» و«هل يجوز الأذان قبل الفجر؟» WAJIB لـ«لا بدّ من أذانٍ
+# بعد الفجر» (‏`salah.v2`). والمعيارُ مكتوبٌ هنا قبل تشغيله على الحزم:
+#   (أ) ‏`effect` — فعلُ أثرٍ معلومٌ صنفُه بالنحو، ورمزُه من غير رموزه الطبيعيّة (‏`POLARITY_EFFECT`):
+#       قطعٌ/نقضٌ/إفساد/فسخ ⇐ THABIT/MUNTAFI وحدهما (FASID/BATIL تُعرض «لا» فتُقلب، وSAHIH «نعم» فتُقلب)؛
+#       كراهةٌ/تحريم ووجوبٌ/لزوم ⇐ THABIT/MUNTAFI ولفظُ الحكم (بلا JAIZ/LA_YAJUZ/SAHIH/BATIL/FASID)؛
+#       اشتراط ⇐ THABIT/MUNTAFI وحدهما — ⛔ نقضٌ صريحٌ لمقترح D-222 الذي أجاز WAJIB: كشفت `salah.v2` أنّ WAJIB هنا
+#       يُرمَّز لوجوب الفعل المشروط له (الطهارة) لا للشرط، فيُقرأ «نعم يُشترط» ونصُّه «سواء… أو بغير…».
+#   (ب) ‏`wajib` — WAJIB على سؤال «هل يجوز/يصحّ/يحلّ…؟» (صنف الجواز في `VERB_CLASSES`): الواجبُ يُرمَّز لمحمولٍ آخر
+#       («لا بدّ من أذانٍ بعد الفجر» على «هل يجوز الأذان قبله؟»)، فلا يُعرض جواباً عن الجواز.
+#   (ج) ‏`unlisted` — **قلبُ الأصل:** رمزٌ ثنائيٌّ من صنف الجواز/الصحّة (JAIZ/LA_YAJUZ/SAHIH/BATIL/FASID) على سؤال «هل»
+#       فعلُه غيرُ مصنَّف (لا في `VERB_CLASSES` ولا في `POLARITY_EFFECT`) وليس في القائمة البيضاء (‏`POLARITY_ACTS`:
+#       أفعالُ عملٍ جوابُها بالجواز «يفعل/لا يفعل»، ومرادفاتُ «يصحّ») — يُمنع حتى يُصنَّف، لا يمرّ حتى يُكشف.
+#       والاسمُ بعد «هل» («هل وجودُ الماء ينقض…؟»، «هل النحنحة…؟») فعلٌ غيرُ مصنَّف كذلك.
+#   (د) ‏`either` — سؤالُ «هل … أم …» (لا «أم لا») وأجوبةُ المسألة المعروضةُ كلُّها جهةٌ واحدة (كلُّها نعم أو كلُّها لا،
+#       فلا قولَ بالضدّ يشهد أنّ «لا» هي الشقُّ الآخر) وتحتها مقتطفان مختلفان (لا يحوي أحدُهما الآخر) ⇐ قولان قد يتضادّان
+#       ويُعرضان بجوابٍ واحد (b72ikhtiyar: «قبل السلام أم بعده؟» والأقوالُ كلُّها JAIZ؛ «تعلَّل بالنسك أم بالسفر؟» وأبو
+#       حنيفة ومالك THABIT). وهو مرشِّحٌ يُحكم عليه بنصّ الصفحة: القولُ الواحدُ بمصادر عدّة إنذارٌ كاذبٌ يُعفى. «أم» بعدها
+#       ظرفٌ أو حرفُ جرّ أو فعلٌ مضارع — لا «أمّ» المضافة («أم الأب»).
+# ويُعفى بالدعوى وسببها في `qa/lint/hal_polarity_exempt.jsonl`، والمحجوبةُ (‏`:held`) لا تُسقط البناء.
+
+THUBUT_CODES = frozenset({"THABIT", "MUNTAFI"})
+RULING_WORD_CODES = frozenset({"WAJIB", "MANDUB", "MUBAH", "MAKRUH", "HARAM"})
+JAWAZ_BINARY = frozenset({"JAIZ", "LA_YAJUZ", "SAHIH", "BATIL", "FASID"})
+
+
+def _nv(*ws: str) -> frozenset[str]:
+    return frozenset(normalize(w) for w in ws)
+
+
+POLARITY_EFFECT: dict[str, tuple[frozenset[str], frozenset[str]]] = {
+    "qat": (_nv("يقطع", "تقطع", "ينقض", "تنقض", "ينتقض", "تنتقض", "يفسد", "تفسد", "يفسخ", "تفسخ", "ينفسخ", "تنفسخ"),
+            THUBUT_CODES),
+    "karaha": (_nv("يكره", "تكره", "يحرم", "تحرم"), THUBUT_CODES | RULING_WORD_CODES),
+    "wujub": (_nv("يجب", "تجب", "يلزم", "تلزم", "يوجب", "توجب", "يتعين", "تتعين"), THUBUT_CODES | RULING_WORD_CODES),
+    "ishtirat": (_nv("يشترط", "تشترط"), THUBUT_CODES),
+}
+POLARITY_EFFECT_AR = {"qat": "قطع/نقض/فسخ", "karaha": "كراهة/تحريم", "wujub": "وجوب/لزوم", "ishtirat": "اشتراط"}
+# القائمةُ البيضاء (ج): كلُّ فعلٍ هنا حُكم على أسئلته بنصّ الصفحة أنّ JAIZ = «يفعل/نعم» وLA_YAJUZ = «لا يفعل/لا» —
+# D-222 (‏`qa/scan/2026-10-29_salah_polarity/verdicts_ok.jsonl`) وD-223 (‏`qa/scan/2026-10-29c_faraid_audit_fix`) وD-224.
+# ⛔ لا يُضاف فعلٌ إلا بحكمٍ على نصّ أسئلته؛ والأفعالُ الناقصة («يكون») والأسماءُ لا تدخل: تُعفى بدعواها.
+POLARITY_ACTS: frozenset[str] = _nv(
+    # الصلاة (D-222)
+    "يشرع", "تشرع", "يركع", "يسجد", "يعيد", "يبني", "يصلي", "تصلي", "يجهر", "يستوي", "يعفى", "تطهر", "يطهر",
+    # الفرائض (D-223)
+    "يرد", "تعول", "يشرك", "يشارك", "ينزل", "يسوى", "يقدم", "تقدم", "ينظر", "يحق", "يحكم", "تقضى", "يعطى", "تعال",
+    "يعد", "يحتج", "ينقص", "يقبل", "تقسم", "تضم",
+    # D-224 (حُكم على كلّ سؤالٍ بها في الحزم الثلاث بنصّ صفحته: «يُقرع/لا يُقرع»، «يعتق/لا يعتق»، «يُعتبر/لا يُعتبر»…)
+    "يقرع", "يعتق", "تعتق", "يعتبر", "تعتبر", "يترجح", "يزاد", "يؤخذ", "تؤخذ", "يضم", "يصرف", "تصرف",
+    # مرادفاتُ «يصحّ» (ملحقُ مسح D-222)
+    "يجزئ", "تجزئ", "يجزي", "تجزي", "ينعقد", "تنعقد", "يعتد", "تعتد",
+)
+_EITHER = re.compile(r"(?<!\S)ام\s+(?!لا(?:\s|$|[؟?]))(?=(?:قبل|بعد|في|علي|عن|من|الي|ب|ل|ي|ت|هو|هي)\S*)")
+POLARITY_EXEMPT = ROOT / "qa" / "lint" / "hal_polarity_exempt.jsonl"
+
+
+def polarity_class(verb: str) -> str | None:
+    for name, (verbs, _allowed) in POLARITY_EFFECT.items():
+        if verb in verbs:
+            return name
+    return None
+
+
+def either_question(question: str) -> bool:
+    """«هل … أم …؟» بشقّين (لا «أم لا») — «أم» بعد «هل» يتبعها ظرفٌ أو حرفُ جرٍّ أو مضارع، لا «أمّ» المضافة."""
+    n = normalize(question or "")
+    i = n.find("هل")
+    return i >= 0 and bool(_EITHER.search(n, i))
+
+
+def hal_polarity(c: Corpus, pack: str | None = None) -> dict:
+    """كلُّ قولٍ حيٍّ يُعرض جوابُه عن سؤال «هل» مقلوباً أو بلا معنى بقواعد D-224 (أ/ب/ج/د) أعلاه، مع إحصاء."""
+    from .audit_visual import ANSWER
+    ar = _questions(c)
+    hits: list[dict] = []
+    census = {"masail": 0, "held": 0, "by_rule": {"effect": 0, "wajib": 0, "unlisted": 0, "either": 0}}
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        m = c.entities.get(mid) or {}
+        qt = ar.get(m.get("question_key", ""), "")
+        if not _has_hal(qt):
+            continue
+        census["masail"] += 1
+        held = any(str(t).endswith(":held") for t in m.get("tags") or [])
+        census["held"] += held
+        cls, verb = question_class(qt)
+        eff = None if cls else polarity_class(verb)
+        either = either_question(qt)
+        # (د): مسألةٌ كلُّ أجوبتها المعروضة جهةٌ واحدة (كلُّها نعم أو كلُّها لا) — فلا شاهدَ على أنّ «لا» تعني الشقَّ الآخر —
+        #      وتحتها مقتطفان مختلفان (لا يحوي أحدُهما الآخر) = قولان قد يتضادّان ويُعرضان بالجواب نفسه
+        polar: dict[bool, list[str]] = {}
+        for k, q in rows:
+            if q["ruling"]["hukm"] in ANSWER:
+                polar.setdefault(ANSWER[q["ruling"]["hukm"]], []).append(normalize(claim_excerpt(c, k)))
+
+        def contrary(_q: dict) -> bool:
+            if len(polar) != 1:
+                return False
+            xs = next(iter(polar.values()))
+            return any(a != b and a not in b and b not in a for a in xs for b in xs)
+        for k, q in rows:
+            h = q["ruling"]["hukm"]
+            if eff and h not in POLARITY_EFFECT[eff][1]:
+                rule = "effect"
+            elif cls == "jawaz" and h == "WAJIB":
+                rule = "wajib"
+            elif not cls and not eff and h in JAWAZ_BINARY and verb not in POLARITY_ACTS:
+                rule = "unlisted"
+            elif either and h in ANSWER and contrary(q):
+                rule = "either"
+            else:
+                continue
+            census["by_rule"][rule] += 1
+            L0 = c.entities.get(k["locus_ids"][0]) if k.get("locus_ids") else {}
+            hits.append({"claim": k["id"], "qawl": q["id"], "masala": mid, "question": qt, "verb": verb,
+                         "effect": eff, "rule": rule, "held": held, "holder": q.get("holder"), "hukm": h,
+                         "shown": {True: "نعم", False: "لا"}.get(ANSWER.get(h), h),
+                         "conditions": q["ruling"]["conditions"], "trust": q.get("trust"),
+                         "source": (L0 or {}).get("source_id"), "page": (L0 or {}).get("page"),
+                         "excerpt": claim_excerpt(c, k)})
+    return {"hits": hits, "census": census}
+
+
+def hal_polarity_guard(c: Corpus, exempt: set[str] | None = None) -> list[str]:
+    """حارسُ البناء (D-224): لا يُشحن قولٌ يُعرض جوابُه عن سؤال «هل» مقلوباً أو بلا معنى. يُربط في `pack.release_checks`
+    مع `hukm_class_guard`، والإعفاءُ بالدعوى وسببها في `qa/lint/hal_polarity_exempt.jsonl`."""
+    exempt = _claim_exemptions(POLARITY_EXEMPT) if exempt is None else exempt
+
+    def line(h: dict) -> str:
+        if h["rule"] == "effect":
+            allowed = "/".join(sorted(POLARITY_EFFECT[h["effect"]][1]))
+            why = f"فعلُ {POLARITY_EFFECT_AR[h['effect']]} لا يُجيبه إلا {allowed}"
+        elif h["rule"] == "wajib":
+            why = "WAJIB لا يُجيب سؤالَ الجواز/الصحّة (يُرمَّز لمحمولٍ آخر)"
+        elif h["rule"] == "unlisted":
+            why = "فعلٌ غيرُ مصنَّف ولا في القائمة البيضاء، فجوابُ الجواز/الصحّة عنه غيرُ مأمون القطبيّة"
+        else:
+            why = "سؤالُ «هل … أم …» وقولان فأكثر بالجواب نفسه"
+        return (f"{h['qawl']}: «هل {h['verb']}…» برمز {h['hukm']} يُعرض «{h['shown']}» — {why} ({h['claim']}) — "
+                f"‏`curate reframe` أو `curate hold` (D-224)")
+    return [line(h) for h in hal_polarity(c)["hits"] if h["claim"] not in exempt and not h["held"]]
+
+
 # ─────────────────────────────── التشغيل ───────────────────────────────
 
 
@@ -1672,7 +1824,8 @@ def run(pack: str | None = "faraid", base: Path | None = None, store: dict | Non
             "nonbinary": nonbinary(c, pack), "hukm_class": hukm_class(c, pack),
             "unsupported_qualifiers": unsupported_qualifiers(c, store, pack),
             "exception_conflicts": exception_conflicts(c, store, pack),
-            "split_rulings": split_rulings(c, store, pack), "compound_questions": compound_questions(c, pack)}
+            "split_rulings": split_rulings(c, store, pack), "compound_questions": compound_questions(c, pack),
+            "hal_polarity": hal_polarity(c, pack)}
 
 
 def main(argv: list[str]) -> int:
@@ -1730,6 +1883,13 @@ def main(argv: list[str]) -> int:
     for x in cq["hits"]:
         print(f"   {'[محجوبة] ' if x['held'] else ''}{x['masala']} "
               f"{[r['rule'] + ':' + r['a'] + '/' + r['b'] for r in x['rules']]} {x['question'][:80]}")
+    hp = r["hal_polarity"]
+    cs = hp["census"]
+    print(f"٩ قطبيّةُ «هل» (D-224): {len(hp['hits'])} دعوى (محجوبة {sum(x['held'] for x in hp['hits'])}) في {cs['masail']} مسألةَ «هل»"
+          f" · فعلُ أثر {cs['by_rule']['effect']} · WAJIB للجواز {cs['by_rule']['wajib']} · غيرُ مصنَّف {cs['by_rule']['unlisted']}"
+          f" · «أم» بجوابٍ واحد {cs['by_rule']['either']}")
+    for x in hp["hits"]:
+        print(f"   {'[محجوبة] ' if x['held'] else ''}[{x['rule']}] {x['claim']} «هل {x['verb']}» {x['hukm']} ⇐ «{x['shown']}» «{x['holder']}»")
     if "--json" in opts:
         d = Path(opts["--json"])
         d.mkdir(parents=True, exist_ok=True)

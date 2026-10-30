@@ -1,0 +1,973 @@
+[
+ {
+  "masala": "masala:salah.b141salaha.qatu_alsalat_bi_almurur",
+  "op": "reframe",
+  "question_before": "هل يقطع الصلاة مرور شيء بين يدي المصلي إذا صلى لغير سترة؟",
+  "question_after": "هل تصحّ صلاةُ من مرّ بين يديه شيءٌ وهو يصلّي لغير سترة؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:835162d9c39dcce6",
+    "holder": "الجمهور",
+    "hukm": "SAHIH",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "فذهب الجمهور الى انه لا يقطع الصلاة شئ وانه ليس عليه إعادة"
+   },
+   {
+    "claim": "claim:0d659c34a312999b",
+    "holder": "طائفة",
+    "hukm": "BATIL",
+    "conditions": {
+     "var": "var:salah.b141salaha.passer_type",
+     "op": "eq",
+     "value": "three_things"
+    },
+    "excerpt": "وذهبت طائفة الى انه يقطع الصلاة المرأة والحمار والكلب الاسود"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b68najas.istijmar_number_of_stones",
+  "op": "reframe",
+  "question_before": "هل يُشترط لاستعمال الأحجار في الاستجمار ألا يقل عددها عن ثلاثة أحجار؟",
+  "question_after": "هل يجوز الاستجمارُ بأقلَّ من ثلاثة أحجار؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:da62edbbc12404c8",
+    "holder": "مالك",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b68najas.num_stones",
+     "op": "eq",
+     "value": "less_than_three"
+    },
+    "excerpt": "أما من لم يشترط العدد لا في غسل ولا في مسح فمنهم مالك وأبو حنيفة"
+   },
+   {
+    "claim": "claim:054a3bf02736ae68",
+    "holder": "أبو حنيفة",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b68najas.num_stones",
+     "op": "eq",
+     "value": "less_than_three"
+    },
+    "excerpt": "أما من لم يشترط العدد لا في غسل ولا في مسح فمنهم مالك وأبو حنيفة"
+   },
+   {
+    "claim": "claim:a62089365e9684f9",
+    "holder": "الشافعي",
+    "hukm": "LA_YAJUZ",
+    "conditions": {
+     "var": "var:salah.b68najas.num_stones",
+     "op": "eq",
+     "value": "less_than_three"
+    },
+    "excerpt": "وأما من اشترط فى الاستجمار العدد أعنى ثلاثة أحجار لا أقل من ذلك فمنهم الشافعي وأهل الظاهر"
+   },
+   {
+    "claim": "claim:a486137f11ea86c2",
+    "holder": "أهل الظاهر",
+    "hukm": "LA_YAJUZ",
+    "conditions": {
+     "var": "var:salah.b68najas.num_stones",
+     "op": "eq",
+     "value": "less_than_three"
+    },
+    "excerpt": "وأما من اشترط فى الاستجمار العدد أعنى ثلاثة أحجار لا أقل من ذلك فمنهم الشافعي وأهل الظاهر"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b100.praying_at_midday_jumuah",
+  "op": "reframe",
+  "question_before": "هل تكره الصلاة وقت نصف النهار (الزوال) في يوم الجمعة وفي غيره؟",
+  "question_after": "هل تجوز الصلاةُ بلا كراهةٍ وقتَ نصف النهار (الزوال) في يوم الجمعة وفي غيره؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:e5bf9f828345b10a",
+    "holder": "مالك",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "أحدها أنه ليس وقت كراهة بحال وهو مذهب مالك رحمه الله"
+   },
+   {
+    "claim": "claim:bd0676cf64a30d01",
+    "holder": "الشافعي",
+    "hukm": "MAKRUH",
+    "conditions": {
+     "var": "var:salah.b100.is_jumuah_day",
+     "op": "eq",
+     "value": false
+    },
+    "excerpt": "والثالث أنه وقت كراهة اليوم الجمعة فليس وقت كراهة وهذا مذهب الشافعي رحمه الله تعالى"
+   },
+   {
+    "claim": "claim:6d72ddbb09e7cef9",
+    "holder": "الشافعي",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b100.is_jumuah_day",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "فليس وقت كراهة وهذا مذهب الشافعي رحمه الله تعالى"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b100ikhtiyar.salah_waqt_zawal_jumuah",
+  "op": "reframe",
+  "question_before": "هل تكره الصلاة وقت الزوال (نصف النهار) في يوم الجمعة وفي غيره من الأيام؟",
+  "question_after": "هل تجوز الصلاةُ بلا كراهةٍ وقتَ الزوال (نصف النهار) في يوم الجمعة وفي غيره من الأيام؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:3cffef88e3b37d08",
+    "holder": "مالك",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "أحدها أنه ليس وقت كراهة بحال وهو مذهب مالك رحمه الله"
+   },
+   {
+    "claim": "claim:46e15a95cc7a11e4",
+    "holder": "الشافعي",
+    "hukm": "MAKRUH",
+    "conditions": {
+     "var": "var:salah.b100ikhtiyar.is_friday",
+     "op": "eq",
+     "value": false
+    },
+    "excerpt": "والثالث أنه وقت كراهة اليوم الجمعة فليس وقت كراهة وهذا مذهب الشافعي رحمه الله تعالى"
+   },
+   {
+    "claim": "claim:8c380a1800146c42",
+    "holder": "الشافعي",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b100ikhtiyar.is_friday",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "والثالث أنه وقت كراهة اليوم الجمعة فليس وقت كراهة وهذا مذهب الشافعي رحمه الله تعالى"
+   },
+   {
+    "claim": "claim:1f65fd8797197704",
+    "holder": "ابن تيمية (زاد المعاد)",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b100ikhtiyar.is_friday",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "أنه لا يكره فعل الصلاة فيه وقت الزوال عند الشافعي رضى الله عنه ومن وافقه وهو اختيار شيخنا أبي العباس بن تيمية"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b129salaha.sale_after_adhan_validity",
+  "op": "reframe",
+  "question_before": "هل يفسخ البيع والشراء إذا وقع بعد النداء يوم الجمعة؟",
+  "question_after": "هل يصحّ البيعُ إذا وقع وقتَ النداء يومَ الجمعة؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:8c732f8a76a90472",
+    "holder": "قوم",
+    "hukm": "FASID",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "فان قوما قالوا يفسخ البيع اذا وقع وقت النداء"
+   },
+   {
+    "claim": "claim:4c92e2f5d2fe862c",
+    "holder": "قوم",
+    "hukm": "SAHIH",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وقوماً قالوا لا يفسخ"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b132.qasr_in_short_travel",
+  "op": "reframe",
+  "question_before": "هل يشترط لترخيص القصر والجمع أن يكون السفر طويلاً أم يجوز في القصير وطويل السفر؟",
+  "question_after": "هل يجوز القصرُ والجمعُ في السفر القصير؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:b8d58af45a0b179f",
+    "holder": "الشافعي",
+    "hukm": "LA_YAJUZ",
+    "conditions": {
+     "var": "var:salah.b132.travel_distance",
+     "op": "eq",
+     "value": "short_travel"
+    },
+    "excerpt": "فجعل الشافعي وأحمد في احدى الروايات عنه التأثير للسفر الطويل ولم يجوزاه لأهل مكة"
+   },
+   {
+    "claim": "claim:4cbb0caa25f3bf8f",
+    "holder": "أحمد (في إحدى الروايتين)",
+    "hukm": "LA_YAJUZ",
+    "conditions": {
+     "var": "var:salah.b132.travel_distance",
+     "op": "eq",
+     "value": "short_travel"
+    },
+    "excerpt": "فجعل الشافعي وأحمد في احدى الروايات عنه التأثير للسفر الطويل ولم يجوزاه لأهل مكة"
+   },
+   {
+    "claim": "claim:d341aad4eff5a53d",
+    "holder": "شيخنا (ابن تيمية)",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "ثم طرد شيخنا هذا وجعله أصلا في جواز القصر والجمع في طويل السفر وقصيره"
+   },
+   {
+    "claim": "claim:eef0edf24ab2b120",
+    "holder": "كثير من السلف",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "في جواز القصر والجمع في طويل السفر وقصيره كما هو مذهب كثير من السلف"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b53tayammum.ishtirat_dukhul_alwaqt_litayammum",
+  "op": "reframe",
+  "question_before": "هل يشترط دخول وقت الصلاة لصحة التيمم؟",
+  "question_after": "هل يجوز التيمّمُ قبل دخول وقت الصلاة؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:48ef2335e01364dd",
+    "holder": "الشافعي",
+    "hukm": "LA_YAJUZ",
+    "conditions": {
+     "var": "var:salah.b53tayammum.qabl_alwaqt",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "الشافعي ومالك ومنهم من لم يشترطه و به قال أبو حنيفة وأهل الظاهر وابن شعبان من أصحاب مالك ."
+   },
+   {
+    "claim": "claim:eb9ba12b672d6f4e",
+    "holder": "مالك",
+    "hukm": "LA_YAJUZ",
+    "conditions": {
+     "var": "var:salah.b53tayammum.qabl_alwaqt",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "الشافعي ومالك ومنهم من لم يشترطه و به قال أبو حنيفة وأهل الظاهر وابن شعبان من أصحاب مالك ."
+   },
+   {
+    "claim": "claim:129e2831c47ffb17",
+    "holder": "أبو حنيفة",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b53tayammum.qabl_alwaqt",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "و به قال أبو حنيفة وأهل الظاهر وابن شعبان من أصحاب مالك ."
+   },
+   {
+    "claim": "claim:9b597ee4ab25bc9d",
+    "holder": "أهل الظاهر",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b53tayammum.qabl_alwaqt",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "و به قال أبو حنيفة وأهل الظاهر وابن شعبان من أصحاب مالك ."
+   },
+   {
+    "claim": "claim:c89eb81b131a6e8a",
+    "holder": "ابن شعبان من أصحاب مالك",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b53tayammum.qabl_alwaqt",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "و به قال أبو حنيفة وأهل الظاهر وابن شعبان من أصحاب مالك ."
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b27wudu.naqd_alwudu_bilnaum",
+  "op": "reframe",
+  "question_before": "هل ينقض النومُ الوضوءَ وبأي قدر أو هيئة ينقضه؟",
+  "question_after": "هل يجب الوضوءُ من النوم؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:78e7f137a9b445ed",
+    "holder": "قوم من العلماء",
+    "hukm": "WAJIB",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "فقوم رأوا انه حدث فأوجبوا من قليله وكثير الوضوء"
+   },
+   {
+    "claim": "claim:69d911c704598a22",
+    "holder": "قوم من العلماء",
+    "hukm": "MUNTAFI",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وقوم رأوا انه ليس يحدث فلم يوجبوا منه الوضوء الا اذا تيقن بالحدث"
+   },
+   {
+    "claim": "claim:03eb9ff373a80fe1",
+    "holder": "فقهاء الأمصار والجمهور",
+    "hukm": "WAJIB",
+    "conditions": {
+     "var": "var:salah.b27wudu.naum_kathir",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "وقوم فرقوا بين النوم القليل الخفيف والكثير المستثقل فأوجبوا فى الكثير المستثقل الوضوء دون القليل وعلى هذا فقهاء الامصار والجمهور"
+   },
+   {
+    "claim": "claim:56c3859830d1404b",
+    "holder": "مالك",
+    "hukm": "WAJIB",
+    "conditions": {
+     "any": [
+      {
+       "var": "var:salah.b27wudu.haiat_alnaum",
+       "op": "in",
+       "value": [
+        "mudtaji",
+        "sajid"
+       ]
+      },
+      {
+       "all": [
+        {
+         "var": "var:salah.b27wudu.haiat_alnaum",
+         "op": "eq",
+         "value": "jalis"
+        },
+        {
+         "var": "var:salah.b27wudu.naum_kathir",
+         "op": "eq",
+         "value": true
+        }
+       ]
+      }
+     ]
+    },
+    "excerpt": "فقال مالك من نام مضطجعا أو ساجدا فعليه الوضوء طويلا كان النوم أو قصيرا ومن نام جالسا فلا وضوء عليه الا أن يطول ذلك به"
+   },
+   {
+    "claim": "claim:4a1e49cd1bf681fa",
+    "holder": "الشافعي",
+    "hukm": "WAJIB",
+    "conditions": {
+     "var": "var:salah.b27wudu.haiat_alnaum",
+     "op": "ne",
+     "value": "jalis"
+    },
+    "excerpt": "وأما الشافعي فقال على كل نائم كيف ما نام الوضوء الامن نام جالسا"
+   },
+   {
+    "claim": "claim:6f3b1c354e86882a",
+    "holder": "أبو حنيفة وأصحابه",
+    "hukm": "WAJIB",
+    "conditions": {
+     "var": "var:salah.b27wudu.haiat_alnaum",
+     "op": "eq",
+     "value": "mudtaji"
+    },
+    "excerpt": "وقال أبو حنيفة وأصحابه لا وضوء الا على من نام مضطجعا"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b34ghusl.tadluk_in_ghusl_janaba",
+  "op": "reframe",
+  "question_before": "هل من شرط غسل الجنابة إمرار اليد على جميع الجسد أم يكفي إفاضة الماء؟",
+  "question_after": "هل يصحّ غسلُ الجنابة بإفاضة الماء على الجسد دون إمرار اليد عليه؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:2ae9bec91c2ef184",
+    "holder": "أكثر العلماء",
+    "hukm": "SAHIH",
+    "conditions": {
+     "var": "var:salah.b34ghusl.passing_hand",
+     "op": "eq",
+     "value": "not_passed"
+    },
+    "excerpt": "فأكثر العلماء على أن افاضة الماء كافية في ذلك"
+   },
+   {
+    "claim": "claim:3d0b11215a8e74a6",
+    "holder": "مالك وجل أصحابه",
+    "hukm": "FASID",
+    "conditions": {
+     "var": "var:salah.b34ghusl.passing_hand",
+     "op": "eq",
+     "value": "not_passed"
+    },
+    "excerpt": "وذهب مالك وجل اصحابه والمزنى من اصحاب الشافعي الى انه ان فات المتطهر موضع واحد من جسده لم يمر يده عليه ان طهر ولم يكمل بعد"
+   },
+   {
+    "claim": "claim:df1b31486abe6b3d",
+    "holder": "المزني من أصحاب الشافعي",
+    "hukm": "FASID",
+    "conditions": {
+     "var": "var:salah.b34ghusl.passing_hand",
+     "op": "eq",
+     "value": "not_passed"
+    },
+    "excerpt": "وذهب مالك وجل اصحابه والمزنى من اصحاب الشافعي الى انه ان فات المتطهر موضع واحد من جسده لم يمر يده عليه ان طهر ولم يكمل بعد"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b57tayammum.wujud_al_ma_naqid_littayamum",
+  "op": "reframe",
+  "question_before": "هل وجود الماء ينقض طهارة التيمم خارج الصلاة؟",
+  "question_after": "هل تصحّ الصلاةُ بطهارة التيمّم بعد وجود الماء خارج الصلاة؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:1719a1b36f1354d0",
+    "holder": "الجمهور",
+    "hukm": "BATIL",
+    "conditions": {
+     "var": "var:salah.b57tayammum.wujud_al_ma",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "فإن الجمهور ذهبوا إلى أن وجود الماء ينقضها"
+   },
+   {
+    "claim": "claim:25aac07811ac1be3",
+    "holder": "قوم",
+    "hukm": "SAHIH",
+    "conditions": {
+     "var": "var:salah.b57tayammum.wujud_al_ma",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "وذهب قوم الى أن الناقض لها هو الحدث"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b68ikhtiyar.nahnahah_fi_salah",
+  "op": "reframe",
+  "question_before": "هل النحنحة في الصلاة تعتبر مبطلة للصلاة؟",
+  "question_after": "هل تصحّ صلاةُ من تنحنح فيها؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:4660e9cd3ed68dba",
+    "holder": "الإمام أحمد",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وعمل به فكان يتنحنح في صلاته ولا يرى النحنحة مبطلة للصلاة"
+   },
+   {
+    "claim": "claim:9e53dc9bede8a6b8",
+    "holder": "ابن القيّم (زاد المعاد)",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وكان يتنحنح في صلاته قال على أبى طالب رضى الله عنه كان لى من رسول الله صلى الله عليه وسلم ساعة آتيه فيها فاذا أتيته استأذنت فان وجدته يصلى تنحنح"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b60ikhtiyar.jilsat_al_istiraha",
+  "op": "reframe",
+  "question_before": "هل جلسة الاستراحة سنة مستحبة لكل مصلٍّ أم يفعلها المحتاج فقط؟",
+  "question_after": "هل تُشرع جلسةُ الاستراحة للمصلّي قبل نهوضه؟",
+  "tags_after": [],
+  "aqwal": [
+   {
+    "claim": "claim:773a55ff9919f0da",
+    "holder": "أحمد",
+    "hukm": "MANDUB",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "واختلف الفقهاء فيها هل هى من سنن الصلاة فيستحب لكل أحد أن يفعلها"
+   },
+   {
+    "claim": "claim:92730344e482fd27",
+    "holder": "أحمد",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b60ikhtiyar.needing_rest",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "أو ليست من السنن وانما يفعلها من احتاج اليها على قولين روايتان عن أحمد رحمه الله"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b44ghusl.qada_salah_hayd",
+  "op": "hold",
+  "question_before": "هل يجب على الحائض قضاء الصلاة التي فاتتها أثناء فترة الحيض؟",
+  "question_after": "هل يجب على الحائض قضاء الصلاة التي فاتتها أثناء فترة الحيض؟",
+  "tags_after": [
+   "value_question:held"
+  ],
+  "aqwal": [
+   {
+    "claim": "claim:fc24dc2d28225a6b",
+    "holder": "اتفق المسلمون",
+    "hukm": "LA_YAJUZ",
+    "conditions": {
+     "var": "var:salah.b44ghusl.wajib_type",
+     "op": "eq",
+     "value": "salah"
+    },
+    "excerpt": "واتفق المسلمون على ان الحيض يمنع أربعة أشياء ، أحدها فعل الصلاة ووجوبها أعني انه ليس يجب على الحائض قضاؤها بخلاف الصوم"
+   },
+   {
+    "claim": "claim:203cfcaaa43b63f3",
+    "holder": "طائفة من الخوارج",
+    "hukm": "WAJIB",
+    "conditions": {
+     "var": "var:salah.b44ghusl.wajib_type",
+     "op": "eq",
+     "value": "salah"
+    },
+    "excerpt": "وانما قال بوجوب القضاء عليها طائفة من الخوارج"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b9wudu.tajdid_al_ma_li_masah_al_ras",
+  "op": "hold",
+  "question_before": "هل يجب تجديد الماء لمسح الرأس أم يجوز المسح ببلل اللحية عند نفاد الماء؟",
+  "question_after": "هل يجب تجديد الماء لمسح الرأس أم يجوز المسح ببلل اللحية عند نفاد الماء؟",
+  "tags_after": [
+   "value_question:held"
+  ],
+  "aqwal": [
+   {
+    "claim": "claim:bd144c0042b6528d",
+    "holder": "أكثر العلماء",
+    "hukm": "WAJIB",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وأكثر العلماء أوجب تجديد الماء لمسح الرأس قياساً على سائر الاعضاء"
+   },
+   {
+    "claim": "claim:b2b1d9cf7f9267a9",
+    "holder": "مالك",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b9wudu.nafad_al_ma",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "وروى عن ابن الماجشون أنه قال اذا نفد الماء مسح رأسه ببلل لحيته وهو اختيار ابن حبيب ومالك والشافعي"
+   },
+   {
+    "claim": "claim:7a0cedc9fc4e1ecb",
+    "holder": "الشافعي",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b9wudu.nafad_al_ma",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "وروى عن ابن الماجشون أنه قال اذا نفد الماء مسح رأسه ببلل لحيته وهو اختيار ابن حبيب ومالك والشافعي"
+   },
+   {
+    "claim": "claim:b1b6284bd1d1dd35",
+    "holder": "ابن الماجشون وابن حبيب",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b9wudu.nafad_al_ma",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "وروى عن ابن الماجشون أنه قال اذا نفد الماء مسح رأسه ببلل لحيته وهو اختيار ابن حبيب ومالك والشافعي"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b88.sujud_in_litter",
+  "op": "hold",
+  "question_before": "هل يجب/يشرع السجود في المحمل لمن قدر عليه أم يكتفي بالإيماء؟",
+  "question_after": "هل يجب/يشرع السجود في المحمل لمن قدر عليه أم يكتفي بالإيماء؟",
+  "tags_after": [
+   "value_question:held"
+  ],
+  "aqwal": [
+   {
+    "claim": "claim:62b8ae6866899e64",
+    "holder": "عبد الله والميموني والفضل بن زياد عن أحمد",
+    "hukm": "WAJIB",
+    "conditions": {
+     "var": "var:salah.b88.able_to_prostrate_in_litter",
+     "op": "eq",
+     "value": true
+    },
+    "excerpt": "فروى عنه ابنه عبد الله أنه قال وان كان محملا فقدر أن يسجد في المحمل فيسجد"
+   },
+   {
+    "claim": "claim:ac48065455b09935",
+    "holder": "جعفر بن محمد وأبو داود عن أحمد",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وروى عنه جعفر بن محمد السجود على المرفعة اذا كان في المحمل وربما أسند على البعير ولكن يومىء ويجعل السجود أخفض من الركوع وكذا روى عنه أبو داود"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b151salaha.mawdi_sujud_al_sahw",
+  "op": "hold",
+  "question_before": "هل يكون سجود السهو قبل السلام أم بعد السلام؟",
+  "question_after": "هل يكون سجود السهو قبل السلام أم بعد السلام؟",
+  "tags_after": [
+   "value_question:held"
+  ],
+  "aqwal": [
+   {
+    "claim": "claim:5c8958639f15c3e5",
+    "holder": "الشافعية",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "فذهبت الشافعية الى أن سجود السهو موضعه أبد ا قبل السلام"
+   },
+   {
+    "claim": "claim:07973384843a9e1b",
+    "holder": "الحنفية",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وذهبت الحنفية الى أن موضعه أبد ا بعد السلام"
+   },
+   {
+    "claim": "claim:52ccbf2bd2834793",
+    "holder": "المالكية",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b151salaha.cause_kind",
+     "op": "in",
+     "value": [
+      "naqs",
+      "ziyada"
+     ]
+    },
+    "excerpt": "وفرقت المالكية فقالت ان كان السجود لنقصان كان قبل السلام وان كان لزيادة كان بعد السلام"
+   },
+   {
+    "claim": "claim:a9765023aa3761ac",
+    "holder": "أحمد بن حنبل",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وقال أحمد بن حنبل يسجد قبل السلام فى المواضع التى سجد فيها رسول الله صلى الله عليه وسلم قبل السلام و يسجد بعد السلام فى المواضع التى سجد فيها"
+   },
+   {
+    "claim": "claim:3c64c38ae4f06835",
+    "holder": "أهل الظاهر",
+    "hukm": "LA_YAJUZ",
+    "conditions": {
+     "var": "var:salah.b151salaha.cause_kind",
+     "op": "eq",
+     "value": "ghayr_mansus"
+    },
+    "excerpt": "وقال أهل الظاهر لا يسجد للسهو الا فى المواضع الخمسة التى سجد فيها رسول الله صلى الله عليه وسلم"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b72ikhtiyar.mawdi_sujud_al_sahw",
+  "op": "hold",
+  "question_before": "ما هو موضع سجود السهو في الصلاة، هل يسجد المصلي قبل السلام أم بعده؟",
+  "question_after": "ما هو موضع سجود السهو في الصلاة، هل يسجد المصلي قبل السلام أم بعده؟",
+  "tags_after": [
+   "value_question:held"
+  ],
+  "aqwal": [
+   {
+    "claim": "claim:c2781e915ae43db1",
+    "holder": "الشافعي",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "فقال الشافعي رحمه الله كله قبل السلام"
+   },
+   {
+    "claim": "claim:b09fa101131d8fdf",
+    "holder": "أبو حنيفة",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وقال أبو حنيفة رضى الله عنه كله بعد السلام"
+   },
+   {
+    "claim": "claim:bef7095e3e50d66e",
+    "holder": "مالك",
+    "hukm": "JAIZ",
+    "conditions": {
+     "any": [
+      {
+       "var": "var:salah.b72ikhtiyar.cause_type",
+       "op": "eq",
+       "value": "naqs"
+      },
+      {
+       "var": "var:salah.b72ikhtiyar.cause_type",
+       "op": "eq",
+       "value": "both"
+      }
+     ]
+    },
+    "excerpt": "وقال مالك رضى الله عنه كل سهو كان نقصانا في الصلاة فان سجوده قبل السلام"
+   },
+   {
+    "claim": "claim:7eafdc597b9c4ac2",
+    "holder": "مالك",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b72ikhtiyar.cause_type",
+     "op": "eq",
+     "value": "ziyada"
+    },
+    "excerpt": "وكل سهو كان زيادة في الصلاة فان سجوده بعد السلام"
+   },
+   {
+    "claim": "claim:e70a6d12c73f7c5a",
+    "holder": "داود",
+    "hukm": "JAIZ",
+    "conditions": {
+     "const": true
+    },
+    "excerpt": "وقال داود لا يسجد أحد للسهو الا في الخمسة المواضع التي سجد فيها رسول الله صلى الله عليه وسلم"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b132ikhtiyar.tahdid_masafat_assafar",
+  "op": "hold",
+  "question_before": "هل هناك مسافة محدودة للسفر يثبت بها القصر والجمع والفطر؟",
+  "question_after": "هل هناك مسافة محدودة للسفر يثبت بها القصر والجمع والفطر؟",
+  "tags_after": [
+   "value_question:held"
+  ],
+  "aqwal": [
+   {
+    "claim": "claim:c61bd2bf17ca4fbe",
+    "holder": "ابن تيمية (زاد المعاد)",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b132ikhtiyar.has_fixed_distance",
+     "op": "eq",
+     "value": false
+    },
+    "excerpt": "ثم طرد شيخنا هذا وجعله أصلا في جواز القصر والجمع في طويل السفر وقصيره"
+   },
+   {
+    "claim": "claim:18974e402313ad94",
+    "holder": "ابن القيّم (زاد المعاد)",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b132ikhtiyar.has_fixed_distance",
+     "op": "eq",
+     "value": false
+    },
+    "excerpt": "بل أطلق لهم ذلك في مطلق السفر والضرب في الأرض"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b62najas.najasat_bawl_al_hayawan_wa_rawthih",
+  "op": "hold",
+  "question_before": "هل أبوال سائر الحيوانات وأرواتها نجسة أم طاهرة أم تابعة لحكم لحومها؟",
+  "question_after": "هل أبوال سائر الحيوانات وأرواتها نجسة أم طاهرة أم تابعة لحكم لحومها؟",
+  "tags_after": [
+   "value_question:held"
+  ],
+  "aqwal": [
+   {
+    "claim": "claim:7e101adf7e8eec23",
+    "holder": "إجماع العلماء",
+    "hukm": "HARAM",
+    "conditions": {
+     "var": "var:salah.b62najas.source_category",
+     "op": "eq",
+     "value": "human_adult"
+    },
+    "excerpt": "اتفق العلماء على نجاسة بول ابن آدم و رجيعة الابول الصبي الرضيع"
+   },
+   {
+    "claim": "claim:990a3682a297c31e",
+    "holder": "الشافعي وأبو حنيفة",
+    "hukm": "HARAM",
+    "conditions": {
+     "var": "var:salah.b62najas.source_category",
+     "op": "ne",
+     "value": "human_suckling_boy"
+    },
+    "excerpt": "فذهب الشافعي وأبو حنيفة الى انها كلها نجسة"
+   },
+   {
+    "claim": "claim:c965fb9dae83d47b",
+    "holder": "قوم",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b62najas.source_category",
+     "op": "ne",
+     "value": "human_adult"
+    },
+    "excerpt": "وذهب قوم الى طهارتها باطلاق أعنى فضلات سائر الحيوان البول والرجيع"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b62najas.taharat_dam_al_samak",
+  "op": "hold",
+  "question_before": "هل دم السمك طاهر أم نجس؟",
+  "question_after": "هل دم السمك طاهر أم نجس؟",
+  "tags_after": [
+   "value_question:held"
+  ],
+  "aqwal": [
+   {
+    "claim": "claim:4afd8f1d417d1492",
+    "holder": "إجماع العلماء",
+    "hukm": "HARAM",
+    "conditions": {
+     "var": "var:salah.b62najas.blood_source",
+     "op": "eq",
+     "value": "land_animal"
+    },
+    "excerpt": "اتفق العلماء على أن دم الحيوان البرى نجس"
+   },
+   {
+    "claim": "claim:d9c045fb65eb6294",
+    "holder": "الشافعي ومالك في أحد قوليه",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b62najas.blood_source",
+     "op": "eq",
+     "value": "fish"
+    },
+    "excerpt": "فقال قوم دم السمك طاهر وهو أحد قولي مالك ومذهب الشافعي"
+   },
+   {
+    "claim": "claim:5962484540ad7672",
+    "holder": "مالك في المدونة",
+    "hukm": "HARAM",
+    "conditions": {
+     "var": "var:salah.b62najas.blood_source",
+     "op": "eq",
+     "value": "fish"
+    },
+    "excerpt": "وقال قوم هو نجس على أصل الدماء وهو قول مالك في المدونة"
+   }
+  ]
+ },
+ {
+  "masala": "masala:salah.b164salahb.adad_rakaat_al_nawafil",
+  "op": "hold",
+  "question_before": "هل تصلى النوافل بالليل والنهار مثنى مثنى فقط أم يجوز الجمع بين أكثر من ركعتين بسلام واحد؟",
+  "question_after": "هل تصلى النوافل بالليل والنهار مثنى مثنى فقط أم يجوز الجمع بين أكثر من ركعتين بسلام واحد؟",
+  "tags_after": [
+   "value_question:held"
+  ],
+  "aqwal": [
+   {
+    "claim": "claim:5b58219eedd0946f",
+    "holder": "مالك",
+    "hukm": "MANDUB",
+    "conditions": {
+     "var": "var:salah.b164salahb.rakaat_format",
+     "op": "eq",
+     "value": "muthanna"
+    },
+    "excerpt": "فقال مالك والشافعي صلاة التطوع بالليل والنهار مثنى مثنى يسلم في كل ركعتين"
+   },
+   {
+    "claim": "claim:bf7ee914c8618a94",
+    "holder": "الشافعي",
+    "hukm": "MANDUB",
+    "conditions": {
+     "var": "var:salah.b164salahb.rakaat_format",
+     "op": "eq",
+     "value": "muthanna"
+    },
+    "excerpt": "فقال مالك والشافعي صلاة التطوع بالليل والنهار مثنى مثنى يسلم في كل ركعتين"
+   },
+   {
+    "claim": "claim:79a35cb7080acf22",
+    "holder": "أبو حنيفة",
+    "hukm": "JAIZ",
+    "conditions": {
+     "var": "var:salah.b164salahb.rakaat_format",
+     "op": "in",
+     "value": [
+      "muthanna",
+      "joined_multiple"
+     ]
+    },
+    "excerpt": "وقال أبو حنيفة ان شاء ثنى أو ثلث أو ربع أوسدس أو ثمن دون أن يفصل بينهما بسلام"
+   },
+   {
+    "claim": "claim:1cb2f7bc723857f8",
+    "holder": "قوم",
+    "hukm": "JAIZ",
+    "conditions": {
+     "all": [
+      {
+       "var": "var:salah.b164salahb.time_of_prayer",
+       "op": "eq",
+       "value": "day"
+      },
+      {
+       "var": "var:salah.b164salahb.rakaat_format",
+       "op": "eq",
+       "value": "four_in_day"
+      }
+     ]
+    },
+    "excerpt": "وفرق قوم بين صلاة الليل وصلاة النهار فقال وصلاة الليل مثنى مثنى وصلاة النهار أربع"
+   }
+  ]
+ }
+]

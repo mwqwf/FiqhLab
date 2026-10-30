@@ -790,6 +790,119 @@ class CompoundQuestions(unittest.TestCase):
             self.assertEqual(L._masala_exemptions(p), {"masala:a"})
 
 
+class HalPolarityD224(unittest.TestCase):
+    """الكاشف التاسع (D-224، مقترحُ D-222 أ/ب/ج وصنفُ WAJIB من `salah.v2`): يُطلق على حالات D-222 الإحدى والعشرين كما كانت
+    قبل خطّتها (‏`tests/fixtures/d222_polarity_cases.json`، مستخرجةٌ من المدوّنة في c9abd3a^ وc9abd3a) ويسكت بعدها، وعلى
+    حالتي `salah.v2` قبل خطّة D-224 ويسكت بعدها."""
+    CASES = json.loads((Path(__file__).parent / "fixtures" / "d222_polarity_cases.json").read_text(encoding="utf-8"))
+
+    @staticmethod
+    def build(question: str, aqwal: list[dict], tags: list[str] | None = None) -> Corpus:
+        c = corpus([{"holder": a["holder"], "hukm": a["hukm"], "excerpt": a.get("excerpt") or f"مقتطف {i}",
+                     "conditions": a.get("conditions", {"const": True})} for i, a in enumerate(aqwal)], question=question)
+        if tags:
+            c.entities["masala:faraid.m1"]["tags"] = list(tags)
+        return c
+
+    def test_d222_cases_fire_before_the_plan(self):
+        self.assertEqual(len(self.CASES), 21)
+        for case in self.CASES:
+            c = self.build(case["question_before"], case["aqwal"])
+            self.assertTrue(L.hal_polarity_guard(c, exempt=set()), case["masala"])
+
+    def test_d222_cases_silent_after_the_plan(self):
+        for case in self.CASES:
+            c = self.build(case["question_after"], case["aqwal"], case["tags_after"])
+            self.assertEqual(L.hal_polarity_guard(c, exempt=set()), [], case["masala"])
+        held = [x for x in self.CASES if x["op"] == "hold"]
+        self.assertEqual(len(held), 9)
+        for case in held:   # المحجوبةُ يصطادها الكاشف ولا تُسقط البناء
+            c = self.build(case["question_after"], case["aqwal"], case["tags_after"])
+            hits = L.hal_polarity(c)["hits"]
+            self.assertTrue(hits and all(h["held"] for h in hits), case["masala"])
+
+    def test_salah_v2_wajib_cases(self):
+        """`claim:73aaa13ecd2aec85` («هل تشترط اللذة…؟» والشافعيّ WAJIB) و`claim:cc88b18775151243` («هل يجوز الأذان قبل
+        الفجر؟» و«قوم» WAJIB) — يُطلقان، ثم يسكتان بإعادة الصياغة بفعل الإيجاب وبالحجب."""
+        ladhdha = [{"holder": "مالك", "hukm": "WAJIB", "excerpt": "فذهب مالك الى اعتبار اللذة في ذلك",
+                    "conditions": {"var": "var:x.with_pleasure", "op": "eq", "value": True}},
+                   {"holder": "الشافعي", "hukm": "WAJIB",
+                    "excerpt": "وذهب الشافعي الى ان نفس خروجه هو الموجب للطهر سواء خرج بلذة أو بغير لذة"}]
+        c = self.build("هل تشترط اللذة في خروج المني حتى يوجب الطهارة؟", ladhdha)
+        self.assertEqual([(h["rule"], h["effect"]) for h in L.hal_polarity(c)["hits"]], [("effect", "ishtirat")] * 2)
+        self.assertEqual(L.hal_polarity_guard(self.build("هل يوجب خروجُ المنيّ الطُّهرَ؟", ladhdha), exempt=set()), [])
+        adhan = [{"holder": "مالك", "hukm": "JAIZ", "excerpt": "فذهب مالك والشافعي الى أنه يجوز أن يؤذن لها قبل الفجر"},
+                 {"holder": "أبو حنيفة", "hukm": "LA_YAJUZ", "excerpt": "ومنع ذلك أبو حنيفة"},
+                 {"holder": "قوم", "hukm": "WAJIB", "excerpt": "وقال قوم لا بد للصبح اذا أذن لها قبل الفجر من أذان بعد الفجر"}]
+        q = "هل يجوز الأذان لصلاة الصبح قبل دخول وقتها (طلوع الفجر)؟"
+        r = L.hal_polarity(self.build(q, adhan))["hits"]
+        self.assertEqual([(h["rule"], h["hukm"]) for h in r], [("wajib", "WAJIB")])
+        self.assertEqual(L.hal_polarity_guard(self.build(q, adhan, ["value_question:held"]), exempt=set()), [])
+        # ولا يمسّ `hukm_class` (WAJIB مسموحٌ في صنف الجواز هناك) — الكاشفان طبقتان
+        self.assertEqual(L.hukm_class(self.build(q, adhan))["hits"], [])
+
+    def test_effect_classes_and_their_natural_codes(self):
+        for verb, ok, bad in (("يقطع", ("THABIT", "MUNTAFI"), ("SAHIH", "BATIL", "FASID", "JAIZ", "WAJIB")),
+                              ("تكره", ("THABIT", "MUNTAFI", "MAKRUH", "HARAM"), ("JAIZ", "LA_YAJUZ", "SAHIH")),
+                              ("تجب", ("THABIT", "MUNTAFI", "WAJIB", "MANDUB"), ("JAIZ", "LA_YAJUZ", "BATIL")),
+                              ("يشترط", ("THABIT", "MUNTAFI"), ("WAJIB", "JAIZ", "LA_YAJUZ"))):
+            for h in ok:
+                self.assertEqual(L.hal_polarity_guard(self.build(f"هل {verb} ذلك؟", [{"holder": "مالك", "hukm": h}]),
+                                                      exempt=set()), [], (verb, h))
+            for h in bad:
+                self.assertEqual(len(L.hal_polarity_guard(self.build(f"هل {verb} ذلك؟", [{"holder": "مالك", "hukm": h}]),
+                                                          exempt=set())), 1, (verb, h))
+
+    def test_unlisted_verb_blocks_until_classified(self):
+        """قلبُ الأصل (ج): فعلٌ جديدٌ برمز جوازٍ/صحّة يُمنع، والفعلُ في القائمة البيضاء ومرادفاتُ «يصحّ» تمرّ، وTHABIT لا يُمسّ."""
+        one = [{"holder": "مالك", "hukm": "JAIZ"}]
+        self.assertEqual(len(L.hal_polarity_guard(self.build("هل يتخلّف الحكم؟", one), exempt=set())), 1)
+        self.assertEqual(len(L.hal_polarity_guard(self.build("هل النحنحة مبطلة؟", one), exempt=set())), 1)
+        for q in ("هل يركع الداخل؟", "هل يجزئ ذلك؟", "هل يُرد الفاضل؟", "هل تشرع صلاة الزلزلة؟"):
+            self.assertEqual(L.hal_polarity_guard(self.build(q, one), exempt=set()), [], q)
+        self.assertEqual(L.hal_polarity_guard(self.build("هل يتخلّف الحكم؟", [{"holder": "مالك", "hukm": "THABIT"}]),
+                                              exempt=set()), [])
+        self.assertEqual(L.hal_polarity_guard(self.build("هل يتخلّف الحكم؟", one), exempt={"claim:c0"}), [])
+        # الأفعالُ المصنَّفة في `VERB_CLASSES` يحرسها `hukm_class` لا هذا
+        self.assertEqual(L.hal_polarity_guard(self.build("هل يرث الجد؟", one), exempt=set()), [])
+
+    def test_either_question(self):
+        """(د): «هل … أم …» بجوابٍ واحدٍ لمقتطفين مختلفين يطلق؛ وجوابان متضادّان، أو مقتطفٌ واحد، أو «أم لا»، أو «أمّ» المضافة لا."""
+        self.assertTrue(L.either_question("هل يسجد قبل السلام أم بعده؟"))
+        self.assertTrue(L.either_question("هل تعلل بالنسك أم بالسفر؟"))
+        self.assertFalse(L.either_question("هل يجب ذلك أم لا؟"))
+        self.assertFalse(L.either_question("هل ترث أم الأب مع الأب؟"))
+        self.assertFalse(L.either_question("هل ترث أم أبي الأب؟"))
+        q = "هل تعلل مشروعية الجمع بعرفة بالنسك أم بالسفر؟"
+        two = [{"holder": "أبو حنيفة", "hukm": "THABIT", "excerpt": "وجعله من تمام النسك"},
+               {"holder": "مالك", "hukm": "THABIT", "excerpt": "جعلوا سببه السفر"}]
+        self.assertEqual([h["rule"] for h in L.hal_polarity(self.build(q, two))["hits"]], ["either"] * 2)
+        same = [dict(two[1], holder="الشافعي"), dict(two[1])]
+        self.assertEqual(L.hal_polarity(self.build(q, same))["hits"], [])
+        opposed = [two[0], dict(two[1], hukm="MUNTAFI")]
+        self.assertEqual(L.hal_polarity(self.build(q, opposed))["hits"], [])
+
+    def test_whitelist_and_effect_tables_are_normalized_and_disjoint(self):
+        effect = {v for verbs, _ in L.POLARITY_EFFECT.values() for v in verbs}
+        classified = {v for verbs, _ in L.VERB_CLASSES.values() for v in verbs}
+        for v in L.POLARITY_ACTS | effect:
+            self.assertEqual(v, normalize(v))
+        self.assertEqual(L.POLARITY_ACTS & effect, set())
+        self.assertEqual(L.POLARITY_ACTS & classified, set())
+        self.assertEqual(effect & classified, set())
+        from fiqhlab_factory.extract import HUKMS
+        for _verbs, allowed in L.POLARITY_EFFECT.values():
+            self.assertLessEqual(set(allowed), set(HUKMS))
+
+    def test_exemption_file_has_reasons(self):
+        self.assertTrue(L.POLARITY_EXEMPT.exists())
+        rows = [json.loads(x) for x in L.POLARITY_EXEMPT.read_text(encoding="utf-8").splitlines() if x.strip()]
+        self.assertTrue(rows)
+        for r in rows:
+            self.assertTrue(r["claim"].startswith("claim:") and str(r.get("why") or "").strip(), r)
+            self.assertIn("D-224", r["why"])
+
+
 class MadhhabBooksD209(unittest.TestCase):
     """D-209: كتبُ المذاهب في حارس القائل — الجدولُ كلُّ مصدرٍ مسجَّل، وعُرفُ التقرير بكتاب مذهبه، ومؤلّفُ الكتاب باسمه،
     وألفاظُ الاصطلاح ليست أعلاماً. والمقتطفاتُ من نصوص المخزن الحقيقيّة (الخرشي · المهذّب · الباجوري)."""

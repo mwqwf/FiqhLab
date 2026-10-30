@@ -67,6 +67,10 @@ def blockers(pack: str = "faraid") -> dict:
     out["hukm_class_guard"] = len(hukm_class_guard(c))
     if out["hukm_class_guard"]:
         reasons.append(f"{out['hukm_class_guard']} قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)")
+    from .lint_claims import hal_polarity_guard
+    out["hal_polarity_guard"] = len(hal_polarity_guard(c))
+    if out["hal_polarity_guard"]:
+        reasons.append(f"{out['hal_polarity_guard']} قولاً يُعرض جوابُه عن سؤال «هل» مقلوباً أو بلا معنى — تُعاد صياغةُ السؤال أو تُحجب المسألة (‏`curate` · D-224)")
     from .lint_claims import compound_questions_guard
     out["compound_guard"] = len(compound_questions_guard(c))
     if out["compound_guard"]:
@@ -84,7 +88,7 @@ def blockers(pack: str = "faraid") -> dict:
     #    ما عُرض فوقُ باسمه لا يُكرَّر، وما لا اسمَ له يُعرض بمفتاحه — فلا يُسكت عن جديدٍ أبداً.
     from .pack import RELEASE_CHECK_NAMES, release_checks
     shown = {"trust", "enum_values", "edges", "tables", "r0", "audit_gate", "recast_held", "camps",
-             "holder", "hukm_class", "split", "compound"}
+             "holder", "hukm_class", "hal_polarity", "split", "compound"}
     from .quran_guard import apply as quran_apply, guard as quran_guard
     checks = release_checks(pack, c)
     quran_apply(c)
