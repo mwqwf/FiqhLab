@@ -1,0 +1,23 @@
+{
+ "masala": "masala:faraid.b74.akdariyya_case_division",
+ "add": true,
+ "bridge": "khilaf:akdariyya@maliki",
+ "source": "src:al-kharshi",
+ "page": 203,
+ "kitab": "كتاب الفرائض",
+ "why": "الخرشي ص203: الأكدريّةُ عند المالكيّة — يُفرض للأخت وللجدّ ثم يقتسمان ما لهما للذكر مثل حظّ الأنثيين",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "maliki",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "heirs_combination",
+    "op": "eq",
+    "value": "husband_mother_sister_grandfather"
+   },
+   "value": "damm_wa_muqasama",
+   "excerpt": "فاذا فرض لها وللجد جميعها أربعة اقتسماه للذكر مثل حظ الانثيين لان الجد معها كأخ"
+  }
+ ]
+}
