@@ -1,0 +1,88 @@
+{
+ "what": "ikhtiyarat_link",
+ "pack": "salah",
+ "key_sha": "328389762988f3d9",
+ "by": "panel:anthropic:claude-agent",
+ "judges": {
+  "A": {
+   "calibration": 24,
+   "right": 24,
+   "rate": 1.0,
+   "by_kind": {
+    "other_page": [
+     10,
+     10
+    ],
+    "far": [
+     11,
+     11
+    ],
+    "known": [
+     3,
+     3
+    ]
+   },
+   "wrong": [],
+   "known_ok": true,
+   "missing": [],
+   "pass": true
+  },
+  "B": {
+   "calibration": 24,
+   "right": 24,
+   "rate": 1.0,
+   "by_kind": {
+    "other_page": [
+     10,
+     10
+    ],
+    "far": [
+     11,
+     11
+    ],
+    "known": [
+     3,
+     3
+    ]
+   },
+   "wrong": [],
+   "known_ok": true,
+   "missing": [],
+   "pass": true
+  },
+  "C": {
+   "calibration": 24,
+   "right": 24,
+   "rate": 1.0,
+   "by_kind": {
+    "other_page": [
+     10,
+     10
+    ],
+    "far": [
+     11,
+     11
+    ],
+    "known": [
+     3,
+     3
+    ]
+   },
+   "wrong": [],
+   "known_ok": true,
+   "missing": [],
+   "pass": true
+  }
+ },
+ "n_judges": 3,
+ "min_judges": 3,
+ "threshold": 0.85,
+ "pass": true,
+ "applied": true,
+ "date": "2026-10-30",
+ "stats": {
+  "masala": 15,
+  "none": 76,
+  "split": 3
+ }
+}
