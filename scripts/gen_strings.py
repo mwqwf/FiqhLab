@@ -567,6 +567,13 @@ S += FARAID + [
      "Order of claims: the funeral expenses and the debts secured on the estate first, then unsecured debts, then bequests within one third, then inheritance. Which of the first two comes first is disputed and not yet linked to its source."),
     ("faraid_r_secured", "الدينُ المتعلّقُ بعين التركة (كالرهن): %1$s — كفت التركةُ التجهيزَ وهذا الدينَ معاً، فلا أثرَ لتقديم أحدهما على الآخر",
      "Debt secured on the estate (such as a pledge): %1$s — the estate covers both the funeral expenses and this debt, so their order makes no difference"),
+    # وإن لم تكفِ التركةُ الاثنين ورتّبهما المحرّكُ بالمذهب المسمّى (D-227): أيُّهما قُدّم وعند مَن (D-236)
+    ("faraid_r_order_bi_madhhab", "ترتيبُ الحقوق: التجهيزُ والدينُ المتعلّقُ بعين التركة أوّلاً، ثمّ الديونُ المرسلة، ثمّ الوصايا في حدود الثلث، ثمّ الإرث. ولم تكفِ التركةُ الأوّلَين معاً، وأيُّهما يُقدَّم موضعُ خلافٍ بين المذاهب، فرُتّبا على المذهب المختار:",
+     "Order of claims: the funeral expenses and the debts secured on the estate first, then unsecured debts, then bequests within one third, then inheritance. The estate does not cover the first two together, and which comes first is disputed between the schools, so they are ordered by the chosen school:"),
+    ("faraid_r_secured_awwalan", "عند %2$s يُقضى الدينُ المتعلّقُ بعين التركة (كالرهن) أوّلاً: %1$s، ثمّ التجهيزُ ممّا بقي",
+     "In the %2$s school the debt secured on the estate (such as a pledge) is paid first: %1$s, then the funeral expenses from what remains"),
+    ("faraid_r_tajhiz_awwalan", "عند %2$s يُبدأ بالتجهيز ولو على المرهون، ثمّ الدينُ المتعلّقُ بعين التركة (كالرهن: %1$s) ممّا بقي",
+     "In the %2$s school the funeral expenses come first, even before the pledged property, then the debt secured on the estate (such as a pledge: %1$s) from what remains"),
     ("faraid_r_debts_with_secured", "ثمّ قُضيت الديون، ومنها المتعلّقُ بالعين: %1$s", "Then the debts were paid, the secured debt included: %1$s"),
     ("faraid_r_funeral_with_secured", "وأُخرجت مؤونةُ التجهيز: %1$s", "Funeral expenses taken: %1$s"),
     # ── المناسخة (§ي (٢) 2026-10-27): مدخلاتُها وتقريرُها؛ وخطواتُها من `FaraidExplain.explainMunasakha` ──

@@ -91,8 +91,7 @@ class ExerciseGen(private val g: Graph, private val ev: Evaluators, seed: Int) {
         val decisive = WhatIf.decisive(g, ev, masalaId, scope, f)
         if (decisive.isEmpty()) return null
         val own = g.require(masalaId).strs("variables").toSet()
-        val foreign = g.of("Variable").filter { it.strOrNull("role") != JAWAB }.map { it.str("id") }
-            .filter { it !in own }.shuffled(rnd).take(2)
+        val foreign = g.factVariableIds.filter { it !in own }.shuffled(rnd).take(2)
         val shown = f + foreign.associateWith { v -> domain(g.require(v)).firstOrNull() }
         return ex(Kind.FACTS, masalaId, scope, shown, emptyMap(), shown.keys, Answer.Choice(decisive), multi = true)
     }
