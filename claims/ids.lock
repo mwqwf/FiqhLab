@@ -1,7 +1,9 @@
 alim:ibn-al-qayyim
 alim:ibn-taymiyya
 bab:faraid
+bab:hajj
 bab:salah
+bab:sawm
 bab:zakat
 claim:001c4b261f63681b
 claim:00446dc9126102ed
@@ -12146,8 +12148,12 @@ text:alim.ibn-taymiyya.ar
 text:alim.ibn-taymiyya.en
 text:bab.faraid.ar
 text:bab.faraid.en
+text:bab.hajj.ar
+text:bab.hajj.en
 text:bab.salah.ar
 text:bab.salah.en
+text:bab.sawm.ar
+text:bab.sawm.en
 text:bab.zakat.ar
 text:bab.zakat.en
 text:faraid.b10.bint_count.name.ar

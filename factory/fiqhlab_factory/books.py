@@ -64,6 +64,14 @@ def source_rows(path: Path = SOURCES) -> dict[str, dict]:
     return {r["id"]: r for r in rows if r.get("entity") == "Source"}
 
 
+def bab_ids(path: Path = SOURCES) -> set[str]:
+    """معرّفاتُ الأبواب المسجَّلة (`bab:<حزمة>`) — الاستخراجُ يكتب `bab_id` من اسم الحزمة حرفاً (D-237)."""
+    if not path.exists():
+        return set()
+    return {json.loads(ln)["id"] for ln in path.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and json.loads(ln).get("entity") == "Bab"}
+
+
 def with_defaults(b: dict) -> dict:
     return {**DEFAULTS, **{k: v for k, v in b.items() if v is not None}}
 
@@ -85,8 +93,11 @@ def _check_range(where: str, r) -> list[str]:
     return [f"{where}: مدى مقلوب {r}"] if r[0] > r[1] else []
 
 
-def check(cfg: dict, known_sources: set[str] | None = None, sources: dict[str, dict] | None = None) -> list[str]:
-    """أخطاءُ الشكل التي تُفسد الخطَّ بعد إنفاقٍ لا قبله. و`sources` (سطورُ السجلّ بمعرّفها) تُفحص بها كتبُ الاختيار (D-215)."""
+def check(cfg: dict, known_sources: set[str] | None = None, sources: dict[str, dict] | None = None,
+          babs: set[str] | None = None) -> list[str]:
+    """أخطاءُ الشكل التي تُفسد الخطَّ بعد إنفاقٍ لا قبله. و`sources` (سطورُ السجلّ بمعرّفها) تُفحص بها كتبُ الاختيار (D-215).
+    و`babs` (الأبوابُ المسجَّلة): حزمةُ كتابٍ معلّقٍ أو مرشّحٍ بلا `bab:<حزمة>` في السجلّ تُكتب مسائلُها لبابٍ غير موجود
+    فيحمرّ فحصُ الدعاوى بعد الاستخراج المدفوع لا قبله (D-237)."""
     from .extract import IKHTIYAR_BOOKS, IKHTIYAR_SCOPE, is_ikhtiyar_source, remaining
     errs: list[str] = []
     seen: set[tuple[str, str]] = set()
@@ -130,6 +141,8 @@ def check(cfg: dict, known_sources: set[str] | None = None, sources: dict[str, d
             elif b["scope"] == IKHTIYAR_SCOPE and raw.get("done") and \
                     (left := remaining(b["pack"], sid, b["kitab"], BOOK_CHUNK, b["scope"])):
                 errs.append(f"{where}: موسومٌ منجزاً وبقيت {left} قطعةً بنطاق «{IKHTIYAR_SCOPE}» — يُزال `done` فيعود إليه الخطّ (D-215)")
+        if babs is not None and not raw.get("done") and f"bab:{b['pack']}" not in babs:
+            errs.append(f"{where}: حزمةٌ بلا باب «bab:{b['pack']}» في claims/common/sources.jsonl (D-237)")
         key = (sid, b["pack"])
         if not raw.get("done") and key in seen:
             errs.append(f"{where}: مدخلان غير منجزين للمصدر والحزمة نفسيهما — يُقرأ أحدهما فوق الآخر")
@@ -144,6 +157,8 @@ def check(cfg: dict, known_sources: set[str] | None = None, sources: dict[str, d
                     errs.append(f"{cw}: النطاقُ لازمٌ في المرشّح (كتبٌ عدّةٌ في حزمةٍ واحدة)")
                 if not PACK_RE.match(c.get("pack", "")):
                     errs.append(f"{cw}: حزمةٌ غير صالحة")
+                if babs is not None and f"bab:{c.get('pack', '')}" not in babs:
+                    errs.append(f"{cw}: حزمةٌ بلا باب «bab:{c.get('pack', '')}» في claims/common/sources.jsonl (D-237)")
                 if not c.get("measured"):
                     errs.append(f"{cw}: مرشّحٌ بلا `measured` (كيف قيس؟) — لا يُكتب مدىً مخمَّن")
     return errs
@@ -227,7 +242,7 @@ def main(argv: list[str]) -> int:
         for c in plan(cfg, argv[1] if len(argv) > 1 else "m9"):
             print(c)
         return 0
-    errs = check(cfg, source_ids(), source_rows())
+    errs = check(cfg, source_ids(), source_rows(), bab_ids())
     for e in errs:
         print("✗", e)
     if not errs:
