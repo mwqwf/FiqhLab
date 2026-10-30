@@ -387,6 +387,7 @@ claim:195c5662301107ec
 claim:19a3e030d7ca4a12
 claim:19b7813f8c498cd3
 claim:19c8dfbf88246a7c
+claim:19d38f974fcde7fc
 claim:19e1829706db1403
 claim:19f3d1bf2cf84637
 claim:1a007ededf0fd40f
@@ -640,6 +641,7 @@ claim:2b255b84b9d6b963
 claim:2b36b977bd41fad3
 claim:2b44f20214b56730
 claim:2b493859f742aa6e
+claim:2b4f97d0615e8295
 claim:2b541d75d1163d80
 claim:2b8668c7e6fd20e8
 claim:2b8c6003206db6bd
@@ -908,6 +910,7 @@ claim:3d0c95535aec302e
 claim:3d2c45dfc2ab92de
 claim:3d3e0f7cb7712166
 claim:3d4a7198f2614556
+claim:3d4b5c37b582792e
 claim:3d4c1deb5b00ff80
 claim:3d562cb0b73539e0
 claim:3d7e3f41420e41a5
@@ -3045,6 +3048,7 @@ claim:c58732f1a13060dd
 claim:c59b74e1fbf3d8c8
 claim:c5b736bc5af156ca
 claim:c5b7648df4dda33d
+claim:c5cadc73b81dc924
 claim:c611ff589591bb08
 claim:c61bd2bf17ca4fbe
 claim:c6240ce184b360a7
@@ -3609,6 +3613,7 @@ claim:eb763a84e256dabe
 claim:eb8d283dc9aae730
 claim:eb9ba12b672d6f4e
 claim:eb9cf4d5213bc116
+claim:eba1d6e354db4588
 claim:eba441f4b9dbcf5a
 claim:ebb7da6395be76fa
 claim:ebc40f95d2b9481b
@@ -10323,6 +10328,7 @@ qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.hanbali
 qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.other
 qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.other.2
 qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.other.3
+qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.other.4
 qawl:salah.b128ikhtiyar.istiqbal_al_qibla_takbirat_ihram_nafila_rahila.other
 qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.hanafi
 qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.hanbali
@@ -10695,6 +10701,7 @@ qawl:salah.b174salahb.sifat_takbeer_eid.other.2
 qawl:salah.b174salahb.sifat_takbeer_eid.shafii
 qawl:salah.b174salahb.tatawwu_qabla_wa_bada_eid.hanafi
 qawl:salah.b174salahb.tatawwu_qabla_wa_bada_eid.hanbali
+qawl:salah.b174salahb.tatawwu_qabla_wa_bada_eid.hanbali.2
 qawl:salah.b174salahb.tatawwu_qabla_wa_bada_eid.maliki
 qawl:salah.b174salahb.tatawwu_qabla_wa_bada_eid.other
 qawl:salah.b174salahb.tatawwu_qabla_wa_bada_eid.shafii
@@ -11126,9 +11133,12 @@ qawl:salah.b68najas.istiqbal_qibla_qada_haja.other
 qawl:salah.b68najas.istiqbal_qibla_qada_haja.zahiri
 qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.hanafi
 qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.maliki
+qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.maliki.2
 qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.other
 qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.other.2
+qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.other.3
 qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.shafii
+qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.shafii.2
 qawl:salah.b69salaha.shurut_wujub_al_salah.other
 qawl:salah.b69salaha.wujub_al_salah_al_ijmali.other
 qawl:salah.b71salaha.akhir_waqt_al_zohr_al_muwassa.hanafi
