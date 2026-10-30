@@ -101,6 +101,7 @@ claim:0622d7c98fb7a50e
 claim:063458d55e3a4580
 claim:0643368fb3039c88
 claim:0645f1206126b2af
+claim:0648efed6ee4c7b2
 claim:065b3c6ac61392e0
 claim:066b508ce99e1c3f
 claim:066f1a4aca43e36f
@@ -146,6 +147,7 @@ claim:09a346e67a9cba97
 claim:09c78ebcdda1e88d
 claim:09d0a30519382945
 claim:09e68a6a86d318b3
+claim:09eb9a7ad061d936
 claim:09ff42997adc2990
 claim:0a09d899650a4ea6
 claim:0a15e5d548e6ecb2
@@ -401,10 +403,12 @@ claim:1b6f97d4a7916263
 claim:1b7600d7add3bb2c
 claim:1b959369358a8d66
 claim:1b96f3de0a336b9a
+claim:1bb07367feb926e5
 claim:1bb85884908b6675
 claim:1bb8eb8493090cca
 claim:1bc73162bb4e0cc7
 claim:1bd84acba8752b97
+claim:1beaed61e59c24ac
 claim:1bf62859d0679b6a
 claim:1c178a8330ea9b6b
 claim:1c2ee04fa1104925
@@ -580,6 +584,7 @@ claim:286e76c28bd2827a
 claim:287281a06dff8c95
 claim:2879758f741d1ddc
 claim:28a50c471f49b681
+claim:28a6df1a5ab98aab
 claim:28a820ba91f403ab
 claim:28ab95de03d402bf
 claim:28ebed3d545b7f18
@@ -700,6 +705,7 @@ claim:30afe61392f8b449
 claim:30cca9279031dd3c
 claim:30e47b5670d478c6
 claim:310331963dfd0238
+claim:3109f856cdd77dd0
 claim:312ccff6f415fe32
 claim:3139fac569005238
 claim:31451d3c39663580
@@ -742,6 +748,7 @@ claim:339f4fc4ed37646f
 claim:33a518e73754abf3
 claim:33b10e3cefc52c3b
 claim:33b2abbe1a7731af
+claim:33b636e5f8968b92
 claim:33be27f152d5bbd1
 claim:33cc2e59ca3a2729
 claim:33d8346d51b88b9a
@@ -758,6 +765,7 @@ claim:34a856a202c9fa27
 claim:34b6414c729f08ab
 claim:34caa7bb57b36584
 claim:34e24ab9ebf2d6a2
+claim:34e6ccab7816b521
 claim:350e2b944e3e5fc8
 claim:3528661e82143e70
 claim:3539a850e8eb1b0f
@@ -828,6 +836,7 @@ claim:397ee19551de6755
 claim:398240cb319ed4fd
 claim:39b2946fb3251f3c
 claim:39bbf691c63de5f6
+claim:39c4c6ee832966c6
 claim:39dfbdd875d9c031
 claim:39e656e6b3ffc61f
 claim:39e944a0c9bfbd49
@@ -1062,11 +1071,13 @@ claim:481f841a7943b05a
 claim:482702005807225c
 claim:4831df08c2951fb0
 claim:48593848d283eb19
+claim:4861986f9f589bab
 claim:48b1d259c32d3be7
 claim:48c49d204839f620
 claim:48ce8a867a090104
 claim:48ef2335e01364dd
 claim:48f8033ee2c94951
+claim:49298ab56733adb6
 claim:492c2d5b4aa61ae0
 claim:494e775d1b76faee
 claim:4955120b57075f10
@@ -1155,6 +1166,7 @@ claim:4e4664279f0b5191
 claim:4e4a7d166acd2e59
 claim:4e64d6be60101838
 claim:4ec56bbd1e473923
+claim:4ee00719d7bdaef4
 claim:4ef0784587377e68
 claim:4ef8f6d1d300c65d
 claim:4f02ce06cb54d173
@@ -1388,10 +1400,12 @@ claim:5d41ea3539276067
 claim:5d637a37fe3cd95d
 claim:5d8dc6f1a6ea3171
 claim:5d9cd94e4aa592b0
+claim:5da5463e91a9162d
 claim:5dae2d00aabde37b
 claim:5dc8ea6be612b6e6
 claim:5dee3fe9e5f606b7
 claim:5dee4657d4aad5a7
+claim:5dfe38838fc9fdf7
 claim:5e1155830343c2e1
 claim:5e20ad1f5d1a2222
 claim:5e372a3cb0d2fc32
@@ -1469,6 +1483,7 @@ claim:6389983ca6efa5c6
 claim:638db1053f770e52
 claim:63a2260cdfb67742
 claim:63b19b4e28fe2d8b
+claim:63e3d82945327039
 claim:63eb1480bdccaf40
 claim:63f7d2c72b073502
 claim:64275783b60b35e3
@@ -1565,6 +1580,7 @@ claim:6a91c76748e1baac
 claim:6a9495cdafecc185
 claim:6ab1a794d58d8101
 claim:6ab2cb292fd3bca0
+claim:6aca2937db492745
 claim:6acbceb3e8ea33b1
 claim:6ad88d6f58776743
 claim:6ad8c19854fbf934
@@ -1623,6 +1639,7 @@ claim:6e24779cc87f1654
 claim:6e2de48755bd2a70
 claim:6e3eefa8c18ab23e
 claim:6e5862cf9559b1cc
+claim:6e5a74ae0d5c7002
 claim:6ea25b3fc5130b19
 claim:6eb4e94019dedf36
 claim:6ec01a7b2bc45212
@@ -1672,6 +1689,7 @@ claim:7130e83eddbf82cf
 claim:713678e9bebf8277
 claim:713a1b3b12eb48eb
 claim:714315e283c6d923
+claim:714c86fb859689fd
 claim:71555ef1a10c3051
 claim:71a519474b2b2197
 claim:71b6bbe3557c7b25
@@ -1811,6 +1829,7 @@ claim:7a6f494ab7f898bd
 claim:7a7773ab195b0626
 claim:7a92b6563e2e5153
 claim:7a9eee43809d3d07
+claim:7aa8fa157a1d34ac
 claim:7aac1fa09a83d268
 claim:7abdf40ec9bbcc52
 claim:7ae2adf921eda4ea
@@ -1881,6 +1900,7 @@ claim:7f3daf3f0ef67ff8
 claim:7f4e4f4e85a0b136
 claim:7f61a6f720988963
 claim:7f6e3d617632116e
+claim:7f88cb92a7e51eff
 claim:7f9be447d1ea2971
 claim:7fa136748baf0832
 claim:7fd7a8f7830303dc
@@ -1970,6 +1990,7 @@ claim:859b5376b8b9eb78
 claim:85c1cbaace936a84
 claim:85c8dd85912b370c
 claim:85e5c8f2d4baabe9
+claim:85e8e61b6cdbd83f
 claim:85ea3592f936da7f
 claim:85ed5fbe01a581b6
 claim:85f9e4765076bdd5
@@ -2109,6 +2130,7 @@ claim:8e737bce26c4cc08
 claim:8e741028f4a0f755
 claim:8e89708b39c06471
 claim:8e8dd38f7855d6cd
+claim:8e8f29b955ff9c38
 claim:8e91ecb73d47e169
 claim:8eb9edb179d4ed24
 claim:8ec05004a1353d32
@@ -2249,6 +2271,7 @@ claim:97b22792e496e840
 claim:97b6689ca523e131
 claim:97beb70603b93cde
 claim:9812e9dbac7de237
+claim:9817121f58e813c8
 claim:98582f8be8159919
 claim:9874344cf501dff9
 claim:9876cb122819074d
@@ -2265,6 +2288,7 @@ claim:9927bd174e0b0d63
 claim:99579581cd4e0471
 claim:9964e8426b511753
 claim:996a5d5b54093a39
+claim:996c804377d1aa3e
 claim:996d3e0d05c12bb4
 claim:996d4d4a7053a937
 claim:996fc725e615cf76
@@ -2336,6 +2360,7 @@ claim:9e53dc9bede8a6b8
 claim:9e5c08a6078cc4dd
 claim:9e61b3588d9e0c7e
 claim:9e62ffb816792ebf
+claim:9e77728dfa3c937e
 claim:9e7b96fccf54ed08
 claim:9e7dfcbb22093745
 claim:9e8be6226eb184cd
@@ -2352,6 +2377,7 @@ claim:9f4d6b8dc0b6dbb9
 claim:9f4f19d60dd368ad
 claim:9f4f3b504a51adbb
 claim:9f5625c92c60982f
+claim:9f6402188b228821
 claim:9f7718b56b3952c5
 claim:9f88189a89b249c2
 claim:9f891d183c6329f4
@@ -2444,6 +2470,7 @@ claim:a47aa28b371c0247
 claim:a486137f11ea86c2
 claim:a49e290278dd92d6
 claim:a4c0a74b96535942
+claim:a4e7775ddd627c86
 claim:a4e88d948b828011
 claim:a4e96348afb967ae
 claim:a4fedd70458ea562
@@ -2452,6 +2479,7 @@ claim:a53094d3a908d386
 claim:a5424232c6157056
 claim:a54e9b6a3b68a5d9
 claim:a55d91dc8ea39948
+claim:a5807fb0b04879bf
 claim:a594a30435a48519
 claim:a59f6203ee8e1c10
 claim:a5a178a982b93731
@@ -2463,6 +2491,7 @@ claim:a65165491d9429b4
 claim:a6593aa74af3af1c
 claim:a65df0dc59dbc85e
 claim:a67ee6f5de93c96e
+claim:a684f062d31ea514
 claim:a68686886a84b0b3
 claim:a6ad064ac201799d
 claim:a6b042df8a4b8276
@@ -2575,6 +2604,7 @@ claim:ad02940f981f7234
 claim:ad0de4bafc17f8b4
 claim:ad155f66554b80b0
 claim:ad21b54e7f0c33fb
+claim:ad2d4c121418da92
 claim:ad2fa95e9ce3ad23
 claim:ad6a3995c9bd9a78
 claim:ad9fd381f727ca13
@@ -2884,6 +2914,7 @@ claim:c069886a1af8f7f4
 claim:c077e98f8a64e8ff
 claim:c086d1e45198a60e
 claim:c08cab1dba426890
+claim:c0987755aefc7af7
 claim:c0d286ddca62ae33
 claim:c0d2d2ae6a9a3ca6
 claim:c0d58db64b7b5555
@@ -2909,6 +2940,7 @@ claim:c1e755798d0d148d
 claim:c200c489d5a8db48
 claim:c20af760b71f0f63
 claim:c21104eda9cc26ae
+claim:c225da42db924cba
 claim:c24244466c626a68
 claim:c24a3c39d22ebeb8
 claim:c251986775a744b0
@@ -2957,6 +2989,7 @@ claim:c5033dda48b324cb
 claim:c5149af98129c39a
 claim:c51b72647b4ea10f
 claim:c52c698894ade19d
+claim:c52ef4d9a5b930f3
 claim:c53588622ae6cef8
 claim:c56a6ce3a6f26e27
 claim:c56c2b27beb64642
@@ -2996,6 +3029,7 @@ claim:c7f18cf3e3fe7807
 claim:c81efe6e2850d986
 claim:c8207f59d4ff43f8
 claim:c8286475e8ce827c
+claim:c84e06e100d2127a
 claim:c8697e5908d1bf93
 claim:c89b52bd7c66a8e2
 claim:c89eb81b131a6e8a
@@ -3030,6 +3064,7 @@ claim:caa6a7160853364a
 claim:cab64f3c237ed1d9
 claim:cad10454d17bc82b
 claim:cad39f9cb167f9ad
+claim:cb0f474e3e297ab7
 claim:cb1aa4207931994f
 claim:cb1f1916c3eb6efa
 claim:cb2c236449b14ca5
@@ -3235,6 +3270,7 @@ claim:d8d9549dbe4757ce
 claim:d8da73b6044f9975
 claim:d8deb3da01a1c0f3
 claim:d8ea4211658aa331
+claim:d8f1b07a9f253c30
 claim:d8f63c97da6854f7
 claim:d91e80c633964afb
 claim:d928df80d285b17e
@@ -3360,6 +3396,7 @@ claim:e11afec620101770
 claim:e124452a49bac844
 claim:e16925d5b20dfe91
 claim:e16ca44318f1e0c3
+claim:e183114cb564f16d
 claim:e183e1dc30b7533a
 claim:e19b5ce89599af85
 claim:e1c2e64ab18947c0
@@ -3507,6 +3544,7 @@ claim:eac57a6817819c3a
 claim:eac64e5d433942a1
 claim:eac66f95e84c388a
 claim:eaee409db60898da
+claim:eaee43e09812e7ab
 claim:eb0b02d718f4279c
 claim:eb392fa7a036a692
 claim:eb4853e9d805ed4b
@@ -3786,6 +3824,7 @@ claim:fddd102969e6e0f1
 claim:fdeca3e9e2e1afdc
 claim:fdedcb3d9fd92226
 claim:fe01fde568fbae68
+claim:fe195e4c7006654b
 claim:fe1e79910448043c
 claim:fe1ebfe942f606a8
 claim:fe264bf492b30858
@@ -3849,6 +3888,45 @@ dalil:faraid.quran.dc968994616d
 dalil:faraid.quran.e2d164c2cd14
 dalil:faraid.quran.e955f14ba58f
 dalil:faraid.quran.f3e5b03d7026
+dalil:salah.hadith.298527e8fd1e
+dalil:salah.hadith.39d44d018f5f
+dalil:salah.hadith.3d32c5fa5434
+dalil:salah.hadith.5139fef24ae2
+dalil:salah.hadith.5fac8302f943
+dalil:salah.hadith.6a90e89bfd02
+dalil:salah.hadith.7c18ee6f9906
+dalil:salah.hadith.7d042e4e1359
+dalil:salah.hadith.890e2962116d
+dalil:salah.hadith.a415f5bbfed2
+dalil:salah.hadith.ac021b9a0799
+dalil:salah.hadith.b08ac6106a60
+dalil:salah.hadith.b379f0dc5147
+dalil:salah.hadith.bd397ca0a55c
+dalil:salah.hadith.cfd3f8acd8d1
+dalil:salah.hadith.d9722a8aae6e
+dalil:salah.hadith.f847af759882
+dalil:salah.hadith.fad41bc0009e
+dalil:salah.hadith.fea60b03d8cd
+dalil:salah.quran.0787992a96fe
+dalil:salah.quran.10799bd60269
+dalil:salah.quran.1d2229f89a88
+dalil:salah.quran.1efddc82fa7a
+dalil:salah.quran.2065a8e7356b
+dalil:salah.quran.36bf7d59579c
+dalil:salah.quran.470fe329d9ac
+dalil:salah.quran.6f0a61fa83eb
+dalil:salah.quran.6f3f7e37d7ea
+dalil:salah.quran.7dce67b1f1fd
+dalil:salah.quran.7de70403899b
+dalil:salah.quran.87275de01528
+dalil:salah.quran.982999a6ed68
+dalil:salah.quran.b5c28122a1f2
+dalil:salah.quran.b6e5072fc721
+dalil:salah.quran.de5cb8ab887c
+dalil:salah.quran.e5f6d405feb9
+dalil:salah.quran.e98ea602f6c4
+dalil:salah.quran.eeab98ce0ec7
+dalil:salah.quran.fe594b344e1a
 ikhtiyar:salah.ibn-taymiyya.323bf16fb2dc
 ikhtiyar:salah.ibn-taymiyya.4ed924554ffc
 ikhtiyar:salah.ibn-taymiyya.b0e0f002542c
@@ -3882,6 +3960,45 @@ istidlal:faraid.b6.tasib_al_akhawat_maa_al_banat.other.2.c60b94fb
 istidlal:faraid.b82.mirath_dhawi_al_arham.hanbali.cc5a45d7
 istidlal:faraid.b82.mirath_dhawi_al_arham.zahiri.89a30461
 istidlal:faraid.b90.taqdim_rad_ala_dawi_al_arham.other.79d7d2cd
+istidlal:salah.b101salaha.salawat_upon_prophet_in_tashahhud.shafii.b68f2755
+istidlal:salah.b104.waqt_saat_al_ijabah.hanbali.166cdb2b
+istidlal:salah.b104.waqt_saat_al_ijabah.hanbali.23891b6e
+istidlal:salah.b104.waqt_saat_al_ijabah.hanbali.ac38f2f9
+istidlal:salah.b112ikhtiyar.ifrad_jumuah_siyam.maliki.4cd43783
+istidlal:salah.b112ikhtiyar.ifrad_jumuah_siyam.maliki.ff53d7d7
+istidlal:salah.b113salaha.imamat_al_maraah.other.2.bd25d9f6
+istidlal:salah.b119salaha.suhhah_qiyam_farid_or_imam.other.2b5a928d
+istidlal:salah.b121salaha.qiraat_al_mamum_khalf_al_imam.maliki.cb6be111
+istidlal:salah.b121salaha.wujub_jumuah_ala_al_ayan.other.52892435
+istidlal:salah.b125salaha.ishtirat_almisr_walsultan_liljumua.maliki.7647b089
+istidlal:salah.b129salaha.qasr_traveler_permissibility.other.2.1f4d1fbf
+istidlal:salah.b131salaha.distance_for_shortening_prayer.other.3.48e51e0a
+istidlal:salah.b137salaha.salat_khawf_after_prophet.other.77f858b2
+istidlal:salah.b143salaha.qada_salah_nasi_naim.other.f72cf581
+istidlal:salah.b143salaha.rad_salam_fi_salah.other.a579ebd2
+istidlal:salah.b155salaha.women_tanbih_imam_in_salah.shafii.1942eaea
+istidlal:salah.b164salahb.tahiyyat_al_masjid_baad_fajr_house.other.2.a8039ad7
+istidlal:salah.b17wudu.taharat_ma_al_bahr.other.73e2eef8
+istidlal:salah.b25wudu.wudu_with_nabidh.hanafi.9e308a02
+istidlal:salah.b25wudu.wudu_with_nabidh.other.bdd56555
+istidlal:salah.b29wudu.wudu_from_touching_women.hanafi.c0d6d755
+istidlal:salah.b44ghusl.mubasharat_al_haid.zahiri.c4d08b9f
+istidlal:salah.b44ghusl.wat_al_haid_qabla_ghusl.other.3.dac38bdc
+istidlal:salah.b46ghusl.kaffarat_wati_alhaid.other.85035a77
+istidlal:salah.b49tayammum.tayammum_substitute_major.other.2.cfea4b65
+istidlal:salah.b55tayammum.transferring_dust_to_limbs.shafii.a2be0517
+istidlal:salah.b60ikhtiyar.qiyam_vs_sujud_afdal.other.739c93c3
+istidlal:salah.b68ikhtiyar.qunut_fajr_ratib.other.f2f6ebd3
+istidlal:salah.b73salaha.dhuhr_preferred_time.other.8ceade6d
+istidlal:salah.b80.sunnat_maghrib_in_mosque.other.2.370ae15a
+istidlal:salah.b80ikhtiyar.tark_kalam_qabla_sunnat_maghrib.hanbali.1b62da72
+istidlal:salah.b87salaha.qibla_ain_or_jiha.other.2.04c12946
+istidlal:salah.b87salaha.qibla_ain_or_jiha.other.2.edc7f67d
+istidlal:salah.b88.best_way_qiraah.other.06013acb
+istidlal:salah.b88.best_way_qiraah.shafii.e05c4b03
+istidlal:salah.b91salaha.salat_rajul_makshuf_dahr_batn.other.2.984dc006
+istidlal:salah.b92ikhtiyar.duha_prayer_legality.other.2.3a947e47
+istidlal:salah.b93salaha.speaking_during_prayer.other.e509d3f0
 loc:0011c216b11bbb84
 loc:0034fe1c820c56f1
 loc:0042db1c9e14fd57
@@ -3961,6 +4078,7 @@ loc:073970b2fe298c30
 loc:0746f12c35c6c83c
 loc:0776a91632157ad6
 loc:078026446d58a55a
+loc:0787992a96fea559
 loc:078dcfdf9c3f11bd
 loc:07947fc8254d3480
 loc:079e0a4c9ec7d9ff
@@ -4063,6 +4181,7 @@ loc:10444748b012a3a1
 loc:106fba11cfcf9a33
 loc:1072f8aed1036597
 loc:107420bc5d392afd
+loc:10799bd602690747
 loc:1088289a45e8256c
 loc:10a9db9a244e09fc
 loc:10b635e4fff77f89
@@ -4196,6 +4315,7 @@ loc:1c3785f5af635faf
 loc:1c5f672fe2a6af30
 loc:1cf8a7573008665c
 loc:1d184a1ffd54bfb7
+loc:1d2229f89a88faa7
 loc:1d4abbee155e29fb
 loc:1d522cc91230c309
 loc:1d6d9575f40a40f5
@@ -4218,6 +4338,7 @@ loc:1e8a3e33e6fd8b07
 loc:1ede072f24d0c80a
 loc:1ee12c5d61d7f1be
 loc:1ee1ac44e0fe803a
+loc:1efddc82fa7a975d
 loc:1f10f8205064d886
 loc:1f175e9dba87b5d0
 loc:1f287d5a81c66122
@@ -4233,6 +4354,7 @@ loc:1fcb549c414bb9ab
 loc:1fd655a78c693f1f
 loc:200a63f9de0f3357
 loc:20529e035def17e2
+loc:2065a8e7356b3c05
 loc:206b927c32cb848b
 loc:20874d8838b831ea
 loc:2087c5b8257676c3
@@ -4322,6 +4444,7 @@ loc:2923e6b8469ddb83
 loc:2930cf88c7ae7774
 loc:29797e329543e2d3
 loc:29844d4937abb8d6
+loc:298527e8fd1e883d
 loc:2989bbabfcd712a1
 loc:29ab1e92c6f2497f
 loc:2a12c39761f2b56b
@@ -4462,6 +4585,7 @@ loc:36401f24b79662c1
 loc:3661b032b16e0270
 loc:366bb10ea7416652
 loc:36847db13724e772
+loc:36bf7d59579cba3e
 loc:36d1424824810edc
 loc:36db05e6ce463db3
 loc:373a4393fc92a04c
@@ -4497,6 +4621,7 @@ loc:3988e50c58044c32
 loc:39930ed3fc1a136b
 loc:39c26b68207bc3f6
 loc:39c5d96a2bc39251
+loc:39d44d018f5fbc0c
 loc:39d90c7bb4c16408
 loc:39e3bde284048cce
 loc:3a0fd15418298ad9
@@ -4543,6 +4668,7 @@ loc:3cefe4e30514ca6b
 loc:3cf73ad08aaa6810
 loc:3d045ab7f6a33bb7
 loc:3d30f6340ea3e93d
+loc:3d32c5fa54344844
 loc:3d3472321c6bcb83
 loc:3d553775cf281437
 loc:3d7f75ad461b5773
@@ -4637,6 +4763,7 @@ loc:46da1f3b474ff5e3
 loc:46da6db93ec36d29
 loc:47091fed5450d22e
 loc:470d72b7be038174
+loc:470fe329d9acb651
 loc:47428567d73d3ebf
 loc:47a6e5bf6b34cbbb
 loc:47c772dd7179cbc0
@@ -4752,6 +4879,7 @@ loc:50edf0043a46e53c
 loc:5106ae541eb69c3a
 loc:5112ca5bf8bd3def
 loc:513815697addfb0a
+loc:5139fef24ae2c3e8
 loc:513ca2eabc665056
 loc:516aeeda25fe2175
 loc:516e8be62b8fe28c
@@ -4909,6 +5037,7 @@ loc:5f50123ebaf11243
 loc:5f58cedacb0c9a07
 loc:5f85b58b350b0c33
 loc:5f8f99c95a15bdf6
+loc:5fac8302f9434124
 loc:5fae2ee3708e77ae
 loc:5fc2444fd7bbb966
 loc:5fc29ae3f830037b
@@ -5018,6 +5147,7 @@ loc:6a64338b67f8e6ed
 loc:6a650f675135a577
 loc:6a6a05f112924eac
 loc:6a7461f81a26f14b
+loc:6a90e89bfd0258e2
 loc:6a95610d36d44575
 loc:6a9a171f5f506be2
 loc:6aba37019e665e02
@@ -5073,8 +5203,10 @@ loc:6e767ce5e607950c
 loc:6e9663b61d2b7316
 loc:6ebef5d37da132e0
 loc:6f0870d35080d7b8
+loc:6f0a61fa83eb4feb
 loc:6f23140e533ff462
 loc:6f26874147796162
+loc:6f3f7e37d7eafc6d
 loc:6f4c8e1d7d653a02
 loc:6f515cc12d6ccd11
 loc:6f65a86a98b3aa26
@@ -5250,6 +5382,7 @@ loc:7bf7b535ced67471
 loc:7bf831f7914e2431
 loc:7c0dd1e55a2a6304
 loc:7c0e0a67e07db32c
+loc:7c18ee6f99060f12
 loc:7c24b6e16a5708c8
 loc:7c2decc2740d32a8
 loc:7c54661933d5b931
@@ -5260,6 +5393,7 @@ loc:7c9f6f890cc3bb50
 loc:7ce336fcac1b8e6d
 loc:7ce72dddbf00ebe9
 loc:7ce8e854bcdc0c54
+loc:7d042e4e1359128d
 loc:7d06cc6a2121ac2b
 loc:7d27bad2e31ac13f
 loc:7d28dc325b012fe8
@@ -5267,6 +5401,8 @@ loc:7d4153a82f78b5c6
 loc:7d81a2f77e0c57ef
 loc:7d835bbf3fb6b81b
 loc:7d9c55bd1a981235
+loc:7dce67b1f1fdc7ae
+loc:7de70403899bf177
 loc:7df0991504388671
 loc:7df329495c505c3e
 loc:7e0718b1f82b03c7
@@ -5374,6 +5510,7 @@ loc:86d690610d4648f1
 loc:86e5f824bf696950
 loc:8708186d7ebd528c
 loc:8720aab7fe34c3d0
+loc:87275de015284bd2
 loc:872bdcdfd6c852d2
 loc:874770b279bbffcb
 loc:8757f56e6536efb7
@@ -5397,6 +5534,7 @@ loc:889473061b531efc
 loc:88ac626643a73b9b
 loc:88b9233c1c3de183
 loc:88f797fd16608fe2
+loc:890e2962116d9ae5
 loc:890fbf4716063d07
 loc:89323b0e707f3d71
 loc:896c9bf447a5eb72
@@ -5563,6 +5701,7 @@ loc:97d8e137fb34691e
 loc:9810de3e53502602
 loc:98208b95b5dfd71b
 loc:9823768e10db73c4
+loc:982999a6ed68a740
 loc:985ba26c8f813d8f
 loc:98694a232c16d2b8
 loc:9880426b36d5ed18
@@ -5679,6 +5818,7 @@ loc:a3bd453e9af953a3
 loc:a3c10d20338abc4d
 loc:a3d3da03cee6519a
 loc:a3e287c1cd2b13e5
+loc:a415f5bbfed29476
 loc:a41cfd3b083c531e
 loc:a427df8dfa2ce2a9
 loc:a4479113d4c3bd57
@@ -5756,6 +5896,7 @@ loc:aba8c51ddc7d88f9
 loc:abb4f21ceea83e57
 loc:abc6b1499aa18f3f
 loc:abe5afeb86d93be1
+loc:ac021b9a07994d5a
 loc:ac044842fb963bec
 loc:ac0e9c54f5ed8132
 loc:ac11c49e46d5c72a
@@ -5815,6 +5956,7 @@ loc:b03a7120fc850a6e
 loc:b03abd03f929bc14
 loc:b05b1c06c2205004
 loc:b06fb38f4b3a78d3
+loc:b08ac6106a608b6a
 loc:b09ff26420b869fd
 loc:b0ac9974dae01ad7
 loc:b0c343d6630ca6ff
@@ -5842,6 +5984,7 @@ loc:b2c258c0d87edecc
 loc:b2d864e95df6fcd8
 loc:b2f8e69fa3fd918c
 loc:b36a9fa8690a7ffd
+loc:b379f0dc5147aca0
 loc:b385c606f778578e
 loc:b393ce719f7a6a41
 loc:b3acef10bd904452
@@ -5873,6 +6016,7 @@ loc:b5317ba4af4627a2
 loc:b54aa59c5bac0108
 loc:b55dd32c363ddd34
 loc:b5bcc21ff292e800
+loc:b5c28122a1f250ee
 loc:b5d3ea01edec092c
 loc:b5dc47145b292d87
 loc:b5e91648d4d82db2
@@ -5886,6 +6030,7 @@ loc:b64c4a462377aa7d
 loc:b68858d74f242866
 loc:b6a966c197852998
 loc:b6abd1040a920d1b
+loc:b6e5072fc721b204
 loc:b723e2c8030b9d10
 loc:b736e85c520585dd
 loc:b73a12b515a6de85
@@ -5954,6 +6099,7 @@ loc:bcf5c740b9070666
 loc:bcf632e15938eb48
 loc:bd10f23ed732bc1f
 loc:bd1d6e5223d2a76b
+loc:bd397ca0a55cf6ab
 loc:bd48f4939f4586be
 loc:bd67723babc8d918
 loc:bd77f81841430631
@@ -6159,6 +6305,7 @@ loc:cfb620b09a45e7e1
 loc:cfbca74505d9f0ae
 loc:cfcec7cc4eef3f5b
 loc:cfd3e7b4503494f0
+loc:cfd3f8acd8d1eac5
 loc:cfedd5c852ffd1bb
 loc:cffa11df0056a7c2
 loc:d00dae2cf6ffb9b4
@@ -6269,6 +6416,7 @@ loc:d9591fd1c4a0b64b
 loc:d959902896c7042a
 loc:d9615d519fc8f521
 loc:d96aba5598917aff
+loc:d9722a8aae6e4676
 loc:d988b8b100c66bac
 loc:d9c9958f4b3fc359
 loc:d9d25196ccaaace8
@@ -6324,6 +6472,7 @@ loc:de2af20ed581da79
 loc:de2eed2a6f7d38b7
 loc:de3647bc65b55f75
 loc:de3802a7ec773d40
+loc:de5cb8ab887cff58
 loc:de7d71323112f195
 loc:de88a15cd5f6eaeb
 loc:debc588c751fd2b0
@@ -6417,6 +6566,7 @@ loc:e5ee4fdeeaee443c
 loc:e5eeb1e213a55a1f
 loc:e5f08abace498352
 loc:e5f3346d0044b821
+loc:e5f6d405feb9d45a
 loc:e617dcf127cb3ecf
 loc:e6272db4e6dcffa5
 loc:e63c0cc5e47ac456
@@ -6458,6 +6608,7 @@ loc:e95435432e2f42b3
 loc:e955f14ba58f0cdb
 loc:e95e7e695c74b9f4
 loc:e965da95227b77ee
+loc:e98ea602f6c4ad47
 loc:e9926a801d185d41
 loc:e996e122f8e0ce14
 loc:e9a792e12bd86293
@@ -6519,6 +6670,7 @@ loc:ee813808530c1018
 loc:ee81a2af1a3b1eec
 loc:ee8687892cf9b454
 loc:ee8beb74760a4a1f
+loc:eeab98ce0ec7b715
 loc:eeb27a39b6379a8b
 loc:eebc2f800af86d14
 loc:eec0974954e0f19b
@@ -6629,6 +6781,7 @@ loc:f815a7748070cd20
 loc:f81c2c943affe3e5
 loc:f820af5f117cace8
 loc:f82ea4c5fa1f52d4
+loc:f847af7598825f6c
 loc:f85c1b902bc079e5
 loc:f876b026ccba2481
 loc:f87fbb8d507361a4
@@ -6660,6 +6813,7 @@ loc:fa2df6ef12d867eb
 loc:fa521dfda22ba90c
 loc:fa54ea6c7ec2cc2b
 loc:fa553fe0cdee43cc
+loc:fad41bc0009e9135
 loc:fae4da3de6bdbbfc
 loc:fb002560aec2afca
 loc:fb536c9ae5ddce8f
@@ -6690,7 +6844,9 @@ loc:fe3f5a39339579ad
 loc:fe3fb3db80d08133
 loc:fe45ea3f957e921b
 loc:fe55d6df822226e7
+loc:fe594b344e1a542d
 loc:fe9185b9971c6056
+loc:fea60b03d8cdb922
 loc:feacf7650df34197
 loc:fec91b10f65e552a
 loc:fed0fb4b9be79d23
@@ -21044,6 +21200,45 @@ text:wajh.faraid.quran.dc968994616d.ar
 text:wajh.faraid.quran.e2d164c2cd14.ar
 text:wajh.faraid.quran.e955f14ba58f.ar
 text:wajh.faraid.quran.f3e5b03d7026.ar
+text:wajh.salah.hadith.298527e8fd1e.ar
+text:wajh.salah.hadith.39d44d018f5f.ar
+text:wajh.salah.hadith.3d32c5fa5434.ar
+text:wajh.salah.hadith.5139fef24ae2.ar
+text:wajh.salah.hadith.5fac8302f943.ar
+text:wajh.salah.hadith.6a90e89bfd02.ar
+text:wajh.salah.hadith.7c18ee6f9906.ar
+text:wajh.salah.hadith.7d042e4e1359.ar
+text:wajh.salah.hadith.890e2962116d.ar
+text:wajh.salah.hadith.a415f5bbfed2.ar
+text:wajh.salah.hadith.ac021b9a0799.ar
+text:wajh.salah.hadith.b08ac6106a60.ar
+text:wajh.salah.hadith.b379f0dc5147.ar
+text:wajh.salah.hadith.bd397ca0a55c.ar
+text:wajh.salah.hadith.cfd3f8acd8d1.ar
+text:wajh.salah.hadith.d9722a8aae6e.ar
+text:wajh.salah.hadith.f847af759882.ar
+text:wajh.salah.hadith.fad41bc0009e.ar
+text:wajh.salah.hadith.fea60b03d8cd.ar
+text:wajh.salah.quran.0787992a96fe.ar
+text:wajh.salah.quran.10799bd60269.ar
+text:wajh.salah.quran.1d2229f89a88.ar
+text:wajh.salah.quran.1efddc82fa7a.ar
+text:wajh.salah.quran.2065a8e7356b.ar
+text:wajh.salah.quran.36bf7d59579c.ar
+text:wajh.salah.quran.470fe329d9ac.ar
+text:wajh.salah.quran.6f0a61fa83eb.ar
+text:wajh.salah.quran.6f3f7e37d7ea.ar
+text:wajh.salah.quran.7dce67b1f1fd.ar
+text:wajh.salah.quran.7de70403899b.ar
+text:wajh.salah.quran.87275de01528.ar
+text:wajh.salah.quran.982999a6ed68.ar
+text:wajh.salah.quran.b5c28122a1f2.ar
+text:wajh.salah.quran.b6e5072fc721.ar
+text:wajh.salah.quran.de5cb8ab887c.ar
+text:wajh.salah.quran.e5f6d405feb9.ar
+text:wajh.salah.quran.e98ea602f6c4.ar
+text:wajh.salah.quran.eeab98ce0ec7.ar
+text:wajh.salah.quran.fe594b344e1a.ar
 text:zakat.b225zakat.asset_type.name.ar
 text:zakat.b225zakat.asset_type.name.en
 text:zakat.b225zakat.asset_type.name.value.all_assets.ar
