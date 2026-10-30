@@ -4,52 +4,52 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "4f3ba334814f5eddddd595421c5bb86a760d869f5705914d66bb93b5db00db5b"
+   "sha256": "5c1dfd06242eef934cc6226f58834099a90e5046f903694c0475ae8c303b8c34"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "4967a7e070c52899cbbd6c2fbca4816d87a61ec3cc8d0f1fa8177fad788a4a81"
+   "sha256": "e9fc45fd3f960ea4582cc727ee5da212f641a110d397a9136ea78f04d131cab5"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "03626a19a001ce27a734da6bddb42e20adb1349efd0b100f7114b72de4afc4f7"
+   "sha256": "e2fbfe18bf309185553d112f40204bd5f5aeca26788342f7d2b82fc235c5ff62"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "2ae08757e70b028dbdbf549ced30941514d00d711ddc9904d39c4ea3ea57989e"
+   "sha256": "1494ee903cbd24f6d3f748de8efcc902c19d57d557006372de8e5688c02921a6"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "8552256d5918b2461c4654c0fa420a9ff8665bed243a2e4f5255c11b63fefd2a"
+   "sha256": "50c8f18b6aa63d6cf4d9356892f9b95050129eab20684bff26ad17180dce65fc"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "66678f4a19b90861b52a0c8d4edcdf76252f5e0c0a9bdb27fb348314fbd97232"
+   "sha256": "8748f61546bbb9754ceb6a322370a54b130a0078103cd56182be0ab56320b8ca"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "fbd9c26dd18cec137f3420cbf6c094cc7a175cc2cda4cfc1f8f014a37a3d884f"
+   "sha256": "95d552ee41c26d204425e8cd102dc1bb493c759ff364153ed117f341b22da0ae"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "4e63bc5b693b3a9e2f0de569e8cf0f8243790a3c4866146cc51c5aeac0b9faa3"
+   "sha256": "1f259632630770b2b925b4866b7f997a56a79514d41498de7c8fb4e7127f984e"
   },
   {
    "path": "chunks/g.008",
-   "sha256": "5ee7e3e0b97546878ebbf1e40605adff71c78912b4e7a6c9962621fe7f33ffda"
+   "sha256": "d088c3317c76e96a0b7f12f6fb932decc11b44f47c7ca6ee6d302516fa10aa6a"
   },
   {
    "path": "chunks/g.009",
-   "sha256": "3904e2a80fdfd2ee949a83ab4885696e8eafab7a6bd3121543c2c154a05a70ab"
+   "sha256": "d029fce7dab43b531fad14d9d370af75b3076fd75ee73e467d01e509ec3b55bc"
   },
   {
    "path": "chunks/g.010",
-   "sha256": "6a88e86135d3ed81428a72c22be0716fa83f39301fb0ad0371a2072cea291db6"
+   "sha256": "3833c154a9f69b1277505e21e26af5ae49c6bc58a154f4b8fde6be2973b51c79"
   }
  ],
  "counts": {
   "Alim": 2,
-  "Bab": 3,
+  "Bab": 5,
   "Claim": 724,
   "Dalil": 18,
   "DecisionTable": 639,
@@ -62,14 +62,14 @@
   "Sabab": 56,
   "Source": 18,
   "Term": 120,
-  "Text": 1726,
+  "Text": 1730,
   "Variable": 176
  },
  "dev": false,
  "engine_min": 1,
  "id": "salah",
  "license_ok": true,
- "sha256": "5566a530eb695f2598107646cd905f5b9b6480524377a95f8d5b0ff4ba680c51",
+ "sha256": "0c68f34ff911ade5b264f0ecb2936d801ea28998bf1ee94a6ee8090f8fab6c80",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
