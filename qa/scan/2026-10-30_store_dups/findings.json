@@ -1,0 +1,89 @@
+{
+ "shingle": 10,
+ "min_cover": 0.5,
+ "min_words": 40,
+ "findings": [
+  {
+   "a": {
+    "source_id": "src:al-kharshi",
+    "vol": null,
+    "page": 239,
+    "leaf": 238
+   },
+   "b": {
+    "source_id": "src:hashiyat-al-bajuri-shanshuri",
+    "vol": null,
+    "page": 8,
+    "leaf": 0
+   },
+   "shared": 188,
+   "cover": 1.0
+  }
+ ],
+ "claims_on": {
+  "src:al-kharshi ص239": [
+   {
+    "claim": "claim:3b43c5911474ae5a",
+    "status": "active",
+    "subject": "qawl:faraid.b238taqrir.hukm_al_salawat_al_khams.maliki",
+    "masala": "masala:faraid.b238taqrir.hukm_al_salawat_al_khams",
+    "masala_status": "active",
+    "tags": [
+     "value_question:held"
+    ]
+   },
+   {
+    "claim": "claim:d980539db1b23873",
+    "status": "active",
+    "subject": "qawl:faraid.b238taqrir.sihhat_al_salat_qabl_waqtiha.maliki",
+    "masala": "masala:faraid.b238taqrir.sihhat_al_salat_qabl_waqtiha",
+    "masala_status": "active",
+    "tags": [
+     "value_question:held"
+    ]
+   },
+   {
+    "claim": "claim:ff52251629911a47",
+    "status": "active",
+    "subject": "qawl:faraid.b238taqrir.takhir_al_salat_an_waqtiha_bila_udhr.maliki",
+    "masala": "masala:faraid.b238taqrir.takhir_al_salat_an_waqtiha_bila_udhr",
+    "masala_status": "active",
+    "tags": [
+     "value_question:held"
+    ]
+   }
+  ],
+  "src:hashiyat-al-bajuri-shanshuri ص8": [
+   {
+    "claim": "claim:7107018d1a109e50",
+    "status": "active",
+    "subject": "qawl:faraid.b8taqrir.wujub_al_salawat_al_khams.shafii",
+    "masala": "masala:faraid.b8taqrir.wujub_al_salawat_al_khams",
+    "masala_status": "active",
+    "tags": [
+     "value_question:held"
+    ]
+   },
+   {
+    "claim": "claim:96bb9c2dfda7f631",
+    "status": "active",
+    "subject": "qawl:faraid.b8taqrir.sihhat_al_salah_qabl_al_waqt.shafii",
+    "masala": "masala:faraid.b8taqrir.sihhat_al_salah_qabl_al_waqt",
+    "masala_status": "active",
+    "tags": [
+     "value_question:held"
+    ]
+   },
+   {
+    "claim": "claim:faee54cc950541cd",
+    "status": "active",
+    "subject": "qawl:faraid.b8taqrir.takhir_al_salah_an_waqtiha_bila_udhr.shafii",
+    "masala": "masala:faraid.b8taqrir.takhir_al_salah_an_waqtiha_bila_udhr",
+    "masala_status": "active",
+    "tags": [
+     "value_question:held"
+    ]
+   }
+  ]
+ }
+}

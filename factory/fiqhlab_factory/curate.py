@@ -35,6 +35,10 @@
   عمياء (المرحلة 2) — فترفضه هذه الأداة. ونصوصُ القيم تُصحَّح بلفظ المقتطف (‏`value_texts`) بـ`machine` بصدق.
   وقيمةٌ كتبها المستخرجُ في القيد المحكوم وأسقطها من `values` (فلا يصدق القيدُ أبداً) تُضاف بـ`add_values` بنصّيها —
   مشهودةٌ بحرفها في القيد، فلا قولَ جديد (D-1xx-held-g3).
+- **تقاعدُ دعوى سبب الخلاف** (‏`retire_sabab`، D-231): سببٌ لا تصرّح به الصفحة (حجّةُ أحد الطرفين أو حكايةُ الخلاف)
+  تُقاعَد دعاواه بسطرٍ في `history` على نسق الأقوال، ويبقى الكيانُ بمعرّفه في `claims/` (INV-08)، ويُخرجه
+  `pack.drop_retired_sabab` من الحزمة بدعاواه ومواضعه المنفردة — فلا يمنع `unverified_sabab` شحنَ المسألة بعده،
+  ولا تُحجب مسألةٌ كاملةٌ لعيبٍ في سطر سببها (D-223). ويُفكّ ربطُ شرح المسألة.
 - **رفعُ الحجب** (‏`release`): يُنزع `value_question:held` و`camp_lost:held` (لا غيرُهما) **إن سكتت الحرّاسُ** عن
   المسألة بعد نزعه: متغيّرُ الرأي وبنيةُ القيمة والمعسكرُ الساقط والسؤالُ المركّب وصنفُ الرمز والتفصيلُ والقائل.
   وإلا رُدّت الملفّات كما كانت بأسماء ما نطق. ⛔ ولا يُغني عن التعداد البصريّ: الدعاوى المرفوعةُ عنها الحجبُ
@@ -378,6 +382,27 @@ def _is_corroboration(k: dict) -> bool:
 def _retire(k: dict, stamp: str, reason: str) -> None:
     k["status"] = "retired"
     k["history"] = k.get("history", []) + [f"{stamp} تقاعد: {reason}"]
+
+
+SABAB_MARK = "سببُ خلافٍ لا تصرّح به الصفحة"   # علامةُ تقاعد دعوى السبب في `history` (D-231)
+
+
+def retire_sabab(store: Store, op: dict, stamp: str) -> list[str]:
+    """تقاعدُ دعوى سبب الخلاف (D-231): كلُّ دعوى حيّةٍ للسبب تُقاعَد بسطرٍ في `history` على نسق الأقوال، والكيانُ
+    ومعرّفُه ومواضعُه باقيةٌ في `claims/` تاريخاً (INV-08)، و`pack.drop_retired_sabab` يُخرجه من الحزمة.
+    ⛔ يُرفض بلا سببٍ صريح. والشرحُ المربوطُ بالمسألة يُفكّ (بُني على حقائقها ومنها السبب)."""
+    _, s = store.find(op["sabab"], "Sabab")
+    if not str(op.get("why") or "").strip():
+        raise SystemExit(f"{s['id']}: `retire_sabab` بلا سببٍ صريح")
+    live = [k for k in (store.find(cid, "Claim")[1] for cid in s.get("claims", [])) if k.get("status") != "retired"]
+    if not live:
+        return []   # طُبّق من قبل
+    for k in live:
+        _retire(k, stamp, f"{SABAB_MARK} — {op['why']}")
+    _, m = store.find(s["masala_id"], "Masala")
+    for f in EXPLAIN_FIELDS:
+        m.pop(f, None)
+    return [k["id"] for k in live]
 
 
 def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
@@ -1035,6 +1060,7 @@ def _release_guards(base: Path, pack: str, masail: list[str], queue: list[dict])
     store_ = lint_claims.load_store()
     lines = (value_questions.guard(raw) + value_questions.value_guard(raw) + camp_guard(c, queue)
              + lint_claims.compound_questions_guard(c) + lint_claims.hukm_class_guard(c) + lint_claims.hal_polarity_guard(c)
+             + lint_claims.scope_overreach_guard(c)
              + lint_claims.split_rulings_guard(c, store_) + lint_claims.guard(c, store_))
     return [x for x in lines if any(re.search(rf"{re.escape(i)}(?![\w-]|\.\w)", x) for i in ids)]
 
@@ -1139,6 +1165,9 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             gone = release(store, op)
             if gone:
                 stats["released"].append((op["masala"], gone))
+        elif kind == "retire_sabab":
+            if retired := retire_sabab(store, op, stamp):
+                stats.setdefault("retired_sabab", []).append((op["sabab"], retired))
         elif kind == "hold":
             if not guarded:
                 guard_before, guarded = _guards(load(base)), True
@@ -1338,6 +1367,8 @@ def _say(stats: dict) -> None:
         print(f"  قيمةُ الجواب {q} = {val} (المعرّفُ نفسُه)")
     for m, tags in stats.get("released", []):
         print(f"  رُفع الحجبُ عن {m}: {' · '.join(tags)}")
+    for s, claims in stats.get("retired_sabab", []):
+        print(f"  تقاعدت دعوى السبب {s}: {'، '.join(claims)} (يبقى في claims/ ويخرج من الحزمة)")
     for v in stats.get("added_vars", []):
         print(f"  أُضيف المتغيّر {v}")
     for q in stats.get("added", []):
