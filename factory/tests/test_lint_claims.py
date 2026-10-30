@@ -1147,3 +1147,48 @@ class HeaderTest(unittest.TestCase):
             st = L.load_store(Path(tmp))
         self.assertEqual([normalize("قال ابن\nمسعود")], st[("al-mughni", 104)])
         self.assertEqual([normalize("وهو قول زيد")], st[("al-mughni", 105)])
+
+
+class ConditionValuesD238(unittest.TestCase):
+    """حارسُ D-238: قيمةُ القيد ليست من قيم متغيّره المعدود (قيدٌ لا يصدق أبداً) — يُطلق على قيمة b64 كما كانت
+    («blood» لـ«dam») بـ`eq`/`ne`/`in` وداخل `all`/`not`، ويسكت على القيمة الصحيحة وعلى المنطقيّ وعلى المحجوبة."""
+    VAR = "var:faraid.m1.najasa_type"
+
+    def build(self, conditions: dict, tags: list[str] | None = None) -> Corpus:
+        c = corpus([{"holder": "مالك", "hukm": "JAIZ", "excerpt": "قليل النجاسات وكثيرها سواء الا الدم",
+                     "conditions": conditions}])
+        c.entities[self.VAR] = {"id": self.VAR, "name_key": f"text:{self.VAR}.name", "type": "enum",
+                                "values": ["mughallatha", "mukhaffafa", "dam"]}
+        c.types[self.VAR] = "Variable"
+        c.entities["var:faraid.m1.flag"] = {"id": "var:faraid.m1.flag", "type": "bool"}
+        c.types["var:faraid.m1.flag"] = "Variable"
+        c.entities["masala:faraid.m1"]["variables"] = [self.VAR, "var:faraid.m1.flag"]
+        if tags:
+            c.entities["masala:faraid.m1"]["tags"] = tags
+        return c
+
+    def atom(self, value, op="eq") -> dict:
+        return {"var": self.VAR, "op": op, "value": value}
+
+    def test_salah_v5_value_fires(self):
+        for cond in (self.atom("blood"), self.atom("blood", "ne"), self.atom(["dam", "blood"], "in"),
+                     {"all": [self.atom("blood"), {"var": "var:faraid.m1.flag", "op": "eq", "value": True}]},
+                     {"not": self.atom("blood")}):
+            c = self.build(cond)
+            self.assertEqual([h["bad"] for h in L.condition_values(c)], [["blood"]], cond)
+            self.assertEqual(len(L.condition_values_guard(c)), 1)
+
+    def test_silent_on_valid_bool_and_held(self):
+        for cond in (self.atom("dam"), self.atom(["dam", "mukhaffafa"], "in"), {"const": True},
+                     {"var": "var:faraid.m1.flag", "op": "eq", "value": True}):
+            self.assertEqual(L.condition_values(self.build(cond)), [], cond)
+        held = self.build(self.atom("blood"), ["value_question:held"])
+        self.assertEqual(L.condition_values_guard(held), [])
+        self.assertTrue(all(h["held"] for h in L.condition_values(held)))
+
+    def test_wired_into_release_checks(self):
+        import inspect
+        from fiqhlab_factory import curate, pack, ready
+        self.assertIn('"condition_values": condition_values_guard(c)', inspect.getsource(pack.release_checks))
+        self.assertIn("condition_values_guard", inspect.getsource(curate._release_guards))
+        self.assertIn("condition_values_guard", inspect.getsource(ready))

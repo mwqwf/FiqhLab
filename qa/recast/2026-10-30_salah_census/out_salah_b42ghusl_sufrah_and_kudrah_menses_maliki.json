@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b42ghusl.sufrah_and_kudrah_menses.maliki",
+ "aqwal": [
+  {
+   "who": "مالك في رواية",
+   "madhhab": "maliki",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "timing",
+    "op": "eq",
+    "value": "in_menses_days"
+   },
+   "excerpt": "فرأت جماعة انها حيض في أيام الحيض و به قال الشافعي وأبو حنيفة و روى مثل ذلك عن مالك"
+  }
+ ]
+}
