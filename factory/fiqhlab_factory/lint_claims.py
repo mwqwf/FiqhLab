@@ -1885,6 +1885,52 @@ def scope_overreach_guard(c: Corpus, exempt: set[str] | None = None) -> list[str
             if h["claim"] not in exempt and not h["held"] and h["qawl"] not in requeued]
 
 
+# ─────────────── D-238: قيمةُ القيد ليست من قيم متغيّره المعدود (قيدٌ لا يصدق أبداً) ───────────────
+
+
+def _value_atoms(e) -> list[dict]:
+    """ذرّاتُ القيد التي تقرأ متغيّراً بقيمة (‏`eq`/`ne`/`in`)، ولو داخل `all`/`any`/`not`."""
+    if not isinstance(e, dict):
+        return []
+    if "var" in e:
+        return [e] if e.get("op") in ("eq", "ne", "in") else []
+    return [a for k in ("all", "any") for x in e.get(k) or [] for a in _value_atoms(x)] + _value_atoms(e.get("not"))
+
+
+def condition_values(c: Corpus, pack: str | None = None) -> list[dict]:
+    """كلُّ قولٍ حيٍّ يقرأ قيدُه متغيّراً معدوداً (‏`enum`) بقيمةٍ ليست من `values` — فلا يصدق القيدُ أبداً
+    (أو يصدق دائماً مع `ne`)، ولا نصَّ للقيمة يُعرض. عيبٌ بنيويٌّ حتميّ: المستخرجُ كتب في القيد مفتاحاً يقارب
+    مفتاحَ القيمة («jiha» لـ«jihah» · «blood» لـ«dam») أو قيمةً لم يكتبها في المتغيّر. ⛔ لا إعفاء: لا قراءةَ صادقةً له.
+    و`claims.check_values` يفحص قيمةَ الجواب (‏`ruling.value`) وحدها."""
+    hits: list[dict] = []
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        m = c.entities.get(mid) or {}
+        held = any(str(t).endswith(":held") for t in m.get("tags") or [])
+        seen: set[str] = set()
+        for _k, q in rows:
+            if q["id"] in seen:
+                continue
+            seen.add(q["id"])
+            for a in _value_atoms(q["ruling"].get("conditions")):
+                v = c.entities.get(a["var"]) if c.types.get(a["var"]) == "Variable" else None
+                if not v or v.get("type") != "enum":
+                    continue
+                vals = a.get("value") if a["op"] == "in" else [a.get("value")]
+                bad = [x for x in (vals if isinstance(vals, list) else [vals]) if x not in (v.get("values") or [])]
+                if bad:
+                    hits.append({"qawl": q["id"], "masala": mid, "var": a["var"], "op": a["op"], "bad": bad,
+                                 "values": list(v.get("values") or []), "held": held, "holder": q.get("holder")})
+    return hits
+
+
+def condition_values_guard(c: Corpus) -> list[str]:
+    """حارسُ البناء (D-238): «قيمةُ القيد ليست من قيم متغيّره». يُربط في `pack.release_checks` و`ready`
+    و`curate release` كحارس D-230. والمحجوبةُ تُصاد ولا تمنع (لا تُشحن)؛ وطريقُها `curate hold` حتى يُعاد ترميزُها."""
+    return [f"{h['qawl']}: «{h['holder']}» قيدُه يقرأ {h['var']} {h['op']} {h['bad']} وليست من قيمه {h['values']} — "
+            f"قيدٌ لا يصدق أبداً (‏`curate hold`، D-238)"
+            for h in condition_values(c) if not h["held"]]
+
+
 # ─────────────────────────────── التشغيل ───────────────────────────────
 
 

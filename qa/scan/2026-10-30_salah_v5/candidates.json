@@ -1,0 +1,2361 @@
+{
+ "_note": "مسحُ أشباه خطأي `salah.v5` (D-238) — حتميٌّ بلا نموذج، على دعاوى أقوال ما يُشحن وحده (‏`pack.shippable_corpus`).",
+ "pack": "salah",
+ "J1_nafy_coded_makruh_haram": [
+  {
+   "claim": "claim:325958c5121f6896",
+   "qawl": "qawl:salah.b21wudu.used_water_purification.maliki",
+   "masala": "masala:salah.b21wudu.used_water_purification",
+   "question": "ما حكم التطهر والتوضؤ بالماء المستعمل في الطهارة؟",
+   "holder": "مالك وأصحابه",
+   "madhhab": "maliki",
+   "hukm": "MAKRUH",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 21,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقوم كرهوه ولم يجيزوا التيمم مع وجوده وهو مذهب مالك وأصحابه",
+   "nafy": "ولم يجيزوا"
+  },
+  {
+   "claim": "claim:561cae7f76301f00",
+   "qawl": "qawl:salah.b174salahb.tatawwu_qabla_wa_bada_eid.hanbali",
+   "masala": "masala:salah.b174salahb.tatawwu_qabla_wa_bada_eid",
+   "question": "هل يشرع التنفل قبل صلاة العيد أو بعدها؟",
+   "holder": "أحمد والجمهور",
+   "madhhab": "hanbali",
+   "hukm": "MAKRUH",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 174,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "ذهاب الجمهور على أنه لا يتنفل لا قبلها ولا بعدها ودومروي عن علي بن أبي طالب وابن مسعود وحذيفة وجابر و به قال أحمد",
+   "nafy": "لا يتنفل"
+  },
+  {
+   "claim": "claim:56403510f4dd0a5f",
+   "qawl": "qawl:salah.b91salaha.salat_fi_biya_wa_kanais.other.3",
+   "masala": "masala:salah.b91salaha.salat_fi_biya_wa_kanais",
+   "question": "ما حكم الصلاة في البيع والكنائس؟",
+   "holder": "ابن عباس",
+   "madhhab": "other",
+   "hukm": "MAKRUH",
+   "conditions": {
+    "var": "var:salah.b91salaha.has_images",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 92,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وفرق قوم بين أن يكون فيها صور أو لا يكون وهو مذهب ابن عباس لقول عمر لا ندخل كنائسهم من أجل التماثيل",
+   "nafy": "لا يكون"
+  },
+  {
+   "claim": "claim:971ee9248bfd1368",
+   "qawl": "qawl:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar.other.2",
+   "masala": "masala:salah.b128ikhtiyar.at_tatawwu_qabla_al_faridha_wa_baadaha_fis_safar",
+   "question": "هل يشرع للمسافر التطوع بالسنن الراتبة قبل الصلاة المفروضة وبعدها في السفر؟",
+   "holder": "عبد الله بن عمر",
+   "madhhab": "other",
+   "hukm": "MAKRUH",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 131,
+   "source": "src:zad-al-maad",
+   "excerpt": "وأما ابن عمر فكان لا يتطوع قبل الفريضة ولا بعدها الا من جوف الليل مع الوتر",
+   "nafy": "لا يتطوع"
+  },
+  {
+   "claim": "claim:c7326d179ed09c9f",
+   "qawl": "qawl:salah.b66najas.istinja_rowth_azm.other.2",
+   "masala": "masala:salah.b66najas.istinja_rowth_azm",
+   "question": "هل يجوز الاستنجاء بالروث والعظم أم يكره أم يبطل؟",
+   "holder": "قوم",
+   "madhhab": "other",
+   "hukm": "MAKRUH",
+   "conditions": {
+    "var": "var:salah.b66najas.material",
+    "op": "eq",
+    "value": "rowth_azm"
+   },
+   "trust": "R1",
+   "page": 66,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "حمل ذلك على الكراهية ولم يعده الى ابطال الاستنجاء بذلك",
+   "nafy": "ولم يعده"
+  },
+  {
+   "claim": "claim:d3bdeaed618d3041",
+   "qawl": "qawl:salah.b80.lying_down_after_fajr_sunnah.maliki.2",
+   "masala": "masala:salah.b80.lying_down_after_fajr_sunnah",
+   "question": "ما حكم الاضطجاع على الشق الأيمن بعد صلاة سنة الفجر؟",
+   "holder": "مالك وغيره",
+   "madhhab": "maliki",
+   "hukm": "MAKRUH",
+   "conditions": {
+    "var": "var:salah.b80.purpose",
+    "op": "eq",
+    "value": "istinnan"
+   },
+   "trust": "R1",
+   "page": 83,
+   "source": "src:zad-al-maad",
+   "excerpt": "وتوسط فيها مالك وغيره فلم يروا بها بأسا لمن فعلها راحة وكرهوها لمن فعلها استنانا",
+   "nafy": "فلم يروا"
+  }
+ ],
+ "J2_fil_coded_wajib": [
+  {
+   "claim": "claim:0290af398a932c9e",
+   "qawl": "qawl:salah.b29wudu.wudu_from_touching_penis.zahiri",
+   "masala": "masala:salah.b29wudu.wudu_from_touching_penis",
+   "question": "هل يجب الوضوء من مس الذكر؟",
+   "holder": "داود",
+   "madhhab": "zahiri",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 30,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فمنهم من رأى الوضوء فيه كيف ماسه وهو مذهب الشافعي وأصحابه وأحمد وداود"
+  },
+  {
+   "claim": "claim:0343639f2e8cfe54",
+   "qawl": "qawl:salah.b115salaha.niyyah_al_imamah.other.2",
+   "masala": "masala:salah.b115salaha.niyyah_al_imamah",
+   "question": "هل تجب نية الإمامة على الإمام لصحة الاقتداء به؟",
+   "holder": "قوم",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b115salaha.is_wajib",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 116,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "و رأى قوم أن هذا محتمل وانه لا بد من ذلك اذا كان يحمل بعض افعال الصلاة عن المأمومين"
+  },
+  {
+   "claim": "claim:08a503c0b22b17e5",
+   "qawl": "qawl:salah.b7wudu.ghasl_albayad_bayna_aladharn_wal_udhun.shafii",
+   "masala": "masala:salah.b7wudu.ghasl_albayad_bayna_aladharn_wal_udhun",
+   "question": "هل يعد البياض الذي بين العذار والأذن من الوجه فيجب غسله في الوضوء؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 8,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقال أبو حنيفة والشافعي هو من الوجه"
+  },
+  {
+   "claim": "claim:1422469accb89214",
+   "qawl": "qawl:salah.b155salaha.sujud_as_sahw_for_mamum.other.2",
+   "masala": "masala:salah.b155salaha.sujud_as_sahw_for_mamum",
+   "question": "هل يلزم المأمومَ سجودُ السهو إذا سها خلف الإمام؟",
+   "holder": "مكحول",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 155,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وشذ مكحول فألزمة السجود فى خاصة نفسه"
+  },
+  {
+   "claim": "claim:17fffe499f532afd",
+   "qawl": "qawl:salah.b157salaha.shakk_fi_salah_al_amal_bihi.maliki",
+   "masala": "masala:salah.b157salaha.shakk_fi_salah_al_amal_bihi",
+   "question": "ما الواجب على من شك في عدد ركعات صلاته فلم يدر كم صلى؟",
+   "holder": "مالك بن أنس",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b157salaha.istinkah",
+    "op": "eq",
+    "value": false
+   },
+   "trust": "R1",
+   "page": 157,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فمالك بن أنس فانه حمل حديث أبي سعيد الخدرى على الذى لم يستنكحه الشك"
+  },
+  {
+   "claim": "claim:19e1829706db1403",
+   "qawl": "qawl:salah.b55tayammum.transferring_dust_to_limbs.shafii",
+   "masala": "masala:salah.b55tayammum.transferring_dust_to_limbs",
+   "question": "هل يجب توصيل التراب ونقله إلى أعضاء التيمم؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b55tayammum.transfer_dust_required",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 55,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "ورأى ذلك الشافعي واجباً وسبب اختلافهم الاشتراك الذى فى حرف من في قوله تعالى"
+  },
+  {
+   "claim": "claim:1f8e5f8f35eb91bf",
+   "qawl": "qawl:salah.b31wudu.wudu_mass_dhakar.other",
+   "masala": "masala:salah.b31wudu.wudu_mass_dhakar",
+   "question": "هل يجب الوضوء من مس الذكر؟",
+   "holder": "من رجح حديث بسرة أو رآه ناسخا",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 31,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فمن رجح حديث بسرة أو رآه ناسخا لحديث طلق بن على . قال بايجاب الوضوء من مس الذكر"
+  },
+  {
+   "claim": "claim:2afa489fa7b1c0e7",
+   "qawl": "qawl:salah.b77salaha.unconscious_person_prayer_necessity_time.hanafi",
+   "masala": "masala:salah.b77salaha.unconscious_person_prayer_necessity_time",
+   "question": "هل يلزَم المغمى عليه قضاء الصلاة إذا أفاق في وقت الضرورة أم يقضي ما فاته مطلقاً دون الخمس؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b77salaha.fainting_recovery_case",
+    "op": "eq",
+    "value": "make_up_less_than_five_prayers"
+   },
+   "trust": "R1",
+   "page": 78,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وعند أبى حنيفة انه يقضى الصلاة فيما دون الخمس فاذا افاق عنده من اغما مه متى ما أفاق قضى الصلاة"
+  },
+  {
+   "claim": "claim:30828fbb44977488",
+   "qawl": "qawl:salah.b77salaha.unconscious_person_prayer_necessity_time.shafii",
+   "masala": "masala:salah.b77salaha.unconscious_person_prayer_necessity_time",
+   "question": "هل يلزَم المغمى عليه قضاء الصلاة إذا أفاق في وقت الضرورة أم يقضي ما فاته مطلقاً دون الخمس؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b77salaha.fainting_recovery_case",
+    "op": "eq",
+    "value": "recovery_in_necessity_time"
+   },
+   "trust": "R1",
+   "page": 78,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فقال مالك والشافعي هو كالحائض من أهل هذه الاو قات لانه لا يقضى عندهم الصلاة التى ذهب وقتها"
+  },
+  {
+   "claim": "claim:3b8fd3e6e0d74b14",
+   "qawl": "qawl:salah.b36ghusl.iltiqa_alkhatanayn.shafii",
+   "masala": "masala:salah.b36ghusl.iltiqa_alkhatanayn",
+   "question": "هل يجب الغسل بمجرد التقاء الختانين حتى وإن لم يحصل إنزال؟",
+   "holder": "الشافعي وأصحابه",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 36,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وعليه أكثر فقهاء الامصار مالك وأصحابه والشافعي وأصحابه وجماعة من أهل الظاهر"
+  },
+  {
+   "claim": "claim:3d0c95535aec302e",
+   "qawl": "qawl:salah.b105salaha.itidal_in_ruku.other.2",
+   "masala": "masala:salah.b105salaha.itidal_in_ruku",
+   "question": "هل الاعتدال من الركوع وفي الركوع واجب في الصلاة؟",
+   "holder": "أصحاب مالك",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 105,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "واختلف أصحاب مالك هل ظاهر مذهبه يقتضي أن يكون سنة أو واجبا اذ لم ينقل عنه نص في ذلك"
+  },
+  {
+   "claim": "claim:42b646aed3750720",
+   "qawl": "qawl:salah.b69salaha.wujub_al_salah_al_ijmali.other",
+   "masala": "masala:salah.b69salaha.wujub_al_salah_al_ijmali",
+   "question": "ما حكم وجوب أصل الصلاة؟",
+   "holder": "إجماع",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 70,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "أما وجوبها فثابت من الكتاب والسنة والاجماع وشهرة ذلك تغنى عن تكلف القول فيه"
+  },
+  {
+   "claim": "claim:45b1715fa9968553",
+   "qawl": "qawl:salah.b79salaha.purgation_time_obligating_both_prayers.shafii",
+   "masala": "masala:salah.b79salaha.purgation_time_obligating_both_prayers",
+   "question": "هل تجب صلاة الظهر مع العصر على من طهرت من الحيض قبل غروب الشمس؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b79salaha.remaining_time",
+    "op": "eq",
+    "value": "one_to_four_rakahs"
+   },
+   "trust": "R1",
+   "page": 79,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وعند الشافعي ان بقي ركعة للغروب فصلاتان معاً كما قلنا أو تكبيرة على القول الثاني له"
+  },
+  {
+   "claim": "claim:468a6edf5a1ffbcc",
+   "qawl": "qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.hanbali",
+   "masala": "masala:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj",
+   "question": "هل يلزم المسافر إتمام الصلاة الرباعية إذا تزوج في البلدة التي نزل بها؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b128ikhtiyar.musaafir_tazawwaja",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 130,
+   "source": "src:zad-al-maad",
+   "excerpt": "وقد نص أحمد وابن عباس قبله أن المسافر اذا تزوج لزمه الاتمام"
+  },
+  {
+   "claim": "claim:48593848d283eb19",
+   "qawl": "qawl:salah.b79salaha.purgation_time_obligating_both_prayers.maliki.2",
+   "masala": "masala:salah.b79salaha.purgation_time_obligating_both_prayers",
+   "question": "هل تجب صلاة الظهر مع العصر على من طهرت من الحيض قبل غروب الشمس؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b79salaha.remaining_time",
+    "op": "eq",
+    "value": "five_rakahs_or_more"
+   },
+   "trust": "R1",
+   "page": 79,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وان بقي خمس ركعات فصلاتان معاً"
+  },
+  {
+   "claim": "claim:48f8033ee2c94951",
+   "qawl": "qawl:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah.maliki",
+   "masala": "masala:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah",
+   "question": "كيف يتصرف المصلي عند الشك في عدد الركعات، هل يبني على اليقين أم يتحرى أم يستأنف الصلاة؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 75,
+   "source": "src:zad-al-maad",
+   "excerpt": "احداهما أنه يبنى على اليقين مطلقا وهو مذهب الشافعي ومالك"
+  },
+  {
+   "claim": "claim:4a1e49cd1bf681fa",
+   "qawl": "qawl:salah.b27wudu.naqd_alwudu_bilnaum.shafii",
+   "masala": "masala:salah.b27wudu.naqd_alwudu_bilnaum",
+   "question": "هل يجب الوضوءُ من النوم؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b27wudu.haiat_alnaum",
+    "op": "ne",
+    "value": "jalis"
+   },
+   "trust": "R1",
+   "page": 28,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وأما الشافعي فقال على كل نائم كيف ما نام الوضوء الامن نام جالسا"
+  },
+  {
+   "claim": "claim:4cfd259c4ded104c",
+   "qawl": "qawl:salah.b80.lying_down_after_fajr_sunnah.zahiri",
+   "masala": "masala:salah.b80.lying_down_after_fajr_sunnah",
+   "question": "ما حكم الاضطجاع على الشق الأيمن بعد صلاة سنة الفجر؟",
+   "holder": "جماعة من أهل الظاهر كابن حزم ومن وافقه",
+   "madhhab": "zahiri",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 83,
+   "source": "src:zad-al-maad",
+   "excerpt": "فأوجبها جماعة من أهل الظاهر وأبطلو الصلاة بتركها كابن حزم ومن وافقه"
+  },
+  {
+   "claim": "claim:4d136227831ac4d5",
+   "qawl": "qawl:salah.b157salaha.shakk_fi_salah_al_amal_bihi.hanafi",
+   "masala": "masala:salah.b157salaha.shakk_fi_salah_al_amal_bihi",
+   "question": "ما الواجب على من شك في عدد ركعات صلاته فلم يدر كم صلى؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b157salaha.wujud_zann_ghalib",
+    "op": "eq",
+    "value": false
+   },
+   "trust": "R1",
+   "page": 157,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فابو حنيفة فانه قال ان حديث أبي سعيد انما هو حكم من لم يكن عنده ظن غالب يعمل عليه"
+  },
+  {
+   "claim": "claim:4fee14170bb3fa20",
+   "qawl": "qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.maliki",
+   "masala": "masala:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj",
+   "question": "هل يلزم المسافر إتمام الصلاة الرباعية إذا تزوج في البلدة التي نزل بها؟",
+   "holder": "مالك وأصحابه",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b128ikhtiyar.musaafir_tazawwaja",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 130,
+   "source": "src:zad-al-maad",
+   "excerpt": "وهذا قول أبي حنيفة رحمه الله ومالك وأصحابهما"
+  },
+  {
+   "claim": "claim:5176f1ed7a0b944e",
+   "qawl": "qawl:salah.b7wudu.ghasl_albayad_bayna_aladharn_wal_udhun.hanafi",
+   "masala": "masala:salah.b7wudu.ghasl_albayad_bayna_aladharn_wal_udhun",
+   "question": "هل يعد البياض الذي بين العذار والأذن من الوجه فيجب غسله في الوضوء؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 8,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقال أبو حنيفة والشافعي هو من الوجه"
+  },
+  {
+   "claim": "claim:56c3859830d1404b",
+   "qawl": "qawl:salah.b27wudu.naqd_alwudu_bilnaum.maliki",
+   "masala": "masala:salah.b27wudu.naqd_alwudu_bilnaum",
+   "question": "هل يجب الوضوءُ من النوم؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "any": [
+     {
+      "var": "var:salah.b27wudu.haiat_alnaum",
+      "op": "in",
+      "value": [
+       "mudtaji",
+       "sajid"
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "var:salah.b27wudu.haiat_alnaum",
+        "op": "eq",
+        "value": "jalis"
+       },
+       {
+        "var": "var:salah.b27wudu.naum_kathir",
+        "op": "eq",
+        "value": true
+       }
+      ]
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 28,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فقال مالك من نام مضطجعا أو ساجدا فعليه الوضوء طويلا كان النوم أو قصيرا ومن نام جالسا فلا وضوء عليه الا أن يطول ذلك به"
+  },
+  {
+   "claim": "claim:59262795a8f71013",
+   "qawl": "qawl:salah.b29wudu.wudu_from_touching_women.shafii",
+   "masala": "masala:salah.b29wudu.wudu_from_touching_women",
+   "question": "هل يجب الوضوء من لمس النساء باليد أو بغيرها من الأعضاء؟",
+   "holder": "الشافعي وأصحابه",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 29,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فذهب قوم الى أن من لمس امرأَة بيده مفضيا اليها ليس بينها و بينه حجاب ولا ستر فعليه الوضوء وكذلك من قبلها لان القبلة عندهم لمس ما وسواء التذ أم لم يتلذ و بهذا القول قال الشافعى وأصحابه"
+  },
+  {
+   "claim": "claim:5a98969dea025c86",
+   "qawl": "qawl:salah.b149salaha.sujud_sahw_follow_imam.other.2",
+   "masala": "masala:salah.b149salaha.sujud_sahw_follow_imam",
+   "question": "هل يلزم المأمومَ اتّباعُ إمامه في سجود السهو؟",
+   "holder": "قوم",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 149,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقوم لم يعتبر وفي ذلك فمن لم يعتبر ذلك فصيراً الى عموم قوله عليه السلام : انما جعل الامام ليؤتم به"
+  },
+  {
+   "claim": "claim:6988a99c0d6acec5",
+   "qawl": "qawl:salah.b13wudu.tartib_al_wudu_al_mafrud.other.3",
+   "masala": "masala:salah.b13wudu.tartib_al_wudu_al_mafrud",
+   "question": "هل يجب ترتيب أفعال الوضوء المفروضة على نسق الآية؟",
+   "holder": "أبو عبيد",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 13,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وبه قال الشافعى وأحمد وأبو عبيد"
+  },
+  {
+   "claim": "claim:6dea3f2b293e1255",
+   "qawl": "qawl:salah.b9wudu.fardiyyat_masah_al_ras.other",
+   "masala": "masala:salah.b9wudu.fardiyyat_masah_al_ras",
+   "question": "هل مسح الرأس فرض من فروض الوضوء؟",
+   "holder": "العلماء",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 9,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "اتفق العلماء على أن مسح الرأس من فروض الوضوء"
+  },
+  {
+   "claim": "claim:6f3b1c354e86882a",
+   "qawl": "qawl:salah.b27wudu.naqd_alwudu_bilnaum.hanafi",
+   "masala": "masala:salah.b27wudu.naqd_alwudu_bilnaum",
+   "question": "هل يجب الوضوءُ من النوم؟",
+   "holder": "أبو حنيفة وأصحابه",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b27wudu.haiat_alnaum",
+    "op": "eq",
+    "value": "mudtaji"
+   },
+   "trust": "R1",
+   "page": 28,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقال أبو حنيفة وأصحابه لا وضوء الا على من نام مضطجعا"
+  },
+  {
+   "claim": "claim:71b6bbe3557c7b25",
+   "qawl": "qawl:salah.b101salaha.wujub_tashahhud.hanbali",
+   "masala": "masala:salah.b101salaha.wujub_tashahhud",
+   "question": "هل التشهد في الصلاة واجب أو غير واجب؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 101,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهبت طائفة الى وجوبه وبه قال الشافعي وأحمد وداود"
+  },
+  {
+   "claim": "claim:73aaa13ecd2aec85",
+   "qawl": "qawl:salah.b36ghusl.mani_ladhdha_condition.shafii",
+   "masala": "masala:salah.b36ghusl.mani_ladhdha_condition",
+   "question": "هل يوجب خروجُ المنيّ الطُّهرَ؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 37,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهب الشافعي الى ان نفس خروجه هو الموجب للطهر سواء خرج بلذة أو بغير لذة"
+  },
+  {
+   "claim": "claim:776ec0179569d9a4",
+   "qawl": "qawl:salah.b33wudu.wudu_junub_sleep.other",
+   "masala": "masala:salah.b33wudu.wudu_junub_sleep",
+   "question": "هل يجب الوضوء على الجنب إذا أراد النوم أم يستحب؟",
+   "holder": "",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 33,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وجو به لثبوت ذلك عن النبي صلى الله عليه وسلم من حديث عمر انه ذكر لرسول الله صلى الله عليه وسلم انه تصيبه جنابة من الليل فقال له رسول الله صلى الله عليه وسلم: توضأ واغسل ذكرك ثم نم"
+  },
+  {
+   "claim": "claim:7aefee7f422d3778",
+   "qawl": "qawl:salah.b29wudu.wudu_from_touching_women.maliki",
+   "masala": "masala:salah.b29wudu.wudu_from_touching_women",
+   "question": "هل يجب الوضوء من لمس النساء باليد أو بغيرها من الأعضاء؟",
+   "holder": "مالك وجمهور أصحابه",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "any": [
+     {
+      "var": "var:salah.b29wudu.pleasure",
+      "op": "eq",
+      "value": true
+     },
+     {
+      "var": "var:salah.b29wudu.touch_type",
+      "op": "eq",
+      "value": "kiss"
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 29,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهب آخرون الى ايجاب الوضوء من اللمس اذا قارنته اللذة أو قصد اللذة فى تفصيل لهم فى ذلك وقع بمائل أو بغير حائل بأى عضو اتفق ما عدى القبلة فانهم لم يشترطوا اللذة فى ذلك وهو مذهب مالك"
+  },
+  {
+   "claim": "claim:7b72f7810abb701c",
+   "qawl": "qawl:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah.hanafi.3",
+   "masala": "masala:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah",
+   "question": "كيف يتصرف المصلي عند الشك في عدد الركعات، هل يبني على اليقين أم يتحرى أم يستأنف الصلاة؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b72ikhtiyar.occurrence",
+      "op": "eq",
+      "value": "frequent"
+     },
+     {
+      "var": "var:salah.b72ikhtiyar.has_predominant_thought",
+      "op": "eq",
+      "value": false
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 75,
+   "source": "src:zad-al-maad",
+   "excerpt": "وان لم يكن له ظن بنى على اليقين"
+  },
+  {
+   "claim": "claim:808fbfe054efb6ed",
+   "qawl": "qawl:salah.b101salaha.wujub_tashahhud.zahiri",
+   "masala": "masala:salah.b101salaha.wujub_tashahhud",
+   "question": "هل التشهد في الصلاة واجب أو غير واجب؟",
+   "holder": "داود",
+   "madhhab": "zahiri",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 101,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهبت طائفة الى وجوبه وبه قال الشافعي وأحمد وداود"
+  },
+  {
+   "claim": "claim:826560e969b21899",
+   "qawl": "qawl:salah.b36ghusl.iltiqa_alkhatanayn.zahiri",
+   "masala": "masala:salah.b36ghusl.iltiqa_alkhatanayn",
+   "question": "هل يجب الغسل بمجرد التقاء الختانين حتى وإن لم يحصل إنزال؟",
+   "holder": "قوم من أهل الظاهر",
+   "madhhab": "zahiri",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b36ghusl.ejaculation",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 36,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهب قوم من أهل الظاهر الى ايجاب الطهر مع الانزال فقط"
+  },
+  {
+   "claim": "claim:82850e8a0ea35acc",
+   "qawl": "qawl:salah.b164salahb.hukm_tahiyyat_al_masjid.zahiri",
+   "masala": "masala:salah.b164salahb.hukm_tahiyyat_al_masjid",
+   "question": "هل صلاة ركعتين عند دخول المسجد واجبة أم مندوبة؟",
+   "holder": "أهل الظاهر",
+   "madhhab": "zahiri",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 165,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "في ركعتي دخول المسجد والجمهور على أن ركعتي دخول المسجد مندوب اليها من غير ايجاب وذهب أهل الظاهر الى وجوبها"
+  },
+  {
+   "claim": "claim:86436ff1f3ea10bf",
+   "qawl": "qawl:salah.b101salaha.wujub_tashahhud.shafii",
+   "masala": "masala:salah.b101salaha.wujub_tashahhud",
+   "question": "هل التشهد في الصلاة واجب أو غير واجب؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 101,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهبت طائفة الى وجوبه وبه قال الشافعي وأحمد وداود"
+  },
+  {
+   "claim": "claim:875946941683fa0c",
+   "qawl": "qawl:salah.b9wudu.ijza_al_ghasla_al_wahida.other",
+   "masala": "masala:salah.b9wudu.ijza_al_ghasla_al_wahida",
+   "question": "هل تجزئ الغسلة الواحدة في تطهير الأعضاء المغسولة إذا أسبغت؟",
+   "holder": "العلماء",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b9wudu.isbagh",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 9,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "اتفق العلماء على أن الواجب من طهارة الأعضاء المغسولة هو مرة كذا اذا أسبغ"
+  },
+  {
+   "claim": "claim:88162e3771d27085",
+   "qawl": "qawl:salah.b143salaha.tartib_qada_al_mansiyyat.hanafi",
+   "masala": "masala:salah.b143salaha.tartib_qada_al_mansiyyat",
+   "question": "هل يجب الترتيب في قضاء الصلوات المنسية بين بعضها ومع الصلاة الحاضرة؟",
+   "holder": "أبو حنيفه والثوري",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b143salaha.missed_count",
+      "op": "le",
+      "value": 5
+     },
+     {
+      "var": "var:salah.b143salaha.present_time_status",
+      "op": "eq",
+      "value": "spacious"
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 144,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وبمثل ذلك قال أبو حنيفه وانثورى الاانهم رأوا الترتيب واجماع اتساع وقت الحاضرة"
+  },
+  {
+   "claim": "claim:88ed5c13f4f3fb62",
+   "qawl": "qawl:salah.b71salaha.tark_al_salah_amdan.hanafi",
+   "masala": "masala:salah.b71salaha.tark_al_salah_amdan",
+   "question": "ما حكم من ترك الصلاة عمداً مع الإقرار بفرضيتها ولا يقتلها جحوداً؟",
+   "holder": "أبو حنيفة وأصحابه",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 71,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وأبو حنيفة وأصحابه وأهل الظاهر ممن رأى حبسه وتعزيره حتى يصلي"
+  },
+  {
+   "claim": "claim:8a739b5542dcf56d",
+   "qawl": "qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.other",
+   "masala": "masala:salah.b128.itmam_al_musafir_iza_tazawwaj",
+   "question": "هل يلزم المسافر إتمام الصلاة الرباعية إذا تزوج أو كان له زوجة في البلدة التي قدم إليها؟",
+   "holder": "ابن عباس",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b128.marries_in_travel_town",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 130,
+   "source": "src:zad-al-maad",
+   "excerpt": "وقد نص أحمد وابن عباس قبله أن المسافر اذا تزوج لزمه الاتمام وهذا قول أبي حنيفة رحمه الله ومالك وأصحابهما"
+  },
+  {
+   "claim": "claim:902cef22be319465",
+   "qawl": "qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.hanbali",
+   "masala": "masala:salah.b128.itmam_al_musafir_iza_tazawwaj",
+   "question": "هل يلزم المسافر إتمام الصلاة الرباعية إذا تزوج أو كان له زوجة في البلدة التي قدم إليها؟",
+   "holder": "أحمد بن حنبل",
+   "madhhab": "hanbali",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b128.marries_in_travel_town",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 130,
+   "source": "src:zad-al-maad",
+   "excerpt": "وقد نص أحمد وابن عباس قبله أن المسافر اذا تزوج لزمه الاتمام وهذا قول أبي حنيفة رحمه الله ومالك وأصحابهما"
+  },
+  {
+   "claim": "claim:92917de8f24b5500",
+   "qawl": "qawl:salah.b157salaha.shakk_fi_salah_al_amal_bihi.hanafi.2",
+   "masala": "masala:salah.b157salaha.shakk_fi_salah_al_amal_bihi",
+   "question": "ما الواجب على من شك في عدد ركعات صلاته فلم يدر كم صلى؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b157salaha.wujud_zann_ghalib",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 157,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وحديث ابن مسعود على الذى عنده ظن غالب واسقط حكم حديث أبى هريرة"
+  },
+  {
+   "claim": "claim:93a549384387e163",
+   "qawl": "qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.maliki",
+   "masala": "masala:salah.b128.itmam_al_musafir_iza_tazawwaj",
+   "question": "هل يلزم المسافر إتمام الصلاة الرباعية إذا تزوج أو كان له زوجة في البلدة التي قدم إليها؟",
+   "holder": "مالك وأصحابه",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b128.marries_in_travel_town",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 130,
+   "source": "src:zad-al-maad",
+   "excerpt": "وقد نص أحمد وابن عباس قبله أن المسافر اذا تزوج لزمه الاتمام وهذا قول أبي حنيفة رحمه الله ومالك وأصحابهما"
+  },
+  {
+   "claim": "claim:9812e9dbac7de237",
+   "qawl": "qawl:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah.shafii",
+   "masala": "masala:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah",
+   "question": "كيف يتصرف المصلي عند الشك في عدد الركعات، هل يبني على اليقين أم يتحرى أم يستأنف الصلاة؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 75,
+   "source": "src:zad-al-maad",
+   "excerpt": "احداهما أنه يبنى على اليقين مطلقا وهو مذهب الشافعي ومالك"
+  },
+  {
+   "claim": "claim:9c53021a0b5da4c6",
+   "qawl": "qawl:salah.b87salaha.adhan_and_iqama_for_women.other.2",
+   "masala": "masala:salah.b87salaha.adhan_and_iqama_for_women",
+   "question": "هل يشرع للنساء الأذان والإقامة أو أحدهما؟",
+   "holder": "إسحاق",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 87,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقال اسحاق ان عليهن الاذان والاقامة"
+  },
+  {
+   "claim": "claim:9d33a1d79d2e0c51",
+   "qawl": "qawl:salah.b87salaha.qibla_ain_or_jiha.other.2",
+   "masala": "masala:salah.b87salaha.qibla_ain_or_jiha",
+   "question": "هل الفرض على من غابت عنه الكعبة استقبال عينها أم جهتها؟",
+   "holder": "آخرون",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b87salaha.target",
+    "op": "eq",
+    "value": "jiha"
+   },
+   "trust": "R1",
+   "page": 87,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهب آخرون الى انه الجهة * والسبب فى اختلافهم"
+  },
+  {
+   "claim": "claim:9d60367160808a2f",
+   "qawl": "qawl:salah.b36ghusl.ghusl_woman_ihthilam.other",
+   "masala": "masala:salah.b36ghusl.ghusl_woman_ihthilam",
+   "question": "هل يجب الغسل على المرأة إذا احتلمت ورأت المني؟",
+   "holder": "الجمهور",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b36ghusl.saw_fluid",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 36,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وانما اتفق الجمهور على مساواة المرأة فى الاحتلام للرجل لحديث أم سلمة الثابت انها قالت يارسول الله المرأة ترى في المنام مثل ما يرى الرجل هل عليها غسل قال : نعم اذا رأت الماء"
+  },
+  {
+   "claim": "claim:9ddb986e94c80989",
+   "qawl": "qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.other",
+   "masala": "masala:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj",
+   "question": "هل يلزم المسافر إتمام الصلاة الرباعية إذا تزوج في البلدة التي نزل بها؟",
+   "holder": "ابن عباس",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b128ikhtiyar.musaafir_tazawwaja",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 130,
+   "source": "src:zad-al-maad",
+   "excerpt": "وقد نص أحمد وابن عباس قبله أن المسافر اذا تزوج لزمه الاتمام"
+  },
+  {
+   "claim": "claim:a1060c57565a4ba3",
+   "qawl": "qawl:salah.b27wudu.khuruj_alhadath_marad.shafii",
+   "masala": "masala:salah.b27wudu.khuruj_alhadath_marad",
+   "question": "هل يوجب الوضوءَ الحدثُ الخارجُ على جهة المرض كالمستحاضة وسلس البول؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b27wudu.khuruj_ala_marad",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 27,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وانما اتفق الشافعى وأبو حنيفة على ايجاب الوضوء من الاحداث المتفق عليها وان خرجت على جهة المرض"
+  },
+  {
+   "claim": "claim:a4e88d948b828011",
+   "qawl": "qawl:salah.b153salaha.cause_of_forgetfulness_prostration.zahiri",
+   "masala": "masala:salah.b153salaha.cause_of_forgetfulness_prostration",
+   "question": "متى يجب سجود السهو؟",
+   "holder": "أهل الظاهر",
+   "madhhab": "zahiri",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 153,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقيل للسهو نفسه وبه قال أهل الظاهر والشافعي"
+  },
+  {
+   "claim": "claim:a5f8244a793fcc4e",
+   "qawl": "qawl:salah.b64najas.ghasl_al_dhakar_min_al_madhy.other",
+   "masala": "masala:salah.b64najas.ghasl_al_dhakar_min_al_madhy",
+   "question": "هل يجب غسل الذكر كله عند خروج المذي أم موضع الأذى فقط؟",
+   "holder": "من رأى الأخذ بأواخر الأسماء",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b64najas.washed_part",
+    "op": "eq",
+    "value": "entire_dhakar"
+   },
+   "trust": "R1",
+   "page": 65,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فمن رأى انه بأواخرها أعنى بأكثر ما ينطلق عليه الاسم قال يغسل الذكر كله"
+  },
+  {
+   "claim": "claim:a9b266cbc6cb5913",
+   "qawl": "qawl:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah.hanbali",
+   "masala": "masala:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah",
+   "question": "كيف يتصرف المصلي عند الشك في عدد الركعات، هل يبني على اليقين أم يتحرى أم يستأنف الصلاة؟",
+   "holder": "أحمد بن حنبل",
+   "madhhab": "hanbali",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b72ikhtiyar.has_predominant_thought",
+    "op": "eq",
+    "value": false
+   },
+   "trust": "R1",
+   "page": 75,
+   "source": "src:zad-al-maad",
+   "excerpt": "فمن رجع الى اليقين ألغى الشك وسجد سجدتي السهو قبل السلام"
+  },
+  {
+   "claim": "claim:b18edcaf8f704c2d",
+   "qawl": "qawl:salah.b100ikhtiyar.insat_lilkhutbah.other",
+   "masala": "masala:salah.b100ikhtiyar.insat_lilkhutbah",
+   "question": "هل يجب الإنصات لخطبة الجمعة على من سمعها؟",
+   "holder": "ابن القيّم (زاد المعاد)",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 101,
+   "source": "src:zad-al-maad",
+   "excerpt": "الانصات للخطبة اذا سمعها وجوبا في أصح القولين فان تركه كان لاغيا"
+  },
+  {
+   "claim": "claim:b4ea2690358daa44",
+   "qawl": "qawl:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah.hanafi",
+   "masala": "masala:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah",
+   "question": "كيف يتصرف المصلي عند الشك في عدد الركعات، هل يبني على اليقين أم يتحرى أم يستأنف الصلاة؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b72ikhtiyar.occurrence",
+    "op": "eq",
+    "value": "first_time"
+   },
+   "trust": "R1",
+   "page": 75,
+   "source": "src:zad-al-maad",
+   "excerpt": "وقال أبو حنيفة رحمه الله في الشك اذا كان أول ما عرض له استأنف الصلاة"
+  },
+  {
+   "claim": "claim:b7f1515c7f903449",
+   "qawl": "qawl:salah.b71salaha.tark_al_salah_amdan.zahiri",
+   "masala": "masala:salah.b71salaha.tark_al_salah_amdan",
+   "question": "ما حكم من ترك الصلاة عمداً مع الإقرار بفرضيتها ولا يقتلها جحوداً؟",
+   "holder": "أهل الظاهر",
+   "madhhab": "zahiri",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 71,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وأبو حنيفة وأصحابه وأهل الظاهر ممن رأى حبسه وتعزيره حتى يصلي"
+  },
+  {
+   "claim": "claim:bbf161e7158dcc26",
+   "qawl": "qawl:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah.hanafi.2",
+   "masala": "masala:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah",
+   "question": "كيف يتصرف المصلي عند الشك في عدد الركعات، هل يبني على اليقين أم يتحرى أم يستأنف الصلاة؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b72ikhtiyar.occurrence",
+      "op": "eq",
+      "value": "frequent"
+     },
+     {
+      "var": "var:salah.b72ikhtiyar.has_predominant_thought",
+      "op": "eq",
+      "value": true
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 75,
+   "source": "src:zad-al-maad",
+   "excerpt": "فان عرض له كثيراً فان كان له ظن غالب بنى عليه"
+  },
+  {
+   "claim": "claim:bc523b83775aed21",
+   "qawl": "qawl:salah.b29wudu.wudu_from_touching_penis.hanbali",
+   "masala": "masala:salah.b29wudu.wudu_from_touching_penis",
+   "question": "هل يجب الوضوء من مس الذكر؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 30,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فمنهم من رأى الوضوء فيه كيف ماسه وهو مذهب الشافعي وأصحابه وأحمد وداود"
+  },
+  {
+   "claim": "claim:bd7b5211edfd9c56",
+   "qawl": "qawl:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj.hanafi",
+   "masala": "masala:salah.b128ikhtiyar.itmam_al_musaafir_biz_zawaj",
+   "question": "هل يلزم المسافر إتمام الصلاة الرباعية إذا تزوج في البلدة التي نزل بها؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b128ikhtiyar.musaafir_tazawwaja",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 130,
+   "source": "src:zad-al-maad",
+   "excerpt": "وهذا قول أبي حنيفة رحمه الله ومالك وأصحابهما"
+  },
+  {
+   "claim": "claim:be6d03d203eaee9c",
+   "qawl": "qawl:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah.hanbali.2",
+   "masala": "masala:salah.b72ikhtiyar.hukm_al_shakk_fi_al_salah",
+   "question": "كيف يتصرف المصلي عند الشك في عدد الركعات، هل يبني على اليقين أم يتحرى أم يستأنف الصلاة؟",
+   "holder": "أحمد بن حنبل",
+   "madhhab": "hanbali",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b72ikhtiyar.has_predominant_thought",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 75,
+   "source": "src:zad-al-maad",
+   "excerpt": "واذا رجع الى التحرى وهو أكثر الوهم سجد سجدتي السهو بعد السلام"
+  },
+  {
+   "claim": "claim:c069886a1af8f7f4",
+   "qawl": "qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.hanafi",
+   "masala": "masala:salah.b128.itmam_al_musafir_iza_tazawwaj",
+   "question": "هل يلزم المسافر إتمام الصلاة الرباعية إذا تزوج أو كان له زوجة في البلدة التي قدم إليها؟",
+   "holder": "أبو حنيفة وأصحابه",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b128.marries_in_travel_town",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 130,
+   "source": "src:zad-al-maad",
+   "excerpt": "وقد نص أحمد وابن عباس قبله أن المسافر اذا تزوج لزمه الاتمام وهذا قول أبي حنيفة رحمه الله ومالك وأصحابهما"
+  },
+  {
+   "claim": "claim:c086d1e45198a60e",
+   "qawl": "qawl:salah.b27wudu.khuruj_alhadath_marad.hanafi",
+   "masala": "masala:salah.b27wudu.khuruj_alhadath_marad",
+   "question": "هل يوجب الوضوءَ الحدثُ الخارجُ على جهة المرض كالمستحاضة وسلس البول؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b27wudu.khuruj_ala_marad",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 27,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وانما اتفق الشافعى وأبو حنيفة على ايجاب الوضوء من الاحداث المتفق عليها وان خرجت على جهة المرض"
+  },
+  {
+   "claim": "claim:c291cfd00a551376",
+   "qawl": "qawl:salah.b157salaha.shakk_fi_salah_al_amal_bihi.other",
+   "masala": "masala:salah.b157salaha.shakk_fi_salah_al_amal_bihi",
+   "question": "ما الواجب على من شك في عدد ركعات صلاته فلم يدر كم صلى؟",
+   "holder": "الذين قالوا إنما عليه السجود فقط",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 157,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فالذين قالوا انما عليه السجود فقط وذلك ان هؤلاء رجحوا حديث أبى هريرة وأسقطوا حديث أبي سعيد وابن مسعود"
+  },
+  {
+   "claim": "claim:c611ff589591bb08",
+   "qawl": "qawl:salah.b13wudu.tartib_al_wudu_al_mafrud.hanbali",
+   "masala": "masala:salah.b13wudu.tartib_al_wudu_al_mafrud",
+   "question": "هل يجب ترتيب أفعال الوضوء المفروضة على نسق الآية؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 13,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وبه قال الشافعى وأحمد وأبو عبيد"
+  },
+  {
+   "claim": "claim:cd08b2f83563dbe9",
+   "qawl": "qawl:salah.b149salaha.sujud_sahw_follow_imam.other",
+   "masala": "masala:salah.b149salaha.sujud_sahw_follow_imam",
+   "question": "هل يلزم المأمومَ اتّباعُ إمامه في سجود السهو؟",
+   "holder": "قوم",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b149salaha.sujud_sahw_follow_imam.caught_rakah",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 149,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فان قوماً اعتبر وا فى ذلك الركعة أعنى أن يدرك من الصلاة معه ركعة"
+  },
+  {
+   "claim": "claim:cd177d82e6f57200",
+   "qawl": "qawl:salah.b64najas.ghasl_al_dhakar_min_al_madhy.other.2",
+   "masala": "masala:salah.b64najas.ghasl_al_dhakar_min_al_madhy",
+   "question": "هل يجب غسل الذكر كله عند خروج المذي أم موضع الأذى فقط؟",
+   "holder": "من رأى الأخذ بأقل ما ينطلق عليه الاسم",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b64najas.washed_part",
+    "op": "eq",
+    "value": "affected_part_only"
+   },
+   "trust": "R1",
+   "page": 65,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "ومن رأى الاخذ بأقل ما ينطلق عليه قال انما يغسل موضع الاذى فقط وقيا ساحلى البول والمذى"
+  },
+  {
+   "claim": "claim:d19a17237bb64629",
+   "qawl": "qawl:salah.b145salaha.takbirat_al_idrak_rakih.other",
+   "masala": "masala:salah.b145salaha.takbirat_al_idrak_rakih",
+   "question": "ما يجزئ من التكبير لمن دخل الصلاة والإمام راكع؟",
+   "holder": "قوم",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 146,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "والاختيار عندهم تكبيرتان وقال قوم لابد من تكبيرتين"
+  },
+  {
+   "claim": "claim:d4c614ca14440250",
+   "qawl": "qawl:salah.b157salaha.shakk_fi_salah_al_amal_bihi.maliki.2",
+   "masala": "masala:salah.b157salaha.shakk_fi_salah_al_amal_bihi",
+   "question": "ما الواجب على من شك في عدد ركعات صلاته فلم يدر كم صلى؟",
+   "holder": "مالك بن أنس",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b157salaha.istinkah",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 157,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وحمل ح-ديث أبى هريرة على الذى يغلب عليه الشك و يستنكحه وذلك من باب الجمع"
+  },
+  {
+   "claim": "claim:d7f69dfa458ff604",
+   "qawl": "qawl:salah.b29wudu.wudu_from_touching_penis.shafii",
+   "masala": "masala:salah.b29wudu.wudu_from_touching_penis",
+   "question": "هل يجب الوضوء من مس الذكر؟",
+   "holder": "الشافعي وأصحابه",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 30,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فمنهم من رأى الوضوء فيه كيف ماسه وهو مذهب الشافعي وأصحابه وأحمد وداود"
+  },
+  {
+   "claim": "claim:dca1718145c8bcb8",
+   "qawl": "qawl:salah.b77salaha.unconscious_person_prayer_necessity_time.maliki",
+   "masala": "masala:salah.b77salaha.unconscious_person_prayer_necessity_time",
+   "question": "هل يلزَم المغمى عليه قضاء الصلاة إذا أفاق في وقت الضرورة أم يقضي ما فاته مطلقاً دون الخمس؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b77salaha.fainting_recovery_case",
+    "op": "eq",
+    "value": "recovery_in_necessity_time"
+   },
+   "trust": "R1",
+   "page": 78,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فقال مالك والشافعي هو كالحائض من أهل هذه الاو قات لانه لا يقضى عندهم الصلاة التى ذهب وقتها"
+  },
+  {
+   "claim": "claim:e5c271b71decb41f",
+   "qawl": "qawl:salah.b101salaha.wujub_taslim_from_salah.other",
+   "masala": "masala:salah.b101salaha.wujub_taslim_from_salah",
+   "question": "هل التسليم واجب للخروج والتفرغ من الصلاة؟",
+   "holder": "الجمهور",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 102,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "اختلفوا في التسليم من الصلاة فقال الجمهور بوجوبه"
+  },
+  {
+   "claim": "claim:efa3820b03218316",
+   "qawl": "qawl:salah.b36ghusl.mani_ladhdha_condition.maliki",
+   "masala": "masala:salah.b36ghusl.mani_ladhdha_condition",
+   "question": "هل يوجب خروجُ المنيّ الطُّهرَ؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b36ghusl.with_pleasure",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 37,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فذهب مالك الى اعتبار اللذة في ذلك"
+  },
+  {
+   "claim": "claim:f292c01b8a49a6dd",
+   "qawl": "qawl:salah.b143salaha.qada_salah_mughma_alayh.other.3",
+   "masala": "masala:salah.b143salaha.qada_salah_mughma_alayh",
+   "question": "هل يجب القضاء على المغمى عليه إذا خرج وقت الصلاة؟",
+   "holder": "قوم",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b143salaha.missed_prayers_count",
+    "op": "le",
+    "value": 5
+   },
+   "trust": "R1",
+   "page": 144,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "ومن هؤلاء ممن اشترط القضاء فى عدد معلوم وقالوا يقضى فى الخمس فما دونها"
+  },
+  {
+   "claim": "claim:f765715e00a22502",
+   "qawl": "qawl:salah.b125salaha.wujub_aljumua_ala_almusafir.zahiri",
+   "masala": "masala:salah.b125salaha.wujub_aljumua_ala_almusafir",
+   "question": "هل تجب صلاة الجمعة على المسافر أم لا؟",
+   "holder": "أهل الظاهر",
+   "madhhab": "zahiri",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 125,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وخالف في ذلك اهل الظاهر لايجابهم الجمعة على المسافر"
+  },
+  {
+   "claim": "claim:f9f82490d470850c",
+   "qawl": "qawl:salah.b153salaha.cause_of_forgetfulness_prostration.shafii",
+   "masala": "masala:salah.b153salaha.cause_of_forgetfulness_prostration",
+   "question": "متى يجب سجود السهو؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 153,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقيل للسهو نفسه وبه قال أهل الظاهر والشافعي"
+  },
+  {
+   "claim": "claim:fcefd587172e8de4",
+   "qawl": "qawl:salah.b36ghusl.iltiqa_alkhatanayn.maliki",
+   "masala": "masala:salah.b36ghusl.iltiqa_alkhatanayn",
+   "question": "هل يجب الغسل بمجرد التقاء الختانين حتى وإن لم يحصل إنزال؟",
+   "holder": "مالك وأصحابه",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 36,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فمنهم من رأى الطهر واجباً في التقاء الختانين أنزل أو لم ينزل وعليه أكثر فقهاء الامصار مالك وأصحابه"
+  }
+ ],
+ "K_qayd_of_other_holder": [
+  {
+   "claim": "claim:054a3bf02736ae68",
+   "qawl": "qawl:salah.b68najas.istijmar_number_of_stones.hanafi",
+   "masala": "masala:salah.b68najas.istijmar_number_of_stones",
+   "question": "هل يجوز الاستجمارُ بأقلَّ من ثلاثة أحجار؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "var:salah.b68najas.num_stones",
+    "op": "eq",
+    "value": "less_than_three"
+   },
+   "trust": "R1",
+   "page": 68,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "أما من لم يشترط العدد لا في غسل ولا في مسح فمنهم مالك وأبو حنيفة",
+   "atom": {
+    "var": "var:salah.b68najas.num_stones",
+    "value": "less_than_three",
+    "text": "أقل من ثلاثة أحجار مع حصول الإنقاء"
+   },
+   "words": [
+    "احجار",
+    "اقل",
+    "ثلاثه"
+   ],
+   "other": {
+    "claim": "claim:a486137f11ea86c2",
+    "holder": "أهل الظاهر",
+    "excerpt": "وأما من اشترط فى الاستجمار العدد أعنى ثلاثة أحجار لا أقل من ذلك فمنهم الشافعي وأهل الظاهر"
+   }
+  },
+  {
+   "claim": "claim:0b22efaafa90410a",
+   "qawl": "qawl:salah.b49tayammum.tayammum_substitute_major.other",
+   "masala": "masala:salah.b49tayammum.tayammum_substitute_major",
+   "question": "هل يكون التيمم بدلاً من الطهارة الكبرى (الجنابة) عند عدم وجود الماء؟",
+   "holder": "عمر وابن مسعود",
+   "madhhab": "other",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "var:salah.b49tayammum.tayammum_substitute_major.purification_type",
+    "op": "eq",
+    "value": "major"
+   },
+   "trust": "R1",
+   "page": 50,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فروى عن عمر وابن مسعود انهما كانا لا يريانها بدلا من الكبرى",
+   "atom": {
+    "var": "var:salah.b49tayammum.tayammum_substitute_major.purification_type",
+    "value": "major",
+    "text": "الطهارة الكبرى (الحدث الأكبر)"
+   },
+   "words": [
+    "طهاره"
+   ],
+   "other": {
+    "claim": "claim:c7796ef2e06f0200",
+    "holder": "علي وغيره من الصحابة وعامة الفقهاء",
+    "excerpt": "وكان علي وغيره من الصحابة يرون ان التيمم يكون بدلا من الطهارة الكبرى وبه قال عامة الفقهاء"
+   }
+  },
+  {
+   "claim": "claim:1d58fbd8c7ca1f9e",
+   "qawl": "qawl:salah.b100.travel_on_friday.hanbali.2",
+   "masala": "masala:salah.b100.travel_on_friday",
+   "question": "ما حكم إنشاء السفر يوم الجمعة لمن تلزمه الجمعة؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "var:salah.b100.travel_time",
+    "op": "eq",
+    "value": "before_zawal"
+   },
+   "trust": "R1",
+   "page": 102,
+   "source": "src:zad-al-maad",
+   "excerpt": "والثاني يجوز والثالث للجهاد خاصة",
+   "atom": {
+    "var": "var:salah.b100.travel_time",
+    "value": "before_zawal",
+    "text": "قبل الزوال"
+   },
+   "words": [
+    "زوال"
+   ],
+   "other": {
+    "claim": "claim:2153760f9cd1c055",
+    "holder": "الشافعي في القديم",
+    "excerpt": "وأما السفر قبل الزوال فللشافعي فيه قولان القديم جوازه"
+   }
+  },
+  {
+   "claim": "claim:33dcf7cd45e4619d",
+   "qawl": "qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.other",
+   "masala": "masala:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr",
+   "question": "ما هو عدد الصلوات الواجبة في اليوم والليلة وهل تجب صلاة الوتر مع الخمس؟",
+   "holder": "الأكثر",
+   "madhhab": "other",
+   "hukm": "MANDUB",
+   "conditions": {
+    "var": "var:salah.b69salaha.salah_type",
+    "op": "eq",
+    "value": "witr"
+   },
+   "trust": "R1",
+   "page": 70,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "أحدهما قول مالك والشافعي والا كثر وهو ان الواجب هي الخمس صلوات فقط لا غير",
+   "atom": {
+    "var": "var:salah.b69salaha.salah_type",
+    "value": "witr",
+    "text": "صلاة الوتر"
+   },
+   "words": [
+    "وتر"
+   ],
+   "other": {
+    "claim": "claim:965b9cda2e91f773",
+    "holder": "أصحاب أبي حنيفة",
+    "excerpt": "والثاني قول أبي حنيفة وأصحابه وهوان الوتر واجب مع الخمس"
+   }
+  },
+  {
+   "claim": "claim:3968092b8d81a845",
+   "qawl": "qawl:salah.b100.travel_on_friday.hanbali",
+   "masala": "masala:salah.b100.travel_on_friday",
+   "question": "ما حكم إنشاء السفر يوم الجمعة لمن تلزمه الجمعة؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "var:salah.b100.travel_time",
+    "op": "eq",
+    "value": "before_zawal"
+   },
+   "trust": "R1",
+   "page": 102,
+   "source": "src:zad-al-maad",
+   "excerpt": "أحدها لا يجوز والثاني يجوز والثالث للجهاد خاصة",
+   "atom": {
+    "var": "var:salah.b100.travel_time",
+    "value": "before_zawal",
+    "text": "قبل الزوال"
+   },
+   "words": [
+    "زوال"
+   ],
+   "other": {
+    "claim": "claim:2153760f9cd1c055",
+    "holder": "الشافعي في القديم",
+    "excerpt": "وأما السفر قبل الزوال فللشافعي فيه قولان القديم جوازه"
+   }
+  },
+  {
+   "claim": "claim:3d0b11215a8e74a6",
+   "qawl": "qawl:salah.b34ghusl.tadluk_in_ghusl_janaba.maliki",
+   "masala": "masala:salah.b34ghusl.tadluk_in_ghusl_janaba",
+   "question": "هل يصحّ غسلُ الجنابة بإفاضة الماء على الجسد دون إمرار اليد عليه؟",
+   "holder": "مالك وجل أصحابه",
+   "madhhab": "maliki",
+   "hukm": "FASID",
+   "conditions": {
+    "var": "var:salah.b34ghusl.passing_hand",
+    "op": "eq",
+    "value": "not_passed"
+   },
+   "trust": "R1",
+   "page": 34,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهب مالك وجل اصحابه والمزنى من اصحاب الشافعي الى انه ان فات المتطهر موضع واحد من جسده لم يمر يده عليه ان طهر ولم يكمل بعد",
+   "atom": {
+    "var": "var:salah.b34ghusl.passing_hand",
+    "value": "not_passed",
+    "text": "الاكتفاء بإفاضة الماء دون إمرار اليد"
+   },
+   "words": [
+    "افاضه",
+    "ماء"
+   ],
+   "other": {
+    "claim": "claim:2ae9bec91c2ef184",
+    "holder": "أكثر العلماء",
+    "excerpt": "فأكثر العلماء على أن افاضة الماء كافية في ذلك"
+   }
+  },
+  {
+   "claim": "claim:3f7f987296d4246d",
+   "qawl": "qawl:salah.b145salaha.idrak_al_rakah_bi_al_ruku.other.2",
+   "masala": "masala:salah.b145salaha.idrak_al_rakah_bi_al_ruku",
+   "question": "هل يُعتبر المأموم مدركاً للركعة إذا أدرك الإمام في الركوع قبل أن يرفع رأسه؟",
+   "holder": "أبو هريرة",
+   "madhhab": "other",
+   "hukm": "MUNTAFI",
+   "conditions": {
+    "var": "var:salah.b145salaha.joining_stage",
+    "op": "eq",
+    "value": "in_ruku_before_raising"
+   },
+   "trust": "R1",
+   "page": 146,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "والقول الثانى انه اذا ركع الامام فقد فاتته الركعة وانه لا يدركها امام يدركه قائما وهو منسوب الى أبى هريرة",
+   "atom": {
+    "var": "var:salah.b145salaha.joining_stage",
+    "value": "in_ruku_before_raising",
+    "text": "إدراك الإمام في الركوع قبل أن يرفع رأسه"
+   },
+   "words": [
+    "راسه",
+    "ركوع",
+    "يرفع"
+   ],
+   "other": {
+    "claim": "claim:3f8e5c9141ca69e0",
+    "holder": "الجمهور",
+    "excerpt": "أحدها وهو الذى عليه الجمهور انه اذا أدرك الامام قبل أن يرفع رأسه من الركوع وركع معه فهو مدرك للركعة وليس عليه قضاؤها"
+   }
+  },
+  {
+   "claim": "claim:45b1715fa9968553",
+   "qawl": "qawl:salah.b79salaha.purgation_time_obligating_both_prayers.shafii",
+   "masala": "masala:salah.b79salaha.purgation_time_obligating_both_prayers",
+   "question": "هل تجب صلاة الظهر مع العصر على من طهرت من الحيض قبل غروب الشمس؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b79salaha.remaining_time",
+    "op": "eq",
+    "value": "one_to_four_rakahs"
+   },
+   "trust": "R1",
+   "page": 79,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وعند الشافعي ان بقي ركعة للغروب فصلاتان معاً كما قلنا أو تكبيرة على القول الثاني له",
+   "atom": {
+    "var": "var:salah.b79salaha.remaining_time",
+    "value": "one_to_four_rakahs",
+    "text": "من ركعة إلى أربع ركعات"
+   },
+   "words": [
+    "اربع",
+    "ركعات"
+   ],
+   "other": {
+    "claim": "claim:bc4a752c16a4f191",
+    "holder": "مالك",
+    "excerpt": "فان طهرت عند مالك وقد بقي من النهار أربع ركعات لغروب الشمس الى ركعة فالعصر فقط لازمة لها"
+   }
+  },
+  {
+   "claim": "claim:4963d23b08d445f2",
+   "qawl": "qawl:salah.b75salaha.maghrib_time_range.shafii",
+   "masala": "masala:salah.b75salaha.maghrib_time_range",
+   "question": "هل وقت صلاة المغرب موسع إلى غروب الشفق أم ينحصر في وقت واحد؟",
+   "holder": "",
+   "madhhab": "shafii",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "var:salah.b75salaha.time_extension",
+    "op": "eq",
+    "value": "mowassa"
+   },
+   "trust": "R1",
+   "page": 75,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقد روى هذا القول عن مالك والشافعي",
+   "atom": {
+    "var": "var:salah.b75salaha.time_extension",
+    "value": "mowassa",
+    "text": "موسع إلى غروب الشفق"
+   },
+   "words": [
+    "شفق",
+    "غروب",
+    "موسع"
+   ],
+   "other": {
+    "claim": "claim:b84da66c395196f3",
+    "holder": "أبو ثور",
+    "excerpt": "أن وقتها موسع وهو ما بين غروب الشمس الى غروب الشفق وبه قال أبو حنيفة واحمد وأبو ثور وداود"
+   }
+  },
+  {
+   "claim": "claim:5b09519ecaae4e55",
+   "qawl": "qawl:salah.b44ghusl.wat_al_haid_qabla_ghusl.other.3",
+   "masala": "masala:salah.b44ghusl.wat_al_haid_qabla_ghusl",
+   "question": "هل يجوز وطء الحائض إذا انقطع دمها وقبل أن تغتسل بالماء؟",
+   "holder": "أبو محمد بن حزم",
+   "madhhab": "other",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "var:salah.b44ghusl.purification_state",
+    "op": "eq",
+    "value": "washed_private_part"
+   },
+   "trust": "R1",
+   "page": 45,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "و به قال أبو محمد بن حزم .",
+   "atom": {
+    "var": "var:salah.b44ghusl.purification_state",
+    "value": "washed_private_part",
+    "text": "غسل الفرج بالماء فقط"
+   },
+   "words": [
+    "ماء"
+   ],
+   "other": {
+    "claim": "claim:afaa0e8341cdb8ac",
+    "holder": "الأوزاعي",
+    "excerpt": "وذهب الاوزاعي الى أنها ان غسلت فرجها بالماء جاز وطؤها أعنى كل حائض طهرت متى طهرت"
+   }
+  },
+  {
+   "claim": "claim:5f511d187cd2438f",
+   "qawl": "qawl:salah.b64najas.qaleel_al_najasa.maliki",
+   "masala": "masala:salah.b64najas.qaleel_al_najasa",
+   "question": "هل يُعفى عن قليل النجاسات في الثوب والبدن أم يجب غسله ككثيره؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "JAIZ",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b64najas.najasa_type",
+      "op": "eq",
+      "value": "blood"
+     },
+     {
+      "var": "var:salah.b64najas.amount",
+      "op": "eq",
+      "value": "qaleel_dirham"
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 64,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقال فريق ثالث قليل النجاسات وكثيرها سواء الا الدم على ما تقدم وهو مذهب مالك",
+   "atom": {
+    "var": "var:salah.b64najas.amount",
+    "value": "qaleel_dirham",
+    "text": "قليل بقدر الدرهم"
+   },
+   "words": [
+    "درهم",
+    "قدر"
+   ],
+   "other": {
+    "claim": "claim:1c6e58194db69cc0",
+    "holder": "أبو حنيفة",
+    "excerpt": "وقوم رأوا ان قليل النجاسات معفو عنه وحدوه بقدر الدرهم البغلى وممن قال بهذا القول أبو حنيفة"
+   }
+  },
+  {
+   "claim": "claim:71dc21f8a2de8bc0",
+   "qawl": "qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.shafii",
+   "masala": "masala:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr",
+   "question": "ما هو عدد الصلوات الواجبة في اليوم والليلة وهل تجب صلاة الوتر مع الخمس؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "MANDUB",
+   "conditions": {
+    "var": "var:salah.b69salaha.salah_type",
+    "op": "eq",
+    "value": "witr"
+   },
+   "trust": "R1",
+   "page": 70,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "أحدهما قول مالك والشافعي والا كثر وهو ان الواجب هي الخمس صلوات فقط لا غير",
+   "atom": {
+    "var": "var:salah.b69salaha.salah_type",
+    "value": "witr",
+    "text": "صلاة الوتر"
+   },
+   "words": [
+    "وتر"
+   ],
+   "other": {
+    "claim": "claim:965b9cda2e91f773",
+    "holder": "أصحاب أبي حنيفة",
+    "excerpt": "والثاني قول أبي حنيفة وأصحابه وهوان الوتر واجب مع الخمس"
+   }
+  },
+  {
+   "claim": "claim:7355850c8d2ebd99",
+   "qawl": "qawl:salah.b100.travel_on_friday.hanbali.3",
+   "masala": "masala:salah.b100.travel_on_friday",
+   "question": "ما حكم إنشاء السفر يوم الجمعة لمن تلزمه الجمعة؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "JAIZ",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b100.travel_time",
+      "op": "eq",
+      "value": "before_zawal"
+     },
+     {
+      "var": "var:salah.b100.for_jihad",
+      "op": "eq",
+      "value": true
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 102,
+   "source": "src:zad-al-maad",
+   "excerpt": "والثالث للجهاد خاصة",
+   "atom": {
+    "var": "var:salah.b100.travel_time",
+    "value": "before_zawal",
+    "text": "قبل الزوال"
+   },
+   "words": [
+    "زوال"
+   ],
+   "other": {
+    "claim": "claim:2153760f9cd1c055",
+    "holder": "الشافعي في القديم",
+    "excerpt": "وأما السفر قبل الزوال فللشافعي فيه قولان القديم جوازه"
+   }
+  },
+  {
+   "claim": "claim:74dc8fa340ced215",
+   "qawl": "qawl:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr.maliki",
+   "masala": "masala:salah.b69salaha.adad_al_salawat_wa_wujub_al_witr",
+   "question": "ما هو عدد الصلوات الواجبة في اليوم والليلة وهل تجب صلاة الوتر مع الخمس؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "MANDUB",
+   "conditions": {
+    "var": "var:salah.b69salaha.salah_type",
+    "op": "eq",
+    "value": "witr"
+   },
+   "trust": "R1",
+   "page": 70,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "أحدهما قول مالك والشافعي والا كثر وهو ان الواجب هي الخمس صلوات فقط لا غير",
+   "atom": {
+    "var": "var:salah.b69salaha.salah_type",
+    "value": "witr",
+    "text": "صلاة الوتر"
+   },
+   "words": [
+    "وتر"
+   ],
+   "other": {
+    "claim": "claim:965b9cda2e91f773",
+    "holder": "أصحاب أبي حنيفة",
+    "excerpt": "والثاني قول أبي حنيفة وأصحابه وهوان الوتر واجب مع الخمس"
+   }
+  },
+  {
+   "claim": "claim:88162e3771d27085",
+   "qawl": "qawl:salah.b143salaha.tartib_qada_al_mansiyyat.hanafi",
+   "masala": "masala:salah.b143salaha.tartib_qada_al_mansiyyat",
+   "question": "هل يجب الترتيب في قضاء الصلوات المنسية بين بعضها ومع الصلاة الحاضرة؟",
+   "holder": "أبو حنيفه والثوري",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b143salaha.missed_count",
+      "op": "le",
+      "value": 5
+     },
+     {
+      "var": "var:salah.b143salaha.present_time_status",
+      "op": "eq",
+      "value": "spacious"
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 144,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وبمثل ذلك قال أبو حنيفه وانثورى الاانهم رأوا الترتيب واجماع اتساع وقت الحاضرة",
+   "atom": {
+    "var": "var:salah.b143salaha.present_time_status",
+    "value": "spacious",
+    "text": "متسع"
+   },
+   "words": [
+    "متسع"
+   ],
+   "other": {
+    "claim": "claim:023ab0075589cb61",
+    "holder": "الشافعي",
+    "excerpt": "وقال الشافعى لا يجب الترتيب وان فعل ذلك اذا كان فى الوقت متسع فحسن"
+   }
+  },
+  {
+   "claim": "claim:882e47e11b473630",
+   "qawl": "qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.other.2",
+   "masala": "masala:salah.b100ikhtiyar.safar_yawm_al_jumuah",
+   "question": "ما حكم إنشاء السفر يوم الجمعة قبل الزوال وبعده؟",
+   "holder": "الرافعي",
+   "madhhab": "other",
+   "hukm": "JAIZ",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b100ikhtiyar.travel_timing",
+      "op": "eq",
+      "value": "after_zawal"
+     },
+     {
+      "var": "var:salah.b100ikhtiyar.is_obedience",
+      "op": "eq",
+      "value": true
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 102,
+   "source": "src:zad-al-maad",
+   "excerpt": "والثاني جوازه وهو اختيار الرافعي",
+   "atom": {
+    "var": "var:salah.b100ikhtiyar.travel_timing",
+    "value": "after_zawal",
+    "text": "بعد الزوال"
+   },
+   "words": [
+    "زوال"
+   ],
+   "other": {
+    "claim": "claim:37cb7a3fbcad74b2",
+    "holder": "الشافعي",
+    "excerpt": "وأما مذهب الشافعي رحمه الله فيحرم عنده انشاء السفر يوم الجمعة بعد الزوال"
+   }
+  },
+  {
+   "claim": "claim:8c7a95d968060d5b",
+   "qawl": "qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.hanbali.2",
+   "masala": "masala:salah.b100ikhtiyar.safar_yawm_al_jumuah",
+   "question": "ما حكم إنشاء السفر يوم الجمعة قبل الزوال وبعده؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "var:salah.b100ikhtiyar.travel_timing",
+    "op": "eq",
+    "value": "before_zawal"
+   },
+   "trust": "R1",
+   "page": 102,
+   "source": "src:zad-al-maad",
+   "excerpt": "والثاني يجوز",
+   "atom": {
+    "var": "var:salah.b100ikhtiyar.travel_timing",
+    "value": "before_zawal",
+    "text": "قبل الزوال"
+   },
+   "words": [
+    "زوال"
+   ],
+   "other": {
+    "claim": "claim:5a082ddc592f8345",
+    "holder": "مالك",
+    "excerpt": "ولا بأس أن يسافر قبل الزوال والاختيار أن لا يسافر اذا طلع الفجر"
+   }
+  },
+  {
+   "claim": "claim:996d4d4a7053a937",
+   "qawl": "qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.hanbali",
+   "masala": "masala:salah.b100ikhtiyar.safar_yawm_al_jumuah",
+   "question": "ما حكم إنشاء السفر يوم الجمعة قبل الزوال وبعده؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "var:salah.b100ikhtiyar.travel_timing",
+    "op": "eq",
+    "value": "before_zawal"
+   },
+   "trust": "R1",
+   "page": 102,
+   "source": "src:zad-al-maad",
+   "excerpt": "وأما قبله فلعلمائه ثلاثة أقوال وهي روايات منصوصات عن أحمد أحدها لا يجوز",
+   "atom": {
+    "var": "var:salah.b100ikhtiyar.travel_timing",
+    "value": "before_zawal",
+    "text": "قبل الزوال"
+   },
+   "words": [
+    "زوال"
+   ],
+   "other": {
+    "claim": "claim:5a082ddc592f8345",
+    "holder": "مالك",
+    "excerpt": "ولا بأس أن يسافر قبل الزوال والاختيار أن لا يسافر اذا طلع الفجر"
+   }
+  },
+  {
+   "claim": "claim:9b2bdcc3cb951ac5",
+   "qawl": "qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.other",
+   "masala": "masala:salah.b100ikhtiyar.safar_yawm_al_jumuah",
+   "question": "ما حكم إنشاء السفر يوم الجمعة قبل الزوال وبعده؟",
+   "holder": "النووي",
+   "madhhab": "other",
+   "hukm": "HARAM",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b100ikhtiyar.travel_timing",
+      "op": "eq",
+      "value": "after_zawal"
+     },
+     {
+      "var": "var:salah.b100ikhtiyar.is_obedience",
+      "op": "eq",
+      "value": true
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 102,
+   "source": "src:zad-al-maad",
+   "excerpt": "ولهم في سفر الطاعة وجهان أحدهما تحريمه وهو اختيار النووى",
+   "atom": {
+    "var": "var:salah.b100ikhtiyar.travel_timing",
+    "value": "after_zawal",
+    "text": "بعد الزوال"
+   },
+   "words": [
+    "زوال"
+   ],
+   "other": {
+    "claim": "claim:37cb7a3fbcad74b2",
+    "holder": "الشافعي",
+    "excerpt": "وأما مذهب الشافعي رحمه الله فيحرم عنده انشاء السفر يوم الجمعة بعد الزوال"
+   }
+  },
+  {
+   "claim": "claim:9dc2fa5cbe64d0aa",
+   "qawl": "qawl:salah.b75salaha.maghrib_time_range.maliki",
+   "masala": "masala:salah.b75salaha.maghrib_time_range",
+   "question": "هل وقت صلاة المغرب موسع إلى غروب الشفق أم ينحصر في وقت واحد؟",
+   "holder": "",
+   "madhhab": "maliki",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "var:salah.b75salaha.time_extension",
+    "op": "eq",
+    "value": "mowassa"
+   },
+   "trust": "R1",
+   "page": 75,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقد روى هذا القول عن مالك والشافعي",
+   "atom": {
+    "var": "var:salah.b75salaha.time_extension",
+    "value": "mowassa",
+    "text": "موسع إلى غروب الشفق"
+   },
+   "words": [
+    "شفق",
+    "غروب",
+    "موسع"
+   ],
+   "other": {
+    "claim": "claim:b84da66c395196f3",
+    "holder": "أبو ثور",
+    "excerpt": "أن وقتها موسع وهو ما بين غروب الشمس الى غروب الشفق وبه قال أبو حنيفة واحمد وأبو ثور وداود"
+   }
+  },
+  {
+   "claim": "claim:ccaf725d230f9b56",
+   "qawl": "qawl:salah.b66najas.masah_najasah_place.maliki",
+   "masala": "masala:salah.b66najas.masah_najasah_place",
+   "question": "هل يجوز مسح النجاسة في أي محل إذا زالت عينها أم يقتصر على المواضع المنصوصة؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "var:salah.b66najas.place_scope",
+    "op": "eq",
+    "value": "any_place"
+   },
+   "trust": "R1",
+   "page": 67,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وقوم لم يجيزوه الا فى المنتق عليه وهو المخرج وفى ذيل المرأة وفى الخف وذلك من العشب اليابس لا من الاذى غير اليابس وهو مذهب مالك",
+   "atom": {
+    "var": "var:salah.b66najas.place_scope",
+    "value": "any_place",
+    "text": "جميع محال النجاسة"
+   },
+   "words": [
+    "نجاسه"
+   ],
+   "other": {
+    "claim": "claim:797111237b43ae0e",
+    "holder": "أبو حنيفة",
+    "excerpt": "فان قوما اجاز وه فى أي محل كانت النجاسة اذا ذهب عينها على مذهب أبي حنيفة"
+   }
+  },
+  {
+   "claim": "claim:cee10a681db6bb98",
+   "qawl": "qawl:salah.b100ikhtiyar.safar_yawm_al_jumuah.hanbali.3",
+   "masala": "masala:salah.b100ikhtiyar.safar_yawm_al_jumuah",
+   "question": "ما حكم إنشاء السفر يوم الجمعة قبل الزوال وبعده؟",
+   "holder": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "JAIZ",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b100ikhtiyar.travel_timing",
+      "op": "eq",
+      "value": "before_zawal"
+     },
+     {
+      "var": "var:salah.b100ikhtiyar.is_jihad",
+      "op": "eq",
+      "value": true
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 102,
+   "source": "src:zad-al-maad",
+   "excerpt": "والثالث للجهاد خاصة",
+   "atom": {
+    "var": "var:salah.b100ikhtiyar.travel_timing",
+    "value": "before_zawal",
+    "text": "قبل الزوال"
+   },
+   "words": [
+    "زوال"
+   ],
+   "other": {
+    "claim": "claim:5a082ddc592f8345",
+    "holder": "مالك",
+    "excerpt": "ولا بأس أن يسافر قبل الزوال والاختيار أن لا يسافر اذا طلع الفجر"
+   }
+  },
+  {
+   "claim": "claim:da62edbbc12404c8",
+   "qawl": "qawl:salah.b68najas.istijmar_number_of_stones.maliki",
+   "masala": "masala:salah.b68najas.istijmar_number_of_stones",
+   "question": "هل يجوز الاستجمارُ بأقلَّ من ثلاثة أحجار؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "var:salah.b68najas.num_stones",
+    "op": "eq",
+    "value": "less_than_three"
+   },
+   "trust": "R1",
+   "page": 68,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "أما من لم يشترط العدد لا في غسل ولا في مسح فمنهم مالك وأبو حنيفة",
+   "atom": {
+    "var": "var:salah.b68najas.num_stones",
+    "value": "less_than_three",
+    "text": "أقل من ثلاثة أحجار مع حصول الإنقاء"
+   },
+   "words": [
+    "احجار",
+    "اقل",
+    "ثلاثه"
+   ],
+   "other": {
+    "claim": "claim:a486137f11ea86c2",
+    "holder": "أهل الظاهر",
+    "excerpt": "وأما من اشترط فى الاستجمار العدد أعنى ثلاثة أحجار لا أقل من ذلك فمنهم الشافعي وأهل الظاهر"
+   }
+  },
+  {
+   "claim": "claim:dd1e5479a5a7340d",
+   "qawl": "qawl:salah.b113salaha.imamat_al_maraah.maliki",
+   "masala": "masala:salah.b113salaha.imamat_al_maraah",
+   "question": "هل تجوز إمامة المرأة للرجال أو للنساء؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "var:salah.b113salaha.mamum_gender",
+    "op": "eq",
+    "value": "women"
+   },
+   "trust": "R1",
+   "page": 114,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "ومنع ذلك مالك",
+   "atom": {
+    "var": "var:salah.b113salaha.mamum_gender",
+    "value": "women",
+    "text": "نساء"
+   },
+   "words": [
+    "نساء"
+   ],
+   "other": {
+    "claim": "claim:2197045a1bb8c5c1",
+    "holder": "الشافعي",
+    "excerpt": "واختلفوا في إماماتها النساء فأجاز ذلك الشافعي"
+   }
+  },
+  {
+   "claim": "claim:df1b31486abe6b3d",
+   "qawl": "qawl:salah.b34ghusl.tadluk_in_ghusl_janaba.other.2",
+   "masala": "masala:salah.b34ghusl.tadluk_in_ghusl_janaba",
+   "question": "هل يصحّ غسلُ الجنابة بإفاضة الماء على الجسد دون إمرار اليد عليه؟",
+   "holder": "المزني من أصحاب الشافعي",
+   "madhhab": "other",
+   "hukm": "FASID",
+   "conditions": {
+    "var": "var:salah.b34ghusl.passing_hand",
+    "op": "eq",
+    "value": "not_passed"
+   },
+   "trust": "R1",
+   "page": 34,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهب مالك وجل اصحابه والمزنى من اصحاب الشافعي الى انه ان فات المتطهر موضع واحد من جسده لم يمر يده عليه ان طهر ولم يكمل بعد",
+   "atom": {
+    "var": "var:salah.b34ghusl.passing_hand",
+    "value": "not_passed",
+    "text": "الاكتفاء بإفاضة الماء دون إمرار اليد"
+   },
+   "words": [
+    "افاضه",
+    "ماء"
+   ],
+   "other": {
+    "claim": "claim:2ae9bec91c2ef184",
+    "holder": "أكثر العلماء",
+    "excerpt": "فأكثر العلماء على أن افاضة الماء كافية في ذلك"
+   }
+  },
+  {
+   "claim": "claim:e85086eadc2bd4bf",
+   "qawl": "qawl:salah.b137salaha.salat_khawf_after_prophet.other",
+   "masala": "masala:salah.b137salaha.salat_khawf_after_prophet",
+   "question": "هل تصلى صلاة الخوف بعد النبي صلى الله عليه وسلم بإمام واحد؟",
+   "holder": "أكثر العلماء",
+   "madhhab": "other",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "var:salah.b137salaha.imam_setup",
+    "op": "eq",
+    "value": "one_imam"
+   },
+   "trust": "R1",
+   "page": 137,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فاكثر العلماء على ان صلاة الخوف جائزة لعموم قوله تعالى ( واذا ضربتم في الارض فليس عليكم جناح أن تقصروا ) الآية",
+   "atom": {
+    "var": "var:salah.b137salaha.imam_setup",
+    "value": "one_imam",
+    "text": "بإمام واحد"
+   },
+   "words": [
+    "احد",
+    "امام"
+   ],
+   "other": {
+    "claim": "claim:8d986102cca9cf24",
+    "holder": "أبو يوسف من أصحاب أبي حنيفة",
+    "excerpt": "وشذ أبو يوسف من أصحاب أبى حنيفة فقال لا تصلى صلاة الخوف بعد النبي صلى الله عليه وسلم بامام واحد وانما تصلى بعده بامامين"
+   }
+  },
+  {
+   "claim": "claim:f399efc658c71cff",
+   "qawl": "qawl:salah.b25wudu.wudu_with_nabidh.other",
+   "masala": "masala:salah.b25wudu.wudu_with_nabidh",
+   "question": "هل يجوز الوضوء بنبيذ التمر في السفر عند عدم وجود الماء؟",
+   "holder": "أهل الحديث والجمهور",
+   "madhhab": "other",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "var:salah.b25wudu.fluid_type",
+    "op": "eq",
+    "value": "nabidh_tamr"
+   },
+   "trust": "R1",
+   "page": 25,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "ورد أهل الحديث هذا الخبر ولم يقبلوه لضعف رواته",
+   "atom": {
+    "var": "var:salah.b25wudu.fluid_type",
+    "value": "nabidh_tamr",
+    "text": "نبيذ التمر"
+   },
+   "words": [
+    "تمر"
+   ],
+   "other": {
+    "claim": "claim:78a678ee39323814",
+    "holder": "أبو حنيفة",
+    "excerpt": "صار أبو حنيفة من بين معظم أصحابه وفقهاء الامصار الى اجازة الوضوء بنبيد التمر في السفر لحديث ابن عباس"
+   }
+  }
+ ]
+}
