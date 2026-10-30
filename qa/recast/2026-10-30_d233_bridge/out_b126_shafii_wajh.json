@@ -1,0 +1,21 @@
+{
+ "masala": "masala:faraid.b126.mirath_tawam_mulaanah_min_akhihi",
+ "add": true,
+ "source": "src:al-mughni",
+ "page": 127,
+ "kitab": "كتاب الفرائض",
+ "why": "D-230/D-231: قولُ «أصحاب الشافعي» جملةً أوسعُ من نصّ المغني ص127 «وهذا أحد الوجهين لاصحاب الشافعي» — يُكتب بقائله وجهاً",
+ "aqwal": [
+  {
+   "who": "أصحاب الشافعي (في أحد الوجهين)",
+   "madhhab": "shafii",
+   "hukm": "MUNTAFI",
+   "conditions": {
+    "var": "is_denied_twin",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "وقال مالك يرثه توأمه ميراث ابن لابوين لانه اخره لابويه\nبدليل ان الزوج لو أقر بأحدهما لحقه الآخر وهذا أحد الوجهين لاصحاب الشافعي"
+  }
+ ]
+}

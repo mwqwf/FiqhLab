@@ -4,30 +4,32 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "e1f979e72b003713bfb168f299df6383020383f5715f42eb9f8a6efbdd6ffdc4"
+   "sha256": "2762ba92a617934146787d09778b4350f256ed604ed70e6d357b5bcd8a76671e"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "958aabb02a17e1f0cdfb10a608f8de3eb2036f4dcc006f03bb4a594f25e5c81f"
+   "sha256": "d3c8a4d53cd7a1d17ff9b6fafa844e6b7e074da4ef7502f9d17cfbe68371146e"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "20fbf54dbe66f59582a84ead867279865f6327db4d463a29d4003874fdfa1e20"
+   "sha256": "614d66a167eebad612b4b3e8d9b1a48d4eec17c4c623fbcea8473effe6fdbb0f"
   }
  ],
  "counts": {
   "Alim": 2,
-  "Bab": 3,
-  "Claim": 141,
+  "Bab": 5,
+  "Claim": 145,
+  "Dalil": 4,
   "DecisionTable": 131,
   "Edge": 14,
-  "Locus": 107,
+  "Istidlal": 4,
+  "Locus": 111,
   "Masala": 48,
   "Qawl": 131,
   "Sabab": 10,
   "Source": 18,
   "Term": 120,
-  "Text": 352,
+  "Text": 360,
   "Variable": 36
  },
  "dev": false,
@@ -35,7 +37,7 @@
  "id": "zakat",
  "khilaf_map": "3de4e9f5bc619276c530af5ff3f37922f9512e7a6b6e60a83eaa991760cdb50b",
  "license_ok": true,
- "sha256": "01f70ce192acdd20f008ececdcf48a768cb44836af196b69a0085bdab08f8b0b",
+ "sha256": "940d50b01842b7afb0e80414d7ae6923c45628b0d9f5b9de36470768160e6f6d",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -57,7 +59,7 @@
   "src:zad-al-maad"
  ],
  "trust_histogram": {
-  "R1": 272
+  "R1": 276
  },
  "unformulated": 0,
  "value_question_held": 37,

@@ -1,0 +1,22 @@
+{
+ "masala": "masala:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz",
+ "add": true,
+ "bridge": "khilaf:dayn_al_ayn_qabla_al_tajhiz@maliki",
+ "source": "src:al-kharshi",
+ "page": 198,
+ "kitab": "كتاب الفرائض",
+ "why": "الخرشي ص198: يخرج من التركة حقٌّ تعلّق بعينٍ كالمرهون ثم مؤنُ التجهيز ثم الديون",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "has_ain_right",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "تعلق بعين كالمرهون وعبد جنى ثم مؤن تجهيزه بالمعروف ثم تقضى ديونه"
+  }
+ ]
+}
