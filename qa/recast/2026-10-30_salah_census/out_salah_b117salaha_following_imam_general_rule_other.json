@@ -1,0 +1,14 @@
+{
+ "qawl": "qawl:salah.b117salaha.following_imam_general_rule.other",
+ "aqwal": [
+  {
+   "who": "إجماع العلماء",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "excerpt": "وأجمع العلماء على انه يجب على المأموم ان يتبع الامام فى جميع أقواله وأفعاله الا فى قوله سمع الله لمن حمده وفى جلوسه اذا صلى جالساً لمرض عندنا من أجاز إمامة الجالس"
+  }
+ ]
+}

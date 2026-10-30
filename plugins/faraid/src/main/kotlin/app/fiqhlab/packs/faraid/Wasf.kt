@@ -221,14 +221,14 @@ object WasfParser {
             suffixed(h, 1, *sgS.toTypedArray()); suffixed(h, 2, *duS.toTypedArray()); suffixed(h, 0, *plS.toTypedArray())
         }
         // ⛔ الترتيب مقصود: `putIfAbsent` يُبقي أوّلَ قراءة. «ابنه» ابنُه لا «ابنة».
-        noun(Head.SON, listOf("ابن", "ابنا"), listOf("ابنان", "ابنين"), listOf("ابناء", "بنين"),
+        noun(Head.SON, listOf("ابن", "ابنا"), listOf("ابنان", "ابنين"), listOf("ابناء", "بنين", "بنون"),
             listOf("ابن"), listOf("ابني"), listOf("ابناء", "ابنائ", "ابناؤ", "بني"))
         noun(Head.DAUGHTER, listOf("بنت", "بنتا", "ابنة"), listOf("بنتان", "بنتين", "ابنتان", "ابنتين"), listOf("بنات"),
             listOf("بنت", "ابنت"), listOf("بنتي", "ابنتي"), listOf("بنات"))
         noun(Head.CHILD, listOf("ولد", "ولدا"), listOf("ولدان", "ولدين"), listOf("اولاد", "ولاد", "عيال"),
             listOf("ولد"), listOf("ولدي"), listOf("اولاد", "ولاد", "عيال"))
         put("زوجه", Lex(Head.WIFE, 1, WasfSex.MALE))            // زوجُه = زوجتُه (والمكتوبة بالهاء زوجة)
-        noun(Head.WIFE, listOf("زوجة", "امراة", "ارملة"), listOf("زوجتان", "زوجتين", "امراتان", "امراتين"), listOf("زوجات"),
+        noun(Head.WIFE, listOf("زوجة", "امراة", "ارملة"), listOf("زوجتان", "زوجتين", "امراتان", "امراتين"), listOf("زوجات", "نسوة"),
             listOf("زوجت", "امرات", "ارملت", "مرت", "مرات", "حرمت"), listOf("زوجتي"), listOf("زوجات"))
         put("زوجها", Lex(Head.HUSBAND, 1, WasfSex.FEMALE)); put("جوزها", Lex(Head.HUSBAND, 1, WasfSex.FEMALE))
         put("بعلها", Lex(Head.HUSBAND, 1, WasfSex.FEMALE))
@@ -394,12 +394,18 @@ object WasfParser {
     private val SIDE_MAT = setOf("الام", "امه", "امها", "ام")
     private val SIDE_FULL = setOf("الابوين", "ابويه", "ابويها", "ابوين")
     private val SIDE_LEAD = setOf("جهة", "جهه", "طرف", "ناحية", "ناحيه", "قبل")
+    /** وصفُ الجارّ («لأب»، «من أم») بلا رأسٍ بعد عدد: معدودُه المحذوفُ مثلُ ما قبله («وثمانٍ لأب»). */
+    private val MOD_PREP = setOf("لاب", "لابيه", "لابيها", "للاب", "لام", "لامه", "لامها", "للام", "لابوين", "لابويه", "لابويها", "للابوين", "من")
+    /** «ثلاث أخوات متفرّقات»: واحدةٌ من كلّ جهة (شقيقة · لأب · لأم) — اصطلاحُ كتب الفرائض. */
+    private val TAFARRUQ = setOf("متفرقات", "مفترقات", "متفرقين", "مفترقين", "متفرقون", "مفترقون")
+    /** مثنّى مضافٌ حُذفت نونُه: «بنتا ابنٍ» بنتان، و«ابنا عمٍّ» ابنان (لا المفردُ المنصوب «بنتاً»). */
+    private val DUAL_CONSTRUCT = setOf("بنتا", "ابنتا", "ابنا", "اختا", "اخوا")
 
     // ───────────────────────────── التحليل ─────────────────────────────
 
     private class Mention(
         val chain: List<Found>, val kind: Kind?, val nounableKind: Head?, val sexAdj: WasfSex?, val count: Int?,
-        val start: Int, val end: Int, val span: String,
+        val start: Int, val end: Int, val span: String, val tafarruq: Boolean = false,
     )
 
     /** ملءٌ مؤقّت قبل حسم جنس المتوفّى؛ `pron` لما قد يعود على غيره، و`spouseBare` لـ«زوجة/زوج» بلا ضمير. */
@@ -416,6 +422,8 @@ object WasfParser {
         var neg = false
         var mentionSeq = 0
         val mentionSpan = mutableMapOf<Int, String>()
+        /** كلُّ ذكرٍ بمعرّفه — ليُعرف معدودُ العدد المحذوفِ رأسُه بعده («وثمانٍ لأب»). */
+        val mentionOf = mutableMapOf<Int, Mention>()
         /** آخرُ ذكرٍ لوارث: (فهرسُ نهايته، معرّفُه، طولُ سلسلته)؛ ليُنسب إليه «متوفّى» بعده. */
         val mentions = mutableListOf<Triple<Int, Int, Int>>()
         var clauseStart = 0
@@ -533,6 +541,24 @@ object WasfParser {
                 if (c != null && c in 1..60) {
                     for (k in i until headAt) used[k] = true
                     return handleMention(headAt, c)
+                }
+            }
+            // عددٌ معطوفٌ بوصف جارٍّ بلا رأس بعد ذكر إخوةٍ أو أخوات: «وأربعُ أخواتٍ لأمٍّ وثمانٍ لأب» — المعدودُ المحذوفُ مثلُ ما قبله
+            if (!num.mult && t[i].text.startsWith("و") && w(end) in MOD_PREP) {
+                val prev = mentions.lastOrNull()?.let { mentionOf[it.second] }
+                val mod = modifierAt(end)
+                val c = num.value.toIntExactOrNull()
+                if (prev != null && mod != null && mod.first != Kind.AMBIG && c != null && c in 1..60 && prev.chain.size == 1 &&
+                    prev.chain[0].lex.head in setOf(Head.BROTHER, Head.SISTER) && prev.kind != null && !prev.tafarruq && !neg
+                ) {
+                    for (k in i until mod.second) used[k] = true
+                    val span = (i until mod.second).joinToString(" ") { t[it].text }
+                    val m = Mention(prev.chain, mod.first, null, null, c, i, mod.second, span)
+                    val id = ++mentionSeq
+                    mentionSpan[id] = span; mentionOf[id] = m
+                    resolveMention(m, id)
+                    mentions += Triple(mod.second, id, 1)
+                    return mod.second
                 }
             }
             // عملة
@@ -818,6 +844,14 @@ object WasfParser {
         }
 
         fun handleMention(i: Int, preCount: Int?): Int {
+            // «جدّتان أمُّ الأمّ وأمُّ الأب»: المثنّى أو الجمعُ عنوانٌ يفسّره البدلُ بعده، فلا يُعدّ ثانيةً ولا يُسأل عنه
+            lookup(w(i)!!)?.let { f ->
+                val nx = w(i + 1)?.let { lookup(it) }
+                if (f.lex.head == Head.GM && f.lex.num != 1 && f.lex.pron == null && nx != null && !nx.waw && nx.lex.head == Head.MOTHER && isHeadAt(i + 1)) {
+                    used[i] = true
+                    return handleMention(i + 1, null)
+                }
+            }
             val chain = mutableListOf(lookup(w(i)!!)!!)
             val idx = mutableListOf(i)
             var j = i + 1
@@ -864,11 +898,19 @@ object WasfParser {
                     if (c != null && c in 1..60) { postCount = c; j = num.end }
                 }
             }
+            // «أختٌ واحدةٌ لأبٍ وأم»: الوصفُ بعد العدد
+            if (kind == null && postCount != null) modifierAt(j)?.let { (k, e) -> kind = k; j = e }
+            // «ثلاثُ أخواتٍ متفرّقات»
+            var tafarruq = false
+            if (kind == null && chain.size == 1 && chain[0].lex.head in setOf(Head.BROTHER, Head.SISTER) && w(j) in TAFARRUQ) { tafarruq = true; j++ }
+            // «بنتا ابنٍ»: مثنّى مضاف
+            val dualConstruct = chain.size >= 2 && bare(w(i)!!) in DUAL_CONSTRUCT && !chain[0].lex.first && chain[0].lex.pron == null
             for (k in i until j) used[k] = true
             val span = (i until j).joinToString(" ") { t[it].text }
-            val m = Mention(chain, kind, nounable, sexAdj, preCount ?: postCount, i, j, span)
+            val m = Mention(chain, kind, nounable, sexAdj, preCount ?: postCount ?: (if (dualConstruct) 2 else null), i, j, span, tafarruq)
             val id = ++mentionSeq
             mentionSpan[id] = span
+            mentionOf[id] = m
             if (!neg) {
                 resolveMention(m, id)
                 mentions += Triple(j, id, chain.size)
@@ -877,6 +919,13 @@ object WasfParser {
         }
 
         fun resolveMention(m: Mention, id: Int) {
+            if (m.tafarruq) {
+                val n = m.count ?: when (m.chain[0].lex.num) { 2 -> 2; 1 -> 1; else -> null }
+                val (full, pat) = if (m.chain[0].lex.head == Head.SISTER) Heir.FULL_SISTER to Heir.PAT_SISTER else Heir.FULL_BROTHER to Heir.PAT_BROTHER
+                if (n == null || n % 3 != 0) { ask(WasfAskCode.UNKNOWN_RELATIVE, m.span, listOf(full, pat, Heir.MAT_SIBLING), n); return }
+                listOf(full, pat, Heir.MAT_SIBLING).forEach { fills += Pending(it, n / 3, m.span, null, false, id) }
+                return
+            }
             val firstPerson = m.chain.any { it.lex.first }
             val pron = m.chain.lastOrNull { it.lex.pron != null }?.lex?.pron
             val lead = m.chain[0].lex
@@ -927,7 +976,7 @@ object WasfParser {
                     p.heir == null -> WasfSex.FEMALE                  // «زوج» مجرّداً زوجٌ في الأصل
                     else -> null
                 }
-            }.toSet()
+            }.toSet() + (if (asks.any { it.code == WasfAskCode.COUNT && it.options == listOf(Heir.WIFE) }) setOf(WasfSex.MALE) else emptySet())
             val prons = fills.filter { it.heir != Heir.WIFE && it.heir != Heir.HUSBAND && it.heir != null }.mapNotNull { it.pron }
             var conflict = false
             val spousePron = fills.filter { (it.heir == Heir.WIFE || it.heir == Heir.HUSBAND) && it.pron != null }
