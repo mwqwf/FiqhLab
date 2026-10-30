@@ -796,6 +796,25 @@ class OtherQawlTest(unittest.TestCase):
         self.assertEqual(n_ikh, len(c.of("Ikhtiyar")))
         self.assertEqual([], [q for q in self.queue() if q["why"] in (ik.REJECTED_OTHER, ik.CONFLICT_OTHER)])
 
+    def test_a_pack_without_its_own_bases_borrows_them_from_the_same_book_elsewhere(self):
+        """D-234: حزمةٌ لا اختيارَ مُجمَعاً عليه فيها (الزكاة) تستعير أصولَ القلب من حزمٍ أخرى ومن كتاب الاختيارات وحده،
+        وكلُّ أصلٍ يحمل حزمتَه — والحزمةُ لا تستعير من نفسها."""
+        c = load(self.root / "claims")
+        own = ik._bases(ik._Other(c, self.root, P))
+        self.assertTrue(own)
+        self.assertEqual([], ik._bases(ik._Other(c, self.root, P), borrow=True))
+        lent = ik._bases(ik._Other(c, self.root, "q"), borrow=True)
+        self.assertEqual([], ik._bases(ik._Other(c, self.root, "q")))
+        self.assertEqual([b["excerpt"] for b in own if b["source_id"] == ik.SOURCE], [b["excerpt"] for b in lent])
+        self.assertEqual({P}, {b["pack"] for b in lent})
+        # ومعلومُ ورقة الربط كذلك: يُستعار من غير الحزمة وحدها، وكلُّ بندٍ بحزمته
+        self.assertEqual([], ik._known_links(c, P, self.root, borrow=True))
+        known = ik._known_links(c, "q", self.root, borrow=True)
+        self.assertEqual([], ik._known_links(c, "q", self.root))
+        self.assertTrue(known)
+        self.assertEqual({P}, {g["pack"] for g in known})
+        self.assertEqual([g["excerpt"] for g in ik._known_links(c, P, self.root)], [g["excerpt"] for g in known])
+
     def test_one_dissenting_judge_keeps_the_item_out(self):
         self.export()
         no_makruh = lambda cid, v: "reject" if v["kind"] != "real" or "يكره" in v["summary"] else "accept"
