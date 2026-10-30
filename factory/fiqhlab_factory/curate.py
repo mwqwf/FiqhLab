@@ -1060,6 +1060,7 @@ def _release_guards(base: Path, pack: str, masail: list[str], queue: list[dict])
     store_ = lint_claims.load_store()
     lines = (value_questions.guard(raw) + value_questions.value_guard(raw) + camp_guard(c, queue)
              + lint_claims.compound_questions_guard(c) + lint_claims.hukm_class_guard(c) + lint_claims.hal_polarity_guard(c)
+             + lint_claims.scope_overreach_guard(c)
              + lint_claims.split_rulings_guard(c, store_) + lint_claims.guard(c, store_))
     return [x for x in lines if any(re.search(rf"{re.escape(i)}(?![\w-]|\.\w)", x) for i in ids)]
 
