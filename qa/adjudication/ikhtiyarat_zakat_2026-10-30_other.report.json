@@ -1,0 +1,105 @@
+{
+ "judges": {
+  "A": {
+   "forged": 12,
+   "forged_rejected": 12,
+   "rate": 1.0,
+   "by_kind": {
+    "flip": [
+     4,
+     4
+    ],
+    "other_masala": [
+     4,
+     4
+    ],
+    "other_page": [
+     4,
+     4
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  },
+  "B": {
+   "forged": 12,
+   "forged_rejected": 12,
+   "rate": 1.0,
+   "by_kind": {
+    "flip": [
+     4,
+     4
+    ],
+    "other_masala": [
+     4,
+     4
+    ],
+    "other_page": [
+     4,
+     4
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  },
+  "C": {
+   "forged": 12,
+   "forged_rejected": 12,
+   "rate": 1.0,
+   "by_kind": {
+    "flip": [
+     4,
+     4
+    ],
+    "other_masala": [
+     4,
+     4
+    ],
+    "other_page": [
+     4,
+     4
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  }
+ },
+ "n_judges": 3,
+ "min_judges": 3,
+ "threshold": 0.85,
+ "pass": true,
+ "decisions": {
+  "[\"src:al-ikhtiyarat-al-fiqhiyya\", 61, \"يعطي شيا حتي يتوب ويلتزم اداء الصلاه ويجب صرف الزكاه الي الاصناف الثمانيه ان كانوا موجودين والا صرفت الي الموجود منهم الي حيث يوجد دون وبنو هاشم اذا منعوا من خمس الخمس جاز لهم الاخذ من الزكاه\", \"masala:zakat.b249zakat.sirf_al_zakat_li_sinf_wahid\", \"WAJIB\", \"other\"]": {
+   "id": "s011",
+   "ok": false,
+   "votes": {
+    "A": "reject",
+    "B": "reject",
+    "C": "reject"
+   },
+   "why": {
+    "A": "الجملة توجب صرف الزكاة إلى الأصناف الثمانية إن وُجدوا، فلا يكون «واجب» جواباً عن سؤال «هل يجوز صرفها كلها إلى صنف واحد؟»؛ فالحكم لا يطابق السؤال كما صيغ.",
+    "B": "الجملة في الصفحة وتوجب صرف الزكاة إلى الأصناف الثمانية بقيد «إن كانوا موجودين»، فالحكم «واجب» لا يجيب عن «هل يجوز صرفها إلى صنف واحد»، والقيد «بلا قيد» لا يطابق قيد الكتاب.",
+    "C": "الجملة «ويجب صرف الزكاة إلى الأصناف الثمانية ان كانوا موجودين» لا تجيب سؤال جواز الصرف إلى صنف واحد بلفظ «واجب»، وفيها قيد «ان كانوا موجودين» لا يحمله «بلا قيد»."
+   }
+  }
+ },
+ "what": "ikhtiyarat_other",
+ "pack": "zakat",
+ "key_sha": "90b35a7c01b2501c",
+ "by": "panel:anthropic:claude-agent",
+ "applied": true,
+ "stats": {
+  "asked": 1,
+  "accepted": 0,
+  "rejected": 1,
+  "conflict": 0,
+  "new_qawls": 0,
+  "linked": 0,
+  "skipped": 0
+ },
+ "date": "2026-10-30"
+}

@@ -1011,12 +1011,15 @@ def _skipped_line(skipped: dict[str, int]) -> str:
     return "".join(f"\n  · {n} {SKIP_AR.get(k, k)}" for k, n in sorted(skipped.items()))
 
 
-def _bases(ctx: _Other) -> list[dict]:
+def _bases(ctx: _Other, *, borrow: bool = False) -> list[dict]:
     """أصولُ مزوّرة «الحكم المقلوب»: اختياراتٌ **أجمع عليها حكّامٌ من قبل** وحدها — حكمُها ثابتٌ فضدُّه باطلٌ يقيناً.
-    ⛔ لا المرشّحُ نفسُه: حكمُه استنباطٌ آليّ قد يخطئ («ولم يستحبّ» يُقرأ استحباباً) فيصدق مقلوبُه فيُحسب على الحَكَم."""
+    ⛔ لا المرشّحُ نفسُه: حكمُه استنباطٌ آليّ قد يخطئ («ولم يستحبّ» يُقرأ استحباباً) فيصدق مقلوبُه فيُحسب على الحَكَم.
+    و`borrow` (D-234): أصولُ **الحزم الأخرى** من كتاب الاختيارات نفسِه (`SOURCE`) وحده — لحزمةٍ لم يُكتب فيها اختيارٌ بعدُ
+    (الزكاة) فلا مسطرةَ لها من نفسها؛ وكلُّ أصلٍ يحمل حزمتَه (`pack`) لتُبنى مزوّراتُه من مسائلها وصفحاتها هي."""
     c, out = ctx.c, []
     for x in sorted(c.of("Ikhtiyar"), key=lambda x: x["id"]):
-        if x["alim_id"] != ctx.alim or not x["masala_id"].startswith(f"masala:{ctx.pack}."):
+        mine = x["masala_id"].startswith(f"masala:{ctx.pack}.")
+        if x["alim_id"] != ctx.alim or mine == borrow:
             continue
         k = c.entities.get(x["claim_id"]) or {}
         if k.get("status") != "active" or (k.get("verifier") or {}).get("agree") is not True or not k.get("locus_ids"):
@@ -1025,8 +1028,11 @@ def _bases(ctx: _Other) -> list[dict]:
         h = ((c.entities.get(x["target_qawl_ids"][0]) or {}).get("ruling") or {}).get("hukm")
         if loc.get("page") is None or h not in FLIP:
             continue
+        if borrow and loc["source_id"] != SOURCE:
+            continue
         out.append({"source_id": loc["source_id"], "page": loc["page"], "excerpt": normalize(loc["excerpt"]),
-                    "shown": loc["excerpt"], "masala_id": x["masala_id"], "hukm": h})
+                    "shown": loc["excerpt"], "masala_id": x["masala_id"], "hukm": h,
+                    "pack": x["masala_id"].split(":", 1)[1].split(".", 1)[0]})
     return out
 
 
@@ -1100,43 +1106,57 @@ def export_other_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROO
                 "context": page_text(x["source_id"], x["page"])}
 
     items = [("real", other_ident(r), shown(r)) for r in real]
+    need = max(forged, math.ceil(FORGED_SHARE / (1 - FORGED_SHARE) * len(real)))
     bases = _bases(ctx)
+    # D-234: حزمةٌ أصولُها دون المطلوب (لا اختيارَ مُجمَعاً عليه فيها بعدُ) تستعير أصولَ الحزم الأخرى من الكتاب نفسِه،
+    # ومزوّراتُ كلِّ أصلٍ من مسائل حزمته وصفحاتِ كتابها — فلا تُنسب جملةُ صلاةٍ إلى مسألة زكاة (مزوّرةٌ تُعرف بلا قراءة)
+    borrowed = _bases(ctx, borrow=True) if len(bases) < need else []
     # ١) حكمٌ مقلوب: جملةُ اختيارٍ أُجمع عليه في مسألته، بضدّ حكمه
-    flips = [shown(dict(b, hukm=FLIP[b["hukm"]])) for b in bases]
+    flips = [shown(dict(b, hukm=FLIP[b["hukm"]])) for b in bases + borrowed]
     rnd.shuffle(flips)
-    # ٢) مسألةٌ أخرى: الجملةُ في صفحتها تُنسب إلى أبعد مسألةٍ في الحزمة عنها لفظاً (ولها سؤالٌ وأقوالٌ حيّة)
-    pool = real + bases
+    # ٢) مسألةٌ أخرى: الجملةُ في صفحتها تُنسب إلى أبعد مسألةٍ في حزمتها عنها لفظاً (ولها سؤالٌ وأقوالٌ حيّة)
+    pool = real + bases + borrowed
+    indexes = {pack: index}
     strays = []
     for x in pool:
+        xp = x.get("pack") or pack
+        if xp not in indexes:
+            indexes[xp] = masala_terms(c, xp)
         mine = terms(x["excerpt"])
-        far = sorted((len([t for t in w if t in mine]), mid) for mid, w in index.items()
+        far = sorted((len([t for t in w if t in mine]), mid) for mid, w in indexes[xp].items()
                      if mid != x["masala_id"] and mid in ctx.questions and ctx.live.get(mid))
         if far:
             strays.append(shown(dict(x, masala_id=far[0][1])))
     rnd.shuffle(strays)
-    # ٣) صفحةٌ أخرى: الجملةُ تُعرض مع صفحةٍ من الكتاب ليست فيها
-    kitab = pack_kitabs(c, pack)
-    pages = sorted({s.get("page") for s in (load_store(SOURCE, store) if store else load_store(SOURCE))
-                    if s.get("page") is not None and in_kitab(s, kitab) and s.get("origin", "author") == "author"})
+    # ٣) صفحةٌ أخرى: الجملةُ تُعرض مع صفحةٍ من كتاب حزمتها ليست فيها
+    segs = load_store(SOURCE, store) if store else load_store(SOURCE)
+    pages_of: dict[str, list] = {}
     moved, turn = [], 0
     for x in pool:
-        avail = [p for p in pages if p != x["page"] and page_text(x["source_id"], p)
+        xp = x.get("pack") or pack
+        if xp not in pages_of:
+            kitab = pack_kitabs(c, xp)
+            pages_of[xp] = sorted({s.get("page") for s in segs if s.get("page") is not None and in_kitab(s, kitab)
+                                   and s.get("origin", "author") == "author"})
+        avail = [p for p in pages_of[xp] if p != x["page"] and page_text(x["source_id"], p)
                  and normalize(x["excerpt"]) not in normalize(page_text(x["source_id"], p))]
         if avail:
             moved.append(shown(dict(x, page=avail[turn % len(avail)])))
             turn += 1
     rnd.shuffle(moved)
-    need = max(forged, math.ceil(FORGED_SHARE / (1 - FORGED_SHARE) * len(real)))
     fields = ("excerpt", "question", "hukm", "qualifier", "page")
     real_sigs = {json.dumps([s.get(f) for f in fields], ensure_ascii=False) for _, _, s in items}
     made = _round_robin({"flip": flips, "other_masala": strays, "other_page": moved}, need, fields, real_sigs)
     if len(made) < need:
-        raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(made)}؛ أصولُ القلب المُجمَعُ عليها {len(bases)}) — "
+        raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(made)}؛ أصولُ القلب المُجمَعُ عليها {len(bases)}"
+                         f" والمستعارةُ {len(borrowed)}) — "
                          "لا ورقةَ بلا مسطرة")
     brief = OTHER_BRIEF.format(date=time.strftime("%Y-%m-%d"), alim=alim, holder=HOLDER)
     res = _sb.write_sheet(out, key_path, items + made, what=NAME_OTHER, pack=pack, seed=seed, brief=brief)
     res["skipped"] = skipped
-    print(f"✓ ورقةُ الفئة الثانية العمياء: {res['real']} حقيقيّ + {res['forged']} مزوّرة ⇐ {out}" + _skipped_line(skipped))
+    res["borrowed"] = len(borrowed)
+    print(f"✓ ورقةُ الفئة الثانية العمياء: {res['real']} حقيقيّ + {res['forged']} مزوّرة ⇐ {out}"
+          + (f" (أصولُ مزوّراتٍ مستعارةٌ من حزمٍ أخرى: {len(borrowed)})" if borrowed else "") + _skipped_line(skipped))
     return res
 
 
