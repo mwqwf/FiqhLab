@@ -160,10 +160,8 @@ def harvest(pack: str, sources: list[str], kitab=None, claims_dir: Path | None =
             for cit in citations(raw):
                 sent_n = normalize(cit["sentence"])
                 pos = text.find(sent_n)
-                before = [(text.find(ex), qid, mid) for ex, qid, mid in by_page.get(page, [])
-                          if 0 <= text.find(ex) < (pos if pos >= 0 else cit["pos"])]
-                qid, mid = (max(before)[1], max(before)[2]) if before else (None, None)
-                basis = "nearest"
+                # D-256: الربطُ بآلة الحديث نفسها (`hadith.link_qawl`): أقربُ موضع، ثم فضُّ التعادل والمعارضة
+                qid, mid, basis = _hd.link_qawl(c, text, pos if pos >= 0 else cit["pos"], by_page.get(page, []))
                 if cit["wa_lana"] and mid and madhhab_of_src.get(source_id):
                     mine = [q for q in c.of("Qawl") if q["masala_id"] == mid and q.get("status", "active") == "active"
                             and q.get("madhhab") == madhhab_of_src[source_id]]

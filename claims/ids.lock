@@ -116,6 +116,7 @@ claim:0682f2df15b7b10a
 claim:0695e212dbc4966e
 claim:06a7c10e67b98cf7
 claim:06bcb31fd861c6a0
+claim:06f3832bc321dcff
 claim:070faf1ad5e9f463
 claim:071d87ca9fce4394
 claim:0739b22c8a02b99c
@@ -2724,6 +2725,7 @@ claim:afbec3807a1be8fa
 claim:afcc87188f1064ee
 claim:afd8cdfdbab20da3
 claim:afe8bdc77210bb67
+claim:aff12e7c5d3cbf5b
 claim:aff9f0a551ddbf41
 claim:b006897e77431347
 claim:b0177d71731524d2
@@ -4050,6 +4052,8 @@ dalil:zakat.hadith.4742c84dd2b9
 dalil:zakat.hadith.609742b2649e
 dalil:zakat.hadith.a4b69dd82fa8
 dalil:zakat.hadith.a918da56ce32
+dalil:zakat.quran.980e4c771e71
+dalil:zakat.quran.c887d4d23f2a
 ikhtiyar:salah.ibn-al-qayyim.0647f0adee06
 ikhtiyar:salah.ibn-al-qayyim.08e1d6cedc96
 ikhtiyar:salah.ibn-al-qayyim.09e264aa922e
@@ -4178,6 +4182,8 @@ istidlal:salah.b91salaha.salat_rajul_makshuf_dahr_batn.other.2.984dc006
 istidlal:salah.b92ikhtiyar.duha_prayer_legality.other.2.3a947e47
 istidlal:salah.b93salaha.speaking_during_prayer.other.e509d3f0
 istidlal:zakat.b231zakat.zakat_horses.hanafi.0ced14ae
+istidlal:zakat.b233zakat.zakat_tin.other.752b51d7
+istidlal:zakat.b245zakat.hesab_ma_ukila_qabla_alhasad.maliki.9c7b954c
 istidlal:zakat.b245zakat.hesab_ma_ukila_qabla_alhasad.shafii.47e0b430
 istidlal:zakat.b245zakat.ishtirat_alhawl_fi_alzakat.other.5c6cb131
 istidlal:zakat.b255fitr.qadr_alqamh_zakat_fitr.hanafi.67f03352
@@ -5901,6 +5907,7 @@ loc:97a9555b9f3971c9
 loc:97c8fc0f81fa9eed
 loc:97cebbbd60517a0b
 loc:97d8e137fb34691e
+loc:980e4c771e71d24e
 loc:9810de3e53502602
 loc:98208b95b5dfd71b
 loc:9823768e10db73c4
@@ -6437,6 +6444,7 @@ loc:c84006dec908acf6
 loc:c84ee4a56cb28655
 loc:c86c0c1e6ecc14d9
 loc:c87eb38784dd88fa
+loc:c887d4d23f2a3774
 loc:c8909a3e269477a9
 loc:c8a994805eec114f
 loc:c8b886c5bc9d8f91
@@ -21522,6 +21530,8 @@ text:wajh.zakat.hadith.4742c84dd2b9.ar
 text:wajh.zakat.hadith.609742b2649e.ar
 text:wajh.zakat.hadith.a4b69dd82fa8.ar
 text:wajh.zakat.hadith.a918da56ce32.ar
+text:wajh.zakat.quran.980e4c771e71.ar
+text:wajh.zakat.quran.c887d4d23f2a.ar
 text:zakat.b225zakat.asset_type.name.ar
 text:zakat.b225zakat.asset_type.name.en
 text:zakat.b225zakat.asset_type.name.value.all_assets.ar
