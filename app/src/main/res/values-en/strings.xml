@@ -555,6 +555,9 @@
     <string name="faraid_tarika_secured">A debt secured on the estate itself (such as a pledge)</string>
     <string name="faraid_r_order">Order of claims: the funeral expenses and the debts secured on the estate first, then unsecured debts, then bequests within one third, then inheritance. Which of the first two comes first is disputed and not yet linked to its source.</string>
     <string name="faraid_r_secured">Debt secured on the estate (such as a pledge): %1$s — the estate covers both the funeral expenses and this debt, so their order makes no difference</string>
+    <string name="faraid_r_order_bi_madhhab">Order of claims: the funeral expenses and the debts secured on the estate first, then unsecured debts, then bequests within one third, then inheritance. The estate does not cover the first two together, and which comes first is disputed between the schools, so they are ordered by the chosen school:</string>
+    <string name="faraid_r_secured_awwalan">In the %2$s school the debt secured on the estate (such as a pledge) is paid first: %1$s, then the funeral expenses from what remains</string>
+    <string name="faraid_r_tajhiz_awwalan">In the %2$s school the funeral expenses come first, even before the pledged property, then the debt secured on the estate (such as a pledge: %1$s) from what remains</string>
     <string name="faraid_r_debts_with_secured">Then the debts were paid, the secured debt included: %1$s</string>
     <string name="faraid_r_funeral_with_secured">Funeral expenses taken: %1$s</string>
     <string name="faraid_section_munasakha">An heir died before the division (successive deaths)</string>

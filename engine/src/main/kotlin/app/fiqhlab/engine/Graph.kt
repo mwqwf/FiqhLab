@@ -40,6 +40,16 @@ class Graph(private val byId: Map<String, Entity>, private val typeOf: Map<Strin
 
     fun qawlsOf(masalaId: String): List<Entity> = qawlsByMasala[masalaId] ?: emptyList()
 
+    /**
+     * معرّفاتُ المتغيّرات التي هي وقائع (لا متغيّرُ الجواب `jawab`، P-012) بترتيب الرسم — يُبنى مرّةً عند أوّل طلب.
+     * كان تمرينُ «الوقائع المؤثّرة» يمسح كلَّ متغيّرات الرسم ويقرأ دورَ كلٍّ منها في كلّ نداء ليختار وقائعَ
+     * مقحمة، فكان وحده ثلاثةَ أرباع زمن بناء الجلسة على الحزمة الكبيرة (D-236). والترتيبُ نفسُه محفوظ،
+     * فالبذرةُ نفسُها تعطي التمرينَ نفسَه.
+     */
+    val factVariableIds: List<String> by lazy {
+        of("Variable").filter { it.strOrNull("role") != ExerciseGen.JAWAB }.map { it.str("id") }
+    }
+
     private val similarByMasala: Map<String, List<Entity>> =
         (byType["Edge"] ?: emptyList()).filter { it.str("type") == "similar_to" }.groupBy { it.str("from") }
 
