@@ -75,6 +75,10 @@ def blockers(pack: str = "faraid") -> dict:
     out["scope_overreach_guard"] = len(scope_overreach_guard(c))
     if out["scope_overreach_guard"]:
         reasons.append(f"{out['scope_overreach_guard']} قولاً نسبتُه أو حكمُه أوسعُ من لفظ مقتطفه — يُعاد إلى recast أو تُحجب المسألة (‏`recast requeue` · `curate` · D-230)")
+    from .lint_claims import condition_values_guard
+    out["condition_values_guard"] = len(condition_values_guard(c))
+    if out["condition_values_guard"]:
+        reasons.append(f"{out['condition_values_guard']} قولاً قيدُه يقرأ قيمةً ليست من قيم متغيّره فلا يصدق أبداً — تُحجب المسألة حتى يُعاد ترميزُها (‏`curate hold` · D-238)")
     from .lint_claims import compound_questions_guard
     out["compound_guard"] = len(compound_questions_guard(c))
     if out["compound_guard"]:
@@ -92,7 +96,7 @@ def blockers(pack: str = "faraid") -> dict:
     #    ما عُرض فوقُ باسمه لا يُكرَّر، وما لا اسمَ له يُعرض بمفتاحه — فلا يُسكت عن جديدٍ أبداً.
     from .pack import RELEASE_CHECK_NAMES, release_checks
     shown = {"trust", "enum_values", "edges", "tables", "r0", "audit_gate", "recast_held", "camps",
-             "holder", "hukm_class", "hal_polarity", "scope_overreach", "split", "compound"}
+             "holder", "hukm_class", "hal_polarity", "scope_overreach", "condition_values", "split", "compound"}
     from .quran_guard import apply as quran_apply, guard as quran_guard
     checks = release_checks(pack, c)
     quran_apply(c)
