@@ -24,6 +24,9 @@
 أقوالٌ للمذهب نفسه بعكس معناه (‏`b295…hanafi.2` «يتوارثون» تحت `la_tawaruth`). فذلك يُبلَّغ للمراجعة فقط.
 ولا يُحذف صفٌّ ولا مرشّحٌ ولا يُغيَّر رمز، والملفُّ لا يُكتب إن زادت أخطاءُ `check`.
 
+**قالبٌ مشترك (D-226):** `check` و`relink` و`load_map`/`write_map` لا تعرف المواريثَ إلا بالرموز المعطاة،
+فيستعملها جسرُ أوجه الزكاة (‏`zakat_khilaf`) كما هي؛ والترقيةُ تنقل `value` من المرشّح إن وُجد.
+
 تشغيل: python -m fiqhlab_factory.faraid_khilaf
        python -m fiqhlab_factory.faraid_khilaf relink [--dry-run]
 """
@@ -277,6 +280,8 @@ def relink(rows: list[dict], c: Corpus) -> tuple[list[dict], list[dict], list[st
                         or q.get("status") == "retired" or not _rank_ok(q.get("trust")):
                     continue
                 new.append({"masala_id": mid, "qawl_id": qid,
+                            # جسرُ الزكاة (‏`zakat_khilaf`) يحمل قيمةَ الوجه التي يشهد لها القول: تنتقل مع الترقية
+                            **({"value": cand["value"]} if "value" in cand else {}),
                             "why": f"{str(cand.get('why', '')).strip()} — رُقّي من المرشّحين: بلغ {q['trust']}"})
             if new:
                 links[m] = new

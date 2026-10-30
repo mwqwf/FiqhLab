@@ -99,7 +99,16 @@ def blockers(pack: str = "faraid") -> dict:
         from .faraid_khilaf import check as khilaf_check, load_map, solver_codes
         rows, _ = load_map()
         k = khilaf_check(rows, c, solver_codes())
-        out["khilaf_coverage"] = k["stats"] | {"missing_rows": len(k["missing_rows"]), "dropped": len(k["dropped"])}
+        out["khilaf_coverage"] = k["stats"] | {"missing_rows": len(k["missing_rows"]), "dropped": len(k["dropped"]),
+                                               "tool": "faraid_khilaf"}
+    elif pack == "zakat":
+        # جسرُ أوجه الزكاة (D-226): تقريرٌ هنا كذلك — والمحرّكُ يحجب بنفسه ما لم يُربط (D-199)
+        from .faraid_khilaf import load_map
+        from .zakat_khilaf import MAP as ZAKAT_MAP, check as zakat_check
+        rows, _ = load_map(ZAKAT_MAP)
+        k = zakat_check(rows, c)
+        out["khilaf_coverage"] = k["stats"] | {"missing_rows": len(k["missing_rows"]), "dropped": len(k["dropped"]),
+                                               "tool": "zakat_khilaf"}
     out["reasons"] = reasons
     out["ready"] = not reasons
     return out
@@ -125,7 +134,7 @@ def report(pack: str = "faraid") -> dict:
     if k := r.get("khilaf_coverage"):
         print(f"  جسرُ الخلاف (MW.0 · تقريرٌ لا مانع حتى MW.7): (رمز × مذهب) مربوط {k['pairs_linked']} من {k['pairs']}"
               f" في الحزمة ({k['pairs_linked_corpus']} في المدوّنة) · رموزٌ بلا صفّ {k['missing_rows']}"
-              f" — التفصيل: python -m fiqhlab_factory.faraid_khilaf")
+              f" — التفصيل: python -m fiqhlab_factory.{k.get('tool', 'faraid_khilaf')}")
     if r["ready"]:
         print("  ✅ **لا مانع** — ابنِ الحزمة: python -m fiqhlab_factory.pack " + pack)
     else:

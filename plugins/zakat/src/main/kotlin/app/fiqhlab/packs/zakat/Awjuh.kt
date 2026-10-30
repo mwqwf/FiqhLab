@@ -154,13 +154,18 @@ internal class Hasim(private val ikh: Ikhtiyar) {
     private fun resolve(w: Wajh): WajhUse {
         val explicit = ikh.awjuh[w.key]
         if (explicit != null) {
-            if (!w.bound && !ikh.allowUnbound) throw Tawaqquf(Hal.GHAYR_MARBUT, w.key)
-            return WajhUse(w.key, explicit, Masdar.IKHTIYAR, null, w.bound)
+            // القيمةُ الصريحة مربوطةٌ إن شهد الجسرُ أنّها قولُ مذهبٍ بموضعه ≥R2 (D-226)
+            val ref = ikh.rabt.anyRef(w.key, explicit)?.second
+            val bound = w.bound || ref != null
+            if (!bound && !ikh.allowUnbound) throw Tawaqquf(Hal.GHAYR_MARBUT, w.key)
+            return WajhUse(w.key, explicit, Masdar.IKHTIYAR, null, bound, ref)
         }
         val m = ikh.madhhab ?: throw Tawaqquf(Hal.KHILAF_MAWQUF, w.key)
         val value = MadhahibGhayrMarbuta.of(w.key, m)?.value ?: throw Tawaqquf(Hal.KHILAF_MAWQUF, w.key)
-        val bound = MadhahibGhayrMarbuta.of(w.key, m)!!.bound && w.bound
+        // ونسبتُها إلى المذهب مربوطةٌ إن ربطها الجسرُ بالقيمة نفسها لهذا المذهب — ولا تُقلب أعلامُ الجدول
+        val ref = ikh.rabt.ref(w.key, m, value)
+        val bound = (MadhahibGhayrMarbuta.of(w.key, m)!!.bound && w.bound) || ref != null
         if (!bound && !ikh.allowUnbound) throw Tawaqquf(Hal.GHAYR_MARBUT, w.key)
-        return WajhUse(w.key, value, Masdar.MADHHAB, m, bound)
+        return WajhUse(w.key, value, Masdar.MADHHAB, m, bound, ref)
     }
 }

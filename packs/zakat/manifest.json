@@ -33,6 +33,7 @@
  "dev": false,
  "engine_min": 1,
  "id": "zakat",
+ "khilaf_map": "3de4e9f5bc619276c530af5ff3f37922f9512e7a6b6e60a83eaa991760cdb50b",
  "license_ok": true,
  "sha256": "d55386dad9087e07428c6e9a8e64be67fa1b8f3935de9a79ea71489ff37bc738",
  "sources": [

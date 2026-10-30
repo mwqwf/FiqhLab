@@ -5,7 +5,8 @@ package app.fiqhlab.packs.zakat
  * لا نصّ هنا (INV-11): الواجهةُ تملأ `zakat_step_<…>` و`zakat_sabab_<…>` بلغتها. والوسائطُ إمّا
  * أعدادٌ (كسورٌ تامّة يقرّبها العرض) أو مفاتيحُ نصٍّ أخرى تبدأ بـ`zakat_` أو `madhhab_`.
  *
- * ⛔ `claimRef` فارغٌ حتى تُستخرج حزمةُ الزكاة: الإحالةُ إلى الموضع تكون إلى دعوى R2+ ولا تُخترع قبلها.
+ * ⛔ `claimRef` قولُ الحزمة الذي ربطه الجسرُ (`ZakatRabt`، D-226) بقيمة الوجه، وفارغٌ ما لم يُربط:
+ *    الإحالةُ إلى الموضع تكون إلى قولٍ ≥R2 ولا تُخترع قبله.
  * و`ghayrMarbut = true` على كلّ خطوةٍ حسمها وجهٌ غيرُ مربوط (لا يظهر إلا بـ`allowUnbound`).
  */
 data class Sharh(
@@ -44,7 +45,7 @@ object ZakatExplain {
         for (w in r.awjuh) {
             val by = if (w.masdar == Masdar.MADHHAB) madhhabKey(w.madhhab!!) else "zakat_ikhtiyar"
             out += Sharh("zakat_step_wajh", listOf(wajhKey(w.key), wajhValueKey(w.key, w.value), by),
-                wajh = w.key, ghayrMarbut = !w.bound)
+                wajh = w.key, ghayrMarbut = !w.bound, claimRef = w.ref?.qawlId)
         }
         val a = r.ikhtiyar
         if (r.asnaf.any { it.sinf == Sinf.ZAR }) {

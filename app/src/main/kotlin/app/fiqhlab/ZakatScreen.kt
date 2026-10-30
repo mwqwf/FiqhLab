@@ -40,6 +40,7 @@ import app.fiqhlab.packs.zakat.MadhahibGhayrMarbuta
 import app.fiqhlab.packs.zakat.Madhhab
 import app.fiqhlab.packs.zakat.Umlat
 import app.fiqhlab.packs.zakat.Wahda
+import app.fiqhlab.packs.zakat.ZakatRabt
 import app.fiqhlab.packs.zakat.WahdaWazn
 import java.util.Currency
 import java.util.Locale
@@ -116,12 +117,15 @@ class ZakatCalcState(form: ZakatForm = ZakatForm(), shown: Set<ZakatKind> = setO
 fun ZakatScreen(ui: UiState, dev: Boolean, initial: ZakatCalcState? = null, back: () -> Unit) {
     val state = remember { initial ?: ZakatCalcState(ZakatForm(madhhab = zakatMadhhabOf(ui), naqd = listOf(MablaghIn()))) }
     val fmt = ZakatFormat(zLang(), keyResolver(LocalContext.current))
+    // جسرُ الأوجه من أصل الحزمة (D-226) — يُقرأ مرّةً؛ وغيابُه (معاينةٌ أو حزمةٌ قديمة) = لا وجهَ مربوط
+    val ctx = LocalContext.current
+    val rabt = remember { zakatRabtOf(ctx) }
     Page(stringResource(R.string.zakat_title), back) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(Spacing.l))
             // ⛔ لا يُرفع هذا الإنذار قبل ربط الأوجه بدعاواها (D-199 · §ك (١)–(٦))
             NoticeBar(stringResource(R.string.zakat_dev_only), error = true)
-            if (state.showReport) ZakatReportPane(state, fmt, dev) else ZakatInputPane(state, fmt, dev)
+            if (state.showReport) ZakatReportPane(state, fmt, dev, rabt) else ZakatInputPane(state, fmt, dev, rabt)
             Spacer(Modifier.height(Spacing.xl))
         }
     }
@@ -130,11 +134,16 @@ fun ZakatScreen(ui: UiState, dev: Boolean, initial: ZakatCalcState? = null, back
 @Composable
 private fun zLang(): String = LocalContext.current.resources.configuration.locales[0].language
 
+/** جسرُ الأوجه المشحونُ أصلاً في الحزمة (`zakat/khilaf_map.jsonl`، بصمتُه في بيانها)؛ وبدونه لا ربط. */
+private fun zakatRabtOf(ctx: android.content.Context): ZakatRabt = runCatching {
+    ctx.assets.open("zakat/khilaf_map.jsonl").use { ZakatRabt.parse(it.readBytes().decodeToString()) }
+}.getOrDefault(ZakatRabt.EMPTY)
+
 /** مدخلاتٌ سليمةٌ غيرُ فارغة ⇐ تقريرٌ من المحرّك؛ وإلا `null`. */
-private fun reportOf(f: ZakatForm, dev: Boolean): Pair<ZakatChecked, ZakatReport?> {
+private fun reportOf(f: ZakatForm, dev: Boolean, rabt: ZakatRabt): Pair<ZakatChecked, ZakatReport?> {
     val c = checkZakat(f)
     val input = c.input?.takeIf { c.ok && !it.isEmpty() } ?: return c to null
-    return c to runCatching { buildZakatReport(f, input, dev) }.getOrNull()
+    return c to runCatching { buildZakatReport(f, input, dev, rabt) }.getOrNull()
 }
 
 // ── الوجه الأوّل: المدخلات ───────────────────────────────────────────────────────────
@@ -226,9 +235,9 @@ private fun AmountList(fmt: ZakatFormat, prefix: String, items: List<MablaghIn>,
 }
 
 @Composable
-private fun ZakatInputPane(state: ZakatCalcState, fmt: ZakatFormat, dev: Boolean) {
+private fun ZakatInputPane(state: ZakatCalcState, fmt: ZakatFormat, dev: Boolean, rabt: ZakatRabt) {
     val f = state.form
-    val (checked, report) = remember(f, dev) { reportOf(f, dev) }
+    val (checked, report) = remember(f, dev) { reportOf(f, dev, rabt) }
     val err = checked.fieldErrors
 
     // عملةُ التقرير أوّلاً: بها تُحسب القيمُ وتُقرَّب
@@ -446,9 +455,9 @@ private fun AwjuhPickers(state: ZakatCalcState, fmt: ZakatFormat, r: ZakatReport
 // ── الوجه الثاني: التقرير ────────────────────────────────────────────────────────────
 
 @Composable
-private fun ZakatReportPane(state: ZakatCalcState, fmt: ZakatFormat, dev: Boolean) {
+private fun ZakatReportPane(state: ZakatCalcState, fmt: ZakatFormat, dev: Boolean, rabt: ZakatRabt) {
     val ctx = LocalContext.current
-    val (_, report) = remember(state.form, dev) { reportOf(state.form, dev) }
+    val (_, report) = remember(state.form, dev) { reportOf(state.form, dev, rabt) }
     Row(Modifier.padding(vertical = Spacing.s), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         OutlinedButton({ state.showReport = false }) { Text(stringResource(R.string.zakat_edit_inputs)) }
         // المشاركةُ نصّاً بورقة النظام (لا إنترنت ولا إذن): يختار المستخدمُ أين يرسله
