@@ -211,8 +211,14 @@ data class Wajib(val naw: Naw, val qadr: Kasr)
 /** من أين جاءت قيمةُ الوجه: من المذهب المسمّى أم من اختيارٍ صريح لقيمة الوجه. */
 enum class Masdar { MADHHAB, IKHTIYAR }
 
-/** وجهٌ استُعمل في الحساب بقيمته، ومصدرِها، وحالِ ربطه بدعوى. */
-data class WajhUse(val key: String, val value: String, val masdar: Masdar, val madhhab: Madhhab?, val bound: Boolean)
+/**
+ * وجهٌ استُعمل في الحساب بقيمته، ومصدرِها، وحالِ ربطه بدعوى، و`ref` شاهدُه من الجسر (`ZakatRabt`) إن رُبط
+ * — مسألتُه وقولُه في الحزمة، فيحيل الشرحُ إليه (لا حكمَ بلا مصدر).
+ */
+data class WajhUse(
+    val key: String, val value: String, val masdar: Masdar, val madhhab: Madhhab?, val bound: Boolean,
+    val ref: ZakatRabt.Ref? = null,
+)
 
 /**
  * ما يحسم الأوجه: مذهبٌ مسمّى، أو قيمٌ صريحةٌ لأوجهٍ بعينها (تُقدَّم على المذهب)، و`allowUnbound`
@@ -222,6 +228,8 @@ data class Ikhtiyar(
     val madhhab: Madhhab? = null,
     val awjuh: Map<String, String> = emptyMap(),
     val allowUnbound: Boolean = false,
+    /** جسرُ الأوجه إلى دعاواها (D-226) كما شُحن في الحزمة؛ وبدونه لا وجهَ مربوط. */
+    val rabt: ZakatRabt = ZakatRabt.EMPTY,
 )
 
 data class SinfResult(

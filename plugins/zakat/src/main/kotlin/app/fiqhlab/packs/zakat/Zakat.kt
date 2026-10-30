@@ -61,8 +61,8 @@ object Zakat {
     }
 
     /** يحلّ بالمذاهب الأربعة جنباً إلى جنب (للمقارنة حيث يغيّر الخلافُ الناتج). */
-    fun solveAll(input: ZakatInput, allowUnbound: Boolean = false): Map<Madhhab, ZakatResult> =
-        Madhhab.entries.associateWith { solve(input, Ikhtiyar(it, allowUnbound = allowUnbound)) }
+    fun solveAll(input: ZakatInput, allowUnbound: Boolean = false, rabt: ZakatRabt = ZakatRabt.EMPTY): Map<Madhhab, ZakatResult> =
+        Madhhab.entries.associateWith { solve(input, Ikhtiyar(it, allowUnbound = allowUnbound, rabt = rabt)) }
 
     private fun majmu(out: List<SinfResult>): Kasr? {
         val naqdi = out.filter { it.sinf in NAQDI }
