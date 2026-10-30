@@ -1,0 +1,22 @@
+{
+ "masala": "masala:faraid.b292.muaddah_grandfather_siblings",
+ "add": true,
+ "bridge": "khilaf:muadda@maliki",
+ "source": "src:al-kharshi",
+ "page": 202,
+ "kitab": "كتاب الفرائض",
+ "why": "الخرشي ص202: شرحُ قول خليل «وعاد الشقيقُ بغيره» — يحسب الشقيقُ على الجدّ الإخوةَ لأب",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "maliki",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "has_grandfather_and_full_and_paternal_siblings",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "وعاد الشقيق على الجد بغيره أى وحسب الشقيق على الجد غيره"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "masala": "masala:faraid.b74.akdariyya_case_division",
+ "add": true,
+ "bridge": "khilaf:akdariyya@shafii",
+ "source": "src:al-muhadhdhab",
+ "page": 35,
+ "kitab": "كتاب الفرائض",
+ "why": "المهذّب ص35: الأكدريّةُ تعول إلى تسعة ثم يُجمع نصفُ الأخت وسدسُ الجدّ فيُقسم بينهما",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "shafii",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "heirs_combination",
+    "op": "eq",
+    "value": "husband_mother_sister_grandfather"
+   },
+   "value": "damm_wa_muqasama",
+   "excerpt": "وأصلها من ستة وتعول الى تسعة\nو يجمع نصف الاخت وسدس الجد فيقسم بينهما للذ كرمثل حظ الأنثيين"
+  }
+ ]
+}

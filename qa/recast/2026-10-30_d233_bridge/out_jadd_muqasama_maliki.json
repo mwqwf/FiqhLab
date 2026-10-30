@@ -1,0 +1,21 @@
+{
+ "masala": "masala:faraid.b66.tawrith_aljadd_ma_alikhwah",
+ "add": true,
+ "bridge": "khilaf:jadd_muqasama@maliki",
+ "source": "src:al-kharshi",
+ "page": 203,
+ "kitab": "كتاب الفرائض",
+ "why": "الخرشي ص203: قولُ خليل «وله مع ذي فرضٍ معهم السدسُ أو ثلثُ الباقي أو المقاسمة» — الجدُّ يقاسم الإخوة",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "maliki",
+   "hukm": "THABIT",
+   "conditions": {
+    "const": true
+   },
+   "value": "zayd",
+   "excerpt": "وله مع ذي فرض معه السدس أو ثلث الباقي أو المقاسمة"
+  }
+ ]
+}
