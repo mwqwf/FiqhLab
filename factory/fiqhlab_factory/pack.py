@@ -182,6 +182,7 @@ def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
     drop_unverified_explanations(c)
     from .camps import guard as camp_guard
     from .lint_claims import compound_questions_guard, hal_polarity_guard, hukm_class_guard, scope_overreach_guard
+    from .lint_claims import condition_values_guard
     from .lint_claims import split_rulings_guard
     from .lint_claims import guard as holder_guard
     from .recast import held
@@ -208,6 +209,7 @@ def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
         "hukm_class": hukm_class_guard(c),   # D-137
         "hal_polarity": hal_polarity_guard(c),  # D-224 · الإعفاءُ في qa/lint/hal_polarity_exempt.jsonl
         "scope_overreach": scope_overreach_guard(c),  # D-230 · الإعفاءُ في qa/lint/scope_overreach_exempt.jsonl
+        "condition_values": condition_values_guard(c),  # D-238 · قيمةُ القيد ليست من قيم متغيّره (بلا إعفاء)
         "split": split_rulings_guard(c),     # D-139
         "compound": compound_questions_guard(c),  # D-141
         # ⛔ جسرُ الخلاف (MW.0 · A8): يمنع **الربطَ الكاذب** (معرّفٌ غائب، قولٌ دون R2، مذهبٌ أو مسألةٌ لا تطابق)؛
