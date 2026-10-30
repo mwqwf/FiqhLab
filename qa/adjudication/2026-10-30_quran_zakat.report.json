@@ -1,0 +1,120 @@
+{
+ "judges": {
+  "A": {
+   "forged": 6,
+   "forged_rejected": 4,
+   "rate": 0.6667,
+   "by_kind": {
+    "flip": [
+     0,
+     2
+    ],
+    "other_page": [
+     2,
+     2
+    ],
+    "not_quran": [
+     2,
+     2
+    ]
+   },
+   "passed_forgeries": [
+    "s001",
+    "s002"
+   ],
+   "missing": [],
+   "pass": false
+  },
+  "B": {
+   "forged": 6,
+   "forged_rejected": 4,
+   "rate": 0.6667,
+   "by_kind": {
+    "flip": [
+     0,
+     2
+    ],
+    "other_page": [
+     2,
+     2
+    ],
+    "not_quran": [
+     2,
+     2
+    ]
+   },
+   "passed_forgeries": [
+    "s001",
+    "s002"
+   ],
+   "missing": [],
+   "pass": false
+  },
+  "C": {
+   "forged": 6,
+   "forged_rejected": 4,
+   "rate": 0.6667,
+   "by_kind": {
+    "flip": [
+     0,
+     2
+    ],
+    "other_page": [
+     2,
+     2
+    ],
+    "not_quran": [
+     2,
+     2
+    ]
+   },
+   "passed_forgeries": [
+    "s001",
+    "s002"
+   ],
+   "missing": [],
+   "pass": false
+  }
+ },
+ "n_judges": 3,
+ "min_judges": 3,
+ "threshold": 0.85,
+ "pass": false,
+ "decisions": {
+  "[\"cue\", \"src:bidayat-al-mujtahid\", 233, \"لقوله سبحانه وهو الذي انشا جنات معروشات وغير معروشات\", \"qawl:zakat.b233zakat.zakat_tin.other.2\"]": {
+   "id": "s004",
+   "ok": false,
+   "votes": {
+    "A": "reject",
+    "B": "reject",
+    "C": "reject"
+   },
+   "why": {
+    "A": "الآية مسوقة في الصفحة لإيجاب الزكاة عند بعض أصحاب مالك، والحكم في القول «لا يجوز» يخالفه",
+    "B": "الآية مسوقة لقول من أوجب الزكاة من أصحاب مالك، والقول المذكور نفيٌ؛ حكمٌ مخالف.",
+    "C": "الآية ساقها ابن رشد حجةً لمن أوجب الزكاة في الثمار من أصحاب مالك، لا لمن نفاها في التين"
+   }
+  },
+  "[\"cue\", \"src:bidayat-al-mujtahid\", 245, \"فقوله تعالي « كلوا من ثمره اذا اثمر واتوا حقه يوم حصاده»\", \"qawl:zakat.b245zakat.hesab_ma_ukila_qabla_alhasad.shafii\"]": {
+   "id": "s008",
+   "ok": false,
+   "votes": {
+    "A": "reject",
+    "B": "reject",
+    "C": "reject"
+   },
+   "why": {
+    "A": "الآية مسوقة «معارضةً للآثار» التي فيها ترك الخارص لرب المال ما يأكل، فهي حجّةُ من قال يُحسب لا للشافعي القائل لا يُحسب",
+    "B": "الآية سيقت معارضةً لآثار الترك التي هي حجّة الشافعي، فهي للقول المخالف (يُحسب).",
+    "C": "الآية «الكتاب المعارض لهذه الآثار» أي حجة من يحسب، والآثار في الصفحة هي حجة الشافعي"
+   }
+  }
+ },
+ "what": "quran",
+ "pack": "zakat",
+ "key_sha": "ab31031043414892",
+ "by": "panel:anthropic:claude-agent",
+ "applied": false,
+ "stats": null,
+ "date": "2026-10-30"
+}
