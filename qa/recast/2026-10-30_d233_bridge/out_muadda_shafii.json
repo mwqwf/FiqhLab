@@ -1,0 +1,22 @@
+{
+ "masala": "masala:faraid.b292.muaddah_grandfather_siblings",
+ "add": true,
+ "bridge": "khilaf:muadda@shafii",
+ "source": "src:al-muhadhdhab",
+ "page": 34,
+ "kitab": "كتاب الفرائض",
+ "why": "المهذّب ص34: المعادّةُ — الأخُ من الأب والأم عادّ الجدَّ بالأخ من الأب ثم أخذ منه ما حصل له",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "shafii",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "has_grandfather_and_full_and_paternal_siblings",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "وتعرف هذه المسئلة بالمعادة لان الاخ من الاب والام عاد الجد بالاخ من\nالاب ثم أخذ منه ما حصل له"
+  }
+ ]
+}

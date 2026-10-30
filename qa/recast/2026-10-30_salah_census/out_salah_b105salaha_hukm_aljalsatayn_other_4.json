@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:salah.b105salaha.hukm_aljalsatayn.other.4",
+ "aqwal": [
+  {
+   "who": "من ذهب إلى أن الجلستين كلتيهما سنة",
+   "madhhab": "other",
+   "hukm": "MANDUB",
+   "conditions": {
+    "var": "jalsa_position",
+    "op": "eq",
+    "value": "akhira"
+   },
+   "excerpt": "وأما من ذهب الى انهما كليهما سنة فقاس الجلسة الاخيرة على الوسطى"
+  }
+ ]
+}

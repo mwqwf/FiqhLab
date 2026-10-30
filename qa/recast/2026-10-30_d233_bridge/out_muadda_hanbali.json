@@ -1,0 +1,22 @@
+{
+ "masala": "masala:faraid.b292.muaddah_grandfather_siblings",
+ "add": true,
+ "bridge": "khilaf:muadda@hanbali",
+ "source": "src:al-mughni",
+ "page": 68,
+ "kitab": "كتاب الفرائض",
+ "why": "المغني ص68: «ومذهب أبي عبد الله في الجد قول زيد» ثم بيانُه: ولدُ الأبوين يعادّون الجدَّ بولد الأب",
+ "aqwal": [
+  {
+   "who": "أحمد",
+   "madhhab": "hanbali",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "has_grandfather_and_full_and_paternal_siblings",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "وان اجتمع ولد الابوين وولد الاب فان ولد الابوين يعادون الجد بولد الاب ويحتسبون بهم عليه"
+  }
+ ]
+}

@@ -587,6 +587,33 @@ def _guard_errors(p: Paths, with_lock: bool = False) -> list[str]:
 
 
 ADD_HELD = ("camp_lost:held", "value_question:held")   # المسألةُ التي يُضاف إليها قولٌ ساقطٌ لم يُكتب قطّ
+BRIDGE_ENTITY = "KhilafLink"    # صفُّ جسر الخلاف (‏`faraid_khilaf`) — يُقرأ من ملفّات الحزمة نفسها
+BRIDGE_MARK = "أُضيف لوجهٍ غير مربوط في جسر الخلاف"   # سطرُ التاريخ في دعوى القول المكتوب لوجه جسر (D-233)
+
+
+def _bridge_gap(bridges: dict, bridge: str, mid: str) -> tuple[dict | None, str]:
+    """**الاستخراجُ الموجَّه لوجه الجسر** (D-201 · D-233): `bridge` = «khilaf:<رمز>@<مذهب>» وجهٌ في جسر الخلاف
+    **غيرُ مربوط** (لا `links` له)، والمسألةُ من `masail` صفّه. فهذا وحده يجيز إضافةَ قولٍ R0 إلى مسألةٍ **نشطة**:
+    الوجهُ يمنع عرضَ الحساب بلا مصدر (A8)، والقولُ لا يُشحن مقبولاً قبل ورقةٍ عمياء. ⛔ لا وجهَ مربوطاً ولا مسألةَ
+    خارج الصفّ: ذاك قولٌ لا يطلبه الجسرُ فمسارُه الاستخراج."""
+    code, _, madhhab = str(bridge).rpartition("@")
+    hit = bridges.get(code)
+    if not code or hit is None:
+        return None, f"لا صفَّ في جسر الخلاف بالرمز {code or bridge!r}"
+    row = hit[1]
+    if row.get("kind") != "khilaf" or madhhab not in (row.get("madhahib") or []):
+        return None, f"{bridge}: ليس وجهاً يُخرجه الحلّالُ في صفّه"
+    if (row.get("links") or {}).get(madhhab):
+        return None, f"{bridge}: مربوطٌ من قبل — لا يُكتب له قولٌ موجَّه"
+    if mid not in (row.get("masail") or []):
+        return None, f"{bridge}: المسألةُ {mid} ليست من مسائل صفّه"
+    return {"code": code, "madhhab": madhhab}, ""
+
+
+def _jawab_var(ix: dict, m: dict) -> dict | None:
+    """متغيّرُ الجواب في مسألة القيمة (‏`role: jawab`)، أو لا شيء في مسألة «هل»."""
+    vs = [ix[v][1] for v in m.get("variables", []) if ix.get(v, (None, {}))[1].get("role") == "jawab"]
+    return vs[0] if len(vs) == 1 else None
 
 
 def _kitab_of(ix: dict, masala_id: str, source_id: str) -> str | None:
@@ -599,7 +626,8 @@ def _kitab_of(ix: dict, masala_id: str, source_id: str) -> str | None:
 
 
 def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores: dict, born_here: list,
-              sha: str, queue: list[dict], stamp: str, kitab: str | None = None) -> tuple[dict | None, list[str]]:
+              sha: str, queue: list[dict], stamp: str, kitab: str | None = None,
+              bridges: dict | None = None) -> tuple[dict | None, list[str]]:
     """**إضافةُ معسكرٍ ساقطٍ لم يُكتب قطّ** (P-012 المرحلة 2): مسألةٌ محجوبةٌ (‏`ADD_HELD`) سقط منها قولٌ عند
     الاستخراج نفسِه (رُفض مقتطفُه فلم يُكتب له قولٌ يُعاد صياغتُه)، فيُكتب قولُه الآن **قولاً جديداً R0** من نصّ
     المخزن بالشروط نفسِها (مقتطفٌ حرفيٌّ من متن المؤلف، والقيدُ بمحلّل الشروط، ولا تكرار) — ولا يُقاعَد شيء.
@@ -607,7 +635,11 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
     الجواب: `{"masala": …, "add": true, "source": "src:…", "page": N, "why": "…", "resolves": [<قول المسودّة في الطابور>],
     "aqwal": [{who, madhhab, hukm, conditions, excerpt}]}`، وفي القول `excerpts: [آخرُ ص N، أوّلُ ص N+1]` بدل `excerpt`
     حين تعبر الجملةُ الحدّ (زوجُ حدٍّ يحرسه `trust.pair_problem`). و`resolves` بنودُ مسودّاتٍ في الطابور رُفضت عند
-    الاستخراج لهذا المعسكر نفسِه: تخرج من الطابور إلى سجلّ recast بنصّها كاملاً (لا يُمحى أثر)."""
+    الاستخراج لهذا المعسكر نفسِه: تخرج من الطابور إلى سجلّ recast بنصّها كاملاً (لا يُمحى أثر).
+
+    **ووجهُ الجسر** (D-233): `"bridge": "khilaf:<رمز>@<مذهب>"` يجيز المسألةَ النشطة بشروط `_bridge_gap`، وكلُّ قولٍ
+    فيه بمذهب الوجه نفسه، وفي مسألة القيمة يحمل `value` من قيم متغيّر جوابها (وإلا رُفض)؛ ويُضاف القولُ الجديدُ
+    مرشّحاً (‏`candidates`) في صفّ الوجه في الكتابة نفسها، فيرقّيه `faraid_khilaf relink` إن قُبل وبلغ ≥R2."""
     from .trust import pair_problem
     errors: list[str] = []
     mid = ans.get("masala", "")
@@ -617,8 +649,15 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
         return None, [f"{where}: لا مسألةَ حيّةً بهذا المعرّف"]
     if not mid.startswith(f"masala:{ans.get('_pack')}."):
         return None, [f"{where}: المسألةُ ليست من حزمة {ans.get('_pack')}"]
-    if not set(m.get("tags", [])) & set(ADD_HELD):
-        return None, [f"{where}: لا يُضاف قولٌ إلا لمسألةٍ محجوبة ({' أو '.join(ADD_HELD)}) — وغيرُها مسارُه الاستخراج"]
+    gap = None
+    if ans.get("bridge") is not None:
+        gap, gwhy = _bridge_gap(bridges or {}, ans["bridge"], mid)
+        if gap is None:
+            return None, [f"{where}: {gwhy}"]
+    elif not set(m.get("tags", [])) & set(ADD_HELD):
+        return None, [f"{where}: لا يُضاف قولٌ إلا لمسألةٍ محجوبة ({' أو '.join(ADD_HELD)}) أو لوجهٍ غير مربوط في جسر"
+                      " الخلاف (‏`bridge`) — وغيرُها مسارُه الاستخراج"]
+    jv = _jawab_var(ix, m) if gap else None
     if not why:
         return None, [f"{where}: إضافةٌ بلا سببٍ صريح"]
     sid, page = ans.get("source", ""), ans.get("page")
@@ -650,6 +689,12 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
             bad.append(f"{tag}: مذهبٌ غيرُ مسموح {madhhab!r}")
         if hukm not in HUKMS:
             bad.append(f"{tag}: حكمٌ غيرُ مسموح {hukm!r}")
+        if gap and madhhab != gap["madhhab"]:
+            bad.append(f"{tag}: مذهبُه {madhhab!r} غيرُ مذهب الوجه {gap['madhhab']!r}")
+        if gap and jv is not None and a.get("value") not in (jv.get("values") or []):
+            bad.append(f"{tag}: مسألةُ قيمة — `value` من {jv.get('values')} إلزاميّ، لا {a.get('value')!r}")
+        if gap and jv is None and a.get("value") is not None:
+            bad.append(f"{tag}: `value` في مسألةٍ لا متغيّرَ جوابٍ لها")
         cond, cwhy = _resolve_cond(a.get("conditions"), m, ix)
         if cond is None:
             bad.append(f"{tag}: {cwhy}")
@@ -691,6 +736,8 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
             loci.append(loc)
             if len(loci) == 1:
                 claim, qawl = cl, qw
+                if gap and jv is not None:
+                    qawl["ruling"]["value"] = {"var": jv["id"], "value": a["value"]}
         else:
             claim["locus_ids"] = [x["id"] for x in loci]
             if len(loci) == 2:
@@ -707,7 +754,8 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
                 continue
             taken.add(claim["id"])
             claim["verifier"] = {"models": [], "agree": False}
-            claim["history"] = [f"{stamp} {ADD_MARK} في {mid} ({WRITER}، {ADD_VERSION}) — {why} — ينتظر تحكيماً أعمى"]
+            mark = f"{BRIDGE_MARK} {ans['bridge']}" if gap else ADD_MARK
+            claim["history"] = [f"{stamp} {mark} في {mid} ({WRITER}، {ADD_VERSION}) — {why} — ينتظر تحكيماً أعمى"]
             have = set(ix) | {r["id"] for r in rows}
             rows += [x for x in loci if x["id"] not in have] + [claim, qawl]
             new_ids.append(nq)
@@ -727,7 +775,7 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
     if errors:
         return None, errors
     return {"old": mid, "add": True, "drop": False, "why": why, "rows": rows, "new": new_ids, "items": items,
-            "file": ix[mid][0], "sha": sha, "drafts": drafts}, []
+            "file": ix[mid][0], "sha": sha, "drafts": drafts, **({"bridge": gap} if gap else {})}, []
 
 
 def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = False,
@@ -736,6 +784,8 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
     stamp = stamp or time.strftime("%Y-%m-%d")
     files = _pack_rows(p, pack)
     ix = _index(files)
+    bridges = {r["code"]: (f, r) for f, rows in files.items() for r in rows
+               if r.get("entity") == BRIDGE_ENTITY and r.get("code")}
     todo = eligible(p, pack, files)
     kids = born(p, files)
     pending, _ = _requeue_log(p)
@@ -762,12 +812,14 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             if done:
                 skipped.append(ans.get("masala", ""))     # طُبّق من قبل بالجواب نفسِه: التكرارُ بلا أثر
                 continue
-            if ans.get("masala") in seen:
+            # وجوهُ الجسر المختلفة في المسألة الواحدة (الأكدريّةُ للمالكيّة والحنابلة) أجوبةٌ مختلفة: كتبُها مختلفة
+            key = f"{ans.get('masala')}@{ans['bridge']}" if ans.get("bridge") else ans.get("masala")
+            if key in seen:
                 errors.append(f"{where}: جوابا إضافةٍ للمسألة نفسها — اجمعهما في جوابٍ واحد")
                 continue
-            seen.add(ans.get("masala"))
+            seen.add(key)
             x, bad = _plan_add(p, dict(ans, _pack=pack), where, ix, taken, stores, born_here, sha, _rows(p.queue),
-                               stamp, kitab)
+                               stamp, kitab, bridges=bridges)
             errors += bad
             if x:
                 plan.append(x)
@@ -946,7 +998,9 @@ def _log(p: Paths, pack: str, plan: list[dict], stamp: str) -> None:
                                  **({"cured": True} if x.get("cured") else {}),
                                  **({"final": True} if x.get("final") else {}),
                                  **({"unlinked": x["unlinked"]} if x.get("unlinked") else {}),
-                                 **({"add": True, "resolved_drafts": x.get("drafts", [])} if x.get("add") else {})},
+                                 **({"add": True, "resolved_drafts": x.get("drafts", [])} if x.get("add") else {}),
+                                 **({"bridge": f"{x['bridge']['code']}@{x['bridge']['madhhab']}"}
+                                    if x.get("bridge") else {})},
                                 ensure_ascii=False) + "\n")
 
 
@@ -981,6 +1035,15 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
         rows = files[x["file"]]
         if x.get("add"):
             rows += x["rows"]      # ⛔ الإضافةُ لا تُقاعد شيئاً: قولٌ جديدٌ بجوار أقوال مسألته
+            if x.get("bridge"):    # D-233: القولُ الموجَّه مرشّحٌ في صفّ وجهه، يرقّيه `relink` إن قُبل وبلغ ≥R2
+                b = x["bridge"]
+                row = next(r for rs in files.values() for r in rs
+                           if r.get("entity") == BRIDGE_ENTITY and r.get("code") == b["code"])
+                have = {c.get("qawl_id") for c in row.get("candidates") or []}
+                row["candidates"] = (row.get("candidates") or []) + [
+                    {"madhhab": b["madhhab"], "masala_id": x["old"], "qawl_id": q,
+                     "why": f"مكتوبٌ لهذا الوجه من نصّ المخزن ({stamp}، D-233): {x['why']}"}
+                    for q in x["new"] if q not in have]
             continue
         scan = f" — {x['requeue']['why']}" if x.get("requeue") else ""
         reason = (f"{MARK}: {'، '.join(x.get('accepted') or x['new'])}{scan}" if not x["drop"]
