@@ -354,8 +354,10 @@ def qawl_loci(c, source_ids: list[str], pack: str) -> list[tuple[str, int, str, 
 
 
 def write_sheet(out: Path, key_path: Path, items: list[tuple[str, str | None, dict]], *, what: str, pack: str,
-                seed: int, brief: str) -> dict:
-    """يكتب الورقة (بلا ما يفرّق الحقيقيَّ من المزوَّر) وBRIEF.md، والمفتاحَ **خارج** مجلّدها."""
+                seed: int, brief: str, batch_size: int = 0) -> dict:
+    """يكتب الورقة (بلا ما يفرّق الحقيقيَّ من المزوَّر) وBRIEF.md، والمفتاحَ **خارج** مجلّدها.
+    `batch_size` > 0 يقسمها دفعاتٍ `batch_01.json` `batch_02.json` … بالترتيب نفسه (D-225): المفتاحُ واحدٌ
+    ومعرّفاتُ البنود واحدة، فلا تتغيّر المعايرةُ بالتقسيم؛ ويكتب الحَكَمُ لكلّ دفعةٍ `judge_<حرفه>_<رقمها>.json`."""
     import random
     if key_path.resolve().is_relative_to(out.resolve()):
         raise SystemExit("✗ المفتاحُ داخل مجلّد الورقة فيراه الحَكَم — ضعه خارجه")
@@ -368,24 +370,30 @@ def write_sheet(out: Path, key_path: Path, items: list[tuple[str, str | None, di
         sheet.append({"id": cid, **shown})
         key[cid] = {"kind": kind, **({"ident": idt} if idt else {}), "summary": shown.get("excerpt", "")[:80]}
     out.mkdir(parents=True, exist_ok=True)
-    (out / SHEET_FILE).write_text(json.dumps(sheet, ensure_ascii=False, indent=1), encoding="utf-8")
+    size = batch_size if batch_size > 0 else max(1, len(sheet))
+    for old in out.glob("batch_*.json"):        # تصديرٌ معاد لا يُبقي دفعةً قديمة بجانب الجديدة
+        old.unlink()
+    for n, i in enumerate(range(0, len(sheet), size), 1):
+        (out / f"batch_{n:02d}.json").write_text(json.dumps(sheet[i:i + size], ensure_ascii=False, indent=1),
+                                                encoding="utf-8")
     (out / "BRIEF.md").write_text(brief, encoding="utf-8")
     key_path.parent.mkdir(parents=True, exist_ok=True)
     key_path.write_text(json.dumps({"what": what, "pack": pack, "seed": seed, "tool": SHEET_TOOL, "items": key},
                                    ensure_ascii=False, indent=1), encoding="utf-8")
     real = sum(1 for v in key.values() if v["kind"] == "real")
-    return {"real": real, "forged": len(key) - real, "items": len(key)}
+    return {"real": real, "forged": len(key) - real, "items": len(key), "batches": -(-len(sheet) // size)}
 
 
 def read_judges(sheet_dir: Path) -> dict[str, dict[str, tuple[str, str]]]:
-    """ملفّاتُ الحكّام `judge_*.json`: لكلٍّ {المعرّف: (الحكم، السبب)}. حكمٌ غيرُ الثلاثة توقّف."""
-    out = {}
+    """ملفّاتُ الحكّام `judge_*.json`: لكلٍّ {المعرّف: (الحكم، السبب)}. حكمٌ غيرُ الثلاثة توقّف.
+    ملفّاتُ دفعات الحَكَم الواحد `judge_A_01.json` `judge_A_02.json` … تُجمع حَكَماً واحداً «A» (D-225)."""
+    out: dict[str, dict[str, tuple[str, str]]] = {}
     for f in sorted(sheet_dir.glob("judge_*.json")):
-        got = {}
+        name = re.sub(r"_\d+$", "", f.stem.split("_", 1)[1])
+        got = out.setdefault(name, {})
         for v in json.loads(f.read_text(encoding="utf-8")):
             verdict = v.get("verdict")
             got[str(v.get("id"))] = (verdict if verdict in VERDICTS else "abstain", str(v.get("why", ""))[:300])
-        out[f.stem.split("_", 1)[1]] = got
     return out
 
 

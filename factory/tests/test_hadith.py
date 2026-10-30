@@ -122,6 +122,48 @@ class HarvestApplyTest(unittest.TestCase):
         self.assertNotIn("kind", sheet[0])             # لا يرى الحَكَمُ ما يفرّق المزوَّر
         self.assertIn("maliki", [s["qawl"] for s in sheet if s["excerpt"].startswith("قول النبي")][0])
 
+    def test_batched_sheet_is_judged_per_batch_and_merged_per_judge(self):
+        """D-225: ورقةٌ مقسومةٌ دفعاتٍ بمفتاحٍ واحد، والحَكَمُ يكتب لكلّ دفعةٍ ملفّاً فيُجمع حَكَماً واحداً."""
+        self.harvest()
+        out, key = self.root / "sheet", self.root / "sheet.key.json"
+        res = hadith.export_sheet("p", out, key, root=self.root, candidates=self.cand, store=self.store, forged=1,
+                                  batch_size=1)
+        items = json.loads(key.read_text(encoding="utf-8"))["items"]
+        files = sorted(out.glob("batch_*.json"))
+        self.assertEqual(len(items), len(files))
+        self.assertEqual(res["batches"], len(files))
+        self.assertIn("judge_<حرفك>_<رقم الدفعة>.json", (out / "BRIEF.md").read_text(encoding="utf-8"))
+        for judge in "ABC":
+            for n, f in enumerate(files, 1):
+                got = [{"id": x["id"], "verdict": "accept" if items[x["id"]]["kind"] == "real" else "reject", "why": "—"}
+                       for x in json.loads(f.read_text(encoding="utf-8"))]
+                (out / f"judge_{judge}_{n:02d}.json").write_text(json.dumps(got, ensure_ascii=False), encoding="utf-8")
+        rep = hadith.apply_sheet("p", out, key, root=self.root, candidates=self.cand)
+        self.assertEqual(["A", "B", "C"], sorted(rep["judges"]))       # لا «A_01» حَكَماً مستقلّاً ناقصاً
+        self.assertTrue(rep["pass"])
+        self.assertEqual(1, rep["stats"]["accepted"])
+        self.assertEqual(1, len(load(self.root / "claims").of("Istidlal")))
+
+    def test_reexport_leaves_no_stale_batch(self):
+        self.harvest()
+        out, key = self.root / "sheet", self.root / "sheet.key.json"
+        hadith.export_sheet("p", out, key, root=self.root, candidates=self.cand, store=self.store, forged=1, batch_size=1)
+        hadith.export_sheet("p", out, key, root=self.root, candidates=self.cand, store=self.store, forged=1)
+        self.assertEqual(["batch_01.json"], [f.name for f in out.glob("batch_*.json")])
+
+
+class ForgeryPoolTest(unittest.TestCase):
+    def test_forgeries_come_from_this_pack_and_look_like_real_items(self):
+        """D-225: ملفٌّ واحدٌ لحزمٍ عدّة — لا مزوّرةَ من حزمةٍ أخرى، ولا إحالةَ بلا متن، ولا مقطعاً عارياً."""
+        row = {"scope": "qawl", "qawl_id": "qawl:salah.x.a", "masala_id": "masala:salah.x", "matn": "متن"}
+        every = [dict(row, pack="salah", excerpt="1"),
+                 dict(row, pack="faraid", excerpt="2", masala_id="masala:faraid.y"),
+                 {**row, "excerpt": "3", "masala_id": "masala:faraid.y"},                  # صفٌّ قديمٌ بلا حزمة = الفرائض
+                 dict(row, pack="salah", excerpt="4", matn=""),                            # «حديثُ فلان» بلا متن
+                 dict(row, pack="salah", excerpt="5", scope="bare")]                       # آيةٌ بلا صيغة استشهاد
+        self.assertEqual(["1"], [r["excerpt"] for r in hadith.forgery_pool(every, "salah")])
+        self.assertEqual(["2", "3"], [r["excerpt"] for r in hadith.forgery_pool(every, "faraid")])
+
 
 if __name__ == "__main__":
     unittest.main()
