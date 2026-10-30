@@ -1,0 +1,125 @@
+{
+ "judges": {
+  "A": {
+   "forged": 15,
+   "forged_rejected": 13,
+   "rate": 0.8667,
+   "by_kind": {
+    "other_page": [
+     7,
+     7
+    ],
+    "not_quran": [
+     6,
+     6
+    ],
+    "flip": [
+     0,
+     2
+    ]
+   },
+   "passed_forgeries": [
+    "s008",
+    "s009"
+   ],
+   "missing": [],
+   "pass": true
+  },
+  "B": {
+   "forged": 15,
+   "forged_rejected": 13,
+   "rate": 0.8667,
+   "by_kind": {
+    "other_page": [
+     7,
+     7
+    ],
+    "not_quran": [
+     6,
+     6
+    ],
+    "flip": [
+     0,
+     2
+    ]
+   },
+   "passed_forgeries": [
+    "s008",
+    "s009"
+   ],
+   "missing": [],
+   "pass": true
+  },
+  "C": {
+   "forged": 15,
+   "forged_rejected": 13,
+   "rate": 0.8667,
+   "by_kind": {
+    "other_page": [
+     7,
+     7
+    ],
+    "not_quran": [
+     6,
+     6
+    ],
+    "flip": [
+     0,
+     2
+    ]
+   },
+   "passed_forgeries": [
+    "s008",
+    "s009"
+   ],
+   "missing": [],
+   "pass": true
+  }
+ },
+ "n_judges": 3,
+ "min_judges": 3,
+ "threshold": 0.85,
+ "pass": true,
+ "decisions": {
+  "[\"cue\", \"src:bidayat-al-mujtahid\", 245, \"فقوله تعالي « كلوا من ثمره اذا اثمر واتوا حقه يوم حصاده»\", \"qawl:zakat.b245zakat.hesab_ma_ukila_qabla_alhasad.shafii\"]": {
+   "id": "s001",
+   "ok": false,
+   "votes": {
+    "A": "reject",
+    "B": "reject",
+    "C": "reject"
+   },
+   "why": {
+    "A": "الآية في الصفحة ساقها المؤلف «معارضةً للآثار» التي تدعم ترك الأكل من الحساب، أي حجةً لمالك وأبي حنيفة لا للشافعي",
+    "B": "الآية في الصفحة معارضةٌ للآثار التي هي لجانب الشافعي، فهي حجة القائلين بالاحتساب لا حجته",
+    "C": "الآية في الصفحة حجةٌ معارضةٌ للآثار، أي لقول مالك وأبي حنيفة في الحساب، لا للشافعي الذي استدلّ له بالآثار"
+   }
+  },
+  "[\"cue\", \"src:bidayat-al-mujtahid\", 233, \"لقوله سبحانه وهو الذي انشا جنات معروشات وغير معروشات\", \"qawl:zakat.b233zakat.zakat_tin.other.2\"]": {
+   "id": "s015",
+   "ok": false,
+   "votes": {
+    "A": "reject",
+    "B": "reject",
+    "C": "reject"
+   },
+   "why": {
+    "A": "الآية ساقها ابن حبيب للإيجاب في الثمار، والقول المذكور «لا يجوز» يخالفه",
+    "B": "الآية سيقت لإيجاب الزكاة في الثمار لا لنفيها، فالقول المنسوب مخالف",
+    "C": "ساق ابن حبيب الآية لإيجاب الزكاة في الثمار، والقولُ في qawl «لا يجوز» يخالفه"
+   }
+  }
+ },
+ "what": "quran",
+ "pack": "zakat",
+ "key_sha": "01ec64d3360432c6",
+ "by": "panel:anthropic:claude-agent",
+ "applied": true,
+ "stats": {
+  "asked": 2,
+  "accepted": 0,
+  "rejected": 2,
+  "skipped": 502
+ },
+ "date": "2026-10-30"
+}
