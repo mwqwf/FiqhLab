@@ -1,0 +1,31 @@
+{"answers": [
+{"id":"0c694094f10a972a","answer":{"agree":true,"condition_supported":false,"why":"المقتطف ينقل إجماع العلماء على أن هذا سنة الحج، أي مندوب. لا يذكر قيد اتباع ترتيب النبي صلى الله عليه وسلم."}},
+{"id":"e2461da3af5301b3","answer":{"verdicts":[
+{"id":"qawl:hajj.b283hajj.taqdim_takhir_nahr_day_rites.maliki","agree":true,"condition_supported":true,"why":"ينص على أن من حلق قبل رمي جمرة العقبة فعليه الفدية."},
+{"id":"qawl:hajj.b283hajj.taqdim_takhir_nahr_day_rites.maliki.2","agree":true,"condition_supported":true,"why":"ينفي الشيء عمّن حلق قبل الذبح، وكذلك من ذبح قبل الرمي."},
+{"id":"qawl:hajj.b283hajj.taqdim_takhir_nahr_day_rites.shafii","agree":true,"condition_supported":null,"why":"الشافعي مذكور صراحة مع «لا شيء عليه»."},
+{"id":"qawl:hajj.b283hajj.taqdim_takhir_nahr_day_rites.hanbali","agree":true,"condition_supported":null,"why":"أحمد مذكور صراحة مع «لا شيء عليه»."},
+{"id":"qawl:hajj.b283hajj.taqdim_takhir_nahr_day_rites.zahiri","agree":true,"condition_supported":null,"why":"داود مذكور صراحة مع «لا شيء عليه»."},
+{"id":"qawl:hajj.b283hajj.taqdim_takhir_nahr_day_rites.other","agree":true,"condition_supported":null,"why":"أبو ثور مذكور صراحة مع «لا شيء عليه»."},
+{"id":"qawl:hajj.b283hajj.taqdim_takhir_nahr_day_rites.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة: من حلق قبل أن ينحر أو يرمي فعليه دم."},
+{"id":"qawl:hajj.b283hajj.taqdim_takhir_nahr_day_rites.other.2","agree":true,"condition_supported":true,"why":"زفر: ثلاثة دماء، منها دم للقرآن ودمان للحلق قبل النحر وقبل الرمي، فالقران مذكور."}]}},
+{"id":"b0bf2ca96c31dc64","answer":{"verdicts":[
+{"id":"qawl:hajj.b283hajj.nahr_before_rami.other","agree":true,"condition_supported":true,"why":"إجماع على أن من نحر قبل أن يرمي فلا شيء عليه."},
+{"id":"qawl:hajj.b283hajj.nahr_before_rami.other.2","agree":false,"condition_supported":false,"why":"المقتطف لا يسمّي ابن عباس، بل يقول «أنه كان يقول». وعبارته عامة في تقديم شيء من الحج أو تأخيره، ولا تخصّ النحر قبل الرمي."}]}},
+{"id":"41b85300c21c70d5","answer":{"verdicts":[
+{"id":"qawl:hajj.b283hajj.tawaf_ifada_before_rami_halq.other","agree":true,"condition_supported":true,"why":"من قدّم الإفاضة قبل الرمي والحلق يلزمه إعادة الطواف."},
+{"id":"qawl:hajj.b283hajj.tawaf_ifada_before_rami_halq.shafii","agree":true,"condition_supported":true,"why":"الشافعي: لا إعادة عليه، في سياق المسألة السابقة نفسها."},
+{"id":"qawl:hajj.b283hajj.tawaf_ifada_before_rami_halq.other.2","agree":true,"condition_supported":true,"why":"الأوزاعي: إذا طاف للإفاضة قبل رمي جمرة العقبة ثم واقع أهله أراق دماً."}]}},
+{"id":"84c28de5c092a5c3","answer":{"agree":true,"condition_supported":true,"why":"الاتفاق على أن في يوم النحر رمي جمرة العقبة بسبع، من جملة سبعين حصاة."}},
+{"id":"c3fbc7ef4d25ddc3","answer":{"verdicts":[
+{"id":"qawl:hajj.b285hajj.ramy_before_zawal_tashriq.other","agree":true,"condition_supported":true,"why":"الجمهور: من رماها قبل الزوال أعاد رميها بعد الزوال، فالرمي قبل الزوال مذكور."},
+{"id":"qawl:hajj.b285hajj.ramy_before_zawal_tashriq.other.2","agree":true,"condition_supported":true,"why":"المروي عن أبي جعفر: الرمي من طلوع الشمس إلى غروبها، فيشمل ما قبل الزوال."}]}},
+{"id":"de9dfdc1f1863e7f","answer":{"agree":true,"condition_supported":true,"why":"إجماع على أن من لم يرم حتى غابت الشمس من آخر أيام التشريق لا يرمي بعد ذلك."}},
+{"id":"8bbe11192601507f","answer":{"verdicts":[
+{"id":"qawl:hajj.b285hajj.kaffara_tark_ramy.maliki","agree":true,"condition_supported":true,"why":"مالك: من ترك الرمي كله أو بعضه أو واحدة منه فعليه دم."},
+{"id":"qawl:hajj.b285hajj.kaffara_tark_ramy.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة: دم إن ترك الكل، وإطعام نصف صاع لكل جمرة إن ترك جمرة فصاعداً."},
+{"id":"qawl:hajj.b285hajj.kaffara_tark_ramy.shafii","agree":true,"condition_supported":true,"why":"الشافعي: مدّ في حصاة، ومدان في حصاتين، ودم في ثلاث."},
+{"id":"qawl:hajj.b285hajj.kaffara_tark_ramy.other","agree":true,"condition_supported":true,"why":"الثوري مثل الشافعي إلا أنه قال في الرابعة الدم، فذكر الحصاة الرابعة وأحال الباقي على «مثله»."},
+{"id":"qawl:hajj.b285hajj.kaffara_tark_ramy.other.2","agree":true,"condition_supported":true,"why":"رخّصت طائفة من التابعين في الحصاة الواحدة ولم يروا فيها شيئاً."},
+{"id":"qawl:hajj.b285hajj.kaffara_tark_ramy.zahiri","agree":true,"condition_supported":null,"why":"أهل الظاهر: لا شيء في ذلك."}]}}
+]}

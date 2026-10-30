@@ -1,0 +1,24 @@
+{"answers": [
+{"id":"01c43bdd7aa7937f","answer":{"agree":true,"type_ok":true,"why":"المقتطف يصرّح بأن سبب الخلاف معارضة الأثر للأصول. لا يسمّي المسألة، لكن «في ذلك» تحيل إليها. الأثر هو الخبر، والأصول هي القياس."}},
+{"id":"fe68d0f5200d445d","answer":{"verdicts":[
+{"id":"qawl:hajj.b257hajj.hajj_sabi_validity.maliki","agree":true,"condition_supported":false,"why":"ينسب إلى مالك جواز ذلك، لكن المقتطف لا يذكر الصبي."},
+{"id":"qawl:hajj.b257hajj.hajj_sabi_validity.shafii","agree":true,"condition_supported":false,"why":"ينسب إلى الشافعي جواز ذلك، لكن المقتطف لا يذكر الصبي."},
+{"id":"qawl:hajj.b257hajj.hajj_sabi_validity.hanafi","agree":true,"condition_supported":false,"why":"ينسب إلى أبي حنيفة المنع، لكن المقتطف لا يذكر الصبي."}]}},
+{"id":"dc794028c9b7edd9","answer":{"agree":true,"type_ok":true,"why":"المقتطف يذكر معارضة الآثار الواردة في تفسير الاستطاعة لعموم لفظها. وهذا سبب الخلاف في الاستطاعة، وهو من باب العموم والخصوص."}},
+{"id":"03c95e48785532ff","answer":{"verdicts":[
+{"id":"qawl:hajj.b257hajj.istitaa_zad_rahila.shafii","agree":true,"condition_supported":null,"why":"ينسب إلى الشافعي أن الزاد والراحلة من الشرط، ولا قيد في القول."},
+{"id":"qawl:hajj.b257hajj.istitaa_zad_rahila.hanafi","agree":true,"condition_supported":null,"why":"ينسب إلى أبي حنيفة أن الزاد والراحلة من الشرط، ولا قيد في القول."},
+{"id":"qawl:hajj.b257hajj.istitaa_zad_rahila.hanbali","agree":true,"condition_supported":null,"why":"ينسب إلى أحمد أن الزاد والراحلة من الشرط، ولا قيد في القول."},
+{"id":"qawl:hajj.b257hajj.istitaa_zad_rahila.maliki","agree":true,"condition_supported":true,"why":"يصرّح بأن من استطاع المشي ليست الراحلة شرط وجوب في حقه، والقيد مذكور."},
+{"id":"qawl:hajj.b257hajj.istitaa_zad_rahila.maliki.2","agree":false,"condition_supported":true,"why":"يذكر قيد الاكتساب في الطريق ولو بالسؤال، لكنه لا ينفي الزاد والراحلة صراحةً."}]}},
+{"id":"d2ddce4e84239b0e","answer":{"agree":true,"type_ok":true,"why":"المقتطف يصرّح بأن سبب الخلاف في هذا معارضة القياس للأثر، والأثر هو الخبر."}},
+{"id":"3b93fa8a4d13de37","answer":{"verdicts":[
+{"id":"qawl:hajj.b257hajj.hajj_niyaba_when_unable.maliki","agree":true,"condition_supported":true,"why":"المقتطف يقول إن النيابة لا تلزم عند مالك إذا استُطيعت مع العجز عن المباشرة. عبارة «بماله أو ببدن غيره» ليست فيه، لكن أصل القيد مذكور."},
+{"id":"qawl:hajj.b257hajj.hajj_niyaba_when_unable.hanafi","agree":true,"condition_supported":true,"why":"المقتطف يقول إن النيابة لا تلزم عند أبي حنيفة إذا استُطيعت مع العجز عن المباشرة. عبارة «بماله أو ببدن غيره» ليست فيه، لكن أصل القيد مذكور."},
+{"id":"qawl:hajj.b257hajj.hajj_niyaba_when_unable.shafii","agree":true,"condition_supported":false,"why":"يصرّح بأن النيابة تلزم عند الشافعي من عنده مال، لكنه لا يذكر العجز عن المباشرة."}]}},
+{"id":"ba753569e6ac76b3","answer":{"verdicts":[
+{"id":"qawl:hajj.b257hajj.proxy_hajj_performed_own.other","agree":true,"condition_supported":null,"why":"ينسب إلى بعضهم أن ذلك ليس من شرطه، ولا قيد في القول."},
+{"id":"qawl:hajj.b257hajj.proxy_hajj_performed_own.maliki","agree":true,"condition_supported":true,"why":"ينسب إلى مالك ذلك فيمن يحج عن الميت، فالقيد مذكور."},
+{"id":"qawl:hajj.b257hajj.proxy_hajj_performed_own.shafii","agree":true,"condition_supported":null,"why":"ينسب إلى الشافعي أن من شرطه أن يكون قد قضى فريضة نفسه، ولا قيد في القول."}]}},
+{"id":"5bbdc15ecec4ca58","answer":{"agree":true,"condition_supported":true,"why":"المقتطف يصرّح بأن الإسلام من الشروط وأن حج غير المسلم لا يصح، وهذا يدل على قيد أن المؤدي مسلم."}}
+]}

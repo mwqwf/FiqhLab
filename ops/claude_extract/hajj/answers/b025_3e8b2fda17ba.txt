@@ -1,0 +1,42 @@
+{"answers": [
+{"id":"225534d3b995d45f","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.couple_separation.other","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى جمهور العلماء أنهما إذا حجا من قبل تفرقا، وهذا يدل على الوجوب. لكنه لا يذكر الإفساد، فالقيد «بعد الإفساد» غير مذكور فيه."},
+{"id":"qawl:hajj.b299hajj.couple_separation.other.2","agree":true,"condition_supported":false,"why":"المقتطف يذكر أن القول بعدم الافتراق مروي عن بعض الصحابة، وهذا يدل على انتفاء الحكم. لكنه لا يذكر «حجا من قبل» ولا الإفساد."}
+]}},
+{"id":"c990df91747ce31d","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.jima_hady_kind.maliki","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى مالك أن الهدي شاة، وهذا يدل على إجزاء الشاة، والقيد «شاة» مذكور فيه."},
+{"id":"qawl:hajj.b299hajj.jima_hady_kind.hanafi","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى أبي حنيفة أن الهدي شاة، وهذا يدل على إجزاء الشاة، والقيد «شاة» مذكور فيه."},
+{"id":"qawl:hajj.b299hajj.jima_hady_kind.shafii","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى الشافعي أنه لا يجزئ إلا بدنة، وهذا يدل على عدم إجزاء الشاة. لكن الشاة لا ترد فيه، فالقيد غير مذكور."}
+]}},
+{"id":"e76559a61be908b4","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.hady_badal_when_not_found.shafii","agree":false,"condition_supported":true,"why":"المقتطف لا يسمّي الشافعي، فلا يدل على النسبة. وفيه «فان لم يجد»، فالقيد مذكور."},
+{"id":"qawl:hajj.b299hajj.hady_badal_when_not_found.maliki","agree":false,"condition_supported":false,"why":"المقتطف لا يسمّي مالكاً، فلا يدل على النسبة. وليس فيه عبارة «لم يجد»، فالقيد غير مذكور."}
+]}},
+{"id":"2268236186756d0f","answer":{"agree":true,"condition_supported":false,"why":"المقتطف ينقل إجماع العلماء على أن من هذه صفته لا يخرج من إحرامه إلا بالطواف والسعي، وهذا يدل على الوجوب. لكنه لا يذكر الفوات ولا الوقوف بعرفة، إذ فيه «من هذه صفته» فقط."}},
+{"id":"16a66ec4970c220d","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.fawat_hady.maliki","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى مالك أن عليه الهدي. لكن الفوات بعرفة غير مذكور فيه."},
+{"id":"qawl:hajj.b299hajj.fawat_hady.shafii","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى الشافعي أن عليه الهدي. لكن الفوات بعرفة غير مذكور فيه."},
+{"id":"qawl:hajj.b299hajj.fawat_hady.hanbali","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى أحمد أن عليه الهدي. لكن الفوات بعرفة غير مذكور فيه."},
+{"id":"qawl:hajj.b299hajj.fawat_hady.other","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى الثوري أن عليه الهدي. لكن الفوات بعرفة غير مذكور فيه."},
+{"id":"qawl:hajj.b299hajj.fawat_hady.other.2","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى أبي ثور أن عليه الهدي. لكن الفوات بعرفة غير مذكور فيه."},
+{"id":"qawl:hajj.b299hajj.fawat_hady.hanafi","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى أبي حنيفة أنه يتحلل بعمرة ويحج من قابل ولا هدي، وهذا يدل على انتفاء الهدي. لكن الفوات بعرفة غير مذكور فيه."}
+]}},
+{"id":"112ac9b01069195a","answer":{"verdicts":[
+{"id":"qawl:hajj.b301hajj.miqat_crossed_without_ihram_dam.maliki","agree":true,"condition_supported":null,"why":"المقتطف ينسب إلى مالك أن عليه الدم وإن رجع، وهذا يدل على الوجوب، ولا قيد مع القول."},
+{"id":"qawl:hajj.b301hajj.miqat_crossed_without_ihram_dam.shafii","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى الشافعي أنه إن لم يرجع فعليه دم. والقيد، وهو عدم الرجوع، مذكور فيه."},
+{"id":"qawl:hajj.b301hajj.miqat_crossed_without_ihram_dam.shafii.2","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى الشافعي أنه إن رجع فليس عليه دم. والقيد، وهو الرجوع، مذكور فيه."},
+{"id":"qawl:hajj.b301hajj.miqat_crossed_without_ihram_dam.hanafi","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى أبي حنيفة أنه إن رجع ملبياً فلا دم عليه. والقيد مذكور فيه."},
+{"id":"qawl:hajj.b301hajj.miqat_crossed_without_ihram_dam.hanafi.2","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى أبي حنيفة أنه إن رجع غير ملب كان عليه الدم. والقيد، وهو نفي الرجوع ملبياً، مذكور فيه."}
+]}},
+{"id":"11b443bee7219494","answer":{"verdicts":[
+{"id":"qawl:hajj.b301hajj.head_wash_khitmi_fidya.maliki","agree":true,"condition_supported":null,"why":"المقتطف ينسب إلى مالك أنه يفتدي، وهذا يدل على الوجوب، ولا قيد مع القول."},
+{"id":"qawl:hajj.b301hajj.head_wash_khitmi_fidya.hanafi","agree":true,"condition_supported":null,"why":"المقتطف ينسب إلى أبي حنيفة أنه يفتدي، وهذا يدل على الوجوب، ولا قيد مع القول."},
+{"id":"qawl:hajj.b301hajj.head_wash_khitmi_fidya.other","agree":true,"condition_supported":null,"why":"المقتطف ينسب إلى الثوري أنه لا شيء عليه، وهذا يدل على انتفاء الفدية، ولا قيد مع القول."}
+]}},
+{"id":"95ca0ab5e4e85e73","answer":{"verdicts":[
+{"id":"qawl:hajj.b301hajj.sarawil_when_no_izar_fidya.maliki","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى مالك أنه يفتدي، وهذا يدل على الوجوب. والمقتطف يذكر عدم وجود الإزار، لكنه يذكره في قول المخالفين."},
+{"id":"qawl:hajj.b301hajj.sarawil_when_no_izar_fidya.hanafi","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى أبي حنيفة أنه يفتدي، وهذا يدل على الوجوب. والمقتطف يذكر عدم وجود الإزار، لكنه يذكره في قول المخالفين."},
+{"id":"qawl:hajj.b301hajj.sarawil_when_no_izar_fidya.hanbali","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى أحمد أنه لا شيء عليه إذا لم يجد إزاراً، وهذا يدل على انتفاء الفدية، والقيد مذكور فيه."},
+{"id":"qawl:hajj.b301hajj.sarawil_when_no_izar_fidya.other","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى الثوري أنه لا شيء عليه إذا لم يجد إزاراً، وهذا يدل على انتفاء الفدية، والقيد مذكور فيه."}
+]}}
+]}

@@ -193,8 +193,35 @@ def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     # ⛔ قولٌ مذهبُه `other` (اختيارٌ خارج الأقوال المُدخلة) لا يتجاوز R2 أبداً (D-135 · MT.1): لا «مذهبَ»
     #    له يُنسب إليه R3 ولا «معتمد» R3+، ولو سُجّل مصدرٌ بالخطأ `madhhab = other`.
     if in_madhhab and qawl["madhhab"] != "other":
-        return "R3+" if tarjih else "R3"
-    return "R2" if len(authors) >= 2 else "R1"
+        rank = "R3+" if tarjih else "R3"
+    else:
+        rank = "R2" if len(authors) >= 2 else "R1"
+    # ⛔ D-266: قولٌ كلُّ دعاواه المحتسبة استخرجتها عائلةُ الجلسة ولم يوافق عليها إلا العائلةُ نفسُها (محقّقاً أو حَكَماً)
+    #    لا يرتفع فوق R1 — الشاهدُ الثاني من بيت الأوّل ليس مستقلاً. وبلا الوسم (كلُّ حزم Gemini) لا يتغيّر شيء.
+    if rank != "R1" and same_family_only(good):
+        return "R1"
+    return rank
+
+
+def _family_or_none(name: str) -> str | None:
+    from .llm import model_family
+    try:
+        return model_family(name[len("arbiter:"):] if name.startswith("arbiter:") else name)
+    except ValueError:
+        return None   # مراجعٌ غيرُ نموذجٍ معروف (إنسانٌ مسمّى) شاهدٌ مستقلّ
+
+
+def same_family_only(claims: list[dict]) -> bool:
+    """أكلُّ الدعاوى موسومةٌ `extractor_family` وكلُّ من وافق عليها من عائلتها نفسِها؟ (D-266)"""
+    if not claims:
+        return False
+    for k in claims:
+        fam = k.get("extractor_family")
+        if not fam:
+            return False
+        if any(_family_or_none(str(m)) != fam for m in (k.get("verifier") or {}).get("models", [])):
+            return False
+    return True
 
 
 # «أصحاب فلان» جماعةٌ يختلف أفرادُها («اختلف أصحاب مالك هل هو سنة أو واجب» — بداية المجتهد، الاعتدال في الركوع)

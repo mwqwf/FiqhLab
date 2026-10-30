@@ -1,0 +1,39 @@
+{"answers": [
+{"id":"48ff4423deeec962","answer":{"verdicts":[
+{"id":"qawl:hajj.b267hajj.muhrim_nikah.maliki","agree":true,"condition_supported":true,"why":"ينسب إلى مالك: لا ينكح المحرم ولا يُنكح، وإن نكح فالنكاح باطل، والقيد (النكاح حال الإحرام) مذكور."},
+{"id":"qawl:hajj.b267hajj.muhrim_nikah.shafii","agree":true,"condition_supported":true,"why":"الشافعي مذكور في الجماعة القائلة ببطلان نكاح المحرم."},
+{"id":"qawl:hajj.b267hajj.muhrim_nikah.other","agree":true,"condition_supported":true,"why":"الليث مذكور في الجماعة القائلة ببطلان نكاح المحرم."},
+{"id":"qawl:hajj.b267hajj.muhrim_nikah.other.2","agree":true,"condition_supported":true,"why":"الأوزاعي مذكور (الا و زاعى) في الجماعة القائلة ببطلان نكاح المحرم."},
+{"id":"qawl:hajj.b267hajj.muhrim_nikah.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة: لا بأس أن ينكح المحرم، أي الجواز، والقيد هو المحرم."},
+{"id":"qawl:hajj.b267hajj.muhrim_nikah.other.3","agree":true,"condition_supported":true,"why":"الثوري مذكور مع أبي حنيفة في القول بلا بأس بنكاح المحرم."}
+]}},
+{"id":"adb7254f0be6dd6a","answer":{"verdicts":[
+{"id":"qawl:hajj.b267hajj.hadir_masjid_haram.maliki","agree":true,"condition_supported":true,"why":"حاضرو المسجد الحرام عند مالك أهل مكة وذي طوى وما كان مثل ذلك."},
+{"id":"qawl:hajj.b267hajj.hadir_masjid_haram.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة: هم أهل المواقيت فمن دونهم إلى مكة."},
+{"id":"qawl:hajj.b267hajj.hadir_masjid_haram.shafii","agree":true,"condition_supported":true,"why":"الشافعي: من كان بينه وبين مكة ليلتان، والعبارة مضطربة لكن القيد مذكور."},
+{"id":"qawl:hajj.b267hajj.hadir_masjid_haram.zahiri","agree":true,"condition_supported":true,"why":"أهل الظاهر: من كان ساكن الحرم."},
+{"id":"qawl:hajj.b267hajj.hadir_masjid_haram.other","agree":true,"condition_supported":true,"why":"الثوري: هم أهل مكة فقط."}
+]}},
+{"id":"9adc2147cf8bf2b0","answer":{"agree":false,"type_ok":true,"why":"المقتطف لا يذكر فسخ الحج إلى العمرة ولا يعيّن المسألة، بل يقول فقط: سبب الاختلاف هل فعل الصحابة على العموم أو الخصوص. أما نوع السبب (عموم وخصوص) فوصفه صحيح."}},
+{"id":"45aadd9578d57b60","answer":{"verdicts":[
+{"id":"qawl:hajj.b269hajj.fasakh_hajj_to_umra.other","agree":true,"condition_supported":false,"why":"الجمهور يكرهون «ذلك»، لكن المقتطف لا يذكر تحويل نية الحج إلى العمرة."},
+{"id":"qawl:hajj.b269hajj.fasakh_hajj_to_umra.other.2","agree":false,"condition_supported":false,"why":"ابن عباس غير مذكور في المقتطف، وفيه أحمد وداود فقط."},
+{"id":"qawl:hajj.b269hajj.fasakh_hajj_to_umra.hanbali","agree":true,"condition_supported":false,"why":"أحمد قال بجواز «ذلك»، والمقتطف لا يذكر القيد صراحة."},
+{"id":"qawl:hajj.b269hajj.fasakh_hajj_to_umra.zahiri","agree":true,"condition_supported":false,"why":"داود قال بجواز «ذلك»، والمقتطف لا يذكر القيد صراحة."}
+]}},
+{"id":"18af30eb1041adef","answer":{"agree":true,"condition_supported":false,"why":"ابن الزبير يرى أن التمتع المذكور هو تمتع المحصر، لكن المقتطف لا يذكر الحبس بمرض أو عدو حتى تذهب أيام الحج."}},
+{"id":"62a1e0b07045d12f","answer":{"agree":false,"condition_supported":false,"why":"المقتطف مبتور: «فقال إن المكي» بلا حكم، ولا يذكر الهدي ولا التمتع من بلد غير مكة."}},
+{"id":"5d31bb3d1b43cca6","answer":{"verdicts":[
+{"id":"qawl:hajj.b269hajj.who_is_mutamatti_umra_months.maliki","agree":true,"condition_supported":false,"why":"مالك يعتبر عمرته في الشهر الذي حل فيه، لكن المقتطف مبتور ولا ينص على كون التحلل في أشهر الحج."},
+{"id":"qawl:hajj.b269hajj.who_is_mutamatti_umra_months.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة: ثلاثة أشواط في رمضان وأربعة في شوال يكون متمتعاً، فالقيد (أربعة أشواط) مذكور."},
+{"id":"qawl:hajj.b269hajj.who_is_mutamatti_umra_months.other","agree":true,"condition_supported":true,"why":"الثوري اشترط وقوع الطواف كله في شوال."},
+{"id":"qawl:hajj.b269hajj.who_is_mutamatti_umra_months.shafii","agree":true,"condition_supported":false,"why":"الشافعي: الطواف أعظم أركانها فيكون به متمتعاً، ولا ذكر لعدد الأشواط."},
+{"id":"qawl:hajj.b269hajj.who_is_mutamatti_umra_months.other.2","agree":false,"condition_supported":false,"why":"أبو ثور غير مذكور في المقتطف، ولا حكم فيه ينفي التمتع صراحة."}
+]}},
+{"id":"92f937c489cdf8f4","answer":{"verdicts":[
+{"id":"qawl:hajj.b269hajj.qiran_idraf_timing.maliki","agree":false,"condition_supported":true,"why":"المقتطف لا ينسب القول لأحد ولا يذكر حكماً صريحاً، وفيه «يشرع في الطواف» كحدّ زمني فقط."},
+{"id":"qawl:hajj.b269hajj.qiran_idraf_timing.maliki.2","agree":false,"condition_supported":true,"why":"يذكر الكراهة بعد الطواف وقبل الركوع، لكن لا ينسب القول لأصحاب مالك."},
+{"id":"qawl:hajj.b269hajj.qiran_idraf_timing.maliki.3","agree":false,"condition_supported":false,"why":"لا ينسب القول لأحد، ولا يعدّد المراحل المذكورة في القيد."},
+{"id":"qawl:hajj.b269hajj.qiran_idraf_timing.other","agree":true,"condition_supported":true,"why":"من أهلّ بالحج ولم يبق عليه إلا الحلاق فليس بقارن، والقائل غير مسمّى (other) والقيد مذكور."}
+]}}
+]}

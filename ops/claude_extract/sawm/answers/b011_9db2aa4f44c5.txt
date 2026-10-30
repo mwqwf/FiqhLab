@@ -1,0 +1,28 @@
+{"answers": [
+{"id":"9d1c044ffad7f0fd","answer":{"verdicts":[
+{"id":"qawl:sawm.b219siyam.qada_nafl_fast_forgetful_breaking.other","agree":true,"condition_supported":null,"why":"ينسب إلى الجمهور نفي القضاء على من أفطر في التطوع ناسياً."},
+{"id":"qawl:sawm.b219siyam.qada_nafl_fast_forgetful_breaking.other.2","agree":true,"condition_supported":null,"why":"ينسب إلى ابن علية إيجاب القضاء قياساً على الحج."}]}},
+{"id":"3004b47b69937c4e","answer":{"verdicts":[
+{"id":"qawl:sawm.b220itikaf.itikaf_hukm.other","agree":true,"condition_supported":true,"why":"الاعتكاف مندوب بالشرع، والنص يذكر النذر فيتميّز به الحكم."},
+{"id":"qawl:sawm.b220itikaf.itikaf_hukm.other.2","agree":true,"condition_supported":true,"why":"النص يقول واجب بالنذر، وهو القيد المذكور."},
+{"id":"qawl:sawm.b220itikaf.itikaf_hukm.maliki","agree":true,"condition_supported":null,"why":"روي عن مالك أنه كره الدخول فيه."}]}},
+{"id":"626572df7a9bee0d","answer":{"verdicts":[
+{"id":"qawl:sawm.b220itikaf.itikaf_acts.other","agree":true,"condition_supported":true,"why":"ينص على قصر العمل على الصلاة والذكر والقرآن، وهو مذهب ابن القاسم."},
+{"id":"qawl:sawm.b220itikaf.itikaf_acts.other.2","agree":true,"condition_supported":true,"why":"ينص على جميع أعمال القرب المختصة بالآخرة، وهو مذهب ابن وهب."},
+{"id":"qawl:sawm.b220itikaf.itikaf_acts.other.3","agree":false,"condition_supported":false,"why":"«هذا» يعود إلى القول الثاني (جميع القرب) للثوري، والأول للشافعي وأبي حنيفة، فنسبة قصر الأعمال إلى الثوري خلاف النص."},
+{"id":"qawl:sawm.b220itikaf.itikaf_acts.shafii","agree":true,"condition_supported":false,"why":"ينسب إليه «الأول» صراحة، لكن المقتطف نفسه لا يذكر مضمون الأول (الصلاة والذكر والقرآن)."},
+{"id":"qawl:sawm.b220itikaf.itikaf_acts.hanafi","agree":true,"condition_supported":false,"why":"ينسب إليه «الأول» صراحة، لكن المقتطف نفسه لا يذكر مضمون الأول."}]}},
+{"id":"85f61286d3dca56b","answer":{"agree":true,"type_ok":true,"why":"يعيّن سبب الخلاف في اشتراط المسجد بأنه احتمال الآية: هل لها دليل خطاب (مفهوم) أم لا."}},
+{"id":"a8e4f3dd76625282","answer":{"verdicts":[
+{"id":"qawl:sawm.b220itikaf.itikaf_mosque_required.other","agree":true,"condition_supported":true,"why":"أجمع الكل على أن المسجد شرط للاعتكاف، فغيره لا يصح، والمقتطف يذكر شرط المسجد."},
+{"id":"qawl:sawm.b220itikaf.itikaf_mosque_required.other.2","agree":true,"condition_supported":true,"why":"ابن لبابة يصحّح الاعتكاف في غير مسجد، وهو متعلق القيد."}]}},
+{"id":"4ac8d319ab6f6a65","answer":{"agree":true,"type_ok":true,"why":"يصرّح بسبب الخلاف في تخصيص بعض المساجد أو تعميمها، وهو معارضة العموم للقياس المخصِّص."}},
+{"id":"5c853bb9ee4f82a9","answer":{"verdicts":[
+{"id":"qawl:sawm.b220itikaf.itikaf_mosque_type.other","agree":false,"condition_supported":false,"why":"المقتطف يعدد المساجد الثلاثة وينسب القول لحذيفة وابن المسيب، لكنه لا يصرّح ببطلان الاعتكاف في غيرها ولا يذكر نوعي المسجد المذكورين."},
+{"id":"qawl:sawm.b220itikaf.itikaf_mosque_type.shafii","agree":true,"condition_supported":null,"why":"الاعتكاف عام في كل مسجد وبه قال الشافعي."},
+{"id":"qawl:sawm.b220itikaf.itikaf_mosque_type.hanafi","agree":true,"condition_supported":null,"why":"الاعتكاف عام في كل مسجد وبه قال أبو حنيفة."},
+{"id":"qawl:sawm.b220itikaf.itikaf_mosque_type.other.2","agree":true,"condition_supported":null,"why":"الاعتكاف عام في كل مسجد وبه قال الثوري."},
+{"id":"qawl:sawm.b220itikaf.itikaf_mosque_type.maliki","agree":true,"condition_supported":null,"why":"عمومه في كل مسجد هو مشهور مذهب مالك."},
+{"id":"qawl:sawm.b220itikaf.itikaf_mosque_type.maliki.2","agree":true,"condition_supported":true,"why":"لا اعتكاف إلا في مسجد فيه جمعة، فيبطل في غيره، وهي رواية ابن عبد الحكم عن مالك."}]}},
+{"id":"546d7ed45c8600f9","answer":{"agree":true,"type_ok":true,"why":"يصرّح بسبب الخلاف في اعتكاف المرأة بأنه معارضة القياس للأثر، مع تشويه طفيف في كلمة «فهارضة»."}}
+]}

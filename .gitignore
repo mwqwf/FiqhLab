@@ -19,6 +19,8 @@ ops/out/.step
 ops/file_provider/img/
 ops/file_provider/batches/
 ops/file_provider/batches_recheck/
+# D-266: دفعاتُ مستخرج الجلسة مشتقّةٌ من cases.jsonl (والأجوبةُ الخامُ محفوظةٌ في answers/ ببصماتها)
+ops/claude_extract/*/batches/
 qa/audits/leaves/**/*.part
 .claude/handoff.md
 .claude/worktrees/

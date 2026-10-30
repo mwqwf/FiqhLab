@@ -1,0 +1,30 @@
+{"answers": [
+{"id":"be5bbd062ac30e9f","answer":{"verdicts":[
+{"id":"qawl:hajj.b303hajj.hady_age_ijma.other","agree":true,"condition_supported":true,"why":"ينقل الإجماع على أن الثني فما فوقه يجزئ، والقيد مذكور."},
+{"id":"qawl:hajj.b303hajj.hady_age_ijma.other.2","agree":true,"condition_supported":true,"why":"ينقل الإجماع على أن الجذع من المعز لا يجزئ في الضحايا والهدايا."}
+]}},
+{"id":"8f981b29266c48bb","answer":{"verdicts":[
+{"id":"qawl:hajj.b305hajj.hady_nahr_place.maliki","agree":true,"condition_supported":true,"why":"لا يجيز النحر في الحرم إلا بمكة، وهذا يقيّد الإجزاء بمكة."},
+{"id":"qawl:hajj.b305hajj.hady_nahr_place.shafii","agree":true,"condition_supported":true,"why":"يجزئ النحر في غير مكة من الحرم، وذكر مكة في العبارة."},
+{"id":"qawl:hajj.b305hajj.hady_nahr_place.hanafi","agree":true,"condition_supported":true,"why":"النص يقرن أبا حنيفة بالشافعي في إجزاء النحر في غير مكة من الحرم."},
+{"id":"qawl:hajj.b305hajj.hady_nahr_place.other","agree":true,"condition_supported":true,"why":"الطبري يجيز النحر حيث شاء المهدي، ويستثني هدي القران وجزاء الصيد فلا ينحران إلا بالحرم، فيثبت قيد النوع."}
+]}},
+{"id":"af07157598cd8938","answer":{"verdicts":[
+{"id":"qawl:hajj.b305hajj.hady_nahr_time.maliki","agree":true,"condition_supported":true,"why":"الذبح قبل يوم النحر لا يجزئ هدي التمتع أو التطوع."},
+{"id":"qawl:hajj.b305hajj.hady_nahr_time.hanafi","agree":true,"condition_supported":false,"why":"المقتطف يذكر التطوع فقط، وكونه قبل يوم النحر غير مذكور فيه."},
+{"id":"qawl:hajj.b305hajj.hady_nahr_time.shafii","agree":true,"condition_supported":true,"why":"يجوز في كليهما قبل يوم النحر."}
+]}},
+{"id":"f0770f721bd6ced7","answer":{"verdicts":[
+{"id":"qawl:hajj.b305hajj.hady_riding.zahiri","agree":true,"condition_supported":null,"why":"أهل الظاهر يجيزون الركوب بضرورة وبغير ضرورة، ولا قيد في الدعوى."},
+{"id":"qawl:hajj.b305hajj.hady_riding.other","agree":true,"condition_supported":false,"why":"الجمهور كرهوا الركوب، لكن العبارة مقطوعة عند «من غير» فلم يذكر المقتطف الضرورة."}
+]}},
+{"id":"c2dd27becf3c9f96","answer":{"verdicts":[
+{"id":"qawl:hajj.b305hajj.hady_broken_down_eating.other","agree":true,"condition_supported":true,"why":"إذا عطب قبل بلوغ محله خُلّي بينه وبين الناس ولم يأكل منه صاحبه."},
+{"id":"qawl:hajj.b305hajj.hady_broken_down_eating.zahiri","agree":true,"condition_supported":false,"why":"داود زاد منع إطعام أهل الرفقة، ولم يذكر المقتطف صاحب الهدي (owner)."}
+]}},
+{"id":"f469cc64bca90589","answer":{"verdicts":[
+{"id":"qawl:hajj.b305hajj.hady_wajib_eating.shafii","agree":true,"condition_supported":null,"why":"لا يؤكل من الهدي الواجب كله، ولا قيد في الدعوى."},
+{"id":"qawl:hajj.b305hajj.hady_wajib_eating.maliki","agree":true,"condition_supported":true,"why":"«الاجزاء الصيد…» تُقرأ «إلا جزاء الصيد…»، فيؤكل من الواجب سوى جزاء الصيد ونذر المساكين وفدية الأذى."},
+{"id":"qawl:hajj.b305hajj.hady_wajib_eating.hanafi","agree":true,"condition_supported":true,"why":"«الهدى المتمعة» تُقرأ «إلا هدي المتعة وهدي القران»، فيؤكل منهما فقط."}
+]}}
+]}

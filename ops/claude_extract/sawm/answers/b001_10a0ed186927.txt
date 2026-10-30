@@ -1,0 +1,19 @@
+{"answers": [
+{"id": "32b5946871e35de1", "answer": {"agree": true, "condition_supported": null, "why": "«المرغب فيه المتفق عليه» يدلّ على الاستحباب (MANDUB) لصيام يوم عاشوراء، ولا قيد للقول."}},
+{"id": "1b4cfdb162c7a489", "answer": {"agree": false, "type_ok": true, "why": "المقتطف يروي حديثين متعارضين في صيام عرفة (إفطاره عليه الصلاة والسلام وفضل صيامه)، لكنه لا يصرّح بأنّ هذا سبب الخلاف في المسألة. والنوع «تعارض الأدلة» يوافق ما فيه من تعارض."}},
+{"id": "9a48529203a59a98", "answer": {"verdicts": [
+{"id": "qawl:sawm.b215siyam.arafa_fast.shafii", "agree": false, "condition_supported": true, "why": "المقتطف يذكر أنّ الشافعي اختار الفطر للحاج، ولا يذكر الكراهة. ذكر «للحاج» يوافق القيد، ولم يُذكر «واقف بعرفة»."},
+{"id": "qawl:sawm.b215siyam.arafa_fast.shafii.2", "agree": true, "condition_supported": true, "why": "اختار الشافعي صيامه لغير الحاج، فالندب مفهوم من الاختيار، والقيد (غير الحاج) مذكور."}
+]}},
+{"id": "99aadf3ea0a3bcff", "answer": {"agree": false, "type_ok": true, "why": "المقتطف يذكر علّة عدم الأخذ بالحديث (لم يبلغه أو لم يصح عنده)، ولا يسمّي المسألة (ست شوال) ولا ما يحيل إليها. والنوع «ثبوت الخبر» وصف صحيح لمضمونه."}},
+{"id": "6bdcc0142cd67d53", "answer": {"agree": true, "condition_supported": null, "why": "«مالكا كره ذلك» ينسب الكراهة (MAKRUH) إلى مالك صراحة، ولا قيد للقول."}},
+{"id": "ea130a1f99f2e7d4", "answer": {"agree": true, "condition_supported": null, "why": "«كره مالك تحري صيام الغرر» ينسب الكراهة إلى مالك صراحة، ولا قيد للقول."}},
+{"id": "06913260e9255fe3", "answer": {"verdicts": [
+{"id": "qawl:sawm.b217siyam.siyam_ayyam_tashriq.zahiri", "agree": true, "condition_supported": null, "why": "«أهل الظاهر لم يجيزوا الصوم فيها» يدلّ على المنع (LA_YAJUZ) صراحة."},
+{"id": "qawl:sawm.b217siyam.siyam_ayyam_tashriq.other", "agree": true, "condition_supported": null, "why": "«وقوم أجاز» يدلّ على أنّ قوماً أجازوه (JAIZ)."},
+{"id": "qawl:sawm.b217siyam.siyam_ayyam_tashriq.other.2", "agree": true, "condition_supported": null, "why": "«وقوم كرهوه» ينسب الكراهة (MAKRUH) إلى قوم."},
+{"id": "qawl:sawm.b217siyam.siyam_ayyam_tashriq.maliki", "agree": true, "condition_supported": false, "why": "«كرهوه وبه قال مالك» ينسب الكراهة إلى مالك. والمقتطف لا يذكر أنّ الصائم ليس متمتعاً، فالقيد المنفي غير مذكور."},
+{"id": "qawl:sawm.b217siyam.siyam_ayyam_tashriq.maliki.2", "agree": true, "condition_supported": true, "why": "«أجاز صيامها لمن وجب عليه الصوم في الحج وهو الممتع» ينسب الجواز (JAIZ) إلى مالك بقيد التمتع، والقيد مذكور."}
+]}},
+{"id": "c3e512adebcbbf44", "answer": {"agree": false, "type_ok": true, "why": "«اختلاف الآثار فى ذلك» يذكر اختلاف الأحاديث، لكنه لا يسمّي إفراد يوم الجمعة بالصيام، و«ذلك» لا مرجع له فيه. والنوع «تعارض الأدلة» يوافق عبارة «اختلاف الآثار»."}}
+]}

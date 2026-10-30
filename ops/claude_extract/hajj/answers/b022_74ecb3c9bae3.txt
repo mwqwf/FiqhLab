@@ -1,0 +1,40 @@
+{"answers": [
+{"id": "cb6ad7a8f54507de", "answer": {"verdicts": [
+{"id": "qawl:hajj.b295hajj.fidya_adha_khisal_count.other", "agree": true, "condition_supported": null, "why": "ينص على إجماع العلماء على ثلاث خصال على التخيير، والفدية فيها واجبة على التخيير."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_khisal_count.other.2", "agree": true, "condition_supported": true, "why": "ينسب إلى الجمهور أن الإطعام لستة مساكين، والقيد (الإطعام) مذكور."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_khisal_count.other.3", "agree": true, "condition_supported": true, "why": "يروى عن الحسن وعكرمة ونافع أن الإطعام عشرة مساكين والصيام عشرة أيام، وكلا النوعين مذكور."}
+]}},
+{"id": "bed3fd1d9d9bacee", "answer": {"verdicts": [
+{"id": "qawl:hajj.b295hajj.fidya_adha_meal_amount.maliki", "agree": true, "condition_supported": null, "why": "مالك مذكور صراحة مع من قال إن الإطعام مدّان."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_meal_amount.shafii", "agree": true, "condition_supported": null, "why": "الشافعي مذكور صراحة مع من قال إن الإطعام مدّان."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_meal_amount.hanafi", "agree": true, "condition_supported": null, "why": "أبو حنيفة مذكور صراحة مع من قال إن الإطعام مدّان."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_meal_amount.other", "agree": true, "condition_supported": true, "why": "عن الثوري: نصف صاع من البر وصاع من التمر والزبيب والشعير، فالتفريق بين الأصناف مذكور."}
+]}},
+{"id": "1c41a34ba1c80856", "answer": {"verdicts": [
+{"id": "qawl:hajj.b295hajj.partial_nail_clipping.shafii", "agree": true, "condition_supported": true, "why": "ظفر يوجب إطعام مسكين، وظفران مسكينين، وثلاثة دم، والعدد مذكور."},
+{"id": "qawl:hajj.b295hajj.partial_nail_clipping.hanafi", "agree": true, "condition_supported": true, "why": "لا شيء عليه حتى يقصها كلها، وقيد قص الجميع مذكور."},
+{"id": "qawl:hajj.b295hajj.partial_nail_clipping.other", "agree": true, "condition_supported": null, "why": "ابن حزم عنده لا فدية إلا من حلق الرأس فقط، فنفي الفدية صريح."}
+]}},
+{"id": "fc34bce9f1a6f62e", "answer": {"verdicts": [
+{"id": "qawl:hajj.b295hajj.shaving_body_hair_fidya.other", "agree": true, "condition_supported": false, "why": "الجمهور على أن فيه الفدية، لكن النص لا يذكر موضع الحلق (سائر الجسد)."},
+{"id": "qawl:hajj.b295hajj.shaving_body_hair_fidya.zahiri", "agree": true, "condition_supported": false, "why": "داود: لا فدية فيه، لكن النص لا يذكر موضع الحلق (سائر الجسد)."}
+]}},
+{"id": "0c5e9839180db8de", "answer": {"verdicts": [
+{"id": "qawl:hajj.b295hajj.plucking_few_hairs.maliki", "agree": true, "condition_supported": true, "why": "لا شيء عليه إلا أن يميط به أذى فعليه الفدية، والقيد مذكور."},
+{"id": "qawl:hajj.b295hajj.plucking_few_hairs.other", "agree": true, "condition_supported": true, "why": "عن الحسن: في الشعرة مدّ، وفي الشعرتين مدّان، وفي الثلاث دم، والعدد مذكور."},
+{"id": "qawl:hajj.b295hajj.plucking_few_hairs.shafii", "agree": true, "condition_supported": true, "why": "«وبه قال الشافعي وأبو ثور» بعد تفصيل الحسن بحسب العدد."}
+]}},
+{"id": "bd9e24eb1f707477", "answer": {"verdicts": [
+{"id": "qawl:hajj.b295hajj.fidya_place.maliki", "agree": true, "condition_supported": null, "why": "مالك: يفعل ما شاء أين شاء بمكة وبغيرها، فالجواز صريح."},
+{"id": "qawl:hajj.b295hajj.fidya_place.hanafi", "agree": true, "condition_supported": true, "why": "الدم والإطعام لا يجزئان إلا بمكة والصوم حيث شاء، والقيد مذكور."},
+{"id": "qawl:hajj.b295hajj.fidya_place.shafii", "agree": true, "condition_supported": true, "why": "الشافعي مذكور مع أبي حنيفة في أن الدم والإطعام لا يجزئان إلا بمكة."}
+]}},
+{"id": "ba8e92df2c466ef9", "answer": {"verdicts": [
+{"id": "qawl:hajj.b297hajj.nusuk_dam_place_recipients.shafii", "agree": true, "condition_supported": true, "why": "دم الإطعام لا يجزئ إلا لمساكين الحرم، فيدل على عدم إجزائه لغيرهم."},
+{"id": "qawl:hajj.b297hajj.nusuk_dam_place_recipients.maliki", "agree": true, "condition_supported": true, "why": "مالك يرى جواز إطعام الهدي لغير مساكين الحرم، وهو القيد المذكور."}
+]}},
+{"id": "15eb49324b9363b5", "answer": {"verdicts": [
+{"id": "qawl:hajj.b297hajj.halq_is_nusuk.maliki", "agree": true, "condition_supported": null, "why": "مالك: الحلاق نسك للحاج وللمعتمر وهو أفضل من التقصير."},
+{"id": "qawl:hajj.b297hajj.halq_is_nusuk.hanafi", "agree": true, "condition_supported": false, "why": "أبو حنيفة: ليس عليه حلاق ولا تقصير، لكن النص لا يذكر قيد المحصر بعدو."}
+]}}
+]}

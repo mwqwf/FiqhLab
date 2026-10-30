@@ -1,0 +1,31 @@
+{"answers": [
+{"id": "3bef944d1f240816", "answer": {"agree": false, "type_ok": true, "why": "المقتطف يقول «من ذلك» ولا يذكر في نصّه مسألة أفضلية الصوم أو الفطر للمسافر، فلا يُعرف منه أنه سبب الخلاف في هذه المسألة بعينها. أما النوع فصحيح، لأن المقتطف يذكر معارضة المفهوم لظاهر المنقول ومعارضة المنقول بعضه لبعض، وهذا تعارض أدلة."}},
+{"id": "e248f0684e8bd684", "answer": {"verdicts": [
+{"id": "qawl:sawm.b205siyam.afdaliyya_sawm_fitr_safar.maliki", "agree": true, "condition_supported": true, "why": "ذكر المقتطف أن بعضهم رأى الصوم أفضل، ومنهم مالك، والقيد وهو اختيار الصوم مذكور."},
+{"id": "qawl:sawm.b205siyam.afdaliyya_sawm_fitr_safar.hanafi", "agree": true, "condition_supported": true, "why": "ذكر المقتطف أن أبا حنيفة ممن رأى الصوم أفضل، والقيد وهو اختيار الصوم مذكور."},
+{"id": "qawl:sawm.b205siyam.afdaliyya_sawm_fitr_safar.hanbali", "agree": true, "condition_supported": true, "why": "ذكر المقتطف أن أحمد ممن رأى الفطر أفضل، والقيد وهو اختيار الفطر مذكور."},
+{"id": "qawl:sawm.b205siyam.afdaliyya_sawm_fitr_safar.other", "agree": true, "condition_supported": null, "why": "ذكر المقتطف أن بعضهم قال بالتخيير وأنه ليس أحدهما أفضل، وهذا يدلّ على الإباحة، ولا قيد لهذا القول."}
+]}},
+{"id": "083201c30bd3470e", "answer": {"verdicts": [
+{"id": "qawl:sawm.b205siyam.hadd_safar_fitr.other", "agree": true, "condition_supported": true, "why": "نسب المقتطف إلى الجمهور أنه يفطر في السفر الذي تقصر فيه الصلاة، وهذا هو القيد المذكور."},
+{"id": "qawl:sawm.b205siyam.hadd_safar_fitr.zahiri", "agree": true, "condition_supported": null, "why": "نسب المقتطف إلى أهل الظاهر النظر في كل ما ينطلق عليه اسم سفر، وهذا يدلّ على الجواز، ولا قيد لهذا القول."}
+]}},
+{"id": "35b47977016f02b8", "answer": {"verdicts": [
+{"id": "qawl:sawm.b205siyam.hadd_marad_fitr.maliki", "agree": true, "condition_supported": true, "why": "ذكر المقتطف المرض الذي يلحق من الصوم فيه مشقة وضرر ونسبه إلى مالك، وفي النصّ تشويش يسير في الألفاظ."},
+{"id": "qawl:sawm.b205siyam.hadd_marad_fitr.hanbali", "agree": true, "condition_supported": true, "why": "ذكر المقتطف المرض الغالب ونسبه إلى أحمد."},
+{"id": "qawl:sawm.b205siyam.hadd_marad_fitr.other", "agree": true, "condition_supported": null, "why": "قال المقتطف إنه إذا انطلق عليه اسم المرض أفطر، وهذا يدلّ على الجواز، ولا قيد لهذا القول."}
+]}},
+{"id": "02f6204bbdbb3a0e", "answer": {"agree": true, "type_ok": true, "why": "ذكر المقتطف أن السبب في اختلافهم في الوقت الذي يفطر فيه المسافر هو معارضة الأثر للنظر، وهذا يوافق مسألة يوم الخروج، والأثر هو الخبر والنظر هو القياس."}},
+{"id": "21e5aff62a85b675", "answer": {"verdicts": [
+{"id": "qawl:sawm.b207siyam.musafir_iftar_yawm_khuruj.other", "agree": true, "condition_supported": true, "why": "نسب المقتطف إلى الشعبي القول بأنه يفطر يومه الذي خرج فيه مسافراً، والقيد مذكور."},
+{"id": "qawl:sawm.b207siyam.musafir_iftar_yawm_khuruj.other.2", "agree": true, "condition_supported": true, "why": "نسب المقتطف إلى الحسن القول بأنه يفطر يومه الذي خرج فيه مسافراً، والقيد مذكور."},
+{"id": "qawl:sawm.b207siyam.musafir_iftar_yawm_khuruj.hanbali", "agree": true, "condition_supported": true, "why": "نسب المقتطف إلى أحمد القول بأنه يفطر يومه الذي خرج فيه مسافراً، والقيد مذكور."},
+{"id": "qawl:sawm.b207siyam.musafir_iftar_yawm_khuruj.other.3", "agree": true, "condition_supported": true, "why": "نسب المقتطف إلى فقهاء الأمصار القول بأنه لا يفطر يومه ذلك، والقيد مذكور في قوله «يومه ذلك»."}
+]}},
+{"id": "3437db978b400597", "answer": {"verdicts": [
+{"id": "qawl:sawm.b207siyam.dakhil_athna_nahar.maliki", "agree": true, "condition_supported": false, "why": "نسب المقتطف إلى مالك أنه يتمادى على فطره، لكنه لا يذكر الدخول بعد ذهاب بعض النهار، وهذا القيد مأخوذ من السؤال."},
+{"id": "qawl:sawm.b207siyam.dakhil_athna_nahar.shafii", "agree": true, "condition_supported": false, "why": "نسب المقتطف إلى الشافعي أنه يتمادى على فطره، لكنه لا يذكر القيد المذكور."},
+{"id": "qawl:sawm.b207siyam.dakhil_athna_nahar.hanafi", "agree": true, "condition_supported": false, "why": "نسب المقتطف إلى أبي حنيفة وأصحابه أنه يكفّ عن الأكل، وهذا يدلّ على الوجوب، لكنه لا يذكر القيد المذكور."}
+]}},
+{"id": "94fd9adfa1d7fac9", "answer": {"agree": true, "type_ok": true, "why": "ذكر المقتطف أن اختلافهم في مفهوم قوله تعالى «فمن شهد منكم الشهر فليصمه»، وهذا يوافق الخلاف في إنشاء السفر في رمضان، والنوع «المفهوم» مطابق لقوله «مفهوم»."}}
+]}

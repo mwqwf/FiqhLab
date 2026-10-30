@@ -1,0 +1,40 @@
+{"answers":[
+{"id":"b9493efb84fd19ec","answer":{"verdicts":[
+{"id":"qawl:hajj.b297hajj.fasid_hajj_continue.other","agree":false,"condition_supported":true,"why":"المقتطف يذكر حكم المضي والدم لكنه لا ينسب القول إلى «الجمهور»؛ والقيد (فسد الحج) مذكور في قوله «المفسد له»."},
+{"id":"qawl:hajj.b297hajj.fasid_hajj_continue.other.2","agree":true,"condition_supported":false,"why":"نسب القولَ إلى «قوم» وحكمُه أنه كسائر العبادات (لا يمضي)، ولا يذكر المقتطف فساد الحج."}
+]}},
+{"id":"f68982dc82b94fba","answer":{"agree":true,"condition_supported":true,"why":"«اتفقوا على أن من وطئ قبل الوقوف بعرفة فقد أفسد حجه»: الحكم والقيد مذكوران صراحة."}},
+{"id":"59cbb7e7907c182f","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.jima_after_wuquf_before_ifada.maliki","agree":true,"condition_supported":true,"why":"مالك: من وطئ قبل رمي جمرة العقبة فسد حجه."},
+{"id":"qawl:hajj.b299hajj.jima_after_wuquf_before_ifada.shafii","agree":true,"condition_supported":true,"why":"الشافعي مقرون بمالك في الفساد لمن وطئ قبل الرمي."},
+{"id":"qawl:hajj.b299hajj.jima_after_wuquf_before_ifada.shafii.2","agree":false,"condition_supported":false,"why":"المقتطف في إيجاب الهدي بدنة لا في صحة الحج، ولا يذكر وقت الوطء."},
+{"id":"qawl:hajj.b299hajj.jima_after_wuquf_before_ifada.hanafi","agree":false,"condition_supported":false,"why":"المقتطف في الهدي بدنة لا في الصحة، ولا يذكر وقت الوطء."},
+{"id":"qawl:hajj.b299hajj.jima_after_wuquf_before_ifada.other","agree":false,"condition_supported":false,"why":"المقتطف في الهدي بدنة لا في الصحة، ولا يذكر وقت الوطء."},
+{"id":"qawl:hajj.b299hajj.jima_after_wuquf_before_ifada.maliki.2","agree":true,"condition_supported":true,"why":"مالك: من وطئ بعد رمي جمرة العقبة وقبل طواف الإفاضة فحجه تام."},
+{"id":"qawl:hajj.b299hajj.jima_after_wuquf_before_ifada.other.2","agree":true,"condition_supported":false,"why":"ابن عمر: من وطئ قبل طواف الإفاضة فسد حجه؛ ولا يذكر المقتطف كونه بعد الرمي."}
+]}},
+{"id":"6db6a0591829bfaf","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.umra_tahallul_halq.other","agree":true,"condition_supported":false,"why":"الاتفاق على تحلل المعتمر بالطواف والسعي؛ ولا يذكر المقتطف عدم الحلق أو التقصير."},
+{"id":"qawl:hajj.b299hajj.umra_tahallul_halq.other.2","agree":true,"condition_supported":false,"why":"ابن عباس: يحل بالطواف؛ والقيد المذكور (عدم الطواف والسعي) غير مذكور."},
+{"id":"qawl:hajj.b299hajj.umra_tahallul_halq.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة: لا يحل إلا بعد الحلاق، فلا تحلل قبل الحلق."}
+]}},
+{"id":"215da410bdb5bf3b","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.jima_kind_that_spoils_hajj.other","agree":true,"condition_supported":true,"why":"الجمهور: التقاء الختانين يفسد الحج."},
+{"id":"qawl:hajj.b299hajj.jima_kind_that_spoils_hajj.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة: لا يفسد إلا الإنزال في الفرج."},
+{"id":"qawl:hajj.b299hajj.jima_kind_that_spoils_hajj.shafii","agree":true,"condition_supported":true,"why":"الشافعي: ما يوجب الحد يفسد الحج."},
+{"id":"qawl:hajj.b299hajj.jima_kind_that_spoils_hajj.maliki","agree":true,"condition_supported":true,"why":"مالك: الإنزال ومقدماته من المباشرة والقبلة تفسد الحج."}
+]}},
+{"id":"2f83104fb54c925c","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.jima_repeated_hady_count.maliki","agree":true,"condition_supported":null,"why":"مالك: ليس عليه إلا هدي واحد."},
+{"id":"qawl:hajj.b299hajj.jima_repeated_hady_count.hanafi","agree":false,"condition_supported":false,"why":"المقتطف مبتور: «إن كرر الوطء في» ولا يتضمن حكماً ولا مجلساً."},
+{"id":"qawl:hajj.b299hajj.jima_repeated_hady_count.other","agree":true,"condition_supported":null,"why":"محمد بن الحسن: يجزيه هدي واحد."}
+]}},
+{"id":"14fe459ed95edc58","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.jima_forgetful.maliki","agree":true,"condition_supported":null,"why":"مالك سوى بين العمد والنسيان في اللزوم."},
+{"id":"qawl:hajj.b299hajj.jima_forgetful.shafii","agree":true,"condition_supported":false,"why":"الشافعي في الجديد: لا كفارة عليه؛ ولا يذكر المقتطف النسيان."}
+]}},
+{"id":"6bbca3434f44a2d0","answer":{"verdicts":[
+{"id":"qawl:hajj.b299hajj.jima_woman_hady.maliki","agree":true,"condition_supported":true,"why":"مالك: إن طاوعته فعليها هدي."},
+{"id":"qawl:hajj.b299hajj.jima_woman_hady.shafii","agree":true,"condition_supported":null,"why":"الشافعي: ليس عليه إلا هدي واحد، فلا هدي على المرأة."}
+]}}
+]}

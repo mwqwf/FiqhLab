@@ -39,7 +39,7 @@ from pathlib import Path
 
 from .arabic import literal, normalize
 from .claims import ROOT, expr_vars
-from .llm import EXTRACTOR, VERIFIER, Client, affirmed, VERIFIER_FALLBACK
+from .llm import EXTRACTOR, VERIFIER, Client, Pending, affirmed, model_family, VERIFIER_FALLBACK
 from .trust import excerpt_hash, load_store
 from .sabab import REJECTED as SABAB_REJECTED, SABABS, judge, sabab_rows
 
@@ -404,6 +404,8 @@ def _group_verdicts(ver, *, title: str, question: str, items: list[dict]) -> dic
             if isinstance(x, dict) and x.get("id") in {it["qid"] for it in items}:
                 out[x["id"]] = ({"agree": x.get("agree"), "condition_supported": x.get("condition_supported"),
                                  "why": x.get("why", "")}, vm)
+    except Pending:
+        raise   # D-266: الحالةُ تنتظر وكيلاً — ليست ردّاً معطوباً فلا تُسأل الأقوالُ فرادى في الجولة نفسها
     except Exception:  # noqa: BLE001 — ردٌّ معطوب أو حصّة: يُستكمل بالمسار الفرديّ
         pass
     for it in items:   # ما غاب حكمُه يُسأل عنه وحده — لا يُخمَّن ولا يُهمل
@@ -625,7 +627,12 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
     for s in segs:
         pages.setdefault(s["page"], []).append(s)
     page_nums = sorted(pages)
-    ext, ver = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
+    # D-266: بلا `FIQHLAB_EXTRACTOR` هما `Client(EXTRACTOR)` و`Client(VERIFIER, …)` كما كانا حرفاً؛ ومعه وكلاءُ الجلسة لحزمةٍ مسمّاة
+    from .session_extract import chosen, clients
+    if chosen():
+        ext, ver = clients(pack)
+    else:
+        ext, ver = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
     bab = f"bab:{pack}"
     out_dir = ROOT / "claims" / pack
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -657,9 +664,18 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
         #   في الطابور بنوداً لأقوالٍ لم تُكتب قطّ، فإذا أُعيدت القطعةُ بمعرّفاتٍ أخرى صارت يتيمةً فأحمرَ الفحص.
         chunk_review: list[dict] = []
         rq = chunk_review.append
+        # D-266: وسجلُّ التكرار يُحبس كذلك، فجولةُ المزوّد الملفّيّ التي تنتظر لا تكتب سطراً يتكرّر في الجولة التالية
+        chunk_dups: list[dict] = []
+        dl = chunk_dups.append
+        waiting = 0   # حالاتٌ تنتظر وكيلاً في هذه القطعة (مستخرجُ الجلسة وحده يرفع `Pending`)
         text = "\n\n".join(f"[صفحة {p}]\n" + "\n".join(s["text"] for s in pages[p]) for p in chunk)
         page_text = {p: "\n".join(s["text"] for s in pages[p]) for p in chunk}
-        draft, model = ext.ask(extract_prompt(title=title, text=text, taqrir=taq, ikhtiyar=ikh), tag=f"extract:{part}")
+        try:
+            draft, model = ext.ask(extract_prompt(title=title, text=text, taqrir=taq, ikhtiyar=ikh), tag=f"extract:{part}")
+        except Pending:
+            stats["pending"] = stats.get("pending", 0) + 1
+            print(f"… {part}: الاستخراجُ ينتظر وكيلاً (D-266)", flush=True)
+            continue
         rows: list[dict] = []
         masail = draft.get("masail", []) if isinstance(draft, dict) else draft if isinstance(draft, list) else []
         # ⛔ التصادمُ داخل القطعة (قِيس 2026-09-29): `dedupe` يُبقي أوّلَ الكيانين بالمعرّف نفسه ويُسقط
@@ -715,7 +731,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
             renamed = {i: aliases[keys[i]] for i in live if i in keys and i not in known and keys[i] in aliases}
             if live and len(known) == len(live):
                 stats["known_masail"] = stats.get("known_masail", 0) + 1
-                append(dup_log, {"why": "مسألةٌ أقوالُها كلُّها قائمةٌ بموضعها ونسبتها — لم تُكتب (D-202)",
+                dl({"why": "مسألةٌ أقوالُها كلُّها قائمةٌ بموضعها ونسبتها — لم تُكتب (D-202)",
                                  "run": part, "key": m.get("key", ""), "question": m.get("question_ar", ""),
                                  "existing": sorted({v for v in known.values()})})
                 continue
@@ -771,8 +787,12 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                     rq({"why": "مقتطف سبب الخلاف غير موجود في النص (INV-01)", "masala": mid, "draft": sb})
                 else:
                     shown_sb = literal(got[1], sseg["text"]) or got[1]
-                    ok, sv, svm = judge(ver, title=title, excerpt=shown_sb, question=m.get("question_ar", ""),
-                                        sabab_type=sb["type"], tag=f"verify:sabab:{mid}")
+                    try:
+                        ok, sv, svm = judge(ver, title=title, excerpt=shown_sb, question=m.get("question_ar", ""),
+                                            sabab_type=sb["type"], tag=f"verify:sabab:{mid}")
+                    except Pending:
+                        waiting += 1
+                        ok, sv, svm = False, None, ""
                     stats["sabab"] = stats.get("sabab", 0) + ok
                     if ok:
                         rows += sabab_rows(mid=mid, sabab_type=sb["type"], excerpt=shown_sb, page=got[0],
@@ -782,7 +802,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                         rq({"why": SABAB_REJECTED, "masala": mid, "excerpt": shown_sb,
                                         "type": sb["type"], "verifier": sv, "model": svm})
             if known or renamed:   # (ب) قراءةٌ جديدةٌ لمسألةٍ قائمة أتت بجديد: تُكتب كاملةً وتُسجَّل مرشّحةً للدمج
-                append(dup_log, {"why": "مسألةٌ في نطاقٍ جديد تشارك مسألةً قائمةً مواضعَ أقوالها — مرشّحةٌ للدمج (D-202)",
+                dl({"why": "مسألةٌ في نطاقٍ جديد تشارك مسألةً قائمةً مواضعَ أقوالها — مرشّحةٌ للدمج (D-202)",
                                  "run": part, "masala": mid,
                                  "existing": sorted({v for v in known.values()} | {v for v in renamed.values()}),
                                  # D-215: القائمُ الذي قائلُه رسمٌ لصوتٍ ثابت صار بقائله الثابت هنا — يُقاعَد بعد الدمج
@@ -796,7 +816,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                     continue
                 if i in twin:   # (أ) القولُ نفسُه مكرَّراً في المسألة نفسها: لا يُكتب ولا يستهلك رقماً
                     stats["duplicate"] = stats.get("duplicate", 0) + 1
-                    append(dup_log, {"why": "قولٌ مكرّرٌ بموضعه ونسبته في المسألة نفسها — بقي الأوّل (D-202)",
+                    dl({"why": "قولٌ مكرّرٌ بموضعه ونسبته في المسألة نفسها — بقي الأوّل (D-202)",
                                      "run": part, "masala": mid, "draft": q, "kept": drafts[twin[i]]})
                     continue
                 n = seen[madhhab] = seen.get(madhhab, 0) + 1
@@ -840,8 +860,13 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                                 "ikhtiyar": voice.holder if voice else "", "alim_id": voice.alim if voice else None,
                                 "cond_line": (f"القيد المذكور مع القول: {cond_ar}" if cond_ar else "ولا قيد مع هذا القول.")})
             # أقوالُ المسألة في نداءٍ واحد (وما غاب حكمُه يُسأل عنه وحده)
-            verdicts = batch_verdicts(ver, title=title, question=m.get("question_ar", ""), items=pending,
-                                      tag=f"verify-batch:{mid}")
+            try:
+                verdicts = batch_verdicts(ver, title=title, question=m.get("question_ar", ""), items=pending,
+                                          tag=f"verify-batch:{mid}")
+            except Pending:
+                # D-266: تُجمع حالاتُ تحقّق القطعة كلِّها في جولةٍ واحدة، ثم لا تُكتب القطعةُ حتى تُجاب
+                waiting += 1
+                continue
             for it in pending:
                 verdict, vmodel = verdicts[it["qid"]]
                 # رأيُ المدقّق في القيد يُسجَّل ولا يُسقط النسبة: قيدٌ لا يذكره المقتطف قد يكون
@@ -856,9 +881,16 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                 if not agree:
                     rq({"why": "النموذج الثاني لم يوافق", "qawl": it["qid"], "excerpt": it["shown"],
                                     "verifier": verdict, "model": vmodel})
+        if waiting:
+            # D-266: قطعةٌ ناقصةُ التحقّق لا تُكتب (ولا طابورُها ولا سجلُّ تكرارها) — تُعاد بعد استيراد الأجوبة
+            stats["pending"] = stats.get("pending", 0) + waiting
+            print(f"… {part}: {waiting} حالةَ تحقّقٍ تنتظر وكيلاً (D-266)", flush=True)
+            continue
         out_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in dedupe(rows)), encoding="utf-8")
         for r in chunk_review:      # D-212: بعد كتابة القطعة لا قبلها
             append(review, r)
+        for r in chunk_dups:
+            append(dup_log, r)
         durations.append(time.monotonic() - t_chunk)
         print(f"✓ {part}: {stats}", flush=True)
     stats["remaining"] = remaining(pack, source_id, kitab, per_chunk, scope, leaves)
@@ -962,6 +994,7 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
     agree = affirmed((verdict or {}).get("agree"))
     cond_ok = (verdict or {}).get("condition_supported")
     who = holder or madhhab
+    fam = extractor_family(model)
     norm = normalize(excerpt)
     shown = literal(norm, seg.get("text", "")) or excerpt
     lid = locus_id(source_id, page, excerpt)
@@ -972,6 +1005,8 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
         {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
          "statement": f"{who}: {hukm}", "locus_ids": [lid],
          "extractor": {"model": model, "version": version, "run": run},
+         # D-266: وسمُ عائلة المستخرج لعائلة الجلسة وحدها — وعليه تقوم الحواجز؛ وكلُّ مستخرجٍ سواها صفُّه كما كان حرفاً
+         **({"extractor_family": fam} if fam else {}),
          "verifier": {"models": [vmodel], "agree": agree,
                       **({"condition_supported": cond_ok} if isinstance(cond_ok, bool) else {})},
          "trust": "R1" if agree else "R0", "status": "active" if agree else "disputed"},
@@ -985,6 +1020,14 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
         rows.append({"entity": "DecisionTable", "masala_id": mid, "source_scope": table_scope or table_scope_of(qid, madhhab),
                      "rows": [{"when": cond, "then": hukm, "qawl_id": qid}], "default": "UNKNOWN"})
     return rows
+
+
+def extractor_family(model: str) -> str | None:
+    """`"claude"` لمستخرج الجلسة (D-266)، وNone لكلّ ما سواه — فلا يتغيّر صفُّ دعوى Gemini حرفاً."""
+    try:
+        return "claude" if model_family(str(model)) == "claude" else None
+    except ValueError:
+        return None
 
 
 def locus_id(source_id: str, page: int, excerpt: str) -> str:

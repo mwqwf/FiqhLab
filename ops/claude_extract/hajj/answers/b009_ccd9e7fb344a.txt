@@ -1,0 +1,32 @@
+{"answers": [
+{"id":"1f4f7851234d6f55","answer":{"verdicts":[
+{"id":"qawl:hajj.b271hajj.raf_sawt_talbiya.zahiri","agree":true,"condition_supported":null,"why":"النص: أوجب أهل الظاهر رفع الصوت بالتلبية."},
+{"id":"qawl:hajj.b271hajj.raf_sawt_talbiya.other","agree":true,"condition_supported":null,"why":"النص: هو مستحب عند الجمهور."},
+{"id":"qawl:hajj.b271hajj.raf_sawt_talbiya.maliki","agree":false,"condition_supported":true,"why":"ينقل عن مالك أنه لا يرفع في مساجد الجماعة ويكفيه إسماع من يليه، ولا يصرّح بالمنع أو عدم الجواز؛ والقيد (مساجد الجماعة) مذكور."},
+{"id":"qawl:hajj.b271hajj.raf_sawt_talbiya.maliki.2","agree":false,"condition_supported":true,"why":"المقتطف لا يسمّي مالكاً ولا يصرّح بالجواز، بل يقول إنه يرفع صوته؛ والقيد (المسجد الحرام ومسجد منى) مذكور."}
+]}},
+{"id":"03c37c3905e390c2","answer":{"verdicts":[
+{"id":"qawl:hajj.b271hajj.talbiya_rukn.maliki","agree":false,"condition_supported":null,"why":"النص ينفي ركنيتها عند مالك ويوجب الدم على تاركها، ولا يصرّح بلفظ الوجوب."},
+{"id":"qawl:hajj.b271hajj.talbiya_rukn.other","agree":false,"condition_supported":null,"why":"النص أنه يراها من أركان الحج، وهذا غير الحكم المدّعى (شرط)."}
+]}},
+{"id":"5913465669c3a5d5","answer":{"agree":true,"condition_supported":null,"why":"النص ينسب إلى فقهاء الأمصار الإجماع على أن المكي لا يلزمه الإهلال حتى يخرج إلى منى."}},
+{"id":"154a44332c7757bc","answer":{"agree":false,"condition_supported":null,"why":"النص يقول إن المكي لا يهل إلا من جوف مكة إذا كان حاجاً، ولا يصرّح بأنه شرط، ولا يعيّن قائلاً (عندهم)."}},
+{"id":"d9010c51435753a0","answer":{"agree":true,"condition_supported":null,"why":"النص: أجمعوا على أنه يلزمه أن يخرج إلى الحل ثم يحرم منه."}},
+{"id":"7b790b6efcbb90ca","answer":{"verdicts":[
+{"id":"qawl:hajj.b273hajj.makki_umra_no_hill.hanafi","agree":true,"condition_supported":null,"why":"النص: يجزيه وعليه دم، وبه قال أبو حنيفة."},
+{"id":"qawl:hajj.b273hajj.makki_umra_no_hill.other","agree":true,"condition_supported":null,"why":"النص: يجزيه وعليه دم، وبه قال ابن القاسم."},
+{"id":"qawl:hajj.b273hajj.makki_umra_no_hill.other.2","agree":true,"condition_supported":null,"why":"النص: لا يجزيه وهو قول الثوري."},
+{"id":"qawl:hajj.b273hajj.makki_umra_no_hill.other.3","agree":true,"condition_supported":null,"why":"النص: لا يجزيه وهو قول أشهب."}
+]}},
+{"id":"6f310dad4e192520","answer":{"verdicts":[
+{"id":"qawl:hajj.b273hajj.talbiya_cutoff_hajj.other","agree":false,"condition_supported":true,"why":"المقتطف لا يسمّي علي بن أبي طالب (فاعل «كان» غير مذكور)؛ والقيد (زوال الشمس من يوم عرفة) مذكور."},
+{"id":"qawl:hajj.b273hajj.talbiya_cutoff_hajj.other.2","agree":false,"condition_supported":false,"why":"المقتطف لا ينسب القول إلى جمهور فقهاء الأمصار، ويذكر الرمي لا زوال عرفة، فالقيد غير مذكور."},
+{"id":"qawl:hajj.b273hajj.talbiya_cutoff_hajj.other.3","agree":true,"condition_supported":true,"why":"قال قوم: تنقطع إذا رماها بأسرها، والمعنى مفهوم من السياق؛ القيد (رمي الجمرة كلها) مذكور."},
+{"id":"qawl:hajj.b273hajj.talbiya_cutoff_hajj.other.4","agree":true,"condition_supported":true,"why":"روي عن ابن مسعود القطع عند أول جمرة، والحكم محذوف يُفهم من السياق؛ القيد (أول جمرة) مذكور."}
+]}},
+{"id":"667cd794f6b0500c","answer":{"verdicts":[
+{"id":"qawl:hajj.b273hajj.talbiya_cutoff_umra.maliki","agree":true,"condition_supported":true,"why":"قال مالك: يقطع التلبية إذا انتهى إلى الحرم."},
+{"id":"qawl:hajj.b273hajj.talbiya_cutoff_umra.hanafi","agree":true,"condition_supported":true,"why":"وبه قال أبو حنيفة، والقيد (الانتهاء إلى الحرم) مذكور."},
+{"id":"qawl:hajj.b273hajj.talbiya_cutoff_umra.shafii","agree":true,"condition_supported":true,"why":"قال الشافعي: إذا افتتح الطواف، والحكم (القطع) مفهوم من السياق؛ والقيد (افتتاح الطواف) مذكور."}
+]}}
+]}

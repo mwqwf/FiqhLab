@@ -1,0 +1,33 @@
+{"answers": [
+{"id":"e4fdfe0e6b071d0e","answer":{"verdicts":[
+{"id":"qawl:sawm.b211siyam.jima_nasi_qada_kaffara.shafii","agree":true,"condition_supported":false,"why":"ينسب إلى الشافعي نفي القضاء والكفارة، لكن المقتطف لا يذكر الجماع ناسياً."},
+{"id":"qawl:sawm.b211siyam.jima_nasi_qada_kaffara.hanafi","agree":true,"condition_supported":false,"why":"ينسب إلى أبي حنيفة نفي القضاء والكفارة، لكن المقتطف لا يذكر النسيان."},
+{"id":"qawl:sawm.b211siyam.jima_nasi_qada_kaffara.maliki","agree":true,"condition_supported":false,"why":"يقول إن عليه القضاء دون الكفارة، ولا يذكر النسيان."},
+{"id":"qawl:sawm.b211siyam.jima_nasi_qada_kaffara.hanbali","agree":true,"condition_supported":false,"why":"ينسب إلى أحمد إيجاب القضاء والكفارة، ولا يذكر النسيان."},
+{"id":"qawl:sawm.b211siyam.jima_nasi_qada_kaffara.zahiri","agree":true,"condition_supported":false,"why":"ينسب إلى أهل الظاهر إيجاب القضاء والكفارة، ولا يذكر النسيان."}
+]}},
+{"id":"28436998597828d4","answer":{"verdicts":[
+{"id":"qawl:sawm.b211siyam.jima_amd_qada_or_kaffara_only.other","agree":true,"condition_supported":true,"why":"قوم لم يوجبوا إلا القضاء فقط، أي تنتفي الكفارة، والمقتطف يذكر المفطر عمداً بالجماع."},
+{"id":"qawl:sawm.b211siyam.jima_amd_qada_or_kaffara_only.other.2","agree":true,"condition_supported":false,"why":"قوم قالوا ليس عليه إلا الكفارة فقط، لكن المقتطف لا يذكر العمد ولا الجماع."}
+]}},
+{"id":"e97bdb8da5fefcc5","answer":{"agree":true,"type_ok":true,"why":"سبب الخلاف معارضة ظاهر الأثر للقياس، لأن النبي لم يأمر المرأة بكفارة في الحديث."}},
+{"id":"f3a214ffaff8ac04","answer":{"verdicts":[
+{"id":"qawl:sawm.b213siyam.woman_consenting_kaffara.hanafi","agree":true,"condition_supported":false,"why":"أوجبوا عليها الكفارة، لكن المقتطف لا يذكر المطاوعة."},
+{"id":"qawl:sawm.b213siyam.woman_consenting_kaffara.maliki","agree":true,"condition_supported":false,"why":"أوجبوا عليها الكفارة، لكن المقتطف لا يذكر المطاوعة."},
+{"id":"qawl:sawm.b213siyam.woman_consenting_kaffara.shafii","agree":true,"condition_supported":false,"why":"لا كفارة عليها، ولا يذكر المقتطف المطاوعة."},
+{"id":"qawl:sawm.b213siyam.woman_consenting_kaffara.zahiri","agree":true,"condition_supported":false,"why":"داود مذكور صراحة مع الشافعي في نفي الكفارة، ولا ذكر للمطاوعة."}
+]}},
+{"id":"13112b3c81ab91e3","answer":{"agree":true,"type_ok":true,"why":"سبب الخلاف في وجوب الترتيب هو تعارض ظواهر الآثار والأقيسة."}},
+{"id":"05dffdb4f1e1dee4","answer":{"verdicts":[
+{"id":"qawl:sawm.b213siyam.kaffara_order_or_choice.shafii","agree":true,"condition_supported":false,"why":"يقولون إنها مرتبة والعتق أولاً، أي لا يجوز التخيير. المقتطف لا يذكر العجز."},
+{"id":"qawl:sawm.b213siyam.kaffara_order_or_choice.hanafi","agree":true,"condition_supported":false,"why":"يقولون إنها مرتبة والعتق أولاً. المقتطف لا يذكر العجز."},
+{"id":"qawl:sawm.b213siyam.kaffara_order_or_choice.other","agree":true,"condition_supported":false,"why":"الثوري وسائر الكوفيين مذكورون في القول بالترتيب. المقتطف لا يذكر العجز."},
+{"id":"qawl:sawm.b213siyam.kaffara_order_or_choice.maliki","agree":true,"condition_supported":false,"why":"قال مالك إنها على التخيير. المقتطف لا يذكر العجز."}
+]}},
+{"id":"2bf00eb78f3c9edb","answer":{"agree":true,"type_ok":true,"why":"سبب الخلاف معارضة القياس للأثر، والقياس تشبيه الفدية بفدية الأذى، وهذا في مسألة مقدار الإطعام."}},
+{"id":"79b055fc8213b487","answer":{"verdicts":[
+{"id":"qawl:sawm.b213siyam.kaffara_food_quantity.maliki","agree":true,"condition_supported":true,"why":"يطعم لكل مسكين مداً بمد النبي صلى الله عليه وسلم."},
+{"id":"qawl:sawm.b213siyam.kaffara_food_quantity.shafii","agree":true,"condition_supported":true,"why":"الشافعي وأصحابه مذكورون مع مالك في مد لكل مسكين."},
+{"id":"qawl:sawm.b213siyam.kaffara_food_quantity.hanafi","agree":true,"condition_supported":true,"why":"لا يجزئ أقل من مدين بمد النبي صلى الله عليه وسلم."}
+]}}
+]}

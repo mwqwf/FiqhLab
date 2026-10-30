@@ -39,6 +39,10 @@ def blockers(pack: str = "faraid") -> dict:
     from .audit import census_status
     from .pack import shippable_claims
     out["census"] = census_status(pack, [q["id"] for q in shippable_claims(pack, c)])
+    # D-266: إفصاحُ عائلة المستخرج (فارغٌ لكلّ حزمةٍ بلا الوسم، فلا يتغيّر تقريرُها)
+    from .pack import family_disclosure
+    if fam := family_disclosure(pack, c):
+        out["family"] = fam
     out["queue_disputed"] = sum(1 for r in _rows(QUEUE)
                                 if r.get("why") == DISPUTE and r.get("qawl", "").startswith(f"qawl:{pack}."))
     reasons = []
@@ -134,6 +138,10 @@ def report(pack: str = "faraid") -> dict:
           f" · طابورٌ يحسمه التحكيم: {r['queue_disputed']}")
     print(f"  حرّاس: ثقةٌ {r['trust_guard']} · قيمٌ {r['enum_values']} · حوافُّ {r['edges_guard']}"
           f" · مدوّنةٌ {r['corpus_errors']}")
+    if fam := r.get("family"):
+        print(f"  ⚠️ عائلةُ المستخرج {'·'.join(fam['extractor_families'])} في {fam['same_family_claims']} دعوى — "
+              f"same_family_as_arbiter: {str(fam['same_family_as_arbiter']).lower()} · لا فوق R1 · لجنةٌ ثلاثيّة · "
+              "والشحنُ بتعدادٍ شاملٍ مكتمل وحده (D-266)")
     cs = r["census"]
     if cs["exists"]:
         print(f"  التعدادُ الشامل (D-141): محكوم {cs['judged']} · موثوق {cs['trusted']} (صحيح {cs['correct']}) · "

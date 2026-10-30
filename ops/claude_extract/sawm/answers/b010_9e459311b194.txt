@@ -1,0 +1,24 @@
+{"answers": [
+{"id":"62955eae7682be2c","answer":{"verdicts":[
+{"id":"qawl:sawm.b217siyam.siyam_yawm_jumua.maliki","agree":true,"condition_supported":null,"why":"ينفي الكراهة عن مالك وأصحابه، أي يجيز الصيام."},
+{"id":"qawl:sawm.b217siyam.siyam_yawm_jumua.other","agree":true,"condition_supported":true,"why":"كرهوه إلا أن يصام قبله أو بعده، والقيد مذكور."}]}},
+{"id":"acf229e12c89d09a","answer":{"verdicts":[
+{"id":"qawl:sawm.b217siyam.siyam_yawm_shakk.other","agree":true,"condition_supported":true,"why":"الجمهور على النهي عن صومه على أنه من رمضان، والقيد مذكور."},
+{"id":"qawl:sawm.b217siyam.siyam_yawm_shakk.other.2","agree":true,"condition_supported":false,"why":"ذكر من كرهه ولم يذكر نية التطوع."},
+{"id":"qawl:sawm.b217siyam.siyam_yawm_shakk.other.3","agree":true,"condition_supported":false,"why":"ذكر من أجازه ولم يذكر نية التطوع."},
+{"id":"qawl:sawm.b217siyam.siyam_yawm_shakk.other.4","agree":true,"condition_supported":true,"why":"الليث: إن صامه على أنه من رمضان ثم ثبت أنه منه أجزأه."}]}},
+{"id":"9150da12faf72076","answer":{"agree":true,"condition_supported":null,"why":"مالك لم ير بصيام الدهر بأساً، أي أجازه."}},
+{"id":"9d643060012f0f3d","answer":{"verdicts":[
+{"id":"qawl:sawm.b217siyam.siyam_nisf_shaban_akhir.other","agree":true,"condition_supported":null,"why":"قوم كرهوه."},
+{"id":"qawl:sawm.b217siyam.siyam_nisf_shaban_akhir.other.2","agree":true,"condition_supported":null,"why":"وقوم أجازوه."}]}},
+{"id":"23ddd7e3ca5109ea","answer":{"agree":false,"type_ok":true,"why":"المقتطف لا يسمّي المسألة ولا يذكر موضوعها، و«ذلك» غير معيّن فيه. والنوع «اختلاف الآثار» يوافق تعارض الأدلة."}},
+{"id":"949a4f21b76129d9","answer":{"verdicts":[
+{"id":"qawl:sawm.b217siyam.qada_qat_siyam_tatawwu.other","agree":true,"condition_supported":true,"why":"إجماع على أنه لا قضاء إذا قطعه لعذر."},
+{"id":"qawl:sawm.b217siyam.qada_qat_siyam_tatawwu.maliki","agree":true,"condition_supported":true,"why":"مالك يوجب القضاء إذا قطعه لغير عذر."},
+{"id":"qawl:sawm.b217siyam.qada_qat_siyam_tatawwu.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة يوجب القضاء إذا قطعه لغير عذر."},
+{"id":"qawl:sawm.b217siyam.qada_qat_siyam_tatawwu.shafii","agree":true,"condition_supported":false,"why":"ينقل نفي القضاء عن الشافعي وجماعة ولا يذكر قيد العذر."}]}},
+{"id":"47f6b54acb4d2281","answer":{"agree":false,"type_ok":true,"why":"المقتطف يذكر معارضة حديث أم هانئ لغيره، ولا يصرّح بأنها سبب الخلاف في هذه المسألة. والتعارض بين الأحاديث يوافق نوع «تعارض الأدلة»."}},
+{"id":"366ce0fd42601805","answer":{"verdicts":[
+{"id":"qawl:sawm.b219siyam.ijma_qada_nafl_hajj_vs_salat.other","agree":true,"condition_supported":true,"why":"أجمعوا على وجوب القضاء لمن خرج من حج أو عمرة تطوعاً."},
+{"id":"qawl:sawm.b219siyam.ijma_qada_nafl_hajj_vs_salat.other.2","agree":true,"condition_supported":true,"why":"أجمعوا على أنه لا قضاء على من خرج من صلاة التطوع."}]}}
+]}

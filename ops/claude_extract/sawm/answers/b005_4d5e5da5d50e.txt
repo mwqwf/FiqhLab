@@ -1,0 +1,31 @@
+{"answers": [
+{"id":"bed29f00bba47e83","answer":{"verdicts":[
+{"id":"qawl:sawm.b207siyam.insha_safar_fi_ramadan.other","agree":true,"condition_supported":false,"why":"النص ينسب الجواز إلى الجمهور صراحةً، لكنه يقول «ذلك» ولا يذكر إنشاء السفر في رمضان."},
+{"id":"qawl:sawm.b207siyam.insha_safar_fi_ramadan.other.2","agree":true,"condition_supported":true,"why":"روي عنهم أنه إن سافر فيه صام ولم يجيزوا له الفطر، فالنص ينسب إليهم عدم الجواز، ويذكر السفر في رمضان."}
+]}},
+{"id":"bd5f20506da2130f","answer":{"agree":true,"condition_supported":true,"why":"النص يوجب القضاء على المسافر المفطر وكذلك المريض باتفاق، وهو يذكر السفر والمرض."}},
+{"id":"73e29cdadb0a7d6c","answer":{"verdicts":[
+{"id":"qawl:sawm.b207siyam.qada_mughma_majnun.other","agree":true,"condition_supported":true,"why":"فقهاء الأمصار على وجوب القضاء على المغمى عليه، والنص يذكر الإغماء."},
+{"id":"qawl:sawm.b207siyam.qada_mughma_majnun.maliki","agree":true,"condition_supported":true,"why":"مذهب مالك وجوب القضاء على المجنون، والنص يذكر الجنون."}
+]}},
+{"id":"a0b99b0fed05a4b6","answer":{"verdicts":[
+{"id":"qawl:sawm.b207siyam.ighma_junun_mufsid_lilsawm.other","agree":true,"condition_supported":null,"why":"قوم قالوا إنه مفسد، ولا قيد لهذا القول."},
+{"id":"qawl:sawm.b207siyam.ighma_junun_mufsid_lilsawm.other.2","agree":true,"condition_supported":null,"why":"قوم قالوا ليس بمفسد، فحكمه الصحة، ولا قيد."},
+{"id":"qawl:sawm.b207siyam.ighma_junun_mufsid_lilsawm.maliki","agree":true,"condition_supported":true,"why":"مذهب مالك أنه إن أغمي عليه بعد مضي أكثر النهار أجزأه، والنص يذكر الوقت."},
+{"id":"qawl:sawm.b207siyam.ighma_junun_mufsid_lilsawm.maliki.2","agree":true,"condition_supported":true,"why":"مذهب مالك أنه إن أغمي عليه في أول النهار قضى، فالصوم لم يصح، والنص يذكر أول النهار."}
+]}},
+{"id":"ff04535911bd438a","answer":{"agree":false,"type_ok":true,"why":"المقتطف لا يحدد المسألة ولا يذكر التتابع أو القضاء، فلا يصرّح بأنه سبب الخلاف في هذه المسألة بعينها. أما «تعارض ظواهر اللفظ والقياس» فهو تعارض أدلة."}},
+{"id":"1523f8c7381c300f","answer":{"verdicts":[
+{"id":"qawl:sawm.b207siyam.tatabu_qada_ramadan.other","agree":true,"condition_supported":true,"why":"بعضهم أوجب أن يكون القضاء متتابعاً، والنص يذكر القضاء."},
+{"id":"qawl:sawm.b207siyam.tatabu_qada_ramadan.other.2","agree":true,"condition_supported":false,"why":"منهم من خيّر في التتابع، وهو معنى الإباحة، لكن المقتطف لا يذكر القضاء بلفظه."},
+{"id":"qawl:sawm.b207siyam.tatabu_qada_ramadan.other.3","agree":true,"condition_supported":false,"why":"منهم من استحب التتابع، وهو معنى الندب، لكن المقتطف لا يذكر القضاء بلفظه."}
+]}},
+{"id":"de9e484a94fe5d33","answer":{"verdicts":[
+{"id":"qawl:sawm.b207siyam.takhir_qada_ila_ramadan_akhar.maliki","agree":true,"condition_supported":false,"why":"نسب وجوب القضاء والكفارة إلى مالك صراحةً، ولم يذكر النص التأخير بغير عذر."},
+{"id":"qawl:sawm.b207siyam.takhir_qada_ila_ramadan_akhar.shafii","agree":true,"condition_supported":false,"why":"نسب وجوب القضاء والكفارة إلى الشافعي صراحةً، ولم يذكر النص التأخير بغير عذر."},
+{"id":"qawl:sawm.b207siyam.takhir_qada_ila_ramadan_akhar.hanbali","agree":true,"condition_supported":false,"why":"نسب وجوب القضاء والكفارة إلى أحمد صراحةً، ولم يذكر النص التأخير بغير عذر."},
+{"id":"qawl:sawm.b207siyam.takhir_qada_ila_ramadan_akhar.other","agree":true,"condition_supported":false,"why":"قال الحسن البصري «لا كفارة عليه»، أي انتفاء الكفارة، ولم يذكر النص التأخير بغير عذر."},
+{"id":"qawl:sawm.b207siyam.takhir_qada_ila_ramadan_akhar.other.2","agree":true,"condition_supported":false,"why":"قال إبراهيم النخعي «لا كفارة عليه»، أي انتفاء الكفارة، ولم يذكر النص التأخير بغير عذر."}
+]}},
+{"id":"bc01bb5f47503bd8","answer":{"agree":false,"condition_supported":true,"why":"المقتطف يصرّح بأنه لا قضاء، لكنه مبتور فلا يظهر فيه أن القائلين «قوم»، فالنسبة لا تدل عليها دلالة صريحة. القيد، وهو اتصال المرض حتى دخول رمضان آخر، مذكور."}}
+]}

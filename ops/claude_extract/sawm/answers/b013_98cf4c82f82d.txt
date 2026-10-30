@@ -1,0 +1,34 @@
+{"answers": [
+{"id":"20892a4e107f1fba","answer":{"agree":false,"type_ok":true,"why":"المقتطف يذكر سبب الخلاف في الاسم المتردد بين الحقيقة والمجاز، لكنه لا يذكر الاعتكاف ولا القبلة ولا اللمس. ولا يظهر من نصّه أنه في هذه المسألة بعينها. والوصف «الحقيقة والمجاز» صحيح لما يقوله."}},
+{"id":"7daf3edaf5da7fba","answer":{"verdicts":[
+{"id":"qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.maliki","agree":true,"condition_supported":null,"why":"ينسب إلى مالك أن جميع ذلك يفسد الاعتكاف، ولا قيد لهذا القول."},
+{"id":"qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.hanafi","agree":true,"condition_supported":true,"why":"«ليس في المباشرة فساد إلا أن ينزل» يفيد الفساد عند الإنزال، والقيد مذكور."},
+{"id":"qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.hanafi.2","agree":true,"condition_supported":true,"why":"نفيُ الفساد في المباشرة إلا أن ينزل يفيد الصحة عند عدم الإنزال."},
+{"id":"qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.shafii","agree":true,"condition_supported":null,"why":"للشافعي قولان، أحدهما مثل قول مالك، وهو الفساد، ولا قيد له."},
+{"id":"qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.shafii.2","agree":true,"condition_supported":false,"why":"أحال المقتطف الثاني على قول أبي حنيفة ولم يذكر الإنزال في نصّه."},
+{"id":"qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.shafii.3","agree":true,"condition_supported":false,"why":"أحال على قول أبي حنيفة، ولم يذكر المقتطف عدم الإنزال."}]}},
+{"id":"b9ad479dbcb3d7bc","answer":{"verdicts":[
+{"id":"qawl:sawm.b222itikaf.itikaf_jami_kaffara.other","agree":true,"condition_supported":false,"why":"الجمهور: لا شيء عليه، فالحكم منتفٍ. لكن المقتطف لا يذكر الجماع ولا الاعتكاف."},
+{"id":"qawl:sawm.b222itikaf.itikaf_jami_kaffara.other.2","agree":true,"condition_supported":false,"why":"نسب إلى الحسن كفارة الجامع في رمضان، ولم يذكر المقتطف أنه معتكف."},
+{"id":"qawl:sawm.b222itikaf.itikaf_jami_kaffara.other.3","agree":true,"condition_supported":false,"why":"نسب إلى مجاهد التصدق بدينارين، ولم يذكر المقتطف الجماع ولا الاعتكاف."},
+{"id":"qawl:sawm.b222itikaf.itikaf_jami_kaffara.other.4","agree":true,"condition_supported":false,"why":"قولُ «قوم» بعتق رقبة ثم بدنة ثم التصدق بتمر، ولم يذكر المقتطف الجماع ولا الاعتكاف."}]}},
+{"id":"9384e9cfe50ab0f9","answer":{"verdicts":[
+{"id":"qawl:sawm.b224itikaf.itikaf_tatabu_shart.maliki","agree":true,"condition_supported":null,"why":"مالك وأبو حنيفة: التتابع من شرطه، ولا قيد."},
+{"id":"qawl:sawm.b224itikaf.itikaf_tatabu_shart.hanafi","agree":true,"condition_supported":null,"why":"أبو حنيفة مع مالك: التتابع من شرطه، ولا قيد."},
+{"id":"qawl:sawm.b224itikaf.itikaf_tatabu_shart.shafii","agree":true,"condition_supported":null,"why":"الشافعي: ليس التتابع من شرطه، ولا قيد."}]}},
+{"id":"adb395846490fc46","answer":{"verdicts":[
+{"id":"qawl:sawm.b224itikaf.itikaf_exit_for_need.other","agree":true,"condition_supported":true,"why":"لا يجوز الخروج إلا لحاجة الإنسان، فعدم الحاجة قيد المنع."},
+{"id":"qawl:sawm.b224itikaf.itikaf_exit_for_need.other.2","agree":true,"condition_supported":true,"why":"الاستثناء «إلا لحاجة الإنسان» يفيد جواز الخروج لها، والقيد مذكور."}]}},
+{"id":"8e0864f46eb16b72","answer":{"verdicts":[
+{"id":"qawl:sawm.b224itikaf.itikaf_exit_without_need.shafii","agree":true,"condition_supported":null,"why":"الشافعي: ينتقض اعتكافه عند أول خروجه، ولا قيد."},
+{"id":"qawl:sawm.b224itikaf.itikaf_exit_without_need.other","agree":true,"condition_supported":true,"why":"بعضهم رخّص في الساعة، والمدة مذكورة."},
+{"id":"qawl:sawm.b224itikaf.itikaf_exit_without_need.other.2","agree":true,"condition_supported":true,"why":"بعضهم رخّص في اليوم، والمدة مذكورة."}]}},
+{"id":"dae7d183a76f3748","answer":{"verdicts":[
+{"id":"qawl:sawm.b224itikaf.itikaf_enter_other_house.maliki","agree":true,"condition_supported":false,"why":"مالك ممن رخّص، لكن المقتطف لا يذكر دخول بيت غير بيت مسجده."},
+{"id":"qawl:sawm.b224itikaf.itikaf_enter_other_house.shafii","agree":true,"condition_supported":false,"why":"الشافعي ممن رخّص، ولم يُذكر القيد في المقتطف."},
+{"id":"qawl:sawm.b224itikaf.itikaf_enter_other_house.hanafi","agree":true,"condition_supported":false,"why":"أبو حنيفة ممن رخّص، ولم يُذكر القيد في المقتطف."},
+{"id":"qawl:sawm.b224itikaf.itikaf_enter_other_house.other","agree":true,"condition_supported":false,"why":"رأى بعضهم أن ذلك يبطل الاعتكاف، ولم يذكر المقتطف دخول البيت."}]}},
+{"id":"316786774c79d92c","answer":{"verdicts":[
+{"id":"qawl:sawm.b224itikaf.itikaf_trade_marriage_contract.maliki","agree":true,"condition_supported":true,"why":"أجاز مالك البيع والشراء وولاية عقد النكاح، والقيد مذكور."},
+{"id":"qawl:sawm.b224itikaf.itikaf_trade_marriage_contract.other","agree":true,"condition_supported":true,"why":"«وخالفه غيره في ذلك» يفيد منع غيره للبيع والشراء وولاية النكاح."}]}}
+]}

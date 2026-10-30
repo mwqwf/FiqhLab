@@ -1,0 +1,25 @@
+{"answers": [
+{"id": "e174690c81ce4435", "answer": {"agree": true, "condition_supported": null, "why": "ينفي المقتطف الخلاف بين المسلمين في تحريم قتل الصيد في الحرم، فالنسبة والحكم صريحان. ولا قيد لهذا القول."}},
+{"id": "5ffb754a308c0bcf", "answer": {"verdicts": [
+{"id": "qawl:hajj.b289hajj.takrar_alkaffara_idha_akal_almuhrim_alsayd.other", "agree": true, "condition_supported": null, "why": "ينسب إلى جمهور فقهاء الأمصار أنه ليس على المحرم إلا كفارة واحدة، ووجوب الكفارة الواحدة صريح."},
+{"id": "qawl:hajj.b289hajj.takrar_alkaffara_idha_akal_almuhrim_alsayd.other.2", "agree": true, "condition_supported": null, "why": "يروي عن عطاء أن فيه كفارتين، فالنسبة والحكم ظاهران. وقد جاءت بصيغة الرواية."}
+]}},
+{"id": "0271e503d32a2e08", "answer": {"agree": true, "type_ok": true, "why": "يجعل المقتطف سبب الخلاف أن لفظ «المثل» يُطلق على معنيين، المثل الشبيه والمثل في القيمة، وهذا هو الاشتراك اللفظي."}},
+{"id": "bc046db734ffc3c8", "answer": {"verdicts": [
+{"id": "qawl:hajj.b289hajj.maana_almithl_shabih_aw_qima.other", "agree": false, "condition_supported": null, "why": "يذكر المقتطف حجة من رأى أن الشبيه أقوى دلالةً، ولا يصرّح بحكم ولا بنسبة قولٍ معيّن إلى قائل."},
+{"id": "qawl:hajj.b289hajj.maana_almithl_shabih_aw_qima.other.2", "agree": false, "condition_supported": null, "why": "يذكر المقتطف أن لمن حمل المثل على القيمة دلائل فقط، ولا يصرّح بحكم."}
+]}},
+{"id": "9aa2016d102758ec", "answer": {"verdicts": [
+{"id": "qawl:hajj.b291hajj.jaza_sayd_takhyir_tartib.other", "agree": true, "condition_supported": null, "why": "ينسب إلى من قال إن الآية على التخيير أنه التفت إلى معنى «أو»، فالقول بالتخيير ظاهر."},
+{"id": "qawl:hajj.b291hajj.jaza_sayd_takhyir_tartib.other.2", "agree": true, "condition_supported": null, "why": "ينسب إلى من نظر إلى ترتيب الكفارات أنه شبّه خصال الجزاء بكفارات مرتّبة باتفاق، فالقول بالترتيب ظاهر."}
+]}},
+{"id": "57ef421295d4fbbd", "answer": {"verdicts": [
+{"id": "qawl:hajj.b291hajj.istinaf_hukm_sahaba.other", "agree": true, "condition_supported": true, "why": "من قال إنه معقول المعنى يرى أن ما قد حكم فيه لا يوجد أشبه منه، فلا يستأنف الحكم. وعبارة «ما قد حكم فيه» تفيد سبق الحكم."},
+{"id": "qawl:hajj.b291hajj.istinaf_hukm_sahaba.maliki", "agree": true, "condition_supported": false, "why": "ينسب إلى مالك القول بأنه عبادة وأنه يُعاد الحكم ولا بد منه. ولا يذكر المقتطف سبق حكم الصحابة."}
+]}},
+{"id": "35c9aa263026fc44", "answer": {"verdicts": [
+{"id": "qawl:hajj.b291hajj.ishtirak_jama_qatl_sayd.other", "agree": true, "condition_supported": true, "why": "يوجب على كل واحد من الجماعة القاتلة للصيد جزاء، وفيه ذكر اشتراك الجماعة في القتل."},
+{"id": "qawl:hajj.b291hajj.ishtirak_jama_qatl_sayd.other.2", "agree": true, "condition_supported": true, "why": "يقول من نظر إلى التعدي على جملة الصيد إن عليهم جزاءً واحداً، فالمقصود جماعة اشتركت في الصيد."}
+]}},
+{"id": "08ea98da47cccc7b", "answer": {"agree": true, "type_ok": false, "why": "يذكر المقتطف سبباً للخلاف هو معارضة مفهوم الظاهر لمفهوم المعنى الأصلي. وهذا تعارض الظاهر مع المعنى، وليس «المفهوم» بمعنى مفهوم المخالفة."}}
+]}

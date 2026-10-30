@@ -1,0 +1,44 @@
+{"answers":[
+{"id":"8f80a563bf898f38","answer":{"verdicts":[
+{"id":"qawl:sawm.b201siyam.jawf_non_nutritive.other","agree":true,"condition_supported":true,"why":"من رأى الصوم معنى معقولاً لم يسوِّ بين المغذي وغير المغذي، فغير المغذي لا يفسد، والتفريق بين المغذي وغيره مذكور."},
+{"id":"qawl:sawm.b201siyam.jawf_non_nutritive.other.2","agree":true,"condition_supported":null,"why":"من رآها عبادة غير معقولة سوّى بين المغذي وغيره فيما يرد الجوف، فيفسد الصوم بهما، ولا قيد."},
+{"id":"qawl:sawm.b201siyam.jawf_non_nutritive.maliki","agree":true,"condition_supported":null,"why":"مذهب مالك وجوب الإمساك عمّا يصل إلى الحلق مغذياً كان أو غير مغذٍّ، ولا قيد."}
+]}},
+{"id":"230078efe40b2a05","answer":{"verdicts":[
+{"id":"qawl:sawm.b201siyam.kiss_emission.other","agree":true,"condition_supported":true,"why":"من قبّل فأمنى فقد أفطر، وذُكر نوع الخارج (المني)."},
+{"id":"qawl:sawm.b201siyam.kiss_emission.other.2","agree":true,"condition_supported":true,"why":"من أمذى لم يفطر عند غير مالك، وذُكر المذي."},
+{"id":"qawl:sawm.b201siyam.kiss_emission.maliki","agree":true,"condition_supported":true,"why":"الاستثناء «إلا مالك» يدل على أنه يرى الفطر بالمذي، والمذي مذكور."}
+]}},
+{"id":"4258b04c4f9b1e43","answer":{"verdicts":[
+{"id":"qawl:sawm.b201siyam.kiss_fasting.other","agree":true,"condition_supported":null,"why":"«منهم من أجازها» ولا قيد في هذا القول."},
+{"id":"qawl:sawm.b201siyam.kiss_fasting.other.2","agree":true,"condition_supported":true,"why":"منهم من كرهها للشاب، والشاب مذكور."},
+{"id":"qawl:sawm.b201siyam.kiss_fasting.other.3","agree":true,"condition_supported":true,"why":"أجازها للشيخ، والشيخ مذكور."},
+{"id":"qawl:sawm.b201siyam.kiss_fasting.other.4","agree":true,"condition_supported":null,"why":"«ومنهم من كرهها على الإطلاق» ولا قيد."},
+{"id":"qawl:sawm.b201siyam.kiss_fasting.other.5","agree":true,"condition_supported":null,"why":"«وشذ قوم فقالوا القبلة تفطر»، ولا قيد."}
+]}},
+{"id":"96c29cdca365d495","answer":{"agree":true,"type_ok":true,"why":"يذكر سبب الخلاف في ذلك المحل، وهو تعارض الآثار، فهو تعارض أدلة."}},
+{"id":"fef9899fedd71bdf","answer":{"verdicts":[
+{"id":"qawl:sawm.b201siyam.hijama_fasting.hanbali","agree":true,"condition_supported":null,"why":"تفطر ويجب الإمساك، وبه قال أحمد."},
+{"id":"qawl:sawm.b201siyam.hijama_fasting.zahiri","agree":true,"condition_supported":null,"why":"ذُكر داود في القائلين بالفطر."},
+{"id":"qawl:sawm.b201siyam.hijama_fasting.other","agree":true,"condition_supported":null,"why":"ذُكر الأوزاعي في القائلين بالفطر."},
+{"id":"qawl:sawm.b201siyam.hijama_fasting.other.2","agree":true,"condition_supported":null,"why":"ذُكر إسحاق بن راهويه في القائلين بالفطر."},
+{"id":"qawl:sawm.b201siyam.hijama_fasting.maliki","agree":true,"condition_supported":null,"why":"مكروهة وليست تفطر، وبه قال مالك."},
+{"id":"qawl:sawm.b201siyam.hijama_fasting.shafii","agree":true,"condition_supported":null,"why":"ذُكر الشافعي في القائلين بالكراهة."},
+{"id":"qawl:sawm.b201siyam.hijama_fasting.other.3","agree":true,"condition_supported":null,"why":"ذُكر الثوري في القائلين بالكراهة."},
+{"id":"qawl:sawm.b201siyam.hijama_fasting.hanafi","agree":true,"condition_supported":null,"why":"غير مكروهة ولا مفطرة، وبه قال أبو حنيفة وأصحابه، أي الجواز."}
+]}},
+{"id":"aa453ec86312b91f","answer":{"agree":true,"type_ok":true,"why":"يصرّح بأن سبب الخلاف في هذه المسألة ما يُتوهم من التعارض بين الأحاديث، فهو تعارض أدلة."}},
+{"id":"95b64ed57fb93a08","answer":{"verdicts":[
+{"id":"qawl:sawm.b201siyam.qay_fasting.other","agree":true,"condition_supported":true,"why":"الجمهور على أن من ذرعه القيء لا يفطر، والذَّرع مذكور."},
+{"id":"qawl:sawm.b201siyam.qay_fasting.other.2","agree":true,"condition_supported":true,"why":"ربيعة يرى أن من ذرعه القيء مفطر."},
+{"id":"qawl:sawm.b201siyam.qay_fasting.other.3","agree":true,"condition_supported":true,"why":"جمهورهم على أن من استقاء فقاء مفطر، والاستقاء مذكور."},
+{"id":"qawl:sawm.b201siyam.qay_fasting.other.4","agree":true,"condition_supported":true,"why":"الاستثناء «إلا طاوس» يدل على أنه لا يرى الفطر بالاستقاء، والاستقاء مذكور."},
+{"id":"qawl:sawm.b201siyam.qay_fasting.other.5","agree":true,"condition_supported":null,"why":"من لم يصح عنده الأثران قال ليس فيه فطر أصلاً، ولا قيد."},
+{"id":"qawl:sawm.b201siyam.qay_fasting.other.6","agree":true,"condition_supported":null,"why":"من أخذ بحديث ثوبان أوجب الفطر من القيء بإطلاق، ولا قيد."}
+]}},
+{"id":"8b9af92f0e5d977c","answer":{"verdicts":[
+{"id":"qawl:sawm.b203siyam.niyya_shart_sawm.other","agree":true,"condition_supported":null,"why":"كون النية شرطاً في صحة الصيام قول الجمهور، ولا قيد."},
+{"id":"qawl:sawm.b203siyam.niyya_shart_sawm.other.2","agree":true,"condition_supported":true,"why":"زفر قال لا يحتاج رمضان إلى نية، إلا المريض والمسافر، فالقيد هو الصحيح المقيم."},
+{"id":"qawl:sawm.b203siyam.niyya_shart_sawm.other.3","agree":true,"condition_supported":true,"why":"يشترط زفر النية للمريض أو المسافر الذي يريد الصوم، والقيد مذكور."}
+]}}
+]}

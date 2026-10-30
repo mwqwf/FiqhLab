@@ -1,0 +1,24 @@
+{"answers": [
+{"id": "b7e90fa5fcafce01", "answer": {"verdicts": [
+{"id": "qawl:hajj.b277hajj.hukm_sai.maliki", "agree": true, "condition_supported": null, "why": "المقتطف ينص على أن مالكاً والشافعي قالا إنه واجب."},
+{"id": "qawl:hajj.b277hajj.hukm_sai.shafii", "agree": true, "condition_supported": null, "why": "المقتطف ينص على أن مالكاً والشافعي قالا إنه واجب."},
+{"id": "qawl:hajj.b277hajj.hukm_sai.hanbali", "agree": false, "condition_supported": null, "why": "المقتطف يقول «وبه قال أحمد وإسحاق» دون أن يذكر الحكم، فالضمير يعود إلى كلام خارج المقتطف."},
+{"id": "qawl:hajj.b277hajj.hukm_sai.other", "agree": false, "condition_supported": null, "why": "المقتطف يقول «وبه قال أحمد وإسحاق» دون أن يذكر الحكم، فالضمير يعود إلى كلام خارج المقتطف."},
+{"id": "qawl:hajj.b277hajj.hukm_sai.other.2", "agree": true, "condition_supported": null, "why": "نسب المقتطف إلى الكوفيين القول بأنه سنة، وهي بمعنى المندوب، مع وجوب الدم على من رجع ولم يسع."},
+{"id": "qawl:hajj.b277hajj.hukm_sai.other.3", "agree": true, "condition_supported": null, "why": "قوله «هو تطوع ولا شيء على تاركه» يدل على الندب."}
+]}},
+{"id": "a34c483b9d5441a7", "answer": {"agree": true, "condition_supported": null, "why": "نسب المقتطف إلى جمهور العلماء أن الانحدار على الصفا بعد الدعاء من سنة السعي، أي مندوب."}},
+{"id": "08ddf64f0d56392c", "answer": {"agree": true, "condition_supported": true, "why": "ينقل المقتطف عن عطاء أن من جهل فبدأ بالمروة أجزأه، وهذا هو القيد المذكور."}},
+{"id": "bacc2c217610cc69", "answer": {"verdicts": [
+{"id": "qawl:hajj.b279hajj.sai_taharah_condition.other", "agree": true, "condition_supported": true, "why": "المقتطف ينص على الاتفاق على أن الطهارة من الحيض شرط، والقيد المذكور قريب من هذا المعنى مع ركاكة في لفظه."},
+{"id": "qawl:hajj.b279hajj.sai_taharah_condition.other.2", "agree": true, "condition_supported": null, "why": "استثنى المقتطف الحسن من نفي الاشتراط وذكر أنه شبهه بالطواف، أي جعل الطهارة شرطاً."}
+]}},
+{"id": "78bcfcf5567b32dd", "answer": {"verdicts": [
+{"id": "qawl:hajj.b279hajj.sai_order_after_tawaf.other", "agree": true, "condition_supported": true, "why": "المقتطف ينص على اتفاق الجمهور على أن السعي بعد الطواف، وأن من سعى قبله يرجع فيطوف، وفيه ذكر السعي قبل الطواف."},
+{"id": "qawl:hajj.b279hajj.sai_order_after_tawaf.other.2", "agree": false, "condition_supported": false, "why": "قوله «تلاشي عليه» غير واضح، ولا يصرح المقتطف بالحكم الثابت، وكلمة «ذلك» لم يسبقها في المقتطف ذكر للسعي قبل الطواف."},
+{"id": "qawl:hajj.b279hajj.sai_order_after_tawaf.hanafi", "agree": true, "condition_supported": false, "why": "المقتطف ينسب إلى أبي حنيفة أن من خرج من مكة لا يعود وعليه دم، لكنه لا يذكر السعي قبل الطواف."}
+]}},
+{"id": "6906c444905fb431", "answer": {"agree": true, "condition_supported": true, "why": "ينص المقتطف على الإجماع على أنه ليس في وقت السعي قول محدود، والقيد وقت السعي مذكور."}},
+{"id": "63a9c1726136398f", "answer": {"agree": true, "condition_supported": true, "why": "ينص المقتطف على الإجماع على أن هذا الفعل ليس شرطاً في صحة الحج لمن ضاق عليه الوقت، والمقصود بالفعل الخروج إلى منى بحسب سؤال المسألة."}},
+{"id": "f8f1b16ecfe1e582", "answer": {"agree": true, "condition_supported": true, "why": "ينص المقتطف على الإجماع على أنه ركن من أركان الحج، وعلى أن من فاته فعليه حج قابل."}}
+]}

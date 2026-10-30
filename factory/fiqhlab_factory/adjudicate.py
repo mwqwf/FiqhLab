@@ -674,6 +674,52 @@ def score_sheet(key: dict, verdicts: dict[str, str], threshold: float = 0.85) ->
             "pass": bool(forged) and not missing and rate >= threshold}
 
 
+PANEL = "ABC"
+
+
+def claude_extracted(pack: str, base: Path | None = None) -> set[str]:
+    """أقوالُ الحزمة التي في دعاواها `extractor_family` (D-266) — فارغةٌ لكلّ حزمةٍ استخرجها Gemini."""
+    out: set[str] = set()
+    d = (base or ROOT / "claims") / pack
+    for f in sorted(d.glob("*.jsonl")) if d.exists() else []:
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if '"extractor_family"' not in ln:
+                continue
+            e = json.loads(ln)
+            if e.get("entity") == "Claim" and e.get("extractor_family"):
+                out.add(e.get("subject_ref", ""))
+    return out
+
+
+def panel_verdicts(verdict_dir: Path, key: dict, threshold: float = 0.85) -> tuple[dict, dict, dict]:
+    """أحكامُ اللجنة الثلاثيّة من ملفّات حكّامها: كلُّ حَكَمٍ يُعايَر بالمزوّرات وحده، ثم القبولُ بالإجماع والردُّ بالأغلبية.
+
+    ⛔ حَكَمٌ غائبٌ أو ناقصٌ أو دون العتبة يُسقط اللجنة (`pass: False`)، فلا يُطبَّق شيء (D-266).
+    """
+    judges: dict[str, dict] = {}
+    for x in PANEL:
+        v: dict = {}
+        for f in sorted(verdict_dir.glob(f"judge_{x}_*.json")):
+            for d in json.loads(f.read_text(encoding="utf-8")):
+                if isinstance(d, dict) and "id" in d:
+                    v[d["id"]] = d
+        judges[x] = v
+    report: dict = {"judges": {}, "pass": True}
+    for x, v in judges.items():
+        s = score_sheet(key, {k: d.get("verdict") for k, d in v.items()}, threshold)
+        report["judges"][x] = {"items": len(v), "forged_rejected": s["forged_rejected"], "forged": s["forged"],
+                               "missing": len(s["missing"]), "pass": s["pass"]}
+        report["pass"] &= bool(s["pass"])
+    verdicts, why = {}, {}
+    for cid in key:
+        votes = [judges[x].get(cid, {}).get("verdict", "abstain") for x in PANEL]
+        verdicts[cid] = ("accept" if all(z == "accept" for z in votes)
+                         else "reject" if votes.count("reject") >= 2 else "abstain")
+        why[cid] = " · ".join(f"{x}: {judges[x].get(cid, {}).get('verdict', '—')} — {judges[x].get(cid, {}).get('why', '')}"
+                              for x in PANEL)[:300]
+    return verdicts, why, report
+
+
 def ingest_sheet(pack: str, verdict_dir: Path, key_path: Path, model: str = SHEET_ARBITER,
                  threshold: float = 0.85, dry_run: bool = False) -> dict:
     """يقرأ أحكامَ الوكلاء، ويحكم على الحَكَم بالمزوّرات، ثم — إن اجتاز وحدَه — يطبّق الباقي."""
@@ -687,18 +733,36 @@ def ingest_sheet(pack: str, verdict_dir: Path, key_path: Path, model: str = SHEE
     if log.exists() and any(json.loads(ln).get("key_sha") == sig and json.loads(ln).get("applied")
                             for ln in log.read_text(encoding="utf-8").splitlines() if ln.strip()):
         raise SystemExit("✗ هذه الورقةُ طُبّقت من قبل — لا يُعاد تطبيقُ حكمٍ قديم")
-    verdicts, why = {}, {}
-    for f in sorted(verdict_dir.glob("verdicts_*.json")):
-        for v in json.loads(f.read_text(encoding="utf-8")):
-            got = v.get("verdict")
-            verdicts[v["id"]] = got if got in ("accept", "reject", "abstain") else "abstain"
-            why[v["id"]] = str(v.get("why", ""))[:300]
-    score = score_sheet(key, verdicts, threshold)
     real = {cid: v["qawl"] for cid, v in key.items() if v["kind"] == "real"}
+    # ⛔ D-266: ورقةٌ فيها قولٌ استخرجته عائلةُ الجلسة لا يحكم فيها حَكَمٌ واحد: الأحكامُ تُجمع هنا من ملفّات الحكّام
+    #    الثلاثة (`judge_{A,B,C}_*.json`) — كلٌّ يُعايَر بالمزوّرات وحده، والقبولُ بالإجماع والردُّ بالأغلبية — ولا يُقرأ
+    #    `verdicts_*.json` (قد يكتبه حَكَمٌ واحد). وكلُّ ورقةٍ بلا هذا القول تُقرأ كما كانت حرفاً.
+    family = claude_extracted(pack) & set(real.values())
+    panel = None
+    if family:
+        verdicts, why, panel = panel_verdicts(verdict_dir, key, threshold)
+    else:
+        verdicts, why = {}, {}
+        for f in sorted(verdict_dir.glob("verdicts_*.json")):
+            for v in json.loads(f.read_text(encoding="utf-8")):
+                got = v.get("verdict")
+                verdicts[v["id"]] = got if got in ("accept", "reject", "abstain") else "abstain"
+                why[v["id"]] = str(v.get("why", ""))[:300]
+    score = score_sheet(key, verdicts, threshold)
+    if panel is not None and not panel["pass"]:
+        score = dict(score, **{"pass": False})   # حَكَمٌ سقط أو غاب يُسقط اللجنةَ كلَّها
     stats = {k: sum(1 for cid in real if verdicts.get(cid) == k) for k in ("accept", "reject", "abstain")}
     report = {"date": time.strftime("%Y-%m-%d"), "pack": pack, "arbiter": model, "blind": True,
               "tool": whole.get("tool", "v1"), "key_sha": sig,
               "calibration": score, "real": len(real), "stats": stats, "applied": False}
+    if family:
+        # الإفصاحُ في التقرير نفسِه (D-266 · D-123): الحَكَمُ من عائلة المستخرج
+        report |= {"extractor_family": "claude", "same_family_as_arbiter": model_family(model) == "claude",
+                   "panel": panel, "family_items": len(family)}
+        if panel["pass"]:
+            print(f"✓ لجنةٌ ثلاثيّة (D-266): {panel['judges']}", flush=True)
+        else:
+            print(f"✗ اللجنةُ الثلاثيّة لم تكتمل أو سقط حَكَمٌ منها (D-266): {panel['judges']} — لا يُطبَّق حكمٌ واحد", flush=True)
     print(f"✓ معايرةٌ عمياء: رُدّت {score['forged_rejected']} من {score['forged']} مزوّرة "
           f"({score['rate']:.0%}) — العتبة {threshold:.0%}", flush=True)
     if score["missing"]:

@@ -1,0 +1,26 @@
+{"answers": [
+{"id":"000e3c095a31564d","answer":{"verdicts":[
+{"id":"qawl:sawm.b203siyam.tayin_niyya_ramadan.maliki","agree":true,"condition_supported":true,"why":"ينص على أن مالكاً يشترط تعيين رمضان ولا يكفي الصوم المطلق ولا صوم معين غير رمضان."},
+{"id":"qawl:sawm.b203siyam.tayin_niyya_ramadan.hanafi","agree":true,"condition_supported":false,"why":"يصرح بإجزاء المطلق وغير رمضان عند أبي حنيفة، لكن لا يذكر قيد عدم السفر."},
+{"id":"qawl:sawm.b203siyam.tayin_niyya_ramadan.other","agree":true,"condition_supported":null,"why":"يقولان إن كل صوم نُوي في رمضان ينقلب إلى رمضان، أي يجزئ، ولا قيد للقول."}
+]}},
+{"id":"e1c3a3fe401b2725","answer":{"agree":false,"type_ok":true,"why":"المقتطف لا يذكر المسألة، وعبارة «في ذلك» لا تحدد أنها نية الصيام بعد الفجر. وعبارة «تعارض الأثر» تعني تعارض الأدلة."}},
+{"id":"0c2f2f9a83ca7859","answer":{"verdicts":[
+{"id":"qawl:sawm.b203siyam.waqt_niyya_sawm.maliki","agree":true,"condition_supported":true,"why":"لا يجزئ الصيام إلا بنية قبل الفجر في جميع أنواعه، فالنية بعد الفجر باطلة."},
+{"id":"qawl:sawm.b203siyam.waqt_niyya_sawm.shafii","agree":true,"condition_supported":true,"why":"تجزئ النية بعد الفجر في النافلة، والمقتطف يذكر الوقت والنوع."},
+{"id":"qawl:sawm.b203siyam.waqt_niyya_sawm.shafii.2","agree":false,"condition_supported":true,"why":"البطلان بعد الفجر في النافلة يخالف المقتطف، فإنه يجيزها في النافلة ويمنعها في الفروض. القيد مذكور."},
+{"id":"qawl:sawm.b203siyam.waqt_niyya_sawm.hanafi","agree":true,"condition_supported":true,"why":"تجزئ عند أبي حنيفة في الواجب المعين وفي النافلة، والقيدان مذكوران."},
+{"id":"qawl:sawm.b203siyam.waqt_niyya_sawm.hanafi.2","agree":true,"condition_supported":true,"why":"لا تجزئ في الواجب في الذمة عند أبي حنيفة، وهو الصوم الواجب في الذمة المذكور في المقتطف."}
+]}},
+{"id":"240c8201e703981f","answer":{"verdicts":[
+{"id":"qawl:sawm.b203siyam.janaba_sawm.other","agree":true,"condition_supported":false,"why":"الجمهور على أن الطهارة من الجنابة ليست شرطاً في صحة الصوم، لكن المقتطف لا يذكر الإصباح جنباً صراحة."},
+{"id":"qawl:sawm.b203siyam.janaba_sawm.other.2","agree":true,"condition_supported":true,"why":"روي عنهم أن من تعمد ذلك أفسد صومه، وعبارة «تعمد» مذكورة."}
+]}},
+{"id":"30fb8ddc8c59cf50","answer":{"agree":true,"condition_supported":true,"why":"ابن الماجشون: يوم الحائض التي طهرت قبل الفجر وأخّرت الغسل يوم فطر، أي صومه باطل. القيد مذكور."}},
+{"id":"5bd81fc7e129c224","answer":{"agree":false,"condition_supported":null,"why":"المقتطف يعدّد أصنافاً ويقول إن التقسيم مجمع عليه، ولا ينص على جواز الفطر لهم، ولا ينسب قولاً لجهة اسمها «other»."}},
+{"id":"e2c28d3f56eb688b","answer":{"agree":true,"type_ok":true,"why":"يصرح بأن سبب الخلاف تردد الآية في حمل «فعدة من أيام أخر» على الحقيقة، وهذا من باب الحقيقة والمجاز، وهو في مسألة صوم المريض والمسافر."}},
+{"id":"2b2c34b157471cad","answer":{"verdicts":[
+{"id":"qawl:sawm.b205siyam.sawm_musafir_mareed_ijza.other","agree":true,"condition_supported":null,"why":"الجمهور: إن صام وقع صيامه وأجزأه، وهذا صحيح، ولا قيد."},
+{"id":"qawl:sawm.b205siyam.sawm_musafir_mareed_ijza.zahiri","agree":true,"condition_supported":null,"why":"أهل الظاهر: لا يجزيه وفرضه أيام أخر، فالصوم باطل عن الفرض، ولا قيد."}
+]}}
+]}

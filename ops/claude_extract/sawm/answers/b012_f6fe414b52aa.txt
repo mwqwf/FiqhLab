@@ -1,0 +1,42 @@
+{"answers": [
+{"id":"a4ce9db695ecf8a4","answer":{"agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى أبي حنيفة أن المرأة تعتكف في مسجد بيتها، وفيه قيد المرأة ومسجد البيت."}},
+{"id":"6141ae8cb7e9bf99","answer":{"agree":false,"type_ok":true,"why":"المقتطف يذكر سبب اختلافهم ولا يذكر أن المسألة هي أقل زمان الاعتكاف، فلا يُعرف منه أنه في هذه المسألة بعينها. أما نوع السبب، وهو معارضة القياس للأثر، فيطابق «تعارض القياس والخبر»."}},
+{"id":"edee67d4c4b8e004","answer":{"verdicts":[
+{"id":"qawl:sawm.b220itikaf.itikaf_min_duration.shafii","agree":true,"condition_supported":null,"why":"ينسب إليه أنه لا حد لأقل الاعتكاف، ولا قيد."},
+{"id":"qawl:sawm.b220itikaf.itikaf_min_duration.hanafi","agree":true,"condition_supported":null,"why":"ينسب إليه أنه لا حد لأقل الاعتكاف، ولا قيد."},
+{"id":"qawl:sawm.b220itikaf.itikaf_min_duration.maliki","agree":true,"condition_supported":true,"why":"يذكر عن مالك رواية «ثلاثة أيام»."},
+{"id":"qawl:sawm.b220itikaf.itikaf_min_duration.maliki.2","agree":true,"condition_supported":true,"why":"يذكر عن مالك رواية «يوم وليلة»."},
+{"id":"qawl:sawm.b220itikaf.itikaf_min_duration.other","agree":true,"condition_supported":true,"why":"ابن القاسم عن مالك: أقله عشرة أيام، والقيد مذكور."},
+{"id":"qawl:sawm.b220itikaf.itikaf_min_duration.maliki.3","agree":true,"condition_supported":true,"why":"البغداديون: أقله يوم وليلة، والعشرة استحباب."}
+]}},
+{"id":"5c33a23693d94f64","answer":{"agree":false,"type_ok":false,"why":"المقتطف لا يذكر المسألة، فلا يُعلم أنه خاص بوقت دخول المعتكف. وسببه معارضة الأقيسة بعضها بعضا ومعارضة الأثر لبعضها، وهذا أوسع من تعارض القياس والخبر."}},
+{"id":"47f3a1742620d7d4","answer":{"verdicts":[
+{"id":"qawl:sawm.b222itikaf.itikaf_entry_time_nadhr.maliki","agree":true,"condition_supported":true,"why":"اتفقوا على أن ناذر اعتكاف شهر يدخل قبل غروب الشمس، والقيد «شهر» مذكور."},
+{"id":"qawl:sawm.b222itikaf.itikaf_entry_time_nadhr.shafii","agree":true,"condition_supported":true,"why":"الشافعي من المتفقين على دخول ناذر الشهر قبل الغروب."},
+{"id":"qawl:sawm.b222itikaf.itikaf_entry_time_nadhr.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة من المتفقين على دخول ناذر الشهر قبل الغروب."},
+{"id":"qawl:sawm.b222itikaf.itikaf_entry_time_nadhr.shafii.2","agree":true,"condition_supported":true,"why":"الشافعي: من أراد اعتكاف يوم دخل قبل طلوع الفجر، والقيد «يوم» مذكور."},
+{"id":"qawl:sawm.b222itikaf.itikaf_entry_time_nadhr.maliki.2","agree":false,"condition_supported":true,"why":"المقتطف يقول إن قول مالك في اليوم والشهر واحد، ولا يذكر حكم الدخول صراحة. اليوم والشهر مذكوران."},
+{"id":"qawl:sawm.b222itikaf.itikaf_entry_time_nadhr.other","agree":true,"condition_supported":true,"why":"زفر والليث: يدخل قبل طلوع الفجر، واليوم والشهر عندهم سواء."},
+{"id":"qawl:sawm.b222itikaf.itikaf_entry_time_nadhr.other.2","agree":true,"condition_supported":true,"why":"أبو ثور: ناذر عشرة أيام يدخل قبل طلوع الفجر، والقيد «أيام» مذكور."},
+{"id":"qawl:sawm.b222itikaf.itikaf_entry_time_nadhr.other.3","agree":true,"condition_supported":true,"why":"المقتطف معطوف على قول أبي ثور: من نذر عشر ليال دخل قبل غروبها، والقيد «ليال» مذكور."},
+{"id":"qawl:sawm.b222itikaf.itikaf_entry_time_nadhr.other.4","agree":true,"condition_supported":null,"why":"الأوزاعي: يدخل بعد صلاة الصبح، ولا قيد."}
+]}},
+{"id":"0fa6a346ea13efd6","answer":{"verdicts":[
+{"id":"qawl:sawm.b222itikaf.itikaf_exit_time.maliki","agree":true,"condition_supported":null,"why":"مالك: يخرج إلى صلاة العيد على جهة الاستحباب."},
+{"id":"qawl:sawm.b222itikaf.itikaf_exit_time.maliki.2","agree":false,"condition_supported":true,"why":"المقتطف لا يسمّي مالكا، والعبارة بلا فاعل صريح. الخروج بعد غروب الشمس مذكور."},
+{"id":"qawl:sawm.b222itikaf.itikaf_exit_time.shafii","agree":true,"condition_supported":null,"why":"الشافعي وأبو حنيفة: بل يخرج بعد غروب الشمس، ولا قيد."},
+{"id":"qawl:sawm.b222itikaf.itikaf_exit_time.hanafi","agree":true,"condition_supported":null,"why":"الشافعي وأبو حنيفة: بل يخرج بعد غروب الشمس، ولا قيد."},
+{"id":"qawl:sawm.b222itikaf.itikaf_exit_time.other","agree":true,"condition_supported":true,"why":"سحنون وابن الماجشون: من رجع إلى بيته قبل صلاة العيد فسد اعتكافه."}
+]}},
+{"id":"1a25ba2225b47c3d","answer":{"verdicts":[
+{"id":"qawl:sawm.b222itikaf.itikaf_fasting_condition.maliki","agree":true,"condition_supported":true,"why":"مالك: لا اعتكاف إلا بالصوم، فيبطل بغير صوم."},
+{"id":"qawl:sawm.b222itikaf.itikaf_fasting_condition.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة مع مالك: لا اعتكاف إلا بالصوم."},
+{"id":"qawl:sawm.b222itikaf.itikaf_fasting_condition.shafii","agree":true,"condition_supported":true,"why":"الشافعي: الاعتكاف جائز بغير صوم."},
+{"id":"qawl:sawm.b222itikaf.itikaf_fasting_condition.other","agree":true,"condition_supported":false,"why":"ينسب إلى ابن عمر وابن عباس القول بقول مالك مع خلاف عنهما، والمقتطف لا يذكر الصوم."},
+{"id":"qawl:sawm.b222itikaf.itikaf_fasting_condition.other.2","agree":true,"condition_supported":false,"why":"ينسب إلى علي وابن مسعود القول بقول الشافعي، والمقتطف لا يذكر الصوم."}
+]}},
+{"id":"bf831d3b669225b4","answer":{"verdicts":[
+{"id":"qawl:sawm.b222itikaf.itikaf_jima_amd.other","agree":true,"condition_supported":null,"why":"المقتطف نقل إجماع على بطلان الاعتكاف بالجماع عمدا، ولا قيد."},
+{"id":"qawl:sawm.b222itikaf.itikaf_jima_amd.other.2","agree":true,"condition_supported":true,"why":"استثنى المقتطف ما روي عن ابن لبابة في الجماع في غير المسجد، فيفهم منه أنه لا يبطل. القيد «غير المسجد» مذكور."}
+]}}
+]}

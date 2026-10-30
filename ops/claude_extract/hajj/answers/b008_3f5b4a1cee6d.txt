@@ -1,0 +1,30 @@
+{"answers": [
+{"id":"7ab403e2f0f5433e","answer":{"verdicts":[
+{"id":"qawl:hajj.b269hajj.hady_qarin_meccan.other","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى الجمهور لزوم هدي المتمتع، ويقيّده بمن هو من غير حاضري المسجد الحرام."},
+{"id":"qawl:hajj.b269hajj.hady_qarin_meccan.other.2","agree":false,"condition_supported":true,"why":"المقتطف ينسب القول إلى «أصحاب مالك» ولا يذكر ابن الماجشون. أما القيد، وهو القارن من أهل مكة، فمذكور."}
+]}},
+{"id":"213197f867310009","answer":{"agree":false,"type_ok":false,"why":"المقتطف مبتور. يقول إن السبب هو الاختلاف فيما فعل رسول الله صلى الله عليه وسلم، ولا يحدد المسألة ولا يصف تعارض أدلة."}},
+{"id":"d831a869a90a102b","answer":{"agree":true,"condition_supported":true,"why":"المقتطف ينص على أن مالكاً اختار الإفراد، وهو اختيار يوافق الندب، ويذكر الإفراد."}},
+{"id":"77d19c7bfffcfb1f","answer":{"verdicts":[
+{"id":"qawl:hajj.b271hajj.nabi_nusuk_hajj.other","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى أبي بكر وعمر وعثمان وعائشة وجابر أن النبي صلى الله عليه وسلم كان متمتعاً."},
+{"id":"qawl:hajj.b271hajj.nabi_nusuk_hajj.hanbali","agree":true,"condition_supported":true,"why":"أحمد يقول إنه لا يشك أن النبي صلى الله عليه وسلم كان قارناً."}
+]}},
+{"id":"3b80dbbacb84fcd7","answer":{"verdicts":[
+{"id":"qawl:hajj.b271hajj.afdal_nusuk.hanbali","agree":true,"condition_supported":true,"why":"أحمد يقول إن التمتع أحب إليه، وهذا يدل على الندب، والتمتع مذكور."},
+{"id":"qawl:hajj.b271hajj.afdal_nusuk.other","agree":true,"condition_supported":true,"why":"المقتطف يحكي احتجاج من يرى الإفراد أفضل، وهم قائلون بأفضلية الإفراد، والإفراد مذكور."}
+]}},
+{"id":"47da1995d95f091f","answer":{"verdicts":[
+{"id":"qawl:hajj.b271hajj.ghusl_ihram.other","agree":true,"condition_supported":null,"why":"جمهور العلماء متفقون على أن الغسل سنة، ولا قيد للقول."},
+{"id":"qawl:hajj.b271hajj.ghusl_ihram.zahiri","agree":true,"condition_supported":null,"why":"المقتطف ينص على أن أهل الظاهر قالوا بوجوبه، ولا قيد للقول."},
+{"id":"qawl:hajj.b271hajj.ghusl_ihram.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة والثوري يقولان إن الوضوء يجزئ منه، والوضوء مذكور."}
+]}},
+{"id":"8d355016c225f901","answer":{"verdicts":[
+{"id":"qawl:hajj.b271hajj.niyya_without_talbiya.maliki","agree":true,"condition_supported":true,"why":"مالك والشافعي يقولان بإجزاء النية من غير تلبية، والقيد وهو عدم التلبية مذكور."},
+{"id":"qawl:hajj.b271hajj.niyya_without_talbiya.shafii","agree":true,"condition_supported":true,"why":"المقتطف نفسه ينسب الإجزاء إلى الشافعي من غير تلبية."},
+{"id":"qawl:hajj.b271hajj.niyya_without_talbiya.hanafi","agree":true,"condition_supported":null,"why":"أبو حنيفة جعل التلبية كتكبيرة الإحرام، فهي عنده شرط. ولا قيد للقول."}
+]}},
+{"id":"2c9d05df7b7ec20a","answer":{"verdicts":[
+{"id":"qawl:hajj.b271hajj.talbiya_lafz_wujub.zahiri","agree":true,"condition_supported":null,"why":"أهل الظاهر قالوا إنها واجبة بهذا اللفظ، ولا قيد للقول."},
+{"id":"qawl:hajj.b271hajj.talbiya_lafz_wujub.other","agree":true,"condition_supported":null,"why":"المقتطف ينص على أنه لا خلاف عند الجمهور في استحباب هذا اللفظ، ولا قيد للقول."}
+]}}
+]}

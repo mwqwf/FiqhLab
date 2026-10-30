@@ -1,0 +1,46 @@
+{"answers":[
+{"id":"0c547263d689f4c1","answer":{"verdicts":[
+{"id":"qawl:hajj.b301hajj.ramal_left_dam.shafii","agree":true,"condition_supported":false,"why":"ينسب الوجوب إلى الشافعي صراحةً، ولا يذكر المقتطف ترك الرمل."},
+{"id":"qawl:hajj.b301hajj.ramal_left_dam.hanafi","agree":true,"condition_supported":false,"why":"ينسب الوجوب إلى أبي حنيفة صراحةً، ولا يذكر المقتطف ترك الرمل."},
+{"id":"qawl:hajj.b301hajj.ramal_left_dam.hanbali","agree":true,"condition_supported":false,"why":"ينسب الوجوب إلى أحمد صراحةً، ولا يذكر المقتطف ترك الرمل."},
+{"id":"qawl:hajj.b301hajj.ramal_left_dam.other","agree":true,"condition_supported":false,"why":"ينسب الوجوب إلى ابن عباس صراحةً، ولا يذكر المقتطف ترك الرمل."}
+]}},
+{"id":"c137c321e479ba1e","answer":{"verdicts":[
+{"id":"qawl:hajj.b301hajj.farewell_tawaf_left_dam.maliki","agree":true,"condition_supported":true,"why":"يقول مالك: ليس عليه شيء إلا أن يكون قريباً فيعود، وهذا هو القيد."},
+{"id":"qawl:hajj.b301hajj.farewell_tawaf_left_dam.hanafi","agree":true,"condition_supported":true,"why":"يقول أبو حنيفة: عليه دم إن لم يعد، والقيد مذكور."}
+]}},
+{"id":"540b343d878f2ea5","answer":{"verdicts":[
+{"id":"qawl:hajj.b301hajj.cut_khuffs_with_sandals_fidya.maliki","agree":true,"condition_supported":false,"why":"عند مالك الفدية واجبة، ولا يذكر المقتطف وجود النعلين."},
+{"id":"qawl:hajj.b301hajj.cut_khuffs_with_sandals_fidya.hanafi","agree":true,"condition_supported":false,"why":"أبو حنيفة: لا فدية عليه، ولا يذكر المقتطف وجود النعلين."}
+]}},
+{"id":"64ed2810122cbc6d","answer":{"verdicts":[
+{"id":"qawl:hajj.b301hajj.walking_in_tawaf_condition.maliki","agree":true,"condition_supported":false,"why":"مالك: المشي من شرط الطواف كالقيام في الصلاة، ولا يذكر المقتطف القدرة."},
+{"id":"qawl:hajj.b301hajj.walking_in_tawaf_condition.shafii","agree":true,"condition_supported":null,"why":"الشافعي يجيز الركوب في الطواف، ولا قيد في الدعوى."}
+]}},
+{"id":"615769fca7bfd207","answer":{"verdicts":[
+{"id":"qawl:hajj.b303hajj.arafa_departure_before_sunset_dam.shafii","agree":true,"condition_supported":true,"why":"إن عاد فدفع بعد الغروب فلا دم عليه."},
+{"id":"qawl:hajj.b303hajj.arafa_departure_before_sunset_dam.shafii.2","agree":true,"condition_supported":true,"why":"إن لم يرجع حتى طلع الفجر وجب عليه الدم."},
+{"id":"qawl:hajj.b303hajj.arafa_departure_before_sunset_dam.hanbali","agree":true,"condition_supported":true,"why":"أحمد مقرون بالشافعي: إن عاد فدفع بعد الغروب فلا دم."},
+{"id":"qawl:hajj.b303hajj.arafa_departure_before_sunset_dam.hanbali.2","agree":true,"condition_supported":true,"why":"أحمد مقرون بالشافعي: إن لم يرجع حتى طلع الفجر وجب الدم."},
+{"id":"qawl:hajj.b303hajj.arafa_departure_before_sunset_dam.hanafi","agree":true,"condition_supported":null,"why":"أبو حنيفة: عليه الدم رجع أو لم يرجع، ولا قيد."},
+{"id":"qawl:hajj.b303hajj.arafa_departure_before_sunset_dam.other","agree":true,"condition_supported":null,"why":"الثوري مقرون بأبي حنيفة في وجوب الدم، ولا قيد."}
+]}},
+{"id":"574925252ca374b3","answer":{"verdicts":[
+{"id":"qawl:hajj.b303hajj.hady_taqlid_sheep.maliki","agree":true,"condition_supported":true,"why":"مالك: لا تقلد الغنم، والقيد (الغنم) مذكور."},
+{"id":"qawl:hajj.b303hajj.hady_taqlid_sheep.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة: لا تقلد الغنم، والقيد مذكور."},
+{"id":"qawl:hajj.b303hajj.hady_taqlid_sheep.shafii","agree":false,"condition_supported":true,"why":"المقتطف يذكر «تقليد» فقط، ولا يصرّح بالندب. الغنم مذكورة."},
+{"id":"qawl:hajj.b303hajj.hady_taqlid_sheep.hanbali","agree":false,"condition_supported":true,"why":"المقتطف يذكر «تقليد» فقط، ولا يصرّح بالندب. الغنم مذكورة."},
+{"id":"qawl:hajj.b303hajj.hady_taqlid_sheep.other","agree":false,"condition_supported":true,"why":"المقتطف يذكر «تقليد» فقط، ولا يصرّح بالندب. الغنم مذكورة."},
+{"id":"qawl:hajj.b303hajj.hady_taqlid_sheep.zahiri","agree":false,"condition_supported":true,"why":"المقتطف يذكر «تقليد» فقط، ولا يصرّح بالندب. الغنم مذكورة."}
+]}},
+{"id":"8ac0485d11c19189","answer":{"verdicts":[
+{"id":"qawl:hajj.b303hajj.hady_ishar_side.maliki","agree":true,"condition_supported":true,"why":"استحب مالك الإشعار من الجانب الأيسر."},
+{"id":"qawl:hajj.b303hajj.hady_ishar_side.shafii","agree":true,"condition_supported":true,"why":"استحب الشافعي الإشعار من الجانب الأيمن."},
+{"id":"qawl:hajj.b303hajj.hady_ishar_side.hanbali","agree":true,"condition_supported":true,"why":"استحب أحمد الإشعار من الجانب الأيمن."},
+{"id":"qawl:hajj.b303hajj.hady_ishar_side.other","agree":true,"condition_supported":true,"why":"استحب أبو ثور الإشعار من الجانب الأيمن."}
+]}},
+{"id":"3d654757079f0a83","answer":{"verdicts":[
+{"id":"qawl:hajj.b303hajj.hady_jadha_dan_age.other","agree":true,"condition_supported":false,"why":"أكثر أهل العلم يقولون بجوازه في الهدايا والضحايا، ولا يذكر المقتطف الجذع ولا الضأن."},
+{"id":"qawl:hajj.b303hajj.hady_jadha_dan_age.other.2","agree":true,"condition_supported":false,"why":"ابن عمر: لا يجزئ في الهدايا إلا الثني من كل جنس، ولا يذكر المقتطف الجذع ولا الضأن."}
+]}}
+]}

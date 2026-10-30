@@ -1,0 +1,34 @@
+{"answers":[
+{"id":"c94103cc81edc708","answer":{"verdicts":[
+{"id":"qawl:hajj.b287hajj.muhsar_marad_tahallul.shafii","agree":true,"condition_supported":false,"why":"ينسب إلى الشافعي وأهل الحجاز أنه لا يحل إلا بالطواف والسعي، لكن المقتطف لا يذكر المرض."},
+{"id":"qawl:hajj.b287hajj.muhsar_marad_tahallul.other","agree":true,"condition_supported":false,"why":"أهل العراق يقولون يحل مكانه، لكن المقتطف لا يذكر المرض."}
+]}},
+{"id":"cba3be1b29002b02","answer":{"verdicts":[
+{"id":"qawl:hajj.b287hajj.muhsar_marad_hady.other","agree":true,"condition_supported":true,"why":"الجمهور على أن المحصر بمرض عليه الهدي."},
+{"id":"qawl:hajj.b287hajj.muhsar_marad_hady.other.2","agree":true,"condition_supported":true,"why":"أبو ثور: لا هدي عليه، والمقتطف يذكر المحصر بمرض."},
+{"id":"qawl:hajj.b287hajj.muhsar_marad_hady.zahiri","agree":true,"condition_supported":true,"why":"داود: لا هدي عليه، والمقتطف يذكر المحصر بمرض."}
+]}},
+{"id":"9814426b32e67820","answer":{"verdicts":[
+{"id":"qawl:hajj.b287hajj.fawat_hajj_by_excuse.maliki","agree":false,"condition_supported":null,"why":"المقتطف يلحق الفائت بالعذر بالمحصر بمرض عند مالك، لكنه لا يذكر حكماً صريحاً بالوجوب."},
+{"id":"qawl:hajj.b287hajj.fawat_hajj_by_excuse.hanafi","agree":false,"condition_supported":false,"why":"المقتطف مقطوع قبل ذكر حكم أبي حنيفة، ولا يذكر أن العذر مرض."}
+]}},
+{"id":"f90666780387fb29","answer":{"verdicts":[
+{"id":"qawl:hajj.b289hajj.wajib_qatl_sayd_mithl_aw_qima.other","agree":true,"condition_supported":null,"why":"الجمهور على أن الواجب المثل."},
+{"id":"qawl:hajj.b289hajj.wajib_qatl_sayd_mithl_aw_qima.hanafi","agree":true,"condition_supported":null,"why":"أبو حنيفة: مخير بين القيمة وشراء المثل بها."}
+]}},
+{"id":"b4a53c608845480d","answer":{"verdicts":[
+{"id":"qawl:hajj.b289hajj.istinaf_hukm_fima_hakama_bihi_alsahaba.maliki","agree":true,"condition_supported":null,"why":"مالك: يستأنف الحكم في كل ما وقع."},
+{"id":"qawl:hajj.b289hajj.istinaf_hukm_fima_hakama_bihi_alsahaba.hanafi","agree":true,"condition_supported":null,"why":"قوله «وبه قال أبو حنيفة» يلحقه بمالك في الاستئناف."},
+{"id":"qawl:hajj.b289hajj.istinaf_hukm_fima_hakama_bihi_alsahaba.shafii","agree":true,"condition_supported":null,"why":"الشافعي: إن اجتاز بحكم الصحابة جاز."}
+]}},
+{"id":"883c65d2fc861c8d","answer":{"verdicts":[
+{"id":"qawl:hajj.b289hajj.takhyir_aw_tartib_fi_ayat_jaza_alsayd.maliki","agree":true,"condition_supported":null,"why":"مالك: هي على التخيير."},
+{"id":"qawl:hajj.b289hajj.takhyir_aw_tartib_fi_ayat_jaza_alsayd.hanafi","agree":true,"condition_supported":null,"why":"«وبه قال أبو حنيفة» في التخيير."},
+{"id":"qawl:hajj.b289hajj.takhyir_aw_tartib_fi_ayat_jaza_alsayd.other","agree":true,"condition_supported":null,"why":"زفر: هي على الترتيب."}
+]}},
+{"id":"d1552b32bc695756","answer":{"verdicts":[
+{"id":"qawl:hajj.b289hajj.taqwim_alsayd_aw_almithl_endal_tam.maliki","agree":true,"condition_supported":null,"why":"مالك: يقوّم الصيد."},
+{"id":"qawl:hajj.b289hajj.taqwim_alsayd_aw_almithl_endal_tam.shafii","agree":true,"condition_supported":null,"why":"الشافعي: يقوّم المثل."}
+]}},
+{"id":"67e9ea712495d33a","answer":{"agree":true,"condition_supported":null,"why":"المقتطف يقول إنهم لم يختلفوا في أن الصيام يقوم مقام الطعام جملةً، فهذا ثبوت متفق عليه."}}
+]}

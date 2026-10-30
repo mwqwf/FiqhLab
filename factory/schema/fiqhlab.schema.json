@@ -667,6 +667,12 @@
      },
      "additionalProperties": false
     },
+    "extractor_family": {
+     "enum": [
+      "claude"
+     ],
+     "description": "D-266: عائلةُ المستخرج حين يكون وكلاءَ الجلسة. عليها تقوم الحواجز: لا فوق R1 بموافقة العائلة نفسها، ولجنةٌ عمياء ثلاثيّة، وتعدادٌ شامل قبل الشحن."
+    },
     "verifier": {
      "type": "object",
      "required": [

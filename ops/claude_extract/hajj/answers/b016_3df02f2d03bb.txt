@@ -1,0 +1,30 @@
+{"answers":[
+{"id":"44e821dc1b6ec938","answer":{"verdicts":[
+{"id":"qawl:hajj.b285hajj.aqaba_rukn_hajj.other","agree":true,"condition_supported":null,"why":"المقتطف ينسب إلى الجمهور أن جمرة العقبة ليست من أركان الحج، فالحكم منتفٍ."},
+{"id":"qawl:hajj.b285hajj.aqaba_rukn_hajj.other.2","agree":true,"condition_supported":null,"why":"ينسب المقتطف إلى عبد الملك من أصحاب مالك أنها من أركان الحج، وهو إثبات."}
+]}},
+{"id":"7e0a030926a9fa53","answer":{"agree":true,"condition_supported":true,"why":"المقتطف يجيز أن يرمى منها يومين وينفر في الثالث، وهو يتضمن القيد (رمى يومين ثم نفر). لكنه لا يسمّي قائلاً، والنسبة إلى «other» عامة."}},
+{"id":"8df12835b14efe09","answer":{"agree":true,"condition_supported":true,"why":"المقتطف يذكر الإجماع على إعادة الرمي إذا لم تقع الحصاة في العقبة، وفيه القيد."}},
+{"id":"7a94b18ce4ca86c8","answer":{"verdicts":[
+{"id":"qawl:hajj.b285hajj.muhsar_ayah_meaning.other","agree":true,"condition_supported":true,"why":"ينسب إلى «قوم» أن المحصر هنا هو المحصر بالعدو."},
+{"id":"qawl:hajj.b285hajj.muhsar_ayah_meaning.other.2","agree":true,"condition_supported":true,"why":"ينسب إلى «آخرون» أن المحصر هنا هو المحصر بالمرض."}
+]}},
+{"id":"5a0fcec9afc5d1ad","answer":{"verdicts":[
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_tahallul_place.other","agree":true,"condition_supported":false,"why":"المقتطف يذكر اتفاق الجمهور على أنه يحل حيث أحصر، ولا يذكر سبب الحصر (العدو) في هذا النص."},
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_tahallul_place.other.2","agree":false,"condition_supported":false,"why":"المقتطف مبتور: «لا يتحلل إلا في يوم النحر» منسوب للحسن بن صالح، أما الثوري فاسمه في المقتطف السابق ولا حكم له هنا، ولا ذكر للعدو."}
+]}},
+{"id":"0aef2244b9f29108","answer":{"verdicts":[
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_hady_wujub.maliki","agree":true,"condition_supported":false,"why":"ينسب إلى مالك نفي وجوب الهدي، ولا يذكر المقتطف كون الحصر بعدو."},
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_hady_wujub.shafii","agree":true,"condition_supported":false,"why":"ينسب إلى الشافعي إيجاب الهدي، ولا ذكر للعدو."},
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_hady_wujub.other","agree":true,"condition_supported":false,"why":"«وبه قال أشهب» يفيد موافقته في إيجاب الهدي، ولا ذكر للعدو."}
+]}},
+{"id":"ba4de9b91d13af24","answer":{"verdicts":[
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_hady_place.hanafi","agree":true,"condition_supported":false,"why":"ينسب إلى أبي حنيفة اشتراط ذبحه في الحرم، ولا يذكر المقتطف القيد (القول بوجوب الهدي)."},
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_hady_place.shafii","agree":false,"condition_supported":false,"why":"المقتطف مبتور: «الشافعي حيثما حل» يدل على النحر حيث حل، وهذا ليس نصاً في الجواز، ولا ذكر للقيد."}
+]}},
+{"id":"e8e11972498ed37b","answer":{"verdicts":[
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_qada.maliki","agree":false,"condition_supported":false,"why":"المقتطف «مالكاً يرى الإعادة عليه» وهو إيجاب للإعادة لا نفي، فيخالف الحكم المدّعى (MUNTAFI)، ولا ذكر للعدو."},
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_qada.other","agree":true,"condition_supported":false,"why":"«وقال قوم عليه الإعادة» يفيد الوجوب منسوباً إلى قوم، ولا ذكر للعدو."},
+{"id":"qawl:hajj.b287hajj.muhsar_aduw_qada.hanafi","agree":true,"condition_supported":true,"why":"ينسب إلى أبي حنيفة أن من أحرم بالحج فعليه حجة وعمرة، وفيه القيد (الإحرام بالحج)."}
+]}}
+]}

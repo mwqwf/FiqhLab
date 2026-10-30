@@ -1,0 +1,30 @@
+{"answers":[
+{"id":"be1501b31d7a6a61","answer":{"verdicts":[
+{"id":"qawl:sawm.b213siyam.kaffara_repetition.other","agree":true,"condition_supported":true,"why":"ينقل الإجماع على وجوب كفارة أخرى لمن وطئ ثم كفّر ثم وطئ في يوم آخر، وهذا هو القيد."},
+{"id":"qawl:sawm.b213siyam.kaffara_repetition.other.2","agree":true,"condition_supported":true,"why":"ينقل الإجماع على أنه ليس عليه إلا كفارة واحدة إذا وطئ مرارا في يوم واحد، والقيد مذكور."},
+{"id":"qawl:sawm.b213siyam.kaffara_repetition.maliki","agree":true,"condition_supported":false,"why":"يدل على وجوب كفارة لكل يوم، ولا يذكر قيد الجماع في يوم واحد ولا قيد التكفير قبل الثاني."},
+{"id":"qawl:sawm.b213siyam.kaffara_repetition.shafii","agree":true,"condition_supported":false,"why":"يدل على وجوب كفارة لكل يوم، ولا يذكر قيد الجماع في يوم واحد ولا قيد التكفير قبل الثاني."},
+{"id":"qawl:sawm.b213siyam.kaffara_repetition.hanafi","agree":true,"condition_supported":false,"why":"يذكر كفارة واحدة ما لم يكفّر عن الأول، ولا يذكر قيد الجماع في يوم واحد."}
+]}},
+{"id":"578d73b547c75e68","answer":{"agree":true,"condition_supported":true,"why":"ينسب إلى الأوزاعي أنه لا شيء عليه إن كان معسرا، وقيد الإعسار مذكور."}},
+{"id":"29414be520eecb81","answer":{"agree":true,"condition_supported":true,"why":"ينص على أن عطاء وحده أوجب القضاء والكفارة في الاحتجام، والفعل (الاحتجام) مذكور."}},
+{"id":"f978cb58b7ecc48f","answer":{"verdicts":[
+{"id":"qawl:sawm.b215siyam.kaffara_fitr_then_excuse.hanafi","agree":true,"condition_supported":true,"why":"ينسب إلى أبي حنيفة أنه لا كفارة على من أفطر متعمدا ثم طرأ عليه في اليوم نفسه سبب مبيح، والقيد مذكور."},
+{"id":"qawl:sawm.b215siyam.kaffara_fitr_then_excuse.maliki","agree":true,"condition_supported":false,"why":"يجعل إيجاب الكفارة مذهب مالك والشافعي، لكنه لا يذكر صراحة طروء السبب المبيح في اليوم نفسه."},
+{"id":"qawl:sawm.b215siyam.kaffara_fitr_then_excuse.shafii","agree":true,"condition_supported":false,"why":"يجعل إيجاب الكفارة مذهب مالك والشافعي، لكنه لا يذكر صراحة طروء السبب المبيح في اليوم نفسه."}
+]}},
+{"id":"d0fdaefe00e246c0","answer":{"verdicts":[
+{"id":"qawl:sawm.b215siyam.malik_shakk_fajr_ghurub.maliki","agree":true,"condition_supported":true,"why":"يوجب مالك القضاء فقط على من أكل وهو شاك في الفجر، وحالة الفجر مذكورة."},
+{"id":"qawl:sawm.b215siyam.malik_shakk_fajr_ghurub.maliki.2","agree":true,"condition_supported":true,"why":"يوجب مالك القضاء والكفارة على من أكل وهو شاك في الغروب، وحالة الغروب مذكورة."}
+]}},
+{"id":"e574b814565cb629","answer":{"verdicts":[
+{"id":"qawl:sawm.b215siyam.kaffara_fitr_qada_ramadan.other","agree":true,"condition_supported":true,"why":"ينقل اتفاق الجمهور على أنه لا كفارة في الفطر عمدا في قضاء رمضان، والقيد مذكور."},
+{"id":"qawl:sawm.b215siyam.kaffara_fitr_qada_ramadan.other.2","agree":true,"condition_supported":false,"why":"يذكر أن هذه الفرقة أوجبت القضاء والكفارة، لكنه لا يذكر أن الصوم قضاء رمضان."},
+{"id":"qawl:sawm.b215siyam.kaffara_fitr_qada_ramadan.other.3","agree":false,"condition_supported":false,"why":"يذكر رواية عن ابن القاسم وابن وهب أن عليه يومين قياسا على الحج الفاسد، وهذا لا يدل صراحة على وجوب الكفارة، ولا يذكر قضاء رمضان."}
+]}},
+{"id":"faf3ff235b20d510","answer":{"agree":true,"condition_supported":null,"why":"يحكي الإجماع على أن تأخير السحور وتعجيل الفطر من سنن الصوم، أي مندوب، ولا قيد للقول."}},
+{"id":"60dbb31678865b85","answer":{"verdicts":[
+{"id":"qawl:sawm.b215siyam.rafath_in_sawm.other","agree":true,"condition_supported":null,"why":"ينسب إلى جمهورهم أن كف اللسان عن الرفث من سنن الصوم، أي مندوب، ولا قيد للقول."},
+{"id":"qawl:sawm.b215siyam.rafath_in_sawm.zahiri","agree":true,"condition_supported":true,"why":"ينسب إلى أهل الظاهر أن الرفث يفطر، أي أنه مفسد للصوم، ويذكر الرفث الذي هو القيد."}
+]}}
+]}

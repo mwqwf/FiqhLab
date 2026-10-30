@@ -1,0 +1,34 @@
+{"answers": [
+{"id": "f3b40c3b981142e1", "answer": {"verdicts": [
+{"id": "qawl:hajj.b289hajj.miqdar_alsiyam_limudd_aw_mudayn.maliki", "agree": true, "condition_supported": null, "why": "النص ينسب إلى مالك أنه يصوم لكل مدّ يوماً."},
+{"id": "qawl:hajj.b289hajj.miqdar_alsiyam_limudd_aw_mudayn.shafii", "agree": true, "condition_supported": null, "why": "قوله «وبه قال الشافعي» يلحق الشافعيّ بقول مالك."},
+{"id": "qawl:hajj.b289hajj.miqdar_alsiyam_limudd_aw_mudayn.other", "agree": true, "condition_supported": null, "why": "قوله «وأهل الحجاز» يلحقهم بقول مالك."},
+{"id": "qawl:hajj.b289hajj.miqdar_alsiyam_limudd_aw_mudayn.other.2", "agree": true, "condition_supported": null, "why": "النص ينسب إلى أهل الكوفة أنه يصوم لكل مدّين يوماً."}
+]}},
+{"id": "3871697334e5b51a", "answer": {"agree": true, "type_ok": true, "why": "المقتطف يذكر أن اشتراط العمد في وجوب الجزاء يعارض القياس، وهذا يخصّ مسألة الخطأ، وهو تعارض بين دليلين."}},
+{"id": "1130d17d22e85a13", "answer": {"verdicts": [
+{"id": "qawl:hajj.b289hajj.jaza_qatl_alsayd_khata.other", "agree": true, "condition_supported": null, "why": "الجمهور على أن فيه الجزاء."},
+{"id": "qawl:hajj.b289hajj.jaza_qatl_alsayd_khata.zahiri", "agree": true, "condition_supported": null, "why": "أهل الظاهر: لا جزاء عليه."}
+]}},
+{"id": "8edebf5a68184f85", "answer": {"verdicts": [
+{"id": "qawl:hajj.b289hajj.ishtirak_jamaa_fi_qatl_alsayd.maliki", "agree": true, "condition_supported": true, "why": "مالك: على كل واحد من المحرمين القاتلين جزاء كامل."},
+{"id": "qawl:hajj.b289hajj.ishtirak_jamaa_fi_qatl_alsayd.other", "agree": true, "condition_supported": true, "why": "«وبه قال الثورى» يلحقه بقول مالك في المحرمين."},
+{"id": "qawl:hajj.b289hajj.ishtirak_jamaa_fi_qatl_alsayd.shafii", "agree": true, "condition_supported": null, "why": "الشافعي: عليهم جزاء واحد، ولا قيد معه."},
+{"id": "qawl:hajj.b289hajj.ishtirak_jamaa_fi_qatl_alsayd.hanafi", "agree": true, "condition_supported": true, "why": "أبو حنيفة: على كل واحد من المحرمين جزاء."},
+{"id": "qawl:hajj.b289hajj.ishtirak_jamaa_fi_qatl_alsayd.hanafi.2", "agree": true, "condition_supported": true, "why": "أبو حنيفة: على المحلين القاتلين في الحرم جزاء واحد، والمقتطف يذكر المحلين في الحرم."}
+]}},
+{"id": "2839d96a334ec13c", "answer": {"verdicts": [
+{"id": "qawl:hajj.b289hajj.kawn_ahad_alhakamayn_qatil_alsayd.maliki", "agree": true, "condition_supported": null, "why": "مالك: لا يجوز."},
+{"id": "qawl:hajj.b289hajj.kawn_ahad_alhakamayn_qatil_alsayd.shafii", "agree": true, "condition_supported": null, "why": "الشافعي: يجوز."}
+]}},
+{"id": "f64b2a997699cce1", "answer": {"verdicts": [
+{"id": "qawl:hajj.b289hajj.mawdi_alitam_jaza_alsayd.maliki", "agree": true, "condition_supported": null, "why": "مالك: يطعم في الموضع الذي أصاب فيه الصيد إن وُجد طعام، وإلا ففي أقرب المواضع إليه."},
+{"id": "qawl:hajj.b289hajj.mawdi_alitam_jaza_alsayd.hanafi", "agree": true, "condition_supported": null, "why": "أبو حنيفة: يطعم حيثما شاء، وهذا يدل على الجواز."},
+{"id": "qawl:hajj.b289hajj.mawdi_alitam_jaza_alsayd.shafii", "agree": true, "condition_supported": null, "why": "الشافعي: لا يطعم إلا مساكين مكة، أي يجب الإطعام فيها."}
+]}},
+{"id": "719c5cce64ae7b3f", "answer": {"agree": true, "condition_supported": null, "why": "المقتطف يذكر إجماع العلماء على أن المحرم إذا قتل الصيد عليه الجزاء، ولا قيد في القول."}},
+{"id": "9866c14428b81313", "answer": {"verdicts": [
+{"id": "qawl:hajj.b289hajj.jaza_alhalal_qatil_alsayd_fi_alharam.other", "agree": true, "condition_supported": null, "why": "جمهور فقهاء الأمصار: عليه الجزاء."},
+{"id": "qawl:hajj.b289hajj.jaza_alhalal_qatil_alsayd_fi_alharam.zahiri", "agree": true, "condition_supported": null, "why": "داود وأصحابه: لا جزاء عليه."}
+]}}
+]}
