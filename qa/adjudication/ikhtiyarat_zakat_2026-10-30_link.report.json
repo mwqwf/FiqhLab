@@ -1,0 +1,85 @@
+{
+ "what": "ikhtiyarat_link",
+ "pack": "zakat",
+ "key_sha": "867eb5b15f5e7dfc",
+ "by": "panel:anthropic:claude-agent",
+ "judges": {
+  "A": {
+   "calibration": 12,
+   "right": 11,
+   "rate": 0.9167,
+   "by_kind": {
+    "far": [
+     3,
+     3
+    ],
+    "known": [
+     5,
+     6
+    ],
+    "other_page": [
+     3,
+     3
+    ]
+   },
+   "wrong": [
+    "k016"
+   ],
+   "known_ok": false,
+   "missing": [],
+   "pass": false
+  },
+  "B": {
+   "calibration": 12,
+   "right": 12,
+   "rate": 1.0,
+   "by_kind": {
+    "far": [
+     3,
+     3
+    ],
+    "known": [
+     6,
+     6
+    ],
+    "other_page": [
+     3,
+     3
+    ]
+   },
+   "wrong": [],
+   "known_ok": true,
+   "missing": [],
+   "pass": true
+  },
+  "C": {
+   "calibration": 12,
+   "right": 12,
+   "rate": 1.0,
+   "by_kind": {
+    "far": [
+     3,
+     3
+    ],
+    "known": [
+     6,
+     6
+    ],
+    "other_page": [
+     3,
+     3
+    ]
+   },
+   "wrong": [],
+   "known_ok": true,
+   "missing": [],
+   "pass": true
+  }
+ },
+ "n_judges": 3,
+ "min_judges": 3,
+ "threshold": 0.85,
+ "pass": false,
+ "applied": false,
+ "date": "2026-10-30"
+}

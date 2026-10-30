@@ -1514,18 +1514,21 @@ def pending_link(pack: str, candidates: Path = CANDIDATES, root: Path = ROOT,
     return real, skipped
 
 
-def _known_links(c, pack: str, root: Path) -> list[dict]:
-    """جملٌ معلومةُ المسألة: مواضعُ اختياراتٍ مكتوبةٍ في الحزمة بإجماع ورقةٍ سابقة (كيانُ `Ikhtiyar` حيٌّ من «الاختيارات»)."""
+def _known_links(c, pack: str, root: Path, *, borrow: bool = False) -> list[dict]:
+    """جملٌ معلومةُ المسألة: مواضعُ اختياراتٍ مكتوبةٍ في الحزمة بإجماع ورقةٍ سابقة (كيانُ `Ikhtiyar` حيٌّ من «الاختيارات»).
+    و`borrow` (D-234، بديلُ D-229 الأوّل): مواضعُ اختيارات **الحزم الأخرى** من الكتاب نفسِه، كلٌّ بحزمته (`pack`)
+    فتُعرض مع مرشّحين من مسائل حزمته هي — لحزمةٍ لا اختيارَ مكتوباً فيها بعدُ (الزكاة)."""
     out = []
     for x in sorted(c.of("Ikhtiyar"), key=lambda x: x["id"]):
         k = c.entities.get(x["claim_id"]) or {}
-        if not x["masala_id"].startswith(f"masala:{pack}.") or k.get("status") == "retired":
+        if x["masala_id"].startswith(f"masala:{pack}.") == borrow or k.get("status") == "retired":
             continue
         for lid in k.get("locus_ids", []):
             loc = c.entities.get(lid) or {}
             if loc.get("source_id") == SOURCE:
                 out.append({"source_id": SOURCE, "page": loc["page"], "excerpt": normalize(loc["excerpt"]),
-                            "shown": loc["excerpt"], "masala_id": x["masala_id"]})
+                            "shown": loc["excerpt"], "masala_id": x["masala_id"],
+                            "pack": x["masala_id"].split(":", 1)[1].split(".", 1)[0]})
     return out
 
 
@@ -1553,12 +1556,13 @@ def export_link_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT
             ctx_cache[(sid, page)] = _sb.page_context(sid, page, store)
         return ctx_cache[(sid, page)]
 
-    def item(r: dict, offer: list[str], page=None) -> tuple[dict, list[str]]:
+    def item(r: dict, offer: list[str], page=None, cx: _LinkCtx | None = None) -> tuple[dict, list[str]]:
+        cx = cx or ctx
         offer = list(offer)
         rnd.shuffle(offer)   # ⛔ ترتيبُ القرب لا يُرى: «الأوّلُ غالباً» ليس جواباً
         shown = {"title": titles.get(r["source_id"], r["source_id"]), "page": page if page is not None else r["page"],
                  "excerpt": r.get("shown") or r["excerpt"],
-                 "choices": [{"code": f"m{i}", "title": ctx.title[m], "question": ctx.question[m]}
+                 "choices": [{"code": f"m{i}", "title": cx.title[m], "question": cx.question[m]}
                              for i, m in enumerate(offer, 1)],
                  "context": page_text(r["source_id"], page if page is not None else r["page"])}
         return shown, offer
@@ -1569,10 +1573,22 @@ def export_link_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT
         items.append(("real", shown, {"ident": link_ident(r), "offered": offer, "expect": None}))
     # ١) معلومةُ المسألة: اختيارٌ مكتوبٌ بإجماعٍ سابق ومسألتُه بين أقرب مرشّحيه — جوابُها رمزُ مسألته
     known = []
-    for g in _known_links(c, pack, root):
-        if g["masala_id"] not in ctx.index:
+    golds = _known_links(c, pack, root)
+    borrowed = 0
+    if len(golds) < MIN_KNOWN_LINK:
+        # D-234: حزمةٌ لا اختيارَ مكتوباً فيها تستعير معلومَ الحزم الأخرى من الكتاب نفسِه، ومرشّحوه من حزمته
+        lent = _known_links(c, pack, root, borrow=True)
+        borrowed = len(lent)
+        golds += lent
+    cxs = {pack: ctx}
+    for g in golds:
+        gp = g.get("pack") or pack
+        if gp not in cxs:
+            cxs[gp] = _LinkCtx(c, root, gp)
+        cx = cxs[gp]
+        if g["masala_id"] not in cx.index:
             continue
-        shown, offer = item(g, [g["masala_id"]] + ctx.choices(g, LINK_CHOICES - 1, drop={g["masala_id"]}))
+        shown, offer = item(g, [g["masala_id"]] + cx.choices(g, LINK_CHOICES - 1, drop={g["masala_id"]}), cx=cx)
         known.append(("known", shown, {"offered": offer, "expect": f"m{offer.index(g['masala_id']) + 1}"}))
     if len(known) < MIN_KNOWN_LINK:
         raise SystemExit(f"✗ {len(known)} جملٌ معلومةُ المسألة والشرط {MIN_KNOWN_LINK} — لا مسطرةَ لمن يجيب «لا شيء» دائماً")
@@ -1619,7 +1635,7 @@ def export_link_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT
     rnd.shuffle(allx)
     n_batches = math.ceil(len(allx) / batch)
     res = {"real": len(real), "known": len(known), "forged": len(made), "items": len(allx), "batches": n_batches,
-           "skipped": skipped}
+           "skipped": skipped, "borrowed_known": borrowed}
     if dry_run:
         print(f"(تجربة) ورقةُ الربط: {len(real)} حقيقيّ + {len(known)} معلومةُ المسألة + {len(made)} مزوّرة في {n_batches} دفعة"
               + _skipped_line_link(skipped))

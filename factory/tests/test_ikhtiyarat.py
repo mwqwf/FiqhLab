@@ -807,6 +807,13 @@ class OtherQawlTest(unittest.TestCase):
         self.assertEqual([], ik._bases(ik._Other(c, self.root, "q")))
         self.assertEqual([b["excerpt"] for b in own if b["source_id"] == ik.SOURCE], [b["excerpt"] for b in lent])
         self.assertEqual({P}, {b["pack"] for b in lent})
+        # ومعلومُ ورقة الربط كذلك: يُستعار من غير الحزمة وحدها، وكلُّ بندٍ بحزمته
+        self.assertEqual([], ik._known_links(c, P, self.root, borrow=True))
+        known = ik._known_links(c, "q", self.root, borrow=True)
+        self.assertEqual([], ik._known_links(c, "q", self.root))
+        self.assertTrue(known)
+        self.assertEqual({P}, {g["pack"] for g in known})
+        self.assertEqual([g["excerpt"] for g in ik._known_links(c, P, self.root)], [g["excerpt"] for g in known])
 
     def test_one_dissenting_judge_keeps_the_item_out(self):
         self.export()
