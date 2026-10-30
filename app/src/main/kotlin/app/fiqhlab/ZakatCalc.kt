@@ -27,6 +27,7 @@ import app.fiqhlab.packs.zakat.WajhUse
 import app.fiqhlab.packs.zakat.Zakat
 import app.fiqhlab.packs.zakat.ZakatExplain
 import app.fiqhlab.packs.zakat.ZakatInput
+import app.fiqhlab.packs.zakat.ZakatRabt
 import app.fiqhlab.packs.zakat.ZakatResult
 import app.fiqhlab.packs.zakat.Zar
 import java.math.BigInteger
@@ -331,9 +332,12 @@ fun relevantAwjuh(r: ZakatResult): List<String> {
     return Awjuh.ALL.map { it.key }.filter { it in keys }
 }
 
-/** الحلُّ بالمدخلات والاختيار: ⛔ `allowUnbound` في بناء المطوّر وحده وبإنذاره الظاهر (D-199). */
-fun solveZakat(form: ZakatForm, input: ZakatInput, allowUnbound: Boolean): ZakatResult =
-    Zakat.solve(input, Ikhtiyar(form.madhhab, form.awjuh, allowUnbound))
+/**
+ * الحلُّ بالمدخلات والاختيار: ⛔ `allowUnbound` في بناء المطوّر وحده وبإنذاره الظاهر (D-199)، و`rabt` جسرُ الأوجه
+ * المشحونُ في الحزمة (D-226): ما ربطه يُعرض بلا إذنٍ ويحيل إلى قوله.
+ */
+fun solveZakat(form: ZakatForm, input: ZakatInput, allowUnbound: Boolean, rabt: ZakatRabt = ZakatRabt.EMPTY): ZakatResult =
+    Zakat.solve(input, Ikhtiyar(form.madhhab, form.awjuh, allowUnbound, rabt))
 
 /** المحتوى الخالص والوزنُ القائم لصنفٍ من المعدن بالغرام، أو `null` إن أُدخل بالمثقال ولم يُحسم وزنُه. */
 private fun waznOf(qs: List<Qita>, r: ZakatResult): Wazn? {
@@ -373,17 +377,19 @@ fun splitSteps(steps: List<Sharh>, count: Int): Triple<List<Sharh>, List<List<Sh
  * مقارنةُ المذاهب الأربعة بالمدخلات نفسها: يُحسم كلُّ وجهٍ بقيمة المذهب، وما لا قيمةَ فيه لمذهبٍ (أوزانُ المثقال
  * والدرهم والنوازل) يبقى على اختيار المستخدم الصريح. لا تُحمل إلا حين يختلف الناتج.
  */
-fun compareMadhahib(form: ZakatForm, input: ZakatInput, allowUnbound: Boolean): Map<Madhhab, ZakatResult>? {
+fun compareMadhahib(
+    form: ZakatForm, input: ZakatInput, allowUnbound: Boolean, rabt: ZakatRabt = ZakatRabt.EMPTY,
+): Map<Madhhab, ZakatResult>? {
     val all = Madhhab.entries.associateWith { m ->
         val own = form.awjuh.filterKeys { MadhahibGhayrMarbuta.of(it, m)?.value == null }
-        Zakat.solve(input, Ikhtiyar(m, own, allowUnbound))
+        Zakat.solve(input, Ikhtiyar(m, own, allowUnbound, rabt))
     }
     fun sig(r: ZakatResult) = r.asnaf.map { listOf(it.key, it.hal, it.khiyarat, it.qima) } + listOf(r.majmuNaqdan)
     return all.takeIf { m -> m.values.map(::sig).distinct().size > 1 }
 }
 
-fun buildZakatReport(form: ZakatForm, input: ZakatInput, allowUnbound: Boolean): ZakatReport {
-    val r = solveZakat(form, input, allowUnbound)
+fun buildZakatReport(form: ZakatForm, input: ZakatInput, allowUnbound: Boolean, rabt: ZakatRabt = ZakatRabt.EMPTY): ZakatReport {
+    val r = solveZakat(form, input, allowUnbound, rabt)
     val steps = ZakatExplain.explain(r)
     val (_, segs, tail) = splitSteps(steps, r.asnaf.size)
     val wazn = buildMap {
@@ -393,7 +399,7 @@ fun buildZakatReport(form: ZakatForm, input: ZakatInput, allowUnbound: Boolean):
         waznOf(input.huliyFidda, r)?.let { put(Sinf.HULIY_FIDDA.name, it) }
     }
     val pending = r.asnaf.filter { it.hal == Hal.KHILAF_MAWQUF }.mapNotNull { it.mawqufBi }.distinct()
-    return ZakatReport(form, input, r, steps, segs, tail, wazn, compareMadhahib(form, input, allowUnbound), pending, allowUnbound)
+    return ZakatReport(form, input, r, steps, segs, tail, wazn, compareMadhahib(form, input, allowUnbound, rabt), pending, allowUnbound)
 }
 
 // ── الصياغة ────────────────────────────────────────────────────────────────────────────

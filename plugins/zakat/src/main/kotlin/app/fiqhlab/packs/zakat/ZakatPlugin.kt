@@ -14,7 +14,7 @@ import app.fiqhlab.engine.Verdict
  *
  * الوقائع: `zakat:input` ← `ZakatInput` (أو خريطةٌ بصيغة `ZakatData.input`)، و`zakat:subject` ← مفتاحُ
  * الصنف (`NAQD` · `IBIL` · `ZAR#0`…)، و`zakat:madhhab` ← اسمُ المذهب، و`zakat:allow_unbound` ← منطقيّ
- * (للاختبار والتطوير وحدهما).
+ * (للاختبار والتطوير وحدهما)، و`zakat:rabt` ← جسرُ الأوجه (`ZakatRabt` أو نصُّ `khilaf_map.jsonl` من الحزمة، D-226).
  */
 object ZakatPlugin : Evaluator, StepSolver {
 
@@ -22,6 +22,7 @@ object ZakatPlugin : Evaluator, StepSolver {
     const val SUBJECT = "zakat:subject"
     const val MADHHAB = "zakat:madhhab"
     const val ALLOW_UNBOUND = "zakat:allow_unbound"
+    const val RABT = "zakat:rabt"
 
     @Suppress("UNCHECKED_CAST")
     fun inputOf(facts: Facts): ZakatInput? = when (val v = facts[INPUT]) {
@@ -33,6 +34,11 @@ object ZakatPlugin : Evaluator, StepSolver {
     fun ikhtiyarOf(facts: Facts) = Ikhtiyar(
         madhhab = (facts[MADHHAB] as? String)?.let { m -> Madhhab.entries.firstOrNull { it.name == m } },
         allowUnbound = facts[ALLOW_UNBOUND] == true,
+        rabt = when (val r = facts[RABT]) {
+            is ZakatRabt -> r
+            is String -> ZakatRabt.parse(r)
+            else -> ZakatRabt.EMPTY
+        },
     )
 
     /** THABIT = تجب · MUNTAFI = لا تجب (دون النصاب أو لمانع) · UNKNOWN = خلافٌ موقوف أو غيرُ مربوط أو مدخلٌ ناقص. */

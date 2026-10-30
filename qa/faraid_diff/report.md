@@ -31,3 +31,10 @@
 
 - `n01617` {"FULL_BROTHER": 1, "GRANDFATHER": 1, "HUSBAND": 1, "MAT_SIBLING": 2, "MOTHER": 1, "PAT_SISTER": 4} ← مات HUSBAND عن {"FULL_NEPHEW": 2} · MALIKI: first:FULL_BROTHER Kotlin=2 المرجع=0؛ first:GRANDFATHER Kotlin=2 المرجع=4؛ mal:per_head:first:FULL_BROTHER Kotlin=356002624/21 المرجع=0؛ mal:per_head:first:GRANDFATHER Kotlin=356002624/21 المرجع=712005248/21؛ mal:refused:first:FULL_BROTHER Kotlin=94973 المرجع=0؛ mal:refused:first:GRANDFATHER Kotlin=94973 المرجع=189946
 
+
+## ترتيبُ الحقوق قبل الإرث (D-227)
+
+- التركات: **2000** (مولَّدة بالبذرة 20261030 في `qa/fixtures/faraid_diff/tarika.jsonl`)
+- الأزواج المقارنة (تركة × مذهب): **10000** — أُعلن فيها `DAYN_BI_AYN` 2354 · رُتّبت 7646 (منها برمز خلافٍ بالمذهب 3531)
+- الاتفاق التامّ (الامتناع · المقضيّ وغيرُ المقضيّ من التجهيز والدين · الباقي · الاستغراق · رموزُ الترتيب): **10000** · فروقٌ غيرُ معلَّلة: **0**
+

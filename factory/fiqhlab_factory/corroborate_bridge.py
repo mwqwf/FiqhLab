@@ -48,7 +48,7 @@ LEXICON = {
     "jadd": "الجد الإخوة",
     "muqasama": "المقاسمة يقاسم الجد الإخوة ثلث الباقي",
     "muadda": "المعادة يعاد الجد الإخوة لأب الأشقاء",
-    "malikiyya": "المالكية الجد الإخوة لأم الزوج الأم",
+    "malikiyya": "المالكية الجد الإخوة لأم الزوج الأم الأخ الشقيق الأشقاء يسقط",
     "tashrik": "المشركة الحمارية التشريك الإخوة لأم الأشقاء الثلث",
     "haml": "الحمل يوقف الوقف يولد",
     "qatil": "القاتل القتل الخطأ العمد الدية",
@@ -122,9 +122,11 @@ def a_side(c, ok, rows: list[dict]) -> tuple[dict[str, list[list[str]]], list[di
     return serves, cover
 
 
-def bridge_candidates(c, ok, rows: list[dict], books: tuple[str, ...] = BOOKS) -> dict:
+def bridge_candidates(c, ok, rows: list[dict], books: tuple[str, ...] = BOOKS, pack: str | None = None) -> dict:
     """الترشيحُ الحتميّ للجسر: `real` أعلى `TOP` من «ب» بالمذهب نفسه لكلّ «أ» بلا عتبة، ومعه ما تُبنى منه
-    المزوّرات ولا يتقاطع مع الحقيقيّ: `near` (المرتبة بعدها) و`far` (مسائل بعيدة) و`other` (مذهبٌ معيَّنٌ آخر)."""
+    المزوّرات ولا يتقاطع مع الحقيقيّ: `near` (المرتبة بعدها) و`far` (مسائل بعيدة) و`other` (مذهبٌ معيَّنٌ آخر).
+    و`pack` يقصر «ب» على مسائل الحزمة نفسها (D-226): كتبُ المذاهب المستخرجةُ اليوم فرائضُ كلُّها، فبلا هذا القيد
+    قُرن قولٌ في الزكاة بقولٍ في المواريث — زوجٌ لا معنى له يُعرض على الحَكَم."""
     serves, cover = a_side(c, ok, rows)
     mad = {s: c.entities.get(s, {}).get("madhhab") for s in books}
     pool: dict[str, list[dict]] = {}   # مذهب ← أقوالُ كتبه المؤهَّلة
@@ -132,7 +134,8 @@ def bridge_candidates(c, ok, rows: list[dict], books: tuple[str, ...] = BOOKS) -
     book_of: dict[str, str] = {}
     for s in books:
         # «ب»: قولُ المذهب نفسه من أيّ كتابٍ من كتب المذاهب — كتابِ مذهبه (فيبلغ R3) أو كتابٍ آخر يحكيه (فيبلغ R2)
-        got = [q for q in _eligible(c, ok, s, strict_trust=True) if _live(c, q) and q["madhhab"] in MADHAHIB]
+        got = [q for q in _eligible(c, ok, s, strict_trust=True) if _live(c, q) and q["madhhab"] in MADHAHIB
+               and (pack is None or q.get("masala_id", "").startswith(f"masala:{pack}."))]
         per_book[s] = {m: sum(1 for q in got if q["madhhab"] == m) for m in MADHAHIB}
         for q in got:
             pool.setdefault(q["madhhab"], []).append(q)
@@ -213,7 +216,7 @@ def export_bridge(pack: str, out: Path, key_path: Path, batch: int = 20, seed: i
         raise SystemExit("✗ مدوّنة معطوبة:\n" + "\n".join(c.errors[:5]))
     rows = load_rows(map_path or base / "claims" / pack / "khilaf_map.jsonl")
     ctx = _context(c, store)
-    cands = bridge_candidates(c, ctx["ok"], rows, books)
+    cands = bridge_candidates(c, ctx["ok"], rows, books, pack)
     real = [("real", a, b, None) for a, b, _ in cands["real"] if (a, b) not in (exclude or set())]
     if not real:
         raise SystemExit("✗ لا زوجَ جديداً للجسر لم يُحكم فيه")

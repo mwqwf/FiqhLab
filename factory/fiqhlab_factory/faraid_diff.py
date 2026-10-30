@@ -16,6 +16,11 @@
 `plugins/faraid/build/faraid_diff/kotlin_munasakhat.jsonl`، فتُقارَن الحالُ (لم تُحلّ الأولى · لا سهم · لم تُحلّ
 الثانية) وسهامُ الميّت والنسبةُ والوفقُ والمضروبان والجامعةُ وسهمُ كلّ رأسٍ منها وبيتُ المال، وقسمةُ المال بها
 (`Munasakhat.mal` ↔ `faraid_ref.munasakha_mal`). وفرقٌ مصدرُه فرقٌ معلَّلٌ في إحدى المسألتين يرث تعليلَه.
+
+**وترتيبُ الحقوق قبل الإرث** (D-227): `gen` يولّد `qa/fixtures/faraid_diff/tarika.jsonl` (تركةٌ وتجهيزٌ ودينٌ مرسلٌ
+ومتعلّقٌ بالعين، نصفُها يتزاحم فيه التجهيزُ والمتعلّقُ بالعين)، ويصدّرها `DifferentialExportTest` إلى
+`plugins/faraid/build/faraid_diff/kotlin_tarika.jsonl`، فيُقارَن بـ`faraid_ref.huquq` الامتناعُ والمقضيُّ وغيرُ المقضيّ من
+التجهيز والدين والباقي والاستغراقُ ورموزُ الترتيب (`HUQUQ_CODES`) بترتيبها. ولا فرقَ معلَّلاً هنا: كلُّ فرقٍ غيرُ معلَّل.
 """
 from __future__ import annotations
 
@@ -40,6 +45,10 @@ MUNASAKHAT = ROOT / "qa/fixtures/faraid_diff/munasakhat.jsonl"
 KOTLIN_MUNASAKHAT = ROOT / "plugins/faraid/build/faraid_diff/kotlin_munasakhat.jsonl"
 M_SEED = 20261027
 M_COUNT = 2_000
+TARIKA = ROOT / "qa/fixtures/faraid_diff/tarika.jsonl"
+KOTLIN_TARIKA = ROOT / "plugins/faraid/build/faraid_diff/kotlin_tarika.jsonl"
+T_SEED = 20261030
+T_COUNT = 2_000
 
 
 # ── المولّد ─────────────────────────────────────────────────────────────────────────
@@ -187,6 +196,95 @@ def generate_munasakhat(count=M_COUNT, seed=M_SEED):
         out.append({"id": f"n{len(out) + 1:05d}", "first": dict(_canon(first)), "deceased": deceased,
                     "second": dict(_canon(second)), "pool": pool, "held": held})
     return out
+
+
+def generate_tarika(count=T_COUNT, seed=T_SEED):
+    """تركاتٌ بالوحدة الصغرى: إجماليٌّ (وأحياناً فوق حدّ Long)، وتجهيزٌ ودينٌ مرسلٌ ومتعلّقٌ بالعين — نحوُ نصفها يُبنى
+    ليتزاحم فيه التجهيزُ والمتعلّقُ بالعين (مجموعُهما فوق الإجماليّ)، فيُختبر الترتيبُ بالمذهب وإعلانُه بلاه."""
+    rng = Rng(seed)
+    out = []
+    while len(out) < count:
+        gross = rng.below(10 ** 6) if rng.below(8) else (1 << 63) + rng.below(10 ** 9)
+
+        def part():
+            return rng.below(gross + 1)
+        funeral = part() if rng.below(4) else 0
+        debts = part() if rng.below(2) else 0
+        if rng.below(2):
+            secured = gross - funeral + 1 + rng.below(gross // 2 + 1)      # يتزاحمان: التجهيزُ والمتعلّقُ فوق الإجماليّ
+        else:
+            secured = part() if rng.below(3) else 0
+        out.append({"id": f"t{len(out) + 1:05d}", "gross": str(gross), "funeral": str(funeral),
+                    "debts": str(debts), "secured": str(secured)})
+    return out
+
+
+def load_tarika():
+    return [json.loads(line) for line in TARIKA.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def diff_tarika(p, m, row):
+    """فروقُ صفٍّ من Kotlin عن `faraid_ref.huquq` لتركةٍ ومذهب: [(الحقل، Kotlin، المرجع)]."""
+    py = fr.huquq(int(p["gross"]), int(p["funeral"]), int(p["debts"]), int(p["secured"]), m)
+    if row.get("u") != py["unsupported"]:
+        return [("unsupported", row.get("u"), py["unsupported"])]
+    if py["unsupported"]:
+        return []
+    out = []
+    for k, f in (("fp", "funeral_paid"), ("fu", "funeral_unpaid"), ("dp", "debts_paid"), ("du", "debts_unpaid"),
+                 ("q", "baqi")):
+        if int(row.get(k, -1)) != py[f]:
+            out.append((f, row.get(k), py[f]))
+    if bool(row.get("i")) != py["istighraq"]:
+        out.append(("istighraq", row.get("i"), py["istighraq"]))
+    if list(row.get("k", [])) != py["codes"]:
+        out.append(("codes", row.get("k"), py["codes"]))
+    return out
+
+
+def compare_tarika(kotlin_path):
+    probs = load_tarika()
+    rows = defaultdict(dict)
+    if Path(kotlin_path).exists():
+        for line in Path(kotlin_path).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                rows[r["id"]][r["m"]] = r
+    stats, unknown = Counter(), []
+    for p in probs:
+        for m in MADHAHIB:
+            row = rows.get(p["id"], {}).get(m)
+            if row is None:
+                unknown.append((p, m, [("missing", "لا صفَّ من Kotlin", None)]))
+                continue
+            if any(str(row.get(k)) != p[k] for k in ("gross", "funeral", "debts", "secured")):
+                unknown.append((p, m, [("stale", "صفُّ Kotlin لتركةٍ أخرى: ناتجٌ قديم", row.get("gross"))]))
+                continue
+            stats["t_compared"] += 1
+            stats["t_dayn_bi_ayn" if row.get("u") else "t_ordered"] += 1
+            stats["t_khilaf"] += any(str(c).startswith("khilaf:") for c in row.get("k", []))
+            d = diff_tarika(p, m, row)
+            if d:
+                unknown.append((p, m, d))
+            else:
+                stats["t_agree"] += 1
+    stats["t_problems"] = len(probs)
+    stats["t_unknown"] = len(unknown)
+    return stats, unknown
+
+
+def render_tarika(stats, unknown):
+    L = ["", "## ترتيبُ الحقوق قبل الإرث (D-227)", "",
+         f"- التركات: **{stats['t_problems']}** (مولَّدة بالبذرة {T_SEED} في `qa/fixtures/faraid_diff/tarika.jsonl`)",
+         f"- الأزواج المقارنة (تركة × مذهب): **{stats['t_compared']}** — أُعلن فيها `DAYN_BI_AYN` {stats['t_dayn_bi_ayn']}"
+         f" · رُتّبت {stats['t_ordered']} (منها برمز خلافٍ بالمذهب {stats['t_khilaf']})",
+         f"- الاتفاق التامّ (الامتناع · المقضيّ وغيرُ المقضيّ من التجهيز والدين · الباقي · الاستغراق · رموزُ الترتيب): "
+         f"**{stats['t_agree']}** · فروقٌ غيرُ معلَّلة: **{stats['t_unknown']}**", ""]
+    if unknown:
+        L += ["### فروقٌ غيرُ معلَّلة", ""] + [
+            f"- `{p['id']}` {p['gross']}/{p['funeral']}/{p['debts']}/{p['secured']} · {m}: "
+            + "؛ ".join(f"{a} Kotlin={_fmt(b)} المرجع={_fmt(c)}" for a, b, c in d) for p, m, d in unknown[:200]]
+    return "\n".join(L) + "\n"
 
 
 def load_munasakhat():
@@ -403,8 +501,8 @@ def _fmt(v):
     return str(v)
 
 
-def run_compare(kotlin_path=KOTLIN_OUT, report_path=REPORT, munasakhat_path=None):
-    """`munasakhat_path` افتراضاً جارُ `kotlin_path` (`kotlin_munasakhat.jsonl` في المجلّد نفسه)."""
+def run_compare(kotlin_path=KOTLIN_OUT, report_path=REPORT, munasakhat_path=None, tarika_path=None):
+    """`munasakhat_path` و`tarika_path` افتراضاً جارا `kotlin_path` (`kotlin_munasakhat.jsonl` و`kotlin_tarika.jsonl`)."""
     probs = load_problems()
     rows = defaultdict(dict)
     for line in Path(kotlin_path).read_text(encoding="utf-8").splitlines():
@@ -443,10 +541,12 @@ def run_compare(kotlin_path=KOTLIN_OUT, report_path=REPORT, munasakhat_path=None
     mpath = munasakhat_path or Path(kotlin_path).with_name(KOTLIN_MUNASAKHAT.name)
     mstats, mknown, munknown = compare_munasakhat(mpath)
     stats.update(mstats)
+    tstats, tunknown = compare_tarika(tarika_path or Path(kotlin_path).with_name(KOTLIN_TARIKA.name))
+    stats.update(tstats)
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(report_path).write_text(render_report(stats, known, unknown) + render_munasakhat(mstats, mknown, munknown),
-                                 encoding="utf-8")
-    return stats, known, unknown + munknown
+    Path(report_path).write_text(render_report(stats, known, unknown) + render_munasakhat(mstats, mknown, munknown)
+                                 + render_tarika(tstats, tunknown), encoding="utf-8")
+    return stats, known, unknown + munknown + tunknown
 
 
 def render_munasakhat(stats, known, unknown):
@@ -503,7 +603,9 @@ def main(argv=None):
         PROBLEMS.parent.mkdir(parents=True, exist_ok=True)
         PROBLEMS.write_text(dump_problems(generate()), encoding="utf-8")
         MUNASAKHAT.write_text(dump_problems(generate_munasakhat()), encoding="utf-8")
-        print(f"✓ {COUNT} مسألة ← {PROBLEMS.relative_to(ROOT)} · {M_COUNT} مناسخة ← {MUNASAKHAT.relative_to(ROOT)}")
+        TARIKA.write_text(dump_problems(generate_tarika()), encoding="utf-8")
+        print(f"✓ {COUNT} مسألة ← {PROBLEMS.relative_to(ROOT)} · {M_COUNT} مناسخة ← {MUNASAKHAT.relative_to(ROOT)}"
+              f" · {T_COUNT} تركة ← {TARIKA.relative_to(ROOT)}")
         return 0
     if not Path(a.kotlin).exists():
         print(f"⛔ لا ناتجَ من Kotlin في {a.kotlin}: شغّل :plugins:faraid:test أولاً", file=sys.stderr)
@@ -513,6 +615,7 @@ def main(argv=None):
           f" · غيرُ معلَّل {stats['unknown']} · مستثنى {stats['excluded']} ← {REPORT.relative_to(ROOT)}")
     print(f"والمناسخات: {stats['m_compared']} زوجاً · اتفاق {stats['m_agree']} · معلَّل {stats['m_known']}"
           f" · غيرُ معلَّل {stats['m_unknown']} · مستثنى {stats['m_excluded']}")
+    print(f"وترتيبُ الحقوق: {stats['t_compared']} زوجاً · اتفاق {stats['t_agree']} · غيرُ معلَّل {stats['t_unknown']}")
     if unknown:
         for p, m, d in unknown[:10]:
             print(f"  ⛔ {p['id']} {p['heirs']} {m}: {d}", file=sys.stderr)

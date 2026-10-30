@@ -26,9 +26,9 @@ data class Wasiyya(val amount: BigInteger, val to: Heir? = null) {
  * - `funeral`: مؤنُ التجهيز (الغسل والكفن والحمل والدفن) بالمعروف.
  * - `debts`: الديونُ **المرسلة في الذمّة** (للآدميّين ولله كالزكاة الواجبة جملةً واحدة).
  * - `securedDebts`: الديونُ **المتعلّقة بعين التركة** (كالمرهون بها). تقديمُها على التجهيز أو
- *   تأخيرُها عنه موضعُ نظرٍ بين المذاهب لم يُربط بموضعه بعد؛ فإن كفت التركةُ التجهيزَ وهذه الديون
- *   معاً لم يؤثّر الترتيبُ فتُقضى كسائر الدين، وإلا **أُعلنت** `TarikaUnsupported.DAYN_BI_AYN`
- *   ولم يُقسَم شيء.
+ *   تأخيرُها عنه خلافٌ بين المذاهب؛ فإن كفت التركةُ التجهيزَ وهذه الديون معاً لم يؤثّر الترتيبُ فتُقضى
+ *   كسائر الدين، وإلا رُتّبت بالمذهب المسمّى (`TarikaCode.daynBiAynOrder`، D-227)، وبلا مذهبٍ أو عند
+ *   الحنفيّة (لا نصَّ لهم في المخزن) **أُعلنت** `TarikaUnsupported.DAYN_BI_AYN` ولم يُقسَم شيء.
  * - `wasaya`: الوصايا بمبالغها.
  */
 data class Tarika(
@@ -69,11 +69,31 @@ object TarikaCode {
      * هنا ولا تُلغى: **تُوقَف** ويُعلن رمزُ موضعها، ويُبيَّن ما يكون لو رُدّت.
      */
     const val WASIYYA_LI_WARITH = "khilaf:al_wasiyya_li_warith"
+
+    /**
+     * ⛔ **ترتيبُ الدين المتعلّق بعين التركة مع مؤن التجهيز** حين لا تكفيهما التركةُ معاً (D-227) — خلافٌ
+     * بين المذاهب يُحسم بالمذهب المسمّى وحده، ولا يُحسم بلا مذهب (`TarikaUnsupported.DAYN_BI_AYN`):
+     * - `DAYN_AL_AYN_QABLA_AL_TAJHIZ` (المالكيّة والشافعيّة): يُخرج الحقُّ المتعلّق بالعين أوّلاً ثم التجهيزُ
+     *   ممّا بقي — «يخرج من تركة الميت حقٌّ تعلّق بعينٍ كالمرهون … ثم مؤن تجهيزه» (الخرشي ص198)، و«فيقدّم
+     *   الحقُّ المتعلّق بعين التركة على مؤن التجهيز خلافاً للحنابلة» (حاشية الباجوري ص44).
+     * - `AL_TAJHIZ_QABLA_DAYN_AL_AYN` (الحنابلة): «بُدئ بتكفينه وتجهيزه مقدّماً على ما سواه» (الشرح الكبير ص4).
+     * ⛔ والحنفيّة: لا نصَّ لهم في هذا في المخزن ⇒ يبقى `DAYN_BI_AYN` معلَناً (INV-06).
+     * والرمزان في `claims/faraid/khilaf_map.jsonl` بلا ربطٍ بسببٍ مكتوب حتى يُستخرج قولٌ ≥R2 لكلّ مذهب.
+     */
+    const val DAYN_AL_AYN_QABLA_AL_TAJHIZ = "khilaf:dayn_al_ayn_qabla_al_tajhiz"
+    const val AL_TAJHIZ_QABLA_DAYN_AL_AYN = "khilaf:al_tajhiz_qabla_dayn_al_ayn"
+
+    /** أيُّ الحقّين يُقدَّم في هذا المذهب حين يتزاحمان؟ `null`: لا مذهبَ أو لا نصّ ⇒ يُعلن `DAYN_BI_AYN`. */
+    fun daynBiAynOrder(madhhab: Madhhab?): String? = when (madhhab) {
+        Madhhab.MALIKI, Madhhab.SHAFII -> DAYN_AL_AYN_QABLA_AL_TAJHIZ
+        Madhhab.HANBALI -> AL_TAJHIZ_QABLA_DAYN_AL_AYN
+        Madhhab.HANAFI, null -> null
+    }
 }
 
 /** ما لا تُقسَم فيه التركةُ بالمبلغ بعدُ: يُعلن برمزه ولا يُقرَّب (A7). */
 enum class TarikaUnsupported {
-    /** دينٌ متعلّقٌ بعين التركة والتركةُ لا تكفيه مع التجهيز: أيُّهما يُقدَّم؟ لم يُربط بموضعه بعد. */
+    /** دينٌ متعلّقٌ بعين التركة والتركةُ لا تكفيه مع التجهيز: أيُّهما يُقدَّم؟ بلا مذهبٍ أو عند الحنفيّة (لا نصّ) يُعلن. */
     DAYN_BI_AYN,
 
     /**
@@ -144,6 +164,9 @@ data class TarikaResult(
  * ترتيبُ الحقوق المتعلّقة بالتركة ثم الإرث (MW.1 · P-015 A3):
  *
  * ١. **مؤنُ التجهيز** أوّلاً من رأس المال؛ فإن لم تكفِ التركةُ أُعلن الباقي ولم يُحمَّل عليها.
+ *    ⛔ إلا أن يزاحمها دينٌ متعلّقٌ بعين التركة فلا تكفيهما: فعند المالكيّة والشافعيّة يُقضى المتعلّقُ بالعين
+ *    قبلها (`TarikaCode.DAYN_AL_AYN_QABLA_AL_TAJHIZ`)، وعند الحنابلة بعدها (`AL_TAJHIZ_QABLA_DAYN_AL_AYN`)،
+ *    وبلا مذهبٍ أو عند الحنفيّة يُعلن `DAYN_BI_AYN` (D-227).
  * ٢. **الديون** من الباقي؛ فإن استغرقته ⇐ **لا وصيّةَ ولا إرث** (`istighraq`)، ويُعلن ما بقي من
  *    الدين. ⛔ والمسألةُ نفسُها لا تُحلّ حينئذٍ أصلاً: الاستغراقُ يمنع الإرثَ أيّاً كان الورثة.
  * ٣. **الوصايا لغير وارث** في حدود **ثلث الباقي بعد التجهيز والدين** — الثلثُ كسرٌ دقيق لا يُقرَّب
@@ -164,24 +187,29 @@ object TarikaSolver {
         val gross = tarika.gross
         val zero = BigInteger.ZERO
 
-        // ── الدينُ المتعلّق بالعين حين يزاحم التجهيز: يُعلن ولا يُرجَّح ──
-        if (tarika.securedDebts.signum() > 0 && tarika.funeral + tarika.securedDebts > gross) {
-            return TarikaResult(tarika, unsupported = TarikaUnsupported.DAYN_BI_AYN)
-        }
+        // ── الدينُ المتعلّق بالعين حين يزاحم التجهيز: يُرتَّب بالمذهب المسمّى، وإلا يُعلن ولا يُرجَّح (D-227) ──
+        val clash = tarika.securedDebts.signum() > 0 && tarika.funeral + tarika.securedDebts > gross
+        val order = if (clash) TarikaCode.daynBiAynOrder(madhhab) else null
+        if (clash && order == null) return TarikaResult(tarika, unsupported = TarikaUnsupported.DAYN_BI_AYN)
+        if (order != null) codes += order
+        // المتعلّقُ بالعين قبل التجهيز (المالكيّة والشافعيّة): يُقضى من رأس المال أوّلاً، والتجهيزُ ممّا بقي
+        val ayn = if (order == TarikaCode.DAYN_AL_AYN_QABLA_AL_TAJHIZ) tarika.securedDebts.min(gross) else BigInteger.ZERO
+        if (ayn.signum() > 0) codes += TarikaCode.DAYN
 
         // ── ١. التجهيز ──
-        val funeralPaid = tarika.funeral.min(gross)
+        val funeralPaid = tarika.funeral.min(gross - ayn)
         val funeralUnpaid = tarika.funeral - funeralPaid
         if (funeralPaid.signum() > 0) codes += TarikaCode.TAJHIZ
         if (funeralUnpaid.signum() > 0) codes += TarikaCode.TAJHIZ_LA_YAKFI
-        val afterFuneral = gross - funeralPaid
+        val afterFuneral = gross - ayn - funeralPaid
 
         // ── ٢. الدين (المرسلُ والمتعلّقُ بالعين سواءٌ بعد التجهيز إذا كفت التركةُ الاثنين) ──
         val debts = tarika.debts + tarika.securedDebts
-        val debtsPaid = debts.min(afterFuneral)
+        val rest = (debts - ayn).min(afterFuneral)
+        val debtsPaid = ayn + rest
         val debtsUnpaid = debts - debtsPaid
-        if (debtsPaid.signum() > 0) codes += TarikaCode.DAYN
-        val baqi = afterFuneral - debtsPaid
+        if (rest.signum() > 0 && TarikaCode.DAYN !in codes) codes += TarikaCode.DAYN
+        val baqi = afterFuneral - rest
         val base = TarikaResult(
             tarika, funeralPaid = funeralPaid, funeralUnpaid = funeralUnpaid,
             debtsPaid = debtsPaid, debtsUnpaid = debtsUnpaid, baqi = baqi,

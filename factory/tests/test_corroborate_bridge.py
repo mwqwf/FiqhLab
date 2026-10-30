@@ -167,6 +167,13 @@ class ExportBridgeTest(Bridge):
         self.assertNotIn((A_RADD, A_OPP), {(a, b) for a, b, _ in got["real"]})
         self.assertNotIn((A_OPP, A_RADD), {(a, b) for a, b, _ in got["real"]})
 
+    def test_b_side_is_limited_to_the_gap_pack(self):
+        # D-226: فجوةُ حزمةٍ لا تُقرن بقولٍ من حزمةٍ أخرى (كتبُ المذاهب المستخرجةُ فرائضُ كلُّها، والزكاةُ بلا «ب»)
+        c = self.corpus()
+        ok = trust.verified_loci(c, self.store)
+        self.assertTrue(br.bridge_candidates(c, ok, [gap_row()], BOOKS, P)["real"])
+        self.assertEqual([], br.bridge_candidates(c, ok, [gap_row()], BOOKS, "ghayruha")["real"])
+
     def test_cli_passes_repeated_b_src_and_exclude_keys(self):
         prior = self.base / "prior.key.json"
         prior.write_text(json.dumps({"items": {"p001": {"kind": "real", "qawl": A_RADD, "a": A_RADD, "b": B_RADD},

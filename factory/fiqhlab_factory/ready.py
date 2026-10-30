@@ -67,6 +67,10 @@ def blockers(pack: str = "faraid") -> dict:
     out["hukm_class_guard"] = len(hukm_class_guard(c))
     if out["hukm_class_guard"]:
         reasons.append(f"{out['hukm_class_guard']} قولاً رمزُه من غير صنف سؤاله — يُعاد ترميزه أو تُعاد صياغة السؤال (‏`curate` · D-137)")
+    from .lint_claims import hal_polarity_guard
+    out["hal_polarity_guard"] = len(hal_polarity_guard(c))
+    if out["hal_polarity_guard"]:
+        reasons.append(f"{out['hal_polarity_guard']} قولاً يُعرض جوابُه عن سؤال «هل» مقلوباً أو بلا معنى — تُعاد صياغةُ السؤال أو تُحجب المسألة (‏`curate` · D-224)")
     from .lint_claims import compound_questions_guard
     out["compound_guard"] = len(compound_questions_guard(c))
     if out["compound_guard"]:
@@ -84,7 +88,7 @@ def blockers(pack: str = "faraid") -> dict:
     #    ما عُرض فوقُ باسمه لا يُكرَّر، وما لا اسمَ له يُعرض بمفتاحه — فلا يُسكت عن جديدٍ أبداً.
     from .pack import RELEASE_CHECK_NAMES, release_checks
     shown = {"trust", "enum_values", "edges", "tables", "r0", "audit_gate", "recast_held", "camps",
-             "holder", "hukm_class", "split", "compound"}
+             "holder", "hukm_class", "hal_polarity", "split", "compound"}
     from .quran_guard import apply as quran_apply, guard as quran_guard
     checks = release_checks(pack, c)
     quran_apply(c)
@@ -99,7 +103,16 @@ def blockers(pack: str = "faraid") -> dict:
         from .faraid_khilaf import check as khilaf_check, load_map, solver_codes
         rows, _ = load_map()
         k = khilaf_check(rows, c, solver_codes())
-        out["khilaf_coverage"] = k["stats"] | {"missing_rows": len(k["missing_rows"]), "dropped": len(k["dropped"])}
+        out["khilaf_coverage"] = k["stats"] | {"missing_rows": len(k["missing_rows"]), "dropped": len(k["dropped"]),
+                                               "tool": "faraid_khilaf"}
+    elif pack == "zakat":
+        # جسرُ أوجه الزكاة (D-226): تقريرٌ هنا كذلك — والمحرّكُ يحجب بنفسه ما لم يُربط (D-199)
+        from .faraid_khilaf import load_map
+        from .zakat_khilaf import MAP as ZAKAT_MAP, check as zakat_check
+        rows, _ = load_map(ZAKAT_MAP)
+        k = zakat_check(rows, c)
+        out["khilaf_coverage"] = k["stats"] | {"missing_rows": len(k["missing_rows"]), "dropped": len(k["dropped"]),
+                                               "tool": "zakat_khilaf"}
     out["reasons"] = reasons
     out["ready"] = not reasons
     return out
@@ -125,7 +138,7 @@ def report(pack: str = "faraid") -> dict:
     if k := r.get("khilaf_coverage"):
         print(f"  جسرُ الخلاف (MW.0 · تقريرٌ لا مانع حتى MW.7): (رمز × مذهب) مربوط {k['pairs_linked']} من {k['pairs']}"
               f" في الحزمة ({k['pairs_linked_corpus']} في المدوّنة) · رموزٌ بلا صفّ {k['missing_rows']}"
-              f" — التفصيل: python -m fiqhlab_factory.faraid_khilaf")
+              f" — التفصيل: python -m fiqhlab_factory.{k.get('tool', 'faraid_khilaf')}")
     if r["ready"]:
         print("  ✅ **لا مانع** — ابنِ الحزمة: python -m fiqhlab_factory.pack " + pack)
     else:

@@ -131,6 +131,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     (out_dir / "graph.jsonl").write_text(body, encoding="utf-8", newline="\n")
     chunks = write_chunks(out_dir, body)
     stats = compile_corpus(c, out_dir / "graph.sqlite")
+    khilaf_sha = ship_khilaf_map(pack_id, out_dir) if not dev else None
     manifest = {
         "id": pack_id, "version": version, "engine_min": ENGINE_MIN, "dev": dev,
         "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
@@ -148,6 +149,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # ⛔ الوسمُ الصادق (D-050): من دقّق هذه الحزمة؟ آلةٌ أم إنسانٌ مسمّى؟ يُقرأ من سجلّ
         # التدقيق نفسِه لا يُكتب باليد، ويُعرض للمستخدم في «عن التطبيق» بلا تجميل.
         "audit": audit_tag(pack_id) if not dev else "none",
+        **({"khilaf_map": khilaf_sha} if khilaf_sha else {}),
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                            encoding="utf-8", newline="\n")
@@ -165,6 +167,7 @@ RELEASE_CHECK_NAMES = {
     "value": "أقوالٌ بلا قيمةٍ في مسألةٍ جوابُها قيمة (P-012 · D-147)",
     "quran": "لفظٌ قرآنيٌّ لا يطابق المرجع (INV-14)",
     "faraid_khilaf_coverage": "جسرُ الخلاف: ربطٌ إلى معرّفٍ غائب أو قولٍ دون R2 (MW.0 · A8)",
+    "zakat_khilaf_coverage": "جسرُ أوجه الزكاة: ربطٌ إلى معرّفٍ غائب أو قولٍ دون R2 أو قيمةٍ يخالفها المحرّك (D-226)",
 }
 
 
@@ -178,7 +181,7 @@ def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
     #    ثم حارسٌ يمنع البناءَ إن بقي منه شيءٌ — فالإسقاطُ والمنعُ طبقتان لا واحدة.
     drop_unverified_explanations(c)
     from .camps import guard as camp_guard
-    from .lint_claims import compound_questions_guard, hukm_class_guard, split_rulings_guard
+    from .lint_claims import compound_questions_guard, hal_polarity_guard, hukm_class_guard, split_rulings_guard
     from .lint_claims import guard as holder_guard
     from .recast import held
     from .review import QUEUE, _rows
@@ -202,18 +205,43 @@ def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
         "camps": camp_guard(c, _rows(QUEUE)),
         "holder": holder_guard(c),       # D-134 · الإعفاءُ في qa/lint/holder_exempt.jsonl
         "hukm_class": hukm_class_guard(c),   # D-137
+        "hal_polarity": hal_polarity_guard(c),  # D-224 · الإعفاءُ في qa/lint/hal_polarity_exempt.jsonl
         "split": split_rulings_guard(c),     # D-139
         "compound": compound_questions_guard(c),  # D-141
         # ⛔ جسرُ الخلاف (MW.0 · A8): يمنع **الربطَ الكاذب** (معرّفٌ غائب، قولٌ دون R2، مذهبٌ أو مسألةٌ لا تطابق)؛
         #    أمّا الرمزُ غيرُ المربوط فتقريرٌ في `ready` لا مانع ما دامت شاشةُ الحلّال في `dev` (D-041)،
         #    ويصير مانعاً مع MW.7 حين تخرج — «100٪ قبل أيّ عرضٍ خارج dev» (P-015 §ب).
         "faraid_khilaf_coverage": _khilaf_guard(c) if pack_id == "faraid" else [],
+        # ⛔ وجسرُ أوجه الزكاة (D-226) كذلك: الربطُ الكاذبُ يمنع، وغيرُ المربوط يحجبه المحرّكُ نفسُه (D-199)
+        "zakat_khilaf_coverage": _zakat_khilaf_guard(c) if pack_id == "zakat" else [],
     }
 
 
 def _khilaf_guard(c: Corpus) -> list[str]:
     from .faraid_khilaf import guard as khilaf_guard
     return khilaf_guard(c)
+
+
+def _zakat_khilaf_guard(c: Corpus) -> list[str]:
+    from .zakat_khilaf import guard as zakat_guard
+    return zakat_guard(c)
+
+
+# جسرُ الخلاف يُشحن في الحزمة نفسها (D-226): الإضافةُ لا تقرأ ملفات، فيقرؤه التطبيقُ أصلاً `<pack>/khilaf_map.jsonl`
+#   ويمرّره نصّاً إلى المحرّك (‏`ZakatRabt.parse`)، وبصمتُه في البيان. فما رُبط بعد الحزمة لا يصل إلا ببنائها.
+KHILAF_MAP = "khilaf_map.jsonl"
+
+
+def ship_khilaf_map(pack_id: str, out_dir: Path, claims_dir: Path | None = None) -> str | None:
+    """ينسخ `claims/<pack>/khilaf_map.jsonl` إلى الحزمة ويُرجع بصمته؛ وبلا جسرٍ يُزال أيُّ نسخةٍ قديمة."""
+    src = (claims_dir or ROOT / "claims") / pack_id / KHILAF_MAP
+    dst = out_dir / KHILAF_MAP
+    if not src.exists():
+        dst.unlink(missing_ok=True)
+        return None
+    body = src.read_text(encoding="utf-8")
+    dst.write_text(body, encoding="utf-8", newline="\n")
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 def enum_value_texts(c: Corpus) -> list[str]:
     """حارسُ INV-11: لا تُشحن قيمةُ متغيّرٍ معدودٍ بلا نصٍّ عربيّ.
