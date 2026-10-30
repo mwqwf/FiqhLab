@@ -64,7 +64,7 @@ class ExtractParamsTest(unittest.TestCase):
 class BooksConfigTest(unittest.TestCase):
     def test_repo_books_json_is_clean(self):
         # D-215: بسطور السجلّ كما يفحصها `books check` (نطاقُ كتب الاختيار ووسمُها)
-        self.assertEqual([], books.check(books.load(), books.source_ids(), books.source_rows()))
+        self.assertEqual([], books.check(books.load(), books.source_ids(), books.source_rows(), books.bab_ids()))
 
     def test_store_must_equal_source_suffix(self):
         cfg = {"books": [{"source_id": "src:hashiyat-al-bajuri-shanshuri", "store": "bajuri-shanshuri",
@@ -129,6 +129,63 @@ class BooksConfigTest(unittest.TestCase):
             bare += [part_name("src:bidayat-al-mujtahid", p) for p in firsts]
         self.assertEqual(len(scoped), len(set(scoped)))
         self.assertLess(len(set(bare)), len(bare))  # الشاهد: بلا نطاقٍ تتخطّى قطعةٌ أختَها
+
+
+class M11CandidatesTest(unittest.TestCase):
+    """D-237: حزمتا الصيام والحجّ (M11) — بابان مسجَّلان، ومدياتٌ مقيسةٌ من مخزن البداية، ولا تصادمَ مع M9."""
+    PACKS = {"sawm": ("كتاب الصيام", "كتاب الاعتكاف"), "hajj": ("كتاب الحج",)}
+
+    def test_babs_registered_for_m11_packs(self):
+        babs = books.bab_ids()
+        for pack in self.PACKS:
+            self.assertIn(f"bab:{pack}", babs)
+        rows = [json.loads(ln) for ln in books.SOURCES.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        for pack in self.PACKS:
+            names = {r["lang"] for r in rows if r.get("entity") == "Text" and r.get("owner_ref") == f"bab:{pack}"}
+            self.assertEqual({"ar", "en"}, names, pack)   # INV-11: لكلّ بابٍ اسمٌ بالعربية والإنجليزية
+
+    def test_unregistered_bab_is_caught(self):
+        cfg = {"books": [{"source_id": "src:x", "store": "x", "archive": "x", "leaves": [0, 0], "done": True,
+                          "candidates": {"m11": [{"pack": "nikah", "kitab": "كتاب النكاح", "scope": "n",
+                                                  "leaves": [1, 2], "measured": "م"}]}},
+                         {"source_id": "src:y", "store": "y", "archive": "y", "leaves": [0, 1], "pack": "nikah"}]}
+        errs = books.check(cfg, babs={"bab:faraid"})
+        self.assertEqual(2, sum("bab:nikah" in e for e in errs), errs)
+        self.assertFalse(any("bab:" in e for e in books.check(cfg, babs={"bab:nikah"})))
+        self.assertFalse(any("bab:" in e for e in books.check(cfg)))   # بلا سجلٍّ لا يُفحص (كما كان)
+
+    def test_m11_plan_is_measured_and_routed(self):
+        cfg = books.load()
+        [bid] = [b for b in cfg["books"] if b["source_id"] == "src:bidayat-al-mujtahid"]
+        cands = bid["candidates"]["m11"]
+        self.assertEqual({p: list(k) for p, k in self.PACKS.items()},
+                         {p: [c["kitab"] for c in cands if c["pack"] == p] for p in self.PACKS})
+        self.assertEqual(3, len(books.plan(cfg, "m11")))
+        for c in cands:
+            self.assertTrue(c["measured"].startswith("D-237"), c)
+            self.assertEqual("m11", books.axis_of(cfg, c["pack"], c["scope"]))   # السلسلةُ تمضي في محورها
+        self.assertEqual("m9", books.axis_of(cfg, "zakat", "zakat"))            # الزكاةُ كما كانت
+
+    def test_m11_ranges_hold_text_without_toc_or_collision(self):
+        cfg = books.load()
+        segs = load_store("src:bidayat-al-mujtahid")
+        if not segs:
+            self.skipTest("مخزن بداية المجتهد غير موجود")
+        [bid] = [b for b in cfg["books"] if b["source_id"] == "src:bidayat-al-mujtahid"]
+        parts: dict[str, list[str]] = {}
+        for axis in ("m9", "m11"):
+            for c in bid["candidates"][axis]:
+                got = select_segments(segs, c["kitab"], tuple(c["leaves"]))
+                self.assertTrue(got, c["kitab"])
+                self.assertTrue(all(s["leaf"] < 394 for s in got), c["kitab"])   # لا فهرسَ فيه
+                if axis == "m11":   # المدى هو أدنى ورقةٍ وأقصاها للكتاب دون الفهرس — لا أوسع ولا أضيق
+                    body = [s["leaf"] for s in segs if s["path"][0] == c["kitab"] and s["leaf"] < 394]
+                    self.assertEqual([min(body), max(body)], c["leaves"], c["kitab"])
+                pages = sorted({s["page"] for s in got})
+                parts.setdefault(c["pack"], []).extend(
+                    part_name("src:bidayat-al-mujtahid", p, c["scope"]) for p in pages[::2])
+        for pack, names in parts.items():
+            self.assertEqual(len(names), len(set(names)), pack)
 
 
 class DailyDefaultsTest(unittest.TestCase):
