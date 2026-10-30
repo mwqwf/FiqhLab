@@ -69,7 +69,7 @@ class WasfParserTest {
         g.money.forEach { (k, v) -> if (v != null) put(k, v) }
     }
 
-    @Test fun `المدوّنة ≥200 صيغة بمعرّفاتٍ فريدة`() = listOf("corpus.jsonl", "books.jsonl").forEach(::checkSize)
+    @Test fun `المدوّنة ≥200 صيغة بمعرّفاتٍ فريدة`() = listOf("corpus.jsonl", "books.jsonl", "corpus_en.jsonl").forEach(::checkSize)
 
     private fun checkSize(name: String) {
         val all = corpus(name)
@@ -89,7 +89,13 @@ class WasfParserTest {
      */
     @Test fun `مدوّنة الكتب المستقلّة بالشرط نفسه`() = measureCorpus("books.jsonl", "wasf_books_metrics.txt")
 
-    private fun measureCorpus(name: String, out: String) {
+    /**
+     * المحلِّلُ الإنجليزيّ (`WasfParserEn` · D-261) على مدوّنته `corpus_en.jsonl` (`build_corpus_en.py`) بالشرط نفسه.
+     * ⚠️ المدوّنةُ من كاتب المحلِّل (لا مصدرَ إنجليزيّاً في المخزن)، فاسترجاعُها متفائل كالمدوّنة العربية الأولى.
+     */
+    @Test fun `المحلّل الإنجليزي على مدوّنته بالشرط نفسه`() = measureCorpus("corpus_en.jsonl", "wasf_en_metrics.txt", WasfParserEn::parse)
+
+    private fun measureCorpus(name: String, out: String, parser: (String) -> WasfDraft = WasfParser::parse) {
         var gold = 0; var made = 0; var right = 0
         var askGold = 0; var askHit = 0
         val bySrc = mutableMapOf<String, IntArray>()          // المصدر ⇐ [متوقَّع، صحيح]
@@ -98,7 +104,7 @@ class WasfParserTest {
         val missedFields = mutableListOf<String>()
         val rows = corpus(name)
         for (g in rows) {
-            val d = WasfParser.parse(g.text)
+            val d = parser(g.text)
             val e = expected(g); val f = filled(d)
             gold += e.size; made += f.size
             val acc = bySrc.getOrPut(g.src) { IntArray(2) }
@@ -140,7 +146,7 @@ class WasfParserTest {
 
     @Test fun `لا دالّة في المحلِّل ولا المسودّة تُرجع حلّاً`() {
         val banned = setOf(Solution::class.java, TaqdirSolution::class.java)
-        for (c in listOf(WasfParser::class.java, WasfDraft::class.java, WasfConfirmed::class.java, WasfConfirmed.Companion::class.java)) {
+        for (c in listOf(WasfParser::class.java, WasfParserEn::class.java, WasfDraft::class.java, WasfConfirmed::class.java, WasfConfirmed.Companion::class.java)) {
             c.declaredMethods.forEach { assertFalse("${c.simpleName}.${it.name} تُرجع حلّاً", it.returnType in banned) }
         }
         // ولا تكشف المسودّةُ خريطةَ ورثةٍ عامّة تصلح مدخلاً للحلّال
@@ -237,6 +243,34 @@ class WasfParserTest {
         // العددُ قبل الوصف: «أختٌ واحدةٌ لأبٍ وأمّ» لا تصير أمّاً وارثة، و«من أبوين» لا تصير أبوين
         WasfParser.parse("أخت واحدة لاب وأم").let { assertFalse(Heir.MOTHER in it.heirs) }
         assertEquals(mapOf(Heir.FULL_SISTER to 1), heirs("أخت واحدة من أبوين"))
+    }
+
+    @Test fun `الإنجليزية — لا تخمين ولا ملء لغير وارثٍ بالنسب`() = englishUnits()
+
+    private fun englishUnits() {
+        fun p(s: String) = WasfParserEn.parse(s)
+        // الجانبُ المجهولُ سؤال، والموصوفُ ملء
+        assertEquals(listOf(WasfAskCode.UNCLE_KIND), p("He left an uncle").asks.map { it.code })
+        assertEquals(mapOf(Heir.FULL_UNCLE to 1), p("He left a full paternal uncle").heirs)
+        assertEquals(mapOf(Heir.MAT_UNCLE to 1), p("He left a full maternal uncle").heirs)
+        assertEquals(listOf(Heir.PAT_BROTHER, Heir.MAT_SIBLING), p("He left a half-brother").asks.single().options)
+        // المصاهرةُ والرِّبابةُ والتبنّي والموصى له والمنفيّ: لا ملء
+        for (s in listOf("He left a son-in-law", "He left a stepson", "He left an adopted daughter", "He left an ex-wife", "He left no sons")) {
+            assertTrue(s, p(s).items.isEmpty())
+        }
+        assertTrue(p("He bequeathed 1,000 dollars to his nephew").items.isEmpty())
+        // المبالغُ بلا فاصلةٍ عائمة، والملتبسُ لا يُخمَّن
+        assertEquals(BigInteger("1500000"), p("He left 1.5 million riyals").estate?.units)
+        assertEquals(BigInteger("120000"), p("He left one hundred and twenty thousand pounds").estate?.units)
+        assertEquals(BigInteger("300000"), p("Estate worth 300k").estate?.units)
+        assertNull(p("He left 120.000 dinars").estate)
+        assertEquals(1 to 3, p("He bequeathed one-third of his estate").bequestShare)
+        // ولا حسابَ إلا بالتأكيد
+        val d = p("He left a wife and a brother")
+        try { WasfConfirmed.confirm(d, emptyMap()); fail("قُبل تأكيدٌ بلا جواب") } catch (_: IllegalArgumentException) {}
+        assertEquals(mapOf(Heir.WIFE to 1, Heir.FULL_BROTHER to 1), WasfConfirmed.confirm(d, mapOf(0 to mapOf(Heir.FULL_BROTHER to 1))).estate)
+        val s = "My father died leaving my mother, two sons and me"
+        assertEquals(WasfParserEn.parse(s), WasfParserEn.parse(s))
     }
 
     @Test fun `الحتمية والكلمات غير المفهومة تُعاد`() {
