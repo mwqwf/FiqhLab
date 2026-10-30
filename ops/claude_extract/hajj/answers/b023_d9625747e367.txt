@@ -1,0 +1,32 @@
+{"answers": [
+{"id":"47bc4e324711d599","answer":{"agree":true,"condition_supported":true,"why":"النص ينسب إلى العلماء الإجماع على أن النساء لا يحلقن، فيدل على المنع؛ والقيد (المرأة) مذكور في النص بقوله «النساء»."}},
+{"id":"03993ea2f4f06c9c","answer":{"verdicts":[
+{"id":"qawl:hajj.b297hajj.tamattu_hady_kind.other","agree":true,"condition_supported":true,"why":"الجمهور على أن ما استيسر من الهدي شاة، فالشاة مجزئة."},
+{"id":"qawl:hajj.b297hajj.tamattu_hady_kind.maliki","agree":true,"condition_supported":true,"why":"احتج مالك بأن اسم الهدي ينطلق على الشاة، فهو يجيزها؛ والشاة مذكورة."},
+{"id":"qawl:hajj.b297hajj.tamattu_hady_kind.other.2","agree":false,"condition_supported":true,"why":"المقتطف لا يسمّي ابن عمر، وينسب القول إلى جهة لم تُذكر؛ والشاة غير مذكورة صراحة فيه، إذ ذُكر الإبل والبقر فقط."}
+]}},
+{"id":"054f93fc398ac52e","answer":{"agree":true,"condition_supported":true,"why":"الإجماع على أن من لم يجد الهدي فعليه الصيام، فالحكم واجب؛ والقيد (عدم وجود الهدي) مذكور."}},
+{"id":"26cc61db15a39c2b","answer":{"verdicts":[
+{"id":"qawl:hajj.b297hajj.finding_hady_during_fast.maliki","agree":false,"condition_supported":false,"why":"المقتطف لا يسمّي مالكاً، وهو ناقص لا يذكر الحكم صراحة؛ ولا يميّز بين الثلاثة والسبعة."},
+{"id":"qawl:hajj.b297hajj.finding_hady_during_fast.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة: إن وجد الهدي في صوم الثلاثة لزمه."},
+{"id":"qawl:hajj.b297hajj.finding_hady_during_fast.hanafi.2","agree":true,"condition_supported":true,"why":"إن وجده في صوم السبعة لم يلزمه؛ والمقتطف معطوف على قول أبي حنيفة قبله."}
+]}},
+{"id":"bbf6fd4ed5a94505","answer":{"verdicts":[
+{"id":"qawl:hajj.b297hajj.three_days_fast_time.other","agree":true,"condition_supported":true,"why":"الإجماع على أن صيامها في العشر الأول من ذي الحجة أتى بها في محلها."},
+{"id":"qawl:hajj.b297hajj.three_days_fast_time.maliki","agree":true,"condition_supported":true,"why":"أجاز مالك صيامها في أيام منى."},
+{"id":"qawl:hajj.b297hajj.three_days_fast_time.maliki.2","agree":true,"condition_supported":true,"why":"منع مالك الصيام قبل الشروع في عمل الحج، وهو معنى القيد قبل الإحرام."},
+{"id":"qawl:hajj.b297hajj.three_days_fast_time.hanafi","agree":false,"condition_supported":false,"why":"المقتطف يذكر منع أبي حنيفة لكن لا يذكر أيام منى؛ والمنع متعلق بفوات الأيام الأول لا بمنى."},
+{"id":"qawl:hajj.b297hajj.three_days_fast_time.hanafi.2","agree":true,"condition_supported":false,"why":"أجازه أبو حنيفة صريح، لكن المقتطف لا يذكر وقت الصيام قبل الإحرام."}
+]}},
+{"id":"82bac45c0585a6a7","answer":{"agree":true,"type_ok":true,"why":"المقتطف يذكر سبب الخلاف في هذه المسألة وهو احتمال لفظ «رجعتم» لمعنيين، وهذا اشتراك لفظي."}},
+{"id":"6e16f29fa902e65a","answer":{"verdicts":[
+{"id":"qawl:hajj.b297hajj.seven_days_fast_place.other","agree":true,"condition_supported":true,"why":"اتفقوا على إجزاء صيام السبعة في الأهل."},
+{"id":"qawl:hajj.b297hajj.seven_days_fast_place.maliki","agree":true,"condition_supported":false,"why":"مالك يجزئ الصوم، لكن المقتطف لا يذكر الطريق."},
+{"id":"qawl:hajj.b297hajj.seven_days_fast_place.shafii","agree":true,"condition_supported":false,"why":"الشافعي لا يجزئ، لكن المقتطف لا يذكر الطريق."}
+]}},
+{"id":"4955cfbd4e9e2cc5","answer":{"verdicts":[
+{"id":"qawl:hajj.b297hajj.fawat_qada_hady.other","agree":true,"condition_supported":true,"why":"عليه القضاء إذا كان حجاً واجباً."},
+{"id":"qawl:hajj.b297hajj.fawat_qada_hady.other.2","agree":true,"condition_supported":null,"why":"الجمهور على أن عليه الهدي، ولا قيد."},
+{"id":"qawl:hajj.b297hajj.fawat_qada_hady.other.3","agree":true,"condition_supported":false,"why":"قوم قالوا لا هدي أصلاً، وقالوا لا قضاء إلا في حج واجب؛ فالمقتطف يذكر الحج الواجب لا نقيضه."}
+]}}
+]}

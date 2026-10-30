@@ -26,7 +26,7 @@ from .claims import ROOT, expr_vars
 from .arabic import literal
 from .extract import (HUKMS, MADHHABS, TAQRIR_HOLDER, append, arabic_condition, batch_verdicts, bind, bind_to_masala, claim_rows, page_of_id,
                       ikhtiyar_voices, slug, snap, taqrir_madhhab, texts, value_texts, voice_of)
-from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, affirmed, VERIFIER_FALLBACK
+from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, Pending, affirmed, VERIFIER_FALLBACK
 from .reextract import pages_of
 from .trust import load_store
 
@@ -323,7 +323,19 @@ def repair_values(pack: str) -> dict:
     وهذا الشوط يلحق ما استُخرج قبله. ⛔ ولا يخترع قيمةً ولا يحذف: يترجم المفتاحَ وحده.
     """
     root = ROOT / "claims" / pack
-    ext = Client(EXTRACTOR)
+
+    class _Lazy:
+        """D-266: العميلُ يُنشأ عند أوّل نداءٍ لا قبله — فحزمةٌ لا نقصَ فيها (مستخرجُ الجلسة يكتب نصوصَ القيم) لا تطلب مفتاحاً."""
+        client = None
+
+        def ask(self, *a, **kw):
+            if self.client is None:
+                from .session_extract import CLAUDE_PACKS, SessionAsker, chosen, session_dir
+                # وللحزمة التي يستخرجها وكلاءُ الجلسة: يُسأل وكيلٌ عبر الملفّات كالمستخرج (D-266)، وإلا فكما كان
+                self.client = (SessionAsker(session_dir(pack), "repair") if chosen() and pack in CLAUDE_PACKS
+                               else Client(EXTRACTOR))
+            return self.client.ask(*a, **kw)
+    ext = _Lazy()
     stats = {"vars": 0, "values": 0, "failed": 0}
     for f in sorted(root.glob("*.jsonl")):
         rows = [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -351,6 +363,9 @@ def repair_values(pack: str) -> dict:
             except Exhausted:
                 stats["exhausted"] = True
                 break
+            except Pending:   # D-266: ينتظر وكيلاً — يُكمَل بعد الاستيراد
+                stats["pending"] = stats.get("pending", 0) + 1
+                continue
             ar = str((got or {}).get("ar") or "") if isinstance(got, dict) else ""
             en = str((got or {}).get("en") or "") if isinstance(got, dict) else ""
             if ar or en:
@@ -375,6 +390,9 @@ def repair_values(pack: str) -> dict:
                 stats["exhausted"] = True
                 got = None
                 break
+            except Pending:   # D-266: ينتظر وكيلاً — يُكمَل بعد الاستيراد
+                stats["pending"] = stats.get("pending", 0) + 1
+                continue
             ar = (got or {}).get("values_ar") if isinstance((got or {}).get("values_ar"), dict) else {}
             en = (got or {}).get("values_en") if isinstance((got or {}).get("values_en"), dict) else {}
             rendered = value_texts(v["id"], {"values": missing, "values_ar": ar, "values_en": en})

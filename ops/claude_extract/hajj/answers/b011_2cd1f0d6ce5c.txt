@@ -1,0 +1,42 @@
+{"answers": [
+{"id": "0efa63a9e64c888b", "answer": {"verdicts": [
+{"id": "qawl:hajj.b275hajj.waqt_tawaf.other", "agree": true, "condition_supported": true, "why": "يجيز الطواف بعد الصبح والعصر وينسبه إلى عمر وأبي سعيد."},
+{"id": "qawl:hajj.b275hajj.waqt_tawaf.other.2", "agree": true, "condition_supported": true, "why": "يمنعه وقت الطلوع والغروب وينسبه إلى عمر وأبي سعيد."},
+{"id": "qawl:hajj.b275hajj.waqt_tawaf.maliki", "agree": false, "condition_supported": false, "why": "المقتطف لا يذكر الحكم ولا الوقت، وإنما يقول فقط «وبه قال مالك»."},
+{"id": "qawl:hajj.b275hajj.waqt_tawaf.maliki.2", "agree": false, "condition_supported": false, "why": "المقتطف لا يذكر المنع ولا وقت الطلوع والغروب."},
+{"id": "qawl:hajj.b275hajj.waqt_tawaf.other.3", "agree": true, "condition_supported": true, "why": "ذكر الكراهة بعد الصبح والعصر ونسبها إلى سعيد بن جبير ومجاهد."},
+{"id": "qawl:hajj.b275hajj.waqt_tawaf.other.4", "agree": true, "condition_supported": true, "why": "ذكر المنع عند الطلوع والغروب ونسبه إلى سعيد بن جبير ومجاهد."},
+{"id": "qawl:hajj.b275hajj.waqt_tawaf.shafii", "agree": true, "condition_supported": null, "why": "ذكر إباحة الطواف في هذه الأوقات كلها ونسبها إلى الشافعي، ولا قيد في القول."}
+]}},
+{"id": "7a78cacd9a0afdf0", "answer": {"verdicts": [
+{"id": "qawl:hajj.b275hajj.tawaf_bighayr_tahara.maliki", "agree": true, "condition_supported": true, "why": "قال مالك: لا يجزئ طواف بغير طهارة، عمداً أو سهواً."},
+{"id": "qawl:hajj.b275hajj.tawaf_bighayr_tahara.shafii", "agree": true, "condition_supported": true, "why": "قال الشافعي: لا يجزئ طواف بغير طهارة، عمداً أو سهواً."},
+{"id": "qawl:hajj.b275hajj.tawaf_bighayr_tahara.hanafi", "agree": true, "condition_supported": true, "why": "قال أبو حنيفة: يجزئ ويستحب الإعادة وعليه دم؛ وهو في الطواف بغير طهارة."},
+{"id": "qawl:hajj.b275hajj.tawaf_bighayr_tahara.other", "agree": true, "condition_supported": true, "why": "قال أبو ثور: يجزئ إن كان لا يعلم بحدثه."},
+{"id": "qawl:hajj.b275hajj.tawaf_bighayr_tahara.other.2", "agree": true, "condition_supported": true, "why": "قال أبو ثور: لا يجزئ إن كان يعلم بحدثه."}
+]}},
+{"id": "6ae81f995cba96df", "answer": {"agree": false, "condition_supported": false, "why": "المقتطف لا يسمّي طواف الإفاضة ولا ينسب الحكم إلى قائل أو إلى مسألة الفوات، فهو مجرد استشهاد بالآية وبأن الدم لا يجزئ عنه."}},
+{"id": "01a45e427ba12465", "answer": {"verdicts": [
+{"id": "qawl:hajj.b277hajj.qudum_wada_for_ifada.other", "agree": true, "condition_supported": true, "why": "جمهورهم على أن طواف القدوم لا يجزئ عن الإفاضة."},
+{"id": "qawl:hajj.b277hajj.qudum_wada_for_ifada.maliki", "agree": true, "condition_supported": true, "why": "طائفة من أصحاب مالك قالت إن طواف القدوم يجزئ عن الإفاضة."},
+{"id": "qawl:hajj.b277hajj.qudum_wada_for_ifada.other.2", "agree": true, "condition_supported": true, "why": "جمهور العلماء على أن طواف الوداع يجزئ عن الإفاضة إن لم يكن طاف الإفاضة."}
+]}},
+{"id": "03d11c9aa0e22d8e", "answer": {"agree": true, "condition_supported": true, "why": "حكى الإجماع على أن طواف القدوم والوداع من سنة الحاج إلا لخائف فوات الحج، وهذا هو القيد."}},
+{"id": "b04a23e53ec9090d", "answer": {"agree": true, "condition_supported": false, "why": "استحب جماعة الرمل في أشواط الإفاضة الثلاثة لمن عرض له «هذا»، والمقتطف لا يذكر خوف فوات الحج."}},
+{"id": "8dda5629d2367492", "answer": {"verdicts": [
+{"id": "qawl:hajj.b277hajj.tawaf_by_nusk.other", "agree": true, "condition_supported": true, "why": "أجمعوا على أن المكي ليس عليه إلا طواف الإفاضة."},
+{"id": "qawl:hajj.b277hajj.tawaf_by_nusk.other.2", "agree": true, "condition_supported": true, "why": "أجمعوا على أن المعتمر ليس عليه إلا طواف القدوم."},
+{"id": "qawl:hajj.b277hajj.tawaf_by_nusk.other.3", "agree": true, "condition_supported": true, "why": "أجمعوا على أن المتمتع عليه طوافان، أحدهما للعمرة."},
+{"id": "qawl:hajj.b277hajj.tawaf_by_nusk.other.4", "agree": true, "condition_supported": true, "why": "المفرد للحج ليس عليه إلا طواف واحد."}
+]}},
+{"id": "c98ed120055361c1", "answer": {"verdicts": [
+{"id": "qawl:hajj.b277hajj.qarin_tawaf_sai.maliki", "agree": true, "condition_supported": true, "why": "قال مالك: يجزئ القارن طواف واحد وسعي واحد."},
+{"id": "qawl:hajj.b277hajj.qarin_tawaf_sai.shafii", "agree": true, "condition_supported": true, "why": "قال الشافعي: يجزئ القارن طواف واحد وسعي واحد."},
+{"id": "qawl:hajj.b277hajj.qarin_tawaf_sai.hanbali", "agree": true, "condition_supported": true, "why": "قال أحمد: يجزئ القارن طواف واحد وسعي واحد."},
+{"id": "qawl:hajj.b277hajj.qarin_tawaf_sai.other", "agree": true, "condition_supported": true, "why": "قال أبو ثور: يجزئ القارن طواف واحد وسعي واحد."},
+{"id": "qawl:hajj.b277hajj.qarin_tawaf_sai.other.2", "agree": true, "condition_supported": true, "why": "قال الثوري: على القارن طوافان وسعيان."},
+{"id": "qawl:hajj.b277hajj.qarin_tawaf_sai.other.3", "agree": true, "condition_supported": true, "why": "قال الأوزاعي: على القارن طوافان وسعيان."},
+{"id": "qawl:hajj.b277hajj.qarin_tawaf_sai.hanafi", "agree": true, "condition_supported": true, "why": "قال أبو حنيفة: على القارن طوافان وسعيان."},
+{"id": "qawl:hajj.b277hajj.qarin_tawaf_sai.other.4", "agree": true, "condition_supported": true, "why": "قال ابن أبي ليلى: على القارن طوافان وسعيان."}
+]}}
+]}

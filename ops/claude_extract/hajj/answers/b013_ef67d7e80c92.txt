@@ -1,0 +1,32 @@
+{"answers": [
+{"id":"77444babe5ee6b7f","answer":{"verdicts":[
+{"id":"qawl:hajj.b279hajj.arafa_adhan_timing.maliki","agree":true,"condition_supported":true,"why":"ينسب إلى مالك أن المؤذن يؤذن والإمام يخطب."},
+{"id":"qawl:hajj.b279hajj.arafa_adhan_timing.shafii","agree":true,"condition_supported":true,"why":"ينسب إلى الشافعي الأذان إذا أخذ الإمام في الخطبة الثانية."},
+{"id":"qawl:hajj.b279hajj.arafa_adhan_timing.hanafi","agree":true,"condition_supported":true,"why":"ينسب إلى أبي حنيفة الأذان إذا صعد الإمام المنبر."}
+]}},
+{"id":"ad597f0cae3ac34a","answer":{"verdicts":[
+{"id":"qawl:hajj.b279hajj.arafa_adhan_iqama_count.maliki","agree":true,"condition_supported":true,"why":"نصّ على الجمع بأذانين وإقامتين."},
+{"id":"qawl:hajj.b279hajj.arafa_adhan_iqama_count.shafii","agree":true,"condition_supported":true,"why":"الشافعي مذكور فيمن يقول بأذان واحد وإقامتين."},
+{"id":"qawl:hajj.b279hajj.arafa_adhan_iqama_count.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة مذكور فيمن يقول بأذان واحد وإقامتين."},
+{"id":"qawl:hajj.b279hajj.arafa_adhan_iqama_count.hanbali","agree":true,"condition_supported":true,"why":"روي عن أحمد الجمع بإقامتين؛ ولفظ «فقط» لم يرد صراحةً لكن المعنى قائم."}
+]}},
+{"id":"62ddc133aa890e32","answer":{"agree":true,"condition_supported":true,"why":"لا خلاف بين العلماء أن صلاة الإمام جائزة إن لم يخطب، والمقتطف يذكر ترك الخطبة."}},
+{"id":"4d9da3affeff2fd8","answer":{"agree":true,"condition_supported":false,"why":"الإجماع على أن القراءة سرّ في «هذه الصلاة»، لكن المقتطف لا يذكر عرفة."}},
+{"id":"670fb2f6a4f3a581","answer":{"agree":true,"condition_supported":true,"why":"لا خلاف أنه يصلى وراء السلطان برًّا كان أو فاجرًا أو مبتدعًا."}},
+{"id":"5761e2f2b5197238","answer":{"verdicts":[
+{"id":"qawl:hajj.b281hajj.qasr_ahl_mawadi_mina_arafa.maliki","agree":false,"condition_supported":null,"why":"المقتطف حجة مالك (أنه لم ير أن أحدًا أتم معه) ولا يصرّح بحكم الندب."},
+{"id":"qawl:hajj.b281hajj.qasr_ahl_mawadi_mina_arafa.other","agree":true,"condition_supported":true,"why":"الثوري مذكور فيمن قال لا يجوز القصر لأهل تلك المواضع."},
+{"id":"qawl:hajj.b281hajj.qasr_ahl_mawadi_mina_arafa.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة مذكور بنفس القول والقيد."},
+{"id":"qawl:hajj.b281hajj.qasr_ahl_mawadi_mina_arafa.shafii","agree":true,"condition_supported":true,"why":"الشافعي مذكور بنفس القول والقيد."},
+{"id":"qawl:hajj.b281hajj.qasr_ahl_mawadi_mina_arafa.other.2","agree":true,"condition_supported":true,"why":"أبو ثور مذكور بنفس القول والقيد."},
+{"id":"qawl:hajj.b281hajj.qasr_ahl_mawadi_mina_arafa.zahiri","agree":true,"condition_supported":true,"why":"داود مذكور بنفس القول والقيد."}
+]}},
+{"id":"e542dfbb236f82d3","answer":{"verdicts":[
+{"id":"qawl:hajj.b281hajj.jumua_arafa_mina.maliki","agree":true,"condition_supported":true,"why":"لا تجب إلا أن يكون الإمام من أهل عرفة؛ فالاستثناء يثبت الوجوب بهذا القيد."},
+{"id":"qawl:hajj.b281hajj.jumua_arafa_mina.shafii","agree":false,"condition_supported":false,"why":"المقتطف لا يسمّي الشافعي، ويذكر شرط أربعين من أهل عرفة دون كون الإمام منهم."},
+{"id":"qawl:hajj.b281hajj.jumua_arafa_mina.hanafi","agree":true,"condition_supported":true,"why":"إذا كان أمير الحج ممن لا يقصر صلى بهم الجمعة، وهو القيد المذكور."},
+{"id":"qawl:hajj.b281hajj.jumua_arafa_mina.hanbali","agree":true,"condition_supported":true,"why":"ينسب إلى أحمد الجمعة إذا كان والي مكة يجمّع."},
+{"id":"qawl:hajj.b281hajj.jumua_arafa_mina.other","agree":true,"condition_supported":true,"why":"«وبه قال أبو ثور» يلحقه بقول أحمد بقيده."}
+]}},
+{"id":"521b0de0e0e3f098","answer":{"agree":true,"condition_supported":true,"why":"أجمعوا أن من وقف قبل الزوال وأفاض قبله لا يعتد بوقوفه، والقيد مذكور نصًّا."}}
+]}

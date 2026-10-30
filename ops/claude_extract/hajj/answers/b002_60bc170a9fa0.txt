@@ -1,0 +1,31 @@
+{"answers":[
+{"id":"c70ac6056b8f9999","answer":{"agree":true,"condition_supported":true,"why":"النص ينفي الخلاف في أن الاستطاعة بالبدن والمال مع الأمن من شروط الحج، وهو يذكر القيد نفسه."}},
+{"id":"40427955794c67c5","answer":{"verdicts":[
+{"id":"qawl:hajj.b259hajj.ijara_nafs_fi_hajj.maliki","agree":true,"condition_supported":null,"why":"«فكره ذلك مالك» تنسب الكراهة إلى مالك صراحة، ولا قيد مع القول."},
+{"id":"qawl:hajj.b259hajj.ijara_nafs_fi_hajj.maliki.2","agree":true,"condition_supported":true,"why":"«قالا ان وقع ذلك جاز» تنسب الجواز إلى مالك بقيد الوقوع."},
+{"id":"qawl:hajj.b259hajj.ijara_nafs_fi_hajj.shafii","agree":true,"condition_supported":null,"why":"«فكره ذلك مالك والشافعي» تنسب الكراهة إلى الشافعي صراحة، ولا قيد مع القول."},
+{"id":"qawl:hajj.b259hajj.ijara_nafs_fi_hajj.shafii.2","agree":true,"condition_supported":true,"why":"«قالا ان وقع ذلك جاز» تنسب الجواز إلى الشافعي بقيد الوقوع."},
+{"id":"qawl:hajj.b259hajj.ijara_nafs_fi_hajj.hanafi","agree":true,"condition_supported":null,"why":"«لم يجز ذلك أبو حنيفة» تنسب عدم الجواز إلى أبي حنيفة صراحة، ولا قيد مع القول."}]}},
+{"id":"baee0979530d8b88","answer":{"verdicts":[
+{"id":"qawl:hajj.b259hajj.hajj_obligation_on_slave.other","agree":false,"condition_supported":true,"why":"النص ينسب إلى الجمهور نفي اللزوم قبل العتق، أما الوجوب بعده فلا يقوله النص صراحة. وذكر العتق فيه مذكور."},
+{"id":"qawl:hajj.b259hajj.hajj_obligation_on_slave.zahiri","agree":true,"condition_supported":null,"why":"«وأوجبه عليه بعض أهل الظاهر» تنسب الإيجاب إلى بعض الظاهرية صراحة، ولا قيد مع القول."}]}},
+{"id":"7fced85e68ed8de4","answer":{"verdicts":[
+{"id":"qawl:hajj.b259hajj.hajj_fawr_or_tarakhi.maliki","agree":true,"condition_supported":true,"why":"النص ينسب إلى المتأخرين من أصحاب مالك أنها على التراخي، أي جواز التأخير."},
+{"id":"qawl:hajj.b259hajj.hajj_fawr_or_tarakhi.maliki.2","agree":true,"condition_supported":true,"why":"«انها على الفور قال البغداديون من أصحابه» تنسب الفورية، أي عدم التأخير، إليهم."},
+{"id":"qawl:hajj.b259hajj.hajj_fawr_or_tarakhi.hanafi","agree":true,"condition_supported":true,"why":"النص يقول إن المختار عند أبي حنيفة وأصحابه أنه على الفور."},
+{"id":"qawl:hajj.b259hajj.hajj_fawr_or_tarakhi.shafii","agree":true,"condition_supported":true,"why":"«وقال الشافعي هو على التوسعة» تنسب التوسعة، أي جواز التأخير، إلى الشافعي."}]}},
+{"id":"fe62023b9bbb678d","answer":{"agree":true,"type_ok":true,"why":"«فمن غلب عموم الأمر» يبيّن أن مأخذ الخلاف في هذه المسألة هو تغليب عموم الأمر على المخصِّص، وهذا من العموم والخصوص."}},
+{"id":"744cdedfc1c0e8d5","answer":{"verdicts":[
+{"id":"qawl:hajj.b259hajj.woman_mahram_condition.maliki","agree":true,"condition_supported":true,"why":"مالك لا يشترط المحرم، وتخرج المرأة إذا وجدت رفقة مأمونة."},
+{"id":"qawl:hajj.b259hajj.woman_mahram_condition.shafii","agree":true,"condition_supported":true,"why":"الشافعي مقرون بمالك في عدم اشتراط المحرم، وتخرج المرأة إذا وجدت رفقة مأمونة."},
+{"id":"qawl:hajj.b259hajj.woman_mahram_condition.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة يشترط وجود ذي المحرم ومطاوعته لها في الوجوب."},
+{"id":"qawl:hajj.b259hajj.woman_mahram_condition.hanbali","agree":true,"condition_supported":true,"why":"أحمد مذكور مع أبي حنيفة في اشتراط وجود ذي المحرم ومطاوعته لها."}]}},
+{"id":"072dc9e6bd46c8d5","answer":{"verdicts":[
+{"id":"qawl:hajj.b259hajj.umra_ruling.shafii","agree":true,"condition_supported":null,"why":"النص يقول إن الوجوب قول الشافعي، ولا قيد مع القول."},
+{"id":"qawl:hajj.b259hajj.umra_ruling.hanbali","agree":true,"condition_supported":null,"why":"النص يقول إن الوجوب قول أحمد، ولا قيد مع القول."},
+{"id":"qawl:hajj.b259hajj.umra_ruling.other","agree":false,"condition_supported":null,"why":"المقتطف لا يذكر الحكم، وضمير «وهو» يعود إلى ما قبله ولا يظهر في النص."},
+{"id":"qawl:hajj.b259hajj.umra_ruling.maliki","agree":true,"condition_supported":null,"why":"«وقال مالك وجماعة هي سنة» تنسب السنية إلى مالك، وهي المندوب."},
+{"id":"qawl:hajj.b259hajj.umra_ruling.hanafi","agree":true,"condition_supported":null,"why":"«وقال أبو حنيفة هي تطوع» تنسب التطوع إلى أبي حنيفة، وهو المندوب."},
+{"id":"qawl:hajj.b259hajj.umra_ruling.zahiri","agree":true,"condition_supported":null,"why":"«وبه قال أبو ثور وداود» تجعل داود قائلاً بأنها تطوع."}]}},
+{"id":"184407bff511daec","answer":{"agree":true,"condition_supported":null,"why":"العلماء مجمعون على أن ميقات أهل المدينة ذو الحليفة، وهذا يدل على الثبوت. ولا قيد مع القول."}}
+]}

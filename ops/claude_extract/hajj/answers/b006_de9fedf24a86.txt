@@ -1,0 +1,29 @@
+{"answers": [
+{"id":"d3e1dad0f204e835","answer":{"agree":true,"condition_supported":true,"why":"النص صريح في إجماع المسلمين على تحريم وطء النساء على الحاج، وفيه «من حين يحرم» وهو قيد الإحرام."}},
+{"id":"9759c1bfd1426d09","answer":{"verdicts":[
+{"id":"qawl:hajj.b265hajj.washing_head_in_ihram.other","agree":true,"condition_supported":null,"why":"«قال الجمهور لا بأس بغسله رأسه» نسبة صريحة إلى الجمهور بالجواز، ولا قيد."},
+{"id":"qawl:hajj.b265hajj.washing_head_in_ihram.maliki","agree":true,"condition_supported":false,"why":"«وقال مالك بكراهية ذلك» نسبة صريحة بالكراهة، لكن المقتطف لا يذكر الجنابة ولا عدمها."}]}},
+{"id":"146ca748b633daab","answer":{"verdicts":[
+{"id":"qawl:hajj.b265hajj.khitmi_wash_fidya.maliki","agree":true,"condition_supported":false,"why":"«قال مالك ... إن فعل ذلك افتدى» يدل على وجوب الفدية، لكن المقتطف لا يذكر الخطمي."},
+{"id":"qawl:hajj.b265hajj.khitmi_wash_fidya.hanafi","agree":true,"condition_supported":false,"why":"أبو حنيفة مقرون بمالك في «افتدى» فالحكم وجوب الفدية، والخطمي غير مذكور."},
+{"id":"qawl:hajj.b265hajj.khitmi_wash_fidya.other","agree":true,"condition_supported":false,"why":"«قال أبو ثور وغيره لا شئ عليه» يدل على انتفاء الفدية، والخطمي غير مذكور."}]}},
+{"id":"227e52daca18a0e6","answer":{"verdicts":[
+{"id":"qawl:hajj.b265hajj.hammam_in_ihram.maliki","agree":true,"condition_supported":true,"why":"«كان مالك يكره ذلك» نسبة صريحة بالكراهة، وقوله «من دخله» يشير إلى دخول الحمام."},
+{"id":"qawl:hajj.b265hajj.hammam_in_ihram.hanafi","agree":true,"condition_supported":false,"why":"«قال أبو حنيفة ... لا بأس بذلك» يدل على الجواز، لكن الحمام غير مذكور، والمقتطف يقول «ذلك» فقط."},
+{"id":"qawl:hajj.b265hajj.hammam_in_ihram.shafii","agree":true,"condition_supported":false,"why":"الشافعي مذكور مع القائلين «لا بأس بذلك»، والحمام غير مذكور."},
+{"id":"qawl:hajj.b265hajj.hammam_in_ihram.zahiri","agree":true,"condition_supported":false,"why":"داود مذكور مع القائلين «لا بأس بذلك»، والحمام غير مذكور."},
+{"id":"qawl:hajj.b265hajj.hammam_in_ihram.other","agree":true,"condition_supported":false,"why":"الثوري مذكور مع القائلين «لا بأس بذلك»، والحمام غير مذكور."}]}},
+{"id":"d9e09e283adfbb6f","answer":{"agree":true,"type_ok":true,"why":"المقتطف يصرّح بأن سبب الاختلاف «تعارض الآثار في ذلك»، أي في المسألة المبحوثة، وهذا تعارض أدلة."}},
+{"id":"dbcf9b1c61301993","answer":{"verdicts":[
+{"id":"qawl:hajj.b265hajj.eating_game_hunted_by_halal.hanafi","agree":true,"condition_supported":null,"why":"«يجوز له أكله على الإطلاق وبه قال أبو حنيفة» نسبة صريحة بالجواز، ولا قيد."},
+{"id":"qawl:hajj.b265hajj.eating_game_hunted_by_halal.other","agree":false,"condition_supported":null,"why":"المقتطف يذكر ابن عباس وعلي وعمر ولا يذكر الثوري، فالنسبة إليه غير مدعومة."},
+{"id":"qawl:hajj.b265hajj.eating_game_hunted_by_halal.maliki","agree":true,"condition_supported":true,"why":"«قال مالك ما لم يصد من أجل المحرم ... فهو حلال» يدل على الجواز، والقيد مذكور."},
+{"id":"qawl:hajj.b265hajj.eating_game_hunted_by_halal.maliki.2","agree":true,"condition_supported":true,"why":"«وما صيد من أجل محرم فهو حرام على المحرم» يدل على التحريم، والقيد مذكور."}]}},
+{"id":"632e331b4c5be51c","answer":{"verdicts":[
+{"id":"qawl:hajj.b267hajj.mudtarr_muhrim_carrion_or_game.maliki","agree":true,"condition_supported":true,"why":"مالك مذكور فيمن يأكل الميتة ولحم الخنزير «دون الصيد»، أي لا يصيد، وذُكر الصيد."},
+{"id":"qawl:hajj.b267hajj.mudtarr_muhrim_carrion_or_game.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة مذكور مع القائلين بأكل الميتة دون الصيد، وذُكر الصيد."},
+{"id":"qawl:hajj.b267hajj.mudtarr_muhrim_carrion_or_game.other","agree":true,"condition_supported":true,"why":"الثوري مذكور مع القائلين بأكل الميتة دون الصيد، وذُكر الصيد."},
+{"id":"qawl:hajj.b267hajj.mudtarr_muhrim_carrion_or_game.other.2","agree":true,"condition_supported":true,"why":"زفر مذكور مع القائلين بأكل الميتة دون الصيد، وذُكر الصيد."},
+{"id":"qawl:hajj.b267hajj.mudtarr_muhrim_carrion_or_game.other.3","agree":true,"condition_supported":true,"why":"«وقال أبو يوسف يصيد ويأكل وعليه الجزاء» يدل على الجواز مع الجزاء، والصيد مذكور."}]}},
+{"id":"947653976100d53b","answer":{"agree":true,"type_ok":true,"why":"المقتطف يصرّح بأن سبب الاختلاف «اختلاف الآثار في ذلك»، أي في المسألة المبحوثة، وهذا تعارض أدلة."}}
+]}

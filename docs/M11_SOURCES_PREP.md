@@ -64,6 +64,20 @@ gh workflow run factory-daily.yml --ref main -f step=extract -f pack=hajj -f sou
 ```
 عدّادُ `chain` تقديرٌ لعدد الأشواط اللازمة، وهو سقفٌ لا وعد: يُكتب في الشوط الواحد نحو قطعتين إلى ثلاث (D-206)، والسلسلةُ تقف وحدها حين يقول `books next` إنّه لم يبقَ شيء. ⛔ ولا تُطلَق سلسلتان معاً في مجموعة التزامن `main` نفسها.
 
+### (ج) الاستخراجُ بوكلاء الجلسة بلا مفتاح (D-266 · بقرار المالك)
+```bash
+cd factory
+export FIQHLAB_EXTRACTOR=file:claude-session          # للحزمتين sawm وhajj وحدهما
+X="python -m fiqhlab_factory.extract sawm src:bidayat-al-mujtahid 'كتاب الصيام' 2 --scope=siyam --leaves=200-225"
+eval $X                                                   # الجولة 1: حالاتُ الاستخراج تنتظر
+python -m fiqhlab_factory.session_extract export sawm    # دفعاتٌ في ops/claude_extract/sawm/batches/
+python -m fiqhlab_factory.session_extract agents sawm --jobs 4 --work "$TMPDIR/agents"   # وكيلٌ claude -p لكلّ دفعة، خارج المستودع
+python -m fiqhlab_factory.session_extract import sawm    # يتحقّق ويحفظ الأجوبةَ الخامّ ببصماتها
+eval $X                                                   # الجولة 2: حالاتُ التحقّق تنتظر (وكلاءُ آخرون)
+# … export ثم agents ثم import ثم eval $X، حتى «تبقّى … 0 قطعة» (status يقول ما بقي)
+```
+ثم الخطواتُ الحتميّة أعلاه (`repair values` لا يطلب مفتاحاً إن لم ينقص شيء). وما يولد R0 يُحسم بورقةٍ عمياء (`adjudicate export`) ولجنةٍ ثلاثيّة (`judge_A/B/C`)، و`ingest` يرفض غيرَها لحزمةٍ موسومة. والشحنُ بالتعداد الشامل المكتمل وحده.
+
 ## ٤) ما جُرّب في هذه الجلسة (والمزوّدُ الملفّيّ لا يصلح للاستخراج: D-237 وP-017)
 - `python -m fiqhlab_factory.extract sawm src:bidayat-al-mujtahid 'كتاب الصيام' 2 --scope=siyam --leaves=200-201` (قطعةٌ واحدة) ⇐ `llm.Exhausted: لا مفاتيحَ لأيّ مزوّدٍ من: gemini`. توقّف قبل أيّ نداءٍ وقبل كتابة أيّ ملفّ، فالاستخراجُ يحتاج مفتاح نموذج. سُجّل ذلك في `.claude/blocked.md`.
 - `books check` و`books plan m11` و`books next` للنطاقات الثلاثة كلُّها خضراء، وأعدادُ القطع الباقية: 13 و3 و26.

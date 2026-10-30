@@ -1,0 +1,29 @@
+{"answers": [
+{"id": "60d79b033be8d127", "answer": {"verdicts": [
+{"id": "qawl:hajj.b291hajj.hakam_huwa_qatil_sayd.other", "agree": true, "condition_supported": true, "why": "يصرّح بجواز الحكم ممن فيه الشرط سواء كان قاتل الصيد أو غيره."},
+{"id": "qawl:hajj.b291hajj.hakam_huwa_qatil_sayd.other.2", "agree": false, "condition_supported": false, "why": "المقتطف تعليلٌ عام (المحكوم عليه لا يحكم على نفسه) ولا يذكر قاتل الصيد ولا يصرّح بالمنع."}
+]}},
+{"id": "1aba4447eed29f13", "answer": {"agree": true, "type_ok": true, "why": "يصرّح بأن سبب الخلاف الإطلاق، إذ لم يُشترط موضع للإطعام."}},
+{"id": "2faed6b12d9c52ce", "answer": {"verdicts": [
+{"id": "qawl:hajj.b291hajj.mawdi_it_am_jaza.other", "agree": true, "condition_supported": false, "why": "ينص على حصر الإطعام في مساكين مكة، فيمنع غيرهم، لكنه لا يذكر نصاً «الإطعام في غير مكة»."},
+{"id": "qawl:hajj.b291hajj.mawdi_it_am_jaza.other.2", "agree": true, "condition_supported": null, "why": "يصرّح بأن من أخذ بظاهر الإطلاق قال يطعم حيث شاء، وهو الجواز بلا قيد."}
+]}},
+{"id": "8e11706bacea4f60", "answer": {"agree": true, "condition_supported": true, "why": "ينسب إلى أهل الظاهر نفي قياس قتل الصيد في الحرم على المحرم، فيدل على انتفاء الكفارة عندهم. وهو يذكر الصيد في الحرم مقابل المحرم، لكن لفظ «حلال» ضمني."}},
+{"id": "65c285735d936335", "answer": {"agree": true, "condition_supported": true, "why": "ينص على اتفاقهم على أنه إن أكل أثم، فالقيد (الأكل) مذكور."}},
+{"id": "1e95bbd56e1a3c67", "answer": {"verdicts": [
+{"id": "qawl:hajj.b291hajj.mithl_arnab_yarbu.other", "agree": false, "condition_supported": null, "why": "المقتطف لا يسمّي عمر ولا يذكر حكماً بالجواز، بل يحكي قضاءً بأمثال محددة."},
+{"id": "qawl:hajj.b291hajj.mithl_arnab_yarbu.maliki", "agree": true, "condition_supported": true, "why": "ينسب إلى مالك أن الأرنب واليربوع لا يقومان إلا بما يجوز هدياً وأضحية، وهو القيد المذكور."}
+]}},
+{"id": "270caaafb6016c83", "answer": {"verdicts": [
+{"id": "qawl:hajj.b291hajj.jaza_sighar_sayd.maliki", "agree": false, "condition_supported": true, "why": "يقول إن في صغار الصيد مثل ما في كباره، ولا يصرّح بمنع الفداء بالمثل من صغار النعم. وذُكر الصغار."},
+{"id": "qawl:hajj.b291hajj.jaza_sighar_sayd.shafii", "agree": true, "condition_supported": true, "why": "يصرّح بأن الشافعي يفدي صغار الصيد بصغار النعم، وهذا هو القيد."}
+]}},
+{"id": "718881fdab68d0c6", "answer": {"verdicts": [
+{"id": "qawl:hajj.b291hajj.jaza_hamam.maliki", "agree": true, "condition_supported": true, "why": "ينص على الشاة في حمام مكة عند مالك."},
+{"id": "qawl:hajj.b291hajj.jaza_hamam.maliki.2", "agree": true, "condition_supported": true, "why": "ينص على الحكومة في حمام الحل عند مالك، وهو واجب."},
+{"id": "qawl:hajj.b291hajj.jaza_hamam.other", "agree": true, "condition_supported": true, "why": "يحكي اختلاف قول ابن القاسم في حمام الحرم غير مكة بين شاة وحكومة، وكلاهما واجب."},
+{"id": "qawl:hajj.b291hajj.jaza_hamam.shafii", "agree": true, "condition_supported": true, "why": "عند الشافعي في كل حمام شاة، ويقابله حمام سوى الحرم، فيشمل مكة وغيرها من الحرم."},
+{"id": "qawl:hajj.b291hajj.jaza_hamam.shafii.2", "agree": true, "condition_supported": true, "why": "يوجب القيمة في حمام سوى الحرم، أي الحل."},
+{"id": "qawl:hajj.b291hajj.jaza_hamam.zahiri", "agree": true, "condition_supported": null, "why": "ينسب إلى داود إيجاب الشاة في الحمام استثناءً مما لا مثل له."}
+]}}
+]}

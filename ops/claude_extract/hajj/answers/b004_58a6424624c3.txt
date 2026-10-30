@@ -1,0 +1,39 @@
+{"answers": [
+{"id": "9ee596132496b19d", "answer": {"verdicts": [
+{"id": "qawl:hajj.b263hajj.umra_repeat_in_year.maliki", "agree": true, "condition_supported": true, "why": "يستحب عمرة في كل سنة: ندب، والقيد عمرة واحدة في السنة مذكور"},
+{"id": "qawl:hajj.b263hajj.umra_repeat_in_year.maliki.2", "agree": true, "condition_supported": true, "why": "يكره وقوع عمرتين وثلاثا في السنة الواحدة"},
+{"id": "qawl:hajj.b263hajj.umra_repeat_in_year.shafii", "agree": true, "condition_supported": false, "why": "لا كراهية في ذلك نفي للكراهة، لكن المقتطف لا يذكر عمرتين فأكثر، وإنما يحيل عليه بـ«ذلك»"},
+{"id": "qawl:hajj.b263hajj.umra_repeat_in_year.hanafi", "agree": true, "condition_supported": false, "why": "لا كراهية في ذلك نفي للكراهة، لكن المقتطف لا يذكر عمرتين فأكثر"}
+]}},
+{"id": "882f4afe02272916", "answer": {"verdicts": [
+{"id": "qawl:hajj.b263hajj.muhrim_sewn_garments.other", "agree": true, "condition_supported": false, "why": "لا يلبس المحرم قميصا ومخيط الثياب: منع، لكن المقتطف لا يذكر الرجل ولا يقيده به"},
+{"id": "qawl:hajj.b263hajj.muhrim_sewn_garments.other.2", "agree": true, "condition_supported": true, "why": "لا بأس للمرأة بلبس القميص والدرع والسراويل والخفاف والخمر: جواز، والقيد المرأة مذكور"}
+]}},
+{"id": "05b368089f80327a", "answer": {"verdicts": [
+{"id": "qawl:hajj.b263hajj.sirwal_no_izar.maliki", "agree": true, "condition_supported": false, "why": "لا يجوزه لباس السراويل وان لبسها افتدى: منع، لكن لا ذكر لعدم وجود الإزار"},
+{"id": "qawl:hajj.b263hajj.sirwal_no_izar.hanafi", "agree": true, "condition_supported": false, "why": "منع لباس السراويل منسوب لأبي حنيفة، لكن لا ذكر لعدم وجود الإزار"},
+{"id": "qawl:hajj.b263hajj.sirwal_no_izar.shafii", "agree": true, "condition_supported": true, "why": "لا شئ عليه إذ لم يجد إزارا، وقد ذُكر الشافعي"},
+{"id": "qawl:hajj.b263hajj.sirwal_no_izar.other", "agree": true, "condition_supported": true, "why": "الثوري مذكور مع الشافعي، والقيد إذ لم يجد إزارا مذكور"},
+{"id": "qawl:hajj.b263hajj.sirwal_no_izar.hanbali", "agree": true, "condition_supported": true, "why": "أحمد مذكور، والقيد إذ لم يجد إزارا مذكور"},
+{"id": "qawl:hajj.b263hajj.sirwal_no_izar.other.2", "agree": true, "condition_supported": true, "why": "أبو ثور مذكور، والقيد إذ لم يجد إزارا مذكور"},
+{"id": "qawl:hajj.b263hajj.sirwal_no_izar.zahiri", "agree": true, "condition_supported": true, "why": "داود مذكور، والقيد إذ لم يجد إزارا مذكور"}
+]}},
+{"id": "556fd0c2b64e7693", "answer": {"agree": true, "type_ok": true, "why": "الأخذ بمطلق حديث ابن عباس تعليل لقول من أجاز لبس الخفين غير مقطوعين، وهو من باب الإطلاق والتقييد"}},
+{"id": "d8b795a6c3683ba4", "answer": {"verdicts": [
+{"id": "qawl:hajj.b263hajj.khuffayn_no_nalayn.other", "agree": true, "condition_supported": true, "why": "جمهور العلماء على إجازة لباس الخفين مقطوعين لمن لم يجد النعلين"},
+{"id": "qawl:hajj.b263hajj.khuffayn_no_nalayn.hanbali", "agree": true, "condition_supported": true, "why": "قال أحمد: يجوز لمن لم يجد النعلين لبس الخفين غير مقطوعين"}
+]}},
+{"id": "3bdb7adf14114a96", "answer": {"verdicts": [
+{"id": "qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.maliki", "agree": true, "condition_supported": false, "why": "قال مالك عليه الفدية، لكن المقتطف لا يذكر وجود النعلين ولا لبس الخفين مقطوعين"},
+{"id": "qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.other", "agree": true, "condition_supported": false, "why": "وبه قال أبو ثور: الفدية، لكن القيد غير مذكور"},
+{"id": "qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.hanafi", "agree": true, "condition_supported": false, "why": "قال أبو حنيفة لا فدية عليه، لكن القيد غير مذكور"},
+{"id": "qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.shafii", "agree": true, "condition_supported": false, "why": "والقولان عن الشافعي، أي القول بالفدية والقول بنفيها، لكن القيد غير مذكور"},
+{"id": "qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.shafii.2", "agree": true, "condition_supported": false, "why": "والقولان عن الشافعي، ومنهما نفي الفدية، لكن القيد غير مذكور"}
+]}},
+{"id": "182725769bf2b9aa", "answer": {"agree": true, "condition_supported": true, "why": "أجمع العلماء على أن المحرم لا يلبس الثوب المصبوغ بالورس والزعفران: منع، والقيد مذكور"}},
+{"id": "e95af971517a241d", "answer": {"verdicts": [
+{"id": "qawl:hajj.b263hajj.mu_asfar_garment.maliki", "agree": true, "condition_supported": false, "why": "قال مالك ليس به بأس فانه ليس بطيب: جواز، لكن المقتطف لا يذكر المعصفر نصا"},
+{"id": "qawl:hajj.b263hajj.mu_asfar_garment.hanafi", "agree": true, "condition_supported": false, "why": "قال أبو حنيفة هو طيب وفيه الفدية، لكن المقتطف لا يذكر المعصفر نصا"},
+{"id": "qawl:hajj.b263hajj.mu_asfar_garment.other", "agree": true, "condition_supported": false, "why": "الثوري مذكور مع أبي حنيفة في أنه طيب وفيه الفدية، لكن المقتطف لا يذكر المعصفر نصا"}
+]}}
+]}

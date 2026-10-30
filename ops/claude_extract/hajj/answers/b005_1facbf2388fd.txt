@@ -1,0 +1,29 @@
+{"answers": [
+{"id":"c2d01770f2dc6783","answer":{"agree":true,"condition_supported":false,"why":"المقتطف ينقل الإجماع على جواز أن تسدل المرأة ثوبها على وجهها، لكنه لا يذكر قيد السدل الخفيف ولا كونه من فوق الرأس."}},
+{"id":"fa9a9efbe4782584","answer":{"agree":true,"condition_supported":true,"why":"ينقل الإجماع على أن المحرم لا يخمر رأسه، وهذا هو الفعل المذكور في القيد."}},
+{"id":"a876f1bd8ddfe5ef","answer":{"verdicts":[
+{"id":"qawl:hajj.b263hajj.man_cover_face.maliki","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى مالك أن ما فوق الذقن لا يخمره المحرم، والوجه داخل فيه."},
+{"id":"qawl:hajj.b263hajj.man_cover_face.maliki.2","agree":false,"condition_supported":true,"why":"المقتطف لا يسمّي مالكاً، فيه «وروى عنه» فقط، فالنسبة غير صريحة. أما القيد (فعل ذلك ولم ينزعه مكانه) فمذكور."},
+{"id":"qawl:hajj.b263hajj.man_cover_face.shafii","agree":true,"condition_supported":true,"why":"يسمّي الشافعي صراحة ضمن القائلين: يخمر المحرم وجهه."},
+{"id":"qawl:hajj.b263hajj.man_cover_face.other","agree":true,"condition_supported":true,"why":"الثوري مذكور صراحة ضمن القائلين بتخمير الوجه."},
+{"id":"qawl:hajj.b263hajj.man_cover_face.hanbali","agree":true,"condition_supported":true,"why":"أحمد مذكور صراحة ضمن القائلين بتخمير الوجه."},
+{"id":"qawl:hajj.b263hajj.man_cover_face.zahiri","agree":true,"condition_supported":true,"why":"داود مذكور صراحة ضمن القائلين بتخمير الوجه."},
+{"id":"qawl:hajj.b263hajj.man_cover_face.other.2","agree":true,"condition_supported":true,"why":"أبو ثور مذكور صراحة ضمن القائلين بتخمير الوجه."}
+]}},
+{"id":"b2b139535efd674b","answer":{"agree":false,"type_ok":true,"why":"المقتطف يتكلم عن رفع الحديث إلى النبي وتصحيحه عن ابن عمر، ولا يذكر القفازين ولا يصرّح بسبب الخلاف في هذه المسألة. لو صرّح بسبب لكان «ثبوت الخبر» وصفاً صحيحاً له."}},
+{"id":"7062406172b5ebf7","answer":{"verdicts":[
+{"id":"qawl:hajj.b263hajj.woman_gloves.maliki","agree":true,"condition_supported":true,"why":"ينص على أن مالكاً يوجب الفدية إن لبست المرأة القفازين."},
+{"id":"qawl:hajj.b263hajj.woman_gloves.other","agree":true,"condition_supported":false,"why":"ينسب الترخيص إلى الثوري، لكن القيد (لبس المرأة القفازين) لا يُذكر في المقتطف، إذ فيه الضمير «فيه» فقط."}
+]}},
+{"id":"507dd7c3043d447d","answer":{"agree":true,"condition_supported":true,"why":"ينقل الإجماع على تحريم كل الطيب على المحرم بالحج والعمرة في حال إحرامه."}},
+{"id":"5fc38d366b332e1c","answer":{"agree":false,"type_ok":true,"why":"المقتطف يقول «تعارض الآثار في هذا الحكم» دون تعيين المسألة، فلا يصرّح بسبب الخلاف في التطيب قبل الإحرام بعينه. نوع «تعارض الأدلة» يوافق ما يقوله."}},
+{"id":"ce7823cc3712979e","answer":{"verdicts":[
+{"id":"qawl:hajj.b265hajj.tayyib_before_ihram.maliki","agree":true,"condition_supported":false,"why":"مالك مذكور صراحة فيمن كرهه، لكن المقتطف لا يذكر التطيب ولا بقاء الأثر."},
+{"id":"qawl:hajj.b265hajj.tayyib_before_ihram.other","agree":true,"condition_supported":false,"why":"يذكر عمر وعثمان وابن عمر وجماعة من التابعين ضمن القائلين بالكراهة، ولا يذكر القيد."},
+{"id":"qawl:hajj.b265hajj.tayyib_before_ihram.hanafi","agree":true,"condition_supported":false,"why":"أبو حنيفة مذكور صراحة فيمن أجازه، والقيد غير مذكور."},
+{"id":"qawl:hajj.b265hajj.tayyib_before_ihram.shafii","agree":true,"condition_supported":false,"why":"الشافعي مذكور صراحة فيمن أجازه، والقيد غير مذكور."},
+{"id":"qawl:hajj.b265hajj.tayyib_before_ihram.hanbali","agree":true,"condition_supported":false,"why":"أحمد مذكور صراحة فيمن أجازه، والقيد غير مذكور."},
+{"id":"qawl:hajj.b265hajj.tayyib_before_ihram.zahiri","agree":true,"condition_supported":false,"why":"داود مذكور صراحة فيمن أجازه، والقيد غير مذكور."},
+{"id":"qawl:hajj.b265hajj.tayyib_before_ihram.other.2","agree":true,"condition_supported":false,"why":"الثوري مذكور صراحة فيمن أجازه، والقيد غير مذكور."}
+]}}
+]}

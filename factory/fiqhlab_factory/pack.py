@@ -150,6 +150,8 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # التدقيق نفسِه لا يُكتب باليد، ويُعرض للمستخدم في «عن التطبيق» بلا تجميل.
         "audit": audit_tag(pack_id) if not dev else "none",
         **({"khilaf_map": khilaf_sha} if khilaf_sha else {}),
+        # D-266: إفصاحُ عائلة المستخرج — لا يُكتب حرفٌ منه لحزمةٍ بلا الوسم، فبيانُ حزم Gemini كما كان
+        **family_disclosure(pack_id, c),
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                            encoding="utf-8", newline="\n")
@@ -316,6 +318,20 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     وأيُّ دعوى ليست فيها تُبطلها، ولو عادل إسقاطٌ إضافةً في العدد. وورقةٌ بلا مجموعةٍ تُقرأ لا تشهد لشيء.
     """
     from .audit import AUDITS, census_path, census_status   # كسولٌ كما يستورد audit هذا الملفَّ
+    # ⛔ D-266: حزمةٌ فيها دعوى استخرجتها عائلةُ الجلسة لا تكفيها العيّنة: التعدادُ الشامل المكتمل (D-141) وحده.
+    #    وكلُّ حزمةٍ بلا هذا الوسم تمرّ بالبوّابة كما كانت حرفاً.
+    family = family_claims(pack_id, c)
+    if family:
+        audits = log.parent if log else AUDITS
+        if not census_path(pack_id, audits).exists():
+            return [f"{pack_id}: {len(family)} دعوى استخرجتها عائلةُ {family[0]['extractor_family']} — لا تُشحن إلا بتعدادٍ "
+                    f"شاملٍ مكتمل بمزوّرات (D-266 · D-141)، ولم يُبدأ: python -m fiqhlab_factory.audit_visual census {pack_id}"]
+        cs = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)], audits)
+        if cs["complete"]:
+            return []
+        return [f"{pack_id}: التعدادُ الشامل ({cs['sheet']}) لم يكتمل وفي الحزمة دعاوى عائلة الجلسة — موثوقٌ صحيح "
+                f"{cs['correct']} من {cs['population']} · خطأ {cs['wrong']} · مشتبه {cs['unclear']} · "
+                f"بلا حكمٍ موثوق {cs['unjudged']} (D-266 · D-141)"]
     out = _sample_gate(pack_id, c, log)
     if not out:
         return out
@@ -330,6 +346,22 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
         out.append(f"{pack_id}: التعدادُ الشامل ({cs['sheet']}) لم يكتمل — موثوقٌ صحيح {cs['correct']} من "
                    f"{cs['population']} · خطأ {cs['wrong']} · مشتبه {cs['unclear']} · بلا حكمٍ موثوق {cs['unjudged']} (D-141)")
     return out
+
+
+def family_claims(pack_id: str, c: Corpus) -> list[dict]:
+    """دعاوى الحزمة القابلة للشحن الموسومةُ `extractor_family` (D-266) — فارغةٌ لكلّ حزمةٍ استخرجها Gemini."""
+    if not any(k.get("extractor_family") for k in c.of("Claim")):
+        return []   # بلا وسمٍ لا يُحسب شيء — فالبوّابةُ لحزم Gemini كما كانت حرفاً
+    return [k for k in shippable_claims(pack_id, c) if k.get("extractor_family")]
+
+
+def family_disclosure(pack_id: str, c: Corpus) -> dict:
+    """إفصاحُ البيان (D-266): عائلةُ المستخرج، وأنّ الحَكَمَ والمدقّقَ من بيتها. فارغٌ — فالبيانُ كما كان — بلا الوسم."""
+    fams = sorted({k["extractor_family"] for k in family_claims(pack_id, c)})
+    if not fams:
+        return {}
+    return {"extractor_families": fams, "same_family_as_arbiter": "claude" in fams,
+            "same_family_claims": len(family_claims(pack_id, c))}
 
 
 def _sample_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:

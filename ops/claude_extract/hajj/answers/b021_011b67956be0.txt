@@ -1,0 +1,42 @@
+{"answers": [
+{"id": "67efab7c0024d2d0", "answer": {"verdicts": [
+{"id": "qawl:hajj.b293hajj.ostrich_egg_jaza.maliki", "agree": true, "condition_supported": null, "why": "ينص على أن مالكاً يرى في بيض النعامة عشر ثمن البدنة، فالحكم هو الوجوب."},
+{"id": "qawl:hajj.b293hajj.ostrich_egg_jaza.hanafi", "agree": true, "condition_supported": false, "why": "يدل على أن أبا حنيفة يوجب القيمة، ولا يذكر شيئاً عن الفرخ الميت."},
+{"id": "qawl:hajj.b293hajj.ostrich_egg_jaza.hanafi.2", "agree": true, "condition_supported": true, "why": "يقول: إن كان فيها فرخ ميت فعليه الجزاء، وهذا هو القيد."},
+{"id": "qawl:hajj.b293hajj.ostrich_egg_jaza.shafii", "agree": true, "condition_supported": null, "why": "يذكر أن الشافعي وافق أبا حنيفة في هذه المسألة، وهو القول بالقيمة."},
+{"id": "qawl:hajj.b293hajj.ostrich_egg_jaza.other", "agree": true, "condition_supported": null, "why": "ينسب إلى أبي ثور اشتراط أن يخرج الفرخ حياً ثم يموت."}
+]}},
+{"id": "9c64f2ed685fe614", "answer": {"verdicts": [
+{"id": "qawl:hajj.b293hajj.locust_jaza.other", "agree": true, "condition_supported": false, "why": "يذكر قول عمر بقبضة من طعام، ولا يذكر الجرادة ولا قتل المحرم لها."},
+{"id": "qawl:hajj.b293hajj.locust_jaza.maliki", "agree": true, "condition_supported": false, "why": "يقول: وبه قال مالك في قبضة من طعام، ولا يذكر الجرادة."},
+{"id": "qawl:hajj.b293hajj.locust_jaza.hanafi", "agree": true, "condition_supported": true, "why": "قوله: تمرة خير من جرادة، يفيد إيجاب شيء في الجرادة، وهو يذكر الجرادة."},
+{"id": "qawl:hajj.b293hajj.locust_jaza.shafii", "agree": true, "condition_supported": true, "why": "يقول: في الجراد قيمته، فيذكر الجراد ويوجب القيمة."},
+{"id": "qawl:hajj.b293hajj.locust_jaza.other.2", "agree": true, "condition_supported": false, "why": "يقول: فيها صاع من طعام، والضمير يعود إلى ما لا يعيّنه المقتطف، فلا يذكر الجرادة."}
+]}},
+{"id": "f857bc37228e6922", "answer": {"agree": false, "type_ok": true, "why": "يقول «هذا» ولا يعيّن المسألة، فلا يصرّح بأنه سبب الخلاف في هذه المسألة بعينها. ووصف «الخاص أريد به الخاص أو العام» يدخل في العموم والخصوص."}},
+{"id": "e5bfea6b7b63aba2", "answer": {"verdicts": [
+{"id": "qawl:hajj.b293hajj.muhrim_killing_beyond_five.maliki", "agree": true, "condition_supported": true, "why": "الكلب العقور عنده إشارة إلى كل سبع عاد، فيقتله المحرم."},
+{"id": "qawl:hajj.b293hajj.muhrim_killing_beyond_five.hanafi", "agree": true, "condition_supported": false, "why": "يذكر الكلب الإنسي فقط، ولا يذكر الذئب."},
+{"id": "qawl:hajj.b293hajj.muhrim_killing_beyond_five.shafii", "agree": false, "condition_supported": true, "why": "يقول: كل محرم الأكل في معنى النجس، ولا يصرّح بإباحة القتل. وهو يذكر تحريم الأكل، وهذا هو أصل القيد."},
+{"id": "qawl:hajj.b293hajj.muhrim_killing_beyond_five.other", "agree": true, "condition_supported": true, "why": "لا يُقتل إلا الغراب الأبقع."},
+{"id": "qawl:hajj.b293hajj.muhrim_killing_beyond_five.other.2", "agree": true, "condition_supported": null, "why": "النخعي منع المحرم قتل الصيد إلا الفأرة."}
+]}},
+{"id": "49fa2d514a50e613", "answer": {"agree": true, "condition_supported": true, "why": "الجمهور يحكمون لطير الماء بحكم حيوان البر، أي أنه صيد بر يحرم على المحرم قتله. والمقتطف يذكر طير الماء."}},
+{"id": "fb8cf8f0d6bf754f", "answer": {"verdicts": [
+{"id": "qawl:hajj.b293hajj.haram_plants_jaza.maliki", "agree": true, "condition_supported": null, "why": "لا جزاء فيه، وإنما فيه الإثم فقط."},
+{"id": "qawl:hajj.b293hajj.haram_plants_jaza.shafii", "agree": true, "condition_supported": null, "why": "يثبت الجزاء: بقرة في الدوحة وشاة فيما دونها."},
+{"id": "qawl:hajj.b293hajj.haram_plants_jaza.hanafi", "agree": true, "condition_supported": true, "why": "ما كان من غرس الإنسان تلاشى فيه، أي لا شيء فيه."},
+{"id": "qawl:hajj.b293hajj.haram_plants_jaza.hanafi.2", "agree": true, "condition_supported": true, "why": "ما كان نباتاً بطبعه فيه قيمة، وهذا يقابل غرس الإنسان."}
+]}},
+{"id": "07f03430f2203825", "answer": {"verdicts": [
+{"id": "qawl:hajj.b295hajj.fidya_adha_without_necessity.maliki", "agree": true, "condition_supported": null, "why": "يقول مالك: عليه الفدية المنصوص عليها."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_without_necessity.shafii", "agree": true, "condition_supported": true, "why": "الشافعي يوجب الدم فقط إن حلق دون ضرورة، وهذا هو القيد."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_without_necessity.hanafi", "agree": true, "condition_supported": true, "why": "أبو حنيفة يوجب الدم فقط إن حلق دون ضرورة، وهذا هو القيد."}
+]}},
+{"id": "dff1baa8ecb00ab4", "answer": {"verdicts": [
+{"id": "qawl:hajj.b295hajj.fidya_adha_forgetful.maliki", "agree": true, "condition_supported": null, "why": "العامد والناسي عنده سواء، فتجب الفدية عليهما."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_forgetful.hanafi", "agree": true, "condition_supported": null, "why": "هو قول أبي حنيفة أيضاً، فتجب الفدية على العامد والناسي."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_forgetful.shafii", "agree": true, "condition_supported": true, "why": "الشافعي في أحد قوليه لا يوجب الفدية على الناسي."},
+{"id": "qawl:hajj.b295hajj.fidya_adha_forgetful.zahiri", "agree": true, "condition_supported": true, "why": "أهل الظاهر لا يوجبون الفدية على الناسي."}
+]}}
+]}

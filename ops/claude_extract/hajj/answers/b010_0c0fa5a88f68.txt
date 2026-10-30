@@ -1,0 +1,25 @@
+{"answers": [
+{"id":"106783d7093474e6","answer":{"verdicts":[
+{"id":"qawl:hajj.b273hajj.ramal_ruling.other","agree":false,"condition_supported":false,"why":"المقتطف يجعله سنة لا واجباً، ولا يذكر ترك الرمل"},
+{"id":"qawl:hajj.b273hajj.ramal_ruling.shafii","agree":false,"condition_supported":false,"why":"الشافعي قائل بالسنة لا بالوجوب، ولا ذكر لترك الرمل"},
+{"id":"qawl:hajj.b273hajj.ramal_ruling.hanafi","agree":false,"condition_supported":false,"why":"أبو حنيفة قائل بالسنة لا بالوجوب، ولا ذكر للترك"},
+{"id":"qawl:hajj.b273hajj.ramal_ruling.hanbali","agree":false,"condition_supported":false,"why":"المقتطف لا يذكر الوجوب، ولا الترك"},
+{"id":"qawl:hajj.b273hajj.ramal_ruling.other.2","agree":true,"condition_supported":true,"why":"من لم يجعله سنة لم يوجب في تركه شيئاً؛ والترك مذكور"}]}},
+{"id":"fa05b1ab282173ee","answer":{"agree":true,"condition_supported":null,"why":"ينص على أن الرمل واجب على أصول الظاهرية، ولا قيد"}},
+{"id":"9ae61fcff0222c42","answer":{"verdicts":[
+{"id":"qawl:hajj.b275hajj.ramal_ahl_makka.shafii","agree":true,"condition_supported":true,"why":"يرمل في كل طواف قبل عرفة يوصل بينه وبين السعي"},
+{"id":"qawl:hajj.b275hajj.ramal_ahl_makka.maliki","agree":true,"condition_supported":null,"why":"مالك يستحب الرمل"},
+{"id":"qawl:hajj.b275hajj.ramal_ahl_makka.other","agree":true,"condition_supported":null,"why":"ابن عمر لا يرى عليهم رملاً"}]}},
+{"id":"d6f2aa6011be8ce5","answer":{"agree":true,"condition_supported":true,"why":"إجماع على نفي الرمل عمّن أحرم بالحج من مكة من غير أهلها"}},
+{"id":"5775ab3bf6831d62","answer":{"verdicts":[
+{"id":"qawl:hajj.b275hajj.istilam_arkan.other","agree":true,"condition_supported":true,"why":"الجمهور على استلام الركنين فقط، فينتفي استلام بقية الأركان"},
+{"id":"qawl:hajj.b275hajj.istilam_arkan.other.2","agree":false,"condition_supported":true,"why":"المقتطف لا يسمّي جابراً ولا يصرّح بالندب؛ والأركان كلها مذكورة"}]}},
+{"id":"feb92f52ba605ac4","answer":{"agree":true,"condition_supported":null,"why":"إجماع على أن تقبيل الحجر الأسود من سنن الطواف"}},
+{"id":"a23e76d61472881a","answer":{"verdicts":[
+{"id":"qawl:hajj.b275hajj.rakatan_ba3d_tawaf.other","agree":true,"condition_supported":true,"why":"الجمهور يأتي بالركعتين عند انقضاء كل أسبوع"},
+{"id":"qawl:hajj.b275hajj.rakatan_ba3d_tawaf.other.2","agree":true,"condition_supported":true,"why":"أجاز بعض السلف ترك الفصل بين الأسابيع بركوع"},
+{"id":"qawl:hajj.b275hajj.rakatan_ba3d_tawaf.other.3","agree":true,"condition_supported":true,"why":"عائشة كانت لا تفرق بين ثلاثة أسابيع ثم تركع ست"}]}},
+{"id":"1331d4461ae6a9db","answer":{"verdicts":[
+{"id":"qawl:hajj.b275hajj.hijr_fi_tawaf.other","agree":false,"condition_supported":true,"why":"المقتطف يذكر لزوم إدخال الحجر، ولا يصرّح بأنه شرط صحة"},
+{"id":"qawl:hajj.b275hajj.hijr_fi_tawaf.hanafi","agree":true,"condition_supported":true,"why":"أبو حنيفة وأصحابه يقولون هو سنة، والمسألة إدخال الحجر"}]}}
+]}

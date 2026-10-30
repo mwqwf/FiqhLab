@@ -1,0 +1,46 @@
+{"answers": [
+{"id":"206d0e7f9d49fe41","answer":{"verdicts":[
+{"id":"qawl:hajj.b261hajj.miqat_ahl_iraq.other","agree":true,"condition_supported":true,"why":"ينص على أن ميقاتهم ذات عرق"},
+{"id":"qawl:hajj.b261hajj.miqat_ahl_iraq.shafii","agree":true,"condition_supported":true,"why":"يذكر الإهلال من العقيق وأنه أحب"}
+]}},
+{"id":"a6d747166b0f92e3","answer":{"verdicts":[
+{"id":"qawl:hajj.b261hajj.tajawuz_miqat_bila_ihram.other","agree":true,"condition_supported":null,"why":"الجمهور على لزوم الدم، ولا قيد"},
+{"id":"qawl:hajj.b261hajj.tajawuz_miqat_bila_ihram.shafii","agree":true,"condition_supported":true,"why":"إن رجع إلى الميقات فأحرم سقط الدم، ومنهم الشافعي"},
+{"id":"qawl:hajj.b261hajj.tajawuz_miqat_bila_ihram.maliki","agree":true,"condition_supported":true,"why":"لا يسقط الدم وإن رجع، وبه قال مالك"},
+{"id":"qawl:hajj.b261hajj.tajawuz_miqat_bila_ihram.other.2","agree":true,"condition_supported":null,"why":"قال قوم ليس عليه دم، ولا قيد"},
+{"id":"qawl:hajj.b261hajj.tajawuz_miqat_bila_ihram.other.3","agree":true,"condition_supported":true,"why":"إن لم يرجع إلى الميقات فسد حجه"}
+]}},
+{"id":"740bfde51d1626cc","answer":{"verdicts":[
+{"id":"qawl:hajj.b261hajj.ihram_home_vs_miqat.shafii","agree":true,"condition_supported":true,"why":"الأفضل من منزله وبه قال الشافعي"},
+{"id":"qawl:hajj.b261hajj.ihram_home_vs_miqat.hanafi","agree":true,"condition_supported":true,"why":"الأفضل من منزله وبه قال أبو حنيفة"},
+{"id":"qawl:hajj.b261hajj.ihram_home_vs_miqat.maliki","agree":true,"condition_supported":true,"why":"إحرامه من المواقيت أفضل عند مالك"},
+{"id":"qawl:hajj.b261hajj.ihram_home_vs_miqat.hanbali","agree":true,"condition_supported":true,"why":"إحرامه من المواقيت أفضل عند أحمد"},
+{"id":"qawl:hajj.b261hajj.ihram_home_vs_miqat.other","agree":true,"condition_supported":true,"why":"إحرامه من المواقيت أفضل عند إسحاق"},
+{"id":"qawl:hajj.b261hajj.ihram_home_vs_miqat.zahiri","agree":false,"condition_supported":false,"why":"استنتاج المؤلف من أصولهم لا قول منصوص، ولا يذكر المنزل"}
+]}},
+{"id":"9f9bf49e56d51008","answer":{"verdicts":[
+{"id":"qawl:hajj.b261hajj.ihram_min_miqat_akhar.maliki","agree":true,"condition_supported":false,"why":"يذكر الدم عن مالك، ولا يذكر الإحرام من ميقات آخر"},
+{"id":"qawl:hajj.b261hajj.ihram_min_miqat_akhar.hanafi","agree":true,"condition_supported":false,"why":"ليس عليه شيء عند أبي حنيفة، ولا يذكر القيد"}
+]}},
+{"id":"95c5f3f1395af440","answer":{"verdicts":[
+{"id":"qawl:hajj.b261hajj.ihram_man_marra_bil_mawaqit.other","agree":true,"condition_supported":true,"why":"لا خلاف في لزومه لمن أراد الحج أو العمرة"},
+{"id":"qawl:hajj.b261hajj.ihram_man_marra_bil_mawaqit.maliki","agree":true,"condition_supported":true,"why":"يلزم كل من مر إلا كثير الترداد، وبه قال مالك"},
+{"id":"qawl:hajj.b261hajj.ihram_man_marra_bil_mawaqit.other.2","agree":true,"condition_supported":true,"why":"لا يلزم إلا مريد الحج أو العمرة"}
+]}},
+{"id":"112f2ea5f628bb10","answer":{"verdicts":[
+{"id":"qawl:hajj.b261hajj.mikat_zamani_hajj.other","agree":true,"condition_supported":true,"why":"شوال وذو القعدة وتسع من ذي الحجة باتفاق"},
+{"id":"qawl:hajj.b261hajj.mikat_zamani_hajj.maliki","agree":true,"condition_supported":true,"why":"ثلاثة الأشهر كلها محل للحج"},
+{"id":"qawl:hajj.b261hajj.mikat_zamani_hajj.shafii","agree":true,"condition_supported":true,"why":"الشهران وعشر من ذي الحجة"},
+{"id":"qawl:hajj.b261hajj.mikat_zamani_hajj.hanafi","agree":true,"condition_supported":true,"why":"عشرة فقط عند أبي حنيفة"}
+]}},
+{"id":"6d2b492923e5dc5a","answer":{"verdicts":[
+{"id":"qawl:hajj.b263hajj.ihram_hajj_before_months.maliki","agree":true,"condition_supported":true,"why":"كرهه مالك إذا أحرم قبل أشهر الحج"},
+{"id":"qawl:hajj.b263hajj.ihram_hajj_before_months.maliki.2","agree":true,"condition_supported":true,"why":"صح إحرامه عنده"},
+{"id":"qawl:hajj.b263hajj.ihram_hajj_before_months.other","agree":true,"condition_supported":true,"why":"وقال غيره لا يصح إحرامه"},
+{"id":"qawl:hajj.b263hajj.ihram_hajj_before_months.shafii","agree":false,"condition_supported":true,"why":"ينعقد إحرام عمرة لا حجاً، فلا يدل صراحة على الصحة المطلقة"}
+]}},
+{"id":"36f17ffbf013eb46","answer":{"verdicts":[
+{"id":"qawl:hajj.b263hajj.umra_times.other","agree":true,"condition_supported":null,"why":"اتفق العلماء على جوازها في كل أوقات السنة، ولا قيد"},
+{"id":"qawl:hajj.b263hajj.umra_times.hanafi","agree":true,"condition_supported":true,"why":"تكره يوم عرفة والنحر والتشريق عند أبي حنيفة"}
+]}}
+]}
