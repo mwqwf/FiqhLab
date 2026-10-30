@@ -39,9 +39,31 @@ object Normalizer {
 /**
  * فهرس بحث في الذاكرة على النصوص والمصطلحات، يردّ إلى المعرّفات (ARCHITECTURE: البحث متعدد اللغات).
  * مطابقة بادئات لكل كلمات الاستعلام. يكفي حجم الحزم الأولى؛ وتُراجع الحاجة إلى FTS في M6.8.
+ *
+ * **السوابق العربيّة (D-236):** كانت «زكاة» لا تجد «الزكاة» ولا «والزكاة»، و«سدس» لا تجد «السدس»، لأنّ
+ * المطابقة بادئةُ الرمز كما كُتب. وقيس على نصوص الحزمتين المشحونتين (1014 نصّاً عربيّاً) بأكثر 300 كلمةٍ
+ * تُكتب مجرّدة: فاتت المطابقةُ 2502 من 4164 (60.1٪). فصار لكلّ رمزٍ عربيٍّ صورٌ إضافيّة بلا سوابقه
+ * (`variants`)، تُبحث مع الرمز نفسه. والنتائج القديمة تبقى أوّلاً بترتيبها القديم، ثمّ تُلحق بعدها ما وُجد
+ * بالصور الإضافيّة وحدها. ⛔ والاستعلامُ نفسُه لا يُجرَّد: من كتب «القاتل» يجد ما كان يجده بترتيبه.
  */
 class SearchIndex(graph: Graph) {
-    private data class Doc(val ref: String, val lang: String, val tokens: Set<String>)
+    /** `tokens`: رموزُ النصّ كما كُتبت؛ و`extra`: صورُها بلا سوابق مما ليس فيها. */
+    private class Doc(val ref: String, val lang: String, val tokens: Set<String>) {
+        val extra: Set<String> = tokens.flatMapTo(HashSet()) { variants(it) } - tokens
+    }
+
+    companion object {
+        /** أداةُ التعريف بحروف العطف والجرّ قبلها، ثمّ الحرفُ الواحد — والأطولُ أوّلاً. */
+        private val PROCLITICS = listOf("وال", "فال", "بال", "كال", "لل", "ال", "و", "ف", "ب", "ل", "ك")
+
+        /**
+         * صورُ الرمز بلا سابقة: كلُّ سابقةٍ يبقى بعدها ثلاثةُ أحرفٍ فأكثر («والزكاه» ⇐ «زكاه» و«الزكاه»).
+         * وشرطُ الثلاثة يمنع «الله» ⇐ «له» و«ولد» ⇐ «لد». وقد تخرج صورةٌ لا معنى لها («وجود» ⇐ «جود»)،
+         * فلا تضرّ إلا من بحث بها، ونتيجتُها بعد كلّ نتيجةٍ بالرمز نفسه.
+         */
+        internal fun variants(token: String): List<String> =
+            PROCLITICS.filter { token.startsWith(it) && token.length - it.length >= 3 }.map { token.substring(it.length) }
+    }
 
     private val docs = buildList {
         for (t in graph.of("Text")) add(Doc(t.str("owner_ref"), t.str("lang"), Normalizer.tokens(t.str("body")).toSet()))
@@ -57,11 +79,15 @@ class SearchIndex(graph: Graph) {
     fun search(query: String, lang: String? = null): List<String> {
         val q = Normalizer.tokens(query)
         if (q.isEmpty()) return emptyList()
+        fun Set<String>.has(w: String) = any { it.startsWith(w) }
         return docs.asSequence()
             .filter { lang == null || it.lang == lang || it.lang == "*" }
-            .map { d -> d to q.count { w -> d.tokens.any { it.startsWith(w) } } }
-            .filter { (_, hits) -> hits == q.size }
-            .sortedBy { (d, _) -> d.tokens.size } // الأقصر أخصّ
+            .mapNotNull { d ->
+                if (!q.all { w -> d.tokens.has(w) || d.extra.has(w) }) return@mapNotNull null
+                d to q.all { w -> d.tokens.has(w) }
+            }
+            // ما طابق بالرمز نفسه أوّلاً (والترتيبُ ثابت، فهو ترتيبُه القديم)، والأقصرُ أخصّ
+            .sortedWith(compareBy({ !it.second }, { it.first.tokens.size }))
             .map { it.first.ref }
             .distinct()
             .toList()

@@ -25,6 +25,35 @@ class SearchTest {
         assertTrue("masala:usury.six" in idx.search("riba six", "en"))
     }
 
+    /** السوابقُ العربيّة (D-236): الكلمةُ المجرّدة تجد صورَها بأداة التعريف وحروف العطف والجرّ. */
+    @Test
+    fun bareWordFindsItsProcliticForms() {
+        fun text(id: String, owner: String, body: String) =
+            """{"entity":"Text","id":"$id","key":"k:$id","owner_ref":"$owner","kind":"name","lang":"ar","level":"student","body":"$body"}"""
+        val idx = SearchIndex(Graph.fromJsonl(listOf(
+            text("t1", "masala:a", "والزكاة واجبة في المال"),
+            text("t2", "masala:b", "زكاة الفطر"),
+            text("t3", "masala:c", "للأم السدس مع الولد"),
+            text("t4", "masala:d", "ليس للقاتل من الميراث شيء"),
+            text("t5", "masala:e", "هل يرث القاتل"),
+            text("t6", "masala:f", "الله أعلم"),
+        ).joinToString("\n")))
+        // كانت «زكاة» لا تجد «والزكاة»، و«سدس» لا تجد «السدس»
+        assertEquals(listOf("masala:b", "masala:a"), idx.search("زكاة"))   // ما طابق بالرمز نفسه أوّلاً
+        assertEquals(listOf("masala:c"), idx.search("سدس"))
+        assertEquals(listOf("masala:a", "masala:b"), idx.search("زكا").sorted())
+        // والاستعلامُ لا يُجرَّد: «القاتل» يجد ما كان يجده بترتيبه، ولا يُقحم «للقاتل»
+        assertEquals(listOf("masala:e"), idx.search("القاتل"))
+        assertEquals(listOf("masala:d", "masala:e"), idx.search("قاتل").sorted())
+        // «الزكاة» تجد «والزكاة» (بلا الواو) ولا تجد «زكاة» بلا تعريف
+        assertEquals(listOf("masala:a"), idx.search("الزكاة"))
+        // وشرطُ الأحرف الثلاثة: «الله» لا تصير «له»، و«ولد» لا تصير «لد»
+        assertEquals(listOf("زكاه", "الزكاه"), SearchIndex.variants("والزكاه"))
+        assertTrue(SearchIndex.variants("الله").isEmpty())
+        assertTrue(SearchIndex.variants("ولد").isEmpty())
+        assertTrue(idx.search("له").isEmpty())
+    }
+
     @Test
     fun rendersSameFactInTwoLanguages() {
         val t = Texts(g)
