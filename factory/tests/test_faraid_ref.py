@@ -405,6 +405,14 @@ class CompareTest(unittest.TestCase):
             self.assertEqual((300, 900, 800, [fr.T_TAJHIZ, fr.T_DAYN]),
                              (r["funeral_paid"], r["debts_paid"], r["baqi"], r["codes"]))
 
+    def test_huquq_no_clash_without_funeral(self):
+        # D-236: متعلّقٌ بالعين وحده يزيد على التركة ولا تجهيز: استغراقٌ لا امتناع، في كلّ مذهبٍ وبلا مذهب
+        for m in (None,) + fr.MADHAHIB:
+            r = fr.huquq(1000, 0, 0, 1200, m)
+            self.assertIsNone(r["unsupported"])
+            self.assertEqual((0, 1000, 200, 0, True, [fr.T_DAYN, fr.T_ISTIGHRAQ]),
+                             (r["funeral_paid"], r["debts_paid"], r["debts_unpaid"], r["baqi"], r["istighraq"], r["codes"]))
+
     def test_tarika_diff(self):
         p = {"id": "t", "gross": "1000", "funeral": "300", "debts": "100", "secured": "800"}
         row = {"u": None, "fp": "300", "fu": "0", "dp": "700", "du": "200", "q": "0", "i": True,

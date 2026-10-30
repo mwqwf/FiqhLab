@@ -698,13 +698,28 @@ class ReportFormat(val lang: String, private val tr: Tr) {
         val out = mutableListOf(t("faraid_r_gross", listOf(m(ti.gross))))
         // ⛔ الدينُ المتعلّقُ بالعين: يُبيَّن الترتيبُ وموضعُ الخلاف فيه قبل كلّ شيء، فإن أثّر الترتيبُ أُعلن ولم يُقسم
         val secured = ti.securedDebts.signum() > 0
-        if (secured) out += t("faraid_r_order")
+        // وإن لم تكفِ التركةُ الاثنين ورتّبهما المحرّكُ بالمذهب المسمّى (D-227) فالسطرُ يقول أيَّهما قُدّم وعند مَن —
+        // ⛔ لا «كفت التركةُ الاثنين فلا أثرَ للترتيب» وقد أثّر (D-236)
+        val order = x.codes.firstOrNull { it == TarikaCode.DAYN_AL_AYN_QABLA_AL_TAJHIZ || it == TarikaCode.AL_TAJHIZ_QABLA_DAYN_AL_AYN }
+        val madhhabKey = r.madhhab?.let { "madhhab_${it.name.lowercase()}" }
+        if (secured) out += t(if (order != null) "faraid_r_order_bi_madhhab" else "faraid_r_order")
         if (x.unsupported != null) return out + t("faraid_tarika_unsupported_${x.unsupported!!.name.lowercase()}")
-        if (secured) out += t("faraid_r_secured", listOf(m(ti.securedDebts)))
+        if (secured) out += when {
+            order == TarikaCode.DAYN_AL_AYN_QABLA_AL_TAJHIZ && madhhabKey != null ->
+                t("faraid_r_secured_awwalan", listOf(m(ti.securedDebts), madhhabKey))
+            order == TarikaCode.AL_TAJHIZ_QABLA_DAYN_AL_AYN && madhhabKey != null ->
+                t("faraid_r_tajhiz_awwalan", listOf(m(ti.securedDebts), madhhabKey))
+            else -> t("faraid_r_secured", listOf(m(ti.securedDebts)))
+        }
         // ولا يُقال «أوّلاً» للتجهيز ومعه دينٌ بالعين: أيُّهما الأوّلُ هو موضعُ الخلاف نفسُه
         if (ti.funeral.signum() > 0) out += t(if (secured) "faraid_r_funeral_with_secured" else "faraid_r_funeral", listOf(m(x.funeralPaid)))
         if (x.funeralUnpaid.signum() > 0) out += t("faraid_r_funeral_unpaid", listOf(m(x.funeralUnpaid)))
-        if (ti.debts.signum() > 0) out += t(if (secured) "faraid_r_debts_with_secured" else "faraid_r_debts", listOf(m(x.debtsPaid)))
+        // والمتعلّقُ بالعين المقضيُّ قبل التجهيز قد ذُكر مبلغُه في سطره، ولا يبقى بعدهما شيءٌ لدينٍ مرسل حين يتزاحمان،
+        // فلا يُقال بعد التجهيز «ثمّ قُضيت الديون»؛ وفي غيره يُذكر المقضيُّ ولو لم يكن على التركة إلا المتعلّقُ بعينها
+        val aynAwwalan = order == TarikaCode.DAYN_AL_AYN_QABLA_AL_TAJHIZ
+        if (!aynAwwalan && (ti.debts.signum() > 0 || secured)) {
+            out += t(if (secured) "faraid_r_debts_with_secured" else "faraid_r_debts", listOf(m(x.debtsPaid)))
+        }
         if (x.debtsUnpaid.signum() > 0) out += t("faraid_r_debts_unpaid", listOf(m(x.debtsUnpaid)))
         if (x.istighraq) return out + t(if ((ti.debts + ti.securedDebts).signum() > 0) "faraid_r_istighraq" else "faraid_r_nothing_left")
         out += t("faraid_r_baqi", listOf(m(x.baqi)))
