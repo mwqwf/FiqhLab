@@ -350,7 +350,7 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
 
 def family_claims(pack_id: str, c: Corpus) -> list[dict]:
     """دعاوى الحزمة القابلة للشحن الموسومةُ `extractor_family` (D-266) — فارغةٌ لكلّ حزمةٍ استخرجها Gemini."""
-    if not any(k.get("extractor_family") for k in c.of("Claim")):
+    if c is None or not any(k.get("extractor_family") for k in c.of("Claim")):
         return []   # بلا وسمٍ لا يُحسب شيء — فالبوّابةُ لحزم Gemini كما كانت حرفاً
     return [k for k in shippable_claims(pack_id, c) if k.get("extractor_family")]
 
