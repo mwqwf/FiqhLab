@@ -630,7 +630,7 @@ def huquq(gross: int, funeral: int = 0, debts: int = 0, secured: int = 0, madhha
     """ما يُقضى من التركة قبل الوصايا: `funeral_paid` · `funeral_unpaid` · `debts_paid` · `debts_unpaid` (المرسلُ
     والمتعلّقُ بالعين معاً) · `baqi` · `istighraq` · `codes` بترتيب القضاء — أو `{"unsupported": "DAYN_BI_AYN"}`."""
     khilaf = None
-    if secured > 0 and funeral + secured > gross:
+    if secured > 0 and funeral > 0 and funeral + secured > gross:   # ولا تزاحمَ بلا تجهيز: ذاك استغراق (D-236)
         khilaf = _AWWAL.get(madhhab)
         if khilaf is None:
             return {"unsupported": "DAYN_BI_AYN"}

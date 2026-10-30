@@ -48,7 +48,7 @@ class WasfParserTest {
         )
     }
 
-    private fun corpus(): List<Gold> = File(root(), "qa/fixtures/faraid_nlu/corpus.jsonl")
+    private fun corpus(name: String = "corpus.jsonl"): List<Gold> = File(root(), "qa/fixtures/faraid_nlu/$name")
         .readLines().filter { it.isNotBlank() }.map(::parse)
 
     /** الحقولُ المملوءة من المسودّة بصيغةٍ تُقارن بالمتوقَّع. */
@@ -69,25 +69,35 @@ class WasfParserTest {
         g.money.forEach { (k, v) -> if (v != null) put(k, v) }
     }
 
-    @Test fun `المدوّنة ≥200 صيغة بمعرّفاتٍ فريدة`() {
-        val all = corpus()
-        assertTrue("المدوّنة صغيرة: ${all.size}", all.size >= 200)
+    @Test fun `المدوّنة ≥200 صيغة بمعرّفاتٍ فريدة`() = listOf("corpus.jsonl", "books.jsonl").forEach(::checkSize)
+
+    private fun checkSize(name: String) {
+        val all = corpus(name)
+        assertTrue("المدوّنة $name صغيرة: ${all.size}", all.size >= 200)
         assertEquals(all.size, all.map { it.id }.toSet().size)
         assertEquals(all.size, all.map { it.text }.toSet().size)
     }
 
     // ⛔ الجسمُ في دالّةٍ باسمٍ لاتينيّ: الدوالُّ المضمَّنة (`groupingBy`…) داخل دالّةٍ باسمٍ عربيّ تولّد أصنافاً
     //    بأسماءٍ عربيّة تسقط بـ`NoClassDefFoundError` حين لا يكون ترميزُ نظام الملفات UTF-8 (كما في `DifferentialExportTest`).
-    @Test fun `دقّة الملء 100٪ واسترجاع ≥90٪ وكلّ سؤالٍ متوقَّع يُسأل`() = measureCorpus()
+    @Test fun `دقّة الملء 100٪ واسترجاع ≥90٪ وكلّ سؤالٍ متوقَّع يُسأل`() = measureCorpus("corpus.jsonl", "wasf_metrics.txt")
 
-    private fun measureCorpus() {
+    /**
+     * المدوّنةُ المستقلّة: صيغُ الكتب بحروف طبعاتها ومواضعها (`books.jsonl` · `build_books.py`، ويحرس
+     * مواضعَها `factory/tests/test_faraid_nlu_books.py`). كتبها مؤلّفو الفرائض لا كاتبُ المحلِّل،
+     * فهي القياسُ غيرُ المتفائل؛ والشرطُ نفسُه: لا ملءَ خاطئ قطّ، واسترجاعٌ ≥90٪، وكلُّ سؤالٍ متوقَّع يُسأل.
+     */
+    @Test fun `مدوّنة الكتب المستقلّة بالشرط نفسه`() = measureCorpus("books.jsonl", "wasf_books_metrics.txt")
+
+    private fun measureCorpus(name: String, out: String) {
         var gold = 0; var made = 0; var right = 0
         var askGold = 0; var askHit = 0
         val bySrc = mutableMapOf<String, IntArray>()          // المصدر ⇐ [متوقَّع، صحيح]
         val wrong = mutableListOf<String>()
         val missedAsks = mutableListOf<String>()
         val missedFields = mutableListOf<String>()
-        for (g in corpus()) {
+        val rows = corpus(name)
+        for (g in rows) {
             val d = WasfParser.parse(g.text)
             val e = expected(g); val f = filled(d)
             gold += e.size; made += f.size
@@ -107,12 +117,12 @@ class WasfParserTest {
         }
         val precision = if (made == 0) 1.0 else right.toDouble() / made
         val recall = right.toDouble() / gold
-        val report = "WASF_METRICS صيغ=${corpus().size} حقول_متوقعة=$gold مملوءة=$made صحيحة=$right " +
+        val report = "WASF_METRICS[$name] صيغ=${rows.size} حقول_متوقعة=$gold مملوءة=$made صحيحة=$right " +
             "دقة=${"%.2f".format(precision * 100)}٪ استرجاع=${"%.2f".format(recall * 100)}٪ أسئلة=$askHit/$askGold"
         val split = bySrc.entries.joinToString(" ") { (k, v) -> "استرجاع_$k=${v[1]}/${v[0]}" }
         println("$report $split")
         if (missedFields.isNotEmpty()) println("حقولٌ لم تُملأ (${missedFields.size}):\n" + missedFields.joinToString("\n"))
-        File(root(), "plugins/faraid/build/wasf_metrics.txt").apply { parentFile.mkdirs() }
+        File(root(), "plugins/faraid/build/$out").apply { parentFile.mkdirs() }
             .writeText("$report $split\n" + missedFields.joinToString("\n") + "\n")
         assertEquals("ملءٌ خاطئ — الدقّة شرطُها 100٪:\n" + wrong.joinToString("\n"), 0, wrong.size)
         assertEquals("أسئلةٌ متوقَّعة لم تُسأل:\n" + missedAsks.joinToString("\n"), 0, missedAsks.size)
@@ -193,6 +203,40 @@ class WasfParserTest {
             d.asks.map { it.code }.toSet(),
         )
         assertEquals(listOf(Heir.FULL_BROTHER, Heir.PAT_BROTHER, Heir.MAT_SIBLING), d.asks.first { it.code == WasfAskCode.BROTHER_KIND }.options)
+    }
+
+    @Test fun `صيغ الكتب — المتفرّقات والمحذوف والمثنّى المضاف والعنوان`() = bookForms()
+
+    private fun bookForms() {
+        fun heirs(s: String) = WasfParser.parse(s).heirs
+        // «متفرّقات»: واحدةٌ من كلّ جهة، وما لا يقبل القسمة على ثلاث سؤال
+        assertEquals(mapOf(Heir.HUSBAND to 1, Heir.FULL_SISTER to 2, Heir.PAT_SISTER to 2, Heir.MAT_SIBLING to 2), heirs("زوج وست أخوات متفرقات"))
+        assertEquals(mapOf(Heir.MAT_SIBLING to 2, Heir.FULL_BROTHER to 1, Heir.PAT_BROTHER to 1), heirs("أخ من أم وثلاثة إخوة متفرّقين"))
+        WasfParser.parse("أم وأربع أخوات متفرقات").let {
+            assertEquals(mapOf(Heir.MOTHER to 1), it.heirs)
+            assertEquals(listOf(WasfAskCode.UNKNOWN_RELATIVE), it.asks.map { a -> a.code })
+        }
+        // المعدودُ المحذوف بعد عددٍ معطوفٍ بوصف جارّ: «وثمانٍ لأب» أخواتٌ لأب
+        assertEquals(mapOf(Heir.MOTHER to 1, Heir.MAT_SIBLING to 3, Heir.PAT_BROTHER to 4), heirs("أم وثلاثة اخوة لام وأربعة لاب"))
+        // ولا محذوفَ يُقدَّر بلا ذكرِ إخوةٍ بوصفٍ قبله
+        assertEquals(mapOf(Heir.MOTHER to 1), heirs("أم وأربعة لاب"))
+        // «نسوة» زوجات، وجنسُ المتوفّى منهنّ ومن «زوجات» المسؤولِ عن عددهنّ
+        WasfParser.parse("ثلاث نسوة وجدتان وأربع أخوات لام وثمان لاب").let {
+            assertEquals(WasfSex.MALE, it.deceased)
+            assertEquals(mapOf(Heir.WIFE to 3, Heir.MAT_SIBLING to 4, Heir.PAT_SISTER to 8), it.heirs)
+        }
+        assertEquals(WasfSex.MALE, WasfParser.parse("زوجات وام واخ لام").deceased)
+        // «بنتا ابنٍ» مثنّى مضاف، و«بنتاً» المفردةُ المنصوبة واحدة
+        assertEquals(mapOf(Heir.SON_DAUGHTER to 2, Heir.MOTHER to 1), heirs("بنتا ابن وأم"))
+        assertEquals(mapOf(Heir.DAUGHTER to 1, Heir.MOTHER to 1), heirs("بنتا وأم"))
+        // «جدّتان أمُّ الأمّ وأمُّ الأب»: العنوانُ لا يُعدّ ثانية
+        WasfParser.parse("جدتان أم أم وأم أب").let {
+            assertEquals(mapOf(Heir.GRANDMOTHER_MAT to 1, Heir.GRANDMOTHER_PAT to 1), it.heirs)
+            assertTrue(it.asks.isEmpty())
+        }
+        // العددُ قبل الوصف: «أختٌ واحدةٌ لأبٍ وأمّ» لا تصير أمّاً وارثة، و«من أبوين» لا تصير أبوين
+        WasfParser.parse("أخت واحدة لاب وأم").let { assertFalse(Heir.MOTHER in it.heirs) }
+        assertEquals(mapOf(Heir.FULL_SISTER to 1), heirs("أخت واحدة من أبوين"))
     }
 
     @Test fun `الحتمية والكلمات غير المفهومة تُعاد`() {

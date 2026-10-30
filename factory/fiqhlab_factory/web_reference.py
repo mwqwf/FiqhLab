@@ -13,6 +13,12 @@
     «دُقّق آلياً ولم يراجعه بشر»).
   - حزمةُ `dev` تُرفض إلا بـ`--allow-dev`، وحينها تُطبع لافتة «معاينة داخلية» على كل صفحة مع `noindex`.
   - لا مقتطفَ من مصدرٍ ليس `shippable_text` (INV-09) ولو بقي في الحزمة خطأً.
+  - ⛔ INV-14: كلُّ حقلٍ من الحزمة يُعرض (المقتطف، وعناوينُ مساره، وأجسامُ النصوص) يُعاد فحصُه هنا على المرجع
+    المثبَّت البصمة (`quran_guard.check_value`): كلُّ ﴿…﴾ يساوي آيتَه حرفاً وإحالةً، ولا لفظَ قرآنيٌّ خارج
+    العلامات — وإلا رُفض التوليدُ كلُّه قبل كتابة ملفّ. ويُلفّ النصُّ القرآنيُّ في `<span class="ayah">`.
+  - ⛔ INV-02: لا يُعرض من نصوص الحزمة إلا ما هو حكايةٌ أو تسمية (`TEXT_KINDS`: عنوانٌ وسؤالٌ واسمٌ ومتنُ
+    الدليل كما ساقه المؤلف)؛ والشروحُ المولَّدة (`explain_*`) لا تُعرض أصلاً، والحكمُ من رمزه لا من نصّ.
+  - الأدلّةُ مرآةُ `citedAdilla` في التطبيق: استدلالٌ له دعوى `dalil` نشطةٌ وافق عليها محقّقٌ بموضعٍ قائم.
 والمخرجُ حتميّ (ترتيبٌ بالمعرّفات، بلا وقتٍ ولا عشوائية)، وبلا JavaScript، وبلا موردٍ خارجيّ،
 ويُفحص بعد كتابته: كلُّ رابطٍ داخليّ يشير إلى ملفٍّ موجود وإلا فشل التوليد.
 
@@ -29,12 +35,16 @@ import shutil
 import sys
 from pathlib import Path
 
+from . import quran_guard
+
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 MARKER = ".fiqhlab-web-reference"          # شاهدُ أنّ المجلد من صنع المولّد فيجوز مسحُه
 LANGS = ("ar", "en")
 LEVELS = ["student", "simple", "advanced", "expert"]
 SHOWN_RANKS = ("R1", "R2", "R3", "R3+", "R4")   # R0 لا يُشحن ولا يُعرض (TRUST_MODEL)
+# ⛔ INV-02: أنواعُ النصوص التي يجوز عرضُها — حكايةٌ وتسميةٌ لا شرحٌ مولَّد
+TEXT_KINDS = frozenset({"title", "question", "name", "wajh"})
 PLACEHOLDERS = ("developer_name", "contact_email", "issues_url", "effective_date")
 
 CSS = """
@@ -53,6 +63,8 @@ blockquote{margin:.4rem 0;padding:.3rem .8rem;border-inline-start:3px solid var(
 footer{margin-top:3rem;padding-bottom:2rem;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem}
 .notice{font-weight:700;color:var(--fg)}ul{padding-inline-start:1.4rem}
 """.strip()
+# صفحاتُ المرجع وحدها (فلا تتغيّر صفحتا MC.8 المودعتان): الآيةُ بخطّها، والدليلُ بفسحته
+REF_CSS = CSS + '\n.ayah{font-family:"Amiri Quran","Amiri","Noto Naskh Arabic",serif}.dalil{margin-top:.6rem}'
 
 
 class WebError(ValueError):
@@ -111,8 +123,42 @@ def load_pack(pack_dir: Path) -> tuple[dict, list[dict]]:
     return manifest, rows
 
 
+class QuranCheck:
+    """INV-14 على ما يُعرض فعلاً: يفحص كلَّ حقلٍ يُقرأ من الحزمة للعرض على المرجع المثبَّت، ويجمع الأخطاء.
+
+    المرجعُ يُحمَّل مرّةً عند أوّل حقلٍ (≈0.7 ث)؛ والحقلُ الواحدُ لا يُفحص مرّتين.
+    """
+
+    def __init__(self) -> None:
+        self._ref: quran_guard.Reference | None = None
+        self._seen: set[tuple[str, str]] = set()
+        self.errors: list[str] = []
+        self.ayat = 0
+
+    def __call__(self, e: dict, fld: str, value: str) -> str:
+        key = (e.get("id") or json.dumps(e, ensure_ascii=False, sort_keys=True), fld)
+        if key in self._seen:
+            return value
+        self._seen.add(key)
+        if self._ref is None:
+            self._ref = quran_guard.reference()
+        recs = [r for r in e.get("quran_spans", []) if r.get("field") == fld]
+        self.errors += [f"{key[0]} [{fld}]: {x} (INV-14)" for x in quran_guard.check_value(value, recs, self._ref)]
+        self.ayat += sum(r.get("status") == "replaced" for r in recs)
+        return value
+
+
+AYAH = re.compile(r"﴿[^﴿﴾<>\s][^﴿﴾<>]*﴾(?: \[[^\[\]<>]*\])?")   # لا «﴿ ﴾» الفارغين في سطر الإسناد
+
+
+def wrap_ayat(body_html: str) -> str:
+    """يلفّ كلَّ ﴿…﴾ [السورة: الآية] في `span.ayah` — بعد الهروب (القوسان المزهّران والمعقوفان لا تُهرَّب)."""
+    return AYAH.sub(lambda m: f'<span class="ayah" lang="ar" dir="rtl">{m.group(0)}</span>', body_html)
+
+
 class Graph:
-    def __init__(self, rows: list[dict]) -> None:
+    def __init__(self, rows: list[dict], quran: QuranCheck | None = None) -> None:
+        self.quran = quran or QuranCheck()
         self.by_id: dict[str, dict] = {}
         self.by_type: dict[str, list[dict]] = {}
         self.texts: dict[str, list[dict]] = {}
@@ -129,13 +175,16 @@ class Graph:
         return self.by_type.get(t, [])
 
     def text(self, key: str | None, lang: str) -> str | None:
-        """النصّ بالمفتاح واللغة، نزولاً إلى أقرب مستوى، ثم العربيّ بديلاً دائماً (كالمحرك)."""
-        cands = self.texts.get(key or "", [])
+        """النصّ بالمفتاح واللغة، نزولاً إلى أقرب مستوى، ثم العربيّ بديلاً دائماً (كالمحرك).
+
+        ⛔ INV-02: نوعٌ خارج `TEXT_KINDS` (شرحٌ مولَّد) لا يُعاد أبداً؛ ⛔ INV-14: الجسمُ يُفحص قبل عرضه.
+        """
+        cands = [t for t in self.texts.get(key or "", []) if t.get("kind") in TEXT_KINDS]
         for lg in (lang, "ar"):
             for lv in LEVELS:
                 for t in cands:
                     if t["lang"] == lg and t["level"] == lv:
-                        return t["body"]
+                        return self.quran(t, "body", t["body"])
         return None
 
     def term(self, id_: str, lang: str) -> str:
@@ -190,6 +239,22 @@ def shown_sabab(g: Graph, masala_id: str) -> list[dict]:
     return out
 
 
+def shown_adilla(g: Graph, qawl_id: str) -> list[tuple[dict, dict]]:
+    """مرآةُ `citedAdilla` (Screens.kt · D-175): كلُّ `Istidlal` للقول له دعوى نشطةٌ وافق عليها محقّقٌ صراحةً
+    ولها موضعٌ قائم — يعيد (الاستدلال، أوّلَ موضعٍ قائمٍ لتلك الدعوى) بترتيب المعرّف."""
+    out = []
+    for i in g.of("Istidlal"):
+        if i.get("qawl_id") != qawl_id:
+            continue
+        proof = next((c for c in (g.by_id.get(x) for x in i.get("claims", []))
+                      if c and c.get("status") == "active" and c.get("trust") != "R0"
+                      and (c.get("verifier") or {}).get("agree") is True
+                      and any(li in g.by_id for li in c.get("locus_ids", []))), None)
+        if proof:
+            out.append((i, next(g.by_id[li] for li in proof["locus_ids"] if li in g.by_id)))
+    return out
+
+
 def similar(g: Graph, masala_id: str, shown: set[str]) -> list[str]:
     """«مسائل مشابهة»: الحافّة المحسوبة بنيويّةٌ فتكفي، والمحكيّة تلزمها دعاوى متحقَّقة."""
     out: set[str] = set()
@@ -240,7 +305,8 @@ def cond_text(g: Graph, L: L10n, e: object, lang: str) -> str:
 # ───────────────────────────── القوالب ─────────────────────────────
 
 def page(lang: str, title: str, body: str, *, banner: str = "", noindex: bool = False,
-         canonical: str = "", banner_cls: str = "banner") -> str:
+         canonical: str = "", banner_cls: str = "banner", reference: bool = False) -> str:
+    """`reference=True` لصفحات المرجع: أنماطُ الآية، ولفُّ كلّ ﴿…﴾ في `span.ayah`."""
     d = "rtl" if lang == "ar" else "ltr"
     head = [
         '<!doctype html>', f'<html lang="{lang}" dir="{d}">', '<head>', '<meta charset="utf-8">',
@@ -251,10 +317,10 @@ def page(lang: str, title: str, body: str, *, banner: str = "", noindex: bool = 
         head.append('<meta name="robots" content="noindex, nofollow">')
     if canonical:
         head.append(f'<link rel="canonical" href="{esc(canonical)}">')
-    head += [f"<style>{CSS}</style>", "</head>", "<body>"]
+    head += [f"<style>{REF_CSS if reference else CSS}</style>", "</head>", "<body>"]
     if banner:
         head.append(f'<div class="{banner_cls}" role="alert">{esc(banner)}</div>')
-    return "\n".join(head + [body, "</body>", "</html>"]) + "\n"
+    return "\n".join(head + [wrap_ayat(body) if reference else body, "</body>", "</html>"]) + "\n"
 
 
 def _rel(depth: int) -> str:
@@ -302,7 +368,8 @@ def _rank_line(g: Graph, L: L10n, q: dict, loci: list[dict], lang: str) -> str:
 
 def _locus_html(g: Graph, L: L10n, loc: dict, lang: str) -> str:
     src = g.by_id.get(loc["source_id"], {})
-    where = " › ".join(loc.get("path", []))
+    # عناوينُ المسار مقروءةٌ آلياً من الطبعة كالمقتطف: تُفحص على المرجع (INV-14)
+    where = " › ".join(g.quran(loc, f"path.{i}", x) for i, x in enumerate(loc.get("path", [])))
     if loc.get("vol") is not None and loc.get("page") is not None:
         where += " — " + L.w("vol_page", lang, vol=loc["vol"], page=loc["page"])
     elif loc.get("page") is not None:
@@ -313,7 +380,7 @@ def _locus_html(g: Graph, L: L10n, loc: dict, lang: str) -> str:
         parts.append(f'<p class="loc">{esc(L.w("edition", lang, edition=""))}<bdi lang="ar">{esc(src["edition"])}</bdi></p>')
     # ⛔ INV-09: المقتطف لا يُنشر إلا من مصدرٍ مسموحٍ شحنُ نصّه — ولو بقي في الحزمة خطأً
     if src.get("shippable_text") is True and loc.get("excerpt"):
-        parts.append(f'<blockquote lang="ar" dir="rtl">{esc(loc["excerpt"])}</blockquote>')
+        parts.append(f'<blockquote lang="ar" dir="rtl">{esc(g.quran(loc, "excerpt", loc["excerpt"]))}</blockquote>')
     else:
         parts.append(f'<p class="loc">{esc(L.w("excerpt_withheld", lang))}</p>')
     return "\n".join(parts)
@@ -350,6 +417,13 @@ def render_masala(g: Graph, L: L10n, manifest: dict, m: dict, qawls: list[tuple[
         if cond:
             b.append(f'<p class="cond">{esc(L.a("when_cond", lang, cond))}</p>')
         b.append(f'<p class="meta">{esc(_rank_line(g, L, q, loci, lang))}</p>')
+        # MH (D-175): ما ساقه المؤلفُ للقول آيةً أو حديثاً، بموضعه — حكايةٌ عن الكتاب لا حكمٌ على الدليل
+        for ist, loc in shown_adilla(g, q["id"]):
+            matn = g.text(ist.get("wajh_key"), lang)
+            if not matn:
+                continue
+            cited = esc(L.a("dalil_cited", lang, "\x00")).replace("\x00", f'<bdi lang="ar">{esc(matn)}</bdi>')
+            b += ['<div class="dalil">', f"<p>{cited}</p>", _locus_html(g, L, loc, lang), "</div>"]
         b.append(f"<h3>{esc(L.a('loci', lang))}</h3>")
         b += [_locus_html(g, L, loc, lang) for loc in loci]
         b.append("</section>")
@@ -366,7 +440,8 @@ def render_masala(g: Graph, L: L10n, manifest: dict, m: dict, qawls: list[tuple[
         b.append("</ul>")
     b.append("</main>")
     b.append(_footer(L, lang, manifest))
-    return page(lang, f"{title} — {L.w('ref_title', lang)}", "\n".join(b), banner=banner, noindex=bool(banner))
+    return page(lang, f"{title} — {L.w('ref_title', lang)}", "\n".join(b), banner=banner, noindex=bool(banner),
+                reference=True)
 
 
 def render_index(g: Graph, L: L10n, manifest: dict, shown: list[dict], lang: str, banner: str) -> str:
@@ -392,7 +467,7 @@ def render_index(g: Graph, L: L10n, manifest: dict, shown: list[dict], lang: str
     b.append("</ul>")
     b.append("</main>")
     b.append(_footer(L, lang, manifest))
-    return page(lang, L.w("ref_title", lang), "\n".join(b), banner=banner, noindex=bool(banner))
+    return page(lang, L.w("ref_title", lang), "\n".join(b), banner=banner, noindex=bool(banner), reference=True)
 
 
 # ───────────────────────────── الكتابة والفحص ─────────────────────────────
@@ -450,20 +525,28 @@ def build_reference(pack_dir: Path, out: Path, allow_dev: bool = False) -> dict:
     shown_q = {m["id"]: shown_qawls(g, m["id"]) for m in g.of("Masala") if m.get("status", "active") == "active"}
     shown = [m for m in g.of("Masala") if shown_q.get(m["id"])]
     shown_ids = {m["id"] for m in shown}
-    _prepare_out(out)
+    # تُبنى الصفحاتُ في الذاكرة أوّلاً: رفضُ INV-14 لا يترك نصفَ موقعٍ ولا يمسح مخرجاً سابقاً
+    files: dict[str, str] = {}
     for lang in LANGS:
         banner = L.w("preview_banner", lang) if dev else ""
-        root = out / _lang_root(lang)
-        _write(root / "index.html", render_index(g, L, manifest, shown, lang, banner))
+        root = _lang_root(lang)
+        files[root + "index.html"] = render_index(g, L, manifest, shown, lang, banner)
         for m in shown:
-            _write(root / "masala" / f"{_masala_slug(m['id'])}.html",
-                   render_masala(g, L, manifest, m, shown_q[m["id"]], shown_ids, lang, banner))
+            files[f"{root}masala/{_masala_slug(m['id'])}.html"] = render_masala(
+                g, L, manifest, m, shown_q[m["id"]], shown_ids, lang, banner)
+    if g.quran.errors:
+        raise WebError("⛔ INV-14 — لفظٌ قرآنيٌّ لا يطابق المرجع المثبَّت أو غيرُ معلَّم:\n" + "\n".join(g.quran.errors))
+    _prepare_out(out)
+    for rel, text in sorted(files.items()):
+        _write(out / rel, text)
     errs = broken_links(out)
     if errs:
         raise WebError("\n".join(errs))
     hidden = sorted(q["id"] for q in g.of("Qawl") if q.get("trust") not in SHOWN_RANKS)
     return {"pack": manifest["id"], "dev": dev, "masail": len(shown),
             "qawls": sum(len(v) for v in shown_q.values()), "hidden_r0": len(hidden),
+            "adilla": sum(len(shown_adilla(g, q["id"])) for v in shown_q.values() for q, _ in v),
+            "ayat": g.quran.ayat,
             "pages": len(list(out.rglob("*.html")))}
 
 
@@ -624,6 +707,7 @@ def main(argv: list[str]) -> int:
             s = build_reference(Path(argv[1]), Path(argv[2]), allow_dev="--allow-dev" in argv)
             flag = " · ⚠️ معاينة داخلية (dev)" if s["dev"] else ""
             print(f"✓ مرجع {s['pack']}: {s['masail']} مسألة · {s['qawls']} قولاً · {s['pages']} صفحة"
+                  f" · {s['adilla']} دليلاً · {s['ayat']} مقطعاً قرآنياً من المرجع المثبَّت"
                   f" · حُجب {s['hidden_r0']} قولاً غير متحقَّق{flag}")
             return 0
         if argv[:1] == ["pages"]:

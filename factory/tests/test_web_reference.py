@@ -232,6 +232,168 @@ class WebReferenceTest(unittest.TestCase):
         self.assertTrue((foreign / "keep.txt").exists())
 
 
+AYAH_RAW = "لقوله تعالى للذكر مثل حظ الانثيين"     # كما يقرؤه الحاسوب من الورق: بلا تشكيلٍ ولا علامات
+
+
+class QuranAndTextKindsTest(unittest.TestCase):
+    """D-265: INV-14 يُعاد فحصُه على ما يُعرض فعلاً، وINV-02 يقصر النصوصَ المعروضة على الحكاية والتسمية."""
+
+    def setUp(self):
+        if not (ROOT / "claims" / "faraid").exists():
+            self.skipTest("لا باب مستخرَج بعد")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.pack = self.dir / "pack"
+        build("faraid_preview", preview_corpus("faraid"), self.pack, dev=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _question_text(self, rows):
+        """نصُّ السؤال العربيّ لأوّل مسألةٍ معروضة (لها قولٌ في المعاينة)."""
+        g = W.Graph(rows)
+        m = next(m for m in g.of("Masala") if W.shown_qawls(g, m["id"]) and g.texts.get(m.get("question_key") or ""))
+        return m, next(r for r in rows if r["entity"] == "Text" and r["key"] == m["question_key"] and r["lang"] == "ar")
+
+    def _with_ayah(self, rows, tamper=None, marked=True):
+        m, t = self._question_text(rows)
+        if marked:
+            from fiqhlab_factory.quran_guard import transform
+            body, recs, seen = transform(t["body"] + " " + AYAH_RAW, "body")
+            self.assertTrue(seen and seen[0].status == "replaced")
+            from fiqhlab_factory.quran_guard import reference
+            ref = reference()
+            self.ayah = "".join(ref.render(r) for r in seen[0].refs[:1])   # نصُّ الآية من المرجع المثبَّت نفسه
+            self.label = ref.label(seen[0].refs)
+            t["body"] = tamper(body) if tamper else body
+            t["quran_spans"] = recs
+        else:
+            t["body"] += " " + AYAH_RAW
+        self.slug = W._masala_slug(m["id"])
+        return rows
+
+    def test_ayah_is_rendered_from_pinned_reference_and_marked(self):
+        _rewrite(self.pack, self._with_ayah)
+        out = self.dir / "site"
+        s = W.build_reference(self.pack, out, allow_dev=True)
+        self.assertGreaterEqual(s["ayat"], 1)
+        text = (out / "masala" / f"{self.slug}.html").read_text(encoding="utf-8")
+        self.assertEqual("النساء: 11، 176", self.label)
+        self.assertIn(f'<span class="ayah" lang="ar" dir="rtl">﴿{self.ayah}﴾ [{self.label}]</span>', text)
+        self.assertNotIn("حظ الانثيين", text, "لا يبقى من قراءة الورق حرفٌ قرآنيّ")
+
+    def test_tampered_ayah_refuses_the_whole_build_before_writing(self):
+        # «حظ الاثنين» مكان «الأنثيين»: العطبُ الذي قِيس فعلاً في الحزمة (P-013)
+        _rewrite(self.pack, lambda rows: self._with_ayah(rows, tamper=lambda b: b.replace(
+            self.ayah, " ".join(self.ayah.split()[:-1] + ["ٱلِاثْنَيْنِ"]))))
+        out = self.dir / "site"
+        with self.assertRaises(W.WebError) as e:
+            W.build_reference(self.pack, out, allow_dev=True)
+        self.assertIn("INV-14", str(e.exception))
+        self.assertFalse(out.exists(), "لا تُكتب صفحةٌ واحدة قبل الرفض")
+
+    def test_unmarked_quranic_wording_is_refused(self):
+        _rewrite(self.pack, lambda rows: self._with_ayah(rows, marked=False))
+        with self.assertRaises(W.WebError) as e:
+            W.build_reference(self.pack, self.dir / "site", allow_dev=True)
+        self.assertIn("غيرُ معلَّم", str(e.exception))
+
+    def test_generated_explanation_text_is_never_rendered(self):
+        mark = "شرحٌ_مولَّدٌ_للاختبار"
+
+        def explain(rows):
+            m, t = self._question_text(rows)
+            rows.append(dict(t, id=t["id"] + ".x", kind="explain_simple", body=mark, level="student"))
+            t["kind"] = "explain_expert"          # والسؤالُ نفسُه إن وُسم شرحاً لا يُعرض
+            t["body"] = mark
+            return rows
+
+        _rewrite(self.pack, explain)
+        out = self.dir / "site"
+        W.build_reference(self.pack, out, allow_dev=True)
+        for name, text in _html(out).items():
+            self.assertNotIn(mark, text, f"INV-02: {name}")
+
+
+class RealPacksTest(unittest.TestCase):
+    """المولّدُ على الحزم المبنيّة فعلاً: الفرائض والزكاة المودعتان، والصلاة معاينةً داخلية (لم تجتز التدقيق بعد)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _copy(self, pack_id: str) -> Path:
+        src = ROOT / "packs" / pack_id
+        if not (src / "manifest.json").exists():
+            self.skipTest(f"لا حزمة {pack_id} مبنيّة")
+        dst = self.dir / pack_id
+        dst.mkdir()
+        for n in ("manifest.json", "graph.jsonl"):
+            (dst / n).write_bytes((src / n).read_bytes())
+        return dst
+
+    def _assert_site(self, out: Path, s: dict, dev: bool) -> dict[str, str]:
+        pages = _html(out)
+        self.assertEqual(s["pages"], len(pages))
+        self.assertEqual(2 * (s["masail"] + 1), len(pages))
+        self.assertEqual([], W.broken_links(out))
+        for name, text in pages.items():
+            en = name.startswith("en/")
+            self.assertIn('dir="ltr"' if en else 'dir="rtl"', text.split("\n")[1], name)
+            self.assertIn("We are not a fatwa authority" if en else "لسنا جهة إفتاء", text, name)
+            self.assertEqual(dev, 'content="noindex' in text, name)
+            self.assertNotRegex(text, r"(?i)<script\b", name)
+        return pages
+
+    def test_faraid_pack_cites_verified_adilla_like_the_app(self):
+        pack = self._copy("faraid")
+        out = self.dir / "site"
+        s = W.build_reference(pack, out)
+        pages = self._assert_site(out, s, dev=False)
+        ar = "".join(t for n, t in pages.items() if not n.startswith("en/"))
+        self.assertGreater(s["adilla"], 0)
+        self.assertEqual(s["adilla"], ar.count("الدليل كما ساقه المؤلف"))
+        self.assertGreater(s["ayat"], 0)
+        self.assertIn('<span class="ayah"', ar)
+        # كلُّ موضعٍ معروض يحمل صفحتَه، وكلُّ قولٍ رتبتَه
+        self.assertEqual(ar.count('class="qawl"'), ar.count('class="badge"'))
+
+        def unverify(rows):
+            for r in rows:
+                if r["entity"] == "Claim" and r.get("kind") == "dalil":
+                    r["verifier"] = dict(r.get("verifier") or {}, agree=False)
+            return rows
+
+        _rewrite(pack, unverify)
+        s2 = W.build_reference(pack, out)
+        self.assertEqual(0, s2["adilla"], "دليلٌ لم يوافق عليه محقّقٌ لا يُعرض (مرآة citedAdilla)")
+        self.assertNotIn("الدليل كما ساقه المؤلف", "".join(_html(out).values()))
+
+    def test_zakat_pack_builds(self):
+        pack = self._copy("zakat")
+        out = self.dir / "site"
+        s = W.build_reference(pack, out)
+        self.assertGreater(s["masail"], 0)
+        self._assert_site(out, s, dev=False)
+
+    def test_salah_builds_as_internal_preview_only(self):
+        if not (ROOT / "claims" / "salah").exists():
+            self.skipTest("لا باب صلاة")
+        from fiqhlab_factory.pack import pack_corpus
+        pack = self.dir / "salah"
+        build("salah", pack_corpus("salah"), pack, dev=True)
+        with self.assertRaises(W.WebError):
+            W.build_reference(pack, self.dir / "refused")
+        out = self.dir / "site"
+        s = W.build_reference(pack, out, allow_dev=True)
+        self.assertGreater(s["masail"], 0)
+        pages = self._assert_site(out, s, dev=True)
+        self.assertTrue(all("معاينة داخلية" in t for n, t in pages.items() if not n.startswith("en/")))
+
+
 class Mc8PagesTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

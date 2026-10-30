@@ -214,7 +214,7 @@ class TarikaTest {
                     continue
                 }
                 // ١. التجهيز أوّلاً من رأس المال كاملاً — إلا أن يزاحمه المتعلّقُ بالعين وفي المذهب تقديمُه (D-227)
-                val clash = t.securedDebts.signum() > 0 && t.funeral + t.securedDebts > t.gross
+                val clash = t.securedDebts.signum() > 0 && t.funeral.signum() > 0 && t.funeral + t.securedDebts > t.gross
                 val ayn = if (clash && TarikaCode.daynBiAynOrder(m) == TarikaCode.DAYN_AL_AYN_QABLA_AL_TAJHIZ)
                     t.securedDebts.min(t.gross) else BigInteger.ZERO
                 assertEquals(t.funeral.min(t.gross - ayn), r.funeralPaid)
@@ -372,6 +372,15 @@ class TarikaTest {
             assertTrue(r.codes.none { it.startsWith("khilaf:") })
             assertEquals(BigInteger.valueOf(300), r.funeralPaid)
             assertEquals(BigInteger.valueOf(900), r.debtsPaid)
+        }
+        // ولا تزاحمَ بلا تجهيز: متعلّقٌ بالعين وحده يزيد على التركة استغراقٌ في كلّ مذهبٍ وبلا مذهب، لا امتناع (D-236)
+        for (m in MADHAHIB) {
+            val r = TarikaSolver.solve(son, Tarika(BigInteger.valueOf(1000), securedDebts = BigInteger.valueOf(1200)), m)
+            assertNull(r.unsupported)
+            assertTrue(r.solved && r.istighraq)
+            assertEquals(BigInteger.valueOf(1000), r.debtsPaid)
+            assertEquals(BigInteger.valueOf(200), r.debtsUnpaid)
+            assertEquals(listOf(TarikaCode.DAYN, TarikaCode.ISTIGHRAQ), r.codes)
         }
         // وفي التزاحم لا يبقى للورثة شيءٌ في أيّ ترتيب: الترتيبُ يحسم بين الغريم والتجهيز لا الإرث
         for (m in Madhhab.entries.filter { TarikaCode.daynBiAynOrder(it) != null }) {
