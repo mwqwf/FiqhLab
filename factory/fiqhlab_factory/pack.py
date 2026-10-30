@@ -178,7 +178,7 @@ def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
     #    ثم حارسٌ يمنع البناءَ إن بقي منه شيءٌ — فالإسقاطُ والمنعُ طبقتان لا واحدة.
     drop_unverified_explanations(c)
     from .camps import guard as camp_guard
-    from .lint_claims import compound_questions_guard, hukm_class_guard, split_rulings_guard
+    from .lint_claims import compound_questions_guard, hal_polarity_guard, hukm_class_guard, split_rulings_guard
     from .lint_claims import guard as holder_guard
     from .recast import held
     from .review import QUEUE, _rows
@@ -202,6 +202,7 @@ def release_checks(pack_id: str, c: Corpus) -> dict[str, list[str]]:
         "camps": camp_guard(c, _rows(QUEUE)),
         "holder": holder_guard(c),       # D-134 · الإعفاءُ في qa/lint/holder_exempt.jsonl
         "hukm_class": hukm_class_guard(c),   # D-137
+        "hal_polarity": hal_polarity_guard(c),  # D-224 · الإعفاءُ في qa/lint/hal_polarity_exempt.jsonl
         "split": split_rulings_guard(c),     # D-139
         "compound": compound_questions_guard(c),  # D-141
         # ⛔ جسرُ الخلاف (MW.0 · A8): يمنع **الربطَ الكاذب** (معرّفٌ غائب، قولٌ دون R2، مذهبٌ أو مسألةٌ لا تطابق)؛
