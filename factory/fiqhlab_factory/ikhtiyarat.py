@@ -57,6 +57,9 @@
   python -m fiqhlab_factory.ikhtiyarat apply   <pack> --dir DIR --key KEY [--dry-run]
   python -m fiqhlab_factory.ikhtiyarat export-other <pack> --out DIR --key KEY [--seed S] [--forged N] [--limit N]
   python -m fiqhlab_factory.ikhtiyarat apply-other  <pack> --dir DIR --key KEY [--dry-run]
+  python -m fiqhlab_factory.ikhtiyarat export-link  <pack> --out DIR --key KEY [--seed S] [--forged N] [--batch N] [--limit N] [--dry-run]
+  python -m fiqhlab_factory.ikhtiyarat apply-link   <pack> --dir DIR --key KEY [--dry-run]   # D-228: يحفظ الربطَ في الدفتر ثمّ harvest
+  python -m fiqhlab_factory.ikhtiyarat derive       <pack> [--dry-run]   # D-229: Ikhtiyar من أقوال كتب الاختيار بـalim_id
   ثمّ: python -m fiqhlab_factory.claims --lock   (ويُودَع `claims/ids.lock` مع الدعاوى)
 """
 from __future__ import annotations
@@ -71,7 +74,7 @@ from pathlib import Path
 
 from . import sabab as _sb
 from .arabic import literal, normalize
-from .claims import ROOT, in_kitab, load, pack_kitabs, write_pack_candidates
+from .claims import ROOT, in_kitab, load, pack_kitabs, row_pack, write_pack_candidates
 from .trust import excerpt_hash, load_store
 
 NAME = "ikhtiyarat"
@@ -539,6 +542,10 @@ def harvest(pack: str, claims_dir: Path | None = None, store: Path | None = None
     if kitab is None:   # D-177: كتبُ الحزمة من مواضعها؛ حزمةٌ بلا مواضع ⇐ لا حصاد
         kitab = pack_kitabs(c, pack)
     linker = Linker(c, pack)
+    # D-228: ما ربطه حكّامُ ورقة الربط بإجماعهم يُقرأ من دفترها — والمسألةُ حيّةٌ في الحزمة وإلا لم يُعتدّ بالربط
+    book = {k: v for k, v in judged_links(_links_path(claims_dir)).items() if v.get("masala_id")
+            and v["masala_id"].startswith(f"masala:{pack}.") and c.types.get(v["masala_id"]) == "Masala"
+            and c.entities[v["masala_id"]].get("status", "active") != "retired"}
     segs = load_store(source_id, store) if store else load_store(source_id)
     out: list[dict] = []
     for seg in segs:
@@ -550,6 +557,10 @@ def harvest(pack: str, claims_dir: Path | None = None, store: Path | None = None
                 continue
             shown = literal(s["sentence"], seg["text"]) or s["sentence"]
             got = linker.link(s, shown)
+            judged = book.get(link_ident({"source_id": source_id, "page": page, "excerpt": s["sentence"]}))
+            if judged and got["link"] in ("unlinked", LINK_UNCLEAR):
+                got = dict(got, masala_id=judged["masala_id"], link="masala", score=1.0, matched=[],
+                           why=got["why"] + [f"ربطته ورقةُ الربط العمياء بإجماع حكّامها ({judged['sheet']}، D-228)"])
             mid, qid, link, score, hit = got["masala_id"], None, got["link"], got["score"], got["matched"]
             why = [f"نمطُ «{KIND_AR.get(s['kind'], s['kind'])}»"] + got["why"]
             if mid:
@@ -1285,6 +1296,434 @@ def apply_other_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path 
     return _sb.finish_panel(rep, report_path, stats, False)
 
 
+# ══ اختياراتُ كتب الاختيار من أقوالها المستخرَجة (D-229) ══════════════════════════════════════════════════════════
+# «زاد المعاد» يُستخرج بنطاق `ikhtiyar` (D-215): جزمُ ابن القيّم قولٌ له، ونقلُه عن شيخه قولٌ لابن تيمية، كلاهما بـ`alim_id`
+# وموضعٍ حرفيٍّ ودعوى نسبةٍ تحقّق منها مدقّق. فكيانُ `Ikhtiyar` لكلٍّ منهما **مشتقٌّ حتميّاً** من القول نفسِه: موضعُه موضعُ
+# دعوى القول، وتحقّقُه تحقّقُها، بلا نمطٍ ولا نسبةٍ جديدة ولا معرفةٍ من خارج النصّ. ⛔ ولا يتكرّر: اختيارٌ حيٌّ للعالِم في
+# المسألة نفسِها يستهدف القولَ نفسَه أو يقوم على الموضع نفسِه يكفي.
+VERSION_DERIVED = "ikhtiyarat.derived.v1"
+SKIP_DERIVED_AR = {
+    "done": "للعالِم اختيارٌ حيٌّ في المسألة يستهدف القولَ نفسَه أو يقوم على موضعه",
+    "no_claim": "لا دعوى نسبةٍ حيّةٍ موثوقةٍ (≥R1) للقول من كتاب اختيار",
+    "retired": "القولُ أو مسألتُه متقاعدٌ أو R0",
+}
+
+
+def _ikhtiyar_books() -> dict:
+    from .extract import IKHTIYAR_BOOKS
+    return IKHTIYAR_BOOKS
+
+
+def derived_rows(c, pack: str) -> tuple[dict[str, list[dict]], dict[str, int]]:
+    """صفوفُ `Claim{ikhtiyar}` + `Ikhtiyar` لكلّ قولٍ حيٍّ بـ`alim_id` من كتاب اختيار (`IKHTIYAR_BOOKS`)، ومُبعَدوه بأسبابهم."""
+    books = _ikhtiyar_books()
+    live_x: dict[tuple[str, str], tuple[set[str], set[str]]] = {}   # (العالِم، المسألة) ⇐ (الأقوالُ المستهدَفة، المواضع)
+    for x in c.of("Ikhtiyar"):
+        k = c.entities.get(x["claim_id"]) or {}
+        if k.get("status") == "retired":
+            continue
+        qs, ls = live_x.setdefault((x["alim_id"], x["masala_id"]), (set(), set()))
+        qs.update(x["target_qawl_ids"])
+        ls.update(k.get("locus_ids", []))
+    rows_of: dict[str, list[dict]] = {}
+    skipped: dict[str, int] = {}
+    for q in sorted(c.of("Qawl"), key=lambda q: q["id"]):
+        alim, mid = q.get("alim_id"), q.get("masala_id", "")
+        if not alim or not mid.startswith(f"masala:{pack}.") or c.types.get(alim) != "Alim":
+            continue
+        claims = [k for cid in q.get("claims", []) if (k := c.entities.get(cid)) and c.types.get(cid) == "Claim"
+                  and k.get("status", "active") != "retired" and k.get("trust", "R0") != "R0"]
+        claims = [k for k in claims if any((c.entities.get(lid) or {}).get("source_id") in books for lid in k.get("locus_ids", []))]
+        if not claims and not any(any((c.entities.get(lid) or {}).get("source_id") in books
+                                      for lid in (c.entities.get(cid) or {}).get("locus_ids", [])) for cid in q.get("claims", [])):
+            continue   # قولٌ بـ`alim_id` من غير كتب الاختيار (D-207 مثلاً) — طريقُه ورقتُه
+        if q.get("status", "active") == "retired" or q.get("trust", "R0") == "R0" \
+                or (c.entities.get(mid) or {}).get("status") == "retired":
+            skipped["retired"] = skipped.get("retired", 0) + 1
+            continue
+        if not claims:
+            skipped["no_claim"] = skipped.get("no_claim", 0) + 1
+            continue
+        loci = sorted({lid for k in claims for lid in k["locus_ids"]
+                       if (c.entities.get(lid) or {}).get("source_id") in books})
+        qs, ls = live_x.get((alim, mid), (set(), set()))
+        if q["id"] in qs or set(loci) & ls:
+            skipped["done"] = skipped.get("done", 0) + 1
+            continue
+        source_id = c.entities[loci[0]]["source_id"]
+        base = sorted(claims, key=lambda k: k["id"])[0]
+        xid = f"ikhtiyar:{pack}.{alim.split(':', 1)[1]}.{_h(source_id, q['id'], 'derived', n=12)}"
+        cid = "claim:" + _h(xid, "ikhtiyar", q["id"])
+        rows_of.setdefault(_slug(source_id), []).extend([
+            {"entity": "Claim", "id": cid, "kind": "ikhtiyar", "subject_ref": xid,
+             "statement": f"اختار {_alim_name(c, alim)} في هذه المسألة قولَ «{_qawl_label(c, q['id'])}» — مشتقٌّ من قوله "
+                          f"المستخرَج من «{books[source_id]['book']}» بموضعه (D-229)",
+             "locus_ids": loci, "extractor": {"model": "derive", "version": VERSION_DERIVED, "run": base["id"]},
+             "verifier": base.get("verifier") or {}, "trust": base["trust"], "status": "active"},
+            {"entity": "Ikhtiyar", "id": xid, "alim_id": alim, "masala_id": mid, "target_qawl_ids": [q["id"]], "claim_id": cid},
+        ])
+        live_x.setdefault((alim, mid), (set(), set()))[0].add(q["id"])
+        live_x[(alim, mid)][1].update(loci)
+    return rows_of, skipped
+
+
+def derive_from_qawls(pack: str, root: Path = ROOT, dry_run: bool = False) -> dict:
+    """يكتب ما يشتقّه `derived_rows` في `claims/<pack>/ikhtiyarat.<slug>.jsonl` تحت حرّاس المدوّنة (يُردّ كلُّه عند خطأ)."""
+    from .ulama import guard as ulama_guard
+    rows_of, skipped = derived_rows(load(root / "claims"), pack)
+    made = {slug: sum(r["entity"] == "Ikhtiyar" for r in rows) for slug, rows in rows_of.items()}
+    if not dry_run:
+        _write_checked(root, pack, rows_of, lambda c2: c2.errors or ulama_guard(c2))
+    print(f"{'(تجربة) ' if dry_run else '✓ '}اختياراتٌ مشتقّة من أقوال كتب الاختيار: {made or 0}"
+          + "".join(f"\n  · {n} {SKIP_DERIVED_AR.get(k, k)}" for k, n in sorted(skipped.items()))
+          + ("" if dry_run or not made else "\n  التالي: python -m fiqhlab_factory.claims --lock"))
+    return {"made": made, "skipped": skipped}
+
+
+# ══ ورقةُ الربط (D-228): جملةٌ لم يربطها المعجمُ بمسألة ⇐ يختار ثلاثةُ حكّامٍ عُمي مسألتَها من مرشّحين أو «لا شيء» ═════════
+# بعد D-211 بقيت جملُ «الاختيارات» التي لا تجتاز قواعدَ الربط المعجميّ (`unlinked`/`unclear`) بلا مسألة، وتوسيعُ المعجم
+# يعيد الروابطَ الكاذبة التي ردّها الحكّام (61/64). فالحكمُ على موضوع الجملة حكمٌ على نصّ، لا قاعدة: تُعرض كلُّ جملةٍ بصفحتها
+# ومعها حتى `LINK_CHOICES` مسائلَ أقربُها لفظاً (بلا عتبات D-211)، ويُسأل الحَكَم: أيُّها مسألةُ حكمها بعينها، أم لا شيء منها؟
+# ⛔ الورقةُ لا تكتب في `claims/` حرفاً: إجماعُ الحكّام يُحفظ في `qa/ikhtiyarat_links.jsonl` فيقرؤه `harvest` ربطاً للجملة
+# بمسألتها، ثمّ يمضي المرشّحُ في المسار القائم (الورقةُ الأولى لقولٍ بحكمه، أو الثانية D-207 لقولٍ جديد) — حكمان مستقلّان.
+NAME_LINK = "ikhtiyarat_link"
+LINKS = ROOT / "qa" / "ikhtiyarat_links.jsonl"
+SEED_LINK = 2028
+LINK_CHOICES = 5           # أقصى المسائل المعروضة للجملة الواحدة
+LINK_BATCH = 25            # بنودُ الدفعة الواحدة (حَكَمٌ لكلّ دفعةٍ في مجلّد عملٍ خاصّ، D-198)
+MIN_FORGED_LINK = 12
+MIN_KNOWN_LINK = 3         # بنودٌ معلومةُ المسألة (اختياراتٌ مكتوبةٌ بإجماعٍ سابق) — ⛔ حَكَمٌ يخطئ واحداً منها لا يُعتدّ به
+NONE, ABSTAIN = "none", "abstain"
+SKIP_LINK_AR = {
+    "no_hukm": "لا لفظَ حكمٍ في الجملة — ربطُها بمسألةٍ لا يلد قولاً ولا اختياراً (يبقى `no_hukm`)",
+    "no_choice": "لا مسألةَ في الحزمة تشاركها مصطلحاً مميِّزاً — موضوعُها خارج مسائل الحزمة (مسألةٌ جديدة لا ربط)",
+    "judged": "حكم فيها حكّامُ ورقة ربطٍ بالمرشّحين أنفسهم — لا تُعاد طلباً لحكمٍ آخر (D-048)",
+}
+LINK_BRIEF = """# تعليمات الحَكَم الأعمى — ورقة «ربط اختيارات ابن تيمية بمسائلها» ({date})
+في هذا المجلّد {n} دفعات `batch_01.json` … `batch_{last:02d}.json`؛ ويُسمّى لك في تكليفك أيُّها عليك. اقرأ دفعتك وهذا الملفّ
+**وحدهما** — لا تقرأ أيَّ ملفٍّ آخر في المستودع.
+
+لكلّ بندٍ جملةٌ (`excerpt`) من كتاب «الاختيارات الفقهيّة» للبعليّ في صفحةٍ (`context`، نصٌّ مقروءٌ آلياً من الطبعة فيه أخطاءُ قراءة)،
+ومعها قائمةُ مسائل (`choices`، لكلٍّ رمزٌ `m1`…). **السؤالُ الواحد:** أيُّ هذه المسائل هي المسألةُ التي تحكم فيها هذه الجملةُ بعينها؟
+- **الجملةُ في هذه الصفحة:** `excerpt` موجودٌ في `context` (مع تسامحٍ في أخطاء القراءة والهمزات). جملةٌ ليست في الصفحة ⇒ `none`.
+- **المسألةُ نفسُها لا جارتُها:** حكمُ الجملة (وجوب/جواز/استحباب/كراهة/تحريم/صحّة/بطلان…) يجيب **سؤالَ المسألة نفسَه** (`question`)
+  — لا مسألةً تشاركها لفظاً («الجمعة» في «يوم الجمعة»، «التشهد» في «القيام من التشهد»، «السلام» في «سلامة العاقبة»)، ولا مسألةً
+  أخرى في الباب نفسه (وقتُ القضاء غيرُ وجوبه، والأذانُ قبل الوقت غيرُ حكم الأذان). وجوابُ الجملة قد يخالف أقوالَ المسألة كلَّها — لا يضرّ.
+- إن لم تكن واحدةٌ منها مسألتَها بعينها ⇒ `none` (وهو الجوابُ الصحيحُ لكثيرٍ من البنود: الكتابُ يتكلّم في مسائلَ لا تحويها القائمة).
+- إن صلحت مسألتان صلاحاً واحداً (مكرّرتان بلفظين) فاختر أيّهما، واذكر الأخرى في `why`.
+- ⛔ لا تحكم على صواب الاختيار ولا على نسبته إلى الشيخ من خارج الكتاب: موضوعُ الجملة فحسب. `abstain` فقط إن تعذّر الجزمُ حقاً.
+- في الورقة بنودٌ **مزوّرةٌ أو معلومةُ الجواب عمداً** (جملةٌ مع صفحةٍ ليست فيها · قائمةٌ ليس فيها مسألتُها · جملةٌ مسألتُها في القائمة)،
+  ولا يُطبَّق شيءٌ إن أخطأ حَكَمٌ أكثرَ من 15٪ منها، أو أخطأ واحداً من معلومة المسألة.
+- اكتب حكمك في هذا المجلّد باسم `judge_<حرفك>_<رقم الدفعة>.json` (مثلاً `judge_A_01.json`): قائمة JSON بعدد بنود دفعتك، كلُّ عنصرٍ
+  `{{"id": "k001", "verdict": "m1|m2|…|none|abstain", "why": "سببٌ قصيرٌ بالعربية يسمّي ما في الجملة"}}`. احكم في **كلّ** البنود.
+"""
+
+
+def link_ident(r: dict) -> str:
+    """بصمةُ الجملة في مفتاح ورقة الربط ودفترها: المصدرُ والصفحةُ والمقتطفُ المطبَّع."""
+    return _sb.ident([r["source_id"], r["page"], r["excerpt"], "link"])
+
+
+def judged_links(path: Path = LINKS) -> dict[str, dict]:
+    """دفترُ ورقة الربط: بصمةُ الجملة ⇐ آخرُ حكمٍ فيها (`masala_id` أو None لـ«لا شيء»/الخلاف، و`offered` المعروضُ عليهم)."""
+    return {row["ident"]: row for row in _rows(path)}
+
+
+def _links_path(claims_dir: Path | None) -> Path:
+    return (claims_dir.parent / "qa" / LINKS.name) if claims_dir else LINKS
+
+
+class _LinkCtx:
+    """ما تحتاجه ورقةُ الربط من المدوّنة: فهرسُ المسائل (بلا عتبات D-211) وأسئلتُها وعناوينُها وما ردّه الحكّامُ من قبل."""
+
+    def __init__(self, c, root: Path, pack: str):
+        self.index, _, _ = _index(c, pack)
+        ar = {(t["owner_ref"], t.get("kind")): t["body"] for t in c.of("Text") if t["lang"] == "ar"}
+        self.question = {m: ar.get((m, "question"), "") for m in self.index}
+        self.title = {m: ar.get((m, "title"), "") for m in self.index}
+        self.index = {m: w for m, w in self.index.items() if self.question[m]}
+        self.rejected = judged_pairs(root)
+        self.book = judged_links(root / "qa" / LINKS.name)
+
+    def choices(self, r: dict, k: int = LINK_CHOICES, drop: set[str] = frozenset()) -> list[str]:
+        """أقربُ المسائل إلى الجملة كلِّها لفظاً (نسبةُ الوزن المطابَق، مصطلحٌ مميِّزٌ واحدٌ على الأقلّ) — مرتّبةٌ حتميّاً، بلا ما ردّه
+        حكّامٌ لهذه الجملة من قبل (D-048) ولا ما في `drop`."""
+        have = set(_positions(_tnorm(r.get("shown") or r["excerpt"]).split()))
+        ranked = []
+        for mid, w in self.index.items():
+            hit = [t for t in w if t in have]
+            if hit and mid not in drop and (mid, r["excerpt"]) not in self.rejected:
+                ranked.append((-sum(w[t] for t in hit) / sum(w.values()), mid))
+        return [m for _, m in sorted(ranked)[:k]]
+
+    def far(self, r: dict, k: int, rnd) -> list[str]:
+        """مسائلُ لا تشارك الجملةَ مصطلحاً واحداً — مزوّرة «قائمةٌ ليس فيها مسألتُها» جوابُها `none` يقيناً."""
+        have = set(_positions(_tnorm(r.get("shown") or r["excerpt"]).split()))
+        pool = sorted(m for m, w in self.index.items() if not have & set(w))
+        return rnd.sample(pool, min(k, len(pool)))
+
+    def status(self, r: dict) -> str | None:
+        if not r.get("hukm"):
+            return "no_hukm"
+        offer = self.choices(r)
+        if not offer:
+            return "no_choice"
+        seen = self.book.get(link_ident(r))
+        if seen and set(offer) <= set(seen.get("offered", [])):
+            return "judged"
+        return None
+
+
+def pending_link(pack: str, candidates: Path = CANDIDATES, root: Path = ROOT,
+                 ctx: _LinkCtx | None = None) -> tuple[list[dict], dict[str, int]]:
+    """جملُ الحزمة بلا مسألة (`unlinked`/`unclear` — لا الحكايةُ ولا التشبيه، فليستا اختيارَه) التي تُعرض على ورقة الربط،
+    وعددُ المُبعَدين بأسبابهم (`SKIP_LINK_AR`)."""
+    ctx = ctx or _LinkCtx(load(root / "claims"), root, pack)
+    real, skipped, seen = [], {}, set()
+    for r in _rows(candidates):
+        if r.get("masala_id") or r.get("link") not in ("unlinked", LINK_UNCLEAR) or r.get("source_id") != SOURCE:
+            continue
+        if (row_pack(r) or pack) != pack or link_ident(r) in seen:
+            continue
+        seen.add(link_ident(r))
+        why = ctx.status(r)
+        if why:
+            skipped[why] = skipped.get(why, 0) + 1
+        else:
+            real.append(r)
+    return real, skipped
+
+
+def _known_links(c, pack: str, root: Path) -> list[dict]:
+    """جملٌ معلومةُ المسألة: مواضعُ اختياراتٍ مكتوبةٍ في الحزمة بإجماع ورقةٍ سابقة (كيانُ `Ikhtiyar` حيٌّ من «الاختيارات»)."""
+    out = []
+    for x in sorted(c.of("Ikhtiyar"), key=lambda x: x["id"]):
+        k = c.entities.get(x["claim_id"]) or {}
+        if not x["masala_id"].startswith(f"masala:{pack}.") or k.get("status") == "retired":
+            continue
+        for lid in k.get("locus_ids", []):
+            loc = c.entities.get(lid) or {}
+            if loc.get("source_id") == SOURCE:
+                out.append({"source_id": SOURCE, "page": loc["page"], "excerpt": normalize(loc["excerpt"]),
+                            "shown": loc["excerpt"], "masala_id": x["masala_id"]})
+    return out
+
+
+def export_link_sheet(pack: str, out: Path, key_path: Path, *, root: Path = ROOT, candidates: Path = CANDIDATES,
+                      store: Path | None = None, seed: int = SEED_LINK, forged: int = MIN_FORGED_LINK,
+                      batch: int = LINK_BATCH, limit: int = 0, dry_run: bool = False) -> dict:
+    """ورقةُ الربط العمياء (D-228): الجملُ المنتظرة بمرشّحيها + بنودٌ معلومةُ الجواب من ثلاثة أنواع، في دفعات، والمفتاحُ خارجها."""
+    import math
+    import random
+    if key_path.resolve().is_relative_to(out.resolve()):
+        raise SystemExit("✗ المفتاحُ داخل مجلّد الورقة فيراه الحَكَم — ضعه خارجه")
+    c = load(root / "claims")
+    ctx = _LinkCtx(c, root, pack)
+    real, skipped = pending_link(pack, candidates, root, ctx)
+    if limit:
+        real = real[:limit]
+    if not real:
+        raise SystemExit("✗ لا جملةَ تنتظر الربط — لا ورقة" + _skipped_line_link(skipped))
+    rnd = random.Random(seed)
+    titles = {s["id"]: s["title"] for s in c.of("Source")}
+    ctx_cache: dict = {}
+
+    def page_text(sid, page):
+        if (sid, page) not in ctx_cache:
+            ctx_cache[(sid, page)] = _sb.page_context(sid, page, store)
+        return ctx_cache[(sid, page)]
+
+    def item(r: dict, offer: list[str], page=None) -> tuple[dict, list[str]]:
+        offer = list(offer)
+        rnd.shuffle(offer)   # ⛔ ترتيبُ القرب لا يُرى: «الأوّلُ غالباً» ليس جواباً
+        shown = {"title": titles.get(r["source_id"], r["source_id"]), "page": page if page is not None else r["page"],
+                 "excerpt": r.get("shown") or r["excerpt"],
+                 "choices": [{"code": f"m{i}", "title": ctx.title[m], "question": ctx.question[m]}
+                             for i, m in enumerate(offer, 1)],
+                 "context": page_text(r["source_id"], page if page is not None else r["page"])}
+        return shown, offer
+
+    items: list[tuple[str, dict, dict]] = []   # (النوع، المعروض، ما في المفتاح)
+    for r in real:
+        shown, offer = item(r, ctx.choices(r))
+        items.append(("real", shown, {"ident": link_ident(r), "offered": offer, "expect": None}))
+    # ١) معلومةُ المسألة: اختيارٌ مكتوبٌ بإجماعٍ سابق ومسألتُه بين أقرب مرشّحيه — جوابُها رمزُ مسألته
+    known = []
+    for g in _known_links(c, pack, root):
+        if g["masala_id"] not in ctx.index:
+            continue
+        shown, offer = item(g, [g["masala_id"]] + ctx.choices(g, LINK_CHOICES - 1, drop={g["masala_id"]}))
+        known.append(("known", shown, {"offered": offer, "expect": f"m{offer.index(g['masala_id']) + 1}"}))
+    if len(known) < MIN_KNOWN_LINK:
+        raise SystemExit(f"✗ {len(known)} جملٌ معلومةُ المسألة والشرط {MIN_KNOWN_LINK} — لا مسطرةَ لمن يجيب «لا شيء» دائماً")
+    # أصولُ المزوّرات: جملُ الكتاب التي لا تُعرض حقيقيّةً (حكايةٌ وتشبيهٌ وبلا حكم وغيرُها) أوّلاً، فلا تتكرّر جملةٌ في الورقة
+    shown_ids = {link_ident(r) for r in real}
+    base = [r for r in _rows(candidates) if r.get("source_id") == SOURCE and r.get("page") is not None
+            and link_ident(r) not in shown_ids and (not r.get("masala_id") or r["masala_id"].startswith(f"masala:{pack}."))]
+    rnd.shuffle(base)
+    need = max(forged, math.ceil(0.25 * len(real))) - len(known)
+    # ٢) قائمةٌ ليس فيها مسألتُها: مسائلُ لا تشاركها مصطلحاً ⇐ `none`
+    far = []
+    for r in base:
+        offer = ctx.far(r, LINK_CHOICES, rnd)
+        if len(offer) >= 2:
+            shown, offer = item(r, offer)
+            far.append(("far", shown, {"offered": offer, "expect": NONE}))
+    # ٣) صفحةٌ أخرى: الجملةُ مع مرشّحيها وصفحةٍ من الكتاب ليست فيها ⇐ `none`
+    kitab = pack_kitabs(c, pack)
+    pages = sorted({s.get("page") for s in (load_store(SOURCE, store) if store else load_store(SOURCE))
+                    if s.get("page") is not None and in_kitab(s, kitab) and s.get("origin", "author") == "author"})
+    moved = []
+    for i, r in enumerate(reversed(base)):
+        offer = ctx.choices(r)
+        pool = [p for p in pages if p != r["page"] and page_text(r["source_id"], p)
+                and normalize(r["excerpt"]) not in normalize(page_text(r["source_id"], p))]
+        if offer and pool:
+            shown, offer = item(r, offer, page=pool[(i * 7) % len(pool)])
+            moved.append(("other_page", shown, {"offered": offer, "expect": NONE}))
+    made, idx = [], {"far": 0, "other_page": 0}
+    kinds = {"far": far, "other_page": moved}
+    used: set[str] = set()
+    while len(made) < need and any(idx[k] < len(v) for k, v in kinds.items()):
+        for k, v in kinds.items():
+            while idx[k] < len(v) and len(made) < need:
+                x = v[idx[k]]
+                idx[k] += 1
+                if x[1]["excerpt"] not in used:
+                    used.add(x[1]["excerpt"])
+                    made.append(x)
+                    break
+    if len(made) < need:
+        raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(made)}) — لا ورقةَ بلا مسطرة")
+    allx = items + known + made
+    rnd.shuffle(allx)
+    n_batches = math.ceil(len(allx) / batch)
+    res = {"real": len(real), "known": len(known), "forged": len(made), "items": len(allx), "batches": n_batches,
+           "skipped": skipped}
+    if dry_run:
+        print(f"(تجربة) ورقةُ الربط: {len(real)} حقيقيّ + {len(known)} معلومةُ المسألة + {len(made)} مزوّرة في {n_batches} دفعة"
+              + _skipped_line_link(skipped))
+        return res
+    sheet, key = [], {}
+    for i, (kind, shown, k) in enumerate(allx, 1):
+        cid = f"k{i:03d}"
+        sheet.append({"id": cid, **shown})
+        key[cid] = {"kind": kind, **k, "summary": shown["excerpt"][:80]}
+    out.mkdir(parents=True, exist_ok=True)
+    for b in range(n_batches):
+        (out / f"batch_{b + 1:02d}.json").write_text(
+            json.dumps(sheet[b * batch:(b + 1) * batch], ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "BRIEF.md").write_text(LINK_BRIEF.format(date=time.strftime("%Y-%m-%d"), n=n_batches, last=n_batches),
+                                  encoding="utf-8")
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    key_path.write_text(json.dumps({"what": NAME_LINK, "pack": pack, "seed": seed, "tool": _sb.SHEET_TOOL, "items": key},
+                                   ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"✓ ورقةُ الربط العمياء: {len(real)} حقيقيّ + {len(known)} معلومةُ المسألة + {len(made)} مزوّرة في {n_batches} دفعة "
+          f"⇐ {out}" + _skipped_line_link(skipped))
+    return res
+
+
+def _skipped_line_link(skipped: dict[str, int]) -> str:
+    return "".join(f"\n  · {n} {SKIP_LINK_AR.get(k, k)}" for k, n in sorted(skipped.items()))
+
+
+def read_link_judges(sheet_dir: Path) -> dict[str, dict[str, tuple[str, str]]]:
+    """`judge_<حرف>.json` أو `judge_<حرف>_<دفعة>.json`: لكلّ حَكَمٍ {البند: (الجواب، السبب)}؛ جوابٌ غيرُ `m<n>`/`none` توقّف."""
+    out: dict[str, dict[str, tuple[str, str]]] = {}
+    for f in sorted(sheet_dir.glob("judge_*.json")):
+        got = out.setdefault(f.stem.split("_")[1], {})
+        for v in json.loads(f.read_text(encoding="utf-8")):
+            ans = str(v.get("verdict", "")).strip().lower()
+            ok = ans == NONE or (ans.startswith("m") and ans[1:].isdigit())
+            got[str(v.get("id"))] = (ans if ok else ABSTAIN, str(v.get("why", ""))[:300])
+    return out
+
+
+def score_link_judge(key: dict, answers: dict[str, tuple[str, str]], threshold: float = _sb.PANEL_THRESHOLD) -> dict:
+    """معايرةُ حَكَمٍ بالبنود معلومة الجواب: نسبةُ الصواب فيها كلِّها، ومعلومةُ المسألة كلُّها صواب (لا يُكتفى بـ«لا شيء» دائماً)."""
+    calib = [cid for cid, v in key.items() if v["kind"] != "real"]
+    missing = sorted(cid for cid in key if cid not in answers)
+    right = [cid for cid in calib if answers.get(cid, ("",))[0] == key[cid]["expect"]]
+    by_kind: dict[str, list[int]] = {}
+    for cid in calib:
+        k = by_kind.setdefault(key[cid]["kind"], [0, 0])
+        k[1] += 1
+        k[0] += cid in right
+    rate = len(right) / len(calib) if calib else 0.0
+    known_ok = all(cid in right for cid in calib if key[cid]["kind"] == "known")
+    return {"calibration": len(calib), "right": len(right), "rate": round(rate, 4), "by_kind": by_kind,
+            "wrong": sorted(set(calib) - set(right)), "known_ok": known_ok, "missing": missing,
+            "pass": bool(calib) and not missing and rate >= threshold and known_ok}
+
+
+def apply_link_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path = ROOT,
+                     threshold: float = _sb.PANEL_THRESHOLD, min_judges: int = _sb.PANEL_MIN, dry_run: bool = False) -> dict:
+    """يعاير كلَّ حَكَمٍ وحده (⛔ دون 85٪ أو خطأٌ في معلومة المسألة أو دون ثلاثة حكّام ⇐ لا يُكتب حرف)، ثمّ يحفظ في دفتر الربط
+    لكلّ جملةٍ حقيقيّة: مسألتَها إن أجمعوا على رمزٍ واحد، أو «لا شيء» إن أجمعوا عليه، أو الخلاف — ومعه المعروضُ عليهم، فلا تُعاد
+    الجملةُ إلا إن جدّ لها مرشّح (D-048). ولا يمسّ `claims/`: الحصادُ التالي يقرأ الدفتر."""
+    import hashlib as _hl
+    whole = json.loads(key_path.read_text(encoding="utf-8"))
+    if whole.get("what") != NAME_LINK:
+        raise SystemExit(f"✗ هذا المفتاحُ لورقة «{whole.get('what')}» لا «{NAME_LINK}»")
+    key = whole["items"]
+    sig = _hl.sha256(json.dumps(key, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    report_path = key_path.with_name(key_path.name.replace(".key.json", "") + ".report.json")
+    if report_path.exists() and json.loads(report_path.read_text(encoding="utf-8")).get("key_sha") == sig \
+            and json.loads(report_path.read_text(encoding="utf-8")).get("applied"):
+        raise SystemExit("✗ هذه الورقةُ طُبّقت من قبل — لا يُعاد تطبيقُ حكمٍ قديم")
+    judges = read_link_judges(sheet_dir)
+    scores = {n: score_link_judge(key, a, threshold) for n, a in judges.items()}
+    ok = len(judges) >= min_judges and all(s["pass"] for s in scores.values())
+    for n, s in scores.items():
+        print(f"  حَكَم {n}: أصاب {s['right']}/{s['calibration']} من المعلوم ({s['rate']:.0%})"
+              + ("" if s["known_ok"] else " · أخطأ معلومَ المسألة") + (f" · بلا حكم {len(s['missing'])}" if s["missing"] else "")
+              + (" ✓" if s["pass"] else " ✗"))
+    rep = {"what": NAME_LINK, "pack": pack, "key_sha": sig, "by": _sb.panel_model(), "judges": scores,
+           "n_judges": len(judges), "min_judges": min_judges, "threshold": threshold, "pass": ok, "applied": False,
+           "date": time.strftime("%Y-%m-%d")}
+    if not ok:
+        print(f"✗ {len(judges)} حكّام والشرط {min_judges}" if len(judges) < min_judges
+              else "✗ حَكَمٌ لم يجتز المعايرة العمياء — لا يُحفظ ربطٌ واحد")
+        if not dry_run:
+            report_path.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        return rep
+    rows, stats = [], {"masala": 0, "none": 0, "split": 0}
+    for cid, v in sorted(key.items()):
+        if v["kind"] != "real":
+            continue
+        votes = {n: judges[n].get(cid, (ABSTAIN, ""))[0] for n in judges}
+        picks = set(votes.values())
+        mid = None
+        if len(picks) == 1 and (ans := picks.pop()) != ABSTAIN:
+            if ans == NONE:
+                verdict = "none"
+            elif 1 <= int(ans[1:]) <= len(v["offered"]):
+                verdict, mid = "masala", v["offered"][int(ans[1:]) - 1]
+            else:
+                verdict = "split"
+        else:
+            verdict = "split"
+        stats[verdict] += 1
+        ident = json.loads(v["ident"])
+        rows.append({"ident": v["ident"], "source_id": ident[0], "page": ident[1], "excerpt": ident[2], "pack": pack,
+                     "verdict": verdict, "masala_id": mid, "offered": v["offered"], "votes": votes,
+                     "why": {n: judges[n].get(cid, ("", ""))[1] for n in judges}, "sheet": sig,
+                     "date": time.strftime("%Y-%m-%d")})
+    rep["stats"] = stats
+    if dry_run:
+        print(f"✓ (تجربة) ورقةُ الربط: {stats}")
+        return rep
+    path = root / "qa" / LINKS.name
+    book = judged_links(path)
+    book.update({r["ident"]: r for r in rows})
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in book.values()), encoding="utf-8")
+    rep["applied"] = True
+    report_path.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"✓ طُبّقت ورقةُ الربط: {stats} ⇐ {path.relative_to(root) if path.is_relative_to(root) else path} — "
+          f"التالي: `ikhtiyarat harvest {pack}` ثمّ الورقةُ الأولى (`export`) والثانية (`export-other`) لما رُبط")
+    return rep
+
+
 # ══ المعيارُ الذهبيّ (D-211): أحكامُ الحكّام في أوراق الاختيارات القائمة مسطرةٌ للربط ═══════════════════════════════
 
 def gold_sheets(pack: str, root: Path = ROOT) -> list[tuple[Path, Path]]:
@@ -1308,6 +1747,8 @@ def gold(pack: str, root: Path = ROOT, sheets: list[tuple[Path, Path]] | None = 
     out = []
     for sheet, key_path in (gold_sheets(pack, root) if sheets is None else sheets):
         whole = json.loads(key_path.read_text(encoding="utf-8"))
+        if whole.get("what", NAME) not in (NAME, NAME_OTHER):   # ورقةُ الربط (D-228) لا تحكم على قولٍ ولا حكم
+            continue
         judges = _sb.read_judges(sheet)
         for cid, v in sorted(whole["items"].items()):
             if v["kind"] != "real":
@@ -1358,7 +1799,8 @@ def _gold_line(rep: dict) -> str:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("harvest", "gold", "export", "apply", "export-other", "apply-other"):
+    if len(argv) < 2 or argv[0] not in ("harvest", "gold", "export", "apply", "export-other", "apply-other",
+                                                 "export-link", "apply-link", "derive"):
         print(__doc__)
         return 0 if argv and argv[0] in ("-h", "--help") else 2
     cmd, pack = argv[0], argv[1]
@@ -1372,6 +1814,8 @@ def main(argv: list[str]) -> int:
         other, skipped = pending_other(pack)
         print(f"  تنتظر الورقةَ الأولى {len(pending(pack))} · والثانيةَ {len(other)} (بعد استبعاد المحكوم فيه، D-048)"
               + _skipped_line(skipped))
+        unl, skipped_l = pending_link(pack)
+        print(f"  وتنتظر ورقةَ الربط (D-228) {len(unl)} جملةً بلا مسألة" + _skipped_line_link(skipped_l))
         return 0
     if cmd == "gold":
         items = gold(pack)
@@ -1389,6 +1833,17 @@ def main(argv: list[str]) -> int:
         export_other_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", SEED_OTHER)),
                            forged=int(opts.get("--forged", MIN_FORGED_OTHER)), limit=int(opts.get("--limit", 0)))
         return 0
+    if cmd == "derive":
+        derive_from_qawls(pack, dry_run="--dry-run" in argv)
+        return 0
+    if cmd == "export-link":
+        export_link_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", SEED_LINK)),
+                          forged=int(opts.get("--forged", MIN_FORGED_LINK)), batch=int(opts.get("--batch", LINK_BATCH)),
+                          limit=int(opts.get("--limit", 0)), dry_run="--dry-run" in argv)
+        return 0
+    if cmd == "apply-link":
+        r = apply_link_sheet(pack, Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
+        return 0 if r.get("pass") else 1
     if cmd == "apply-other":
         r = apply_other_sheet(pack, Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
         return 0 if r.get("pass") else 1
