@@ -59,6 +59,7 @@
   python -m fiqhlab_factory.ikhtiyarat apply-other  <pack> --dir DIR --key KEY [--dry-run]
   python -m fiqhlab_factory.ikhtiyarat export-link  <pack> --out DIR --key KEY [--seed S] [--forged N] [--batch N] [--limit N] [--dry-run]
   python -m fiqhlab_factory.ikhtiyarat apply-link   <pack> --dir DIR --key KEY [--dry-run]   # D-228: يحفظ الربطَ في الدفتر ثمّ harvest
+  python -m fiqhlab_factory.ikhtiyarat derive       <pack> [--dry-run]   # D-229: Ikhtiyar من أقوال كتب الاختيار بـalim_id
   ثمّ: python -m fiqhlab_factory.claims --lock   (ويُودَع `claims/ids.lock` مع الدعاوى)
 """
 from __future__ import annotations
@@ -1295,6 +1296,90 @@ def apply_other_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path 
     return _sb.finish_panel(rep, report_path, stats, False)
 
 
+# ══ اختياراتُ كتب الاختيار من أقوالها المستخرَجة (D-229) ══════════════════════════════════════════════════════════
+# «زاد المعاد» يُستخرج بنطاق `ikhtiyar` (D-215): جزمُ ابن القيّم قولٌ له، ونقلُه عن شيخه قولٌ لابن تيمية، كلاهما بـ`alim_id`
+# وموضعٍ حرفيٍّ ودعوى نسبةٍ تحقّق منها مدقّق. فكيانُ `Ikhtiyar` لكلٍّ منهما **مشتقٌّ حتميّاً** من القول نفسِه: موضعُه موضعُ
+# دعوى القول، وتحقّقُه تحقّقُها، بلا نمطٍ ولا نسبةٍ جديدة ولا معرفةٍ من خارج النصّ. ⛔ ولا يتكرّر: اختيارٌ حيٌّ للعالِم في
+# المسألة نفسِها يستهدف القولَ نفسَه أو يقوم على الموضع نفسِه يكفي.
+VERSION_DERIVED = "ikhtiyarat.derived.v1"
+SKIP_DERIVED_AR = {
+    "done": "للعالِم اختيارٌ حيٌّ في المسألة يستهدف القولَ نفسَه أو يقوم على موضعه",
+    "no_claim": "لا دعوى نسبةٍ حيّةٍ موثوقةٍ (≥R1) للقول من كتاب اختيار",
+    "retired": "القولُ أو مسألتُه متقاعدٌ أو R0",
+}
+
+
+def _ikhtiyar_books() -> dict:
+    from .extract import IKHTIYAR_BOOKS
+    return IKHTIYAR_BOOKS
+
+
+def derived_rows(c, pack: str) -> tuple[dict[str, list[dict]], dict[str, int]]:
+    """صفوفُ `Claim{ikhtiyar}` + `Ikhtiyar` لكلّ قولٍ حيٍّ بـ`alim_id` من كتاب اختيار (`IKHTIYAR_BOOKS`)، ومُبعَدوه بأسبابهم."""
+    books = _ikhtiyar_books()
+    live_x: dict[tuple[str, str], tuple[set[str], set[str]]] = {}   # (العالِم، المسألة) ⇐ (الأقوالُ المستهدَفة، المواضع)
+    for x in c.of("Ikhtiyar"):
+        k = c.entities.get(x["claim_id"]) or {}
+        if k.get("status") == "retired":
+            continue
+        qs, ls = live_x.setdefault((x["alim_id"], x["masala_id"]), (set(), set()))
+        qs.update(x["target_qawl_ids"])
+        ls.update(k.get("locus_ids", []))
+    rows_of: dict[str, list[dict]] = {}
+    skipped: dict[str, int] = {}
+    for q in sorted(c.of("Qawl"), key=lambda q: q["id"]):
+        alim, mid = q.get("alim_id"), q.get("masala_id", "")
+        if not alim or not mid.startswith(f"masala:{pack}.") or c.types.get(alim) != "Alim":
+            continue
+        claims = [k for cid in q.get("claims", []) if (k := c.entities.get(cid)) and c.types.get(cid) == "Claim"
+                  and k.get("status", "active") != "retired" and k.get("trust", "R0") != "R0"]
+        claims = [k for k in claims if any((c.entities.get(lid) or {}).get("source_id") in books for lid in k.get("locus_ids", []))]
+        if not claims and not any(any((c.entities.get(lid) or {}).get("source_id") in books
+                                      for lid in (c.entities.get(cid) or {}).get("locus_ids", [])) for cid in q.get("claims", [])):
+            continue   # قولٌ بـ`alim_id` من غير كتب الاختيار (D-207 مثلاً) — طريقُه ورقتُه
+        if q.get("status", "active") == "retired" or q.get("trust", "R0") == "R0" \
+                or (c.entities.get(mid) or {}).get("status") == "retired":
+            skipped["retired"] = skipped.get("retired", 0) + 1
+            continue
+        if not claims:
+            skipped["no_claim"] = skipped.get("no_claim", 0) + 1
+            continue
+        loci = sorted({lid for k in claims for lid in k["locus_ids"]
+                       if (c.entities.get(lid) or {}).get("source_id") in books})
+        qs, ls = live_x.get((alim, mid), (set(), set()))
+        if q["id"] in qs or set(loci) & ls:
+            skipped["done"] = skipped.get("done", 0) + 1
+            continue
+        source_id = c.entities[loci[0]]["source_id"]
+        base = sorted(claims, key=lambda k: k["id"])[0]
+        xid = f"ikhtiyar:{pack}.{alim.split(':', 1)[1]}.{_h(source_id, q['id'], 'derived', n=12)}"
+        cid = "claim:" + _h(xid, "ikhtiyar", q["id"])
+        rows_of.setdefault(_slug(source_id), []).extend([
+            {"entity": "Claim", "id": cid, "kind": "ikhtiyar", "subject_ref": xid,
+             "statement": f"اختار {_alim_name(c, alim)} في هذه المسألة قولَ «{_qawl_label(c, q['id'])}» — مشتقٌّ من قوله "
+                          f"المستخرَج من «{books[source_id]['book']}» بموضعه (D-229)",
+             "locus_ids": loci, "extractor": {"model": "derive", "version": VERSION_DERIVED, "run": base["id"]},
+             "verifier": base.get("verifier") or {}, "trust": base["trust"], "status": "active"},
+            {"entity": "Ikhtiyar", "id": xid, "alim_id": alim, "masala_id": mid, "target_qawl_ids": [q["id"]], "claim_id": cid},
+        ])
+        live_x.setdefault((alim, mid), (set(), set()))[0].add(q["id"])
+        live_x[(alim, mid)][1].update(loci)
+    return rows_of, skipped
+
+
+def derive_from_qawls(pack: str, root: Path = ROOT, dry_run: bool = False) -> dict:
+    """يكتب ما يشتقّه `derived_rows` في `claims/<pack>/ikhtiyarat.<slug>.jsonl` تحت حرّاس المدوّنة (يُردّ كلُّه عند خطأ)."""
+    from .ulama import guard as ulama_guard
+    rows_of, skipped = derived_rows(load(root / "claims"), pack)
+    made = {slug: sum(r["entity"] == "Ikhtiyar" for r in rows) for slug, rows in rows_of.items()}
+    if not dry_run:
+        _write_checked(root, pack, rows_of, lambda c2: c2.errors or ulama_guard(c2))
+    print(f"{'(تجربة) ' if dry_run else '✓ '}اختياراتٌ مشتقّة من أقوال كتب الاختيار: {made or 0}"
+          + "".join(f"\n  · {n} {SKIP_DERIVED_AR.get(k, k)}" for k, n in sorted(skipped.items()))
+          + ("" if dry_run or not made else "\n  التالي: python -m fiqhlab_factory.claims --lock"))
+    return {"made": made, "skipped": skipped}
+
+
 # ══ ورقةُ الربط (D-228): جملةٌ لم يربطها المعجمُ بمسألة ⇐ يختار ثلاثةُ حكّامٍ عُمي مسألتَها من مرشّحين أو «لا شيء» ═════════
 # بعد D-211 بقيت جملُ «الاختيارات» التي لا تجتاز قواعدَ الربط المعجميّ (`unlinked`/`unclear`) بلا مسألة، وتوسيعُ المعجم
 # يعيد الروابطَ الكاذبة التي ردّها الحكّام (61/64). فالحكمُ على موضوع الجملة حكمٌ على نصّ، لا قاعدة: تُعرض كلُّ جملةٍ بصفحتها
@@ -1715,7 +1800,7 @@ def _gold_line(rep: dict) -> str:
 
 def main(argv: list[str]) -> int:
     if len(argv) < 2 or argv[0] not in ("harvest", "gold", "export", "apply", "export-other", "apply-other",
-                                                 "export-link", "apply-link"):
+                                                 "export-link", "apply-link", "derive"):
         print(__doc__)
         return 0 if argv and argv[0] in ("-h", "--help") else 2
     cmd, pack = argv[0], argv[1]
@@ -1747,6 +1832,9 @@ def main(argv: list[str]) -> int:
     if cmd == "export-other":
         export_other_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", SEED_OTHER)),
                            forged=int(opts.get("--forged", MIN_FORGED_OTHER)), limit=int(opts.get("--limit", 0)))
+        return 0
+    if cmd == "derive":
+        derive_from_qawls(pack, dry_run="--dry-run" in argv)
         return 0
     if cmd == "export-link":
         export_link_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", SEED_LINK)),

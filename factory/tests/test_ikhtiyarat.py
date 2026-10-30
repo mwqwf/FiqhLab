@@ -1003,5 +1003,88 @@ class LinkSheetTest(unittest.TestCase):
         self.assertEqual([], [g for g in ik.gold(P, self.root) if g["sheet"].endswith("_link")])
 
 
+# ══ D-229: اختياراتُ «زاد المعاد» مشتقّةٌ حتميّاً من أقوالها المستخرَجة بـ`alim_id` ══════════════════════════════════
+ZAD = "src:zad-al-maad"
+
+
+def build_zad(root: Path) -> None:
+    """مدوّنةُ `build` ومعها «زاد المعاد» كتابَ اختيار وثلاثةُ أقوالٍ بـ`alim_id`: لابن القيّم (R1) ولشيخه (R1) ولابن القيّم R0."""
+    build(root)
+    rows = [{"entity": "Source", "id": ZAD, "title": "زاد المعاد", "author": "ابن قيم الجوزية", "role": ["ikhtiyar"],
+             "edition": "1347هـ", "text_origin": "author", "license": "public-domain", "shippable_text": True},
+            {"entity": "Alim", "id": "alim:ibn-al-qayyim", "name_key": "text:alim.ibn-al-qayyim", "era": "mutaqaddim",
+             "death_ah": 751, "affiliation": "hanbali"},
+            text("text:alim.ibn-al-qayyim", "alim:ibn-al-qayyim", "name", "ابن القيم")]
+    for slug, alim, holder, hukm, trust_, ex in (
+            ("qunut_fajr", "alim:ibn-al-qayyim", "ابن القيّم (زاد المعاد)", "MUNTAFI", "R1", "والصواب انه لم يكن يقنت في الفجر دائما"),
+            ("duaa_ruku", "alim:ibn-taymiyya", "ابن تيمية (زاد المعاد)", "JAIZ", "R1", "وكان شيخنا يرى جواز الدعاء في الركوع"),
+            ("jam_matar", "alim:ibn-al-qayyim", "ابن القيّم (زاد المعاد)", "JAIZ", "R0", "والصحيح جواز الجمع للمطر")):
+        qid, lid, cid = f"qawl:{P}.b1.{slug}.zad", f"loc:zad.{slug}", f"claim:zad.{slug}"
+        rows += [{"entity": "Locus", "id": lid, "source_id": ZAD, "path": KITAB, "page": 70, "excerpt": ex,
+                  "excerpt_hash": excerpt_hash(ex)},
+                 {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid, "statement": holder,
+                  "locus_ids": [lid], "trust": trust_, "status": "active",
+                  "verifier": {"models": ["arbiter:x", "m"], "agree": True}},
+                 {"entity": "Qawl", "id": qid, "masala_id": f"masala:{P}.b1.{slug}", "madhhab": "other", "holder": holder,
+                  "alim_id": alim, "rank_in_madhhab": "unknown", "ruling": {"hukm": hukm, "conditions": {"const": True}},
+                  "trust": trust_, "claims": [cid]}]
+    with (root / "claims" / P / "x.jsonl").open("a", encoding="utf-8") as f:
+        f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+
+
+class DerivedTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        build_zad(self.root)
+        c = load(self.root / "claims")
+        self.assertEqual([], c.errors)
+        write_lock(c, self.root / "claims" / "ids.lock")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_each_live_qawl_with_an_alim_gets_one_ikhtiyar_on_its_own_locus(self):
+        rep = ik.derive_from_qawls(P, root=self.root)
+        self.assertEqual({"zad_al_maad": 2}, rep["made"])
+        self.assertEqual({"retired": 1}, rep["skipped"])                  # قولُ R0 لا يُشتقّ منه
+        c = load(self.root / "claims")
+        self.assertEqual([], c.errors + ulama_guard(c))
+        got = {x["target_qawl_ids"][0]: x for x in c.of("Ikhtiyar")}
+        self.assertEqual({f"qawl:{P}.b1.qunut_fajr.zad", f"qawl:{P}.b1.duaa_ruku.zad"}, set(got))
+        self.assertEqual("alim:ibn-taymiyya", got[f"qawl:{P}.b1.duaa_ruku.zad"]["alim_id"])
+        for qid, x in got.items():
+            k = c.entities[x["claim_id"]]
+            q = c.entities[qid]
+            self.assertEqual("ikhtiyar", k["kind"])
+            self.assertEqual(c.entities[q["claims"][0]]["locus_ids"], k["locus_ids"])     # موضعُ القول نفسُه
+            self.assertEqual(c.entities[q["claims"][0]]["verifier"], k["verifier"])        # وتحقّقُه
+            self.assertNotIn(x["claim_id"], q["claims"])                                   # لا ترفع رتبةَ القول
+            self.assertEqual(q["masala_id"], x["masala_id"])
+        self.assertTrue((self.root / "claims" / P / "ikhtiyarat.zad_al_maad.jsonl").exists())
+        self.assertEqual([], [x for x in check_id_lock(c, self.root / "claims" / "ids.lock") if "اختفى" in x])
+
+    def test_it_never_repeats_an_existing_choice(self):
+        ik.derive_from_qawls(P, root=self.root)
+        before = (self.root / "claims" / P / "ikhtiyarat.zad_al_maad.jsonl").read_text(encoding="utf-8")
+        rep = ik.derive_from_qawls(P, root=self.root)
+        self.assertEqual({}, rep["made"])
+        self.assertEqual(2, rep["skipped"]["done"])
+        self.assertEqual(before, (self.root / "claims" / P / "ikhtiyarat.zad_al_maad.jsonl").read_text(encoding="utf-8"))
+
+    def test_qawls_outside_choice_books_are_left_to_their_sheet(self):
+        # قولٌ بـ`alim_id` موضعُه كتابُ المقارنة (كقول D-207 من «الاختيارات» للبعليّ): طريقُه ورقتُه لا الاشتقاق
+        q = {"entity": "Qawl", "id": f"qawl:{P}.b1.tashahhud_awwal.bk", "masala_id": f"masala:{P}.b1.tashahhud_awwal",
+             "madhhab": "other", "holder": "ابن تيمية (الاختيارات للبعلي)", "alim_id": ik.ALIM, "rank_in_madhhab": "unknown",
+             "ruling": {"hukm": "WAJIB", "conditions": {"const": True}}, "trust": "R1", "claims": ["claim:tashahhud_awwal.hanbali"]}
+        with (self.root / "claims" / P / "x.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps(q, ensure_ascii=False) + "\n")
+        c = load(self.root / "claims")
+        self.assertIn(q["id"], c.entities)
+        rows, _ = ik.derived_rows(c, P)
+        targets = {x["target_qawl_ids"][0] for rs in rows.values() for x in rs if x["entity"] == "Ikhtiyar"}
+        self.assertFalse(any(not t.endswith(".zad") for t in targets))
+
+
 if __name__ == "__main__":
     unittest.main()
