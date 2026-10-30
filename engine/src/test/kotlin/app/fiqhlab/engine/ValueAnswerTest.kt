@@ -76,6 +76,10 @@ class ValueAnswerTest {
             gen.facts("masala:sahw.left_wajib", "hanafi")?.let { assertFalse("ولا يُقحم في مسألةٍ أخرى", jawab in it.facts.keys) }
         }
         assertNull("لا «شرط أم مانع أم سبب» لمتغيّر الجواب", ExerciseGen(g, ev, 1).shartManiSabab(jawab))
+        // والفهرسُ المبنيُّ مرّةً (D-236) هو المسحُ القديم نفسُه بترتيبه، فلا يتغيّر تمرينٌ بالبذرة نفسِها
+        val scan = g.of("Variable").filter { it.strOrNull("role") != ExerciseGen.JAWAB }.map { it.str("id") }
+        assertEquals(scan, g.factVariableIds)
+        assertFalse(jawab in g.factVariableIds)
     }
 
     @Test
