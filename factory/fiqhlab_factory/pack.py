@@ -415,6 +415,7 @@ def pack_corpus(pack_id: str, base: Path | None = None) -> Corpus:
     # لقطةٌ قبل الإسقاط: منها يعرف `camps.guard` ما سقط من كلّ مسألةٍ مشحونة (INV-12)
     merged.origin = Corpus(entities=dict(merged.entities), types=dict(merged.types))
     drop_rejected(merged)
+    drop_retired_sabab(merged)   # D-231: السببُ المتقاعد يبقى في `claims/` ويخرج من الحزمة
     drop_opinion_vars(merged)
     merged.held = held_masail(merged)
     merged.camp_held = held_masail(merged, CAMP_HELD)
@@ -582,6 +583,37 @@ def drop_rejected(c: Corpus) -> list[str]:
                 drop.add(k)
             elif len(rows) != len(c.entities[k]["rows"]):
                 c.entities[k] = dict(c.entities[k], rows=rows)
+    for k in drop:
+        c.entities.pop(k, None)
+        c.types.pop(k, None)
+    return sorted(gone)
+
+
+def retired_sabab(c: Corpus) -> set[str]:
+    """أسبابُ الخلاف التي **حُسم تقاعدُها** (‏`curate retire_sabab`، D-231): لها دعاوى وكلُّها متقاعدة.
+    ⛔ سببٌ بلا دعوى أو بدعوى مختلفٍ فيها لم يُحسم ليس منها: يبقى ويمنعه `unverified_sabab` كما كان."""
+    out = set()
+    for s in c.of("Sabab"):
+        claims = [c.entities.get(k) for k in s.get("claims", [])]
+        if claims and all(k is not None and k.get("status") == "retired" for k in claims):
+            out.add(s["id"])
+    return out
+
+
+def drop_retired_sabab(c: Corpus) -> list[str]:
+    """يُخرج من مدوّنة الحزمة الأسبابَ المتقاعدة بدعاواها ونصوصها وحوافّها ومواضعها التي لا يحيل إليها غيرها.
+    لا يُمسّ ملفٌّ في `claims/`: المحذوفُ من **الحزمة** لا من التاريخ (INV-08)."""
+    gone = retired_sabab(c)
+    if not gone:
+        return []
+    claims = {k for s in gone for k in c.entities[s].get("claims", [])}
+    drop = set(gone) | claims
+    drop |= {k for k, t in c.types.items() if t == "Text" and c.entities[k].get("owner_ref") in gone}
+    drop |= {k for k, t in c.types.items() if t == "Edge"
+             and (c.entities[k].get("from") in gone or c.entities[k].get("to") in gone)}
+    kept_loci = {li for k, t in c.types.items() if t == "Claim" and k not in drop
+                 for li in c.entities[k].get("locus_ids", [])}
+    drop |= {li for k in claims for li in c.entities.get(k, {}).get("locus_ids", []) if li not in kept_loci}
     for k in drop:
         c.entities.pop(k, None)
         c.types.pop(k, None)
