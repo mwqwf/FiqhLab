@@ -1,0 +1,62 @@
+# جلبُ صور الأوراق من archive.org (المحجوب عن الجلسة السحابية) — شوطٌ قصيرٌ بلا نماذج ولا مفاتيح.
+# ⛔ لا يشتعل إلا يدويّاً (workflow_dispatch)، ولا يكتب في main: يدفع الأوراق إلى فرعٍ تدمجه الجلسة بعد الفحص.
+name: fetch-leaves
+
+on:
+  workflow_dispatch:
+    inputs:
+      packs:
+        description: 'الحزم التي تُجلب أوراقها الناقصة (مفصولةً بمسافة)'
+        required: false
+        default: 'salah faraid'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-leaves
+
+jobs:
+  fetch:
+    if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: جلبُ الأوراق الناقصة
+        working-directory: factory
+        run: |
+          for p in ${{ inputs.packs }}; do
+            python -m fiqhlab_factory.audit_visual fetch-leaves "$p" --deadline 600 || echo "⚠️ $p لم يكتمل"
+          done
+
+      # ترجمة السراجيّة لـ Rumsey (ملك عامّ · D-262): نصٌّ خامّ داخليّ لا يُودع (INV-09)، فيُرفع أثراً لا إيداعاً
+      - name: نصُّ السراجيّة
+        run: |
+          mkdir -p "$RUNNER_TEMP/sirajiyya"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/sirajiyya/alsirajiyyahorm00rumsgoog_djvu.txt" \
+            "https://archive.org/download/alsirajiyyahorm00rumsgoog/alsirajiyyahorm00rumsgoog_djvu.txt" || echo "⚠️ لم يُجلب"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sirajiyya
+          path: ${{ runner.temp }}/sirajiyya/
+          retention-days: 7
+
+      - name: دفعُ الأوراق إلى فرعٍ مستقلّ
+        run: |
+          git config user.name "fiqhlab-bot"
+          git config user.email "fiqhlab-bot@users.noreply.github.com"
+          git checkout -b claude/leaves-fetched
+          git add qa/audits/leaves
+          git diff --cached --quiet && { echo "لا أوراق جديدة"; exit 0; }
+          git commit -m "التدقيق: أوراقٌ جُلبت من archive.org بشوط fetch-leaves"
+          git push -f origin claude/leaves-fetched
