@@ -169,6 +169,65 @@ def _claims_by_page(c, source_id: str) -> dict[int, list[tuple[str, str, str]]]:
     return out
 
 
+# ── الربط بالقول (D-256) ─────────────────────────────────────────────────────────────────────
+# الأصل: آخرُ موضعِ قولٍ قبل الدليل في الصفحة. وله عِلّتان قيستا في الزكاة (D-255) فتُعالجان هنا للحزم كلّها:
+# (١) موضعٌ واحدٌ يشترك فيه قولان متضادّا الحكم («اختلفوا في إيجاب الزكاة في التين أوَلا إيجابها»): كان يُفضّ التعادلُ
+#     بترتيب المعرّف هجائيّاً — أي اعتباطاً. الآن يُفضّ بنفي الكلام بين ذلك الموضع والدليل أو إثباته («وذهب بعضهم إلى أنّ
+#     الزكاة تجب… لقوله سبحانه» ⇐ القولُ الموجب)، فإن لم يتعيّن فريقٌ واحدٌ تُرك الدليلُ بلا قول (لا ربطَ بالتخمين).
+# (٢) دليلٌ يسوقه المؤلف «معارضاً» لما قبله («وأما الكتاب المعارض لهذه الآثار فقوله تعالى…»): هو حجّةُ الفريق المخالف
+#     لصاحب أقرب موضع، لا حجّتُه. فيُربط بأقوال المسألة التي يخالف حكمُها حكمَه، إن كانت فريقاً واحداً، وإلا تُرك بلا قول.
+_POSITIVE = {"WAJIB", "JAIZ", "MUBAH", "MANDUB", "SAHIH", "THABIT"}
+_NEGATIVE = {"HARAM", "LA_YAJUZ", "MUNTAFI", "BATIL", "FASID"}
+_NEGATION = re.compile(r"(?<!\S)(?:[وف]?(?:لا|ليس|ليست|لم|لن)|[وف]?منع(?:وا|ه)?|[وف]?يمنع|[وف]?اسقط(?:ها|ه)?|عدم)(?!\S)")
+# «الكتابُ/الحديثُ المعارضُ لهذه الآثار» — صفةٌ بلام (لا «ما يعارض الآثار» في جملة السبب، فتلك تحكي الخلاف)
+_OPPOSED = re.compile(r"(?<!\S)ال(?:معارض|معارضه|مخالف|مخالفه) ل")
+_CLAUSE_END = re.compile(r"[.*•؛?؟]")
+# جملةُ سبب الخلاف تحكي الخلافَ ولا تنصر فريقاً: نصٌّ بعدها لا يُنسب بنفيٍ ولا إثبات
+_SABAB = re.compile(r"(?<!\S)(?:[وف]?(?:ال)?سبب)(?!\S)")
+
+
+def _polarity(hukm: str) -> str | None:
+    h = (hukm or "").upper()
+    return "+" if h in _POSITIVE else "-" if h in _NEGATIVE else None
+
+
+def link_qawl(c, text: str, pos: int, loci: list[tuple[str, str, str]]) -> tuple[str | None, str | None, str]:
+    """القولُ الذي ساق المؤلفُ له الدليلَ الواقعَ عند `pos` من نصّ الصفحة المطبَّع: (القول، المسألة، أساسُ الربط).
+    `loci` مواضعُ أقوال الصفحة (المقتطف المطبَّع، القول، المسألة). أساسُ الربط: `nearest` آخرُ موضعٍ قبله ·
+    `polarity` تعادلٌ فضّه نفيُ الكلام أو إثباتُه · `opposed` دليلٌ معارضٌ لما قبله · `ambiguous` لم يتعيّن قولٌ (فلا ربط)."""
+    before = [(text.find(ex), qid, mid, ex) for ex, qid, mid in loci if 0 <= text.find(ex) < pos]
+    if not before:
+        return None, None, "nearest"
+    p, _, mid, ex = max(before)                            # كالسابق: أقربُ موضع، ومسألتُه مسألةُ أكبر معرّفٍ فيه
+    tied = sorted({qid for p2, qid, m2, _ in before if p2 == p and m2 == mid})
+    hukm = {q: ((c.entities.get(q) or {}).get("ruling") or {}).get("hukm") for q in tied}
+    lead = text[p + len(ex):pos]                           # ما بين أقرب موضعٍ والدليل
+    clause = lead[max((m.end() for m in _CLAUSE_END.finditer(lead)), default=0):]
+    if _OPPOSED.search(clause):
+        mine = set(hukm.values())
+        rivals = [q for q in c.of("Qawl") if q["masala_id"] == mid and q.get("status", "active") == "active"
+                  and (q.get("ruling") or {}).get("hukm") not in mine]
+        theirs = {(q.get("ruling") or {}).get("hukm") for q in rivals}
+        # المعارِضُ حجّةُ الحكم المقابل: فريقٌ واحدٌ حكمُه نقيضُ حكم صاحب أقرب موضع (موجبٌ وسالب)، وإلا فلا ربط
+        ours = {_polarity(h) for h in mine}
+        if len(theirs) == 1 and len(ours) == 1 and None not in ours and _polarity(next(iter(theirs))) not in ours | {None}:
+            return max(q["id"] for q in rivals), mid, "opposed"
+        return None, mid, "ambiguous"
+    if len(set(hukm.values())) <= 1:
+        return tied[-1], mid, "nearest"
+    # الفضُّ بنفي الكلام وإثباته في جملةٍ واحدةٍ تصل الموضعَ بالدليل، لا عبر حدّ جملةٍ ولا من جملة السبب
+    if _CLAUSE_END.search(lead) or _SABAB.search(lead):
+        return None, mid, "ambiguous"
+    want = "-" if _NEGATION.search(lead) else "+"
+    pols = {q: _polarity(h) for q, h in hukm.items()}
+    if None in pols.values():
+        return None, mid, "ambiguous"
+    side = [q for q in tied if pols[q] == want]
+    if side and len({hukm[q] for q in side}) == 1:
+        return side[-1], mid, "polarity"
+    return None, mid, "ambiguous"
+
+
 def harvest(pack: str, sources: list[str], kitab=None, claims_dir: Path | None = None,
             store: Path | None = None) -> list[dict]:
     """مرشّحو الأحاديث حتميّاً مرتّبين: لكلٍّ نوعُه وجملتُه ومتنُه وراويه وموضعُه ومسألتُه وقولُه (أو null)."""
@@ -186,10 +245,7 @@ def harvest(pack: str, sources: list[str], kitab=None, claims_dir: Path | None =
                 continue
             text, page = normalize(seg["text"]), seg.get("page")
             for cit in citations(text):
-                before = [(text.find(ex), qid, mid) for ex, qid, mid in by_page.get(page, [])
-                          if 0 <= text.find(ex) < cit["pos"]]
-                qid, mid = (max(before)[1], max(before)[2]) if before else (None, None)
-                basis = "nearest"
+                qid, mid, basis = link_qawl(c, text, cit["pos"], by_page.get(page, []))
                 if cit["wa_lana"] and mid and madhhab_of_src.get(source_id):
                     mine = [q for q in c.of("Qawl") if q["masala_id"] == mid and q.get("status", "active") == "active"
                             and q.get("madhhab") == madhhab_of_src[source_id]]
