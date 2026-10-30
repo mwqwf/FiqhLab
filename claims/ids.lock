@@ -978,6 +978,7 @@ claim:414c63929d972770
 claim:414fe1f6fd368c5a
 claim:41650786f275b4c5
 claim:4167ae5992bcbc95
+claim:41912f95a07372ab
 claim:4199f84abb375c2a
 claim:41a02f957f8c32b7
 claim:41a7d349bf31e7fa
@@ -2389,6 +2390,7 @@ claim:9dd49bbb01749ebc
 claim:9ddb986e94c80989
 claim:9de1d27c371182c5
 claim:9e44b598a2a433c8
+claim:9e50e2c29f717424
 claim:9e510997bfb02992
 claim:9e51fb494f2d5c4d
 claim:9e5266253fbe3b34
@@ -2693,6 +2695,7 @@ claim:b01e4f18eab4a63c
 claim:b02419bfb41e0191
 claim:b049a40ea6ae6946
 claim:b04b7d5367ac8f53
+claim:b055354240a89c14
 claim:b06a49f8dea04f5c
 claim:b0758b528d88df57
 claim:b0815133f2ce749b
@@ -10306,7 +10309,9 @@ qawl:salah.b127salaha.rad_salam_tashmit_khutbah.other.4
 qawl:salah.b127salaha.tahiyyat_masjid_khatib_on_minbar.maliki
 qawl:salah.b127salaha.tahiyyat_masjid_khatib_on_minbar.other
 qawl:salah.b127salaha.taiyin_suwar_ratibah_jumuah.hanafi
+qawl:salah.b127salaha.taiyin_suwar_ratibah_jumuah.hanafi.2
 qawl:salah.b127salaha.taiyin_suwar_ratibah_jumuah.maliki
+qawl:salah.b127salaha.taiyin_suwar_ratibah_jumuah.maliki.2
 qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.hanafi
 qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.hanbali
 qawl:salah.b128.itmam_al_musafir_iza_tazawwaj.maliki
@@ -10531,6 +10536,7 @@ qawl:salah.b153salaha.sujud_for_forgetting_takbirs.maliki
 qawl:salah.b153salaha.sujud_for_forgetting_takbirs.maliki.2
 qawl:salah.b153salaha.validity_of_prayer_when_returning_unlawfully.other
 qawl:salah.b155salaha.following_imam_in_sahw_sujud.other
+qawl:salah.b155salaha.following_imam_in_sahw_sujud.other.2
 qawl:salah.b155salaha.masbuq_sujud_sahw_with_imam.hanbali
 qawl:salah.b155salaha.masbuq_sujud_sahw_with_imam.maliki
 qawl:salah.b155salaha.masbuq_sujud_sahw_with_imam.other

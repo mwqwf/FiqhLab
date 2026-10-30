@@ -1,0 +1,359 @@
+{
+ "_note": "مسحُ أشباه أخطاء `salah.v4` الثلاثة (D-232) — حتميٌّ بلا نموذج، على دعاوى أقوال ما يُشحن وحده (‏`pack.shippable_corpus`).",
+ "pack": "salah",
+ "G_nafy_coded_positive": [
+  {
+   "claim": "claim:41cab6d435dfdba5",
+   "qawl": "qawl:salah.b127salaha.taiyin_suwar_ratibah_jumuah.hanafi",
+   "masala": "masala:salah.b127salaha.taiyin_suwar_ratibah_jumuah",
+   "question": "هل تُسن وتستحب قراءة سور راتبة ومخصوصة (كـ الجمعة والمنافقون والغاشية) في صلاة الجمعة؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "MUBAH",
+   "conditions": {
+    "var": "var:salah.b127salaha.specifying_surah",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 128,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وأما ابو حنيفة فلم يقف فيها شيئاً",
+   "nafy": "فلم يقف",
+   "true_vars": [
+    "var:salah.b127salaha.specifying_surah"
+   ]
+  },
+  {
+   "claim": "claim:4cb7e108641ea99e",
+   "qawl": "qawl:salah.b40ghusl.min_nifas_duration.shafii",
+   "masala": "masala:salah.b40ghusl.min_nifas_duration",
+   "question": "هل لأقل النفاس حد ومقدار محدد شرعاً؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "var:salah.b40ghusl.min_limit",
+    "op": "eq",
+    "value": "no_limit"
+   },
+   "trust": "R1",
+   "page": 41,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فذهب مالك الى أنه لا حد لأقله وبه قال الشافعى",
+   "nafy": "لا حد",
+   "true_vars": []
+  },
+  {
+   "claim": "claim:fe01fde568fbae68",
+   "qawl": "qawl:salah.b40ghusl.min_nifas_duration.maliki",
+   "masala": "masala:salah.b40ghusl.min_nifas_duration",
+   "question": "هل لأقل النفاس حد ومقدار محدد شرعاً؟",
+   "holder": "مالك",
+   "madhhab": "maliki",
+   "hukm": "THABIT",
+   "conditions": {
+    "var": "var:salah.b40ghusl.min_limit",
+    "op": "eq",
+    "value": "no_limit"
+   },
+   "trust": "R1",
+   "page": 41,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "فذهب مالك الى أنه لا حد لأقله وبه قال الشافعى",
+   "nafy": "لا حد",
+   "true_vars": []
+  }
+ ],
+ "H1_umm_thubut": [
+  {
+   "claim": "claim:5372f5e711b2869a",
+   "qawl": "qawl:salah.b104.intiqal_saat_al_ijabah.other",
+   "masala": "masala:salah.b104.intiqal_saat_al_ijabah",
+   "question": "هل تنتقل ساعة الإجابة في ساعات يوم الجمعة من جمعة إلى أخرى أم هي ثابتة في وقتها؟",
+   "holder": "من قال بنقلها",
+   "madhhab": "other",
+   "hukm": "THABIT",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 106,
+   "source": "src:zad-al-maad",
+   "excerpt": "وأما من قال بنقلها فرام الجمع بذلك بين الاحاديث كما قيل ذلك في ليلة القدر"
+  },
+  {
+   "claim": "claim:823f32bc79df1bbb",
+   "qawl": "qawl:salah.b104.intiqal_saat_al_ijabah.other.2",
+   "masala": "masala:salah.b104.intiqal_saat_al_ijabah",
+   "question": "هل تنتقل ساعة الإجابة في ساعات يوم الجمعة من جمعة إلى أخرى أم هي ثابتة في وقتها؟",
+   "holder": "القائلون بعدم انتقالها",
+   "madhhab": "other",
+   "hukm": "MUNTAFI",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 106,
+   "source": "src:zad-al-maad",
+   "excerpt": "فهي ساعة معينة من اليوم لا تتقدم ولا تتأخر"
+  }
+ ],
+ "H2_tanaqqul_thabit": [],
+ "I_ijma_taklif": [
+  {
+   "claim": "claim:0d323490face1e95",
+   "qawl": "qawl:salah.b11wudu.dukhul_al_ka_bayn_fi_al_ghasl.other",
+   "masala": "masala:salah.b11wudu.dukhul_al_ka_bayn_fi_al_ghasl",
+   "question": "هل يدخل الكعبان في الغسل في الوضوء؟",
+   "holder": "العلماء",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 12,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "ولا خلاف فى ما أحسب فى دخولهم فى الغسل عندنا من يرى انهما عند معقد الشراك اذا كانا جزأ من القدم"
+  },
+  {
+   "claim": "claim:317e6e2e89609f81",
+   "qawl": "qawl:salah.b107salaha.heya_julus_fi_as_salah.other",
+   "masala": "masala:salah.b107salaha.heya_julus_fi_as_salah",
+   "question": "ما حكم صفة الجلوس بوضع الكف اليمنى على الركبة اليمنى واليسرى على اليسرى والإشارة بالإصبع؟",
+   "holder": "العلماء",
+   "madhhab": "other",
+   "hukm": "MANDUB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 107,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "واتفق العلماء على أن هذا الهيئة من هيئة الجلوس المستحسنة فى الصلاة"
+  },
+  {
+   "claim": "claim:42b646aed3750720",
+   "qawl": "qawl:salah.b69salaha.wujub_al_salah_al_ijmali.other",
+   "masala": "masala:salah.b69salaha.wujub_al_salah_al_ijmali",
+   "question": "ما حكم وجوب أصل الصلاة؟",
+   "holder": "إجماع",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 70,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "أما وجوبها فثابت من الكتاب والسنة والاجماع وشهرة ذلك تغنى عن تكلف القول فيه"
+  },
+  {
+   "claim": "claim:6dea3f2b293e1255",
+   "qawl": "qawl:salah.b9wudu.fardiyyat_masah_al_ras.other",
+   "masala": "masala:salah.b9wudu.fardiyyat_masah_al_ras",
+   "question": "هل مسح الرأس فرض من فروض الوضوء؟",
+   "holder": "العلماء",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 9,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "اتفق العلماء على أن مسح الرأس من فروض الوضوء"
+  },
+  {
+   "claim": "claim:7aefee7f422d3778",
+   "qawl": "qawl:salah.b29wudu.wudu_from_touching_women.maliki",
+   "masala": "masala:salah.b29wudu.wudu_from_touching_women",
+   "question": "هل يجب الوضوء من لمس النساء باليد أو بغيرها من الأعضاء؟",
+   "holder": "مالك وجمهور أصحابه",
+   "madhhab": "maliki",
+   "hukm": "WAJIB",
+   "conditions": {
+    "any": [
+     {
+      "var": "var:salah.b29wudu.pleasure",
+      "op": "eq",
+      "value": true
+     },
+     {
+      "var": "var:salah.b29wudu.touch_type",
+      "op": "eq",
+      "value": "kiss"
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 29,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وذهب آخرون الى ايجاب الوضوء من اللمس اذا قارنته اللذة أو قصد اللذة فى تفصيل لهم فى ذلك وقع بمائل أو بغير حائل بأى عضو اتفق ما عدى القبلة فانهم لم يشترطوا اللذة فى ذلك وهو مذهب مالك"
+  },
+  {
+   "claim": "claim:875946941683fa0c",
+   "qawl": "qawl:salah.b9wudu.ijza_al_ghasla_al_wahida.other",
+   "masala": "masala:salah.b9wudu.ijza_al_ghasla_al_wahida",
+   "question": "هل تجزئ الغسلة الواحدة في تطهير الأعضاء المغسولة إذا أسبغت؟",
+   "holder": "العلماء",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b9wudu.isbagh",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 9,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "اتفق العلماء على أن الواجب من طهارة الأعضاء المغسولة هو مرة كذا اذا أسبغ"
+  },
+  {
+   "claim": "claim:88162e3771d27085",
+   "qawl": "qawl:salah.b143salaha.tartib_qada_al_mansiyyat.hanafi",
+   "masala": "masala:salah.b143salaha.tartib_qada_al_mansiyyat",
+   "question": "هل يجب الترتيب في قضاء الصلوات المنسية بين بعضها ومع الصلاة الحاضرة؟",
+   "holder": "أبو حنيفه والثوري",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "all": [
+     {
+      "var": "var:salah.b143salaha.missed_count",
+      "op": "le",
+      "value": 5
+     },
+     {
+      "var": "var:salah.b143salaha.present_time_status",
+      "op": "eq",
+      "value": "spacious"
+     }
+    ]
+   },
+   "trust": "R1",
+   "page": 144,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وبمثل ذلك قال أبو حنيفه وانثورى الاانهم رأوا الترتيب واجماع اتساع وقت الحاضرة"
+  },
+  {
+   "claim": "claim:88ec880970285ac3",
+   "qawl": "qawl:salah.b129salaha.jumuah_adab_consensus.other",
+   "masala": "masala:salah.b129salaha.jumuah_adab_consensus",
+   "question": "ما حكم الطيب والسواك واللباس الحسن يوم الجمعة؟",
+   "holder": "إجماع العلماء",
+   "madhhab": "other",
+   "hukm": "MANDUB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 130,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وآداب الجمعة ثلاث الطيب والسواك واللباس الحسن ولا خلاف فيه لو رو دالآ ثار بذلك"
+  },
+  {
+   "claim": "claim:9d60367160808a2f",
+   "qawl": "qawl:salah.b36ghusl.ghusl_woman_ihthilam.other",
+   "masala": "masala:salah.b36ghusl.ghusl_woman_ihthilam",
+   "question": "هل يجب الغسل على المرأة إذا احتلمت ورأت المني؟",
+   "holder": "الجمهور",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b36ghusl.saw_fluid",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 36,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وانما اتفق الجمهور على مساواة المرأة فى الاحتلام للرجل لحديث أم سلمة الثابت انها قالت يارسول الله المرأة ترى في المنام مثل ما يرى الرجل هل عليها غسل قال : نعم اذا رأت الماء"
+  },
+  {
+   "claim": "claim:a1060c57565a4ba3",
+   "qawl": "qawl:salah.b27wudu.khuruj_alhadath_marad.shafii",
+   "masala": "masala:salah.b27wudu.khuruj_alhadath_marad",
+   "question": "هل يوجب الوضوءَ الحدثُ الخارجُ على جهة المرض كالمستحاضة وسلس البول؟",
+   "holder": "الشافعي",
+   "madhhab": "shafii",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b27wudu.khuruj_ala_marad",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 27,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وانما اتفق الشافعى وأبو حنيفة على ايجاب الوضوء من الاحداث المتفق عليها وان خرجت على جهة المرض"
+  },
+  {
+   "claim": "claim:b6f83f5ea2c82245",
+   "qawl": "qawl:salah.b115salaha.first_row_and_alignment.other",
+   "masala": "masala:salah.b115salaha.first_row_and_alignment",
+   "question": "ما حكم الترغيب في الصف الأول وتراص الصفوف وتسويتها؟",
+   "holder": "أجمع العلماء",
+   "madhhab": "other",
+   "hukm": "MANDUB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 116,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "أجمع العلماء على أن الصف الاول مرغب فيه وكذلك تراص الصدوف وتسويتها لثبوت الامر بذلك"
+  },
+  {
+   "claim": "claim:c086d1e45198a60e",
+   "qawl": "qawl:salah.b27wudu.khuruj_alhadath_marad.hanafi",
+   "masala": "masala:salah.b27wudu.khuruj_alhadath_marad",
+   "question": "هل يوجب الوضوءَ الحدثُ الخارجُ على جهة المرض كالمستحاضة وسلس البول؟",
+   "holder": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "var:salah.b27wudu.khuruj_ala_marad",
+    "op": "eq",
+    "value": true
+   },
+   "trust": "R1",
+   "page": 27,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "وانما اتفق الشافعى وأبو حنيفة على ايجاب الوضوء من الاحداث المتفق عليها وان خرجت على جهة المرض"
+  },
+  {
+   "claim": "claim:e060cf244e5f7db5",
+   "qawl": "qawl:salah.b155salaha.following_imam_in_sahw_sujud.other",
+   "masala": "masala:salah.b155salaha.following_imam_in_sahw_sujud",
+   "question": "هل يلزم المأموم متابعة إمامه إذا سها الإمام وسجد للسهو؟",
+   "holder": "إجماع",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 155,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "واتفقوا على ان الامام اذا سها ان المأموم يتبعه في سجود السهو وان لم يتبعه فى سهوه"
+  },
+  {
+   "claim": "claim:f5d66c4bbc7c0c9e",
+   "qawl": "qawl:salah.b107salaha.ijma_as_sujud_ala_sabati_ada.other",
+   "masala": "masala:salah.b107salaha.ijma_as_sujud_ala_sabati_ada",
+   "question": "هل أصل مشروعية السجود أن يكون على سبعة أعضاء؟",
+   "holder": "العلماء",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "const": true
+   },
+   "trust": "R1",
+   "page": 108,
+   "source": "src:bidayat-al-mujtahid",
+   "excerpt": "اتفق العلماء على ان السجود يكون على سبعة أعضاء الوجه واليدين والركبتين وأطراف القدمين"
+  }
+ ]
+}
