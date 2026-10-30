@@ -1,0 +1,22 @@
+{
+ "masala": "masala:faraid.b194.dafw_miraath_shuraka_hamal",
+ "add": true,
+ "bridge": "khilaf:haml_la_hadda_li_adadih@shafii",
+ "source": "src:al-muhadhdhab",
+ "page": 33,
+ "kitab": "كتاب الفرائض",
+ "why": "المهذّب ص33: الوارثُ مع الحمل بلا سهمٍ مقدَّر كالابن يوقف الجميع لأنه لا يُعلم أكثرُ ما تحمله المرأة",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "shafii",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "has_coheir_demand",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "وان لم يكن له سهم مقدر لابن وقف الجميع لانه لا يعلم\nأكثر ما تحمله المرأة"
+  }
+ ]
+}

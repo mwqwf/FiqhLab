@@ -1,0 +1,22 @@
+{
+ "masala": "masala:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz",
+ "add": true,
+ "bridge": "khilaf:al_tajhiz_qabla_dayn_al_ayn@hanbali",
+ "source": "src:al-sharh-al-kabir",
+ "page": 4,
+ "kitab": "كتاب الفرائض",
+ "why": "الشرح الكبير ص4: إذا مات الإنسانُ بُدئ بتكفينه وتجهيزه مقدَّماً على ما سواه",
+ "aqwal": [
+  {
+   "who": "المؤلف",
+   "madhhab": "hanbali",
+   "hukm": "MUNTAFI",
+   "conditions": {
+    "var": "has_ain_right",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "إذا مات الانسان بديء بتكفينه وتجهيزه مقدماً على ما سواه"
+  }
+ ]
+}
