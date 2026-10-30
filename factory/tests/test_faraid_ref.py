@@ -302,6 +302,13 @@ class GeneratorTest(unittest.TestCase):
     def test_munasakhat_file_is_the_seeded_generation(self):
         self.assertEqual(fd.dump_problems(fd.generate_munasakhat()), fd.MUNASAKHAT.read_text(encoding="utf-8"))
 
+    def test_tarika_file_is_the_seeded_generation(self):
+        self.assertEqual(fd.dump_problems(fd.generate_tarika()), fd.TARIKA.read_text(encoding="utf-8"))
+        probs = fd.generate_tarika(400, 3)
+        clash = sum(int(p["secured"]) > 0 and int(p["funeral"]) + int(p["secured"]) > int(p["gross"]) for p in probs)
+        self.assertGreater(clash, 100)
+        self.assertGreater(len(probs) - clash, 100)
+
     def test_munasakhat_unique_and_valid(self):
         probs = fd.generate_munasakhat(300, 5)
         self.assertEqual(300, len({(fd._canon(p["first"]), p["deceased"], fd._canon(p["second"])) for p in probs}))
@@ -375,7 +382,37 @@ class CompareTest(unittest.TestCase):
             k.write_text("", encoding="utf-8")
             stats, _, unknown = fd.run_compare(k, Path(t) / "r.md")
             self.assertEqual(stats["m_problems"] * len(fd.MADHAHIB), stats["m_unknown"])
+            self.assertEqual(stats["t_problems"] * len(fd.MADHAHIB), stats["t_unknown"])
             self.assertIn("المناسخات", (Path(t) / "r.md").read_text(encoding="utf-8"))
+            self.assertIn("ترتيبُ الحقوق", (Path(t) / "r.md").read_text(encoding="utf-8"))
+
+    def test_huquq_orders_the_secured_debt_by_madhhab(self):
+        # D-227: تركةٌ 1000، تجهيزٌ 300، مرسلٌ 100، متعلّقٌ بالعين 800 — لا تكفي التجهيزَ والمتعلّقَ معاً
+        for m in (None, "HANAFI"):
+            self.assertEqual({"unsupported": "DAYN_BI_AYN"}, fr.huquq(1000, 300, 100, 800, m))
+        for m in ("MALIKI", "SHAFII"):
+            r = fr.huquq(1000, 300, 100, 800, m)
+            self.assertEqual((200, 100, 800, 100, 0, True), (r["funeral_paid"], r["funeral_unpaid"], r["debts_paid"],
+                                                             r["debts_unpaid"], r["baqi"], r["istighraq"]))
+            self.assertEqual([fr.K_DAYN_AL_AYN_AWWALAN, fr.T_DAYN, fr.T_TAJHIZ, fr.T_TAJHIZ_LA_YAKFI, fr.T_ISTIGHRAQ],
+                             r["codes"])
+        r = fr.huquq(1000, 300, 100, 800, "HANBALI")
+        self.assertEqual((300, 0, 700, 200), (r["funeral_paid"], r["funeral_unpaid"], r["debts_paid"], r["debts_unpaid"]))
+        self.assertEqual([fr.K_TAJHIZ_AWWALAN, fr.T_TAJHIZ, fr.T_DAYN, fr.T_ISTIGHRAQ], r["codes"])
+        # وإن كفتهما التركةُ فلا رمزَ خلافٍ ولا أثرَ للمذهب
+        for m in (None,) + fr.MADHAHIB:
+            r = fr.huquq(2000, 300, 100, 800, m)
+            self.assertEqual((300, 900, 800, [fr.T_TAJHIZ, fr.T_DAYN]),
+                             (r["funeral_paid"], r["debts_paid"], r["baqi"], r["codes"]))
+
+    def test_tarika_diff(self):
+        p = {"id": "t", "gross": "1000", "funeral": "300", "debts": "100", "secured": "800"}
+        row = {"u": None, "fp": "300", "fu": "0", "dp": "700", "du": "200", "q": "0", "i": True,
+               "k": [fr.K_TAJHIZ_AWWALAN, fr.T_TAJHIZ, fr.T_DAYN, fr.T_ISTIGHRAQ]}
+        self.assertEqual([], fd.diff_tarika(p, "HANBALI", row))
+        self.assertEqual({"funeral_paid", "codes"}, {d[0] for d in fd.diff_tarika(p, "HANBALI", dict(row, fp="200", k=[]))})
+        self.assertEqual("unsupported", fd.diff_tarika(p, "HANAFI", row)[0][0])
+        self.assertEqual([], fd.diff_tarika(p, None, {"u": "DAYN_BI_AYN"}))
 
     def test_known_class(self):
         heirs = {"HUSBAND": 1, "MOTHER": 1, "GRANDFATHER": 1, "MAT_SIBLING": 2, "PAT_BROTHER": 1, "PAT_SISTER": 1}

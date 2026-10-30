@@ -153,4 +153,50 @@ class DifferentialExportTest {
         assertEquals(problems.size * madhahib.size, rows)
         assertTrue("المناسخاتُ المحلولة قليلة: $solved", solved > 1_000)
     }
+
+    /**
+     * ترتيبُ الحقوق قبل الإرث (D-227): لكلّ (تركة × مذهب) من `qa/fixtures/faraid_diff/tarika.jsonl` الامتناعُ
+     * (`DAYN_BI_AYN`) أو المقضيُّ وغيرُ المقضيّ من التجهيز والدين والباقي والاستغراقُ ورموزُ الترتيب بترتيبها —
+     * للوارث الواحد (ابن)، فالترتيبُ قبل الإرث لا يتعلّق بالورثة. ⛔ لا حكمَ هنا: الحكمُ في `faraid_diff compare`.
+     */
+    @Test fun `تصدير ترتيب الحقوق للمقارنة التفاضلية`() {
+        val r = root()
+        val problems = File(r, "qa/fixtures/faraid_diff/tarika.jsonl").readLines().filter { it.isNotBlank() }
+        assertTrue("التركات المولَّدة ناقصة: ${problems.size}", problems.size >= 1_000)
+        val out = File(r, "plugins/faraid/build/faraid_diff/kotlin_tarika.jsonl")
+        out.parentFile.mkdirs()
+        val madhahib = listOf<Madhhab?>(null) + Madhhab.entries
+        val ordering = setOf(TarikaCode.DAYN_AL_AYN_QABLA_AL_TAJHIZ, TarikaCode.AL_TAJHIZ_QABLA_DAYN_AL_AYN, TarikaCode.TAJHIZ,
+            TarikaCode.TAJHIZ_LA_YAKFI, TarikaCode.DAYN, TarikaCode.ISTIGHRAQ)
+        var rows = 0
+        var ordered = 0
+        out.bufferedWriter().use { w ->
+            for (line in problems) {
+                val id = idOf(line)
+                val big = { k: String -> java.math.BigInteger(str(line, k)) }
+                val t = Tarika(big("gross"), funeral = big("funeral"), debts = big("debts"), securedDebts = big("secured"))
+                for (m in madhahib) {
+                    val head = "{\"id\":\"$id\",\"m\":${m?.let { "\"${it.name}\"" } ?: "null"},\"gross\":\"${t.gross}\"," +
+                        "\"funeral\":\"${t.funeral}\",\"debts\":\"${t.debts}\",\"secured\":\"${t.securedDebts}\""
+                    val row = try {
+                        val x = TarikaSolver.solve(mapOf(Heir.SON to 1), t, m)
+                        if (x.unsupported != null) "$head,\"u\":\"${x.unsupported}\"}"
+                        else {
+                            if (x.codes.any { it.startsWith("khilaf:") }) ordered++
+                            "$head,\"u\":null,\"fp\":\"${x.funeralPaid}\",\"fu\":\"${x.funeralUnpaid}\",\"dp\":\"${x.debtsPaid}\"," +
+                                "\"du\":\"${x.debtsUnpaid}\",\"q\":\"${x.baqi}\",\"i\":${x.istighraq}," +
+                                "\"k\":[${x.codes.filter { it in ordering }.joinToString(",") { "\"$it\"" }}]}"
+                        }
+                    } catch (e: Exception) {
+                        "$head,\"err\":\"${esc(e.toString())}\"}"
+                    }
+                    w.write(row)
+                    w.write("\n")
+                    rows++
+                }
+            }
+        }
+        assertEquals(problems.size * madhahib.size, rows)
+        assertTrue("لم يُرتَّب تزاحمٌ بالمذهب: $ordered", ordered > 1_000)
+    }
 }
