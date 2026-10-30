@@ -903,6 +903,66 @@ class HalPolarityD224(unittest.TestCase):
             self.assertIn("D-224", r["why"])
 
 
+class ScopeOverreachD230(unittest.TestCase):
+    """الكاشفُ العاشر (D-230، بعد `salah.v3`): الدعوى أوسعُ من نصّ مقتطفها — يُطلق على أخطاء الورقة الثلاثة من أصنافه
+    (‏`claim:93d495ea` · `claim:bdbff6ed` · `claim:71e4e037`) بنصوصها كما كانت، ويسكت على علاجها في الخطّة وعلى الإنذارات
+    الكاذبة التي ضُيّق لها في المسح («على وجه الأرض» · «في أحد الوجهين» بين قوسين · «وجه عند الأصحاب» · الجديد)."""
+
+    @staticmethod
+    def build(question: str, aqwal: list[dict], tags: list[str] | None = None) -> Corpus:
+        c = corpus([{"holder": a["holder"], "hukm": a["hukm"], "excerpt": a["excerpt"],
+                     "conditions": a.get("conditions", {"const": True})} for a in aqwal], question=question)
+        if tags:
+            c.entities["masala:faraid.m1"]["tags"] = list(tags)
+        return c
+
+    def rules(self, question: str, aqwal: list[dict], tags: list[str] | None = None) -> list[str]:
+        return [h["rule"] for h in L.scope_overreach(self.build(question, aqwal, tags))["hits"]]
+
+    WUJUH = "وقد اختلف العلماء هل هو أفضل أم يوم عرفة على قولين هما وجهان لاصحاب الشافعي"
+    QADIM = "وأما السفر قبل الزوال فللشافعي فيه قولان القديم جوازه"
+    BIDA = "فكانوا يقنتون في الفجر فقال أى بنى محدث رواه أهل السنن وأحمد"
+
+    def test_salah_v3_errors_fire(self):
+        self.assertEqual(self.rules("هل يوم الجمعة أفضل من يوم عرفة؟",
+                                    [{"holder": "أصحاب الشافعي", "hukm": "THABIT", "excerpt": self.WUJUH},
+                                     {"holder": "أصحاب الشافعي", "hukm": "MUNTAFI", "excerpt": self.WUJUH}]),
+                         ["wujuh", "wujuh"])
+        self.assertEqual(self.rules("هل يجوز إنشاء السفر يوم الجمعة؟",
+                                    [{"holder": "الشافعي", "hukm": "JAIZ", "excerpt": self.QADIM}]), ["qadim"])
+        self.assertEqual(self.rules("هل يشرع القنوت في صلاة الفجر دائماً أم يختص بالنوازل؟",
+                                    [{"holder": "سعيد بن طارق الأشجعي", "hukm": "HARAM", "excerpt": self.BIDA}]), ["bida"])
+        c = self.build("هل يجوز إنشاء السفر يوم الجمعة؟", [{"holder": "الشافعي", "hukm": "JAIZ", "excerpt": self.QADIM}])
+        self.assertEqual(len(L.scope_overreach_guard(c, exempt=set())), 1)
+
+    def test_silent_after_the_plan(self):
+        # recast: القائلُ بقيده؛ وreframe: «محدث» ⇐ MUNTAFI («لا يُشرع»)؛ والمحجوبةُ تُصاد ولا تُسقط البناء
+        self.assertEqual(self.rules("هل يوم الجمعة أفضل من يوم عرفة؟",
+                                    [{"holder": "أصحاب الشافعي في أحد الوجهين", "hukm": "THABIT", "excerpt": self.WUJUH}]), [])
+        self.assertEqual(self.rules("هل يجوز إنشاء السفر يوم الجمعة؟",
+                                    [{"holder": "الشافعي في القديم", "hukm": "JAIZ", "excerpt": self.QADIM}]), [])
+        self.assertEqual(self.rules("هل يُشرع القنوت في صلاة الفجر؟",
+                                    [{"holder": "سعيد بن طارق الأشجعي", "hukm": "MUNTAFI", "excerpt": self.BIDA}]), [])
+        held = self.build("هل يوم الجمعة أفضل من يوم عرفة؟",
+                          [{"holder": "أصحاب الشافعي", "hukm": "THABIT", "excerpt": self.WUJUH}], ["value_question:held"])
+        self.assertEqual(L.scope_overreach_guard(held, exempt=set()), [])
+        self.assertTrue(all(h["held"] for h in L.scope_overreach(held)["hits"]))
+
+    def test_false_alarms_from_the_scan(self):
+        self.assertEqual(self.rules("هل يجوز التيمم بالحصا والرمل؟", [
+            {"holder": "مالك وأصحابه", "hukm": "JAIZ",
+             "excerpt": "وذهب مالك وأصحابه الى أنه يجوز التميم بكل ما صعد على وجه الأرض من أجزائها"}]), [])
+        self.assertEqual(self.rules("هل يعتبر كثرة البول في الخنثى؟", [
+            {"holder": "أصحاب الشافعي (في أحد الوجهين)", "hukm": "MUNTAFI",
+             "excerpt": "ووقف في ذلك ابو حنيفة ولم يعتبره اصحاب الشافعي رضي الله عنه في احد الوجهين"}]), [])
+        self.assertEqual(self.rules("هل يرد على ذوي الأرحام؟", [
+            {"holder": "وجه عند الأصحاب (مذهب أهل التنزيل)", "hukm": "THABIT", "excerpt": "وهو أحد الوجهين عند الاصحاب"}]), [])
+        self.assertEqual(self.rules("هل يجوز إنشاء السفر يوم الجمعة؟", [
+            {"holder": "الشافعي", "hukm": "HARAM", "excerpt": "والجديد أنه كالسفر بعد الزوال"}]), [])   # الجديدُ مذهبُه
+        self.assertEqual(self.rules("هل يشرع القنوت؟", [   # «بدعة» ومعها لفظُ تحريم: الحكمُ من النصّ
+            {"holder": "قوم", "hukm": "HARAM", "excerpt": "وقالوا هو بدعة لا يجوز فعله"}]), [])
+
+
 class MadhhabBooksD209(unittest.TestCase):
     """D-209: كتبُ المذاهب في حارس القائل — الجدولُ كلُّ مصدرٍ مسجَّل، وعُرفُ التقرير بكتاب مذهبه، ومؤلّفُ الكتاب باسمه،
     وألفاظُ الاصطلاح ليست أعلاماً. والمقتطفاتُ من نصوص المخزن الحقيقيّة (الخرشي · المهذّب · الباجوري)."""

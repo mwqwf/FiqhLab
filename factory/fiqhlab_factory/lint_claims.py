@@ -1814,6 +1814,77 @@ def hal_polarity_guard(c: Corpus, exempt: set[str] | None = None) -> list[str]:
     return [line(h) for h in hal_polarity(c)["hits"] if h["claim"] not in exempt and not h["held"]]
 
 
+# ═══════════════ D-230: الدعوى أوسعُ من نصّ مقتطفها (‏`scope_overreach`) — بعد `salah.v3` ═══════════════
+#
+# العلّة: سقطت `salah.v3` بستّة أخطاء ليست من قطبيّة «هل» بل من نسبةٍ أو حكمٍ أوسعَ من النصّ. ثلاثةُ أصنافٍ منها
+# يكشفها لفظُ المقتطف نفسُه ولفظُ القائل، فتُمنع حتميّاً بلا إنذاراتٍ كاذبة تُذكر (مسحُ D-230 في الحزم الثلاث):
+#   (أ) ‏`wujuh` — المقتطفُ يقول «وجهان/وجهين/الوجهين» (المثنّى) والقائلُ «أصحاب فلان» بلا «وجه» فيه: وجهٌ منسوبٌ إلى الأصحاب جملةً
+#       (‏`claim:93d495ea` «هما وجهان لاصحاب الشافعي» ⇐ «أصحاب الشافعي: عرفة»). ورتبةُ `wajh` لا تكفي: لا تظهر في نصّ الدعوى.
+#   (ب) ‏`qadim` — المقتطفُ فيه «القديم» والقائلُ لا يذكر «القديم/الجديد»: القولُ القديمُ منسوبٌ إلى الإمام مطلقاً
+#       (‏`claim:bdbff6ed` «فللشافعي فيه قولان القديم جوازه» ⇐ «الشافعي: يجوز»). و«الجديد» وحده لا يُطلق: الجديدُ مذهبُه.
+#   (ج) ‏`bida` — المقتطفُ فيه «محدث/بدعة/مبتدع» والرمزُ HARAM أو LA_YAJUZ ولا لفظَ تحريمٍ في المقتطف («حرام/يحرم/محرم/
+#       لا يجوز»): الإحداثُ نفيٌ للمشروعيّة لا حكمٌ بالتحريم (‏`claim:71e4e037` «أي بني محدث» ⇐ HARAM؛ INV-02).
+# وما لم يُمنع من أصناف الورقة (إجماعٌ تستثني منه الصفحة · قيدٌ غيرُ قيد السؤال · قائلٌ مركّب) إنذاراتُه الكاذبة
+# أكثرُ من صادقه في المسح، فبقي مسحاً يُحكم عليه بالنصّ (D-230). ويُعفى بالدعوى وسببها في
+# `qa/lint/scope_overreach_exempt.jsonl`، والمحجوبةُ (‏`:held`) لا تُسقط البناء.
+
+# المثنّى وحده: «وجه» المفرد يكثر بمعنى «على وجه الأرض» (مالك وأصحابه في التيمّم — إنذارٌ كاذب في المسح)
+_SCOPE_WAJH = re.compile(r"(?<!\S)[وفبل]?(?:وجهان|الوجهان|وجهين|الوجهين)(?![^\s)،.؛])")
+# وفي القائل يكفي أيُّ لفظٍ منه: «وجه عند الأصحاب» قائلٌ موصوفٌ بأنه وجه
+_SCOPE_WAJH_HOLDER = re.compile(r"(?<!\S)[وفبل]?(?:وجه|الوجه|وجهان|الوجهان|وجهين|الوجهين)(?![^\s)،.؛])")
+_SCOPE_ASHAB = re.compile(r"(?<!\S)[وفل]?(?:ال)?اصحاب")
+_SCOPE_QADIM = re.compile(r"(?<!\S)[وفبل]?القديم(?!\S)")
+_SCOPE_QADIM_JADID = re.compile(r"(?<!\S)[وفبل]?(?:القديم|الجديد)(?![^\s)،.؛])")
+_SCOPE_BIDA = re.compile(r"(?<!\S)[وفبل]?(?:محدث|بدعه|البدعه|مبتدع)(?!\S)")
+_SCOPE_TAHRIM = re.compile(r"(?<!\S)[وف]?(?:حرام|يحرم|تحرم|محرم|حرم)(?!\S)|لا\s+[يت]جوز")
+SCOPE_EXEMPT = ROOT / "qa" / "lint" / "scope_overreach_exempt.jsonl"
+SCOPE_WHY = {"wujuh": "وجهٌ منسوبٌ إلى الأصحاب جملةً («أصحاب فلان» بلا «وجه»)",
+             "qadim": "القولُ القديمُ منسوبٌ إلى الإمام مطلقاً (القائلُ بلا «القديم»)",
+             "bida": "«محدث/بدعة» رُمّز تحريماً بلا لفظ تحريمٍ في المقتطف"}
+
+
+def scope_overreach(c: Corpus, pack: str | None = None) -> dict:
+    """كلُّ قولٍ حيٍّ نسبتُه أو حكمُه أوسعُ من لفظ مقتطفه بقواعد D-230 (أ/ب/ج) أعلاه، مع إحصاء."""
+    hits: list[dict] = []
+    census = {"by_rule": {r: 0 for r in SCOPE_WHY}}
+    for mid, rows in sorted(_live_by_masala(c, pack).items()):
+        m = c.entities.get(mid) or {}
+        held = any(str(t).endswith(":held") for t in m.get("tags") or [])
+        for k, q in rows:
+            ne, nh = normalize(claim_excerpt(c, k)), normalize(q.get("holder") or "")
+            h = q["ruling"]["hukm"]
+            rules = []
+            if _SCOPE_WAJH.search(ne) and _SCOPE_ASHAB.search(nh) and not _SCOPE_WAJH_HOLDER.search(nh):
+                rules.append("wujuh")
+            if _SCOPE_QADIM.search(ne) and not _SCOPE_QADIM_JADID.search(nh):
+                rules.append("qadim")
+            if _SCOPE_BIDA.search(ne) and h in ("HARAM", "LA_YAJUZ") and not _SCOPE_TAHRIM.search(ne):
+                rules.append("bida")
+            for rule in rules:
+                census["by_rule"][rule] += 1
+                L0 = c.entities.get(k["locus_ids"][0]) if k.get("locus_ids") else {}
+                hits.append({"claim": k["id"], "qawl": q["id"], "masala": mid, "rule": rule, "held": held,
+                             "holder": q.get("holder"), "hukm": h, "trust": q.get("trust"),
+                             "source": (L0 or {}).get("source_id"), "page": (L0 or {}).get("page"),
+                             "excerpt": claim_excerpt(c, k)})
+    return {"hits": hits, "census": census}
+
+
+def scope_overreach_guard(c: Corpus, exempt: set[str] | None = None) -> list[str]:
+    """حارسُ البناء (D-230): لا يُشحن قولٌ نسبتُه أو حكمُه أوسعُ من لفظ مقتطفه. يُربط في `pack.release_checks` مع
+    `hal_polarity_guard`، والإعفاءُ بالدعوى وسببها في `qa/lint/scope_overreach_exempt.jsonl`."""
+    exempt = _claim_exemptions(SCOPE_EXEMPT) if exempt is None else exempt
+    # والقولُ المُعادُ إلى recast بسببه (‏`recast requeue`) يمنع حزمتَه بحارس `recast_held` حتى يُحسم بديلُه — فلا يُعدّ مرّتين
+    from .recast import Paths, _requeue_log, _rows as _recast_rows
+    rp = Paths()
+    _, settled = _requeue_log(rp)
+    requeued = {r.get("qawl") for r in _recast_rows(rp.requeue)} - settled
+    return [f"{h['qawl']}: «{h['holder']}» {h['hukm']} — {SCOPE_WHY[h['rule']]} ({h['claim']}) — "
+            f"‏`recast requeue` أو `curate reframe`/`hold` (D-230)"
+            for h in scope_overreach(c)["hits"]
+            if h["claim"] not in exempt and not h["held"] and h["qawl"] not in requeued]
+
+
 # ─────────────────────────────── التشغيل ───────────────────────────────
 
 
