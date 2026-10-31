@@ -21,13 +21,13 @@
 {"completeness": "full", "dalil_id": "dalil:salah.hadith.7d042e4e1359", "located": 2, "pack": "salah", "primary_status": "empty", "status": "ok", "via": "fallback"}
 {"completeness": "partial", "dalil_id": "dalil:salah.hadith.890e2962116d", "located": 4, "pack": "salah", "primary_status": "empty", "status": "ok", "via": "fallback"}
 {"completeness": "partial", "dalil_id": "dalil:salah.hadith.a415f5bbfed2", "located": 3, "pack": "salah", "primary_status": "ok", "status": "ok", "via": "primary"}
-{"completeness": "full", "dalil_id": "dalil:salah.hadith.ac021b9a0799", "located": 0, "pack": "salah", "primary_status": "empty", "status": "empty", "via": "primary"}
+{"completeness": "partial", "dalil_id": "dalil:salah.hadith.ac021b9a0799", "located": 5, "pack": "salah", "primary_status": "empty", "status": "ok", "via": "alt"}
 {"completeness": "full", "dalil_id": "dalil:salah.hadith.b08ac6106a60", "located": 0, "pack": "salah", "primary_status": "empty", "status": "empty", "via": "primary"}
 {"completeness": "partial", "dalil_id": "dalil:salah.hadith.b379f0dc5147", "located": 4, "pack": "salah", "primary_status": "ok", "status": "ok", "via": "primary"}
 {"completeness": "partial", "dalil_id": "dalil:salah.hadith.bd397ca0a55c", "located": 5, "pack": "salah", "primary_status": "ok", "status": "ok", "via": "primary"}
 {"completeness": "full", "dalil_id": "dalil:salah.hadith.cfd3f8acd8d1", "located": 3, "pack": "salah", "primary_status": "ok", "status": "ok", "via": "primary"}
 {"completeness": "partial", "dalil_id": "dalil:salah.hadith.d9722a8aae6e", "located": 0, "pack": "salah", "primary_status": "empty", "status": "unavailable", "via": "fallback"}
-{"completeness": "full", "dalil_id": "dalil:salah.hadith.f847af759882", "located": 0, "pack": "salah", "primary_status": "empty", "status": "empty", "via": "primary"}
+{"completeness": "partial", "dalil_id": "dalil:salah.hadith.f847af759882", "located": 5, "pack": "salah", "primary_status": "empty", "status": "ok", "via": "alt"}
 {"completeness": "partial", "dalil_id": "dalil:salah.hadith.fad41bc0009e", "located": 4, "pack": "salah", "primary_status": "ok", "status": "ok", "via": "primary"}
 {"completeness": "full", "dalil_id": "dalil:salah.hadith.fea60b03d8cd", "located": 0, "pack": "salah", "primary_status": "empty", "status": "empty", "via": "primary"}
 {"completeness": "full", "dalil_id": "dalil:zakat.hadith.4742c84dd2b9", "located": 2, "pack": "zakat", "primary_status": "ok", "status": "ok", "via": "primary"}

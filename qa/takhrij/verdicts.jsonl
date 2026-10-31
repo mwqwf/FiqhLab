@@ -1,8 +1,28 @@
-{"dalil_id": "dalil:faraid.hadith.7e0718b1f82b", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:10657:1972", "speaker": "author", "status": "accepted", "verdict": "أخرجه البخاريُّ ومسلم في «الصحيحين»"}
+{"dalil_id": "dalil:faraid.hadith.0349e06f577a", "matches": ["same", "same", "same"], "ref": "sh:5923:72", "status": "same_no_verdict"}
+{"dalil_id": "dalil:faraid.hadith.197402e87a83", "matches": ["same", "same", "same"], "ref": "sh:5922:4227", "status": "same_no_verdict"}
+{"dalil_id": "dalil:faraid.hadith.2e6cfaf00465", "matches": ["same", "same", "same"], "ref": "sh:9978:260", "status": "same_no_verdict"}
+{"dalil_id": "dalil:faraid.hadith.531eca9fb0d4", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:1581:1592", "speaker": "author", "status": "accepted", "verdict": "مُتَّفَقٌ عَلَيْهِ"}
 {"dalil_id": "dalil:faraid.hadith.600c466d36cb", "matches": ["other_route", "other_route", "other_route"], "ref": "sh:260:499", "status": "queue"}
+{"dalil_id": "dalil:faraid.hadith.7e0718b1f82b", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:10657:1972", "speaker": "author", "status": "accepted", "verdict": "أخرجه البخاريُّ ومسلم في «الصحيحين»"}
 {"dalil_id": "dalil:faraid.hadith.9245c8c68916", "matches": ["same", "same", "same"], "ref": "sh:1581:1555", "status": "same_no_verdict"}
 {"dalil_id": "dalil:faraid.hadith.b385c606f778", "matches": ["same", "same", "same"], "ref": "sh:1581:1477", "status": "queue", "why": "عبارةُ الحكم أو قائلُه مختلَفٌ فيهما بين الحكّام أو ليست حرفاً في المقطع"}
-{"dalil_id": "dalil:faraid.hadith.0349e06f577a", "matches": ["same", "same", "same"], "ref": "sh:5923:72", "status": "same_no_verdict"}
-{"dalil_id": "dalil:faraid.hadith.531eca9fb0d4", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:1581:1592", "speaker": "author", "status": "accepted", "verdict": "مُتَّفَقٌ عَلَيْهِ"}
-{"dalil_id": "dalil:faraid.hadith.2e6cfaf00465", "matches": ["same", "same", "same"], "ref": "sh:9978:260", "status": "same_no_verdict"}
-{"dalil_id": "dalil:faraid.hadith.197402e87a83", "matches": ["same", "same", "same"], "ref": "sh:5922:4227", "status": "same_no_verdict"}
+{"dalil_id": "dalil:faraid.hadith.ca13ac2dea0f", "matches": ["same", "same", "same"], "ref": "sh:1581:378", "status": "queue", "why": "عبارةُ الحكم أو قائلُه مختلَفٌ فيهما بين الحكّام أو ليست حرفاً في المقطع"}
+{"dalil_id": "dalil:faraid.hadith.cd5ef900bb63", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:1581:976", "speaker": "author", "status": "accepted", "verdict": "مُتَّفَقٌ عَلَيْهِ"}
+{"dalil_id": "dalil:faraid.hadith.d01dced42966", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:10657:2171", "speaker": "author", "status": "accepted", "verdict": "هذا إسناد جيِّدٌ"}
+{"dalil_id": "dalil:faraid.hadith.d51c3c9d56dc", "matches": ["same", "same", "same"], "ref": "sh:8636:1039", "status": "queue", "why": "عبارةُ الحكم أو قائلُه مختلَفٌ فيهما بين الحكّام أو ليست حرفاً في المقطع"}
+{"dalil_id": "dalil:faraid.hadith.e59b21dee396", "matches": ["other_route", "other_route", "other_route"], "ref": "sh:96551:1091", "status": "queue"}
+{"dalil_id": "dalil:salah.hadith.3d32c5fa5434", "matches": ["same", "same", "same"], "ref": "sh:8636:1220", "status": "same_no_verdict"}
+{"dalil_id": "dalil:salah.hadith.5139fef24ae2", "matches": ["other_route", "other_route", "other_route"], "ref": "sh:127660:1213", "status": "queue"}
+{"dalil_id": "dalil:salah.hadith.5fac8302f943", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:30108:1035", "speaker": "author", "status": "accepted", "verdict": "هذا حديث صحيح"}
+{"dalil_id": "dalil:salah.hadith.6a90e89bfd02", "matches": ["same", "same", "same"], "ref": "sh:10657:729", "status": "queue", "why": "عبارةُ الحكم أو قائلُه مختلَفٌ فيهما بين الحكّام أو ليست حرفاً في المقطع"}
+{"dalil_id": "dalil:salah.hadith.7c18ee6f9906", "matches": ["same", "same", "same"], "quoted_from": "الترمذي", "ref": "sh:5923:118", "speaker": "quoted", "status": "accepted", "verdict": "حديث غريب"}
+{"dalil_id": "dalil:salah.hadith.7d042e4e1359", "matches": ["unclear", "unclear", "unclear"], "ref": "sh:1518:8", "status": "queue"}
+{"dalil_id": "dalil:salah.hadith.890e2962116d", "matches": ["other_hadith", "other_hadith", "other_hadith"], "ref": "sh:11428:932", "status": "queue"}
+{"dalil_id": "dalil:salah.hadith.a415f5bbfed2", "matches": ["same", "same", "same"], "ref": "sh:127660:1157", "status": "same_no_verdict"}
+{"dalil_id": "dalil:salah.hadith.b379f0dc5147", "matches": ["same", "same", "same"], "ref": "sh:10657:1674", "status": "queue", "why": "عبارةُ الحكم أو قائلُه مختلَفٌ فيهما بين الحكّام أو ليست حرفاً في المقطع"}
+{"dalil_id": "dalil:salah.hadith.bd397ca0a55c", "matches": ["same", "same", "same"], "ref": "sh:11428:1699", "status": "same_no_verdict"}
+{"dalil_id": "dalil:salah.hadith.cfd3f8acd8d1", "matches": ["same", "same", "same"], "ref": "sh:11385:13460", "status": "same_no_verdict"}
+{"dalil_id": "dalil:salah.hadith.fad41bc0009e", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:8636:1322", "speaker": "author", "status": "accepted", "verdict": "هُوَ فِي الصَّحِيحَيْنِ"}
+{"dalil_id": "dalil:zakat.hadith.4742c84dd2b9", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:5923:2358", "speaker": "author", "status": "accepted", "verdict": "هذا لا يصح"}
+{"dalil_id": "dalil:zakat.hadith.a4b69dd82fa8", "matches": ["other_route", "other_route", "other_route"], "ref": "sh:11428:813", "status": "queue"}
+{"dalil_id": "dalil:zakat.hadith.a918da56ce32", "matches": ["other_hadith", "other_hadith", "other_hadith"], "ref": "sh:1184:1263", "status": "queue"}

@@ -553,7 +553,8 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                         // فلا يتكرّر هناك (تدقيق Play 2026-09-30، الملاحظتان 14 و54). وبلا دعوى لا يُرسم شيء (INV-06).
                         // MH (D-175): ما ساقه المؤلفُ للقول حديثاً أو أثراً — بلفظه ومتنِه كما نقله، بدعوى `dalil`
                         // متحقَّقةٍ بموضعٍ قائم؛ حكايةٌ عن الكتاب لا حكمٌ على الحديث (INV-03 · INV-06)
-                        citedAdilla(data.graph, q.str("id")).forEach { (i, l) ->
+                        // MH.4 (D-278): الميسَّرُ لا يرى الحديثَ بلا حكمِ تخريج، والطالبُ فما فوق يراه بوسم «كما ساقه المؤلف»
+                        if (depth >= 1) citedAdilla(data.graph, q.str("id")).forEach { (i, l) ->
                             val matn = t.text(i.strOrNull("wajh_key"), ui.lang, lens).orEmpty()
                             Text(stringResource(R.string.dalil_cited, bidi(matn)), Modifier.padding(top = Spacing.xs),
                                 style = MaterialTheme.typography.bodyMedium)

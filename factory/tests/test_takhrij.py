@@ -59,6 +59,28 @@ class LocateTest(unittest.TestCase):
         self.assertEqual("not_searched", cover[0]["status"])
 
 
+class AliasTest(unittest.TestCase):
+    """D-278: العبارةُ البديلةُ المراجَعة لا تُقبل إلا بعد خلوّ ما قبلها كلِّه — لا انتقاء."""
+    TA = {**T, "alt": "لا يرث القاتل شيئا"}
+
+    def test_alt_counts_only_when_primary_and_fallback_were_empty(self):
+        locs, cover = takhrij.locate([raw(T["query"], status="empty"), raw(T["fallback"], status="empty"),
+                                      raw(self.TA["alt"], hits=[hit()])], [self.TA])
+        self.assertEqual(("alt", 1), (cover[0]["via"], cover[0]["located"]))
+        self.assertEqual(self.TA["alt"], locs[0]["query"])
+        with self.assertRaises(SystemExit):
+            takhrij.locate([raw(T["query"], status="empty"), raw(self.TA["alt"], hits=[hit()])], [self.TA])
+        with self.assertRaises(SystemExit):     # بلا عبارةٍ بديلةٍ مسجَّلة يُرفض الردّ
+            takhrij.locate([raw(T["query"], status="empty"), raw(T["fallback"], status="empty"),
+                            raw(self.TA["alt"], hits=[hit()])], [T])
+
+    def test_registered_aliases_are_reviewed_and_attach_to_targets(self):
+        rows = {r["dalil_id"]: r for r in takhrij.targets()}
+        for a in takhrij.aliases():
+            self.assertTrue(a["why"].startswith("D-"), a)
+            self.assertEqual(a["query"], rows[a["dalil_id"]]["alt"])
+
+
 class SheetTest(unittest.TestCase):
     """MH.3.b (D-277): الورقةُ العمياء — مزوّراتٌ مخلوطة، ولا يُقبل إلا إجماعٌ بعبارةٍ حرفيّةٍ من المقطع."""
     KEY = {"t01": {"dalil_id": "d1", "ref": "sh:1:1", "forged": None, "expect": None,

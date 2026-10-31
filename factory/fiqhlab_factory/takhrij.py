@@ -45,6 +45,7 @@ from .claims import ROOT, load
 OUT_DIR = ROOT / "qa" / "takhrij"
 TARGETS = OUT_DIR / "targets.jsonl"
 LOCATORS = OUT_DIR / "locators.jsonl"
+ALIASES = OUT_DIR / "aliases.jsonl"       # عبارةٌ بديلةٌ مراجَعة لمتنٍ خلت عبارتاه (D-278)
 VERDICTS = OUT_DIR / "verdicts.jsonl"     # MH.3.b: حكمُ كتاب التخريج على الحديث — داخليٌّ (D-277)
 QUERY_WORDS = 5        # خمسُ كلماتٍ تميّز المتنَ ولا تتجاوز قصَّ المؤلف له
 MIN_QUERY_WORDS = 3    # «في البحر» و«وقد سيل» لا تميّز حديثاً
@@ -84,7 +85,23 @@ def targets(claims_dir: Path | None = None) -> list[dict]:
                     row["fallback"] = " ".join(words[:MIN_QUERY_WORDS])
             else:
                 row["skip"] = f"متنٌ أقصرُ من {MIN_QUERY_WORDS} كلمات لا يميّز حديثاً"
+    for a in aliases():
+        row = rows.get(a["dalil_id"])
+        if not row or not row.get("query") or normalize(a["query"]) in (row["query"], row.get("fallback")):
+            raise SystemExit(f"✗ عبارةٌ بديلةٌ لغير حديثٍ مقبولٍ بعبارة، أو مكرّرة: {a}")
+        row["alt"] = a["query"]
     return [rows[k] for k in sorted(rows)]
+
+
+def aliases(path: Path | None = None) -> list[dict]:
+    """العباراتُ البديلة (D-278): لفظُ الحديث في كتب الحديث حين يرويه الفقيهُ بالمعنى («ميقاتها» ⇐ «وقتها»)
+    أو حين يُسقط التطبيعُ همزتَه («ماوه» ⇐ «ماؤه»). كلُّ سطرٍ مراجَعٌ بعلّته، ولا يُبحث به إلا بعد خلوّ العبارتين."""
+    p = path or ALIASES
+    rows = _read(p) if p.exists() else []
+    for a in rows:
+        if not a.get("dalil_id") or not a.get("query") or not a.get("why"):
+            raise SystemExit(f"✗ سطرُ عبارةٍ بديلةٍ ناقص: {a}")
+    return rows
 
 
 def locate(raws: list[dict], wanted: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -98,7 +115,8 @@ def locate(raws: list[dict], wanted: list[dict]) -> tuple[list[dict], list[dict]
     for raw in raws:
         t = by_id.get(raw.get("dalil_id"))
         via = ("primary" if t and raw.get("query") == t["query"] else
-               "fallback" if t and raw.get("query") == t.get("fallback") else None)
+               "fallback" if t and raw.get("query") == t.get("fallback") else
+               "alt" if t and t.get("alt") and raw.get("query") == t["alt"] else None)
         if not via:
             raise SystemExit(f"✗ ردٌّ لا يطابق هدفاً: {raw.get('dalil_id')} «{raw.get('query')}»")
         seen.setdefault(t["dalil_id"], {})[via] = raw.get("response") or {}
@@ -108,10 +126,13 @@ def locate(raws: list[dict], wanted: list[dict]) -> tuple[list[dict], list[dict]
         t, got = by_id[did], seen.get(did, {})
         if "fallback" in got and (got.get("primary") or {}).get("status") != "empty":
             raise SystemExit(f"✗ {did}: عبارةٌ احتياطيّة والأولى لم تخلُ — لا انتقاء بين الردود")
+        if "alt" in got and any((got.get(v) or {}).get("status") != "empty"
+                                for v in ("primary", "fallback") if v == "primary" or t.get("fallback")):
+            raise SystemExit(f"✗ {did}: عبارةٌ بديلة وما قبلها لم يخلُ كلُّه — لا انتقاء بين الردود")
         if not got:
             cover.append({"dalil_id": did, "pack": t["pack"], "status": "not_searched", "located": 0})
             continue
-        via = "fallback" if "fallback" in got else "primary"
+        via = "alt" if "alt" in got else "fallback" if "fallback" in got else "primary"
         resp, kept = got[via], {}
         for h in resp.get("hits", []):
             death = h.get("authorDeath")
@@ -119,7 +140,7 @@ def locate(raws: list[dict], wanted: list[dict]) -> tuple[list[dict], list[dict]
                     or not isinstance(death, int) or death > DEATH_MAX):
                 continue
             kept.setdefault((h["bookId"], h["pageId"]), {
-                "dalil_id": did, "pack": t["pack"], "query": t[via if via == "fallback" else "query"],
+                "dalil_id": did, "pack": t["pack"], "query": t[via if via in ("fallback", "alt") else "query"],
                 "via": via, "ref": f"sh:{h['bookId']}:{h['pageId']}", "book_id": h["bookId"],
                 "page_id": h["pageId"], "book": h.get("book"), "author": h.get("author"), "death": death,
                 "part": h.get("part"), "page": h.get("page"), "match": h["match"]["kind"]})
@@ -301,7 +322,11 @@ def main(argv: list[str]) -> int:
         print(json.dumps(rep, ensure_ascii=False))
         if rep.get("refused"):
             return 1
-        _write(rows, Path(opts.get("--out", VERDICTS)))
+        dest = Path(opts.get("--out", VERDICTS))
+        # كلُّ ورقةٍ تحلّ محلَّ أحكامِ مواضعها وحدها؛ وأحكامُ الأوراق السابقة لغيرها باقية
+        mine = {(r["dalil_id"], r["ref"]) for r in rows}
+        kept = [r for r in (_read(dest) if dest.exists() else []) if (r["dalil_id"], r["ref"]) not in mine]
+        _write(sorted(kept + rows, key=lambda r: (r["dalil_id"], r["ref"])), dest)
         return 0
     out = None
     if "--out" in argv:
