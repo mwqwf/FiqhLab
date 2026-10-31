@@ -5,6 +5,10 @@
   ٢. وسائط التنسيق نفسها في اللغتين (‏`%1$s` في العربية = `%1$s` في الإنجليزية عدداً ونوعاً)،
      فلا يسقط اسمٌ من جملةٍ في لغة ولا ينهار التنسيق وقت التشغيل.
   ٣. الموارد مولَّدة من `scripts/gen_strings.py` لا محرَّرة يدوياً (الترويسة شاهدةٌ على ذلك).
+  ٤. اسمُ القائل لا يقع بعد جارٍّ ولا ظرفٍ ولا مضاف (D-285): يُدرَج كما خزّنه الكتاب مرفوعاً
+     («المتأخرون»)، فـ«ما الحكم عند %1$s» تُخرج «عند المتأخرون» لحناً. فقوالبُ القائل (`HOLDER_ARGS`)
+     تضعه فاعلاً بعد «قاله» أو «قال به» وحدهما، ولا قالبَ عربيٌّ آخر يضع وسيطاً بعد «عند/لدى/قول/علّة…»
+     إلا ما وسيطُه اسمُ مذهبٍ أو عَلَمٍ مفردٍ لا يتغيّر رسمُه بالإعراب (`INVARIANT_ARGS`).
 
 تشغيل: python -m fiqhlab_factory.strings_guard
 """
@@ -18,6 +22,19 @@ ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "app/src/main/res"
 ARG = re.compile(r"%(\d+)\$([sd])")
 STRING = re.compile(r'<string name="([^"]+)">(.*?)</string>', re.S)
+
+# ٤ (D-285): القالبُ ← رقمُ وسيطِه الذي يحمل اسمَ القائل كما خُزّن (مرفوعاً في الغالب: «المتأخرون»)
+HOLDER_ARGS = {"hukm_at": 2, "q_facts": 1, "q_hukm": 1, "q_illa": 1, "q_what_if": 3}
+# ما يسبق اسمَ القائل: فعلٌ هو فاعلُه، فيبقى مرفوعاً صحيحاً أيّاً كان صنفُه (مذهبٌ، علَمٌ، جماعة)
+HOLDER_BEFORE = re.compile(r"(?:قاله|قال به)\s*$")
+# البديلُ العامّ يحلّ محلّ اسم القائل في الموضع نفسه، فلا يكون مجروراً («القائلين»)
+HOLDER_FALLBACK = "scope_other"
+# ظرفٌ أو مضافٌ يجرّ ما بعده ويليه عادةً اسمُ قائل؛ لا الجارّاتُ العامّة («من %1$s إلى %2$s» أعداد)
+GOVERNS_GENITIVE = re.compile(r"(?:^|[\s(«])(?:عند|لدى|قول|أقوال|علّة|علة|رأي|مذهب|اختيار)\s+%(\d+)\$s")
+# قوالبُ وسيطُها لا يتغيّر رسمُه رفعاً وجرّاً: اسمُ مذهبٍ من `madhhab_*` (الحنفية، المالكية…)،
+# أو اسمُ عالمٍ مفردٍ من كيانات `Alim` («اختيار ابن تيمية»)
+INVARIANT_ARGS = {"faraid_r_secured_awwalan": {2}, "faraid_r_tajhiz_awwalan": {2},
+                  "faraid_r_m_compare_la_sahm": {1}, "faraid_step_khilaf": {2}, "ikhtiyar_of": {1}}
 
 
 def read(folder: str, base: Path | None = None) -> dict[str, str]:
@@ -43,6 +60,26 @@ def check(base: Path | None = None) -> list[str]:
         a, b = sorted(ARG.findall(ar[k])), sorted(ARG.findall(en[k]))
         if a != b:
             errors.append(f"{k}: وسائط مختلفة بين اللغتين ({a} ≠ {b})")
+    errors += holder_case(ar)
+    return errors
+
+
+def holder_case(ar: dict[str, str]) -> list[str]:
+    """٤: اسمُ القائل فاعلٌ مرفوع لا مجرور (D-285)."""
+    errors = []
+    for k, n in HOLDER_ARGS.items():
+        if k not in ar:   # غيابُ المفتاح يكشفه بناءُ التطبيق؛ وهذا فحصُ صياغةٍ لا وجود
+            continue
+        i = ar[k].find(f"%{n}$s")
+        if i < 0 or not HOLDER_BEFORE.search(ar[k][:i]):
+            errors.append(f"{k}: اسمُ القائل (%{n}$s) لا يأتي فاعلاً بعد «قاله/قال به» فقد يُجرّ وهو مرفوع: {ar[k]}")
+    if re.search(r"ين(?:\s|$)", ar.get(HOLDER_FALLBACK, "")):
+        errors.append(f"{HOLDER_FALLBACK}: البديلُ العامّ مجرورٌ وهو يحلّ محلّ القائل المرفوع: {ar[HOLDER_FALLBACK]}")
+    for k, v in ar.items():
+        for m in GOVERNS_GENITIVE.finditer(v):
+            if int(m.group(1)) not in INVARIANT_ARGS.get(k, set()):
+                errors.append(f"{k}: وسيطٌ بعد جارٍّ أو ظرفٍ أو مضاف — إن كان اسمَ قائلٍ جُرَّ وهو مرفوع "
+                              f"(أعد الصياغة، أو أضفه إلى INVARIANT_ARGS إن كان اسمَ مذهبٍ أو عَلَمٍ مفرد): {v}")
     return errors
 
 
