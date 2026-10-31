@@ -81,6 +81,27 @@ class AliasTest(unittest.TestCase):
             self.assertEqual(a["query"], rows[a["dalil_id"]]["alt"])
 
 
+class SoughtTest(unittest.TestCase):
+    """D-281: عبارةُ طلب الحكم على الطريق المسمّى تُضاف مواضعُها بوسمها، ولا تمسّ اختيارَ العبارة الحتميّة."""
+    ASK = [{"dalil_id": T["dalil_id"], "query": "حديث ابن عباس لا يرث القاتل", "scope": "takhrij", "why": "D-281 · x"}]
+
+    def test_sought_hits_are_added_with_their_label_and_primary_count_is_unchanged(self):
+        locs, cover = takhrij.locate([raw(T["query"], hits=[hit(1, 10)]),
+                                      raw(self.ASK[0]["query"], hits=[hit(1, 10), hit(5, 50), hit(6, 60, death=1100)])],
+                                     [T], self.ASK)
+        self.assertEqual([("sh:1:10", "primary"), ("sh:5:50", "sought")], [(l["ref"], l["via"]) for l in locs])
+        self.assertEqual((1, 1), (cover[0]["located"], cover[0]["sought"]))
+        with self.assertRaises(SystemExit):     # بلا سطرٍ مراجَعٍ في sought يُرفض الردّ
+            takhrij.locate([raw(T["query"]), raw(self.ASK[0]["query"], hits=[hit()])], [T], [])
+
+    def test_registered_sought_lines_are_reviewed_and_scoped(self):
+        rows = {r["dalil_id"] for r in takhrij.targets()}
+        for s in takhrij.sought():
+            self.assertTrue(s["why"].startswith("D-"), s)
+            self.assertIn(s["scope"], takhrij.SOUGHT_SCOPES)
+            self.assertIn(s["dalil_id"], rows)
+
+
 class ShipTest(unittest.TestCase):
     """D-279: لا يُشحن إلا الحكمُ المقبول من كتابٍ متقدّمٍ بموضعه، والمدوّنةُ لا تُمسّ."""
 
@@ -153,6 +174,20 @@ class SheetTest(unittest.TestCase):
         rows, _ = self.run_sheet({"A": self.ans(v1="صحيح"), "B": self.ans(v1="صحيح"), "C": self.ans(v1="صحيح")})
         self.assertEqual("queue", rows[0]["status"])                    # ⛔ لا حكمَ من عند الحَكَم (INV-02)
         rows, _ = self.run_sheet({"A": self.ans(), "B": self.ans(), "C": self.ans(m1="other_route")})
+        self.assertEqual("queue", rows[0]["status"])
+
+    def test_judges_who_differ_only_in_the_cut_agree_on_majority_or_common_core(self):
+        """D-281: «حسن غريب» و«حسن غريب لا نعرفه» حكمٌ واحدٌ اختلف حدُّ نسخه — لا حكمان."""
+        self.KEY = {**self.KEY, "t01": {**self.KEY["t01"], "passage": "والكلبي متروك الحديث بل كذاب لا نعرفه"}}
+        v = ["الكلبي متروك الحديث بل كذاب", "والكلبي متروك الحديث بل كذاب", "متروك الحديث"]
+        rows, _ = self.run_sheet({j: self.ans(v1=x) for j, x in zip("ABC", v)})
+        self.assertEqual(("accepted", "الكلبي متروك الحديث بل كذاب", "majority"),
+                         (rows[0]["status"], rows[0]["verdict"], rows[0]["agreed"]))   # واوُ العطف لا تفرّق
+        v = ["الكلبي متروك الحديث بل كذاب لا نعرفه", "الكلبي متروك الحديث بل كذاب", "الكلبي متروك"]
+        rows, _ = self.run_sheet({j: self.ans(v1=x) for j, x in zip("ABC", v)})
+        self.assertEqual(("accepted", "الكلبي متروك", "core"), (rows[0]["status"], rows[0]["verdict"], rows[0]["agreed"]))
+        v = ["الكلبي متروك الحديث", "الكلبي متروك الحديث", "لا نعرفه"]           # حكمان مختلفان ⇐ طابور
+        rows, _ = self.run_sheet({j: self.ans(v1=x) for j, x in zip("ABC", v)})
         self.assertEqual("queue", rows[0]["status"])
 
     def test_export_shuffles_real_and_forged_without_leaking_the_key(self):

@@ -8,7 +8,7 @@
   },
   {
    "path": "chunks/g.001",
-   "sha256": "68f7d8a3f010ce89ff118baed8f24cfc1449d610c2e48259bb2d79826194f15f"
+   "sha256": "4e78b9e41d310513c768ff61a4127f5435e864425c933f807fbc7f6745f166ab"
   },
   {
    "path": "chunks/g.002",
@@ -69,7 +69,7 @@
  "engine_min": 1,
  "id": "salah",
  "license_ok": true,
- "sha256": "568ce759f5b4d47af65e91553fa64d254fad875ef9da02610fa09c4bdebb9f33",
+ "sha256": "cb0f43f21bd2b5b875d0db44a4b550ff673544f002d75131c65e490444bdb6c1",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",

@@ -29,7 +29,7 @@
 
 تشغيل:
   python -m fiqhlab_factory.takhrij targets [--out PATH]
-  python -m fiqhlab_factory.takhrij locate <raw.json…> [--out PATH]
+  python -m fiqhlab_factory.takhrij locate <raw.json…> [--out PATH]   (ومعها ردودُ `sought.jsonl`، D-281)
   python -m fiqhlab_factory.takhrij export --passages P.jsonl --out DIR --key KEY.json [--seed N] [--date D]
   python -m fiqhlab_factory.takhrij apply --dir DIR --key KEY.json [--out PATH]
 """
@@ -47,6 +47,8 @@ TARGETS = OUT_DIR / "targets.jsonl"
 LOCATORS = OUT_DIR / "locators.jsonl"
 ALIASES = OUT_DIR / "aliases.jsonl"       # عبارةٌ بديلةٌ مراجَعة لمتنٍ خلت عبارتاه (D-278)
 VERDICTS = OUT_DIR / "verdicts.jsonl"     # MH.3.b: حكمُ كتاب التخريج على الحديث — داخليٌّ (D-277)
+SOUGHT = OUT_DIR / "sought.jsonl"         # MH.3.c: عبارةُ طلب الحكم على الطريق المسمّى، مراجَعة (D-281)
+SOUGHT_SCOPES = frozenset({"takhrij", "ilal"})   # كتبُ التخريج والعلل المتقدّمة وحدها (≤ DEATH_MAX)
 QUERY_WORDS = 5        # خمسُ كلماتٍ تميّز المتنَ ولا تتجاوز قصَّ المؤلف له
 MIN_QUERY_WORDS = 3    # «في البحر» و«وقد سيل» لا تميّز حديثاً
 DEATH_MAX = 1000       # التخريجُ المتقدّم (D-132 §٤)
@@ -104,21 +106,41 @@ def aliases(path: Path | None = None) -> list[dict]:
     return rows
 
 
-def locate(raws: list[dict], wanted: list[dict]) -> tuple[list[dict], list[dict]]:
+def sought(path: Path | None = None) -> list[dict]:
+    """عباراتُ طلب الحكم (MH.3.c · D-281): حين لا يكون في مواضع العبارة الحتميّة حكمٌ على **الطريق الذي سمّاه
+    المؤلف** (ابنُ عباس لا عمرو بن شعيب، وابنُ عمر لا عليّ…)، يُبحث بعبارةٍ مراجَعةٍ من لفظ ذلك الطريق في كتب التخريج
+    أو العلل المتقدّمة. كلُّ سطرٍ مراجَعٌ بعلّته ونطاقه، وردُّه يُضاف **كلُّه** إلى المواضع (لا يُنتقى منه موضع)،
+    ولا يحلّ محلَّ ردِّ العبارة الحتميّة؛ والحكمُ بعدُ للّجنة العمياء وحدها."""
+    p = path or SOUGHT
+    rows = _read(p) if p.exists() else []
+    for s in rows:
+        if not s.get("dalil_id") or not s.get("query") or not s.get("why") or s.get("scope") not in SOUGHT_SCOPES:
+            raise SystemExit(f"✗ سطرُ طلب حكمٍ ناقص أو بنطاقٍ غير مسموح: {s}")
+    return rows
+
+
+def locate(raws: list[dict], wanted: list[dict], asked: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
     """ردودُ البحث ⇐ (مواضع بلا نصّ، تغطيةٌ لكلّ حديث). ردٌّ لعبارةٍ غير مطلوبة يُرفض.
 
     ⛔ **لا انتقاء:** العبارةُ الاحتياطيّة لا تُقبل إلا إن خلت الأولى (`empty`)، فلا يُستبدل بردٍّ قائمٍ ردٌّ أحسن.
     و`unavailable` و`needs_scope` تُسجَّل كما هي: تعطّلُ البحث ليس عدماً.
+    وردُّ عبارة طلب الحكم (`sought`، D-281) يُضاف إلى مواضع الحديث بوسمه، ولا يمسّ اختيارَ ما سبق.
     """
     by_id = {t["dalil_id"]: t for t in wanted if t.get("query")}
+    asked_keys = {(s["dalil_id"], s["query"]) for s in (sought() if asked is None else asked)}
     seen: dict[str, dict[str, dict]] = {}
+    extra: dict[str, dict[str, dict]] = {}
     for raw in raws:
         t = by_id.get(raw.get("dalil_id"))
         via = ("primary" if t and raw.get("query") == t["query"] else
                "fallback" if t and raw.get("query") == t.get("fallback") else
-               "alt" if t and t.get("alt") and raw.get("query") == t["alt"] else None)
+               "alt" if t and t.get("alt") and raw.get("query") == t["alt"] else
+               "sought" if t and (t["dalil_id"], raw.get("query")) in asked_keys else None)
         if not via:
             raise SystemExit(f"✗ ردٌّ لا يطابق هدفاً: {raw.get('dalil_id')} «{raw.get('query')}»")
+        if via == "sought":
+            extra.setdefault(t["dalil_id"], {})[raw["query"]] = raw.get("response") or {}
+            continue
         seen.setdefault(t["dalil_id"], {})[via] = raw.get("response") or {}
     locs: list[dict] = []
     cover = []
@@ -134,20 +156,30 @@ def locate(raws: list[dict], wanted: list[dict]) -> tuple[list[dict], list[dict]
             continue
         via = "alt" if "alt" in got else "fallback" if "fallback" in got else "primary"
         resp, kept = got[via], {}
-        for h in resp.get("hits", []):
-            death = h.get("authorDeath")
-            if (h.get("location") != "body" or (h.get("match") or {}).get("kind") not in ACCEPTED_MATCH
-                    or not isinstance(death, int) or death > DEATH_MAX):
-                continue
-            kept.setdefault((h["bookId"], h["pageId"]), {
-                "dalil_id": did, "pack": t["pack"], "query": t[via if via in ("fallback", "alt") else "query"],
-                "via": via, "ref": f"sh:{h['bookId']}:{h['pageId']}", "book_id": h["bookId"],
-                "page_id": h["pageId"], "book": h.get("book"), "author": h.get("author"), "death": death,
-                "part": h.get("part"), "page": h.get("page"), "match": h["match"]["kind"]})
+
+        def keep(response: dict, how: str, query: str) -> None:
+            for h in response.get("hits", []):
+                death = h.get("authorDeath")
+                if (h.get("location") != "body" or (h.get("match") or {}).get("kind") not in ACCEPTED_MATCH
+                        or not isinstance(death, int) or death > DEATH_MAX):
+                    continue
+                kept.setdefault((h["bookId"], h["pageId"]), {
+                    "dalil_id": did, "pack": t["pack"], "query": query,
+                    "via": how, "ref": f"sh:{h['bookId']}:{h['pageId']}", "book_id": h["bookId"],
+                    "page_id": h["pageId"], "book": h.get("book"), "author": h.get("author"), "death": death,
+                    "part": h.get("part"), "page": h.get("page"), "match": h["match"]["kind"]})
+
+        keep(resp, via, t[via if via in ("fallback", "alt") else "query"])
+        located = len(kept)
+        for q, r in sorted(extra.get(did, {}).items()):
+            keep(r, "sought", q)
         locs += sorted(kept.values(), key=lambda r: (r["death"], r["book_id"], r["page_id"]))
-        cover.append({"dalil_id": did, "pack": t["pack"], "via": via, "status": resp.get("status"),
-                      "primary_status": (got.get("primary") or {}).get("status"),
-                      "completeness": (resp.get("coverage") or {}).get("completeness"), "located": len(kept)})
+        row = {"dalil_id": did, "pack": t["pack"], "via": via, "status": resp.get("status"),
+               "primary_status": (got.get("primary") or {}).get("status"),
+               "completeness": (resp.get("coverage") or {}).get("completeness"), "located": located}
+        if did in extra:
+            row["sought"] = len(kept) - located
+        cover.append(row)
     return locs, cover
 
 
@@ -256,6 +288,32 @@ def export_sheet(passages: Path, out: Path, key_path: Path, *, seed: int = 277, 
     return {"items": len(sheet), "forged": sum(1 for k in key.values() if k["forged"])}
 
 
+def _vkey(v: str) -> str:
+    """عبارةُ الحكم مطبَّعةً بلا واو العطف في أوّلها («والكلبي…» = «الكلبي…»): حدُّ النسخ لا يغيّر الحكم."""
+    s = normalize(v or "").strip()
+    return s[1:] if s.startswith("و") and len(s) > 1 else s
+
+
+def _agreed_verdict(ans: list[dict], passage: str) -> tuple[dict, str] | None:
+    """عبارةُ حكمٍ اتّفق عليها الحكّام ⇐ (جوابُ الحَكَم الذي تُنقل عبارتُه كما نسخها، ووسمُ الاتّفاق) أو None.
+
+    - كلُّهم نسخوا العبارةَ نفسها ⇐ هي (`""`).
+    - D-281: اختلفوا في **حدِّ** النسخ لا في الحكم (كلُّ عبارتين إحداهما داخلةٌ في الأخرى):
+      - إن نسخ اثنان فأكثرُ عبارةً واحدةً ⇐ هي (`"majority"`)، والثالثُ داخلٌ فيها أو هي فيه؛
+      - وإلا ⇐ أقصرُها، وهي داخلةٌ في عبارة كلٍّ منهم (`"core"`): ما شهد به الثلاثةُ حرفاً.
+    ⛔ ولا تُقبل إلا عبارةٌ موجودةٌ حرفاً في المقطع نفسه (INV-02)."""
+    from collections import Counter
+    keys = [_vkey(a.get("verdict", "")) for a in ans]
+    if "" in keys or any(not (x in y or y in x) for x in keys for y in keys):
+        return None
+    count = Counter(keys)
+    top, n = count.most_common(1)[0]
+    pick, how = (top, "" if n == len(keys) else "majority") if n >= 2 else (min(keys, key=len), "core")
+    if pick not in normalize(passage):
+        return None
+    return next(a for a, k in zip(ans, keys) if k == pick), how
+
+
 def apply_sheet(sheet_dir: Path, key_path: Path) -> tuple[list[dict], dict]:
     """أحكامُ الحكّام ⇐ (أحكامٌ مقبولة، تقرير). ⛔ لا يُقبل إلا إجماعٌ ثلاثيٌّ من حكّامٍ اجتازوا المعايرة،
     وعبارةُ حكمٍ واحدةٌ بعد التطبيع موجودةٌ حرفاً في المقطع نفسه (لا نصَّ مولَّداً، INV-02)."""
@@ -294,10 +352,12 @@ def apply_sheet(sheet_dir: Path, key_path: Path) -> tuple[list[dict], dict]:
         elif verdicts == {""}:
             row["status"] = "same_no_verdict"
             report["no_verdict"] += 1
-        elif len(verdicts) == 1 and len(speakers) == 1 and next(iter(verdicts)) in normalize(k["passage"]):
-            v = ans[0]["verdict"]
-            row.update(status="accepted", verdict=v, speaker=ans[0]["speaker"],
-                       quoted_from=ans[0].get("quoted_from", ""))
+        elif len(speakers) == 1 and (got := _agreed_verdict(ans, k["passage"])):
+            a, how = got
+            row.update(status="accepted", verdict=a["verdict"], speaker=a["speaker"],
+                       quoted_from=a.get("quoted_from", ""))
+            if how:
+                row["agreed"] = how
             report["accepted"] += 1
         else:
             row["status"] = "queue"
