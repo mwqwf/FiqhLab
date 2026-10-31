@@ -8,11 +8,11 @@
   },
   {
    "path": "chunks/g.001",
-   "sha256": "a8b153d6d4132476c7e2dbb81002a0dc13646159e753cc7d143805881116eb41"
+   "sha256": "68f7d8a3f010ce89ff118baed8f24cfc1449d610c2e48259bb2d79826194f15f"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "12bd3c1613ce00705c6900d2cde5324bb91849690c6daf6a280c85a5d6bbdfe6"
+   "sha256": "857f0ad9979cc7dfecdc0f2b41a7bd51cc3f758823f671090a5be3c7ddb15f36"
   },
   {
    "path": "chunks/g.003",
@@ -44,7 +44,7 @@
   },
   {
    "path": "chunks/g.010",
-   "sha256": "18e66fd2d165819d0f06b204c18d77f16c07205337e60a2125ac3b90eaa2b048"
+   "sha256": "91833be4c018b32239e008e0b0f36aed94a60338424f18e9a2b4d0909ae75681"
   }
  ],
  "counts": {
@@ -69,7 +69,7 @@
  "engine_min": 1,
  "id": "salah",
  "license_ok": true,
- "sha256": "b68e81ebf77ab2560c19c4aebb4e4550bfd56a22468bfab51fadde6d009b1cb4",
+ "sha256": "568ce759f5b4d47af65e91553fa64d254fad875ef9da02610fa09c4bdebb9f33",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",

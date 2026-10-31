@@ -553,13 +553,25 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                         // فلا يتكرّر هناك (تدقيق Play 2026-09-30، الملاحظتان 14 و54). وبلا دعوى لا يُرسم شيء (INV-06).
                         // MH (D-175): ما ساقه المؤلفُ للقول حديثاً أو أثراً — بلفظه ومتنِه كما نقله، بدعوى `dalil`
                         // متحقَّقةٍ بموضعٍ قائم؛ حكايةٌ عن الكتاب لا حكمٌ على الحديث (INV-03 · INV-06)
-                        citedAdilla(data.graph, q.str("id")).forEach { (i, l) ->
+                        // MH.4 (D-278): الميسَّرُ لا يرى الحديثَ بلا حكمِ تخريج، والطالبُ فما فوق يراه بوسم «كما ساقه المؤلف»
+                        if (depth >= 1) citedAdilla(data.graph, q.str("id")).forEach { (i, l) ->
                             val matn = t.text(i.strOrNull("wajh_key"), ui.lang, lens).orEmpty()
                             Text(stringResource(R.string.dalil_cited, bidi(matn)), Modifier.padding(top = Spacing.xs),
                                 style = MaterialTheme.typography.bodyMedium)
                             Text(locusLine(data, ui.lang, l), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            l.strOrNull("excerpt")?.let { Text(quoted(it), style = MaterialTheme.typography.bodySmall) }
+                            // MH.4 (D-279): السندُ كما في الكتاب (جملةُ المؤلف بتمامها) للمتخصّص وحده
+                            if (depth >= 3) l.strOrNull("excerpt")?.let { Text(quoted(it), style = MaterialTheme.typography.bodySmall) }
+                            // MH.4 (D-279): حكمُ كتاب التخريج المقبول بلفظه وجزئه وصفحته — حكايةٌ عن الكتاب لا ترجيح (INV-06)
+                            (data.graph[i.str("dalil_id")]?.get("takhrij") as? List<*>).orEmpty().filterIsInstance<Map<*, *>>().forEach { k ->
+                                val vol = locusRef(k["vol"], null)
+                                val page = locusRef(null, k["page"])
+                                val ref = if (vol.isEmpty()) stringResource(R.string.page_ref, page) else stringResource(R.string.vol_page_ref, vol, page)
+                                val from = k["quoted_from"]?.toString()
+                                Text(if (from == null) stringResource(R.string.dalil_takhrij, bidi(k["book"].toString()), digits(ref, ui.lang), quoted(k["verdict"].toString()))
+                                    else stringResource(R.string.dalil_takhrij_quoted, bidi(k["book"].toString()), digits(ref, ui.lang), bidi(from), quoted(k["verdict"].toString())),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                         if (depth < 3) {
                             val loci = q.strs("claims").mapNotNull { data.graph[it] }

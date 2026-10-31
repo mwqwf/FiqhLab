@@ -824,6 +824,58 @@
     "text_locus": {
      "type": "string",
      "pattern": "^loc:[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "takhrij": {
+     "type": "array",
+     "description": "MH.4 (D-279): حكمُ كتاب تخريجٍ متقدّمٍ (وفاةٌ ≤ 1000هـ) أجمع عليه ثلاثةُ حكّامٍ عمي — لفظُه حرفاً من متن الكتاب بجزئه وصفحته (D-277 §٤)",
+     "items": {
+      "type": "object",
+      "required": [
+       "verdict",
+       "book",
+       "author",
+       "death",
+       "page",
+       "speaker"
+      ],
+      "properties": {
+       "verdict": {
+        "type": "string",
+        "minLength": 1
+       },
+       "book": {
+        "type": "string",
+        "minLength": 1
+       },
+       "author": {
+        "type": "string",
+        "minLength": 1
+       },
+       "death": {
+        "type": "integer",
+        "maximum": 1000
+       },
+       "vol": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "page": {
+        "type": "integer"
+       },
+       "speaker": {
+        "enum": [
+         "author",
+         "quoted"
+        ]
+       },
+       "quoted_from": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
     }
    },
    "additionalProperties": false

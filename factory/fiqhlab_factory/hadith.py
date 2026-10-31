@@ -21,6 +21,7 @@
   python -m fiqhlab_factory.hadith harvest <pack> [<src-slug> …]           # حتميّ، بلا شبكة
   python -m fiqhlab_factory.hadith export <pack> --out DIR --key KEY [--seed S] [--forged N] [--batch N]
   python -m fiqhlab_factory.hadith apply  <pack> --dir DIR --key KEY [--dry-run]
+  python -m fiqhlab_factory.hadith rematn                                   # D-277: qa/hadith_rematn.jsonl
 """
 from __future__ import annotations
 
@@ -541,6 +542,62 @@ def apply_sheet(pack: str, sheet_dir: Path, key_path: Path, *, root: Path = ROOT
     return _sb.finish_panel(rep, report_path, stats, False)
 
 
+# ── تصحيحُ متنٍ قصّه الحصاد خطأً (D-277) ─────────────────────────────────────────────────────
+# `_matn` يقف عند أوّل «:»، فإذا فصلت الصيغةَ عن الحديث صلةٌ قصيرة («قوله ﷺ وقد سئل أيّ الأعمال أفضل قال: …»)
+# صارت الصلةُ متناً؛ وقد يجري بلا وقفٍ في تعليل المؤلف («فمن ذهب…»، «قال أبو حفص…»). فلا يُعاد الحصاد (يتبدّل
+# المعرّفُ بتبدّل المقتطف)، بل يُصحَّح الدليلُ المقبولُ في موضعه بسطرٍ مراجَعٍ بقراءة الصفحة: المتنُ الصحيح
+# **مطبَّعاً كما في المخزن**، والأداةُ تتحقّق أنه حرفٌ في صفحة الموضع يبدأ داخل المقتطف أو بُعيده، ثم تمدّ المقتطفَ
+# أو تقصّه إلى نهاية المتن (من بدايته نفسها) وتكتب الأصلَ بتشكيله وهمزاته (`literal`) — بلا نصٍّ من نموذج (INV-02)،
+# والمعرّفاتُ باقية (INV-08). وما بعد المتن لا يُمدّ إليه، فخطأُ قراءةٍ آليّةٍ فيه يُقصّ قبله ولا يُصحَّح.
+REMATN = ROOT / "qa" / "hadith_rematn.jsonl"
+REMATN_REACH = 60      # المتنُ يبدأ داخل المقتطف أو في أقلَّ من هذا بعده (صلةٌ قصيرةٌ لا فقرةٌ أخرى)
+
+
+def rematn(rows: list[dict], claims_dir: Path | None = None, store: Path | None = None) -> list[dict]:
+    """يطبّق سطورَ التصحيح على ملفّات `claims/<pack>/hadith.*.jsonl` ⇐ ما تغيّر. ⛔ أيُّ سطرٍ لا يثبت يوقف الكلّ."""
+    root = claims_dir or ROOT / "claims"
+    files = {f: [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+             for f in sorted(root.glob("*/hadith.*.jsonl"))}
+    ent = {e["id"]: (f, e) for f, es in files.items() for e in es}
+    done, dirty = [], set()
+    for r in rows:
+        did, want = r["dalil_id"], normalize(r["matn"])
+        if did not in ent or not r.get("why"):
+            raise SystemExit(f"✗ {did}: دليلٌ غيرُ موجود أو سطرٌ بلا علّة")
+        f, dalil = ent[did]
+        loc = ent[dalil["text_locus"]][1]
+        text = next(e for e in files[f] if e.get("entity") == "Text" and e.get("owner_ref") == did)
+        segs = [s for s in (load_store(loc["source_id"], store) if store else load_store(loc["source_id"]))
+                if s["path"][:len(loc["path"])] == loc["path"] and s.get("page") == loc["page"]
+                and s.get("origin", "author") == "author"]
+        old = normalize(loc["excerpt"])
+        hit = None
+        for s in segs:
+            n = normalize(s["text"])
+            k = n.find(old)
+            if k < 0:
+                continue
+            m = n.find(want, k)
+            if m < 0 or m > k + len(old) + REMATN_REACH or len(want.split()) < MIN_MATN_WORDS:
+                raise SystemExit(f"✗ {did}: المتنُ ليس حرفاً بعد صيغة المقتطف في صفحته")
+            hit = (s["text"], n[k:m + len(want)])
+            break
+        if not hit:
+            raise SystemExit(f"✗ {did}: المقتطفُ غيرُ موجودٍ في متن المؤلف بصفحته")
+        excerpt, body = literal(hit[1], hit[0]), literal(want, hit[0])
+        if not excerpt or not body:
+            raise SystemExit(f"✗ {did}: تعذّر ردُّ المطبَّع إلى أصله حرفاً")
+        if (excerpt, body) == (loc["excerpt"], text["body"]):
+            continue
+        done.append({"dalil_id": did, "excerpt": [loc["excerpt"], excerpt], "body": [text["body"], body]})
+        loc.update(excerpt=excerpt, excerpt_hash=excerpt_hash(excerpt))
+        text["body"] = body
+        dirty |= {f, ent[dalil["text_locus"]][0]}
+    for f in sorted(dirty):
+        f.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in files[f]), encoding="utf-8")
+    return done
+
+
 def main(argv: list[str]) -> int:
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
@@ -557,6 +614,11 @@ def main(argv: list[str]) -> int:
         export_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", 2310)),
                      forged=int(opts.get("--forged", 12)), limit=int(opts.get("--limit", 0)),
                      batch_size=int(opts.get("--batch", 0)))
+        return 0
+    if cmd == "rematn":
+        rows = [json.loads(l) for l in REMATN.read_text(encoding="utf-8").splitlines() if l.strip()]
+        for d in rematn(rows):
+            print("✓", d["dalil_id"], "|", d["body"][0], "⇐", d["body"][1])
         return 0
     if cmd == "apply":
         r = apply_sheet(pack, Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
