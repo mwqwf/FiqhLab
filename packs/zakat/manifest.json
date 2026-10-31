@@ -1,43 +1,57 @@
 {
  "audit": "machine",
  "camp_lost_held": 0,
+ "census_text_evidence": 137,
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "2762ba92a617934146787d09778b4350f256ed604ed70e6d357b5bcd8a76671e"
+   "sha256": "e8626202d585f4f9d52f0a7fb5888860597dd2a7b2441b0aae56714d56a96863"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "d3c8a4d53cd7a1d17ff9b6fafa844e6b7e074da4ef7502f9d17cfbe68371146e"
+   "sha256": "56450c813cc717e7e733d716f146f3f05c2cedc5523567be0c080a3e6d99c30f"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "614d66a167eebad612b4b3e8d9b1a48d4eec17c4c623fbcea8473effe6fdbb0f"
+   "sha256": "db7d214ac8cb4dff36ec404c25f0a5022a00c3be0b619c39530631d28b3d943f"
+  },
+  {
+   "path": "chunks/g.003",
+   "sha256": "1f8c68472dbfc9cc3a17d4fd3d496a4c2a668e69579bea57a5572a6936eb0683"
+  },
+  {
+   "path": "chunks/g.004",
+   "sha256": "20ff0a1a51f76c196fdba6a98fc8e648e3fca6c788a66a84bc7c7db53125ef02"
   }
  ],
  "counts": {
   "Alim": 2,
   "Bab": 5,
-  "Claim": 145,
+  "Claim": 271,
   "Dalil": 4,
-  "DecisionTable": 131,
+  "DecisionTable": 245,
   "Edge": 14,
   "Istidlal": 4,
-  "Locus": 111,
-  "Masala": 48,
-  "Qawl": 131,
+  "Locus": 217,
+  "Masala": 104,
+  "Qawl": 245,
   "Sabab": 10,
-  "Source": 18,
+  "Source": 19,
   "Term": 120,
-  "Text": 360,
-  "Variable": 36
+  "Text": 802,
+  "Variable": 105
  },
  "dev": false,
  "engine_min": 1,
+ "extractor_families": [
+  "claude"
+ ],
  "id": "zakat",
- "khilaf_map": "3de4e9f5bc619276c530af5ff3f37922f9512e7a6b6e60a83eaa991760cdb50b",
+ "khilaf_map": "ef46b1099519b2d0929ab043bd6d38cced196af793f7624236a4ae43da867a0a",
  "license_ok": true,
- "sha256": "940d50b01842b7afb0e80414d7ae6923c45628b0d9f5b9de36470768160e6f6d",
+ "same_family_as_arbiter": true,
+ "same_family_claims": 125,
+ "sha256": "0470acb5a6f668f9be758081a8a2144c9c68d5462b13876923eaea6dd1a8546a",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -49,6 +63,7 @@
   "src:al-sharh-al-kabir",
   "src:bidayat-al-mujtahid",
   "src:fath-al-bari",
+  "src:hashiyat-al-adawi",
   "src:hashiyat-al-bajuri-shanshuri",
   "src:ilam-al-muwaqqiin",
   "src:maalim-al-sunan",
@@ -59,9 +74,11 @@
   "src:zad-al-maad"
  ],
  "trust_histogram": {
-  "R1": 276
+  "R1": 505,
+  "R2": 6,
+  "R3": 5
  },
  "unformulated": 0,
- "value_question_held": 37,
+ "value_question_held": 100,
  "version": 1
 }

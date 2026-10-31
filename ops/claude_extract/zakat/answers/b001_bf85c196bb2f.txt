@@ -1,0 +1,22 @@
+{"answers": [
+{"id": "55fffd1dcd104aea", "answer": {"agree": true, "condition_supported": false, "why": "ينسب إلى الشافعي أن العقل والبلوغ ليسا شرطين للوجوب، فيثبت الوجوب. لا يذكر المقتطف الصبي أو المجنون صراحة."}},
+{"id": "77e79e48df2c13bc", "answer": {"verdicts": [
+{"id": "qawl:zakat.b251tabyin.zakat_intermittent_insanity.other", "agree": true, "condition_supported": true, "why": "عن أبي يوسف: إن أفاق في أكثر السنة تجب عليه الزكاة."},
+{"id": "qawl:zakat.b251tabyin.zakat_intermittent_insanity.other.2", "agree": true, "condition_supported": true, "why": "قوله «وإلا فلا» ينفي الوجوب إذا لم يفق في أكثر السنة، وهذا هو القيد."}
+]}},
+{"id": "e706cf4c1143ae8e", "answer": {"agree": true, "condition_supported": false, "why": "ذكر المقتطف ثبوت الفرضية بإجماع الأمة وغيره. لم يذكر تحقق شروط الوجوب."}},
+{"id": "30eb02386a01f2a3", "answer": {"agree": true, "condition_supported": null, "why": "نص صريح عن الشافعي في الجديد أن الدين لا يمنع وجوب الزكاة. لا قيد مع هذا القول."}},
+{"id": "c98afd6de6f98589", "answer": {"verdicts": [
+{"id": "qawl:zakat.b254tabyin.zakat_debt_as_preventer.other", "agree": false, "condition_supported": null, "why": "المقتطف يذكر الخلاف مع زفر فقط، ولا يبيّن حكمه صراحة. لم يُنص على أن الدين لا يمنع عند زفر."},
+{"id": "qawl:zakat.b254tabyin.zakat_debt_as_preventer.other.2", "agree": false, "condition_supported": false, "why": "ذكر التعليل «مطالب به من جهة الإمام» دون بيان الحكم صراحة. ولا يذكر حال الاستهلاك."}
+]}},
+{"id": "101fbfc20c483455", "answer": {"verdicts": [
+{"id": "qawl:zakat.b254tabyin.debt_arising_mid_year.other", "agree": true, "condition_supported": false, "why": "عند محمد: الدين يمنع وجوب الزكاة كهلاك النصاب. لا يذكر المقتطف طروء الدين في خلال الحول."},
+{"id": "qawl:zakat.b254tabyin.debt_arising_mid_year.other.2", "agree": true, "condition_supported": true, "why": "عند أبي يوسف لا يمنع كنقصان النصاب في أثناء الحول، فالقيد مذكور."}
+]}},
+{"id": "aed5eb4db8b68ed6", "answer": {"verdicts": [
+{"id": "qawl:zakat.b254tabyin.dimar_property_zakat.shafii", "agree": true, "condition_supported": null, "why": "الشافعي مع زفر: تجب الزكاة في جميع ذلك لتحقق السبب."},
+{"id": "qawl:zakat.b254tabyin.dimar_property_zakat.other", "agree": true, "condition_supported": null, "why": "زفر مع الشافعي: تجب الزكاة في جميع ذلك."}
+]}},
+{"id": "37db61787c07b0d9", "answer": {"agree": true, "condition_supported": true, "why": "قال محمد: لا تجب، وعلّله بأن كل بينة لا تقبل. فالمقتطف يذكر البينة التي هي القيد."}}
+]}

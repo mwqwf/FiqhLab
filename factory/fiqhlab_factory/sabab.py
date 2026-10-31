@@ -59,14 +59,15 @@ SABAB_VERIFY_PROMPT = """أنت مدقّق مستقل. أمامك مقتطف ح�
 # ── الصفوف ────────────────────────────────────────────────────────────────────────────────
 
 def sabab_rows(*, mid: str, sabab_type: str, excerpt: str, page: int, path: list[str], source_id: str,
-               model: str, version: str, run: str, vmodel: str, n: int = 1) -> list[dict]:
+               model: str, version: str, run: str, vmodel: str, n: int = 1, vol=None) -> list[dict]:
     """صفوفُ سببٍ **وافق عليه المحقّق**: موضعٌ ودعوى (R1) والكيانُ نفسُه. لا يُنادى لغير الموافَق."""
     # المعرّفُ من تطبيع المقتطف (كمواضع الأقوال)، والنصُّ المكتوبُ نصُّ الطبعة كما هو
     lid = "loc:" + hashlib.sha1(f"{source_id}|{page}|{normalize(excerpt)}".encode()).hexdigest()[:16]
     sid = f"sabab:{mid[7:]}" + (f".{n}" if n > 1 else "")
     cid = "claim:" + hashlib.sha1(f"{lid}|{sid}".encode()).hexdigest()[:16]
     return [
-        {"entity": "Locus", "id": lid, "source_id": source_id, "path": path, "page": page,
+        {"entity": "Locus", "id": lid, "source_id": source_id, "path": path,
+         **({"vol": vol} if vol is not None else {}), "page": page,   # D-274: الجزءُ حين يحمله المقطع
          "excerpt": excerpt, "excerpt_hash": excerpt_hash(excerpt)},
         {"entity": "Claim", "id": cid, "kind": "sabab", "subject_ref": sid,
          "statement": f"سبب الخلاف: {SABAB_AR[sabab_type]}", "locus_ids": [lid],

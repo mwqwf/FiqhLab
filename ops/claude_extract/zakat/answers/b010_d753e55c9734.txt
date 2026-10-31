@@ -1,0 +1,29 @@
+{"answers": [
+{"id":"bc6d1b14e3381447","answer":{"verdicts":[
+{"id":"qawl:zakat.b293tabyin.time_ushr_becomes_due.hanafi","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى أبي حنيفة أن الوجوب عند ظهور الثمر. لكنه لا يذكر الإدراك ولا التصفية والإحراز في الحظيرة."},
+{"id":"qawl:zakat.b293tabyin.time_ushr_becomes_due.other","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى أبي يوسف وقت الإدراك. لكنه لا يذكر التصفية والحظيرة."},
+{"id":"qawl:zakat.b293tabyin.time_ushr_becomes_due.other.2","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى محمد وقت تصفيته وحصوله في الحظيرة، وهو القيد المذكور."}
+]}},
+{"id":"9eb17f666955c9ff","answer":{"verdicts":[
+{"id":"qawl:zakat.b293tabyin.half_costly_half_free_irrigation.maliki","agree":true,"condition_supported":true,"why":"المقتطف يذكر مالكاً ووجوب ثلاثة أرباع العشر فيما سُقي نصفه بكلفة ونصفه بغير كلفة."},
+{"id":"qawl:zakat.b293tabyin.half_costly_half_free_irrigation.shafii","agree":true,"condition_supported":true,"why":"المقتطف يذكر الشافعي مع مالك وابن حنبل، وهو نص صريح في الحكم والقيد."},
+{"id":"qawl:zakat.b293tabyin.half_costly_half_free_irrigation.hanbali","agree":true,"condition_supported":true,"why":"المقتطف يذكر ابن حنبل مع مالك والشافعي، وهو نص صريح في الحكم والقيد."}
+]}},
+{"id":"9f2c4e3a8e436f4f","answer":{"agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى بعض الناس أن قيمة المؤن تُنظر من الخارج فتُسلَّم لصاحبه بلا عشر. وهو يذكر المؤن، وإن لم يذكر أمثلتها."}},
+{"id":"52156cf04b25c6d0","answer":{"verdicts":[
+{"id":"qawl:zakat.b293tabyin.taghlibi_doubled_ushr_after_change.hanafi","agree":false,"condition_supported":false,"why":"المقتطف شبه جملة مقطوعة: «كما إذا مرّ على العاشر وهذا قول أبي حنيفة». لا يبيّن بقاء التضعيف ولا الوقائع الطارئة."},
+{"id":"qawl:zakat.b293tabyin.taghlibi_doubled_ushr_after_change.other","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى أبي يوسف عودتها إلى عشر واحد، أي انتفاء التضعيف، إذا أسلم التغلبي أو اشتراها منه مسلم."},
+{"id":"qawl:zakat.b293tabyin.taghlibi_doubled_ushr_after_change.other.2","agree":true,"condition_supported":true,"why":"المقتطف ينسب إلى محمد عشراً واحداً فيما اشتراه التغلبي من المسلم."}
+]}},
+{"id":"aea2db242d8eb2f7","answer":{"verdicts":[
+{"id":"qawl:zakat.b293tabyin.dhimmi_buys_ushr_land_from_muslim.hanafi","agree":true,"condition_supported":true,"why":"المقتطف ينص على وجوب الخراج إن اشترى ذمي غير تغلبي أرضاً عشرية من مسلم، وأنه عند أبي حنيفة."},
+{"id":"qawl:zakat.b293tabyin.dhimmi_buys_ushr_land_from_muslim.other","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى أبي يوسف وجوب العشر مضاعفاً. لكنه لا يذكر المشتري الذمي ولا البائع المسلم."},
+{"id":"qawl:zakat.b293tabyin.dhimmi_buys_ushr_land_from_muslim.other.2","agree":true,"condition_supported":false,"why":"المقتطف ينسب إلى محمد وجوب عشر واحد كما كانت. لكنه لا يذكر المشتري الذمي ولا البائع المسلم."}
+]}},
+{"id":"b0e8de655c00d632","answer":{"agree":true,"condition_supported":false,"why":"المقتطف يروي عن أبي يوسف أنه لا يجب فيه شيء لأن السبب الأرض النامية ولم توجد. لكنه لا يذكر الجبال."}},
+{"id":"cd3d4ebf792762d1","answer":{"verdicts":[
+{"id":"qawl:zakat.b296tabyin.four_rivers_water_class.other","agree":true,"condition_supported":true,"why":"المقتطف يذكر أن ماء الأنهار الأربعة عشري عند محمد."},
+{"id":"qawl:zakat.b296tabyin.four_rivers_water_class.other.2","agree":true,"condition_supported":true,"why":"المقتطف يذكر أن ماء الأنهار الأربعة خراجي عند أبي يوسف."}
+]}},
+{"id":"d294c40d8b328e81","answer":{"agree":true,"condition_supported":true,"why":"المقتطف يقول إن دار الذمي حرة لا يجب فيها شيء، ويعزو ذلك إلى إجماع الصحابة. وهو يذكر دار الذمي، أي السكنى."}}
+]}

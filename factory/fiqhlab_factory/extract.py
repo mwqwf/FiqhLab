@@ -630,7 +630,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
     # D-266: بلا `FIQHLAB_EXTRACTOR` هما `Client(EXTRACTOR)` و`Client(VERIFIER, …)` كما كانا حرفاً؛ ومعه وكلاءُ الجلسة لحزمةٍ مسمّاة
     from .session_extract import chosen, clients
     if chosen():
-        ext, ver = clients(pack)
+        ext, ver = clients(pack, source_id=source_id)
     else:
         ext, ver = Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
     bab = f"bab:{pack}"
@@ -795,7 +795,7 @@ def run(pack: str, source_id: str, kitab: str, per_chunk: int = 4, scope: str = 
                         ok, sv, svm = False, None, ""
                     stats["sabab"] = stats.get("sabab", 0) + ok
                     if ok:
-                        rows += sabab_rows(mid=mid, sabab_type=sb["type"], excerpt=shown_sb, page=got[0],
+                        rows += sabab_rows(mid=mid, sabab_type=sb["type"], excerpt=shown_sb, page=got[0], vol=sseg.get("vol"),
                                            path=sseg["path"], source_id=source_id, model=model,
                                            version="m3.v1", run=part, vmodel=svm)
                     else:
@@ -1000,7 +1000,9 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
     lid = locus_id(source_id, page, excerpt)
     cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]  # دعوى لكل قول ولو اشتركا في المقتطف
     rows = [
-        {"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"], "page": page,
+        {"entity": "Locus", "id": lid, "source_id": source_id, "path": seg["path"],
+         # D-274: الجزءُ من مقطع المخزن حين يحمله (مجلّدٌ ثانٍ للمصدر نفسه) — وبلاه صفُّ الموضع كما كان حرفاً
+         **({"vol": seg["vol"]} if seg.get("vol") is not None else {}), "page": page,
          "excerpt": shown, "excerpt_hash": excerpt_hash(shown)},
         {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
          "statement": f"{who}: {hukm}", "locus_ids": [lid],

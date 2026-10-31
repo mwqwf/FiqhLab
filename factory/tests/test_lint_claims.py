@@ -881,6 +881,19 @@ class HalPolarityD224(unittest.TestCase):
         self.assertEqual(L.hal_polarity(self.build(q, same))["hits"], [])
         opposed = [two[0], dict(two[1], hukm="MUNTAFI")]
         self.assertEqual(L.hal_polarity(self.build(q, opposed))["hits"], [])
+        # D-274: دعوى تعاضدٍ على أحد القولين بلفظ كتابٍ آخر لا تجعل المقتطفين «مضادّين» (اللجنةُ حكمت أنها القولُ نفسُه)
+        c = self.build(q, same)
+        c.entities["loc:lx"] = {"id": "loc:lx", "source_id": "src:tabyin-al-haqaiq", "page": 20, "excerpt": "لفظ آخر للقول نفسه",
+                                "path": []}
+        c.types["loc:lx"] = "Locus"
+        c.entities["claim:cx"] = {"id": "claim:cx", "kind": "attribution", "subject_ref": "qawl:faraid.m1.q0",
+                                  "locus_ids": ["loc:lx"], "status": "active",
+                                  "extractor": {"model": "deterministic:corroborate_sheet"}}
+        c.types["claim:cx"] = "Claim"
+        c.entities["qawl:faraid.m1.q0"]["claims"].append("claim:cx")
+        self.assertEqual(L.hal_polarity(c)["hits"], [])
+        c.entities["claim:cx"]["extractor"] = {"model": "m"}      # ودعوى مستخرَجةٌ بلفظٍ آخر تبقى شاهداً كما كانت
+        self.assertEqual([h["rule"] for h in L.hal_polarity(c)["hits"]], ["either"] * 3)
 
     def test_whitelist_and_effect_tables_are_normalized_and_disjoint(self):
         effect = {v for verbs, _ in L.POLARITY_EFFECT.values() for v in verbs}

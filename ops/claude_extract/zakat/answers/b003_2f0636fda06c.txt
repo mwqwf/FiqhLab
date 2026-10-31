@@ -1,0 +1,19 @@
+{"answers": [
+{"id":"e713eb0f183fdeaa","answer":{"verdicts":[
+{"id":"qawl:zakat.b260tabyin.cow_between_40_and_60.hanafi","agree":false,"condition_supported":false,"why":"المقتطف ينسب «هذا» إلى أبي حنيفة في رواية الأصل ولا يذكر الحكم (الوجوب) ولا الأربعين ولا الستين."},
+{"id":"qawl:zakat.b260tabyin.cow_between_40_and_60.hanafi.2","agree":true,"condition_supported":false,"why":"ينقل رواية الحسن عن أبي حنيفة أنه لا يجب في الزيادة شيء حتى تبلغ خمسين. القيد يذكر خمسين ولا يذكر الأربعين."},
+{"id":"qawl:zakat.b260tabyin.cow_between_40_and_60.other","agree":true,"condition_supported":false,"why":"أبو يوسف ومحمد: لا شيء في الزيادة حتى تبلغ ستين. القيد يذكر ستين ولا يذكر الأربعين."}
+]}},
+{"id":"e246c3e1abae5bb0","answer":{"agree":true,"condition_supported":true,"why":"يقرر التخيير جازماً دون نسبته إلى غير المذهب، ويذكر احتمال التقديرين ويمثّل له بمائة وعشرين."}},
+{"id":"092ac604c69fdf0f","answer":{"agree":true,"condition_supported":false,"why":"يقرر جازماً أن البقر يشمل الكل وحكمه واحد في النصاب والواجب، لكنه لا يذكر الجاموس صراحة."}},
+{"id":"8aad01ba89b5a61e","answer":{"agree":false,"condition_supported":false,"why":"يذكر انعقاد الإجماع على «هذا» دون أن يذكر الحكم (الواجب في الغنم) ولا الأربعين."}},
+{"id":"e3cf5d88ae40a9aa","answer":{"agree":true,"condition_supported":true,"why":"يقرر جازماً أنهما جنس واحد فيكمل نصاب أحدهما بالآخر، وهذا هو ضم المعز إلى الضأن."}},
+{"id":"c60fea6913a8ffd3","answer":{"agree":true,"condition_supported":true,"why":"ينسب إلى أبي حنيفة أنه يجزئه الجذع من الضأن، وفي المقتطف الجذع والضأن."}},
+{"id":"0f1c041769b4a0c2","answer":{"agree":true,"condition_supported":true,"why":"ينسب إلى الشافعي أنه لا يجوز الذكور إلا إذا كان النصاب كله ذكوراً، فيدل على المنع والقيد."}},
+{"id":"f81c5abc5f03e5e5","answer":{"verdicts":[
+{"id":"qawl:zakat.b263tabyin.zakat_on_horses.other","agree":false,"condition_supported":null,"why":"«هذا» إشارة غير مبيّنة في المقتطف، فلا يظهر حكم نفي الزكاة في الخيل صراحة."},
+{"id":"qawl:zakat.b263tabyin.zakat_on_horses.hanafi","agree":true,"condition_supported":true,"why":"ينسب إلى أبي حنيفة وزفر التخيير إذا كانت ذكوراً وإناثاً، والقيد مذكور."},
+{"id":"qawl:zakat.b263tabyin.zakat_on_horses.other.2","agree":true,"condition_supported":true,"why":"المقتطف ذاته يسند الحكم إلى زفر مع أبي حنيفة، ويذكر القيد (ذكوراً وإناثاً)."},
+{"id":"qawl:zakat.b263tabyin.zakat_on_horses.other.3","agree":false,"condition_supported":false,"why":"يقول «هو قول حماد والنخعي» دون ذكر الحكم ولا القيد في المقتطف."}
+]}}
+]}

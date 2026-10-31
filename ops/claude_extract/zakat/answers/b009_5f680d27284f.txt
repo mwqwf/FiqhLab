@@ -1,0 +1,37 @@
+{"answers":[
+{"id":"9a1e60137c3bd3a4","answer":{"verdicts":[
+{"id":"qawl:zakat.b290tabyin.khums_mercury.hanafi","agree":true,"condition_supported":false,"why":"قوله الأخير بعد رجوعه عن نفي الخمس هو إثباته. والمقتطف لا يذكر الزئبق، إذ جاء فيه الضمير «فيه» فقط."},
+{"id":"qawl:zakat.b290tabyin.khums_mercury.other","agree":true,"condition_supported":false,"why":"قوله الأخير بعد رجوعه عن الخمس هو نفيه. والمقتطف لا يسمّي الزئبق."},
+{"id":"qawl:zakat.b290tabyin.khums_mercury.other.2","agree":false,"condition_supported":false,"why":"المقتطف يقول إن محمداً مع أبي حنيفة، ولا يصرّح بحكمه. والذي صرّح بنفي الخمس أبو يوسف المتكلم. والزئبق غير مذكور."}
+]}},
+{"id":"b0e52c7d26fb1194","answer":{"verdicts":[
+{"id":"qawl:zakat.b290tabyin.rikaz_dar_harb.hanafi","agree":true,"condition_supported":true,"why":"النص جازم بنفي الخمس في ركاز وجده مستأمن في دار الحرب، والقيد مذكور."},
+{"id":"qawl:zakat.b290tabyin.rikaz_dar_harb.hanafi.2","agree":false,"condition_supported":false,"why":"المقتطف يقرّر ردّه عليهم تحرزاً عن الغدر، لا وجوب الخمس. وذكر «دار بعضهم» لا يثبت قيد دار الحرب والدار الخاصة صراحة."}
+]}},
+{"id":"69feaa4ed9134175","answer":{"verdicts":[
+{"id":"qawl:zakat.b290tabyin.khums_gems_stones.hanafi","agree":true,"condition_supported":true,"why":"نفي الخمس في الفيروزج جازم، وهو حجر يوجد في الجبال، أي من المعدن."},
+{"id":"qawl:zakat.b290tabyin.khums_gems_stones.hanafi.2","agree":true,"condition_supported":true,"why":"يقرّر الخمس إذا وُجدت كنزاً وهو دفين الجاهلية، والقيد مذكور."}
+]}},
+{"id":"e7d9000d7fdc51fd","answer":{"verdicts":[
+{"id":"qawl:zakat.b290tabyin.khums_sea_products.other","agree":true,"condition_supported":true,"why":"ينسب إلى أبي يوسف وجوب الخمس في جميع ما يخرج من البحر، وهو قيد الأخذ من البحر."},
+{"id":"qawl:zakat.b290tabyin.khums_sea_products.other.2","agree":true,"condition_supported":false,"why":"عمر أخذ الخمس من العنبر، لكن المقتطف لا يذكر أنه أُخذ من البحر."},
+{"id":"qawl:zakat.b290tabyin.khums_sea_products.other.3","agree":true,"condition_supported":false,"why":"ابن عباس يقول في العنبر لا خمس فيه، والمقتطف لا يذكر الأخذ من البحر."}
+]}},
+{"id":"b666cc55e99dc13a","answer":{"verdicts":[
+{"id":"qawl:zakat.b290tabyin.ushr_nisab.hanafi","agree":false,"condition_supported":null,"why":"المقتطف ينفي اشتراط النصاب عند أبي حنيفة، والدعوى THABIT تثبته."},
+{"id":"qawl:zakat.b290tabyin.ushr_nisab.other","agree":true,"condition_supported":true,"why":"الحديث المذكور حجة لهما في اشتراط النصاب، وفيه بلوغ خمسة أوسق."}
+]}},
+{"id":"09ea63ebcc77730b","answer":{"verdicts":[
+{"id":"qawl:zakat.b290tabyin.ushr_baqa.hanafi","agree":false,"condition_supported":true,"why":"أبو حنيفة لا يشترط البقاء ويوجب العشر في الخضراوات، والدعوى THABIT تخالفه. والمقتطف يذكر الخضراوات وما يبقى."},
+{"id":"qawl:zakat.b290tabyin.ushr_baqa.other","agree":true,"condition_supported":true,"why":"قالا: لا عشر إلا فيما له ثمرة باقية، فاشتراطه ثابت، والقيد مذكور."}
+]}},
+{"id":"4a3262a903d8228a","answer":{"verdicts":[
+{"id":"qawl:zakat.b293tabyin.nisab_non_wasq_durable_crops.other","agree":true,"condition_supported":true,"why":"المقتطف يصرّح بقول أبي يوسف وبقيد القيمة."},
+{"id":"qawl:zakat.b293tabyin.nisab_non_wasq_durable_crops.other.2","agree":true,"condition_supported":true,"why":"المقتطف يصرّح بقول محمد وبقيد خمسة أعداد من أعلى ما يقدَّر به نوعه."}
+]}},
+{"id":"61d44f6dd10aefc3","answer":{"verdicts":[
+{"id":"qawl:zakat.b293tabyin.ushr_on_honey.other","agree":true,"condition_supported":true,"why":"عند أبي يوسف تُعتبر قيمة خمسة أوسق، وهو القيد المذكور."},
+{"id":"qawl:zakat.b293tabyin.ushr_on_honey.other.2","agree":true,"condition_supported":true,"why":"روي عن محمد التقدير بخمسة أفراق، فيدل على الوجوب عند بلوغها."},
+{"id":"qawl:zakat.b293tabyin.ushr_on_honey.shafii","agree":true,"condition_supported":null,"why":"الشافعي: لا يجب فيه شيء، ولا قيد للقول."}
+]}}
+]}
