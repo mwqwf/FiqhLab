@@ -82,6 +82,19 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: أسماءُ الاختبارات الفاشلة في السجلّ
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for f in glob.glob('app/build/test-results/**/*.xml', recursive=True):
+              for tc in ET.parse(f).getroot().iter('testcase'):
+                  for fl in list(tc.findall('failure')) + list(tc.findall('error')):
+                      print('✗', tc.get('classname'), tc.get('name'))
+                      print('\n'.join((fl.get('message') or fl.text or '').splitlines()[:12]))
+                      print('---')
+          PY
+
       - name: تقريرُ اختبارات التطبيق عند الفشل
         if: failure()
         uses: actions/upload-artifact@v7
