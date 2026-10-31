@@ -34,8 +34,9 @@ jobs:
       - name: جلبُ الأوراق الناقصة
         working-directory: factory
         run: |
+          # ‏`--held`: وأوراقُ المسائل المحجوبة أيضاً، فلا يتوقّف فكُّ حجبها على شوطٍ آخر
           for p in ${{ inputs.packs }}; do
-            python -m fiqhlab_factory.audit_visual fetch-leaves "$p" --deadline 600 || echo "⚠️ $p لم يكتمل"
+            python -m fiqhlab_factory.audit_visual fetch-leaves "$p" --held --deadline 600 || echo "⚠️ $p لم يكتمل"
           done
 
       # ترجمة السراجيّة لـ Rumsey (ملك عامّ · D-262): نصٌّ خامّ داخليّ لا يُودع (INV-09)، فيُرفع أثراً لا إيداعاً

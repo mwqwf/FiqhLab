@@ -769,6 +769,18 @@ class NeighborPageTest(unittest.TestCase):
         self.assertIn(214, {x["leaf"] for x in need})
 
 
+class HeldLeavesTest(unittest.TestCase):
+    """‏`fetch-leaves --held`: المحجوبةُ خارجَ المجتمع، فأوراقُها تُحدَّد للجلب وحده بلا أن تدخل التدقيق."""
+
+    def test_held_pool_is_held_only_and_disjoint_from_the_audit_population(self):
+        from fiqhlab_factory import audit
+        held = av.held_pool("faraid")
+        self.assertTrue(held, "مدوّنةُ المواريث فيها مسائلُ محجوبة")
+        shipped = {r["claim"] for r in audit.items("faraid")}
+        self.assertFalse(shipped & {r["claim"] for r in held})
+        self.assertTrue(all(r["source"] and r["excerpt"] for r in held))
+
+
 class D134ForgeryTest(unittest.TestCase):
     """⛔⛔ D-134: مزوّراتٌ مرّت في faraid.v2 وهي صادقةٌ على الصفحة أو على سؤالٍ لا يُجاب بنعم/لا — عطبُ المسطرة.
     كلُّ اختبارٍ هنا مبنيٌّ على حالةٍ قُرئت بعينها في الورقة، ويُطبَّق على النوع كلّه لا على الحالة."""
