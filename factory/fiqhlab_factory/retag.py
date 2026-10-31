@@ -10,7 +10,8 @@
 `{store, page, leaf, anchor, before, origin, why, verified}` — `anchor` أوّلُ نصّ الشرح كما هو في المخزن
 حرفاً (أوّلُ ما تحت الخطّ الفاصل في صورة الورقة)، و`before` آخرُ ما فوقه (حارسٌ على موضع القطع).
 كلُّ ما في الصفحة من المرسى فصاعداً يصير `origin` (افتراضاً `other_work`)؛ والمقطعُ الذي يقع المرسى
-في وسطه يُقسم قسمين. ⛔ ولا يُمسّ `path` ولا `page` ولا `leaf`: المواضعُ القائمة تطابق بها.
+في وسطه يُقسم قسمين. **والاتجاهُ المعاكس (D-283):** صفٌّ `origin: author` ومعه `from` و`last` يعيد مقطعاً
+**كاملاً** يبدأ بالمرسى وينتهي بـ`last` من `from` إلى `author` (كلامُ المؤلّف موسومٌ خطأً، كوسم الخرشي المقلوب D-268). ⛔ ولا يُمسّ `path` ولا `page` ولا `leaf`: المواضعُ القائمة تطابق بها.
 
 **الأثرُ المتتابع** (‏`cascade`): دعوى غيرُ متقاعدة صار مقتطفُها في الشرح لا في متن المؤلف ⇐ تُقاعَد
 بسببها (INV-08: لا حذف)، ويُحذف صفُّ جدول القرار لقولٍ تقاعدت دعاواه كلُّها؛ ثم `trust --reindex`.
@@ -81,6 +82,8 @@ def plan_page(segs: list[dict], row: dict) -> tuple[list[dict], dict] | None:
     يرفع `ValueError` إن لم يوجد المرسى، أو التبس، أو خالف ما قبله `before` (قطعٌ في غير موضعه).
     """
     origin = row.get("origin", "other_work")
+    if origin == "author":
+        return _plan_restore(segs, row)
     if origin not in ORIGINS:
         raise ValueError(f"ص{row['page']}: وسمٌ غير معتمد {origin}")
     idx = _page_idx(segs, row)
@@ -126,6 +129,36 @@ def plan_page(segs: list[dict], row: dict) -> tuple[list[dict], dict] | None:
     if not change["split"] and not change["retagged"]:
         return None
     return out, change
+
+
+def _plan_restore(segs: list[dict], row: dict) -> tuple[list[dict], dict] | None:
+    """⛔ D-283 — الاتجاهُ المعاكس: **مقطعٌ كاملٌ** من كلام المؤلّف وُسم `from` (‏`modern_addition`/`other_work`) خطأً
+    يعود `author` (وسمُ الخرشي المقلوب، D-268: شرحُ الخرشي موسومٌ `modern_addition` في صفحاتٍ منه).
+
+    لا قسمةَ هنا: يُعاد وسمُ المقطع الذي يقع فيه المرسى **كلِّه**، ويُشترط أن يبدأ بالمرسى وأن ينتهي بـ`last` حرفاً
+    (المقطعُ كلُّه هو المشهود له بالصورة أو بنصّ الطبعة نفسها)، وألّا يلتبس. وصفٌّ بلا `from` أو `last` لا يُقبل.
+    """
+    src = row.get("from")
+    if src not in ORIGINS or not row.get("last"):
+        raise ValueError(f"ص{row['page']}: إعادةُ الوسم إلى author تلزمها `from` من {ORIGINS} و`last` (D-283)")
+    idx = _page_idx(segs, row)
+    if not idx:
+        raise ValueError(f"ص{row['page']} (ورقة {row['leaf']}): لا مقاطع لهذه الصفحة في المخزن")
+    hits = [i for i in idx if segs[i]["text"].startswith(row["anchor"])]
+    todo = [i for i in hits if segs[i].get("origin") == src]
+    done = [i for i in hits if segs[i].get("origin", "author") == "author"]
+    if len(todo) > 1 or (todo and done):
+        raise ValueError(f"ص{row['page']}: المرسى «{row['anchor'][:30]}» ملتبسٌ ({len(hits)} مقاطع)")
+    if not todo:
+        if not done:
+            raise ValueError(f"ص{row['page']}: لا مقطعَ يبدأ بالمرسى «{row['anchor'][:30]}» (أُعيد الإدخال؟)")
+        return None
+    at = todo[0]
+    if not segs[at]["text"].rstrip().endswith(row["last"]):
+        raise ValueError(f"ص{row['page']}: المقطعُ لا ينتهي بـ«{row['last'][:30]}» — ليس المقطعَ المشهود له")
+    out = [dict(segs[i]) for i in idx]
+    out[idx.index(at)]["origin"] = "author"
+    return out, {"split": False, "retagged": 1, "chars": len(segs[at]["text"]), "restored": True}
 
 
 def plan(spec: list[dict], store_dir: Path = STORE) -> tuple[dict[str, list[dict]], list[dict]]:
@@ -355,7 +388,8 @@ def main(argv: list[str]) -> int:
         changes = apply(spec, dry_run=dry)
         for ch in changes:
             print(f"  {ch['store']} ص{ch['page']}: {'قُسم مقطعٌ و' if ch['split'] else ''}"
-                  f"أُعيد وسمُ {ch['retagged']} مقطعاً ({ch['chars']} حرفاً) ⇐ other_work")
+                  f"أُعيد وسمُ {ch['retagged']} مقطعاً ({ch['chars']} حرفاً) ⇐ "
+                  f"{'author' if ch.get('restored') else 'other_work/modern_addition'}")
         print(f"✓ {'(تجربة) ' if dry else ''}إعادة الوسم: {len(changes)} صفحةً تتغيّر من {len(spec)} في المواصفة"
               + ("" if dry or not changes else f" — والسجلّ {LOG.relative_to(ROOT)}"))
         return 0

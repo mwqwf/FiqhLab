@@ -91,6 +91,26 @@ class RetagStore(unittest.TestCase):
         self.assertFalse(changes[0]["split"])
         self.assertEqual(["author", "other_work", "other_work"], [s["origin"] for s in _jsonl(self.store / "bk.jsonl")])
 
+    def test_restore_whole_segment_to_author(self):
+        """D-283: كلامُ المؤلّف موسومٌ `modern_addition` (وسمُ الخرشي المقلوب) يعود `author` مقطعاً كاملاً بمرساه وآخره."""
+        _write(self.store / "bk.jsonl", [seg(MUGHNI, origin="other_work"), seg(SHARH, origin="modern_addition"),
+                                         seg(SHARH2, origin="modern_addition")])
+        row = {"store": "bk", "page": 5, "leaf": 9, "anchor": "سهم ولكل ابن عم", "last": "دون الدية",
+               "origin": "author", "from": "modern_addition", "why": "اختبار"}
+        changes = retag.apply([row], store_dir=self.store, log=None)
+        self.assertTrue(changes[0]["restored"])
+        got = _jsonl(self.store / "bk.jsonl")
+        self.assertEqual(["other_work", "author", "modern_addition"], [s["origin"] for s in got])
+        self.assertEqual([MUGHNI, SHARH, SHARH2], [s["text"] for s in got], "لا قسمةَ في الاتجاه المعاكس")
+        self.assertEqual([], retag.apply([row], store_dir=self.store, log=None), "التشغيلُ الثاني بلا أثر")
+        # ⛔ آخرٌ لا يطابق، أو صفٌّ بلا `from`/`last` ⇐ لا يُكتب شيء
+        _write(self.store / "bk.jsonl", [seg(SHARH, origin="modern_addition")])
+        for bad in (dict(row, last="ليس آخره"), {k: v for k, v in row.items() if k != "from"},
+                    {k: v for k, v in row.items() if k != "last"}):
+            with self.assertRaises(SystemExit):
+                retag.apply([bad], store_dir=self.store, log=None)
+        self.assertEqual("modern_addition", _jsonl(self.store / "bk.jsonl")[0]["origin"])
+
 
 def _corpus(statuses: list[str]) -> Corpus:
     """مصدرٌ واحدٌ وموضعٌ في الشرح، ودعاوى عليه بالحالات المعطاة."""

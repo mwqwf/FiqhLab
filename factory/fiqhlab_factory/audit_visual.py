@@ -87,17 +87,21 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # (‏v11 ⇐ v12 · D-274: دعوى موضعُها في كتابٍ مسجَّلٍ في `factory/data/dalail_books.json` (نصُّه في المخزن من دلائل للطبعة
 # نفسها بترقيمها، ملحق P-018 (ب)) تُعرض على المدقّق **نصَّ صفحتها** بدل الصورة (`PROMPT_TEXT`)، ودفعتُها نصّيّةٌ كلُّها
 # ومزوّرتُها من بنودٍ نصّيّة، ويُكتب الحكمُ مع `evidence: dalail:<book>:<page_id>`. ولا يتغيّر عرضُ بندٍ من كتابٍ غيرِ مسجَّل حرفاً.)
-TOOL = "v12"
+# (‏v12 ⇐ v13 · D-283: بندٌ نصّيٌّ مقتطفُه **زوجُ حدٍّ** (‏`page2`/`excerpt2` في صفحةٍ تالية) يُعرض معه **متنُ الصفحة الثانية
+# وحاشيتُها** كما تُعرض الورقةُ الثانية في طريق الصورة — كانت الحالةُ تعرض الأولى وحدها، فقال المدقّقُ «مشتبه» في b290 وb293
+# (D-282). ولا يتغيّر عرضُ بندٍ بلا زوجِ حدٍّ حرفاً، ولا بندٍ من كتابٍ غيرِ مسجَّل.)
+TOOL = "v13"
 # ⛔ آلاتٌ سابقةٌ **تُستأنف بها ورقةُ التعداد ومراجعتُه** لأنّ الفرقَ بينها وبين `TOOL` في المجاورة وحدها: كلُّ صفٍّ يحمل
 #    مجاورتَه (‏`_leaf2`) ومعرّفَ حالته (‏`_cid` = بصمةُ التعليمة والصور)، فحكمُه مربوطٌ بما رآه المدقّقُ بعينه، والصفُّ الذي
 #    لم تتغيّر مجاورتُه يُعرض حرفاً كما عُرض. وما تغيّرت مجاورتُه لا يُمسّ إلا بـ`--refresh-neighbors` صريحاً (D-153).
 #    ⛔ وورقةُ العيّنة (‏`cycle`) خارجه: تبقى بآلتها وحدها (D-128).
-TOOL_COMPAT = ("v7", "v8", "v9", "v10", "v11")
+TOOL_COMPAT = ("v7", "v8", "v9", "v10", "v11", "v12")
 # سببُ كلّ ترقيةٍ يُكتب في `tool_history` لورقةٍ تُستأنف (‏`_upgrade_head`)
 TOOL_WHY = {"v8": "المجاورةُ وحدها (D-153)", "v9": "المجاورةُ وحدها: الأوراقُ المكمِّلة (D-155)",
             "v10": "ورقةُ الصفحة المكرَّرة في المسح (D-156): لا يتغيّر عرضُ بندٍ كانت ورقتُه تتعيّن",
             "v11": "صورةُ المصدر المكمِّل لدعاواه (D-158): لا يتغيّر عرضُ بندٍ من مصدرٍ آخر",
-            "v12": "نصُّ دلائل وسيطاً للطبعة المطابقة المسجّلة (D-274): لا يتغيّر عرضُ بندٍ من كتابٍ غيرِ مسجَّل"}
+            "v12": "نصُّ دلائل وسيطاً للطبعة المطابقة المسجّلة (D-274): لا يتغيّر عرضُ بندٍ من كتابٍ غيرِ مسجَّل",
+            "v13": "الصفحةُ الثانية لزوج الحدّ في الوسيط النصّيّ (D-283): لا يتغيّر عرضُ بندٍ بلا زوجِ حدّ"}
 LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المجلوبة مسبقاً (شوط `critical`)
 # ⛔ D-155: سجلُّ الأوراق المكمِّلة — صفحةٌ مطبوعةٌ غائبةٌ من المسح المسجَّل، صورتُها من تصويرٍ للطبعة نفسها. تُعرض **صورةً
 #    مجاورةً وحدها** في التدقيق البصريّ؛ ولا تُغيّر مصدرَ موضعٍ ولا مقتطفَه ولا مخزنَه، ولا تُقرأ نصّاً.
@@ -313,7 +317,7 @@ PROMPT_TEXT = """أمامك **نصُّ صفحةٍ** من كتاب فقه مطب�
 {main}
 ===== {hashiya_label} (ليست من كلام صاحب المتن) =====
 {hashiya}
-=====
+====={more}
 
 أعد JSON فقط: {{"verdict": "correct|wrong|unclear", "why": "سبب قصير"}}"""
 
@@ -1615,6 +1619,18 @@ def _text_case(row: dict, titles: dict, ar: dict) -> tuple[str | None, list[byte
     #   والمزوّرةُ تُعرض كما زُوّرت: كشفُ مقتطفها الغريب عملُ المدقّق.
     if not row.get("_forge") and normalize(row.get("excerpt") or "") not in normalize(main):
         return None, [], "الشرط (٤): المقتطفُ ليس في متن صفحة دلائل بعد التطبيع — يُصحَّح الموضعُ أو تُطلب الصورة (D-274)"
+    # D-283: زوجُ الحدّ — تمامُ المقتطف في الصفحة التالية، فتُعرض صفحتُه معه (متناً وحاشية) وإلا لم يرَ المدقّقُ إلا شطراً.
+    #   والشطرُ الثاني يُشترط فيه ما يُشترط في الأوّل (٤)؛ وبلا زوجٍ يبقى النصُّ حرفاً كما كان (`more` فارغ).
+    more = ""
+    second = pair_text(row)
+    if second is not None:
+        main2, hashiya2 = second
+        if not row.get("_forge") and normalize(row.get("excerpt2") or "") not in normalize(main2):
+            return None, [], ("الشرط (٤): شطرُ زوج الحدّ ليس في متن الصفحة التالية في دلائل بعد التطبيع — "
+                              "يُصحَّح الموضعُ (D-283)")
+        more = (f"\n===== متنُ الصفحة {row.get('page2')} (التالية: فيها تمامُ المقتطف) =====\n{main2}\n"
+                f"===== {(b.get('hashiya') or {}).get('label', 'الحاشية')} (ليست من كلام صاحب المتن) =====\n"
+                f"{hashiya2 or '—'}\n=====")
     try:
         conds = say_expr(row.get("conditions"), ar)
         excerpt = row.get("excerpt", "—")
@@ -1625,11 +1641,23 @@ def _text_case(row: dict, titles: dict, ar: dict) -> tuple[str | None, list[byte
                                     who=row.get("holder") or row.get("madhhab") or "—", ruling=say_ruling(row, ar),
                                     conditions=("، بقيد: " + conds) if conds else "", excerpt=excerpt, main=main,
                                     hashiya_label=(b.get("hashiya") or {}).get("label", "الحاشية"),
-                                    hashiya=hashiya or "—")
+                                    hashiya=hashiya or "—", more=more)
     except (TypeError, ValueError) as e:
         return None, [], f"تعذّر بناءُ التعليمة: {type(e).__name__}: {e}"
     from .file_provider import case_id
     return case_id(prompt, []), [], prompt
+
+
+def pair_text(row: dict) -> tuple[str, str] | None:
+    """(متنُ الصفحة الثانية، حاشيتُها) لبندٍ نصّيٍّ مقتطفُه زوجُ حدٍّ (‏`page2` غيرُ صفحته، و`excerpt2`) — وإلا None (D-283).
+
+    ⛔ والصفحةُ الثانية من الكتاب المسجَّل نفسه وفي مداه، وإلا فلا وسيطَ لها: `_text_case` يرفض البند ولا يعرض شطراً.
+    """
+    p2, ex2 = row.get("page2"), row.get("excerpt2")
+    if p2 is None or not ex2 or p2 == row.get("page"):
+        return None
+    tm = text_medium({**row, "page": p2})
+    return (tm[1], tm[2]) if tm else ("", "")
 
 
 def text_evidence(row: dict) -> str | None:
@@ -1835,6 +1863,8 @@ def _page_texts(real: dict, leaves: dict) -> dict:
     for c, r in real.items():
         if (tm := text_medium(r)) is not None:
             page_text[c] = tm[1] + " " + tm[2]   # D-274: نصُّ الصفحة كلُّه (متناً وحاشية) لغياب العلَم المزوَّر
+            if (second := pair_text(r)) is not None:
+                page_text[c] += " " + " ".join(second)   # D-283: والصفحةُ الثانيةُ المعروضة لزوج الحدّ
             continue
         lt, lf = texts.get(r.get("source", ""), {}), r.get("_leaf")
         if lf is not None and not is_supp(lf) and lt.get(lf):

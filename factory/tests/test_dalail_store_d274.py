@@ -160,6 +160,30 @@ class MediumTest(Tmp):
         forged = {**bad, "_forge": "excerpt"}                              # المزوّرةُ تُعرض كما زُوّرت
         self.assertTrue(av._case_of(forged, {}, {}, {}, fetch=None)[0])
 
+    def test_pair_across_page_shows_both_pages(self):
+        """D-283: زوجُ حدٍّ نصّيّ (‏`page2`/`excerpt2`) يُعرض معه متنُ الصفحة التالية وحاشيتُها؛ وبلا زوجٍ لا يتغيّر حرفٌ."""
+        _, _, alone = av._case_of(self.row, {}, {}, {}, fetch=None)
+        self.assertNotIn("متنُ الصفحة 11", alone)
+        self.assertTrue(alone.rstrip().endswith('"سبب قصير"}'))
+        pair = {**self.row, "excerpt": "وعند الشافعي لا يجب في المعلوفه", "page2": 11, "excerpt2": "وقال ابو حنيفه يجب"}
+        cid, imgs, prompt = av._case_of(pair, {}, {}, {}, fetch=None)
+        self.assertTrue(cid)
+        self.assertEqual([], imgs)
+        self.assertIn("===== متنُ الصفحة 10 =====", prompt)
+        self.assertIn("===== متنُ الصفحة 11 (التالية: فيها تمامُ المقتطف) =====", prompt)
+        self.assertEqual(2, prompt.count("حاشية الشِّلْبِيِّ (ليست من كلام صاحب المتن)"))
+        self.assertIn("ثم في أوّل الصفحة 11", prompt)
+        self.assertNotEqual(cid, av._case_of({**pair, "page2": None, "excerpt2": ""}, {}, {}, {}, fetch=None)[0])
+        # والشطرُ الثاني يُشترط فيه الشرط (٤) كالأوّل
+        bad = {**pair, "excerpt2": "قوله شاه اي واحده قاله الكمال"}
+        cid, _, why = av._case_of(bad, {}, {}, {}, fetch=None)
+        self.assertIsNone(cid)
+        self.assertIn("زوج الحدّ", why)
+        # وصفحةٌ ثانيةٌ خارج مدى الكتاب المسجَّل لا وسيطَ لها: لا يُعرض شطرٌ وحده
+        self.assertIsNone(av._case_of({**pair, "page2": 12}, {}, {}, {}, fetch=None)[0])
+        # ونصُّ الصفحة الثانية في سياق المزوّرة (D-134) كي لا يُزوَّر علَمٌ مذكورٌ فيها
+        self.assertEqual(2, av._page_texts({"c": pair}, {})["c"].count("قَالَهُ الْكَمَالُ"))
+
     def test_unregistered_row_keeps_image_path(self):
         """بندٌ من كتابٍ غيرِ مسجَّل: لا وسيطَ نصّيّ، فيذهب إلى طريق الصورة كما كان (هنا: لا ورقة)."""
         row = {**self.row, "source": "src:bidayat-al-mujtahid", "vol": None}
