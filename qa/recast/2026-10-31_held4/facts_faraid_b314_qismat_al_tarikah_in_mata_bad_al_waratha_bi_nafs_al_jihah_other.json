@@ -1,0 +1,92 @@
+{
+ "qawl": "qawl:faraid.b314.qismat_al_tarikah_in_mata_bad_al_waratha_bi_nafs_al_jihah.other",
+ "pack": "faraid",
+ "answer_file": "out_faraid_b314_qismat_al_tarikah_in_mata_bad_al_waratha_bi_nafs_al_jihah_other.json",
+ "stuck_why": [
+  "كشفه مسحُ D-273: حكمُ التعداد unclear: المقتطفُ كان مشوَّهَ القراءة (صُحّح بـ`readings` في D-273: «ثم آخر» و«لم يمت الا عنهما»)، والقائلُ «الشارح (الخرشي)» والكلامُ في حاشية العدوي بعد «(قوله مات أحدهم)» — فالقائلُ حقلُ القول"
+ ],
+ "masala": {
+  "id": "masala:faraid.b314.qismat_al_tarikah_in_mata_bad_al_waratha_bi_nafs_al_jihah",
+  "question": "هل تقسم التركة مباشرة على الأحياء الباقين مع إسقاط اعتبار الميت الثاني إذا كان باقي الورثة هم ورثته وبنفس صفة الإرث؟",
+  "title": "قسمة التركة إذا مات بعض الورثة وكان باقي الورثة هم ورثتهم بنفس الجهة",
+  "variables": []
+ },
+ "current": {
+  "madhhab": "other",
+  "who": "الشارح (الخرشي)",
+  "hukm": "JAIZ",
+  "hukm_ar": "جائز",
+  "conditions": {
+   "const": true
+  },
+  "conditions_ar": "بلا قيد",
+  "excerpt": "مات أحد الاخوة ثم آخر ثم أخت ثم أخت ثم أخت فان التركة تقسم بين الاخ والاخت الباقيين للذكر مثل حظ الانثيين وكأن الميت لم يمت الا عنهما",
+  "page": 216,
+  "trust": "R1"
+ },
+ "source": {
+  "id": "src:hashiyat-al-adawi",
+  "title": "حاشية العدوي على شرح الخرشي",
+  "kitab": "كتاب الفرائض"
+ },
+ "pages": {
+  "216": [
+   {
+    "n": 0,
+    "text": "مات أحد الاخوة ثم آخر ثم أخت ثم أخت ثم أخت فان التركة تقسم بين الاخ والاخت الباقيين للذكر مثل حظ الانثيين وكأن الميت لم يمت الا عنهما"
+   },
+   {
+    "n": 1,
+    "text": "المشهور عندهم المناسخات بالجمع لا بالمفرد وقوله هي لغة أى ان المناسخة في اللغة الازالة"
+   },
+   {
+    "n": 2,
+    "text": "في كلام غيره من النسخ وهو لغة الازالة أو التغيير أو النقل"
+   }
+  ]
+ },
+ "allowed": {
+  "hukm": {
+   "WAJIB": "واجب",
+   "MANDUB": "مندوب",
+   "MUBAH": "مباح",
+   "MAKRUH": "مكروه",
+   "HARAM": "حرام",
+   "SAHIH": "صحيح",
+   "BATIL": "باطل",
+   "FASID": "فاسد",
+   "JAIZ": "جائز",
+   "LA_YAJUZ": "لا يجوز",
+   "SHART": "شرط",
+   "MANI": "مانع",
+   "SABAB": "سبب",
+   "THABIT": "ثابت",
+   "MUNTAFI": "منتفٍ"
+  },
+  "madhhab": [
+   "hanafi",
+   "maliki",
+   "shafii",
+   "hanbali",
+   "zahiri",
+   "other"
+  ],
+  "ops": [
+   "eq",
+   "ne",
+   "in",
+   "lt",
+   "le",
+   "gt",
+   "ge",
+   "has"
+  ]
+ },
+ "scan_why": "كشفه مسحُ D-273: حكمُ التعداد unclear: المقتطفُ كان مشوَّهَ القراءة (صُحّح بـ`readings` في D-273: «ثم آخر» و«لم يمت الا عنهما»)، والقائلُ «الشارح (الخرشي)» والكلامُ في حاشية العدوي بعد «(قوله مات أحدهم)» — فالقائلُ حقلُ القول",
+ "requeue": {
+  "claim": "claim:45ec40164ed896a2",
+  "tier": "tier1_holder",
+  "scan": "qa/scan/2026-10-31_faraid_held4/requeue_ranked.json",
+  "other_claims": []
+ }
+}

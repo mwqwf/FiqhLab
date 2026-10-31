@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:faraid.b324taqrir.qismat_tarikat_al_hamil.other",
+ "aqwal": [
+  {
+   "who": "أشهب",
+   "madhhab": "other",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "taajil_qismat_al_tarika",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "ولأشهب يعجل القسم في المحقق فتعطى الزوجة أدنى سهميها"
+  }
+ ]
+}

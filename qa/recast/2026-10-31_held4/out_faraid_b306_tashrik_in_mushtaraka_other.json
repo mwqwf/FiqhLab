@@ -1,0 +1,16 @@
+{
+ "qawl": "qawl:faraid.b306.tashrik_in_mushtaraka.other",
+ "aqwal": [
+  {
+   "who": "عمر بن الخطاب",
+   "madhhab": "other",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "case_year",
+    "op": "eq",
+    "value": "first_judgment"
+   },
+   "excerpt": "فقيل له لم لم تقض بهذا في العام الماضى فقال عمر ذلك على ما قضينا وهذا على ما نقضى ولم ينقض أحد الاجتهادين بالاخر"
+  }
+ ]
+}
