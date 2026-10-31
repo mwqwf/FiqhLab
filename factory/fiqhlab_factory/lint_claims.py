@@ -1776,8 +1776,11 @@ def hal_polarity(c: Corpus, pack: str | None = None) -> dict:
         # (د): مسألةٌ كلُّ أجوبتها المعروضة جهةٌ واحدة (كلُّها نعم أو كلُّها لا) — فلا شاهدَ على أنّ «لا» تعني الشقَّ الآخر —
         #      وتحتها مقتطفان مختلفان (لا يحوي أحدُهما الآخر) = قولان قد يتضادّان ويُعرضان بالجواب نفسه
         polar: dict[bool, list[str]] = {}
+        from .trust import _is_corroboration
         for k, q in rows:
-            if q["ruling"]["hukm"] in ANSWER:
+            # D-274: مقتطفُ دعوى التعاضد لفظُ كتابٍ آخر لقول القائل **نفسه** (حكمت لجنةٌ عمياء أنه هو هو)، فلا يشهد
+            #   بقولٍ ثانٍ مضادّ؛ وكان يُحسب فيقلب مسائلَ مشحونةً (b235) «مضادّةً» بمجرّد التعاضد
+            if q["ruling"]["hukm"] in ANSWER and not _is_corroboration(k):
                 polar.setdefault(ANSWER[q["ruling"]["hukm"]], []).append(normalize(claim_excerpt(c, k)))
 
         def contrary(_q: dict) -> bool:

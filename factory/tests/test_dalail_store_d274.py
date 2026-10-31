@@ -219,9 +219,10 @@ class NumberingGapTest(unittest.TestCase):
         self.assertEqual("", ds.numbering_gap({"vol": 1, "numbering": {"vol": 1}}))
         self.assertEqual("", ds.numbering_gap({"vol": 1, "numbering": {}}))
 
-    def test_on_disk_tabyin_discloses_j1_gap(self):
+    def test_on_disk_tabyin_j1_measured_no_gap(self):
         b = ds.entry("tabyin-zakat")
-        self.assertIn("ج6", ds.numbering_gap(b))
+        self.assertEqual("", ds.numbering_gap(b))            # ج1 مقيسٌ بصوره نفسها (j1_numbering)
+        self.assertEqual((1, 14, 14), (b["numbering"]["vol"], b["numbering"]["n"], b["numbering"]["matched"]))
 
     def test_witness_leaves_for_pack_only(self):
         with tempfile.TemporaryDirectory() as t:
