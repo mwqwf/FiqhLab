@@ -165,5 +165,45 @@ class ForgeryPoolTest(unittest.TestCase):
         self.assertEqual(["2", "3"], [r["excerpt"] for r in hadith.forgery_pool(every, "faraid")])
 
 
+class RematnTest(unittest.TestCase):
+    """D-277: متنٌ قصّه الحصاد عند «:» يُمدّ في موضعه حرفاً من المخزن، والمعرّفاتُ باقية."""
+    SEG = ("لعموم ما روي من قوله عليه الصلاة والسلام وقد سئل أى الأعمال أفضل قال : الصلاة لأول ميقاتها والحديث متفق "
+           "عليه وهذه الزيادة فيه أعني لأول ميقاتها مختلف فيها . المسئلة الثانية اختلفوا من صلاة العصر في موضعين")
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        (self.d / "store").mkdir()
+        (self.d / "store" / "kitab.jsonl").write_text(json.dumps(
+            {"path": ["كتاب الصلاة"], "page": 7, "text": self.SEG}, ensure_ascii=False) + "\n", encoding="utf-8")
+        ex = "قوله عليه الصلاة والسلام وقد سئل"
+        rows = [{"entity": "Locus", "id": "loc:1", "source_id": "src:kitab", "path": ["كتاب الصلاة"], "page": 7,
+                 "excerpt": ex, "excerpt_hash": excerpt_hash(ex)},
+                {"entity": "Dalil", "id": "dalil:salah.hadith.x", "kind": "hadith", "text_locus": "loc:1"},
+                {"entity": "Text", "id": "text:wajh.salah.hadith.x.ar", "owner_ref": "dalil:salah.hadith.x",
+                 "kind": "wajh", "body": "وقد سئل"}]
+        (self.d / "claims" / "salah").mkdir(parents=True)
+        self.f = self.d / "claims" / "salah" / "hadith.kitab.jsonl"
+        self.f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+    def run_fix(self, matn):
+        return hadith.rematn([{"dalil_id": "dalil:salah.hadith.x", "matn": matn, "why": "اختبار"}],
+                             claims_dir=self.d / "claims", store=self.d / "store")
+
+    def test_matn_after_colon_extends_the_excerpt_literally_and_keeps_ids(self):
+        self.assertEqual(1, len(self.run_fix("الصلاة لاول ميقاتها")))
+        rows = {r["id"]: r for r in map(json.loads, self.f.read_text(encoding="utf-8").splitlines())}
+        loc = rows["loc:1"]
+        self.assertEqual("قوله عليه الصلاة والسلام وقد سئل أى الأعمال أفضل قال : الصلاة لأول ميقاتها", loc["excerpt"])
+        self.assertEqual(excerpt_hash(loc["excerpt"]), loc["excerpt_hash"])
+        self.assertEqual("الصلاة لأول ميقاتها", rows["text:wajh.salah.hadith.x.ar"]["body"])   # بهمزته كالأصل
+        self.assertEqual([], self.run_fix("الصلاة لاول ميقاتها"))                              # ثابتٌ عند الإعادة
+
+    def test_matn_not_in_the_page_or_far_after_the_opener_is_refused(self):
+        for matn in ("الصلاة في وقتها", "اختلفوا من صلاة العصر", "صلاه"):   # غائب · بعيدٌ عن الصيغة · كلمةٌ واحدة
+            with self.subTest(matn=matn), self.assertRaises(SystemExit):
+                self.run_fix(matn)
+        self.assertIn('"body": "وقد سئل"', self.f.read_text(encoding="utf-8"))             # لا كتابةَ عند الرفض
+
+
 if __name__ == "__main__":
     unittest.main()
