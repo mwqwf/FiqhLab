@@ -36,7 +36,7 @@ jobs:
   build:
     if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30  # الفحصُ الكامل وحده يتجاوز عشر دقائق (أُلغي الشوط 13 بالمهلة قبل البناء)
     steps:
       - uses: actions/checkout@v7
 
