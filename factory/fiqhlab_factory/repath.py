@@ -116,8 +116,10 @@ def rebuild(name: str, pages: list[dict], margin: str, rules: dict, store_dir: P
     """المخزنُ كما تبنيه أدواتُه: `ingest.segments` ثم مواصفةُ إعادة الوسم (في مجلّدٍ مؤقّت)."""
     from . import ingest, retag
     from .repaginate import pins
-    segs = ingest.segments(pages, margin, pins(name), **rules)
-    spec = [r for r in _rows(retag_spec or retag.SPEC) if r.get("store") == name]
+    from .readings import fix_segments
+    # وتصحيحاتُ القراءة المؤكَّدة كما يطبّقها `ingest` (D-271)
+    segs = fix_segments(name, ingest.segments(pages, margin, pins(name), **rules))
+    spec =[r for r in _rows(retag_spec or retag.SPEC) if r.get("store") == name]
     if not spec:
         return segs
     with tempfile.TemporaryDirectory() as tmp:

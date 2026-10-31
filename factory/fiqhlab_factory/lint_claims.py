@@ -142,7 +142,21 @@ def load_store(base: Path | None = None) -> dict[tuple[str, int], list[str]]:
             # ترويسةُ الصفحة («١٠ تعصيب … (المغني والشرح الكبير)») تفصل «ابن» آخرَ الصفحة عن «مسعود» أوّلَ التالية
             lines = [x for x in d["text"].splitlines() if not HEADER.search(x) or len(x) > 160]
             out.setdefault((s, d["page"]), []).append(normalize("\n".join(lines)))
+    # ‏«حاشية العدوي» (D-271): مخزنُها جزئيٌّ عمداً (مقتطفاتٌ شهد لها فاصلُ دلائل) وهي مطبوعةٌ في صفحة الخرشي نفسها،
+    #   فنصُّ صفحتها = صفحةُ الخرشي كلُّها بكلّ أصولها (وسمُ `origin` فيها مقلوبٌ في أكثر الصفحات، D-268)
+    for s, parent in PRINTED_WITH.items():
+        f = base / f"{parent}.jsonl"
+        if s not in SOURCES or not f.exists():
+            continue
+        out = {k: v for k, v in out.items() if k[0] != s}
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                d = json.loads(ln)
+                out.setdefault((s, d["page"]), []).append(normalize(d["text"]))
     return out
+
+
+PRINTED_WITH = {"hashiyat-al-adawi": "al-kharshi"}
 
 
 def _src(locus: dict) -> str:

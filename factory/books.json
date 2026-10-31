@@ -201,6 +201,17 @@
    }
   },
   {
+   "source_id": "src:hashiyat-al-adawi",
+   "store": "hashiyat-al-adawi",
+   "archive": "khrchi-00/khrchi-8.pdf",
+   "leaves": [
+    0,
+    0
+   ],
+   "done": true,
+   "note": "D-271: لا يُقرأ — مخزنُه مشتقٌّ حتمياً من مخزن الخرشي موضعاً موضعاً (`hashiya build`)، وهو في أوراق المسح نفسها؛ يبقى هنا لرابط صورة الورقة في التدقيق البصريّ. ⛔ يسبق الخرشيَّ في القائمة عمداً: اسمُ مجلّد الأوراق يُقرأ من آخر كتابٍ للعنصر نفسه (`audit_visual._slugs`) فيبقى `al-kharshi`"
+  },
+  {
    "source_id": "src:al-kharshi",
    "store": "al-kharshi",
    "archive": "khrchi-00/khrchi-8.pdf",
