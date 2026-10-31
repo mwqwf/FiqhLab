@@ -53,14 +53,20 @@ object Packs {
             runCatching { ctx.assets.open("$name/manifest.json").close(); true }.getOrDefault(false)
         }.sorted()
 
+    /**
+     * الحزمُ الحقيقيّة التي يفتحها الإصدارُ رسماً واحداً (D-177): كلُّ مضمّنٍ عدا التطوير والمعاينات، مرتّبةً.
+     * ولقطاتُ المتجر تأخذها من هنا أيضاً، فلا تعرض حزمةً واحدةً وأبوابُ غيرها فارغة («لا مسائل»).
+     */
+    fun shipped(all: List<String>): List<String> =
+        all.filter { it != PackChoice.DEV && !it.endsWith("_preview") }.sorted()
+
     fun loadBundled(ctx: Context): Loaded {
         // ⛔ لا رجوعَ إلى `dev` بلا شرط: الإصدار لا يحملها (PackChoice في المحرك)
         val all = available(ctx)
         val chosen = PackChoice.choose(Prefs(ctx).pack, all) ?: "dev"
         // D-177: في الإصدار تُفتح **كلُّ** الحزم الحقيقيّة المضمّنة رسماً واحداً (الفرائض والطهارة والصلاة…)؛
         // وحزمةُ التطوير والمعاينات تُفتح وحدها كما كانت (مختارةً أو افتراضاً)
-        val ids = if (chosen == PackChoice.DEV || chosen.endsWith("_preview")) listOf(chosen)
-                  else all.filter { it != PackChoice.DEV && !it.endsWith("_preview") }.sorted()
+        val ids = if (chosen == PackChoice.DEV || chosen.endsWith("_preview")) listOf(chosen) else shipped(all)
         val packs = ids.map { id ->
             val manifest = ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() }
             val graph = ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }

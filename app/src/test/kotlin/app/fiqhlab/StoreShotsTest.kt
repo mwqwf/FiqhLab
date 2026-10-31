@@ -1,5 +1,6 @@
 package app.fiqhlab
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.awt.image.BufferedImage
@@ -52,18 +54,45 @@ class StoreShotsTest {
     private fun dir(lang: String) =
         File(root, if (lang == "ar") "store_assets/screenshots" else "store_assets/screenshots_$lang").also { it.mkdirs() }
 
+    /** أسماءُ الحزم المشحونة من `packs/` على القرص (ما يضمّه `build.gradle.kts` أصولاً)، بقاعدة الإصدار نفسِها. */
+    private fun shippedIds(): List<String> =
+        Packs.shipped(File(root, "packs").listFiles().orEmpty()
+            .filter { File(it, "manifest.json").isFile }.map { it.name })
+
+    /**
+     * لقطاتُ المتجر من الحزم الحقيقية المشحونة **كلِّها** رسماً واحداً كما يفتحها الإصدار (D-177)، لا من حزمة
+     * التطوير (تدقيق Play: لا يُعرض ما لن يُشحن). كانت تحمّل الفرائض وحدها، ورسمُ كلِّ حزمةٍ يحمل الأبوابَ الخمسة،
+     * فظهرت أربعُ بطاقاتٍ «لا مسائل» في لقطة المرجع (شوط app-build 17). والسردُ من القرص لأنّ سردَ جذر الأصول
+     * في Robolectric يعيد فارغاً؛ والقراءةُ من الأصول نفسِها.
+     */
+    private fun shippedData(ctx: Context): Loaded {
+        val ids = shippedIds()
+        check(ids.isNotEmpty()) { "لقطاتُ المتجر تُلتقط من حزمةٍ حقيقية — ابنِ packs/ أوّلاً" }
+        val (m, g) = PackLoader.loadAll(ids.map { id ->
+            ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() } to
+                ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }
+        })
+        check(!m.dev) { "لقطاتُ المتجر تُلتقط من حزمةٍ حقيقية لا من حزمة التطوير" }
+        return Loaded(m, g)
+    }
+
+    /**
+     * ⛔ حارسُ الرجوع: كلُّ بابٍ تعرضه شاشةُ المرجع في اللقطة (وعند المستخدم) له مسائل — لا بطاقةَ «لا مسائل».
+     * يسقط إن عادت اللقطةُ إلى حزمةٍ واحدة، أو شُحن رسمٌ يسمّي باباً لا حزمةَ له.
+     */
+    @Test
+    fun everyBookOnTheReferenceShotHasMasail() {
+        val data = shippedData(RuntimeEnvironment.getApplication())
+        assertTrue("الحزمُ المشحونة: ${shippedIds()}", shippedIds().size > 1)
+        assertTrue("لا أبوابَ في الحزم المشحونة", data.babs.isNotEmpty())
+        val empty = data.babs.map { it["id"] as String }.filter { data.masailOf(it).isEmpty() }
+        assertTrue("أبوابٌ بلا مسائل تظهر «لا مسائل» في المرجع: $empty", empty.isEmpty())
+    }
+
     @Composable
     private fun Screen(lang: String, pro: Boolean, body: @Composable (Loaded, UiState) -> Unit) {
         val ctx = LocalContext.current.localized(lang)
-        // لقطاتُ المتجر من الحزمة الحقيقية المشحونة لا من حزمة التطوير (تدقيق Play: لا يُعرض ما لن يُشحن).
-        // وتُحمَّل بمسارها مباشرةً: سردُ جذر الأصول في Robolectric يعيد فارغاً فيرجع الاختيارُ إلى `dev`.
-        val data = run {
-            val (m, g) = PackLoader.load(
-                ctx.assets.open("faraid/manifest.json").use { it.readBytes().decodeToString() },
-                ctx.assets.open("faraid/graph.jsonl").use { it.readBytes() })
-            Loaded(m, g)
-        }
-        check(!data.manifest.dev) { "لقطاتُ المتجر تُلتقط من حزمةٍ حقيقية — ابنِ packs/faraid أوّلاً" }
+        val data = shippedData(ctx)
         // ⛔ تدقيق Play (الملاحظتان 66 و17): اللقطاتُ بالخطة المجانية كما يراها مَن نزّل التطبيق،
         // ولا تُلتقط بالاشتراك إلا لقطةُ ميزةٍ مدفوعة، وعليها وسمٌ ظاهرٌ داخل الصورة (`pro_only`).
         val plan = if (pro) app.fiqhlab.engine.Plan.PRO else app.fiqhlab.engine.Plan.FREE
