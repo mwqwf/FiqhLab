@@ -133,6 +133,10 @@ class EngineGeneralityTest {
             Feature.entries.filter { it.pro && it.shipped }.toSet(),
         )
         assertFalse(Feature.SOLVER_SHORT_STEPS.shipped)   // الحلّال مخفيٌّ في الإصدار حتى M5.3
+        // MH.5 (D-284): الفهرسُ العكسيّ في Pro، ولا يُباع قبل أن يُشحن متنٌ مجموع
+        assertFalse(Capabilities.allows(Plan.FREE, Feature.HADITH_INDEX))
+        assertTrue(Capabilities.allows(Plan.PRO, Feature.HADITH_INDEX))
+        assertFalse(Feature.HADITH_INDEX.shipped)
     }
 
     /** إضافة حسابية اختبارية: تثبت أن قالب الخطوات يعمل عبر الواجهة لا عبر فرع في المحرك. */

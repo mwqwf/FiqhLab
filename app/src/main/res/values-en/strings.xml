@@ -394,6 +394,7 @@
     <string name="feature_deep_lenses">Advanced and Expert lenses</string>
     <string name="feature_step_references">Every step linked to its rule and source</string>
     <string name="feature_export">Export your progress and notes</string>
+    <string name="feature_hadith_index">From a hadith to its questions: every question where authors cite the same hadith</string>
     <string name="privacy_title">Privacy</string>
     <string name="privacy_body">No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page, or automatically when you open the app if you are a subscriber, to check your subscription status (through Google Play, so we never see payment details; Google’s billing library sends Google diagnostic logs that we never receive), and it works fully without the internet.</string>
     <string name="privacy_full">Full privacy policy</string>
@@ -470,6 +471,7 @@
     <string name="dalil_cited">Evidence as cited by the author: %1$s</string>
     <string name="dalil_takhrij">Its grading in %1$s (%2$s): %3$s</string>
     <string name="dalil_takhrij_quoted">Its grading in %1$s (%2$s), quoting %3$s: %4$s</string>
+    <string name="dalil_other_masail">Other questions where authors cite this hadith (%1$s)</string>
     <string name="start_session_hint">Five exercises across all chapters</string>
     <string name="practice_mistakes_hint">On your weakest skills</string>
     <string name="page_ref">p. %1$s</string>

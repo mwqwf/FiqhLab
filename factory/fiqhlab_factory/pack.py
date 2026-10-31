@@ -135,6 +135,9 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
     chunks = write_chunks(out_dir, body)
     stats = compile_corpus(c, out_dir / "graph.sqlite")
     khilaf_sha = ship_khilaf_map(pack_id, out_dir) if not dev else None
+    # MH.5 (D-284): الفهرسُ العكسيّ «من الحديث إلى مسائله» عبر الحزم — جدولٌ صغيرٌ بجانب الرسم وبصمتُه في البيان
+    from .hadith import ship_index as hadith_ship_index
+    hadith_sha = hadith_ship_index(pack_id, c, out_dir) if not dev else None
     manifest = {
         "id": pack_id, "version": version, "engine_min": ENGINE_MIN, "dev": dev,
         "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
@@ -153,6 +156,7 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         # التدقيق نفسِه لا يُكتب باليد، ويُعرض للمستخدم في «عن التطبيق» بلا تجميل.
         "audit": audit_tag(pack_id) if not dev else "none",
         **({"khilaf_map": khilaf_sha} if khilaf_sha else {}),
+        **({"hadith_index": hadith_sha} if hadith_sha else {}),
         # D-266: إفصاحُ عائلة المستخرج — لا يُكتب حرفٌ منه لحزمةٍ بلا الوسم، فبيانُ حزم Gemini كما كان
         **family_disclosure(pack_id, c),
         # D-274: عددُ أحكام التعداد على نصّ دلائل (الطبعة المطابقة) لا على الصورة — لا يُكتب لحزمةٍ بلاها

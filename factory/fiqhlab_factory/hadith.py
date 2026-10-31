@@ -22,6 +22,7 @@
   python -m fiqhlab_factory.hadith export <pack> --out DIR --key KEY [--seed S] [--forged N] [--batch N]
   python -m fiqhlab_factory.hadith apply  <pack> --dir DIR --key KEY [--dry-run]
   python -m fiqhlab_factory.hadith rematn                                   # D-277: qa/hadith_rematn.jsonl
+  python -m fiqhlab_factory.hadith index                                    # MH.5 (D-284): qa/hadith_index.jsonl
 """
 from __future__ import annotations
 
@@ -598,6 +599,102 @@ def rematn(rows: list[dict], claims_dir: Path | None = None, store: Path | None 
     return done
 
 
+# ── MH.5 (D-284): الفهرسُ العكسيّ «من الحديث إلى مسائله» ─────────────────────────────────────────
+# المتنُ الواحدُ المسوقُ في مواضع يُجمع بمطابقةٍ مطبَّعةٍ **تامّة** لا بنموذجٍ ولا بتشابه: إزالةُ التشكيل، وتوحيدُ
+# الهمزات والتاء والألف (`normalize`)، وحذفُ الهمزة المفردة والصلاة على النبي ﷺ وكلِّ ما ليس حرفاً عربيّاً. ⛔ ولا
+# احتواءَ ولا تشاركَ عبارة: «من ترك مالا فلورثته» صدرُ حديثين مختلفين (أبي هريرة «ومن ترك كلّاً فإليّ»، والمقدام
+# «وأنا وارث من لا وارث له»)، و«لا يرث الكافر المسلم» غيرُ «لا يرث المسلم الكافر» بكلماتها نفسها.
+INDEX = ROOT / "qa" / "hadith_index.jsonl"
+INDEX_FILE = "hadith_index.jsonl"      # اسمُه في الحزمة، وبصمتُه `hadith_index` في بيانها
+MIN_KEY_WORDS = 3                      # متنٌ أقصرُ لا يميّز حديثاً («التصفيق للنساء») فلا يُجمع مع غيره
+_NOT_LETTER = re.compile(r"[^آ-ي]+")   # الحروفُ العربيّة بلا الهمزة المفردة (ء = U+0621)
+
+
+def matn_key(text: str) -> str:
+    """صيغةُ المطابقة للمتن: مطبَّعٌ، بلا صلاةٍ على النبي ﷺ ولا همزةٍ مفردة ولا ما ليس حرفاً عربيّاً."""
+    n = re.sub(_SALLA, " ", normalize(text or ""))
+    return " ".join(_NOT_LETTER.sub(" ", n).split())
+
+
+def _verified_claim(ents: dict[str, dict], claim_ids: list[str]) -> bool:
+    """مرآةُ `citedAdilla` في التطبيق: دعوى نشطةٌ وافق عليها المحقّق ولها موضعٌ قائم."""
+    for k in claim_ids:
+        cl = ents.get(k) or {}
+        if (cl.get("status") == "active" and (cl.get("verifier") or {}).get("agree") is True
+                and any(l in ents for l in cl.get("locus_ids", []))):
+            return True
+    return False
+
+
+def matn_index(claims_dir: Path | None = None) -> list[dict]:
+    """كلُّ متنٍ مقبولٍ دليلاً ⇐ مواضعُه (الحزمة · الدليل · القول · المسألة) عبر الحزم، بترتيبٍ ثابت.
+
+    الدليلُ يدخل إن كان له استدلالٌ بدعوى `dalil` متحقَّقة (كما يعرضه التطبيق)؛ ومتنٌ دون `MIN_KEY_WORDS`
+    كلماتٍ يبقى صفّاً وحده (مفتاحُه من معرّف دليله) فلا يُجمع مع غيره.
+    """
+    root = claims_dir or ROOT / "claims"
+    groups: dict[str, dict] = {}
+    for pack_dir in sorted(p for p in root.iterdir() if p.is_dir() and any(p.glob("hadith.*.jsonl"))):
+        c = load(pack_dir)
+        ents = c.entities
+        texts = {e.get("owner_ref"): e.get("body", "") for e in c.of("Text")
+                 if e.get("kind") == "wajh" and e.get("lang") == "ar"}
+        for ist in sorted(c.of("Istidlal"), key=lambda e: e["id"]):
+            d = ents.get(ist.get("dalil_id"))
+            q = ents.get(ist.get("qawl_id"))
+            if not d or d.get("kind") != "hadith" or not q or not _verified_claim(ents, ist.get("claims", [])):
+                continue
+            body = matn_key(texts.get(d["id"], ""))
+            if not body:
+                continue
+            solo = len(body.split()) < MIN_KEY_WORDS
+            key = "matn:" + (_h("solo", d["id"], n=12) if solo else _h(body, n=12))
+            g = groups.setdefault(key, {"key": key, "matn": body, "members": []})
+            m = {"pack": pack_dir.name, "dalil_id": d["id"], "qawl_id": q["id"], "masala_id": q.get("masala_id")}
+            if m not in g["members"]:
+                g["members"].append(m)
+    for g in groups.values():
+        g["members"].sort(key=lambda m: (m["pack"], m["masala_id"] or "", m["dalil_id"], m["qawl_id"]))
+    return sorted(groups.values(), key=lambda g: g["key"])
+
+
+def index_summary(rows: list[dict]) -> dict:
+    masail = lambda g: {m["masala_id"] for m in g["members"]}
+    return {"matns": len(rows),
+            "grouped": sum(len({m["dalil_id"] for m in g["members"]}) > 1 for g in rows),
+            "cross_masail": sum(len(masail(g)) > 1 for g in rows),
+            "masail": len(set().union(*map(masail, rows))) if rows else 0,
+            "masail_in_cross": len(set().union(*(masail(g) for g in rows if len(masail(g)) > 1)))}
+
+
+def write_index(rows: list[dict], path: Path = INDEX) -> None:
+    path.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
+
+
+def ship_index(pack_id: str, c, out_dir: Path, rows: list[dict] | None = None) -> str | None:
+    """يكتب `<pack>/hadith_index.jsonl` في الحزمة ويُرجع بصمته: صفوفُ المتون التي لها دليلٌ **مشحونٌ** في هذه الحزمة
+    ومسألتان مختلفتان فأكثر عبر الحزم (وإلا فلا «مسائل أخرى» تُعرض). أعضاءُ هذه الحزمة ما بقي في نسختها وحده؛
+    وأعضاءُ غيرها كما في المدوّنة، والتطبيقُ لا يعرض منها إلا ما في الرسم المدمج. وبلا صفٍّ يُزال أيُّ ملفٍّ قديم."""
+    rows = matn_index() if rows is None else rows
+    out = []
+    for g in rows:
+        mine = [m for m in g["members"] if m["pack"] == pack_id
+                and m["dalil_id"] in c.entities and m["masala_id"] in c.entities]
+        if not mine:
+            continue
+        members = sorted(mine + [m for m in g["members"] if m["pack"] != pack_id],
+                         key=lambda m: (m["pack"], m["masala_id"] or "", m["dalil_id"], m["qawl_id"]))
+        if len({m["masala_id"] for m in members}) > 1:
+            out.append({"key": g["key"], "members": members})
+    dst = out_dir / INDEX_FILE
+    if not out:
+        dst.unlink(missing_ok=True)
+        return None
+    body = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in out)
+    dst.write_text(body, encoding="utf-8", newline="\n")
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
 def main(argv: list[str]) -> int:
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
@@ -614,6 +711,11 @@ def main(argv: list[str]) -> int:
         export_sheet(pack, Path(opts["--out"]), Path(opts["--key"]), seed=int(opts.get("--seed", 2310)),
                      forged=int(opts.get("--forged", 12)), limit=int(opts.get("--limit", 0)),
                      batch_size=int(opts.get("--batch", 0)))
+        return 0
+    if cmd == "index":
+        rows = matn_index()
+        write_index(rows)
+        print("✓ الفهرسُ العكسيّ:", json.dumps(index_summary(rows), ensure_ascii=False), "⇐", INDEX.relative_to(ROOT))
         return 0
     if cmd == "rematn":
         rows = [json.loads(l) for l in REMATN.read_text(encoding="utf-8").splitlines() if l.strip()]

@@ -391,6 +391,7 @@ S += FARAID + [
     ("feature_deep_lenses", "عدستا «متقدم» و«متخصص»", "Advanced and Expert lenses"),
     ("feature_step_references", "إحالة كل خطوة إلى قاعدتها وموضعها", "Every step linked to its rule and source"),
     ("feature_export", "تصدير تقدّمك وملاحظاتك", "Export your progress and notes"),
+    ("feature_hadith_index", "من الحديث إلى مسائله: كل مسألة ساق فيها المؤلفون الحديث نفسه", "From a hadith to its questions: every question where authors cite the same hadith"),
     ("privacy_title", "الخصوصية", "Privacy"),
     # ⛔ يطابق docs/PLAY_COMPLIANCE.md §٣ و`docs/PRIVACY_POLICY.md`: الجهتان الوحيدتان اللتان يتصل بهما التطبيق مسمّاتان
     ("privacy_body", "لا حساب ولا تسجيل دخول، ولا يُرسل شيء من تقدّمك أو بحثك أو بلاغاتك إلى خادم: كل ما تفعله يبقى على جهازك، والنسخ الاحتياطي بيدك أنت. ولا يتصل التطبيق بالإنترنت إلا حين تطلب أنت تحديث حزم المحتوى (من GitHub) أو تفتح صفحة الاشتراك، أو تلقائياً عند فتح التطبيق إن كنت مشتركاً للتحقّق من حالة اشتراكك (عبر Google Play، فلا نرى بيانات الدفع، وترسل مكتبةُ الفوترة من Google إليها سجلّاتِ تشخيصٍ لا نتلقّاها)، ويعمل كاملاً بدونه.", "No account, no sign-in, and nothing about your progress, searches or reports leaves your device. Backup is entirely in your hands. The app goes online only when you ask it to update content packs (from GitHub) or open the subscription page, or automatically when you open the app if you are a subscriber, to check your subscription status (through Google Play, so we never see payment details; Google’s billing library sends Google diagnostic logs that we never receive), and it works fully without the internet."),
@@ -477,6 +478,7 @@ S += FARAID + [
     ("dalil_cited", "الدليل كما ساقه المؤلف: %1$s", "Evidence as cited by the author: %1$s"),
     ("dalil_takhrij", "حكمه في %1$s (%2$s): %3$s", "Its grading in %1$s (%2$s): %3$s"),
     ("dalil_takhrij_quoted", "حكمه في %1$s (%2$s) نقلاً عن %3$s: %4$s", "Its grading in %1$s (%2$s), quoting %3$s: %4$s"),
+    ("dalil_other_masail", "مسائل أخرى ساق فيها المؤلفون هذا الحديث (%1$s)", "Other questions where authors cite this hadith (%1$s)"),
     ("start_session_hint", "خمسة تمارين من كل الأبواب", "Five exercises across all chapters"),
     ("practice_mistakes_hint", "على أضعف مهاراتك", "On your weakest skills"),
     ("page_ref", "ص %1$s", "p. %1$s"),
