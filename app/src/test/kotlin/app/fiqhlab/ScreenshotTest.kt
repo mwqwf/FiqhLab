@@ -375,6 +375,91 @@ class ScreenshotTest {
         }
     }
 
+    // ── MW.7 (D-285): معالجُ حساب المواريث — الوصفُ، والورثة، والموانع، والتأكيد، والنتيجةُ مجّاناً وفي Pro ──
+    // ⛔ الجسرُ ومسألتُه مجمّدان في مثبّتتين (`faraid_khilaf_mw7.jsonl` · `faraid_mw7_graph.jsonl`): إعادةُ الربط في
+    //    المدوّنة لا تقلّب اللقطة، فلا تتغيّر إلا بقصد.
+
+    private val mwMap: app.fiqhlab.packs.faraid.KhilafMap by lazy {
+        app.fiqhlab.packs.faraid.KhilafMap.parse(javaClass.classLoader!!.getResource("fixtures/faraid_khilaf_mw7.jsonl")!!.readText())
+    }
+
+    private val mwData: Loaded by lazy {
+        val manifest = """{"id": "faraid_mw7", "version": 1, "engine_min": 1, "dev": true, "sha256": "fixture"}"""
+        val graph = javaClass.classLoader!!.getResource("fixtures/faraid_mw7_graph.jsonl")!!.readText()
+        Loaded(app.fiqhlab.engine.PackManifest.parse(manifest), app.fiqhlab.engine.Graph.fromJsonl(graph))
+    }
+
+    /** المعالجُ بحالٍ مبنيّة؛ و`calc` يحسب بعد التأكيد كما يفعل زرُّ «احسب»، و`pro` يفتح المصفوفة. */
+    private fun mirath(name: String, lang: String, pro: Boolean = false, calc: Boolean = false, fill: MirathState.() -> Unit) {
+        captureRoboImage(file("${name}_$lang")) {
+            Screen(lang) { _, u ->
+                u.lens = "student"
+                u.plan = if (pro) app.fiqhlab.engine.Plan.PRO else app.fiqhlab.engine.Plan.FREE
+                val state = remember {
+                    MirathState().apply { fill(); if (calc) result = mirathResult(input(), mwMap) }
+                }
+                MirathScreen(mwData, u, state, mwMap, {}, {})
+            }
+        }
+    }
+
+    /** القاتلُ خطأً (D-285): زوجةٌ وابنٌ قتل أباه خطأً وأخٌ شقيق، وتركةٌ أربعون ألفاً — على مذهب الحنابلة. */
+    private fun MirathState.qatilKhata() {
+        counts.putAll(mapOf(Heir.WIFE to 1, Heir.SON to 1, Heir.FULL_BROTHER to 1))
+        gross = "40000"; funeral = "1000"
+        mawaniAsked = true
+        mawani += ManiInput(Heir.SON, app.fiqhlab.packs.faraid.Sabab.QATL_KHATA)
+        madhhab = Madhhab.HANBALI
+    }
+
+    /** الوصفُ الحرّ مفهوماً بنداً بنداً، وسؤالُ «أخ» بلا وصف قبل الملء (لا يُخمَّن ولا يُحسب). */
+    @Config(qualifiers = "w411dp-h1500dp-xhdpi")
+    @Test fun mirathWasf() {
+        for (lang in listOf("ar", "en")) mirath("mirath_wasf", lang) {
+            wasfOpen = true
+            wasfText = "توفي رجل عن زوجة وأخ وأم وترك 120 ألف ريال"
+            parseWasf()
+        }
+    }
+
+    /** الورثةُ أقساماً، والحالاتُ الخاصّة مطويّة، ولمن الوصيّة. */
+    @Config(qualifiers = "w411dp-h2900dp-xhdpi")
+    @Test fun mirathWaratha() {
+        for (lang in listOf("ar", "en")) mirath("mirath_waratha", lang) {
+            counts.putAll(mapOf(Heir.WIFE to 1, Heir.SON to 2, Heir.DAUGHTER to 1))
+            gross = "90000"; wasaya += WasiyyaInput("10000")
+            step = MirathStep.WARATHA
+        }
+    }
+
+    /** الموانع: «نعم» ثم سببُ كلّ ممنوع، والعددُ حين يكون الصنفُ أكثرَ من واحد. */
+    @Config(qualifiers = "w411dp-h1500dp-xhdpi")
+    @Test fun mirathMawani() {
+        for (lang in listOf("ar", "en")) mirath("mirath_mawani", lang) {
+            qatilKhata()
+            counts[Heir.SON] = 2
+            step = MirathStep.MAWANI
+        }
+    }
+
+    /** التأكيد: ملخّصُ الخطوات الثلاث والمذهب، ولا حسابَ قبل «احسب». */
+    @Config(qualifiers = "w411dp-h1300dp-xhdpi")
+    @Test fun mirathTaakid() {
+        for (lang in listOf("ar", "en")) mirath("mirath_taakid", lang) { qatilKhata(); step = MirathStep.TAAKID }
+    }
+
+    /** النتيجةُ مجّاناً: سطرُ INV-04 في رأسها، والممنوعُ بسببه، والأنصبةُ والمبالغ، و«تختلف المذاهب» بباب الاشتراك. */
+    @Config(qualifiers = "w411dp-h2200dp-xhdpi")
+    @Test fun mirathResultFree() {
+        for (lang in listOf("ar", "en")) mirath("mirath_result_free", lang, calc = true) { qatilKhata() }
+    }
+
+    /** النتيجةُ في Pro: المصفوفةُ الرباعيّة بالكسور والمبالغ، والخليّةُ المختلفة برموزها، ومفتاحُها إلى المسألة والقول. */
+    @Config(qualifiers = "w411dp-h2900dp-xhdpi")
+    @Test fun mirathResultPro() {
+        for (lang in listOf("ar", "en")) mirath("mirath_result_pro", lang, pro = true, calc = true) { qatilKhata() }
+    }
+
     private companion object {
         const val BAB = "bab:faraid"
         const val KITAB = "كتاب الفرائض"

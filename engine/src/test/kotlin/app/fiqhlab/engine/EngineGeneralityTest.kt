@@ -137,6 +137,10 @@ class EngineGeneralityTest {
         assertFalse(Capabilities.allows(Plan.FREE, Feature.HADITH_INDEX))
         assertTrue(Capabilities.allows(Plan.PRO, Feature.HADITH_INDEX))
         assertFalse(Feature.HADITH_INDEX.shipped)
+        // MW.7: المصفوفةُ الرباعيّة في Pro، ولا تُباع والحاسبةُ في حزمة التطوير
+        assertFalse(Capabilities.allows(Plan.FREE, Feature.FARAID_MATRIX))
+        assertTrue(Capabilities.allows(Plan.PRO, Feature.FARAID_MATRIX))
+        assertFalse(Feature.FARAID_MATRIX.shipped)
     }
 
     /** إضافة حسابية اختبارية: تثبت أن قالب الخطوات يعمل عبر الواجهة لا عبر فرع في المحرك. */

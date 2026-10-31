@@ -169,7 +169,7 @@ fun FaraidScreen(ui: UiState, initial: FaraidCalcState? = null, back: () -> Unit
 }
 
 @Composable
-private fun HeirCounter(h: Heir, count: Int, onChange: (Int) -> Unit) {
+internal fun HeirCounter(h: Heir, count: Int, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(keyText(heirKey(h)), Modifier.weight(1f))
         TextButton({ onChange((count - 1).coerceAtLeast(0)) }, enabled = count > 0) { Text("−") }
@@ -241,7 +241,7 @@ private fun uiLang(): String = LocalContext.current.resources.configuration.loca
 
 /** حقلُ مبلغٍ: يتحقّق من مدخله ويشرح الخطأ تحته بلغة الواجهة، وإلا ذكّر بصيغته. */
 @Composable
-private fun AmountField(value: String, label: String, error: String?, onChange: (String) -> Unit) {
+internal fun AmountField(value: String, label: String, error: String?, onChange: (String) -> Unit) {
     OutlinedTextField(
         value, onChange, Modifier.fillMaxWidth().padding(vertical = Spacing.xxs),
         label = { Text(label) }, singleLine = true, isError = error != null,
@@ -427,7 +427,7 @@ fun HeirSections(counts: MutableMap<Heir, Int>, arhamOpen: Boolean = false, grou
 
 /** عنوانُ قسمٍ في التقرير وأسطرُه (لا يُعرض قسمٌ فارغ). */
 @Composable
-private fun ReportSection(title: String, lines: List<String>) {
+internal fun ReportSection(title: String, lines: List<String>) {
     if (lines.isEmpty()) return
     GroupTitle(title)
     lines.forEach { Text(it, Modifier.padding(vertical = Spacing.xxs), style = MaterialTheme.typography.bodyMedium) }
@@ -497,7 +497,7 @@ private fun FaraidReportPane(ui: UiState, state: FaraidCalcState) {
 
 /** جدولُ الأنصبة: الوارثُ وعددُه · النصيبُ كسراً · النسبة · المبلغ (إن أُعطي)، ونصيبُ الرأس تحته. */
 @Composable
-private fun SharesTable(r: FaraidReport, fmt: ReportFormat) {
+internal fun SharesTable(r: FaraidReport, fmt: ReportFormat) {
     val money = r.rows.any { it.amount != null }
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().background(c.surfaceContainer, Radius.s).padding(Spacing.s)) {
