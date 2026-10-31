@@ -1,45 +1,49 @@
 {
  "audit": "machine",
  "camp_lost_held": 0,
- "census_text_evidence": 137,
+ "census_text_evidence": 226,
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "e8626202d585f4f9d52f0a7fb5888860597dd2a7b2441b0aae56714d56a96863"
+   "sha256": "29a8883ef98a232d3f8511c99f41276d127ec1ebebce331c23a9c6ca6a948f9c"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "56450c813cc717e7e733d716f146f3f05c2cedc5523567be0c080a3e6d99c30f"
+   "sha256": "9f0eb584268d2ede8a151d813d6bf6a963108db0487c2d5e78c35ee387d36ddf"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "db7d214ac8cb4dff36ec404c25f0a5022a00c3be0b619c39530631d28b3d943f"
+   "sha256": "4e147e8db713ce3d88612d4841baf18c009481df68541026092f741a6761be26"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "1f8c68472dbfc9cc3a17d4fd3d496a4c2a668e69579bea57a5572a6936eb0683"
+   "sha256": "e6913cfbd90493d7f06a533213cfe20b70583b6e8f426a6c6a54b05b3d259f5b"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "20ff0a1a51f76c196fdba6a98fc8e648e3fca6c788a66a84bc7c7db53125ef02"
+   "sha256": "647f92782649a6ff12fc909c4e95b4dfd87feea1ae9c89baf14b686939452781"
+  },
+  {
+   "path": "chunks/g.005",
+   "sha256": "bba27e5de8305b6704ba2bc70bac0b2990b8ed9ebcfcf836246367909e4b2623"
   }
  ],
  "counts": {
   "Alim": 2,
   "Bab": 5,
-  "Claim": 271,
+  "Claim": 372,
   "Dalil": 4,
-  "DecisionTable": 245,
-  "Edge": 14,
+  "DecisionTable": 341,
+  "Edge": 20,
   "Istidlal": 4,
-  "Locus": 217,
-  "Masala": 104,
-  "Qawl": 245,
+  "Locus": 300,
+  "Masala": 146,
+  "Qawl": 341,
   "Sabab": 10,
   "Source": 19,
   "Term": 120,
-  "Text": 802,
-  "Variable": 105
+  "Text": 1146,
+  "Variable": 152
  },
  "dev": false,
  "engine_min": 1,
@@ -50,8 +54,8 @@
  "khilaf_map": "ef46b1099519b2d0929ab043bd6d38cced196af793f7624236a4ae43da867a0a",
  "license_ok": true,
  "same_family_as_arbiter": true,
- "same_family_claims": 125,
- "sha256": "0470acb5a6f668f9be758081a8a2144c9c68d5462b13876923eaea6dd1a8546a",
+ "same_family_claims": 212,
+ "sha256": "e35df9ce2e1b1ed0d985d98c200a047f44bb6d3b52645023537113767a6d9e3b",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -74,11 +78,11 @@
   "src:zad-al-maad"
  ],
  "trust_histogram": {
-  "R1": 505,
-  "R2": 6,
+  "R1": 700,
+  "R2": 8,
   "R3": 5
  },
- "unformulated": 0,
- "value_question_held": 100,
+ "unformulated": 5,
+ "value_question_held": 58,
  "version": 1
 }
