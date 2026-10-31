@@ -12,7 +12,7 @@
   },
   {
    "path": "chunks/g.002",
-   "sha256": "fd209e0e4daf640501c63d12cec4979baf48b1e9221265ddde09e21964ce190e"
+   "sha256": "d2d83f13f079c0673a5022b618e45f48503b254e35df537ab0f7a68fc5afd791"
   },
   {
    "path": "chunks/g.003",
@@ -99,7 +99,7 @@
  "license_ok": true,
  "same_family_as_arbiter": true,
  "same_family_claims": 3,
- "sha256": "710935cdd2dcd7d5e13dab2e2c8609170329b870c2abb61037c36ad8e3d2a1e5",
+ "sha256": "0967b1e5f12d28a7085ad11beb7270499a758513542a077242881803dcc1495d",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",

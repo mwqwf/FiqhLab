@@ -307,6 +307,41 @@ def apply_sheet(sheet_dir: Path, key_path: Path) -> tuple[list[dict], dict]:
     return out, report
 
 
+# ───────────────────────── MH.4: الحكمُ المقبول إلى الحزمة (D-279) ─────────────────────────
+def shippable(verdicts: Path | None = None, locators: Path | None = None) -> dict[str, list[dict]]:
+    """أحكامٌ تُشحن تحت دليلها: المقبولةُ وحدها (إجماعٌ ثلاثيٌّ وعبارةٌ حرفيّة)، من كتابٍ متقدّمٍ (≤ `DEATH_MAX`)
+    بموضعه المطبوع (الجزء والصفحة)، وقائلُها مؤلّفُ الكتاب أو من نقل عنه مسمّىً (D-277 §٤). مرتّبةً بالوفاة."""
+    vp, lp = verdicts or VERDICTS, locators or LOCATORS
+    if not vp.exists():
+        return {}
+    locs = {(l["dalil_id"], l["ref"]): l for l in _read(lp)}
+    out: dict[str, list[dict]] = {}
+    for v in _read(vp):
+        loc = locs.get((v["dalil_id"], v["ref"]))
+        if v.get("status") != "accepted" or not loc or not isinstance(loc.get("death"), int) \
+                or loc["death"] > DEATH_MAX or v.get("speaker") not in ("author", "quoted"):
+            continue
+        row = {"verdict": v["verdict"], "book": loc["book"], "author": loc["author"], "death": loc["death"],
+               "vol": loc.get("part"), "page": loc["page"], "speaker": v["speaker"]}
+        if v["speaker"] == "quoted" and v.get("quoted_from"):
+            row["quoted_from"] = v["quoted_from"]
+        out.setdefault(v["dalil_id"], []).append(row)
+    for rows in out.values():
+        rows.sort(key=lambda r: (r["death"], r["book"], r["page"]))
+    return out
+
+
+def attach(c, verdicts: Path | None = None, locators: Path | None = None) -> int:
+    """يُلحق بكلّ `Dalil` في نسخة الحزمة أحكامَه المقبولة (`takhrij`) ⇐ عددُ الأدلّة. لا يمسّ المدوّنة."""
+    ship = shippable(verdicts, locators)
+    n = 0
+    for d in c.of("Dalil"):
+        if d["id"] in ship:
+            d["takhrij"] = ship[d["id"]]
+            n += 1
+    return n
+
+
 def main(argv: list[str]) -> int:
     if not argv or argv[0] not in ("targets", "locate", "export", "apply"):
         print(__doc__)

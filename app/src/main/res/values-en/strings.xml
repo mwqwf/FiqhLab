@@ -468,6 +468,8 @@
     <string name="ikhtiyar_of">%1$s preferred: %2$s</string>
     <string name="ikhtiyar_note">A reported preference with its source; it does not change the ranking of the schools\' opinions, and scholars whose preferences were not entered are not listed.</string>
     <string name="dalil_cited">Evidence as cited by the author: %1$s</string>
+    <string name="dalil_takhrij">Its grading in %1$s (%2$s): %3$s</string>
+    <string name="dalil_takhrij_quoted">Its grading in %1$s (%2$s), quoting %3$s: %4$s</string>
     <string name="start_session_hint">Five exercises across all chapters</string>
     <string name="practice_mistakes_hint">On your weakest skills</string>
     <string name="page_ref">p. %1$s</string>
