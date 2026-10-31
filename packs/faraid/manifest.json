@@ -4,89 +4,94 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "364d399c82f5123721062005934d468e0d134f86ed4da1c6280788019443ddea"
+   "sha256": "24d5ded64c745e8a183968bd9bf1f2c7c1903021f76a9afa5ac21b874156e0d2"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "7beccde9e4f7286e20c9b0a0bab25d43fe87ca82391ad90562abf692db6bcc98"
+   "sha256": "96a35c9f77a0f6a8e205191b2ec0da4ac10dbfeb3231330cd6140c8e314e9837"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "1a7cabd383f08e50a65b52dccecae4c999366c2ac02b52b85391f2afb773a25b"
+   "sha256": "b4cc95b7a044f05653946300e589634a7a2b497f11d470f900efdb721a16f43e"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "76bce5d31a6d522d9e3a7c6206e6e7ec1e90f6f72cd251baf8f9e8d6994fe00b"
+   "sha256": "560c188e9b926a4e0881c773fe2fd85c3e25da4f31ebc025e037efd32eb4284e"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "9d9779db9be248a55daad4f3e2d6b14ccfeebcbe410aa5cac14a64345e989b80"
+   "sha256": "37cbdff844d0caf4bec9785db0fca230edf683a370c121318a25117ccdda4fd0"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "444259a49dfcff65b085bfdfda1f47b2be9338da6ac35c9877edc07d15a99f0c"
+   "sha256": "62f023d1d290f99de6b00fedfa3027b18c921c5546b13dff6111ac63aca172fe"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "905fc8bb36f788d34e51a5ffd30e678b7bd236e9a49745be6486415ccf13f97c"
+   "sha256": "f868aa2fb1179e51c119c91fef6b93bc4bb74126a3647f2edaf92cf74c88ddd3"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "83d122c29d2216b053526121f33102424ff2e2aae05d4b6e9ab4dffd23b81c9e"
+   "sha256": "bee75de151475184f038f0281390117af2aef9efc92b35326ba616f1830f7ce4"
   },
   {
    "path": "chunks/g.008",
-   "sha256": "cfad3244ff4018245fca3e692d923203f34481c66576e34f59b62c83f5548bac"
+   "sha256": "bfcce17ac4c952278d446e98c00a246feb92441d2df74552aa70a889b159f2cc"
   },
   {
    "path": "chunks/g.009",
-   "sha256": "cd4e6e501a681dfa5ce720d5149a3284dc4bb30f169c0004a1ff4abe5f1d2aa7"
+   "sha256": "5b8f7bdf6324979f6316c18b4b32dd7545140cc39ce62ef0f51f2d8731ce2485"
   },
   {
    "path": "chunks/g.010",
-   "sha256": "53347a501e8ece9937186fdf674aad1d7b83bc8b8908ec01a09f1b9ee5fb0720"
+   "sha256": "71c3e03068c649fce202c19c783abb2fc2519cd6ef74feb347f20c269356bb2a"
   },
   {
    "path": "chunks/g.011",
-   "sha256": "c7de1157467c76a4e8d6e3ff63a835c35e029e53d2c4e3955a9066d03e203afc"
+   "sha256": "1cd2db55cbbc253ce5ef4b22faa6d376ab2734c2b99a9e9d46836e5e8b84765a"
   },
   {
    "path": "chunks/g.012",
-   "sha256": "5c8065379a2fce273df70d9a012118a047c5ce93e8252d8af997c45f6692fe18"
+   "sha256": "11907703d6a129724fc1c55a744fc544615a477c24133d34ea8233c37ec72054"
   },
   {
    "path": "chunks/g.013",
-   "sha256": "a7ed1ea3dba8242f9b8e299f5fb5848645377ff595b91cff5ab8bf449aab6592"
+   "sha256": "605eb2585553789d8cbcc89cb51f026944332376ad26141751deaf3e409268b5"
   },
   {
    "path": "chunks/g.014",
-   "sha256": "24f82eaa284185df1bb81adabc387c048cba971f984b378a090c65ba7116a87a"
+   "sha256": "d26676dec6f605cba1a2a9d37e3b5330531601caf8e0fabb77ae4f62706b4169"
   }
  ],
  "counts": {
   "Alim": 2,
   "Bab": 5,
-  "Claim": 1051,
+  "Claim": 1057,
   "Dalil": 35,
-  "DecisionTable": 853,
+  "DecisionTable": 858,
   "Edge": 62,
   "Istidlal": 31,
-  "Locus": 855,
-  "Masala": 386,
+  "Locus": 861,
+  "Masala": 389,
   "Qaida": 2,
-  "Qawl": 853,
+  "Qawl": 858,
   "Sabab": 2,
   "Source": 19,
   "Term": 120,
-  "Text": 2791,
-  "Variable": 373
+  "Text": 2811,
+  "Variable": 375
  },
  "dev": false,
  "engine_min": 1,
+ "extractor_families": [
+  "claude"
+ ],
  "id": "faraid",
  "khilaf_map": "bfa3cdcab1c56ae7fdb476bd69254721d1156428e8d902c0f849c0b8214b8c2d",
  "license_ok": true,
- "sha256": "98c5a5d2124e44552f721d4a43d3edb05e12835d2acb3fa93039a0129c92aef8",
+ "same_family_as_arbiter": true,
+ "same_family_claims": 3,
+ "sha256": "422a2a8a774492e3c35759318c3fd5137fac414325c33b75a2fb38a598ca9f82",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -109,12 +114,12 @@
   "src:zad-al-maad"
  ],
  "trust_histogram": {
-  "R0": 95,
-  "R1": 1604,
+  "R0": 96,
+  "R1": 1613,
   "R2": 33,
-  "R3": 172
+  "R3": 173
  },
  "unformulated": 21,
- "value_question_held": 189,
+ "value_question_held": 186,
  "version": 1
 }

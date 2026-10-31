@@ -1356,6 +1356,7 @@ claim:45c967ad401a9c61
 claim:45d01d82d68ce065
 claim:45d75e07f5120059
 claim:45e5e706e29bf0d9
+claim:45ec40164ed896a2
 claim:45f47d555adab999
 claim:4604dc0597e5b895
 claim:462f9c5a439cfc09
@@ -2021,6 +2022,7 @@ claim:66e655499bd2c2b9
 claim:66e7c67aa7a6bc8a
 claim:66f3574d639ae783
 claim:670f12974eebfc71
+claim:671587e077c427f6
 claim:671b9a379704a3ec
 claim:6725df7efe2324fb
 claim:6726a6e467522138
@@ -3315,6 +3317,7 @@ claim:a8c78a2a474d27e3
 claim:a8c9af371dd83b70
 claim:a8d0d62559e70551
 claim:a9032035a714892f
+claim:a905fb6a03419099
 claim:a906ab1114690757
 claim:a907cb84cc8ba2e2
 claim:a91be81519b85a77
@@ -3604,6 +3607,7 @@ claim:b66f87e4c994ebb3
 claim:b67b8bc2fac969a7
 claim:b682a95b55a35224
 claim:b68a7e7b8d6b1e55
+claim:b6b8c696ce487521
 claim:b6d37ed534e810c9
 claim:b6f1b29802215965
 claim:b6f83f5ea2c82245
@@ -4419,6 +4423,7 @@ claim:dd4b3388b141d3e6
 claim:dd8351ba04ea59e9
 claim:dd85ac3e4d367ec9
 claim:dd8b4d43d56433bc
+claim:dd8c580244f4869d
 claim:dd95ffb89d4677e3
 claim:dda3df585ec07fda
 claim:ddc6ea3e81fb2ceb
@@ -7248,6 +7253,7 @@ loc:882daa9ce438699e
 loc:8859aa890570bda0
 loc:885a57df9437d3cf
 loc:886f010da117bfdd
+loc:886f146d111d7cbc
 loc:8883f2d5c813eb6a
 loc:889473061b531efc
 loc:88ac626643a73b9b
@@ -8049,6 +8055,7 @@ loc:c2a7ac8625bf5ac5
 loc:c2b8a46ab44c24f6
 loc:c2d6a4487397efcf
 loc:c2e3ccc504799c58
+loc:c2e43c28acf91314
 loc:c2e5ee77e3bf20d7
 loc:c2eee0549ba2cf17
 loc:c2fd9c02339fefec
@@ -11375,6 +11382,7 @@ qawl:faraid.b230.itibar_adad_al_adla_fi_al_khuntha.other
 qawl:faraid.b230.itibar_al_akthariya_fi_baul_al_khuntha.hanafi
 qawl:faraid.b230.itibar_al_akthariya_fi_baul_al_khuntha.other
 qawl:faraid.b230.taarud_akthariya_asbaqiya_khuntha.maliki
+qawl:faraid.b230.taarud_akthariya_asbaqiya_khuntha.maliki.2
 qawl:faraid.b230.taarud_akthariya_asbaqiya_khuntha.other
 qawl:faraid.b230.taarud_lihya_mandi_hayd.maliki
 qawl:faraid.b230.taarud_lihya_mandi_hayd.other
@@ -11767,6 +11775,7 @@ qawl:faraid.b306.dhimmi_estate_without_heir.other.2
 qawl:faraid.b306.radd_ala_as_hab_al_furud.maliki
 qawl:faraid.b306.radd_ala_as_hab_al_furud.other
 qawl:faraid.b306.tashrik_in_mushtaraka.other
+qawl:faraid.b306.tashrik_in_mushtaraka.other.2
 qawl:faraid.b306taqrir.isqat_akh_li_ab.maliki
 qawl:faraid.b306taqrir.radd_ashab_furud.maliki
 qawl:faraid.b306taqrir.radd_ashab_furud.other
@@ -11791,6 +11800,7 @@ qawl:faraid.b310.max_inheriting_grandmothers.maliki
 qawl:faraid.b310.max_inheriting_grandmothers.maliki.2
 qawl:faraid.b312taqrir.ghayat_asnaf_inkisar_al_faridha.maliki
 qawl:faraid.b312taqrir.ghayat_asnaf_inkisar_al_faridha.maliki.2
+qawl:faraid.b314.qismat_al_tarikah_in_mata_bad_al_waratha_bi_nafs_al_jihah.maliki
 qawl:faraid.b314.qismat_al_tarikah_in_mata_bad_al_waratha_bi_nafs_al_jihah.other
 qawl:faraid.b314taqrir.ishtirat_al_aqal_dun_al_ushr_fi_al_tadakhul.maliki
 qawl:faraid.b314taqrir.ishtirat_al_aqal_dun_al_ushr_fi_al_tadakhul.other
@@ -11821,6 +11831,7 @@ qawl:faraid.b322.waqf_qismat_tarika_lil_haml.other.3
 qawl:faraid.b322taqrir.ikhtilaf_din_kuffar.maliki
 qawl:faraid.b324taqrir.qismat_tarikat_al_hamil.maliki
 qawl:faraid.b324taqrir.qismat_tarikat_al_hamil.other
+qawl:faraid.b324taqrir.qismat_tarikat_al_hamil.other.2
 qawl:faraid.b326.khuntha_multiple_inheritance_rule.other
 qawl:faraid.b326.khuntha_multiple_inheritance_rule.other.2
 qawl:faraid.b32taqrir.aqsam_talab_al_ilm.shafii

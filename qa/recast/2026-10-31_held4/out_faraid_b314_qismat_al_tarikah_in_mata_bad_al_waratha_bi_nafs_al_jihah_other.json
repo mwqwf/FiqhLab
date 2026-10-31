@@ -1,0 +1,14 @@
+{
+ "qawl": "qawl:faraid.b314.qismat_al_tarikah_in_mata_bad_al_waratha_bi_nafs_al_jihah.other",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "maliki",
+   "hukm": "JAIZ",
+   "conditions": {
+    "const": true
+   },
+   "excerpt": "مات أحد الاخوة ثم آخر ثم أخت ثم أخت ثم أخت فان التركة تقسم بين الاخ والاخت الباقيين للذكر مثل حظ الانثيين وكأن الميت لم يمت الا عنهما"
+  }
+ ]
+}

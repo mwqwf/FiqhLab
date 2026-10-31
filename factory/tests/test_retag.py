@@ -233,6 +233,18 @@ class CascadeRetiresWhatTheSharhCarried(unittest.TestCase):
                                          log=log, store_dir=self.store)["retired"])
         self.assertEqual(1, len(_jsonl(log)))
 
+    def test_modern_addition_page_retires_with_its_own_reason(self):
+        """صفحةٌ وُسمت `modern_addition` (نصٌّ مولَّدٌ على ورقةٍ بيضاء، D-273): سببُ التقاعد سببُ صفّها لا «الشرح الكبير»."""
+        row = {"store": "bk", "page": 5, "leaf": 9, "anchor": MUGHNI[:20], "origin": "modern_addition",
+               "why": "ورقةٌ بيضاء في الصورة"}
+        retag.apply([row], store_dir=self.store, log=None)
+        hits = retag.affected(self.base, self.store, [row])
+        self.assertEqual(2, len(hits))
+        for h in hits:
+            self.assertTrue(h["why"].startswith(retag.REASON_MODERN))
+            self.assertIn("ورقةٌ بيضاء في الصورة", h["why"])
+            self.assertNotIn("الشرح الكبير", h["why"])
+
 
 if __name__ == "__main__":
     unittest.main()
