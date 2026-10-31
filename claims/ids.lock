@@ -388,6 +388,7 @@ claim:129af33ce30909cd
 claim:129e2831c47ffb17
 claim:129f0f000bed61d2
 claim:12bf11946fdebc36
+claim:12c6bc24643c0169
 claim:12dab8dd93619734
 claim:12de0dd006374b27
 claim:12ef41614ec2e816
@@ -567,6 +568,7 @@ claim:1b100e34f0c5239f
 claim:1b1d2edd75b13fe5
 claim:1b2ce754a9aa79ec
 claim:1b2dd11a11fe4e72
+claim:1b61cbf1ef9f5c3b
 claim:1b6f97d4a7916263
 claim:1b7600d7add3bb2c
 claim:1b959369358a8d66
@@ -959,6 +961,7 @@ claim:2eda05ea6165ec58
 claim:2eda1b190e4847ae
 claim:2edec3b617456f12
 claim:2eef846d9ce3cdac
+claim:2f072e79e9398ce4
 claim:2f22f8ba04b5aad9
 claim:2f2735765c46bb91
 claim:2f2db360c23d6f7d
@@ -1252,6 +1255,7 @@ claim:3cd40e6717386f0a
 claim:3ce0c5c547443c7a
 claim:3cf309503d826eb1
 claim:3cfb6a1dd7021619
+claim:3cfcb305b65f9921
 claim:3cffef88e3b37d08
 claim:3d0accd16492fce9
 claim:3d0b11215a8e74a6
@@ -1369,6 +1373,7 @@ claim:41f03c67ddf5ff7c
 claim:41f5374b1166ab67
 claim:42420ed0a458a205
 claim:427cbfdd073af22c
+claim:427d277539c36c74
 claim:429155715115882e
 claim:4297b1dc00cb6781
 claim:429a8a0b68ccb49a
@@ -1524,6 +1529,7 @@ claim:4969262ad9edb25f
 claim:497bbeb1a39007cd
 claim:4988de6b45048812
 claim:49afc520c1802642
+claim:49ce50d98f289442
 claim:49da2b5ced20cad1
 claim:49e5422181f37aa2
 claim:49eab3d6cd2b433a
@@ -2162,6 +2168,7 @@ claim:673d16b758fc2efb
 claim:673fea02f028116a
 claim:674066fd9b83cdcc
 claim:674d5d4033c4c75c
+claim:6750cd5db7648d3f
 claim:67714674abaf64ac
 claim:677972555730e2e9
 claim:6796a9385c77743f
@@ -2582,6 +2589,7 @@ claim:7aefee7f422d3778
 claim:7b0077d611bc8ecd
 claim:7b11e4e98e1ba23f
 claim:7b2717a8e6f5dba2
+claim:7b370e7c0c2bfaa4
 claim:7b4399ea0f218d84
 claim:7b4ea94297512606
 claim:7b53e4521e4f3068
@@ -2623,6 +2631,7 @@ claim:7d0009a396eb42f5
 claim:7d002ea5da92b87f
 claim:7d0236c28e9ffe83
 claim:7d04080e4ff1b0b6
+claim:7d0aebc88fb89064
 claim:7d29b889d6961dde
 claim:7d2e28fec550f8d2
 claim:7d535943e61c0192
@@ -2695,6 +2704,7 @@ claim:80fb12e22eb343ef
 claim:8102332c04d3c5b8
 claim:8103526a8c73553a
 claim:812b9c35dc382ae2
+claim:81550634b8169907
 claim:815fe2e74036f7f5
 claim:817a5272dc45be96
 claim:817ab4159873b16f
@@ -2726,6 +2736,7 @@ claim:8264b5e886106af3
 claim:826560e969b21899
 claim:826b0f7f42643551
 claim:826b25c9c8e60650
+claim:826ef4351a36f73b
 claim:826fec72c8dfbdb8
 claim:827644df0a5f448f
 claim:82850e8a0ea35acc
@@ -3430,6 +3441,7 @@ claim:a3cde2a2963987b4
 claim:a3cdf0110079d672
 claim:a3e02eb9c50a82e5
 claim:a4013338ad36319d
+claim:a419861599e6360b
 claim:a41ad43dd546df8b
 claim:a430e353e9605a3c
 claim:a431c8f4495e6a26
@@ -3864,6 +3876,7 @@ claim:b7f1515c7f903449
 claim:b7f687f319f5f049
 claim:b7fd3799ce11c418
 claim:b80854e5500dff88
+claim:b8096a5a754ef283
 claim:b810399da52c2de5
 claim:b816b8d3ddae9821
 claim:b832aed95ea9e0aa
@@ -4052,6 +4065,7 @@ claim:bf786cfab2851500
 claim:bf7cd1d67fe3e391
 claim:bf7ee914c8618a94
 claim:bfab13c428356e22
+claim:bfb99c1f53581dfe
 claim:bfd2992d082cb157
 claim:bfd586addc2af4d0
 claim:bfe79b1f99795b77
@@ -4621,6 +4635,7 @@ claim:d8f7610e0dfba797
 claim:d8fc4a61b47b3403
 claim:d91e80c633964afb
 claim:d928df80d285b17e
+claim:d94a3d791923c594
 claim:d94a43615b596395
 claim:d96a6ac15bedb4d9
 claim:d97cf809ea697432
@@ -15749,14 +15764,17 @@ qawl:zakat.b255fitr.zakat_fitr_mukatab.shafii
 qawl:zakat.b257tabyin.camels_25_obligation.hanafi
 qawl:zakat.b257tabyin.camels_25_obligation.other
 qawl:zakat.b257tabyin.camels_25_obligation.other.2
+qawl:zakat.b257tabyin.camels_25_obligation.other.3
 qawl:zakat.b257tabyin.gift_debt_to_rich_debtor.other
 qawl:zakat.b257tabyin.gift_debt_to_rich_debtor.other.2
 qawl:zakat.b257tabyin.hiba_part_of_nisab.other
 qawl:zakat.b257tabyin.hiba_part_of_nisab.other.2
 qawl:zakat.b257tabyin.sawima_grazing_period.hanafi
 qawl:zakat.b257tabyin.sawima_grazing_period.shafii
+qawl:zakat.b257tabyin.sawima_grazing_period.shafii.2
 qawl:zakat.b260tabyin.camels_above_120_one_more.hanafi
 qawl:zakat.b260tabyin.camels_above_120_one_more.shafii
+qawl:zakat.b260tabyin.camels_above_120_one_more.shafii.2
 qawl:zakat.b260tabyin.cow_between_40_and_60.hanafi
 qawl:zakat.b260tabyin.cow_between_40_and_60.hanafi.2
 qawl:zakat.b260tabyin.cow_between_40_and_60.other
@@ -15778,6 +15796,7 @@ qawl:zakat.b263tabyin.zakat_on_horses.other.2
 qawl:zakat.b263tabyin.zakat_on_horses.other.3
 qawl:zakat.b266tabyin.khayl_nisab_condition.hanafi
 qawl:zakat.b266tabyin.khayl_nisab_condition.other
+qawl:zakat.b266tabyin.khayl_nisab_condition.other.2
 qawl:zakat.b266tabyin.zakat_afw.hanafi
 qawl:zakat.b266tabyin.zakat_afw.other
 qawl:zakat.b266tabyin.zakat_awamil_alufa.hanafi
@@ -15844,6 +15863,8 @@ qawl:zakat.b278tabyin.nuqsan_nisab_fil_hawl.shafii.2
 qawl:zakat.b278tabyin.urud_tijara_taqwim.hanafi
 qawl:zakat.b278tabyin.urud_tijara_taqwim.other
 qawl:zakat.b278tabyin.urud_tijara_taqwim.other.2
+qawl:zakat.b278tabyin.urud_tijara_taqwim.other.3
+qawl:zakat.b278tabyin.urud_tijara_taqwim.other.4
 qawl:zakat.b278tabyin.warq_silver_equals_alloy.other
 qawl:zakat.b278tabyin.warq_silver_equals_alloy.other.2
 qawl:zakat.b278tabyin.warq_silver_equals_alloy.other.3
@@ -15852,6 +15873,7 @@ qawl:zakat.b281tabyin.damm_dhahab_fidda_nisab.hanafi
 qawl:zakat.b281tabyin.damm_dhahab_fidda_nisab.shafii
 qawl:zakat.b281tabyin.tariqat_damm_qima_ajza.hanafi
 qawl:zakat.b281tabyin.tariqat_damm_qima_ajza.other
+qawl:zakat.b281tabyin.tariqat_damm_qima_ajza.other.2
 qawl:zakat.b281tabyin.tasdiq_ada_nafsihi_sawaim.hanafi
 qawl:zakat.b281tabyin.tasdiq_ada_nafsihi_sawaim.shafii
 qawl:zakat.b281tabyin.yamin_arbab_amwal_ashir.hanafi
@@ -15867,6 +15889,7 @@ qawl:zakat.b284tabyin.ushr_mal_mudaraba.hanafi.3
 qawl:zakat.b284tabyin.ushr_mal_mudaraba.hanafi.4
 qawl:zakat.b287tabyin.kanz_remainder_owner.hanafi
 qawl:zakat.b287tabyin.kanz_remainder_owner.hanafi.2
+qawl:zakat.b287tabyin.kanz_remainder_owner.hanafi.3
 qawl:zakat.b287tabyin.kanz_remainder_owner.other
 qawl:zakat.b287tabyin.khums_ma_din.hanafi
 qawl:zakat.b287tabyin.khums_ma_din.shafii
@@ -15898,7 +15921,10 @@ qawl:zakat.b293tabyin.deducting_costs_from_ushr.other
 qawl:zakat.b293tabyin.dhimmi_buys_ushr_land_from_muslim.hanafi
 qawl:zakat.b293tabyin.dhimmi_buys_ushr_land_from_muslim.other
 qawl:zakat.b293tabyin.dhimmi_buys_ushr_land_from_muslim.other.2
+qawl:zakat.b293tabyin.dhimmi_buys_ushr_land_from_muslim.other.3
+qawl:zakat.b293tabyin.dhimmi_buys_ushr_land_from_muslim.other.4
 qawl:zakat.b293tabyin.half_costly_half_free_irrigation.hanafi
+qawl:zakat.b293tabyin.half_costly_half_free_irrigation.hanafi.2
 qawl:zakat.b293tabyin.half_costly_half_free_irrigation.hanbali
 qawl:zakat.b293tabyin.half_costly_half_free_irrigation.maliki
 qawl:zakat.b293tabyin.half_costly_half_free_irrigation.shafii
@@ -15974,6 +16000,7 @@ qawl:zakat.b302tabyin.zakat_to_slave_of_rich_with_debt.other
 qawl:zakat.b305tabyin.asking_with_daily_food.hanafi
 qawl:zakat.b305tabyin.fitr_for_child_claimed_by_two_partners.other
 qawl:zakat.b305tabyin.fitr_for_child_claimed_by_two_partners.other.2
+qawl:zakat.b305tabyin.fitr_for_child_claimed_by_two_partners.other.3
 qawl:zakat.b305tabyin.fitr_for_jointly_owned_slaves.hanafi
 qawl:zakat.b305tabyin.fitr_for_jointly_owned_slaves.other
 qawl:zakat.b305tabyin.fitr_for_jointly_owned_slaves.other.2
@@ -15982,6 +16009,7 @@ qawl:zakat.b305tabyin.fitr_for_slaves_with_exhausting_debt.other
 qawl:zakat.b305tabyin.fitr_for_young_child_with_property.other
 qawl:zakat.b305tabyin.fitr_for_young_child_with_property.other.2
 qawl:zakat.b305tabyin.fitr_who_is_obligated.hanafi
+qawl:zakat.b305tabyin.fitr_who_is_obligated.hanafi.2
 qawl:zakat.b305tabyin.fitr_who_is_obligated.shafii
 qawl:zakat.b305tabyin.ighna_zakat.hanafi
 qawl:zakat.b305tabyin.ighna_zakat.hanafi.2
@@ -15989,8 +16017,10 @@ qawl:zakat.b305tabyin.ighna_zakat.hanafi.3
 qawl:zakat.b305tabyin.ighna_zakat.other
 qawl:zakat.b305tabyin.naql_zakat_to_another_town.hanafi
 qawl:zakat.b305tabyin.naql_zakat_to_another_town.hanafi.2
+qawl:zakat.b305tabyin.naql_zakat_to_another_town.hanafi.3
 qawl:zakat.b305tabyin.place_considered_in_distribution.hanafi
 qawl:zakat.b305tabyin.place_considered_in_distribution.hanafi.2
+qawl:zakat.b305tabyin.place_considered_in_distribution.hanafi.3
 qawl:zakat.b305tabyin.zakat_to_non_rich_ineligible.hanafi
 qawl:zakat.b305tabyin.zakat_to_own_slave.hanafi
 qawl:zakat.b308tabyin.fitra_khiyar_slave.hanafi
