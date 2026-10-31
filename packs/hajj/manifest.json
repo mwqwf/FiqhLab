@@ -4,47 +4,47 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "3b87e88892835388ddaf459d9cf459a4a7dcb1fb01541f9ddcfff423dd8f1626"
+   "sha256": "917260c2d5d88244c700226ee9a5997581f20762aab7b7da4abbb72e78b462e5"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "b074fa6f9812fce99f6e18a7e4ad840fc30710cf63f1431725dc0a3640b9f6b7"
+   "sha256": "b126b7db95c47a67b942eb7828332bd667f6c9bf5c8f0f35057055dc19f46a55"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "db2c083216d05d938985feb2ac00ae6e811cffb52d1ea214d2ab7d6ffd694cfb"
+   "sha256": "e88cc38243a79a87372e8dd11a76b436461082a2920755f9de1242722ec1df26"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "fb9a26361f7f905cba4212b3817866c236fb5b5b2df58f7a30a3513d6109afd2"
+   "sha256": "05d2755bc4e861b160d6012ee1af159afd0ec6d954f474939e2bc078c85617eb"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "8994504d78565dcecba75dce41c59125c5c971b10cab64cdf2803aea90e25eaf"
+   "sha256": "9be0fdd37c28bbd20463fb9a53bf20199f356a4ac87395084b9c78efdffa203d"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "0fb971d5ad1559097c1103176d68be5bbbe14acfd4a7aa9a0bc7af64da6aa381"
+   "sha256": "cd8eb3bab46ed6311341591505e4f56e09c9b53d1385814110622c260c797002"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "cb92549d05adfc8507b7dfc07b0d2920fcc664886423b9c76255a060f138d3ac"
+   "sha256": "c5dd119e3117faa664c125a3f6a01cce2cc54289220aeab06eb54251d0e28bd5"
   }
  ],
  "counts": {
   "Alim": 2,
   "Bab": 5,
-  "Claim": 454,
-  "DecisionTable": 446,
-  "Edge": 32,
-  "Locus": 337,
-  "Masala": 167,
-  "Qawl": 446,
+  "Claim": 463,
+  "DecisionTable": 455,
+  "Edge": 38,
+  "Locus": 344,
+  "Masala": 169,
+  "Qawl": 455,
   "Sabab": 8,
-  "Source": 18,
+  "Source": 19,
   "Term": 120,
-  "Text": 1200,
-  "Variable": 167
+  "Text": 1222,
+  "Variable": 169
  },
  "dev": false,
  "engine_min": 1,
@@ -54,8 +54,8 @@
  "id": "hajj",
  "license_ok": true,
  "same_family_as_arbiter": true,
- "same_family_claims": 446,
- "sha256": "1f4a6659554f6684eced601e839489949e922c14e808d6f047d37a3eeaaf2b34",
+ "same_family_claims": 455,
+ "sha256": "569a3c5a7c0fcca9deaf1431bc92fbcc2c6119bf6fc3628c2da9b07f8bacf48d",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -67,6 +67,7 @@
   "src:al-sharh-al-kabir",
   "src:bidayat-al-mujtahid",
   "src:fath-al-bari",
+  "src:hashiyat-al-adawi",
   "src:hashiyat-al-bajuri-shanshuri",
   "src:ilam-al-muwaqqiin",
   "src:maalim-al-sunan",
@@ -77,9 +78,9 @@
   "src:zad-al-maad"
  ],
  "trust_histogram": {
-  "R1": 900
+  "R1": 918
  },
- "unformulated": 17,
- "value_question_held": 26,
+ "unformulated": 19,
+ "value_question_held": 24,
  "version": 1
 }

@@ -50,6 +50,7 @@ claim:020bead1aca3f34e
 claim:020fd1c182ce2bb7
 claim:022821b23d624fbf
 claim:0230144c4ced8a18
+claim:02318805c77a639d
 claim:023ab0075589cb61
 claim:02759263a364271b
 claim:027b23253691f072
@@ -303,6 +304,7 @@ claim:0f8c383d2a0e384d
 claim:0f9f5920ac5f3257
 claim:0faf9b07d7728f2e
 claim:0fb0e8d0b75074d2
+claim:0fcab9bd49e53113
 claim:0ff8bbced053524a
 claim:1004819a668993cc
 claim:1006b7798b435296
@@ -678,6 +680,7 @@ claim:2330f0c140b249f1
 claim:23326c16de5a1a5b
 claim:23341b61bac0161a
 claim:236bfa0fb3793075
+claim:238b024c4d17cca8
 claim:238f488b92cd4c8d
 claim:23ae8a72adc262e6
 claim:23b2ccb3b2885e4b
@@ -883,6 +886,7 @@ claim:2e51df3babca0d35
 claim:2e53664ccb83c226
 claim:2e59690b4a0b5ce0
 claim:2e5d2187c08d61be
+claim:2e5ebc9118afcb64
 claim:2e67e7524949651c
 claim:2e75bd193e5aa283
 claim:2e77b89b06ff09b9
@@ -938,6 +942,7 @@ claim:3109f856cdd77dd0
 claim:312ccff6f415fe32
 claim:3139fac569005238
 claim:313e036e469eacbb
+claim:313e1af616300e77
 claim:313e999dad1bc801
 claim:31451d3c39663580
 claim:314f8c43a0b311f5
@@ -1254,9 +1259,11 @@ claim:4071656419fa6ab4
 claim:4081fe26399e91db
 claim:408d15f9a10bfa24
 claim:408edb5bf660d598
+claim:40a2bb5b43763a66
 claim:40a759f9c0f72b8d
 claim:40be7d17de5c1e28
 claim:40cac23fd536fe6a
+claim:40d244243f0b5140
 claim:40d3baac7af5a104
 claim:41049967f8fb19bc
 claim:411b906604977abb
@@ -1467,6 +1474,7 @@ claim:4bac7b39747dad85
 claim:4bb287d459c0ad91
 claim:4bb35ee64a375f63
 claim:4bcfc9272961aa0c
+claim:4bdb0b8b09b9f7f0
 claim:4bdb808b2af570d8
 claim:4be27c33e7b2e15b
 claim:4beae1d5c5de76b3
@@ -1513,6 +1521,7 @@ claim:4db5e3a25c614793
 claim:4dbf5106504c7f3c
 claim:4dcedd08af9b8254
 claim:4dde02a11d6d8409
+claim:4df0ebf0cfd3de4d
 claim:4df25b7c165ababc
 claim:4df2ecf0ac708961
 claim:4e01372626b6a51e
@@ -1637,6 +1646,7 @@ claim:53add0f04b32b0a6
 claim:53bdad208385de79
 claim:53d46c2fa97d562d
 claim:54101f7a57b2b465
+claim:5412967ce41dee43
 claim:5415b219d6cace6d
 claim:542103fb1117a53d
 claim:5423976174f11959
@@ -2136,6 +2146,7 @@ claim:6ce33ce15d7712e3
 claim:6ce85337c58411e7
 claim:6ce8a692e62666f9
 claim:6cee049a700de0a0
+claim:6cf5b7bd8cf89bc7
 claim:6cfd2fa064ab9919
 claim:6d10eb76927ca6a9
 claim:6d24ccce7a121f55
@@ -2327,6 +2338,7 @@ claim:770647c42319d3ef
 claim:772976c26a75918f
 claim:772f061901585dcc
 claim:773849a48278181c
+claim:773a2ea632cf1adf
 claim:773a55ff9919f0da
 claim:773f60e3363ae4c7
 claim:774abdb6abc297e0
@@ -2487,6 +2499,7 @@ claim:7ec5ebff42f24da0
 claim:7eca07689008ced6
 claim:7ecac8e41a7867fc
 claim:7ecc41e6214a0057
+claim:7edcc0b928c042a0
 claim:7f29c585be3ff0dc
 claim:7f2e43e5f61c34c9
 claim:7f3daf3f0ef67ff8
@@ -2542,6 +2555,7 @@ claim:8224ff9027e600fd
 claim:823c8f3f18cca1a6
 claim:823f32bc79df1bbb
 claim:82435bdfc0707014
+claim:8251920374d2a708
 claim:82599f187dc7a26e
 claim:8264b5e886106af3
 claim:826560e969b21899
@@ -2772,6 +2786,7 @@ claim:8e086d5b419306ce
 claim:8e0c8cedd9def654
 claim:8e10716ce659f4d7
 claim:8e17af905df1dced
+claim:8e17bc2c99f3c233
 claim:8e23d81ffa2755e3
 claim:8e2dd41f72b4022f
 claim:8e4e739fdcb22bdd
@@ -2801,6 +2816,7 @@ claim:8f695d52ea330871
 claim:8f7d3a6bc191e441
 claim:8f9098c5fa180ab5
 claim:8fb3275a98819cf6
+claim:8fb5337f05335dd6
 claim:8fbe7fa908ca432e
 claim:8fc19cdf40a5a84d
 claim:8fcd64e919eca266
@@ -2907,6 +2923,7 @@ claim:952a133dfb22ef44
 claim:953f98d6150e1d6b
 claim:9549bf9a0b01b3f0
 claim:956d4cbab2778867
+claim:9572461d1e581159
 claim:957dd33edae898f6
 claim:958dfdcbdb26a794
 claim:959e5343f2645187
@@ -3174,6 +3191,7 @@ claim:a21d683741c554c0
 claim:a22b3c6ff95294b4
 claim:a23399c37c7fb1f9
 claim:a2518f83b99a5936
+claim:a25888aefd6d9d58
 claim:a2636a39450badcb
 claim:a2664f5c7b00ba28
 claim:a26802e0497835a2
@@ -3260,6 +3278,7 @@ claim:a68686886a84b0b3
 claim:a6ad064ac201799d
 claim:a6b042df8a4b8276
 claim:a6c6d8b759821887
+claim:a6d3cccf41f592a2
 claim:a6d640604a0785c0
 claim:a6db03370fe5b926
 claim:a6ed9bb1dabecd0d
@@ -3425,6 +3444,7 @@ claim:aebf705a43930d5c
 claim:aed61577760e67f0
 claim:aedcd942d8dc41a7
 claim:aee3093dd61247c5
+claim:aeff2f2f12799c1f
 claim:af0785a373fdbc51
 claim:af0c2bb518219f88
 claim:af0cf9a5f5e7dc73
@@ -3555,6 +3575,7 @@ claim:b470f642283d6963
 claim:b4773490a53780ab
 claim:b492be03e77e34a4
 claim:b4bd2a62b2759c75
+claim:b4c4513e273b9029
 claim:b4ca29de40dc2853
 claim:b4ca533523259dac
 claim:b4cb8e83b5dc7f14
@@ -3572,6 +3593,7 @@ claim:b5639b4f10f29f4a
 claim:b576da3577596ae7
 claim:b587e1a3ca0576bd
 claim:b58b9a2285f36b70
+claim:b59f3b7599fed2ef
 claim:b5a1ce138098e066
 claim:b5b7d1b96fe71dd1
 claim:b5b941a6b687f268
@@ -3591,6 +3613,7 @@ claim:b66e85260da064de
 claim:b66f87e4c994ebb3
 claim:b67b8bc2fac969a7
 claim:b682a95b55a35224
+claim:b68a7e7b8d6b1e55
 claim:b6b8c696ce487521
 claim:b6d37ed534e810c9
 claim:b6f1b29802215965
@@ -3869,6 +3892,7 @@ claim:c2ea861bbda780bc
 claim:c3022edcf3507ee7
 claim:c30533d64d12b6da
 claim:c306585bfd2f9a0c
+claim:c3118b6e14818fe2
 claim:c343df1193fb9aac
 claim:c34dfce4fdd81106
 claim:c35d7595d3b9227f
@@ -4066,6 +4090,7 @@ claim:cc268c4086c37066
 claim:cc3ed80f2f3613bf
 claim:cc40adeb9c59549c
 claim:cc464285f954ed1f
+claim:cc55964138cae6f8
 claim:cc74242032466b9a
 claim:cc797e3915cf310d
 claim:cc88b18775151243
@@ -4087,6 +4112,7 @@ claim:cd22db5aefedbf35
 claim:cd30444d85036fb4
 claim:cd4bf509fd2f32f9
 claim:cd51dffa3b8bee2a
+claim:cd5e0987025cd50f
 claim:cd6123b21542ff81
 claim:cd76e3d394cc9919
 claim:cd825d214c72dde6
@@ -4139,6 +4165,7 @@ claim:cfc79860e9f47e20
 claim:cfc8a7ef025dbd87
 claim:cfd8268043252c8e
 claim:cffa1dad1f679d9e
+claim:d0016e415c1d120a
 claim:d002ee95c6c5b7e1
 claim:d02311346ccbe55b
 claim:d0270b53b180f9c8
@@ -4220,6 +4247,7 @@ claim:d3b398c7a9b945dd
 claim:d3bdeaed618d3041
 claim:d3d9232b3c6ecdbc
 claim:d3d97de1ff365aea
+claim:d3f39937dce9eaf7
 claim:d3f55c728abe1234
 claim:d40e273e845b4865
 claim:d41611d9cba25258
@@ -4506,6 +4534,7 @@ claim:e2c55882597b6646
 claim:e2cfbac129655fd6
 claim:e2dde3c5257094d0
 claim:e2de991b2fc1b003
+claim:e2e426131a2dd6d2
 claim:e2f47fd686901167
 claim:e2faf766ee7cee6a
 claim:e2fb00e0549b6c4f
@@ -4753,6 +4782,7 @@ claim:eedde5d9a6917626
 claim:eee5a3ebf928aa40
 claim:eef0edf24ab2b120
 claim:ef1697e5c41e6d74
+claim:ef1da62390ab2dc9
 claim:ef21c3f6cbc615b7
 claim:ef2b9cc36b4e35c7
 claim:ef300553777a9f81
@@ -4773,6 +4803,7 @@ claim:efac5a35e5fe7e10
 claim:efaca58894113d3e
 claim:efba326b2a0562e5
 claim:efbbaa0eebebc686
+claim:efc8c71c71e42b03
 claim:efd56938457f05dc
 claim:efe095537856b105
 claim:efe5e05aa4381b68
@@ -4888,6 +4919,7 @@ claim:f60808afd449166f
 claim:f60ef92b85696872
 claim:f619e72f87e2fcaf
 claim:f6275737e4209ad7
+claim:f637b048d4bbb9df
 claim:f6493db6d699a2fb
 claim:f658c395060474e3
 claim:f65bddb8c6c2e689
@@ -5417,6 +5449,7 @@ loc:09191b1ee1230eef
 loc:09300f40e99cb714
 loc:09839e123e732fc2
 loc:09a70b2693470fe2
+loc:09adb011fb89692b
 loc:09b1e1d8940d2f7b
 loc:09b495b400429dfd
 loc:09c7c5da26db4119
@@ -5453,6 +5486,7 @@ loc:0bed02aaac7c8aba
 loc:0bfef543ed9af0fa
 loc:0c041d52316a7779
 loc:0c12899cf0c517b5
+loc:0c2feb72a59c426d
 loc:0c3cecfb27448149
 loc:0c476bbf58b55ed8
 loc:0c56890409289e6a
@@ -5538,6 +5572,7 @@ loc:1211fdd7099622b9
 loc:122713fca43c67c5
 loc:123075ee5c2a21fd
 loc:1230bbd13049c236
+loc:1232ca14d8e8e705
 loc:1270ace5cca9a747
 loc:127f4012d064ec89
 loc:129e34ac92d5acff
@@ -5750,6 +5785,7 @@ loc:20dec15ae1266599
 loc:211e1e625916c882
 loc:211fdbfdde0cc224
 loc:214efd89c153368b
+loc:2152582d9102c18f
 loc:217df6cfb0d705a3
 loc:217e20333f912310
 loc:2192f839e68fc24b
@@ -5857,6 +5893,7 @@ loc:29844d4937abb8d6
 loc:298527e8fd1e883d
 loc:2989bbabfcd712a1
 loc:29ab1e92c6f2497f
+loc:29e52697a5185334
 loc:2a12c39761f2b56b
 loc:2a1a6f5ca7534313
 loc:2a21dc46b85d9034
@@ -6055,6 +6092,7 @@ loc:37ed964123b3df58
 loc:38010742785eacfb
 loc:3807b48847c96962
 loc:3808e9a422c8bef0
+loc:380ecc33fdd2d8f1
 loc:3849d3da5528ad9e
 loc:384dd67969acaf7d
 loc:38928b3b1f956f87
@@ -6291,6 +6329,7 @@ loc:49288cde54551019
 loc:492e1fc501ff0d69
 loc:493698016c936040
 loc:4936f99db595f93b
+loc:493b16c5d429109f
 loc:495e74febce5814e
 loc:496a9b09e6c9c3cd
 loc:496c0b8e32a6deee
@@ -6333,6 +6372,7 @@ loc:4be508225ff3b321
 loc:4c0374490feb4fa6
 loc:4c0894da119e205f
 loc:4c2e3ed8991ab808
+loc:4c47cce31972159e
 loc:4c4e1299681486cc
 loc:4c5637e00b6cd673
 loc:4c5da053a8697859
@@ -6426,6 +6466,7 @@ loc:51b7f427ebd6837d
 loc:51d3973c573e39c5
 loc:52021c71e77ccbe0
 loc:520d49a9fb77e988
+loc:5215b24a744eb78d
 loc:5224d745e36119c1
 loc:523dd2cd7291a2d0
 loc:525718173cfb59d9
@@ -6636,6 +6677,7 @@ loc:613a84bb460fb0b2
 loc:6146894425d67c04
 loc:6159f69342ac8898
 loc:61633741e96b7cb4
+loc:6170731c25390d33
 loc:6188578eb7f842c2
 loc:61c6c2f47e87e4ae
 loc:61ce68fcaca7c575
@@ -6895,6 +6937,7 @@ loc:735db109e399a1b2
 loc:73727659ef913049
 loc:738f85d47e8b39a2
 loc:73a97546adf22ab7
+loc:73ab08fdb8a4d592
 loc:73cab4bc941e3525
 loc:73cf033ed3a45df9
 loc:73e9acce592eaeb9
@@ -6958,6 +7001,7 @@ loc:76f43a72c3de1639
 loc:76f75aa0bf651ec1
 loc:76fb714dfffc5830
 loc:76fbb49501bfe8aa
+loc:76fd703fb6ff86d7
 loc:7703c8bad01ec1b7
 loc:7704f1d5189ddcf0
 loc:77074e787e9bf557
@@ -6997,6 +7041,7 @@ loc:79071f0016952558
 loc:79111d9a881d6acf
 loc:792602541361c260
 loc:79341d1366d4c1a9
+loc:795bd32a4a51f2f1
 loc:796589e56f993837
 loc:7965a0c2ee12f348
 loc:797a863b6368d708
@@ -7970,6 +8015,7 @@ loc:be71dc06885781fd
 loc:be799acf1f06fb9b
 loc:be7dc01144c1b786
 loc:beabd047ddcacf57
+loc:bec05950a2dac746
 loc:becafb937aaf38b3
 loc:bee7cecde894e4a2
 loc:bee86a30d5c0ef5b
@@ -8501,6 +8547,7 @@ loc:e2c1d867b4dc2ced
 loc:e2d02f3853e146f9
 loc:e2d164c2cd1420b2
 loc:e30390c1f11bb0df
+loc:e308935a729284b1
 loc:e32685c9fc24b437
 loc:e33a316dd41750e1
 loc:e34b6a96be411ea8
@@ -8548,6 +8595,7 @@ loc:e63dd3c7c6b47266
 loc:e64773f5809e5089
 loc:e647aaa01a543cbd
 loc:e662bfbbb704f498
+loc:e6787be421285cfc
 loc:e6874652bb006653
 loc:e68a58d3de4ac8a0
 loc:e6b86809205af861
@@ -12314,6 +12362,8 @@ qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.maliki
 qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.other
 qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.shafii
 qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.shafii.2
+qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.shafii.3
+qawl:hajj.b263hajj.khuffayn_cut_with_nalayn.shafii.4
 qawl:hajj.b263hajj.khuffayn_no_nalayn.hanbali
 qawl:hajj.b263hajj.khuffayn_no_nalayn.hanbali.2
 qawl:hajj.b263hajj.khuffayn_no_nalayn.other
@@ -12411,6 +12461,7 @@ qawl:hajj.b269hajj.who_is_mutamatti_umra_months.maliki
 qawl:hajj.b269hajj.who_is_mutamatti_umra_months.other
 qawl:hajj.b269hajj.who_is_mutamatti_umra_months.other.2
 qawl:hajj.b269hajj.who_is_mutamatti_umra_months.shafii
+qawl:hajj.b269hajj.who_is_mutamatti_umra_months.shafii.2
 qawl:hajj.b271hajj.afdal_nusuk.hanbali
 qawl:hajj.b271hajj.afdal_nusuk.hanbali.2
 qawl:hajj.b271hajj.afdal_nusuk.other
@@ -12443,10 +12494,16 @@ qawl:hajj.b273hajj.makki_umra_no_hill.other
 qawl:hajj.b273hajj.makki_umra_no_hill.other.2
 qawl:hajj.b273hajj.makki_umra_no_hill.other.3
 qawl:hajj.b273hajj.ramal_ruling.hanafi
+qawl:hajj.b273hajj.ramal_ruling.hanafi.2
 qawl:hajj.b273hajj.ramal_ruling.hanbali
+qawl:hajj.b273hajj.ramal_ruling.hanbali.2
+qawl:hajj.b273hajj.ramal_ruling.maliki
+qawl:hajj.b273hajj.ramal_ruling.maliki.2
 qawl:hajj.b273hajj.ramal_ruling.other
 qawl:hajj.b273hajj.ramal_ruling.other.2
+qawl:hajj.b273hajj.ramal_ruling.other.3
 qawl:hajj.b273hajj.ramal_ruling.shafii
+qawl:hajj.b273hajj.ramal_ruling.shafii.2
 qawl:hajj.b273hajj.talbiya_cutoff_hajj.other
 qawl:hajj.b273hajj.talbiya_cutoff_hajj.other.2
 qawl:hajj.b273hajj.talbiya_cutoff_hajj.other.3
@@ -12749,7 +12806,9 @@ qawl:hajj.b297hajj.finding_hady_during_fast.hanafi
 qawl:hajj.b297hajj.finding_hady_during_fast.hanafi.2
 qawl:hajj.b297hajj.finding_hady_during_fast.maliki
 qawl:hajj.b297hajj.halq_is_nusuk.hanafi
+qawl:hajj.b297hajj.halq_is_nusuk.hanafi.2
 qawl:hajj.b297hajj.halq_is_nusuk.maliki
+qawl:hajj.b297hajj.halq_is_nusuk.maliki.2
 qawl:hajj.b297hajj.nusuk_dam_place_recipients.maliki
 qawl:hajj.b297hajj.nusuk_dam_place_recipients.shafii
 qawl:hajj.b297hajj.seven_days_fast_place.maliki
@@ -12860,6 +12919,7 @@ qawl:hajj.b305hajj.hady_broken_down_eating.other
 qawl:hajj.b305hajj.hady_broken_down_eating.zahiri
 qawl:hajj.b305hajj.hady_nahr_place.hanafi
 qawl:hajj.b305hajj.hady_nahr_place.maliki
+qawl:hajj.b305hajj.hady_nahr_place.maliki.2
 qawl:hajj.b305hajj.hady_nahr_place.other
 qawl:hajj.b305hajj.hady_nahr_place.shafii
 qawl:hajj.b305hajj.hady_nahr_time.hanafi
@@ -14365,8 +14425,17 @@ qawl:sawm.b195siyam.waqt_ruya_hilal.maliki
 qawl:sawm.b195siyam.waqt_ruya_hilal.other
 qawl:sawm.b195siyam.waqt_ruya_hilal.shafii
 qawl:sawm.b195siyam.wujub_siyam_ramadan.other
+qawl:sawm.b197siyam.hilal_seen_daytime.hanafi
+qawl:sawm.b197siyam.hilal_seen_daytime.hanafi.2
+qawl:sawm.b197siyam.hilal_seen_daytime.hanafi.3
+qawl:sawm.b197siyam.hilal_seen_daytime.maliki
+qawl:sawm.b197siyam.hilal_seen_daytime.maliki.2
+qawl:sawm.b197siyam.hilal_seen_daytime.maliki.3
 qawl:sawm.b197siyam.hilal_seen_daytime.other
 qawl:sawm.b197siyam.hilal_seen_daytime.other.2
+qawl:sawm.b197siyam.hilal_seen_daytime.other.3
+qawl:sawm.b197siyam.hilal_seen_daytime.other.4
+qawl:sawm.b197siyam.hilal_seen_daytime.shafii
 qawl:sawm.b197siyam.kaffara_sole_sighter_broke_fast.hanafi
 qawl:sawm.b197siyam.kaffara_sole_sighter_broke_fast.maliki
 qawl:sawm.b197siyam.sole_sighter_fast_ramadan.other
@@ -14508,6 +14577,8 @@ qawl:sawm.b207siyam.takhir_qada_ila_ramadan_akhar.shafii
 qawl:sawm.b207siyam.tatabu_qada_ramadan.other
 qawl:sawm.b207siyam.tatabu_qada_ramadan.other.2
 qawl:sawm.b207siyam.tatabu_qada_ramadan.other.3
+qawl:sawm.b207siyam.tatabu_qada_ramadan.other.4
+qawl:sawm.b207siyam.tatabu_qada_ramadan.other.5
 qawl:sawm.b209siyam.deliberate_intercourse_in_ramadan.other
 qawl:sawm.b209siyam.elderly_feeding_expiation.hanafi
 qawl:sawm.b209siyam.elderly_feeding_expiation.maliki
@@ -14621,11 +14692,16 @@ qawl:sawm.b220itikaf.itikaf_hukm.other
 qawl:sawm.b220itikaf.itikaf_hukm.other.2
 qawl:sawm.b220itikaf.itikaf_hukm.other.3
 qawl:sawm.b220itikaf.itikaf_min_duration.hanafi
+qawl:sawm.b220itikaf.itikaf_min_duration.hanafi.2
 qawl:sawm.b220itikaf.itikaf_min_duration.maliki
 qawl:sawm.b220itikaf.itikaf_min_duration.maliki.2
 qawl:sawm.b220itikaf.itikaf_min_duration.maliki.3
+qawl:sawm.b220itikaf.itikaf_min_duration.maliki.4
+qawl:sawm.b220itikaf.itikaf_min_duration.maliki.5
+qawl:sawm.b220itikaf.itikaf_min_duration.maliki.6
 qawl:sawm.b220itikaf.itikaf_min_duration.other
 qawl:sawm.b220itikaf.itikaf_min_duration.shafii
+qawl:sawm.b220itikaf.itikaf_min_duration.shafii.2
 qawl:sawm.b220itikaf.itikaf_mosque_required.other
 qawl:sawm.b220itikaf.itikaf_mosque_required.other.2
 qawl:sawm.b220itikaf.itikaf_mosque_type.hanafi
@@ -14676,6 +14752,9 @@ qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.maliki
 qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.shafii
 qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.shafii.2
 qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.shafii.3
+qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.shafii.4
+qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.shafii.5
+qawl:sawm.b222itikaf.itikaf_mubashara_dun_jima.shafii.6
 qawl:sawm.b224itikaf.itikaf_enter_other_house.hanafi
 qawl:sawm.b224itikaf.itikaf_enter_other_house.maliki
 qawl:sawm.b224itikaf.itikaf_enter_other_house.other

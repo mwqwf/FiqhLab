@@ -2313,6 +2313,9 @@ def main(argv: list[str]) -> int:
             have = {(x["archive"], x["leaf"]) for x in need}
             need += [x for x in leaves_needed(args[0], pool=held_pool(args[0]))
                      if (x["archive"], x["leaf"]) not in have]
+            # D-274: وعيّنةُ شاهد الترقيم بالصورة لكتب دلائل في الباب (جزءٌ لم يُقَس نصُّه) — للجلب وحده
+            from .dalail_store import witness_leaves
+            need += witness_leaves(args[0])
         fetch_leaves(args[0], int(opts.get("--workers", WORKERS)), int(opts.get("--timeout", 60)),
                      float(opts.get("--deadline", 600)), need=need)
     elif cmd in ("run", "report"):

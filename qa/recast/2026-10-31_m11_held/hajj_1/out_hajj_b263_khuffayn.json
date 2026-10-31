@@ -1,0 +1,14 @@
+{
+ "masala": "masala:hajj.b263hajj.khuffayn_cut_with_nalayn",
+ "add": true,
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code، لا نموذجُ استخراجٍ خارجيّ؛ والقولُ R0 حتى يُحكَّم بورقةٍ عمياء",
+ "source": "src:bidayat-al-mujtahid",
+ "kitab": "كتاب الحج",
+ "page": 264,
+ "why": "D-272: «فقال مالك عليه الفدية وبه قال أبو ثور وقال أبو حنيفة لا فدية عليه والقولان عن الشافعي» (البداية ص264) — للشافعي القولان كلاهما؛ يُكتب أوّلهما هنا (الفدية) ويُوسم قولاً (‏`rank: qawl`)، ثم الآخرُ (لا فدية) في جولةٍ ثانية بعد الوسم، فلا يلتبسان بحكمين متناقضين بلا وسم",
+ "aqwal": [
+  {"who": "الشافعي في أحد قوليه", "madhhab": "shafii", "hukm": "THABIT",
+   "conditions": {"all": [{"var": "has_nalayn", "op": "eq", "value": true}, {"var": "wore_cut_khuffayn", "op": "eq", "value": true}]},
+   "excerpt": "فقال مالك عليه الفدية وبه قال أبو ثور وقال أبو حنيفة لا فدية عليه والقولان عن الشافعي"}
+ ]
+}
