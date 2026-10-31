@@ -19,11 +19,19 @@
 
 ⛔ **لا حكمَ هنا:** الموضعُ قرينةُ مكانٍ لا حكم؛ وكتبُ التخريج تحكم على **طريقٍ** بعينه (حديثُ ابن عباس ضعيف،
 وحديثُ عمرو بن شعيب غيرُه)، فمطابقةُ الطريق الذي ساقه المؤلف بالطريق المحكوم عليه حكمٌ يحتاج لجنةً عمياء
-بمزوّرات (MH.3.b)، ونقلُ عبارة الحكم إلى الحزمة ينتظر قرارَ المالك في شحن لفظ الشاملة (DS-006 · P-018 §٤).
+بمزوّرات (MH.3.b)، ونقلُ عبارة الحكم إلى الحزمة (MH.4) بشروط D-277 §٤: كتابٌ متقدّمٌ في الملك العامّ، والعزوُ
+بالجزء والصفحة، واللفظُ حرفيّاً، ولا شيءَ من تحقيقٍ أو تعليقٍ معاصر.
+
+**MH.3.b (D-277):** الوكيلُ يقرأ صفحةَ الموضع (`get_pages`) ويحفظ مقطعَها الحرفيّ خارج المستودع؛ و`export` يبني
+ورقةً عمياء (جملةُ المؤلف + المقطع) بمزوّراتٍ ثلاثة الأنواع (قريبُ اللفظ `near`، طريقٌ آخر `route`، ومقطعُ حديثٍ آخر
+دوّار `rotate`)؛ وثلاثةُ حكّامٍ `claude -p` مستقلّون؛ و`apply` لا يقبل إلا إجماعاً من حكّامٍ اجتازوا المعايرة، وعبارةَ
+حكمٍ واحدةً موجودةً حرفاً في المقطع، فتُكتب في `qa/takhrij/verdicts.jsonl` (داخليّ، لا يُشحن).
 
 تشغيل:
   python -m fiqhlab_factory.takhrij targets [--out PATH]
   python -m fiqhlab_factory.takhrij locate <raw.json…> [--out PATH]
+  python -m fiqhlab_factory.takhrij export --passages P.jsonl --out DIR --key KEY.json [--seed N] [--date D]
+  python -m fiqhlab_factory.takhrij apply --dir DIR --key KEY.json [--out PATH]
 """
 from __future__ import annotations
 
@@ -37,6 +45,7 @@ from .claims import ROOT, load
 OUT_DIR = ROOT / "qa" / "takhrij"
 TARGETS = OUT_DIR / "targets.jsonl"
 LOCATORS = OUT_DIR / "locators.jsonl"
+VERDICTS = OUT_DIR / "verdicts.jsonl"     # MH.3.b: حكمُ كتاب التخريج على الحديث — داخليٌّ (D-277)
 QUERY_WORDS = 5        # خمسُ كلماتٍ تميّز المتنَ ولا تتجاوز قصَّ المؤلف له
 MIN_QUERY_WORDS = 3    # «في البحر» و«وقد سيل» لا تميّز حديثاً
 DEATH_MAX = 1000       # التخريجُ المتقدّم (D-132 §٤)
@@ -130,10 +139,170 @@ def _read(path: Path) -> list[dict]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
+# ───────────────────────── MH.3.b: الورقةُ العمياء (D-277) ─────────────────────────
+MATCHES = ("same", "other_route", "other_hadith", "unclear")
+SPEAKERS = ("author", "quoted", "none")
+CALIBRATION_MIN = 0.85      # كلُّ حَكَمٍ يكشف المزوّرات بهذه النسبة على الأقلّ وإلا سقطت أحكامُه كلُّها
+ROTATE = 3                  # المزوّرُ الدوّار: مقطعُ البند i مع جملة مؤلّف البند i+3
+
+SHEET_BRIEF = """# تعليمات الحَكَم الأعمى — ورقة «موضع الحديث في كتب التخريج» ({date})
+
+أنت حَكَمٌ مستقلّ. في `sheet.json` بنود. في كلّ بند:
+- `author_sentence`: جملةٌ من كتاب فقهٍ ساق فيها المؤلّفُ حديثاً دليلاً (بلفظه كما في الطبعة، وقد يكون فيها خطأ قراءةٍ آليّة).
+- `passage`: مقطعٌ حرفيٌّ من كتاب تخريجٍ متقدّم (`book`، لـ`book_author`)، من متن الكتاب لا من حاشية محقّقه.
+
+أجب لكلّ بند بثلاثة أشياء، من النصّين وحدهما بلا معرفةٍ من خارجهما:
+1. `match`: هل المقطعُ يتكلّم على **الحديث نفسه** الذي ساقه المؤلّف؟
+   - `same`: الحديثُ نفسه (ولفظُه قد يختلف يسيراً)؛ وإن سمّى المؤلّفُ صحابيّاً أو راوياً فالمقطعُ على طريقه هو أو لا يعيّن طريقاً.
+   - `other_route`: المتنُ نفسه أو قريبٌ منه، لكنّ المقطع على طريقٍ أو صحابيٍّ غير الذي سمّاه المؤلّف، أو هو موقوفٌ والمؤلّفُ ساقه مرفوعاً.
+   - `other_hadith`: حديثٌ آخر (ولو قارب لفظُه أو معناه).
+   - `unclear`: لا يُقطع من النصّين.
+2. `verdict`: إن كان في المقطع حكمٌ على **هذا** الحديث أو طريقه (تصحيحٌ، تضعيف، «متّفق عليه»، «إسناده على شرط مسلم»، «فيه فلان وهو ضعيف»، «منقطع»…) فانسخ عبارةَ الحكم **حرفيّاً من المقطع** بلا زيادةٍ ولا نقصٍ ولا تشكيلٍ مُضاف؛ وإلا فاتركها فارغة `""`. لا تكتب حكماً من عندك أبداً.
+3. `speaker`: قائلُ الحكم: `author` (مؤلّفُ كتاب التخريج نفسه) · `quoted` (ينقله عن غيره: «قال الترمذي…») · `none` (لا حكم).
+   وإن كان `quoted` فاكتب في `quoted_from` اسمَ المنقول عنه كما في المقطع.
+
+اكتب الجواب في `judge.json` قائمةً بهذا الشكل فقط:
+[{{"id": "t01", "match": "same", "verdict": "", "speaker": "none", "quoted_from": ""}}, …]
+لا تقرأ ملفّاً غير `sheet.json`، ولا تخمّن، ولا تترك بنداً.
+"""
+
+
+def _passages(path: Path) -> list[dict]:
+    rows = _read(path)
+    for r in rows:
+        if not r.get("dalil_id") or not r.get("ref") or not r.get("passage"):
+            raise SystemExit(f"✗ مقطعٌ ناقص: {r}")
+    return rows
+
+
+def _author_sentences(claims_dir: Path | None = None) -> dict[str, dict]:
+    """جملةُ المؤلّف (موضعُ الدليل) ومصدرُها وصفحتُها لكلّ حديثٍ مقبول."""
+    root = claims_dir or ROOT / "claims"
+    out = {}
+    for pack_dir in sorted(p for p in root.iterdir() if p.is_dir() and p.name != "common"):
+        c = load(pack_dir)
+        for d in c.of("Dalil"):
+            loc = c.entities.get(d.get("text_locus", ""))
+            if d.get("kind") == "hadith" and loc:
+                src = c.entities.get(loc["source_id"], {})
+                out[d["id"]] = {"sentence": loc["excerpt"], "source": src.get("title", loc["source_id"]),
+                                "page": loc.get("page")}
+    return out
+
+
+def export_sheet(passages: Path, out: Path, key_path: Path, *, seed: int = 277, date: str = "") -> dict:
+    """ورقةٌ عمياء: المقاطعُ الحقيقيّة، ومزوّراتٌ ثلاثة الأنواع، مخلوطةً بترتيبٍ حتميّ من البذرة."""
+    import random
+    rows = _passages(passages)
+    authors = _author_sentences()
+    locs = {(l["dalil_id"], l["ref"]): l for l in _read(LOCATORS)}
+    items, key = [], {}
+    real = [r for r in rows if not r.get("decoy")]
+    for r in rows:
+        loc = locs.get((r["dalil_id"], r["ref"]))
+        if r.get("decoy") not in (None, "near", "route"):
+            raise SystemExit(f"✗ نوعُ مزوّرٍ مجهول: {r['decoy']}")
+        if not r.get("decoy") and not loc:
+            raise SystemExit(f"✗ مقطعٌ لموضعٍ ليس في الفهرس: {r['dalil_id']} {r['ref']}")
+        items.append((r["dalil_id"], r, r.get("decoy")))
+    # المزوّرُ الدوّار: جملةُ مؤلّفٍ مع مقطع حديثٍ آخر (حتميّ: بالترتيب والإزاحة)
+    real_sorted = sorted(real, key=lambda r: r["dalil_id"])
+    for i, r in enumerate(real_sorted[:max(1, len(real_sorted) // 4)]):
+        other = real_sorted[(i + ROTATE) % len(real_sorted)]
+        if other["dalil_id"] != r["dalil_id"]:
+            items.append((r["dalil_id"], other, "rotate"))
+    rng = random.Random(seed)
+    rng.shuffle(items)
+    sheet = []
+    for n, (did, r, forged) in enumerate(items, 1):
+        a = authors.get(did)
+        if not a:
+            raise SystemExit(f"✗ لا جملةَ مؤلّفٍ لـ{did}")
+        _, b, p = r["ref"].split(":")
+        meta = locs.get((r["dalil_id"], r["ref"])) or {}
+        tid = f"t{n:02d}"
+        sheet.append({"id": tid, "author_sentence": a["sentence"], "author_book": a["source"],
+                      "author_page": a["page"], "passage": r["passage"],
+                      "book": meta.get("book") or r.get("book", ""), "book_author": meta.get("author") or r.get("author", ""),
+                      "part": meta.get("part"), "page": meta.get("page")})
+        key[tid] = {"dalil_id": did, "ref": r["ref"], "forged": forged,
+                    "expect": None if not forged else ("other_route" if forged == "route" else "other_hadith"),
+                    "passage": r["passage"]}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "sheet.json").write_text(json.dumps(sheet, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "BRIEF.md").write_text(SHEET_BRIEF.format(date=date or "—"), encoding="utf-8")
+    key_path.write_text(json.dumps(key, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+    return {"items": len(sheet), "forged": sum(1 for k in key.values() if k["forged"])}
+
+
+def apply_sheet(sheet_dir: Path, key_path: Path) -> tuple[list[dict], dict]:
+    """أحكامُ الحكّام ⇐ (أحكامٌ مقبولة، تقرير). ⛔ لا يُقبل إلا إجماعٌ ثلاثيٌّ من حكّامٍ اجتازوا المعايرة،
+    وعبارةُ حكمٍ واحدةٌ بعد التطبيع موجودةٌ حرفاً في المقطع نفسه (لا نصَّ مولَّداً، INV-02)."""
+    key = json.loads(key_path.read_text(encoding="utf-8"))
+    judges = {}
+    for f in sorted(sheet_dir.glob("judge_*.json")):
+        ans = {a["id"]: a for a in json.loads(f.read_text(encoding="utf-8"))}
+        for a in ans.values():
+            if a.get("match") not in MATCHES or a.get("speaker") not in SPEAKERS:
+                raise SystemExit(f"✗ {f.name}: جوابٌ خارج القيم المسموحة: {a}")
+        judges[f.stem.split("_", 1)[1]] = ans
+    if len(judges) != 3:
+        raise SystemExit(f"✗ يلزم ثلاثة حكّام، وُجد {len(judges)}")
+    forged = [t for t, k in key.items() if k["forged"]]
+    calib = {}
+    for j, ans in judges.items():
+        caught = sum(1 for t in forged if ans.get(t, {}).get("match") not in ("same", None))
+        calib[j] = caught / len(forged) if forged else 1.0
+    passed = [j for j, s in calib.items() if s >= CALIBRATION_MIN]
+    report = {"judges": calib, "passed": passed, "accepted": 0, "no_verdict": 0, "queued": 0, "forged": len(forged)}
+    out = []
+    if len(passed) < 3:
+        report["refused"] = "حَكَمٌ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد"
+        return out, report
+    for t, k in sorted(key.items()):
+        if k["forged"]:
+            continue
+        ans = [judges[j][t] for j in passed]
+        matches = {a["match"] for a in ans}
+        verdicts = {normalize(a.get("verdict", "")) for a in ans}
+        speakers = {a["speaker"] for a in ans}
+        row = {"dalil_id": k["dalil_id"], "ref": k["ref"], "matches": sorted(a["match"] for a in ans)}
+        if matches != {"same"}:
+            row["status"] = "queue"
+            report["queued"] += 1
+        elif verdicts == {""}:
+            row["status"] = "same_no_verdict"
+            report["no_verdict"] += 1
+        elif len(verdicts) == 1 and len(speakers) == 1 and next(iter(verdicts)) in normalize(k["passage"]):
+            v = ans[0]["verdict"]
+            row.update(status="accepted", verdict=v, speaker=ans[0]["speaker"],
+                       quoted_from=ans[0].get("quoted_from", ""))
+            report["accepted"] += 1
+        else:
+            row["status"] = "queue"
+            row["why"] = "عبارةُ الحكم أو قائلُه مختلَفٌ فيهما بين الحكّام أو ليست حرفاً في المقطع"
+            report["queued"] += 1
+        out.append(row)
+    return out, report
+
+
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("targets", "locate"):
+    if not argv or argv[0] not in ("targets", "locate", "export", "apply"):
         print(__doc__)
         return 2
+    opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    if argv[0] == "export":
+        r = export_sheet(Path(opts["--passages"]), Path(opts["--out"]), Path(opts["--key"]),
+                         seed=int(opts.get("--seed", 277)), date=opts.get("--date", ""))
+        print(f"✓ ورقةٌ عمياء: {r['items']} بنداً منها {r['forged']} مزوّرة ⇐ {opts['--out']}")
+        return 0
+    if argv[0] == "apply":
+        rows, rep = apply_sheet(Path(opts["--dir"]), Path(opts["--key"]))
+        print(json.dumps(rep, ensure_ascii=False))
+        if rep.get("refused"):
+            return 1
+        _write(rows, Path(opts.get("--out", VERDICTS)))
+        return 0
     out = None
     if "--out" in argv:
         i = argv.index("--out")
