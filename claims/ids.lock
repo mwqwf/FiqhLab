@@ -234,6 +234,7 @@ claim:0ab3181d7b2b999b
 claim:0ab3c77b096b513a
 claim:0afc128c939f3b68
 claim:0b1478f5b5cd7c4a
+claim:0b1909e9a8267f13
 claim:0b22efaafa90410a
 claim:0b29f768a1edcc00
 claim:0b2bb126e3c9ef47
@@ -3539,6 +3540,7 @@ claim:a810ee35a86cde53
 claim:a812411fbd624a49
 claim:a81699878bf23d44
 claim:a81b20508f655d11
+claim:a825e9924390c8ce
 claim:a82aca91b2dbd04b
 claim:a83124f069f27cfb
 claim:a83d8597f3f303a6
@@ -3975,6 +3977,7 @@ claim:baf3c63736f23871
 claim:bb002a02ea7ab05d
 claim:bb01d88aa72600df
 claim:bb044cc9f0331dd4
+claim:bb0a26c3cc66ef32
 claim:bb14b88a27beacea
 claim:bb17c148da1a79cc
 claim:bb21ecb8cb7b0652
@@ -4047,6 +4050,7 @@ claim:be58505a69014476
 claim:be5969dc753fa97b
 claim:be5d187163815170
 claim:be6d03d203eaee9c
+claim:be79663e2d83211a
 claim:be8353bb2e38de2f
 claim:be9b50d147609f32
 claim:bea3084ea677b2d5
@@ -4081,6 +4085,7 @@ claim:bf7cd1d67fe3e391
 claim:bf7ee914c8618a94
 claim:bfab13c428356e22
 claim:bfb99c1f53581dfe
+claim:bfd0e95ec8978813
 claim:bfd2992d082cb157
 claim:bfd586addc2af4d0
 claim:bfe79b1f99795b77
@@ -7049,6 +7054,7 @@ loc:5c03d4608d1c8174
 loc:5c119ce2b7a93c1e
 loc:5c12a4d1a69f3f3d
 loc:5c141e6049323f6a
+loc:5c1c43ed415cb5a6
 loc:5c1d59102399cb8c
 loc:5c1e4100f8e48ad7
 loc:5c30a3187e3841df
@@ -7799,6 +7805,7 @@ loc:8af60e9bbc9e0a23
 loc:8af905e494ff0597
 loc:8b1a1da336b39f72
 loc:8b209ab5c66354e9
+loc:8b2776b49041a0f2
 loc:8b3be1a1f1b095bd
 loc:8b5fc5b43ea13ee3
 loc:8b71e8ff3c78d521
@@ -7846,6 +7853,7 @@ loc:8df167528fb68c78
 loc:8e05312703629ed9
 loc:8e4426e2e6531d01
 loc:8e4c946b34a97fc2
+loc:8e50d49fd4b37885
 loc:8e58435573128019
 loc:8e6cd65095a341bc
 loc:8e761e0d93528dba
@@ -9274,6 +9282,7 @@ loc:ebf12f181459aa68
 loc:ebfb909539fa111e
 loc:ec07a0e51e0e9198
 loc:ec09edafc60e6fa3
+loc:ec117d8a4d839e45
 loc:ec1459bd1565aab3
 loc:ec18f4970dd06022
 loc:ec29122ae68ddbc5
@@ -12520,8 +12529,11 @@ qawl:faraid.b306.dhimmi_estate_without_heir.other
 qawl:faraid.b306.dhimmi_estate_without_heir.other.2
 qawl:faraid.b306.radd_ala_as_hab_al_furud.maliki
 qawl:faraid.b306.radd_ala_as_hab_al_furud.other
+qawl:faraid.b306.tashrik_in_mushtaraka.maliki
 qawl:faraid.b306.tashrik_in_mushtaraka.other
 qawl:faraid.b306.tashrik_in_mushtaraka.other.2
+qawl:faraid.b306.tashrik_in_mushtaraka.other.3
+qawl:faraid.b306.tashrik_in_mushtaraka.other.4
 qawl:faraid.b306taqrir.isqat_akh_li_ab.maliki
 qawl:faraid.b306taqrir.radd_ashab_furud.maliki
 qawl:faraid.b306taqrir.radd_ashab_furud.other
@@ -14926,6 +14938,7 @@ qawl:salah.b76.labth_al_insan_baina_yaday_al_musalli.other.2
 qawl:salah.b76.taghmid_al_ainain_fi_as_salah.hanbali
 qawl:salah.b76.taghmid_al_ainain_fi_as_salah.other
 qawl:salah.b76ikhtiyar.mowdi_dubur_alsalah_fi_aldua.other
+qawl:salah.b76ikhtiyar.mowdi_dubur_alsalah_fi_aldua.other.2
 qawl:salah.b76ikhtiyar.taghmid_al_aynain_fi_alsalah.hanbali
 qawl:salah.b76ikhtiyar.taghmid_al_aynain_fi_alsalah.other
 qawl:salah.b76ikhtiyar.taghmid_al_aynain_fi_alsalah.other.2
