@@ -5,7 +5,7 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "3e95c5cc84e92e708a1d85774180a0cbc7a3c4cd223a6ac6ef28bb6d39d2f8de"
+   "sha256": "0203389fd8ce4fd7cf74c71ae23c8b3a707583249f2cfc09c19eb380f4961ed4"
   },
   {
    "path": "chunks/g.001",
@@ -55,7 +55,7 @@
  "license_ok": true,
  "same_family_as_arbiter": true,
  "same_family_claims": 212,
- "sha256": "f10123be8fed5ecc476a1be0c41305f40703e48230c93a9b17937a80bc554c56",
+ "sha256": "8772d9010f2658808e5b2853b7f0ea42cb2ef3552a095a9b1d0a5d0e3e614a2c",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
