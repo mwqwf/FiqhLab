@@ -1,0 +1,28 @@
+{
+ "qawl": "qawl:zakat.b311tabyin.taqdim_sadaqat_fitr.other",
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code، لا نموذجُ استخراجٍ خارجيّ؛ والقولُ R0 حتى يُحكَّم بورقةٍ عمياء",
+ "aqwal": [
+  {
+   "who": "خلف بن أيوب",
+   "madhhab": "other",
+   "hukm": "JAIZ",
+   "conditions": {
+    "var": "advance_period",
+    "op": "eq",
+    "value": "in_ramadan"
+   },
+   "excerpt": "وَعِنْدَ خَلَفِ بْنِ أَيُّوبَ يَجُوزُ تَعْجِيلُهَا بَعْدَ دُخُولِ رَمَضَانَ لَا قَبْلَهُ"
+  },
+  {
+   "who": "خلف بن أيوب",
+   "madhhab": "other",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "advance_period",
+    "op": "eq",
+    "value": "before_ramadan"
+   },
+   "excerpt": "وَعِنْدَ خَلَفِ بْنِ أَيُّوبَ يَجُوزُ تَعْجِيلُهَا بَعْدَ دُخُولِ رَمَضَانَ لَا قَبْلَهُ"
+  }
+ ]
+}

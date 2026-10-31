@@ -1,0 +1,17 @@
+{
+ "qawl": "qawl:zakat.b293tabyin.time_ushr_becomes_due.hanafi",
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code، لا نموذجُ استخراجٍ خارجيّ؛ والقولُ R0 حتى يُحكَّم بورقةٍ عمياء",
+ "aqwal": [
+  {
+   "who": "أبو حنيفة",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "crop_stage",
+    "op": "eq",
+    "value": "appearance"
+   },
+   "excerpt": "ثُمَّ وَقْتُ وُجُوبِ الْعُشْرِ عِنْدَ ظُهُورِ الثَّمَرِ عِنْدَ أَبِي حَنِيفَةَ"
+  }
+ ]
+}
