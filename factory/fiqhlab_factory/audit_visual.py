@@ -21,7 +21,7 @@
   python -m fiqhlab_factory.audit_visual census <pack> [--dry-run] [--provider <مجلد>] [--refresh-neighbors]   # التعدادُ الشامل (D-141 · D-153)
   python -m fiqhlab_factory.audit_visual census-recheck <pack> [--claims ID,…] [--reason "…"] [--refresh-neighbors] [--restore ID,…] [--open-only] [--dry-run]   # D-152 · D-155
   python -m fiqhlab_factory.audit_visual leaves <pack>                  # الأوراقُ المطلوبة للجلب المسبق
-  python -m fiqhlab_factory.audit_visual fetch-leaves <pack> [--workers 4] [--timeout 60] [--deadline 600]
+  python -m fiqhlab_factory.audit_visual fetch-leaves <pack> [--held] [--workers 4] [--timeout 60] [--deadline 600]
 
 ☁️ **المدقّقُ وكلاءُ الجلسة عبر المزوّد الملفّيّ (D-108):** `FIQHLAB_FILE_PROVIDER=<مجلد>` ثم
 `cycle`، ثم `file_provider export|import` — والتفصيلُ في `docs/FILE_PROVIDER.md`. والصورُ تُقرأ من
@@ -930,6 +930,46 @@ def leaves_needed(pack: str, pool: list[dict] | None = None, leaves: dict | None
                              "claims": 0, "neighbor_of": 0}
             seen[key]["claims" if own else "neighbor_of"] += 1
     return sorted(seen.values(), key=lambda x: (str(x["path"].parent), x["leaf"]))
+
+
+def held_pool(pack: str, base: Path | None = None) -> list[dict]:
+    """دعاوى المسائل **المحجوبة** في الباب (‏`value_question:held` · `camp_lost:held`) ببنود `leaves_needed`.
+
+    المحجوبةُ خارجَ مجتمع التدقيق (D-139)، فلا يجلب `fetch-leaves` أوراقَها؛ وفكُّ حجبها (‏`curate release`)
+    ينتظر التعدادَ البصريّ، والتعدادُ ينتظر الورقة — فهذا البابُ وحده يكسر الدور: يحدّد أوراقَها **للجلب فقط**،
+    ولا يُدخلها مجتمعاً ولا ورقةَ تدقيقٍ ولا حزمة.
+    """
+    from .camps import CAMP_HELD
+    from .claims import load
+    from .curate import HELD
+    root = base or ROOT / "claims"
+    ents: dict = {}
+    types: dict = {}
+    for d in (root / "common", root / pack):
+        if d.exists():
+            c = load(d)
+            for k, e in c.entities.items():
+                ents.setdefault(k, e)
+                types.setdefault(k, c.types.get(k))
+    out = []
+    for k in sorted(ents):
+        q = ents[k]
+        if types.get(k) != "Claim" or q.get("status") not in ("active", "disputed"):
+            continue
+        qawl = ents.get(q.get("subject_ref", ""), {})
+        mas = ents.get(qawl.get("masala_id", ""), {})
+        tags = mas.get("tags") or []
+        if mas.get("bab_id") != f"bab:{pack}" or mas.get("status") == "retired" \
+                or not (HELD in tags or CAMP_HELD in tags):
+            continue
+        loci = [ents[i] for i in q.get("locus_ids", []) if i in ents]
+        loc = loci[0] if loci else {}
+        row = {"claim": q["id"], "holder": qawl.get("holder", ""), "source": loc.get("source_id", ""),
+               "page": loc.get("page"), "excerpt": loc.get("excerpt", "")}
+        if len(loci) == 2:
+            row |= {"page2": loci[1].get("page"), "excerpt2": loci[1].get("excerpt", "")}
+        out.append(row)
+    return out
 
 
 def fetch_leaves(pack: str, workers: int = WORKERS, timeout: int = 60, deadline: float = 600,
@@ -2266,8 +2306,15 @@ def main(argv: list[str]) -> int:
         have = sum(1 for x in need if x["have"])
         print(f"— {len(need)} ورقة مطلوبة لدعاوى {args[0]} النشطة: موجودٌ {have} وناقصٌ {len(need) - have}")
     elif cmd == "fetch-leaves":
+        # ‏`--held`: أوراقُ المسائل المحجوبة أيضاً (انظر `held_pool`) — للجلب وحده
+        need = None
+        if "--held" in args:
+            need = leaves_needed(args[0])
+            have = {(x["archive"], x["leaf"]) for x in need}
+            need += [x for x in leaves_needed(args[0], pool=held_pool(args[0]))
+                     if (x["archive"], x["leaf"]) not in have]
         fetch_leaves(args[0], int(opts.get("--workers", WORKERS)), int(opts.get("--timeout", 60)),
-                     float(opts.get("--deadline", 600)))
+                     float(opts.get("--deadline", 600)), need=need)
     elif cmd in ("run", "report"):
         p = Path(args[0])
         p = p if p.exists() else AUDITS / args[0]
