@@ -572,6 +572,27 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                                     else stringResource(R.string.dalil_takhrij_quoted, bidi(k["book"].toString()), digits(ref, ui.lang), bidi(from), quoted(k["verdict"].toString())),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            // MH.5 (D-284): «مسائل أخرى ساق فيها المؤلفون هذا الحديث» — سطرٌ واحدٌ تحت الدليل يُفتح بلمسة
+                            // (INV-10)، ولا يُرسم إلا إن كان للمتن مسألةٌ أخرى في الرسم. والقائمةُ في Pro (💰 MH)، والمجانيّ
+                            // يرى السطرَ نفسَه فيفتح صفحةَ الاشتراك: الميزةُ لا تُخفى ولا تُعرض زرّاً أصمّ (كتمرين الخطأ)
+                            val did = i.str("dalil_id")
+                            val others = remember(id, did) { data.hadithIndex.otherMasail(data.graph, did, id) }
+                            if (others.isNotEmpty()) {
+                                var openOthers by remember(id, did) { mutableStateOf(false) }
+                                val indexOk = Capabilities.allows(plan, Feature.HADITH_INDEX)
+                                Text(stringResource(R.string.dalil_other_masail, digits(others.size.toString(), ui.lang)) +
+                                    (if (indexOk) "" else " — " + stringResource(R.string.pro_only)),
+                                    Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                                        if (indexOk) openOthers = !openOthers else go(Screen.Pro)
+                                    }.padding(vertical = Spacing.m),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                if (openOthers && indexOk) others.forEach { o ->
+                                    Text(t.label(o, ui.lang),
+                                        Modifier.fillMaxWidth().clickable(role = Role.Button) { go(Screen.Masala(o)) }
+                                            .padding(start = Spacing.m, top = Spacing.m, bottom = Spacing.m),
+                                        style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
                         }
                         if (depth < 3) {
                             val loci = q.strs("claims").mapNotNull { data.graph[it] }

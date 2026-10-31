@@ -6,6 +6,7 @@ import app.fiqhlab.engine.BrowseTree
 import app.fiqhlab.engine.ErrorReports
 import app.fiqhlab.engine.Evaluators
 import app.fiqhlab.engine.Graph
+import app.fiqhlab.engine.HadithIndex
 import app.fiqhlab.engine.Json
 import app.fiqhlab.engine.LearnerCodec
 import app.fiqhlab.engine.LearnerState
@@ -19,8 +20,11 @@ import app.fiqhlab.packs.faraid.FaraidPlugin
 import app.fiqhlab.engine.str
 import app.fiqhlab.engine.strs
 
-/** الحزمة المحمّلة ومرافقها. تُحمَّل مرة واحدة وتعمل بلا إنترنت (INV-07). */
-class Loaded(val manifest: PackManifest, val graph: Graph) {
+/**
+ * الحزمة المحمّلة ومرافقها. تُحمَّل مرة واحدة وتعمل بلا إنترنت (INV-07).
+ * [hadithIndex]: الفهرسُ العكسيّ «من الحديث إلى مسائله» (MH.5 · D-284) من جداول الحزم المضمّنة.
+ */
+class Loaded(val manifest: PackManifest, val graph: Graph, val hadithIndex: HadithIndex = HadithIndex.EMPTY) {
     val texts = Texts(graph)
     val search = SearchIndex(graph)
     /**
@@ -80,7 +84,12 @@ object Packs {
             }.getOrNull() ?: (manifest to graph)
         }
         val (mm, gg) = PackLoader.loadAll(packs)
-        return Loaded(mm, gg)
+        // MH.5 (D-284): جدولُ «من الحديث إلى مسائله» المضمّنُ بجانب كلّ حزمة (مثلُ جسر الخلاف، أصلاً لا من الشبكة)؛
+        // وحزمةٌ بلا جدولٍ لا شيء لها، ولا يُعرض من أعضائه إلا ما في الرسم المدمج
+        val index = HadithIndex.parse(ids.mapNotNull { id ->
+            runCatching { ctx.assets.open("$id/hadith_index.jsonl").use { it.readBytes().decodeToString() } }.getOrNull()
+        })
+        return Loaded(mm, gg, index)
     }
 }
 

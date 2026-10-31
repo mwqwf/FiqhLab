@@ -205,5 +205,91 @@ class RematnTest(unittest.TestCase):
         self.assertIn('"body": "وقد سئل"', self.f.read_text(encoding="utf-8"))             # لا كتابةَ عند الرفض
 
 
+def _qawl(pack: str, name: str) -> dict:
+    return {"entity": "Qawl", "id": f"qawl:{pack}.{name}.hanafi", "masala_id": f"masala:{pack}.{name}",
+            "madhhab": "hanafi", "rank_in_madhhab": "unknown", "ruling": {"hukm": "THABIT", "conditions": {"const": True}},
+            "trust": "R1", "claims": []}
+
+
+class MatnIndexTest(unittest.TestCase):
+    """MH.5 (D-284): الفهرسُ العكسيّ — المتنُ الواحدُ يُجمع بمطابقةٍ مطبَّعةٍ تامّة، والمتقاربان لا يُجمعان."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.claims = self.d / "claims"
+
+    def write(self, pack: str, items: list[tuple[str, str, int]], *, agree: bool = True) -> None:
+        """items: (اسمُ المسألة، المتن، الصفحة) — لكلٍّ قولٌ ودليلٌ مقبول."""
+        (self.claims / pack).mkdir(parents=True, exist_ok=True)
+        qs, rows = [], []
+        for name, matn, page in items:
+            q = _qawl(pack, name)
+            qs += [q, {"entity": "Masala", "id": q["masala_id"], "bab_id": f"bab:{pack}", "title_key": "text:t",
+                       "question_key": "text:q", "status": "active", "variables": []}]
+            r = {"kind": "qala", "source_id": "src:bk", "page": page, "path": KITAB, "matn": matn,
+                 "excerpt": "قال النبي ﷺ " + matn, "qawl_id": q["id"]}
+            rows += hadith.hadith_rows(r, pack=pack, vmodel="panel", run="t")
+        for r in rows:
+            if r["entity"] == "Claim":
+                r["verifier"]["agree"] = agree
+        for f, es in (("qawl.jsonl", qs), (f"hadith.bk{len(list((self.claims / pack).glob('hadith.*')))}.jsonl", rows)):
+            with (self.claims / pack / f).open("a", encoding="utf-8") as fh:
+                fh.write("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in es))
+
+    def test_key_drops_diacritics_hamzas_ta_alif_salla_and_non_letters(self):
+        self.assertEqual(hadith.matn_key("لا يَرِثُ القاتِلُ شيئاً."), hadith.matn_key("«لا يرث القاتل شيئا»"))
+        self.assertEqual(hadith.matn_key("هو الطَّهورُ ماؤُه، الحِلُّ مَيْتَتُه"), hadith.matn_key("هو الطهور ماوه الحل ميتته"))
+        self.assertEqual(hadith.matn_key("الصلاةُ لأوّلِ وقتِها ﷺ (1)"), hadith.matn_key("الصلاه لاول وقتها"))
+        self.assertEqual("انما الولا لمن اعتق", hadith.matn_key("إنّما الوَلاءُ لِمَن أعتَقَ صلى الله عليه وسلم"))
+
+    def test_the_same_matn_across_packs_and_masail_is_one_group(self):
+        self.write("faraid", [("b1.kafir", "لا يَرِثُ الكافرُ المسلمَ", 10)])
+        self.write("salah", [("b9.x", "لا يرث الكافر المسلم.", 77)])
+        (g,) = hadith.matn_index(self.claims)
+        self.assertEqual(["faraid", "salah"], [m["pack"] for m in g["members"]])
+        self.assertEqual({"masala:faraid.b1.kafir", "masala:salah.b9.x"}, {m["masala_id"] for m in g["members"]})
+        s = hadith.index_summary([g])
+        self.assertEqual((1, 1, 2), (s["grouped"], s["cross_masail"], s["masail_in_cross"]))
+
+    def test_close_matns_are_not_grouped(self):
+        # صدرٌ مشترك لحديثين مختلفين، وكلماتٌ واحدةٌ بترتيبٍ يقلب المعنى، وزيادةُ حرفٍ واحد
+        self.write("faraid", [("b1.a", "من ترك مالا فلورثته ومن ترك كلا فإلي", 1),
+                              ("b2.b", "من ترك مالا فلورثته وأنا وارث من لا وارث له", 2),
+                              ("b3.c", "لا يرث الكافر المسلم", 3),
+                              ("b4.d", "لا يرث المسلم الكافر", 4),
+                              ("b5.e", "لا يتوارث أهل ملتين شتى", 5),
+                              ("b6.f", "لا يتوارث أهل ملتين", 6)])
+        rows = hadith.matn_index(self.claims)
+        self.assertEqual(6, len(rows))
+        self.assertTrue(all(len(g["members"]) == 1 for g in rows))
+
+    def test_short_matn_is_never_merged_and_unverified_dalil_is_left_out(self):
+        self.write("faraid", [("b1.a", "التصفيق للنساء", 1), ("b2.b", "التصفيق للنساء", 2)])
+        self.write("salah", [("b3.c", "لا يرث القاتل شيئا", 3)], agree=False)
+        rows = hadith.matn_index(self.claims)
+        self.assertEqual(2, len(rows))
+        self.assertTrue(all(len(g["members"]) == 1 and g["members"][0]["pack"] == "faraid" for g in rows))
+
+    def test_ship_index_keeps_only_this_packs_shipped_dalils_and_cross_masail_rows(self):
+        self.write("faraid", [("b1.kafir", "لا يرث الكافر المسلم", 10), ("b2.qatil", "لا يرث القاتل شيئا", 11)])
+        self.write("salah", [("b9.x", "لا يرث الكافر المسلم", 77)])
+        rows = hadith.matn_index(self.claims)
+        c = load(self.claims / "faraid")
+        out = self.d / "pack"
+        out.mkdir()
+        sha = hadith.ship_index("faraid", c, out, rows)
+        (r,) = [json.loads(l) for l in (out / hadith.INDEX_FILE).read_text(encoding="utf-8").splitlines()]
+        self.assertEqual({"masala:faraid.b1.kafir", "masala:salah.b9.x"}, {m["masala_id"] for m in r["members"]})
+        self.assertEqual(64, len(sha))
+        # مسألةُ هذه الحزمة محجوبةٌ من نسختها ⇐ لا صفّ، ويُزال الملفُّ القديم
+        del c.entities["masala:faraid.b1.kafir"]
+        self.assertIsNone(hadith.ship_index("faraid", c, out, rows))
+        self.assertFalse((out / hadith.INDEX_FILE).exists())
+
+    def test_committed_index_is_fresh(self):
+        want = [json.loads(l) for l in hadith.INDEX.read_text(encoding="utf-8").splitlines() if l.strip()]
+        self.assertEqual(want, hadith.matn_index(), "qa/hadith_index.jsonl قديم — python -m fiqhlab_factory.hadith index")
+
+
 if __name__ == "__main__":
     unittest.main()

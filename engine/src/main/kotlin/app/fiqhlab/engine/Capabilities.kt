@@ -24,6 +24,9 @@ enum class Feature(val pro: Boolean, val shipped: Boolean = true) {
     DEEP_LENSES(true),
     STEP_REFERENCES(true, shipped = false),       // تنتظر M5.3
     EXPORT(true, shipped = false),                // التصدير المدفوع (MONETIZATION §2.8) لم يُبنَ
+    // MH.5 (D-284): الفهرسُ العكسيّ «من الحديث إلى مسائله» — البوابةُ مربوطةٌ في صفحة المسألة، ولا يُباع في صفحة
+    // الاشتراك حتى تحمل حزمةٌ مشحونةٌ متناً واحداً في مسألتين (الجدولُ اليوم بلا صفّ: لا متنَ مقبولاً تكرّر)
+    HADITH_INDEX(true, shipped = false),
 }
 
 object Capabilities {
