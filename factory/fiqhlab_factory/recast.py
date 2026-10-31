@@ -328,6 +328,8 @@ def _vardefs(ix: dict, masala: dict) -> list[dict]:
         v = ix.get(vid, (None, {}))[1]
         nk = v.get("name_key", "")
         d = {"key": vid.rsplit(".", 1)[-1], "id": vid, "type": v.get("type"), "ar": texts.get(nk, "")}
+        if v.get("role"):
+            d["role"] = v["role"]   # `jawab`: متغيّرُ الجواب في مسألة القيمة — قيمتُه في `value` لا في القيد
         if v.get("values"):
             d["values"] = {k: texts.get(f"{nk}.value.{k}", k) for k in v["values"]}
         out.append(d)
@@ -365,6 +367,8 @@ README = """تعليماتُ الكاتب — إعادةُ صياغة الأقو
 - `conditions`: `{"const": true}` بلا قيد، أو `{"var": "<key من masala.variables>", "op": "eq", "value": …}`
   وقيمتُه من قيم المتغيّر، ويُجمع بـ`{"all": [...]}` و`{"any": [...]}` و`{"not": {...}}`.
   ⛔ ولا متغيّرَ من خارج `masala.variables`.
+- **مسألةُ القيمة** (متغيّرٌ دورُه `role: jawab` في `masala.variables`): الجوابُ في `"value": "<من قيمه>"` في القول
+  نفسه، ولا يُكتب متغيّرُ الجواب في `conditions` (القيودُ للوقائع وحدها).
 - ⛔ لا تستعمل معرفتك بالفقه لتكميل الكتاب: الصياغةُ لما في **هذا النصّ** وحده.
 - ما تكتبه لا يُقبل بكتابتك: كلُّ قولٍ جديدٍ يدخل ورقةَ تحكيمٍ عمياء عادية بمزوّراتها قبل أن يُرفع.
 
@@ -418,7 +422,8 @@ def export(pack: str, out: Path, p: Paths | None = None, kitab: str | None = Non
             "current": {"madhhab": q["madhhab"], "who": q.get("holder", ""), "hukm": q["ruling"]["hukm"],
                         "hukm_ar": hukm_ar.get(q["ruling"]["hukm"], ""), "conditions": q["ruling"]["conditions"],
                         "conditions_ar": say_expr(q["ruling"]["conditions"], ar) or "بلا قيد",
-                        "excerpt": locus["excerpt"], "page": locus["page"]},
+                        "excerpt": locus["excerpt"], "page": locus["page"],
+                        **({"value": q["ruling"]["value"]["value"]} if isinstance(q["ruling"].get("value"), dict) else {})},
             "source": {"id": locus["source_id"], "title": sources.get(locus["source_id"], {}).get("title", ""),
                        "kitab": locus["path"][0]},
             "pages": {str(pg): [{"n": i, "text": s["text"]} for i, s in enumerate(pages[pg])] for pg in window},
@@ -881,6 +886,12 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             cond, why = _resolve_cond(a.get("conditions"), masala, ix)
             if cond is None:
                 bad.append(f"{tag}: {why}")
+            # مسألةٌ جوابُها قيمة (P-012): القيمةُ في `value` لا في القيد (القيودُ للوقائع)، وإلا عُرض حكمٌ بلا جواب (D-273)
+            jv = _jawab_var(ix, masala)
+            if jv is not None and a.get("value") not in (jv.get("values") or []):
+                bad.append(f"{tag}: مسألةُ قيمة — `value` من {jv.get('values')} إلزاميّ، لا {a.get('value')!r}")
+            if jv is None and a.get("value") is not None:
+                bad.append(f"{tag}: `value` في مسألةٍ لا متغيّرَ جوابٍ لها")
             words = len(normalize(excerpt).split())
             if not 3 <= words <= 60:
                 bad.append(f"{tag}: المقتطف {words} كلمةً — المقبول من 3 إلى 60")
@@ -905,6 +916,8 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
                              excerpt=normalize(excerpt), page=pg, seg=seg, source_id=sid, model=WRITER,
                              run=f"recast:{stamp}", vmodel="", verdict=None, version=VERSION)
             loc, cl, qw = new
+            if jv is not None:
+                qw["ruling"]["value"] = {"var": jv["id"], "value": a["value"]}
             why_loc = verify_locus(loc, segs)
             if why_loc:
                 bad.append(f"{tag}: {why_loc} (INV-01)")

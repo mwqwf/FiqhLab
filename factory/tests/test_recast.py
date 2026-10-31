@@ -793,5 +793,33 @@ class Requeue(_Base):
         self.assertIn(f"{GOOD}: كشفه مسحُ D-128", str(cm.exception))
 
 
+# ══ مسألةُ القيمة (D-273): الجوابُ في `value` لا في القيد ═══════════════════════════════════════════
+class ValueQuestion(_Base):
+    def setUp(self):
+        super().setUp()
+        rows = _r(self.part)
+        for r in rows:
+            if r.get("id") == "var:faraid.b10.freedom":
+                r["role"] = "jawab"          # درجةُ الحرية جوابُ المسألة لا واقعتُها
+        _w(self.part, rows)
+
+    def test_value_is_required_and_written_into_the_ruling(self):
+        exc = "فقال الشافعي في الجديد ما كسبه بجزيه الحر لورثته"
+        self.answer({"qawl": STUCK, "aqwal": [{"who": "الشافعي في الجديد", "madhhab": "shafii", "hukm": "JAIZ",
+                                               "conditions": {"const": True}, "excerpt": exc}]})
+        self.assertTrue(any("مسألةُ قيمة" in e for e in self.ingest(dry=True)["errors"]))
+        self.answer({"qawl": STUCK, "aqwal": [{"who": "الشافعي في الجديد", "madhhab": "shafii", "hukm": "JAIZ",
+                                               "conditions": {"const": True}, "value": "partial", "excerpt": exc}]})
+        s = self.ingest()
+        self.assertEqual([], s["errors"])
+        new = self.ent()[s["recast"][0][1][0]]
+        self.assertEqual({"var": "var:faraid.b10.freedom", "value": "partial"}, new["ruling"]["value"])
+        self.assertEqual({"const": True}, new["ruling"]["conditions"])
+
+    def test_export_names_the_answer_variable(self):
+        f = json.loads(recast.export("faraid", self.tmp / "facts", self.paths)[0].read_text(encoding="utf-8"))
+        self.assertEqual("jawab", f["masala"]["variables"][0]["role"])
+
+
 if __name__ == "__main__":
     unittest.main()
