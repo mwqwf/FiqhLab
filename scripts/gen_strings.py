@@ -475,6 +475,8 @@ S += FARAID + [
     ("ikhtiyar_of", "اختيار %1$s: %2$s", "%1$s preferred: %2$s"),
     ("ikhtiyar_note", "حكاية اختيارٍ منسوبةٍ بموضعها؛ لا تغيّر رتبة أقوال المذاهب، ومن لم يُدخل اختياره لا يُذكر.", "A reported preference with its source; it does not change the ranking of the schools' opinions, and scholars whose preferences were not entered are not listed."),
     ("dalil_cited", "الدليل كما ساقه المؤلف: %1$s", "Evidence as cited by the author: %1$s"),
+    ("dalil_takhrij", "حكمه في %1$s (%2$s): %3$s", "Its grading in %1$s (%2$s): %3$s"),
+    ("dalil_takhrij_quoted", "حكمه في %1$s (%2$s) نقلاً عن %3$s: %4$s", "Its grading in %1$s (%2$s), quoting %3$s: %4$s"),
     ("start_session_hint", "خمسة تمارين من كل الأبواب", "Five exercises across all chapters"),
     ("practice_mistakes_hint", "على أضعف مهاراتك", "On your weakest skills"),
     ("page_ref", "ص %1$s", "p. %1$s"),

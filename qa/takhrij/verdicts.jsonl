@@ -19,9 +19,11 @@
 {"dalil_id": "dalil:salah.hadith.7d042e4e1359", "matches": ["unclear", "unclear", "unclear"], "ref": "sh:1518:8", "status": "queue"}
 {"dalil_id": "dalil:salah.hadith.890e2962116d", "matches": ["other_hadith", "other_hadith", "other_hadith"], "ref": "sh:11428:932", "status": "queue"}
 {"dalil_id": "dalil:salah.hadith.a415f5bbfed2", "matches": ["same", "same", "same"], "ref": "sh:127660:1157", "status": "same_no_verdict"}
+{"dalil_id": "dalil:salah.hadith.ac021b9a0799", "matches": ["same", "same", "same"], "ref": "sh:10657:670", "status": "same_no_verdict"}
 {"dalil_id": "dalil:salah.hadith.b379f0dc5147", "matches": ["same", "same", "same"], "ref": "sh:10657:1674", "status": "queue", "why": "عبارةُ الحكم أو قائلُه مختلَفٌ فيهما بين الحكّام أو ليست حرفاً في المقطع"}
 {"dalil_id": "dalil:salah.hadith.bd397ca0a55c", "matches": ["same", "same", "same"], "ref": "sh:11428:1699", "status": "same_no_verdict"}
 {"dalil_id": "dalil:salah.hadith.cfd3f8acd8d1", "matches": ["same", "same", "same"], "ref": "sh:11385:13460", "status": "same_no_verdict"}
+{"dalil_id": "dalil:salah.hadith.f847af759882", "matches": ["same", "same", "same"], "ref": "sh:127660:1349", "status": "same_no_verdict"}
 {"dalil_id": "dalil:salah.hadith.fad41bc0009e", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:8636:1322", "speaker": "author", "status": "accepted", "verdict": "هُوَ فِي الصَّحِيحَيْنِ"}
 {"dalil_id": "dalil:zakat.hadith.4742c84dd2b9", "matches": ["same", "same", "same"], "quoted_from": "", "ref": "sh:5923:2358", "speaker": "author", "status": "accepted", "verdict": "هذا لا يصح"}
 {"dalil_id": "dalil:zakat.hadith.a4b69dd82fa8", "matches": ["other_route", "other_route", "other_route"], "ref": "sh:11428:813", "status": "queue"}

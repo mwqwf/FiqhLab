@@ -118,6 +118,9 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         raise ValueError("\n".join(c.errors))
     add_computed_edges(c)
     drop_refuted(c)
+    # MH.4 (D-279): حكمُ كتاب التخريج المقبولُ تحت دليله — بلفظه وجزئه وصفحته، من `qa/takhrij/verdicts.jsonl`
+    from .takhrij import attach as takhrij_attach
+    takhrij_attach(c)
     if not dev:
         if errs := [e for group in release_checks(pack_id, c).values() for e in group]:
             raise ValueError("\n".join(errs))

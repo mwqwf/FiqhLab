@@ -81,6 +81,39 @@ class AliasTest(unittest.TestCase):
             self.assertEqual(a["query"], rows[a["dalil_id"]]["alt"])
 
 
+class ShipTest(unittest.TestCase):
+    """D-279: لا يُشحن إلا الحكمُ المقبول من كتابٍ متقدّمٍ بموضعه، والمدوّنةُ لا تُمسّ."""
+
+    def test_only_accepted_early_verdicts_ship_with_their_printed_place(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        d = Path(tempfile.mkdtemp())
+        loc = {"dalil_id": "dalil:x.hadith.a", "ref": "sh:1:2", "book": "كتاب", "author": "مؤلف", "death": 852,
+               "part": "3", "page": 218}
+        late = {**loc, "ref": "sh:1:3", "death": 1100}
+        rows = [{"dalil_id": "dalil:x.hadith.a", "ref": "sh:1:2", "status": "accepted", "verdict": "متفق عليه",
+                 "speaker": "author"},
+                {"dalil_id": "dalil:x.hadith.a", "ref": "sh:1:3", "status": "accepted", "verdict": "صحيح",
+                 "speaker": "author"},
+                {"dalil_id": "dalil:x.hadith.b", "ref": "sh:1:2", "status": "queue"}]
+        (d / "v.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        (d / "l.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in (loc, late)),
+                                   encoding="utf-8")
+        ship = takhrij.shippable(d / "v.jsonl", d / "l.jsonl")
+        self.assertEqual({"dalil:x.hadith.a": [{"verdict": "متفق عليه", "book": "كتاب", "author": "مؤلف",
+                                                "death": 852, "vol": "3", "page": 218, "speaker": "author"}]}, ship)
+
+    def test_real_verdicts_ship_verbatim_from_their_passage(self):
+        locs = {(l["dalil_id"], l["ref"]) for l in takhrij._read(takhrij.LOCATORS)}
+        for v in takhrij._read(takhrij.VERDICTS):
+            self.assertIn((v["dalil_id"], v["ref"]), locs)
+        for rows in takhrij.shippable().values():
+            for r in rows:
+                self.assertLessEqual(r["death"], takhrij.DEATH_MAX)
+                self.assertTrue(r["verdict"].strip())
+
+
 class SheetTest(unittest.TestCase):
     """MH.3.b (D-277): الورقةُ العمياء — مزوّراتٌ مخلوطة، ولا يُقبل إلا إجماعٌ بعبارةٍ حرفيّةٍ من المقطع."""
     KEY = {"t01": {"dalil_id": "d1", "ref": "sh:1:1", "forged": None, "expect": None,

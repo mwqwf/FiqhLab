@@ -468,6 +468,8 @@
     <string name="ikhtiyar_of">اختيار %1$s: %2$s</string>
     <string name="ikhtiyar_note">حكاية اختيارٍ منسوبةٍ بموضعها؛ لا تغيّر رتبة أقوال المذاهب، ومن لم يُدخل اختياره لا يُذكر.</string>
     <string name="dalil_cited">الدليل كما ساقه المؤلف: %1$s</string>
+    <string name="dalil_takhrij">حكمه في %1$s (%2$s): %3$s</string>
+    <string name="dalil_takhrij_quoted">حكمه في %1$s (%2$s) نقلاً عن %3$s: %4$s</string>
     <string name="start_session_hint">خمسة تمارين من كل الأبواب</string>
     <string name="practice_mistakes_hint">على أضعف مهاراتك</string>
     <string name="page_ref">ص %1$s</string>
