@@ -1,0 +1,17 @@
+{
+ "qawl": "qawl:zakat.b278tabyin.warq_silver_equals_alloy.other.2",
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code، لا نموذجُ استخراجٍ خارجيّ؛ والقولُ R0 حتى يُحكَّم بورقةٍ عمياء",
+ "aqwal": [
+  {
+   "who": "قيل (قولٌ لم يُسمَّ قائلُه)",
+   "madhhab": "other",
+   "hukm": "MUNTAFI",
+   "conditions": {
+    "var": "silver_equals_alloy",
+    "op": "eq",
+    "value": true
+   },
+   "excerpt": "وَإِنْ كَانَتْ الْفِضَّةُ وَالْغِشُّ سَوَاءً ذَكَرَ أَبُو النَّصْرِ أَنَّهُ تَجِبُ فِيهِ الزَّكَاةُ احْتِيَاطًا وَقِيلَ لَا تَجِبُ"
+  }
+ ]
+}

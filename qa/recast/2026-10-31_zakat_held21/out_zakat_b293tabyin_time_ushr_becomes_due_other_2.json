@@ -1,0 +1,17 @@
+{
+ "qawl": "qawl:zakat.b293tabyin.time_ushr_becomes_due.other.2",
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code، لا نموذجُ استخراجٍ خارجيّ؛ والقولُ R0 حتى يُحكَّم بورقةٍ عمياء",
+ "aqwal": [
+  {
+   "who": "محمد",
+   "madhhab": "other",
+   "hukm": "WAJIB",
+   "conditions": {
+    "var": "crop_stage",
+    "op": "eq",
+    "value": "cleaning_and_storing"
+   },
+   "excerpt": "وَعِنْدَ أَبِي يُوسُفَ وَقْتُ الْإِدْرَاكِ وَعِنْدَ مُحَمَّدٍ وَقْتُ تَصْفِيَتِهِ وَحُصُولِهِ فِي الْحَظِيرَةِ"
+  }
+ ]
+}

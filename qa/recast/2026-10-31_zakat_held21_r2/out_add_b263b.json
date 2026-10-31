@@ -1,0 +1,22 @@
+{
+ "masala": "masala:zakat.b263tabyin.thani_or_jadha_in_sheep_zakat",
+ "page": 263,
+ "why": "D-282 · ظاهرُ الرواية في المتن «(ويؤخذ الثني في زكاتها لا الجذع)» (ص263)، والحاشيةُ «وهذه الرواية الأصل عند أبي حنيفة، وهي ظاهر الرواية» — بعد وسم الرواية الأخرى",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "hanafi",
+   "hukm": "LA_YAJUZ",
+   "conditions": {
+    "var": "offered_animal",
+    "op": "eq",
+    "value": "jadha_dan"
+   },
+   "excerpt": "(وَيُؤْخَذُ الثَّنِيُّ فِي زَكَاتِهَا لَا الْجَذَعُ)"
+  }
+ ],
+ "add": true,
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code، لا نموذجُ استخراجٍ خارجيّ؛ والقولُ R0 حتى يُحكَّم بورقةٍ عمياء",
+ "source": "src:tabyin-al-haqaiq",
+ "kitab": "كتاب الزكاة"
+}

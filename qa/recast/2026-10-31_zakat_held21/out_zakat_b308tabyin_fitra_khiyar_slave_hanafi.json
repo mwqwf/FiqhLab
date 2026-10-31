@@ -1,0 +1,46 @@
+{
+ "qawl": "qawl:zakat.b308tabyin.fitra_khiyar_slave.hanafi",
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code، لا نموذجُ استخراجٍ خارجيّ؛ والقولُ R0 حتى يُحكَّم بورقةٍ عمياء",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "all": [
+     {
+      "var": "sale_outcome",
+      "op": "eq",
+      "value": "completed"
+     },
+     {
+      "var": "payer",
+      "op": "eq",
+      "value": "buyer"
+     }
+    ]
+   },
+   "excerpt": "فَإِنْ تَمَّ الْبَيْعُ فَعَلَى الْمُشْتَرِي وَإِنْ فُسِخَ فَعَلَى الْبَائِعِ"
+  },
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {
+    "all": [
+     {
+      "var": "sale_outcome",
+      "op": "eq",
+      "value": "rescinded"
+     },
+     {
+      "var": "payer",
+      "op": "eq",
+      "value": "seller"
+     }
+    ]
+   },
+   "excerpt": "فَإِنْ تَمَّ الْبَيْعُ فَعَلَى الْمُشْتَرِي وَإِنْ فُسِخَ فَعَلَى الْبَائِعِ"
+  }
+ ]
+}
