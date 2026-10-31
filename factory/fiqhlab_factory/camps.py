@@ -68,6 +68,8 @@ CAUSES = (
     ("curate_duplicate", re.compile(r"تقاعد: مكرَّرٌ لـ")),
     ("curate_moved", re.compile(r"تقاعد: نُقل إلى")),
     ("sharh_kabir", re.compile(r"تقاعد: .*الشرح الكبير")),      # D-131: المقتطفُ من الشرح لا من متن المغني
+    ("hashiya_adawi", re.compile(r"تقاعد: .*حاشية العدوي")),     # D-271: المقتطفُ من حاشية العدوي لا من شرح الخرشي
+    ("misreading", re.compile(r"تقاعد: خطأُ قراءةٍ في المقتطف")),  # D-271: خَلَفُها بقراءةٍ مصحَّحة (`readings`)
     ("arbiter_reject", re.compile(r"تحكيمٌ آليّ \([^)]*\): reject")),
     ("human_reject", re.compile(r"مراجعة بشرية \([^)]*\): reject")),
 )

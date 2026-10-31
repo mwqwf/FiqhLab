@@ -136,7 +136,10 @@ def good_claims(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> list[dict]:
 #    يُشحن ولا يحتاجه المحرّك، والرتبةُ تُحسب هنا وحدها.)
 AUTHOR_FAMILY = {"src:al-sharh-al-kabir": "src:al-mughni",
                  # ‏الصفحتان المكمِّلتان (D-157) هما المغني نفسُه من تصويرٍ آخر للطبعة: لا مؤلّفَ ثانيَ فيهما
-                 "src:al-mughni-supp": "src:al-mughni"}
+                 "src:al-mughni-supp": "src:al-mughni",
+                 # ‏حاشيةُ العدوي (D-271) تشرح الخرشيَّ لفظاً لفظاً وتُطبع بهامشه في الصفحة نفسها: فاتّفاقُهما شرحٌ
+                 #   لا شاهدٌ ثانٍ — احتياطاً كقاعدة الشرح الكبير
+                 "src:hashiyat-al-adawi": "src:al-kharshi"}
 
 # ⛔ **مصدرُ الموضع المكمِّل** (D-157): تصويرُ دار الكتاب العربي عن طبعة المنار مقبولٌ للصفحتين الغائبتين من المسح
 #    المسجَّل **وحدهما** — فلا مقطعَ في مخزنه ولا موضعَ عليه إلا فيهما، وكلُّ مقطعٍ منسوخٌ بكاتبه وصورتُه ببصمتها
@@ -428,14 +431,18 @@ def main() -> int:
     from .repaginate import check as repaginate_check
     from .repath import check as repath_check
     from .sharh_store import check as sharh_check
+    from .hashiya import check as hashiya_check
+    from .readings import check as readings_check
     c = load(ROOT / "claims")
     # وحارسُ شكل المخزن: صفحةُ كتابين لم يُفصل أسفلُها، أو صفحةٌ في مواصفة `retag` عاد شرحُها متناً (D-014)
     # ومخزنُ «الشرح الكبير» المشتقّ يساوي اشتقاقَه من مخزن المغني وقرارات الوسم (D-148)
     # وترقيمُ الأوراق التي كرّرها المسحُ (D-154): لا ترجع صفحةٌ مصحَّحةٌ إلى رقم الإزاحة في المخزن ولا في المواضع
     # ومصدرُ الموضع المكمِّل في صفحتيه المأذونتين وحدهما (D-157)
     # ومساراتُ المخزن ومواضعه بلا تتمّةِ قوسٍ مقروءةٍ عنواناً (`ingest.continues_quote`، 2026-10-23)
+    # ومخزنُ «حاشية العدوي» المشتقّ، ولا دعوى حيّة على حاشيته منسوبةً إلى الخرشي (D-271)
+    # وتصحيحاتُ القراءة المؤكَّدة لا ترجع إلى المخزن، ولا دعوى حيّة على لفظها الخاطئ (D-271)
     errors = (c.errors + guard(c) + shape_errors() + sharh_check() + repaginate_check() + supp_check(c)
-              + repath_check())
+              + repath_check() + hashiya_check() + readings_check())
     for e in errors[:40]:
         print(f"✗ {e}")
     if not errors:

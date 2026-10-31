@@ -229,6 +229,9 @@ def main(argv: list[str]) -> int:
     pages = [{**p, **shape(p)} for p in pages]  # سطور قديمة قبل توحيد الشكل
     from .repaginate import pins
     segs = segments(pages, margin_origin, pins(name), kitab0=kitab0)
+    # وتصحيحاتُ القراءة المؤكَّدة (D-271، `qa/store_readings.jsonl`) — فلا يعود الخطأُ بإعادة الإدخال
+    from .readings import fix_segments
+    segs = fix_segments(name, segs)
     out = STORE / f"{name}.jsonl"
     # ⛔⛔ الإدخالُ يكتب المخزنَ كلَّه من جديد. فإدخالُ مجلَّدٍ آخر من الكتاب نفسه (أبوابُ الصلاة من ج1
     #    بعد الفرائض من ج6) كان سيمحو الفرائضَ صامتاً وعليها دعاوى مقفلة. فيُرفض ما لم يُطلب `--replace`.
