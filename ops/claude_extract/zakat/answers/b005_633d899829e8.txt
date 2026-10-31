@@ -1,0 +1,18 @@
+{"answers": [
+{"id":"6c232ca8e0dd55cb","answer":{"agree":true,"condition_supported":true,"why":"ينسب إلى الشافعي «لا يجوز دفع القيمة في الزكاة»، والقيد (دفع القيمة بدل العين) مذكور."}},
+{"id":"daf2c9933ced5fe9","answer":{"agree":true,"condition_supported":false,"why":"ينسب إلى الشافعي «لا يُضَمّ»، وهو يدلّ على نفي الضمّ. لكن المقتطف لا يذكر المال المستفاد في أثناء الحول ولا جنسَ النصاب."}},
+{"id":"a07cac5338e5a4b1","answer":{"agree":true,"condition_supported":true,"why":"يقرّر جازماً أنه يُؤخذ بنت لبون وسط وكذا غيرها من الأسنان، والقيد (الوسط) مذكور."}},
+{"id":"22fff8e410e5d096","answer":{"agree":true,"condition_supported":true,"why":"حكاه بـ«قيل» عن قائل غير مسمّى (other)، ونصّه «لا نفتيهم بإعادة الخراج»، وذُكر الخراج."}},
+{"id":"47942777567e3783","answer":{"verdicts":[
+{"id":"qawl:zakat.b272tabyin.suqut_haqq_akhdh_muluk.other","agree":true,"condition_supported":null,"why":"الهندواني يقول «تسقط» ولا قيد معه."},
+{"id":"qawl:zakat.b272tabyin.suqut_haqq_akhdh_muluk.other.2","agree":true,"condition_supported":true,"why":"أبو بكر بن سعيد يقول «يسقط الخراج»، والقيد (الخراج) مذكور."},
+{"id":"qawl:zakat.b272tabyin.suqut_haqq_akhdh_muluk.other.3","agree":true,"condition_supported":true,"why":"أبو بكر بن سعيد يقول «ولا تسقط الصدقات»، والقيد (الصدقات) مذكور."},
+{"id":"qawl:zakat.b272tabyin.suqut_haqq_akhdh_muluk.other.4","agree":true,"condition_supported":null,"why":"أبو بكر الإسكاف يقول «لا يسقط الجميع» ولا قيد معه."}
+]}},
+{"id":"b9f066aaf1f2b9a8","answer":{"verdicts":[
+{"id":"qawl:zakat.b272tabyin.harbi_aslam_dar_harb_zakat.hanafi","agree":true,"condition_supported":true,"why":"يقرّر الإفتاء بأدائها جازماً، مشروطاً بأن يكون عالماً بوجوبها، والقيد مذكور."},
+{"id":"qawl:zakat.b272tabyin.harbi_aslam_dar_harb_zakat.hanafi.2","agree":true,"condition_supported":true,"why":"«وإلا فلا زكاة عليه» جزم بنفي الزكاة عند عدم العلم، وعلّله بأن الخطاب لم يبلغه."}
+]}},
+{"id":"9958ffdcb0809797","answer":{"agree":true,"condition_supported":null,"why":"ينسب إلى مالك «لا يصح»، وهو يدلّ على البطلان. ولا قيد مع القول."}},
+{"id":"e01dca9cf8ae4d02","answer":{"agree":true,"condition_supported":true,"why":"ينسب إلى الشافعي «لا يجوز التقديم إلا لسنة واحدة»، فيدلّ على منع ما زاد على السنة."}}
+]}

@@ -1,0 +1,11 @@
+{"qawl": "qawl:zakat.b302tabyin.zakat_to_hashimi.hanafi.2",
+ "aqwal": [
+  {"who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "hanafi",
+   "hukm": "LA_YAJUZ",
+   "conditions": {"all": [
+     {"var": "recipient_is_hashimi", "op": "eq", "value": true},
+     {"var": "payment_type", "op": "eq", "value": "zakat"}
+   ]},
+   "excerpt": "أَيْ لَا يَجُوزُ دَفْعُهَا إلَى بَنِي هَاشِمٍ لِقَوْلِهِ"}
+ ]}

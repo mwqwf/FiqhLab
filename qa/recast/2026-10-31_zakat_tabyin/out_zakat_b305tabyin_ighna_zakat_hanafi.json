@@ -1,0 +1,1 @@
+{"qawl": "qawl:zakat.b305tabyin.ighna_zakat.hanafi", "aqwal": [{"who": "المصنّف (متن الكنز: «وَكُرِهَ الْإِغْنَاءُ»)", "madhhab": "hanafi", "hukm": "MAKRUH", "conditions": {"var": "var:zakat.b305tabyin.gives_two_hundred_dirhams_or_more", "op": "eq", "value": true}, "excerpt": "أَيْ يُكْرَهُ أَنْ يُغْنِيَ بِهَا إنْسَانًا بِأَنْ يُعْطِيَ لِوَاحِدٍ مِائَتَيْ دِرْهَمٍ فَصَاعِدًا"}]}

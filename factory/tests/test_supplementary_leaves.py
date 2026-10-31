@@ -248,8 +248,8 @@ class SuppSourceImageTest(unittest.TestCase):
         self.assertEqual([125], [x["leaf"] for x in need], "المكمِّلةُ مودَعةٌ لا تُجلب؛ والمجاورةُ من المسح")
 
     def test_tool_is_raised_and_the_previous_resumes(self):
-        self.assertEqual("v11", av.TOOL)
-        self.assertIn("v10", av.TOOL_COMPAT)
+        self.assertEqual("v12", av.TOOL)
+        self.assertIn("v11", av.TOOL_COMPAT)
 
 
 class SuppRecheckTest(unittest.TestCase):

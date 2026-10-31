@@ -1,0 +1,16 @@
+{"answers":[
+{"id":"b83c254dc093167d","answer":{"verdicts":[
+{"id":"qawl:zakat.b302tabyin.zakat_to_hashimi.hanafi.2","agree":true,"condition_supported":true,"why":"يقرر جازماً أن دفعها (الزكاة) إلى بني هاشم لا يجوز؛ والمقتطف يذكر بني هاشم، أما نوع الصدقة (زكاة) فهو ضمني من «دفعها» لا مصرّح به."},
+{"id":"qawl:zakat.b302tabyin.zakat_to_hashimi.hanafi.3","agree":false,"condition_supported":true,"why":"المقتطف لا يصرّح بحكم عدم الجواز ولا يذكر بني هاشم، وإنما ينفي الفرق بين الواجبة والتطوع؛ ويذكر التطوع فقط."}
+]}},
+{"id":"81f6ce4f50f1f66c","answer":{"agree":false,"condition_supported":false,"why":"المقتطف يذكر قول أبي حنيفة ومحمد دون تصريح بالحكم (SAHIH) ولا بمحله، ويخالفهما أبو يوسف؛ فلا دلالة صريحة على النسبة والحكم، ولا ذكر للتحري ولا لتبين حال المدفوع إليه."}},
+{"id":"518d2d7871ad5828","answer":{"verdicts":[
+{"id":"qawl:zakat.b305tabyin.ighna_zakat.hanafi","agree":false,"condition_supported":true,"why":"المقتطف يقرر الجواز مع الكراهة، فالحكم المنسوب JAIZ غير دقيق وحكمه الكراهة؛ والقيد (مائتي درهم فأكثر) مذكور."},
+{"id":"qawl:zakat.b305tabyin.ighna_zakat.hanafi.2","agree":true,"condition_supported":false,"why":"يعلل الكراهة جازماً (كُره لأنه جاور المفسد)؛ لكنه لا يذكر مقدار المائتين درهم في نصه."}
+]}},
+{"id":"d065d35cac3dace4","answer":{"agree":true,"condition_supported":true,"why":"يقرر جازماً وجوب صدقة الفطر على حر يملك نصاباً فاضلاً عما لا بد له منه."}},
+{"id":"d8329b9c3687aa4f","answer":{"agree":true,"condition_supported":null,"why":"يقرر جازماً عدم وجوبها عن العبد المشترك بين اثنين لقصور الولاية، ولا قيد مطلوب."}},
+{"id":"9ff237ab5593317c","answer":{"agree":false,"condition_supported":true,"why":"المقتطف يقرر على من تجب (المشتري إن تم البيع والبائع إن فسخ) لكنه لا يصرّح بلفظ الوجوب؛ والقيد مذكور."}},
+{"id":"0ea7ceaf8a65e177","answer":{"agree":false,"condition_supported":false,"why":"المقتطف مجرد عبارة متن تذكر الأصناف والمقادير دون تصريح بالإجزاء أو الصحة، ولا يحدد أن نصف الصاع هو للبر وحده في النص المقتبس بنحو يتطابق مع القيد."}},
+{"id":"16cd9f1e33227415","answer":{"agree":true,"condition_supported":true,"why":"يقرر جازماً وجوبها بطلوع الفجر من يوم الفطر، وهو الوقت المذكور."}}
+]}

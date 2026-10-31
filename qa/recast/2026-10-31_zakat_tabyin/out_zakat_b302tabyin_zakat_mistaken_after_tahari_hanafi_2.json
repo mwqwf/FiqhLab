@@ -1,0 +1,11 @@
+{"qawl": "qawl:zakat.b302tabyin.zakat_mistaken_after_tahari.hanafi.2",
+ "aqwal": [
+  {"who": "أبو حنيفة ومحمد",
+   "madhhab": "hanafi",
+   "hukm": "SAHIH",
+   "conditions": {"all": [
+     {"var": "giver_did_tahari", "op": "eq", "value": true},
+     {"var": "recipient_later_proved_ineligible", "op": "eq", "value": true}
+   ]},
+   "excerpt": "وَلَوْ دَفَعَ بِتَحَرٍّ فَبَانَ أَنَّهُ غَنِيٌّ أَوْ هَاشِمِيٌّ أَوْ مَوْلَاهُ أَوْ كَافِرٌ أَوْ أَبُوهُ أَوْ ابْنُهُ صَحَّ) وَهَذَا عِنْدَ أَبِي حَنِيفَةَ وَمُحَمَّدٍ"}
+ ]}

@@ -40,7 +40,9 @@ ENV = "FIQHLAB_EXTRACTOR"
 MODEL = "file:claude-session"      # ⛔ اسمُ عائلةٍ عامّ لا معرّفُ نموذجٍ محدّد (كالمدقّق البصريّ)
 FAMILY = "claude"
 # ⛔ الحزمُ المسمّاة وحدها: ما سواها يُستخرج بالثابت العامّ (Gemini) أو لا يُستخرج — فلا تتسلّل العائلةُ إلى حزمةٍ قائمة
-CLAUDE_PACKS = ("sawm", "hajj")
+CLAUDE_PACKS = ("sawm", "hajj", "zakat")
+# ⛔ D-274: والزكاةُ لمصدرٍ واحدٍ فيها: التبيين من نصّ دلائل (ج1) — فلا تتسلّل العائلةُ إلى «بداية المجتهد» المشحونة بـGemini
+CLAUDE_SOURCES = {"zakat": ("src:tabyin-al-haqaiq",)}
 DIR_ENV = "FIQHLAB_EXTRACT_DIR"
 VERIFY_BATCH = 8
 _LOCK = threading.Lock()
@@ -69,12 +71,15 @@ def session_dir(pack: str, env: dict | None = None) -> Path:
     return Path(got) if got else ROOT / "ops" / "claude_extract" / pack
 
 
-def clients(pack: str, env: dict | None = None):
+def clients(pack: str, env: dict | None = None, source_id: str | None = None):
     """(المستخرج، المحقّق) لحزمة. بلا `FIQHLAB_EXTRACTOR` هما `Client(EXTRACTOR)` و`Client(VERIFIER, …)` كما كانا حرفاً."""
     if not chosen(env):
         return Client(EXTRACTOR), Client(VERIFIER, fallback=VERIFIER_FALLBACK)
     if pack not in CLAUDE_PACKS:
         raise SystemExit(f"⛔ الاستخراجُ بعائلة {FAMILY} للحزم المسمّاة وحدها {CLAUDE_PACKS}، لا لـ{pack!r} (D-266)")
+    if pack in CLAUDE_SOURCES and source_id not in CLAUDE_SOURCES[pack]:
+        raise SystemExit(f"⛔ الاستخراجُ بعائلة {FAMILY} في {pack!r} لمصادرها المسمّاة وحدها {CLAUDE_SOURCES[pack]}، "
+                         f"لا لـ{source_id!r} (D-274)")
     d = session_dir(pack, env)
     return SessionAsker(d, "extract"), SessionAsker(d, "verify")
 

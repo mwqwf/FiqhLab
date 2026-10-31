@@ -1,0 +1,13 @@
+{"answers": [
+{"id":"2db8fe37470ff4e9","answer":{"agree":true,"condition_supported":true,"why":"قوله «خلافاً لمالك» بعد نفي الجواز عند المذهب يدلّ على أن مالكاً يجيز شراء العبد بالزكاة لإعتاقه. والمقتطف يذكر شراء العبد وإعتاقه."}},
+{"id":"35bca3f206a1f494","answer":{"agree":true,"condition_supported":false,"why":"يقرّر المقتطف جزماً أن التكليف لا يتحقق دون العقل والبلوغ، فهما شرطان. لكنه لا يذكر الصبي ولا المجنون ولا مالك المال."}},
+{"id":"1b9c0d5d34458980","answer":{"verdicts":[
+{"id":"qawl:zakat.b251tabyin.zakat_intermittent_insanity.hanafi","agree":false,"condition_supported":true,"why":"الحكم لم يُذكر في المقتطف، وإنما أُحيل عليه بـ«فكذلك» إلى كلام سابق غير مذكور. أما استيعاب الجنون للحول فمذكور."},
+{"id":"qawl:zakat.b251tabyin.zakat_intermittent_insanity.hanafi.2","agree":true,"condition_supported":true,"why":"«لا يعتبر» تقرير جازم بأن الجنون الأقل لا أثر له، فتبقى الزكاة ثابتة. و«أقل من ذلك» يفيد أنه أقل من الحول."}
+]}},
+{"id":"b59849cb9359ba2f","answer":{"agree":true,"condition_supported":false,"why":"ينفي المقتطف الزكاة جزماً إذا استغرق الدين المال. لكنه لا يذكر أن المطالب به من العباد."}},
+{"id":"2fa941852bf82b5b","answer":{"agree":true,"condition_supported":null,"why":"يقرّر المقتطف جزماً أن دين الزكاة مانع حال بقاء النصاب، ولا قيد مع القول."}},
+{"id":"5556264e84a3b91a","answer":{"agree":true,"condition_supported":true,"why":"ينفي المقتطف الزكاة جزماً عند عدم التمكن من الاستنماء، وهذا هو القيد المذكور."}},
+{"id":"0c3db9807c144475","answer":{"agree":true,"condition_supported":true,"why":"يقرّر المقتطف وجوب الزكاة لما مضى في الدين المجحود إذا كانت للدائن بينة، ويعلّله بتقصير الدائن."}},
+{"id":"09a3fc2db0310072","answer":{"agree":false,"condition_supported":true,"why":"المقتطف تعريف للسائمة بأنها التي تكتفي بالرعي في أكثر الحول، ولا ينص على حكم الوجوب. أما الرعي في أكثر الحول فمذكور."}}
+]}

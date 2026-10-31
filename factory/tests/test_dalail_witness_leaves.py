@@ -29,7 +29,7 @@ class WitnessLeavesTest(unittest.TestCase):
             self.assertEqual([], ds.witness_leaves(p))
 
     def test_gap_disclosed(self):
-        self.assertIn("ج6", ds.numbering_gap(ds.entry("tabyin-zakat")))
+        self.assertEqual("", ds.numbering_gap(ds.entry("tabyin-zakat")))   # ج1 قيس بصوره (D-274)
         self.assertEqual("", ds.numbering_gap({"vol": 1, "numbering": {"vol": 1}}))
 
     def test_fetch_leaves_held_adds_witness(self):

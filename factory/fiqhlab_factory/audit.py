@@ -67,6 +67,9 @@ def items(pack: str, include_disputed: bool = False, base: Path | None = None) -
         # ⛔ قيمةُ الجواب وشطرُ زوج الحدّ الثاني (P-012 المرحلة 2) يُحملان حين يوجدان وحدهما: بندٌ بلا قيمةٍ ولا
         #    زوجٍ يبقى حرفاً كما كان، فلا تتغيّر حالتُه في التعداد ولا يُطرح حكمُه.
         extra = {"value": value} if isinstance(value, dict) else {}
+        # D-274: والجزءُ حين يحمله الموضع (مجلّدٌ ثانٍ للمصدر) — ليُعرف أيُّ نصٍّ يُعرض؛ وبلاه البندُ كما كان حرفاً
+        if loc.get("vol") is not None:
+            extra |= {"vol": loc["vol"]}
         if len(loci) == 2 and not str((claim.get("extractor") or {}).get("model", "")).startswith("deterministic:corroborate"):
             extra |= {"excerpt2": loci[1].get("excerpt", ""), "page2": loci[1].get("page")}
         out.append({
@@ -232,7 +235,7 @@ def census_status(pack: str, ids, out: Path | None = None) -> dict:
     res = {"sheet": path.name, "exists": path.exists(), "population": len(ids), "judged": 0, "trusted": 0,
            "correct": 0, "wrong": 0, "unclear": 0, "unjudged": len(ids), "open_batches": 0,
            "missed_batches": 0, "withdrawn": 0, "withdrawn_wrong": 0, "complete": False,
-           "wrong_claims": [], "first_unjudged": ""}
+           "wrong_claims": [], "first_unjudged": "", "text_evidence": 0}
     if not path.exists():
         return res
     head, rows = read_sheet(path)
@@ -268,6 +271,9 @@ def census_status(pack: str, ids, out: Path | None = None) -> dict:
             continue
         res["trusted"] += 1
         res[r["verdict"]] += 1
+        # D-274: حكمٌ على نصّ دلائل للطبعة المطابقة لا على صورة الورقة (ملحق P-018 (ب)) — يُعدّ ويُفصح عنه
+        if r["verdict"] == "correct" and str(r.get("evidence") or "").startswith("dalail:"):
+            res["text_evidence"] += 1
         if r["verdict"] == "wrong":
             res["wrong_claims"].append(cid)
     res["unjudged"] = len(unjudged)
