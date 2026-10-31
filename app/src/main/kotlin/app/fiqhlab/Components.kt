@@ -104,7 +104,7 @@ fun SectionCard(title: String, status: String?, icon: Painter?, modifier: Modifi
                 Icon(icon, contentDescription = null, Modifier.size(32.dp), tint = c.primary)
                 Spacer(Modifier.height(Spacing.s))
             }
-            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, maxLines = 2)
+            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, maxLines = 3)  // «Fasting and Spiritual Retreat» تحتاج ثلاثة أسطر؛ بسطرين قُطعت «Retreat» بلا علامة
             if (status != null) Text(status, Modifier.padding(top = Spacing.xs), style = MaterialTheme.typography.labelMedium,
                 color = c.primary, textAlign = TextAlign.Center)
         }
