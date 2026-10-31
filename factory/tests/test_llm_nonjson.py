@@ -18,6 +18,12 @@ class _Resp(io.BytesIO):
 
 
 class NonJsonResponseTest(unittest.TestCase):
+    def setUp(self):
+        # الاختبارُ لا يتّكئ على مفاتيح البيئة: شوطُ بناء التطبيق بلا GITHUB_TOKEN فيفشل Client بـExhausted
+        p = mock.patch.object(llm, "provider_keys", return_value=["K"])
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_empty_or_html_body_is_named(self):
         c = llm.Client(["github:openai/gpt-4.1-mini"])
         for body, want in ((b"", "‹فارغ›"), (b"<html>maintenance SECRETKEY</html>", "maintenance")):
