@@ -1,0 +1,15 @@
+{
+ "qawl": "qawl:faraid.b230.taarud_akthariya_asbaqiya_khuntha.maliki",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "maliki",
+   "hukm": "JAIZ",
+   "conditions": {
+    "const": true
+   },
+   "excerpt": "أقول والظاهر ترجيح الاسبقية ثم ان جمع جمع بين القولين بأن حمل كلام اللخمى بترجيح الاسبقية",
+   "value": "asbaqiya"
+  }
+ ]
+}

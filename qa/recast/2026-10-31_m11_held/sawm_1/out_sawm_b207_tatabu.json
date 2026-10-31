@@ -1,0 +1,14 @@
+{
+ "masala": "masala:sawm.b207siyam.tatabu_qada_ramadan",
+ "add": true,
+ "writer": "anthropic:claude-agent — وكيلُ جلسة Claude Code، لا نموذجُ استخراجٍ خارجيّ؛ والقولُ R0 حتى يُحكَّم بورقةٍ عمياء",
+ "source": "src:bidayat-al-mujtahid",
+ "kitab": "كتاب الصيام",
+ "page": 208,
+ "why": "D-272 · فكُّ حجب D-269: «والجماعة على ترك ايجاب التتابع» (البداية ص208) — قولُ الجماعة لم يُرمَّز قطّ (INV-12)، وجوابُه عن «هل يجب التتابع؟» النفي، بقيد القضاء كسائر أقوال المسألة",
+ "aqwal": [
+  {"who": "الجماعة", "madhhab": "other", "hukm": "MUNTAFI",
+   "conditions": {"var": "is_qada", "op": "eq", "value": true},
+   "excerpt": "ومنهم من استحب التتابع والجماعة على ترك ايجاب التتابع"}
+ ]
+}

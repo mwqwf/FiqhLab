@@ -219,6 +219,7 @@ def shape_errors(store_dir: Path = STORE, books: Path = BOOKS, spec: list[dict] 
 
 REASON_SHARH = "المقتطف من الشرح الكبير لا من متن المغني — D-014"
 REASON_CROSS = "المقتطف يعبر الخطّ الفاصل إلى الشرح الكبير فلا يثبت في متن المغني وحده — D-014"
+REASON_MODERN = "المقتطف من نصٍّ في المخزن لا يشهد له المطبوع (modern_addition) — D-014"
 
 
 def affected(base: Path, store_after: Path, spec: list[dict]) -> list[dict]:
@@ -230,6 +231,9 @@ def affected(base: Path, store_after: Path, spec: list[dict]) -> list[dict]:
     if c.errors:
         raise SystemExit("✗ مدوّنة معطوبة:\n" + "\n".join(c.errors[:10]))
     pages = {(f"src:{r['store']}", r["page"]) for r in spec}
+    # صفحةٌ وُسمت `modern_addition` (نصٌّ لا يشهد له المطبوع، D-273) سببُها سببُ صفّها لا «الشرح الكبير»
+    modern = {(f"src:{r['store']}", r["page"]): r.get("why") or "" for r in spec
+              if r.get("origin") == "modern_addition"}
     ok = verified_loci(c, store_after)
     out = []
     for k in c.of("Claim"):
@@ -240,7 +244,11 @@ def affected(base: Path, store_after: Path, spec: list[dict]) -> list[dict]:
         if not bad:
             continue
         loc = c.entities[bad[0]]
-        why = REASON_SHARH if D014 in (ok[bad[0]] or "") else REASON_CROSS
+        where = (loc["source_id"], loc.get("page"))
+        if modern.get(where):
+            why = f"{REASON_MODERN}: {modern[where]}"
+        else:
+            why = REASON_SHARH if D014 in (ok[bad[0]] or "") else REASON_CROSS
         out.append({"claim": k["id"], "qawl": k.get("subject_ref"), "status": k.get("status"),
                     "locus": bad[0], "page": loc.get("page"), "why": why, "verify": ok[bad[0]]})
     return out
