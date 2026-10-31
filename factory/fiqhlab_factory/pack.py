@@ -363,7 +363,11 @@ def census_text_disclosure(pack_id: str, c: Corpus) -> dict:
     if c is None or not census_path(pack_id).exists():
         return {}
     n = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)]).get("text_evidence", 0)
-    return {"census_text_evidence": n} if n else {}
+    if not n:
+        return {}
+    from .dalail_store import books, numbering_gap
+    gaps = [f"{b['key']}: {g}" for b in books() if b.get("pack") == pack_id and (g := numbering_gap(b))]
+    return {"census_text_evidence": n} | ({"census_text_numbering_gap": gaps} if gaps else {})
 
 
 def family_disclosure(pack_id: str, c: Corpus) -> dict:

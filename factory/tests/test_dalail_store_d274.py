@@ -210,5 +210,30 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(loc["id"], loc0["id"])            # المعرّفُ لا يتغيّر بالجزء
 
 
+class NumberingGapTest(unittest.TestCase):
+    """ترقيمٌ مقيسٌ في جزءٍ غير جزء الصفّ يُعلَن ولا يُدّعى، وعيّنةُ صوره تُجلب مع الباب."""
+
+    def test_gap_only_when_measured_in_another_volume(self):
+        b = {"vol": 1, "numbering": {"vol": 6, "gap": "ج6 لا ج1"}}
+        self.assertEqual("ج6 لا ج1", ds.numbering_gap(b))
+        self.assertEqual("", ds.numbering_gap({"vol": 1, "numbering": {"vol": 1}}))
+        self.assertEqual("", ds.numbering_gap({"vol": 1, "numbering": {}}))
+
+    def test_on_disk_tabyin_discloses_j1_gap(self):
+        b = ds.entry("tabyin-zakat")
+        self.assertIn("ج6", ds.numbering_gap(b))
+
+    def test_witness_leaves_for_pack_only(self):
+        with tempfile.TemporaryDirectory() as t:
+            reg = Path(t) / "r.json"
+            reg.write_text(json.dumps({"books": [{"key": "k", "pack": "zakat", "witness": {
+                "archive": "thkd1", "dir": "j1", "pages": [252, 262], "leaf_offsets": [2, 4]}}]}), encoding="utf-8")
+            got = ds.witness_leaves("zakat", base=Path(t), registry=reg)
+            self.assertEqual([254, 255, 256, 264, 265, 266], [x["leaf"] for x in got])
+            self.assertEqual({"thkd1"}, {x["archive"] for x in got})
+            self.assertEqual(Path(t) / "j1" / "255.jpg", got[1]["path"])
+            self.assertEqual([], ds.witness_leaves("salah", base=Path(t), registry=reg))
+
+
 if __name__ == "__main__":
     unittest.main()

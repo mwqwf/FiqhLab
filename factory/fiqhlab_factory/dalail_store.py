@@ -216,6 +216,33 @@ def medium(source_id: str, vol, page, registry: Path | None = None) -> dict | No
     return None
 
 
+def numbering_gap(b: dict) -> str:
+    """ما لم يُقَس من الترقيم في جزء الصفّ نفسه — فارغٌ إن قيس النصُّ في الجزء ذاته (يُعلَن في ready والبيان)."""
+    num = b.get("numbering") or {}
+    if num.get("vol", b.get("vol")) == b.get("vol"):
+        return ""
+    return num.get("gap") or f"الترقيمُ مقيسٌ في ج{num.get('vol')} لا في ج{b.get('vol')}"
+
+
+def witness_leaves(pack: str, base: Path | None = None, registry: Path | None = None) -> list[dict]:
+    """أوراقُ عيّنة شاهد الترقيم بالصورة لكتب الباب (‏`witness`) ببنود `leaves_needed` — للجلب وحده.
+
+    ⛔ لا تدخل مجتمعاً ولا ورقةَ تدقيق: تُقاس بها مطابقةُ الجزء الذي لم يُقَس نصُّه (‏`numbering_gap`).
+    """
+    from .audit_visual import LEAVES
+    out = []
+    for b in books(registry):
+        w = b.get("witness") or {}
+        if b.get("pack") != pack or not w.get("archive"):
+            continue
+        lo, hi = w.get("leaf_offsets", [0, 0])
+        for lf in sorted({p + k for p in w.get("pages", []) for k in range(lo, hi + 1)}):
+            path = (base or LEAVES) / w["dir"] / f"{lf}.jpg"
+            out.append({"archive": w["archive"], "leaf": lf, "path": path, "have": path.exists(),
+                        "claims": 0, "neighbor_of": 0})
+    return out
+
+
 def page_view(b: dict, page: int, segs: list[dict]) -> tuple[str, str] | None:
     """(متنُ الصفحة، حاشيتُها) من المخزن لكتاب الصفّ — أو None إن لم تُدخل."""
     here = [s for s in segs if own(b, s) and s.get("page") == page and s.get("dalail")]
