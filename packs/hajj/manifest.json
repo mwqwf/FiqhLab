@@ -1,0 +1,85 @@
+{
+ "audit": "machine",
+ "camp_lost_held": 3,
+ "chunks": [
+  {
+   "path": "chunks/g.000",
+   "sha256": "3b87e88892835388ddaf459d9cf459a4a7dcb1fb01541f9ddcfff423dd8f1626"
+  },
+  {
+   "path": "chunks/g.001",
+   "sha256": "b074fa6f9812fce99f6e18a7e4ad840fc30710cf63f1431725dc0a3640b9f6b7"
+  },
+  {
+   "path": "chunks/g.002",
+   "sha256": "db2c083216d05d938985feb2ac00ae6e811cffb52d1ea214d2ab7d6ffd694cfb"
+  },
+  {
+   "path": "chunks/g.003",
+   "sha256": "fb9a26361f7f905cba4212b3817866c236fb5b5b2df58f7a30a3513d6109afd2"
+  },
+  {
+   "path": "chunks/g.004",
+   "sha256": "8994504d78565dcecba75dce41c59125c5c971b10cab64cdf2803aea90e25eaf"
+  },
+  {
+   "path": "chunks/g.005",
+   "sha256": "0fb971d5ad1559097c1103176d68be5bbbe14acfd4a7aa9a0bc7af64da6aa381"
+  },
+  {
+   "path": "chunks/g.006",
+   "sha256": "cb92549d05adfc8507b7dfc07b0d2920fcc664886423b9c76255a060f138d3ac"
+  }
+ ],
+ "counts": {
+  "Alim": 2,
+  "Bab": 5,
+  "Claim": 454,
+  "DecisionTable": 446,
+  "Edge": 32,
+  "Locus": 337,
+  "Masala": 167,
+  "Qawl": 446,
+  "Sabab": 8,
+  "Source": 18,
+  "Term": 120,
+  "Text": 1200,
+  "Variable": 167
+ },
+ "dev": false,
+ "engine_min": 1,
+ "extractor_families": [
+  "claude"
+ ],
+ "id": "hajj",
+ "license_ok": true,
+ "same_family_as_arbiter": true,
+ "same_family_claims": 446,
+ "sha256": "1f4a6659554f6684eced601e839489949e922c14e808d6f047d37a3eeaaf2b34",
+ "sources": [
+  "src:al-ikhtiyarat-al-fiqhiyya",
+  "src:al-insaf",
+  "src:al-kharshi",
+  "src:al-mughni",
+  "src:al-mughni-supp",
+  "src:al-muhadhdhab",
+  "src:al-muhalla",
+  "src:al-sharh-al-kabir",
+  "src:bidayat-al-mujtahid",
+  "src:fath-al-bari",
+  "src:hashiyat-al-bajuri-shanshuri",
+  "src:ilam-al-muwaqqiin",
+  "src:maalim-al-sunan",
+  "src:majmuat-fatawa-ibn-taymiyya",
+  "src:nayl-al-awtar",
+  "src:subul-al-salam",
+  "src:tabyin-al-haqaiq",
+  "src:zad-al-maad"
+ ],
+ "trust_histogram": {
+  "R1": 900
+ },
+ "unformulated": 17,
+ "value_question_held": 26,
+ "version": 1
+}
