@@ -149,6 +149,10 @@ def report(pack: str = "faraid") -> dict:
               f" · دفعاتٌ مفتوحة {cs['open_batches']} · دفعاتٌ مرّت مزوّرتُها {cs['missed_batches']}"
               + (f" · أحكامٌ مطروحة {cs['withdrawn']} (منها wrong {cs['withdrawn_wrong']})" if cs["withdrawn"] else "")
               + (" — ✅ مكتمل" if cs["complete"] else ""))
+        if cs.get("text_evidence"):
+            # D-274: أحكامٌ على نصّ دلائل للطبعة المطابقة لا على صورة الورقة (ملحق P-018 (ب)) — تُعلَن على حدة
+            print(f"  ⚠️ منها {cs['text_evidence']} حكماً «صحيح» على نصّ دلائل للطبعة المطابقة لا على الصورة "
+                  "(evidence: dalail:…، ملحق P-018 (ب) · D-274)")
     else:
         print(f"  التعدادُ الشامل (D-141): لم يُبدأ — python -m fiqhlab_factory.audit_visual census {pack}")
     if k := r.get("khilaf_coverage"):

@@ -152,6 +152,8 @@ def build(pack_id: str, c: Corpus, out_dir: Path, dev: bool, version: int = 1) -
         **({"khilaf_map": khilaf_sha} if khilaf_sha else {}),
         # D-266: إفصاحُ عائلة المستخرج — لا يُكتب حرفٌ منه لحزمةٍ بلا الوسم، فبيانُ حزم Gemini كما كان
         **family_disclosure(pack_id, c),
+        # D-274: عددُ أحكام التعداد على نصّ دلائل (الطبعة المطابقة) لا على الصورة — لا يُكتب لحزمةٍ بلاها
+        **census_text_disclosure(pack_id, c),
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                            encoding="utf-8", newline="\n")
@@ -353,6 +355,15 @@ def family_claims(pack_id: str, c: Corpus) -> list[dict]:
     if c is None or not any(k.get("extractor_family") for k in c.of("Claim")):
         return []   # بلا وسمٍ لا يُحسب شيء — فالبوّابةُ لحزم Gemini كما كانت حرفاً
     return [k for k in shippable_claims(pack_id, c) if k.get("extractor_family")]
+
+
+def census_text_disclosure(pack_id: str, c: Corpus) -> dict:
+    """الإفصاحُ عن أحكام التعداد النصّيّة (ملحق P-018 (ب) · D-274): فارغٌ — فالبيانُ كما كان — حين لا حكمَ نصّيّاً."""
+    from .audit import census_path, census_status
+    if c is None or not census_path(pack_id).exists():
+        return {}
+    n = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)]).get("text_evidence", 0)
+    return {"census_text_evidence": n} if n else {}
 
 
 def family_disclosure(pack_id: str, c: Corpus) -> dict:

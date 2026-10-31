@@ -1,0 +1,24 @@
+{"answers": [
+{"id":"23b12f5150e9a269","answer":{"agree":true,"condition_supported":true,"why":"ينسب إلى زفر الخلاف ويعلّله بأن كل نصاب أصل بنفسه فيكون أداءً قبل وجود السبب، فمنعه مفهوم من التعليل وإن لم يُصرَّح بلفظ المنع."}},
+{"id":"5aea5eb530956909","answer":{"verdicts":[
+{"id":"qawl:zakat.b275tabyin.istirdad_al_muqaddam.hanafi","agree":true,"condition_supported":true,"why":"يقرّر استرداد الزكاة جزماً إذا كانت في يد الساعي، فالقيد (الساعي) مذكور."},
+{"id":"qawl:zakat.b275tabyin.istirdad_al_muqaddam.hanafi.2","agree":true,"condition_supported":true,"why":"يقرّر الاسترداد من الفقير إن كان المقبوض باقياً، ولا ينسبه إلى غير المذهب."},
+{"id":"qawl:zakat.b275tabyin.istirdad_al_muqaddam.hanafi.3","agree":true,"condition_supported":true,"why":"يقرّر أنه لا يضمنه إن كان هالكاً، فينتفي الضمان في حال عدم بقاء المقبوض، والقيد مذكور."}
+]}},
+{"id":"d7c8acde7287d2c4","answer":{"agree":true,"condition_supported":true,"why":"ينسب إلى الشافعي صراحةً نفي الوجوب في حلي النساء وخاتم الفضة، والقيد (الحلي) مذكور."}},
+{"id":"b9f57288394e2e9f","answer":{"agree":true,"condition_supported":false,"why":"يقرّر وجوب الزكاة جزماً بالإجماع في حلي الرجل وحلي المرأة الزائد على المعتاد، لكن قيد الإعداد للنفقة غير مذكور في المقتطف."}},
+{"id":"7f11cb7867b0a0b4","answer":{"verdicts":[
+{"id":"qawl:zakat.b275tabyin.zakat_ma_zad_ala_nisab_fidda.hanafi","agree":false,"condition_supported":false,"why":"المقتطف ينسب القول إلى أبي حنيفة وعمر لكنه لا يذكر الحكم، ولا يذكر مقدار الزيادة."},
+{"id":"qawl:zakat.b275tabyin.zakat_ma_zad_ala_nisab_fidda.hanafi.2","agree":false,"condition_supported":true,"why":"المقتطف لا يسمّي أبا حنيفة ولا ينسب القول إلى أحد، وإن ذكر حدّ الأربعين درهماً."},
+{"id":"qawl:zakat.b275tabyin.zakat_ma_zad_ala_nisab_fidda.other","agree":true,"condition_supported":null,"why":"ينسب إلى «قالا» وجوب الزكاة في الزيادة بحسابها، ولا قيد للقول."},
+{"id":"qawl:zakat.b275tabyin.zakat_ma_zad_ala_nisab_fidda.shafii","agree":true,"condition_supported":null,"why":"ينسب إلى الشافعي صراحةً قول «فزكاته بحسابه»، ولا قيد للقول."}
+]}},
+{"id":"40265ac82991c65a","answer":{"verdicts":[
+{"id":"qawl:zakat.b278tabyin.adaa_zakat_weight_vs_value.hanafi","agree":false,"condition_supported":false,"why":"المقتطف يقول «فهو قول أبي حنيفة وأبي يوسف» دون أن يذكر الحكم (الجواز) ولا صورة الأداء."},
+{"id":"qawl:zakat.b278tabyin.adaa_zakat_weight_vs_value.other","agree":false,"condition_supported":false,"why":"المقتطف لا يذكر الحكم ولا صورة الأداء، فلا يدلّ على الجواز."},
+{"id":"qawl:zakat.b278tabyin.adaa_zakat_weight_vs_value.other.2","agree":true,"condition_supported":true,"why":"ينسب إلى محمد وزفر «لا يجوز حتى يؤدي الفضل»، والفضل يدل على نقص القيمة عن الواجب."},
+{"id":"qawl:zakat.b278tabyin.adaa_zakat_weight_vs_value.other.3","agree":true,"condition_supported":true,"why":"ينسب إلى محمد وزفر «لا يجوز حتى يؤدي الفضل»، والفضل يدل على نقص القيمة عن الواجب."}
+]}},
+{"id":"246e6c5d0dfd7d54","answer":{"agree":true,"condition_supported":false,"why":"يدلّ على الإجماع على اعتبار الوزن في الوجوب فيلزم انتفاء الوجوب بنقص الوزن، لكن المقتطف لا يذكر بلوغ القيمة نصاباً."}},
+{"id":"6a5f6a3438b3e5a2","answer":{"agree":true,"condition_supported":true,"why":"ينصّ على أنه إذا أدّى من خلاف جنسه تُعتبر القيمة بالإجماع، وقيد الأداء من خلاف الجنس مذكور."}}
+]}

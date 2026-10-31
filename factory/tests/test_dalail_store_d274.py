@@ -1,0 +1,214 @@
+"""D-274: نصُّ «دلائل» إلى المخزن لكتابٍ مسجَّلٍ وحده، ووسيطُه النصّيّ في التعداد بشروط ملحق P-018 (ب).
+
+⛔ وأوّلُ ما يُحرس أنّ ما سواه لا يتغيّر: مقاطعُ المخزن الأخرى بايتاً بايتاً، وبندُ تعدادٍ من كتابٍ غيرِ مسجَّل طريقُه
+الصورةُ كما كان، وزكاةُ «بداية المجتهد» لا تُستخرج بعائلة الجلسة.
+"""
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from fiqhlab_factory import audit, audit_visual as av, dalail_store as ds, extract, session_extract
+
+SEP_PAGE = ("قَالَ - رَحِمَهُ اللَّهُ -: (وَفِي خَمْسٍ مِنْ الْإِبِلِ شَاةٌ) لِقَوْلِهِ تَعَالَى {وَآتُوا الزَّكَاةَ} [البقرة: ٤٣] "
+            "وَعِنْدَ الشَّافِعِيِّ لَا يَجِبُ فِي الْمَعْلُوفَةِ\r[بَابُ صَدَقَةِ الْبَقَرِ]\rوَقَالَ أَبُو حَنِيفَةَ يَجِبُ\rــ \r"
+            "[حاشية الشِّلْبِيِّ]\r(قَوْلُهُ: شَاةٌ) أَيْ وَاحِدَةٌ قَالَهُ الْكَمَالُ\r. . . . . . .")
+GOOD = {
+    "key": "t-zakat", "decision": "D-274", "source_id": "src:tabyin-al-haqaiq", "book_id": 23023, "vol": 1,
+    "part": "1", "kitab": "كتاب الزكاة", "pages": [10, 11], "page_id_offset": 0,
+    "edition": {"card": "بولاق [ترقيم الكتاب موافق للمطبوع]", "registry": "SRC-006", "numbered_as_print": True},
+    "numbering": {"measured": "x.jsonl", "n": 12, "matched": 12},
+    "hashiya": {"separator": "ــ", "label": "حاشية الشِّلْبِيِّ", "origin": "other_work"},
+}
+
+
+def raw(pages: dict[int, str], part: str = "1", cut: int | None = None) -> dict:
+    """ردُّ `get_pages` بشكله؛ و`cut` يقسم النصَّ قطعتين بإزاحتيهما كما يردّه الموصل."""
+    out = []
+    for pid, text in pages.items():
+        chunks = [(0, text)] if cut is None else [(0, text[:cut]), (cut, text[cut:])]
+        for start, t in chunks:
+            out.append({"id": f"{pid}-{start}", "pageId": pid, "status": "ok",
+                        "source": {"bookId": 23023, "pageId": pid, "part": part, "page": pid, "text": t,
+                                   "excerpt": {"start": start, "end": start + len(t), "totalCharacters": len(text)}}})
+    return {"pages": out}
+
+
+class Tmp(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.reg = self.tmp / "reg.json"
+        self.reg.write_text(json.dumps({"books": [GOOD]}, ensure_ascii=False), encoding="utf-8")
+        self.store = self.tmp / "store"
+        self.store.mkdir()
+        p = mock.patch.object(ds, "REGISTRY", self.reg)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def write_raw(self, data: dict, name="r.json") -> Path:
+        f = self.tmp / name
+        f.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return f
+
+
+class SplitTest(unittest.TestCase):
+    def test_main_hashiya_and_shamela_additions(self):
+        main, hashiya = ds.split(SEP_PAGE)
+        main = ds.clean_main(main)
+        self.assertNotIn("[البقرة", main)                 # إحالةُ الآية عملُ الصافّ
+        self.assertNotIn("[بَابُ", main)                  # والعنوانُ المعقوف كذلك
+        self.assertIn("وَقَالَ أَبُو حَنِيفَةَ يَجِبُ", main)
+        self.assertNotIn("قَوْلُهُ", main)                 # الحاشيةُ ليست متناً
+        self.assertTrue(hashiya.startswith("(قَوْلُهُ"))
+        self.assertNotIn("حاشية", hashiya)                 # سطرُ الوسم يُطرح
+        self.assertNotIn(". . .", hashiya)                 # ونقاطُ الحاشية الفارغة
+        self.assertEqual(["وَفِي خَمْسٍ مِنْ الْإِبِلِ شَاةٌ"], ds.matn_spans(main))
+
+    def test_no_separator_all_main(self):
+        self.assertEqual(("أ ب", ""), ds.split("أ ب"))
+
+
+class IngestTest(Tmp):
+    def test_chunks_joined_and_other_rows_untouched(self):
+        other = [{"path": ["كتاب الفرائض"], "page": 10, "leaf": 11, "origin": "author", "text": "نصّ الفرائض"},
+                 {"path": ["كتاب الفرائض"], "page": 11, "leaf": 12, "origin": "modern_addition", "text": "هامش"}]
+        f = self.store / "tabyin-al-haqaiq.jsonl"
+        before = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in other)
+        f.write_text(before, encoding="utf-8")
+        r = self.write_raw(raw({10: SEP_PAGE, 11: SEP_PAGE}, cut=40))
+        ds.ingest("t-zakat", [r], store=self.store, registry=self.reg)
+        text = f.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith(before))           # ما ليس من الصفّ بايتاً بايتاً وبترتيبه
+        rows = [json.loads(x) for x in text.splitlines()]
+        mine = [x for x in rows if x.get("vol") == 1]
+        self.assertEqual([("author", 10), ("other_work", 10), ("author", 11), ("other_work", 11)],
+                         [(x["origin"], x["page"]) for x in mine])
+        self.assertTrue(all(x["dalail"] == f"23023:{x['page']}" and x["path"] == ["كتاب الزكاة"] for x in mine))
+        self.assertIn("وَعِنْدَ الشَّافِعِيِّ", mine[0]["text"])   # القطعتان جُمعتا
+        # وإعادةُ الإدخال تستبدل مقاطعَ الصفّ وحدها ولا تكرّرها
+        ds.ingest("t-zakat", [r], store=self.store, registry=self.reg)
+        self.assertEqual(text, f.read_text(encoding="utf-8"))
+        self.assertEqual([], ds.check(store=self.store, registry=self.reg))
+
+    def test_incomplete_or_wrong_part_refused(self):
+        d = raw({10: SEP_PAGE, 11: SEP_PAGE}, cut=40)
+        d["pages"] = [p for p in d["pages"] if not (p["pageId"] == 11 and p["source"]["excerpt"]["start"])]
+        with self.assertRaises(SystemExit):          # ص11 بلا قطعتها الثانية
+            ds.ingest("t-zakat", [self.write_raw(d)], store=self.store, registry=self.reg)
+        with self.assertRaises(SystemExit):          # جزءٌ آخر
+            ds.ingest("t-zakat", [self.write_raw(raw({10: SEP_PAGE, 11: SEP_PAGE}, part="6"), "b.json")],
+                      store=self.store, registry=self.reg)
+        self.assertFalse((self.store / "tabyin-al-haqaiq.jsonl").exists())
+
+    def test_unregistered_key_refused(self):
+        with self.assertRaises(SystemExit):
+            ds.ingest("bidaya-zakat", [self.write_raw(raw({10: SEP_PAGE}))], store=self.store, registry=self.reg)
+
+
+class ConditionsTest(unittest.TestCase):
+    def test_four_conditions(self):
+        self.assertEqual([], ds.conditions(GOOD))
+        for broken in ({"edition": {**GOOD["edition"], "card": "بولاق"}},
+                       {"numbering": {"measured": "x", "n": 9, "matched": 9}},
+                       {"numbering": {"measured": "x", "n": 12, "matched": 11}},
+                       {"hashiya": {}}):
+            self.assertTrue(ds.conditions({**GOOD, **broken}), broken)
+
+    def test_registry_on_disk_is_tabyin_only_and_sound(self):
+        books = ds.books()
+        self.assertEqual({("src:tabyin-al-haqaiq", 23023, 1)}, {(b["source_id"], b["book_id"], b["vol"]) for b in books})
+        self.assertEqual([], [e for b in books for e in ds.conditions(b)])
+
+
+class MediumTest(Tmp):
+    def setUp(self):
+        super().setUp()
+        segs = ds.segments(GOOD, ds.page_texts([self.write_raw(raw({10: SEP_PAGE, 11: SEP_PAGE}))], 23023))
+        (self.store / "tabyin-al-haqaiq.jsonl").write_text(
+            "".join(json.dumps(s, ensure_ascii=False) + "\n" for s in segs), encoding="utf-8")
+        for p in (mock.patch.object(av, "TEXT_STORE", self.store), mock.patch.dict(av._TEXT_SEGS, clear=True)):
+            p.start()
+            self.addCleanup(p.stop)
+        self.row = {"claim": "claim:x", "source": "src:tabyin-al-haqaiq", "vol": 1, "page": 10,
+                    "excerpt": "وقال ابو حنيفه يجب", "question": "هل تجب؟", "holder": "أبو حنيفة",
+                    "statement": "أبو حنيفة: WAJIB", "madhhab": "hanafi"}
+
+    def test_only_registered_book_volume_and_range(self):
+        self.assertIsNotNone(ds.medium("src:tabyin-al-haqaiq", 1, 10))
+        for args in (("src:tabyin-al-haqaiq", None, 10), ("src:tabyin-al-haqaiq", 6, 10),
+                     ("src:tabyin-al-haqaiq", 1, 12), ("src:bidayat-al-mujtahid", 1, 10)):
+            self.assertIsNone(ds.medium(*args), args)
+
+    def test_text_case_and_evidence(self):
+        cid, imgs, prompt = av._case_of(self.row, {}, {}, {}, fetch=None)
+        self.assertTrue(cid)
+        self.assertEqual([], imgs)
+        self.assertIn("وَقَالَ أَبُو حَنِيفَةَ يَجِبُ", prompt)
+        self.assertIn("حاشية الشِّلْبِيِّ", prompt)
+        self.assertIn("الجزء 1 الصفحة 10", prompt)
+        row = dict(self.row)
+        av._place(row, "", {}, {}, {}, {}, None)
+        self.assertEqual(("dalail:23023:10", None, None), (row["evidence"], row["_leaf"], row["_leaf2"]))
+
+    def test_condition4_excerpt_must_be_in_main(self):
+        bad = {**self.row, "excerpt": "قوله شاه اي واحده قاله الكمال"}      # في الحاشية لا في المتن
+        cid, _, why = av._case_of(bad, {}, {}, {}, fetch=None)
+        self.assertIsNone(cid)
+        self.assertIn("الشرط (٤)", why)
+        forged = {**bad, "_forge": "excerpt"}                              # المزوّرةُ تُعرض كما زُوّرت
+        self.assertTrue(av._case_of(forged, {}, {}, {}, fetch=None)[0])
+
+    def test_unregistered_row_keeps_image_path(self):
+        """بندٌ من كتابٍ غيرِ مسجَّل: لا وسيطَ نصّيّ، فيذهب إلى طريق الصورة كما كان (هنا: لا ورقة)."""
+        row = {**self.row, "source": "src:bidayat-al-mujtahid", "vol": None}
+        cid, imgs, why = av._case_of(row, {}, {}, {}, fetch=None)
+        self.assertIsNone(cid)
+        self.assertIn("ورقة", why)
+        self.assertIsNone(av.text_evidence(row))
+
+
+class StatusTest(unittest.TestCase):
+    def test_text_evidence_counted(self):
+        with tempfile.TemporaryDirectory() as d:
+            head = {"_audit": "zakat", "kind": "census"}
+            rows = [{"claim": "claim:a", "verdict": "correct", "batch": "k001", "batch_state": "trusted",
+                     "evidence": "dalail:23023:10", "file_sha256": "s"},
+                    {"claim": "claim:b", "verdict": "correct", "batch": "k001", "batch_state": "trusted", "file_sha256": "s"},
+                    {"claim": "claim:f", "_forge": "holder", "verdict": "wrong", "batch": "k001", "batch_state": "trusted",
+                     "file_sha256": "s"}]
+            Path(d, "zakat.census.jsonl").write_text(
+                "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [head] + rows), encoding="utf-8")
+            st = audit.census_status("zakat", ["claim:a", "claim:b"], Path(d))
+            self.assertTrue(st["complete"])
+            self.assertEqual(1, st["text_evidence"])
+
+
+class ExtractTest(unittest.TestCase):
+    def test_zakat_session_for_tabyin_only(self):
+        env = {"FIQHLAB_EXTRACTOR": "file:claude-session", "FIQHLAB_EXTRACT_DIR": tempfile.gettempdir()}
+        for src in (None, "src:bidayat-al-mujtahid"):
+            with self.assertRaises(SystemExit, msg=src):
+                session_extract.clients("zakat", env, source_id=src)
+        ext, _ = session_extract.clients("zakat", env, source_id="src:tabyin-al-haqaiq")
+        self.assertEqual("extract", ext.role)
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("FIQHLAB_EXTRACTOR", None)
+            self.assertEqual("", session_extract.chosen())
+
+    def test_locus_carries_vol_only_when_segment_has_it(self):
+        kw = dict(qid="qawl:zakat.b10tabyin.x.hanafi", mid="masala:zakat.b10tabyin.x", madhhab="hanafi", holder="",
+                  hukm="WAJIB", cond={"const": True}, excerpt="وقال ابو حنيفه يجب", page=10, source_id="src:t",
+                  model="file:claude-session", run="t", vmodel="file:claude-session", verdict={"agree": True})
+        with_vol = extract.claim_rows(seg={"path": ["كتاب الزكاة"], "vol": 1, "text": "وَقَالَ أَبُو حَنِيفَةَ يَجِبُ"}, **kw)
+        without = extract.claim_rows(seg={"path": ["كتاب الزكاة"], "text": "وَقَالَ أَبُو حَنِيفَةَ يَجِبُ"}, **kw)
+        loc = next(r for r in with_vol if r["entity"] == "Locus")
+        loc0 = next(r for r in without if r["entity"] == "Locus")
+        self.assertEqual(1, loc["vol"])
+        self.assertNotIn("vol", loc0)
+        self.assertEqual(loc["id"], loc0["id"])            # المعرّفُ لا يتغيّر بالجزء
+
+
+if __name__ == "__main__":
+    unittest.main()

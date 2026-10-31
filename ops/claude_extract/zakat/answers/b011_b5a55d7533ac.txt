@@ -1,0 +1,26 @@
+{"answers": [
+{"id": "179d418f9139f1c6", "answer": {"verdicts": [
+{"id": "qawl:zakat.b296tabyin.tar_naft_spring.hanafi", "agree": true, "condition_supported": true, "why": "يقرّر جزماً أنه لا يجب في عين القير والنفط إذا كانت في أرض عشر، وقد ذكر القيد."},
+{"id": "qawl:zakat.b296tabyin.tar_naft_spring.hanafi.2", "agree": true, "condition_supported": true, "why": "يقرّر جزماً أن الخراج يجب إذا كانت العين في أرض خراج، وقد ذكر القيد."}
+]}},
+{"id": "0d6c7fedfd822046", "answer": {"agree": true, "condition_supported": true, "why": "ينص على سقوط سهم المؤلفة قلوبهم وأن الإجماع انعقد عليه، وقد سمّاهم."}},
+{"id": "7fc3f30ca3893b4a", "answer": {"verdicts": [
+{"id": "qawl:zakat.b296tabyin.faqir_vs_miskin.shafii", "agree": false, "condition_supported": false, "why": "«بعكسه» لا يبيّن في المقتطف أيّ الصنفين أسوأ حالاً، ولا يذكر الفقير."},
+{"id": "qawl:zakat.b296tabyin.faqir_vs_miskin.hanafi", "agree": false, "condition_supported": false, "why": "يكتفي بأن قول الشافعي مروي عن أبي حنيفة، ولا يصرّح بالحكم ولا يذكر الفقير."}
+]}},
+{"id": "c1c6cac7fc23af8e", "answer": {"agree": true, "condition_supported": false, "why": "ينسب إلى الشافعي صراحةً أن النصيب مقدّر بالثمن، ولا يذكر المقتطف «الثُّمن» بمعنى one_eighth ولا غيره من الضوابط."}},
+{"id": "bc0b22df41950829", "answer": {"verdicts": [
+{"id": "qawl:zakat.b296tabyin.riqab_mukatab.other", "agree": true, "condition_supported": true, "why": "ينسب إلى الجمهور أن الرقاب هم المكاتبون يعانون في فك رقابهم."},
+{"id": "qawl:zakat.b296tabyin.riqab_mukatab.maliki", "agree": true, "condition_supported": true, "why": "ينسب إلى مالك أن الرقبة تُعتق منها، وهو وجه العتق."},
+{"id": "qawl:zakat.b296tabyin.riqab_mukatab.maliki.2", "agree": true, "condition_supported": true, "why": "ينسب إلى مالك صراحةً أنه لا يجوز دفعها إلى المكاتب، وقد ذكر المكاتب."}
+]}},
+{"id": "2507ea7082dd859b", "answer": {"agree": true, "condition_supported": true, "why": "ينسب إلى الشافعي أن الغارم من تحمل غرامة في إصلاح ذات البين ولو كان غنياً، وهو سبب الإصلاح."}},
+{"id": "8faa35af5ec04bda", "answer": {"verdicts": [
+{"id": "qawl:zakat.b296tabyin.fi_sabil_allah_meaning.other", "agree": true, "condition_supported": true, "why": "عند أبي يوسف المراد منقطع الغزاة، أي الفقراء منهم."},
+{"id": "qawl:zakat.b296tabyin.fi_sabil_allah_meaning.other.2", "agree": true, "condition_supported": true, "why": "عند محمد المراد منقطع الحاج، أي الفقراء منهم."}
+]}},
+{"id": "82c964b538522be0", "answer": {"verdicts": [
+{"id": "qawl:zakat.b299tabyin.tawzi_sinf_wahid.other", "agree": false, "condition_supported": false, "why": "«وهو قول…» يحيل إلى كلام سابق غير مذكور، فلا يدل المقتطف وحده على الحكم ولا على الاقتصار على صنف."},
+{"id": "qawl:zakat.b299tabyin.tawzi_sinf_wahid.shafii", "agree": true, "condition_supported": true, "why": "ينسب إلى الشافعي أنه لا يجوز إلا بدفعها إلى ثمانية أصناف، ففيه منع الاقتصار على صنف واحد."}
+]}}
+]}

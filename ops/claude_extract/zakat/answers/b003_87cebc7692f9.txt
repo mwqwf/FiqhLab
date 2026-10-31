@@ -1,0 +1,16 @@
+{"answers": [
+{"id": "1fd4b88b142e6b2a", "answer": {"agree": false, "condition_supported": true, "why": "المقتطف شطر شرطٍ معطوف ليس فيه لفظ حكم (جاز ونحوه)، فلا يقرّر الجواز بنفسه. ويذكر دفع القيمة صراحةً."}},
+{"id": "6379a3f87b1267a2", "answer": {"agree": true, "condition_supported": true, "why": "يقرّر جزماً ضمّ المستفاد من جنس النصاب في أثناء الحول إلى النصاب وتزكيته به، وفيه القيد."}},
+{"id": "0e5af271b0858f00", "answer": {"verdicts": [
+{"id": "qawl:zakat.b272tabyin.akhdh_bughat_thaniyan.hanafi", "agree": true, "condition_supported": null, "why": "«لم تؤخذ أخرى» تقرير جازم بانتفاء الأخذ ثانياً، ولا قيد مع القول."},
+{"id": "qawl:zakat.b272tabyin.akhdh_bughat_thaniyan.hanafi.2", "agree": true, "condition_supported": null, "why": "«نفتيهم بأن يعيدوها فيما بينهم وبين الله» تقرير بلا نسبة إلى غير المذهب، ومعناه وجوب الإعادة ديانةً."}
+]}},
+{"id": "e251e566211c6245", "answer": {"agree": true, "condition_supported": true, "why": "«صح» حكم جازم، والقيد «ذو نصاب» مذكور."}},
+{"id": "026e2370d32723fe", "answer": {"verdicts": [
+{"id": "qawl:zakat.b275tabyin.taajil_zakat_qabl_hawl.hanafi", "agree": true, "condition_supported": false, "why": "«ولنا» دليل المذهب على جواز التعجيل لعامين، لكنه لا يذكر اشتراط ملك النصاب وقت التقديم."},
+{"id": "qawl:zakat.b275tabyin.taajil_zakat_qabl_hawl.hanafi.2", "agree": true, "condition_supported": true, "why": "يفيد عدم الجواز إذا قدّم قبل ملك النصاب لعدم وجود السبب، والقيد مذكور."}
+]}},
+{"id": "fe149edc6dbfacfe", "answer": {"agree": true, "condition_supported": true, "why": "«فإنه يجوز» جزم بالجواز، وفيه التقديم لنصبٍ ليست في ملكه بعدُ، ويفهم منه أن عنده نصاباً."}},
+{"id": "3abf3a1ef9dbdcc2", "answer": {"agree": true, "condition_supported": false, "why": "يقرّر وجوب الزكاة في الذهب والفضة ولو حليّاً أو غيره، لكنه لا يذكر بلوغ النصاب ولا التبر ولا الآنية صراحةً."}},
+{"id": "7c749f4c58852e62", "answer": {"agree": false, "condition_supported": false, "why": "يقرّر اعتبار الوزن في الأداء، لكن لا يذكر الجواز ولا الأداء بقيمة أقل."}}
+]}

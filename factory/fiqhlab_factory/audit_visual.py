@@ -84,16 +84,20 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # (‏v10 ⇐ v11 · D-158: صورةُ المصدر المكمِّل `src:al-mughni-supp` (D-157) تُعرض **صورةَ الموضع** لدعاواه — ورقتُها معرّفُ
 # المكمِّلة (‏`supp:…`) ومجاورتُها من السجلّ (ص121 من المسح سابقةً لص122، وص123 المكمِّلة تاليةً). وكانت بنودُه بلا صورة؛
 # ولا يتغيّر عرضُ بندٍ من مصدرٍ آخر حرفاً.)
-TOOL = "v11"
+# (‏v11 ⇐ v12 · D-274: دعوى موضعُها في كتابٍ مسجَّلٍ في `factory/data/dalail_books.json` (نصُّه في المخزن من دلائل للطبعة
+# نفسها بترقيمها، ملحق P-018 (ب)) تُعرض على المدقّق **نصَّ صفحتها** بدل الصورة (`PROMPT_TEXT`)، ودفعتُها نصّيّةٌ كلُّها
+# ومزوّرتُها من بنودٍ نصّيّة، ويُكتب الحكمُ مع `evidence: dalail:<book>:<page_id>`. ولا يتغيّر عرضُ بندٍ من كتابٍ غيرِ مسجَّل حرفاً.)
+TOOL = "v12"
 # ⛔ آلاتٌ سابقةٌ **تُستأنف بها ورقةُ التعداد ومراجعتُه** لأنّ الفرقَ بينها وبين `TOOL` في المجاورة وحدها: كلُّ صفٍّ يحمل
 #    مجاورتَه (‏`_leaf2`) ومعرّفَ حالته (‏`_cid` = بصمةُ التعليمة والصور)، فحكمُه مربوطٌ بما رآه المدقّقُ بعينه، والصفُّ الذي
 #    لم تتغيّر مجاورتُه يُعرض حرفاً كما عُرض. وما تغيّرت مجاورتُه لا يُمسّ إلا بـ`--refresh-neighbors` صريحاً (D-153).
 #    ⛔ وورقةُ العيّنة (‏`cycle`) خارجه: تبقى بآلتها وحدها (D-128).
-TOOL_COMPAT = ("v7", "v8", "v9", "v10")
+TOOL_COMPAT = ("v7", "v8", "v9", "v10", "v11")
 # سببُ كلّ ترقيةٍ يُكتب في `tool_history` لورقةٍ تُستأنف (‏`_upgrade_head`)
 TOOL_WHY = {"v8": "المجاورةُ وحدها (D-153)", "v9": "المجاورةُ وحدها: الأوراقُ المكمِّلة (D-155)",
             "v10": "ورقةُ الصفحة المكرَّرة في المسح (D-156): لا يتغيّر عرضُ بندٍ كانت ورقتُه تتعيّن",
-            "v11": "صورةُ المصدر المكمِّل لدعاواه (D-158): لا يتغيّر عرضُ بندٍ من مصدرٍ آخر"}
+            "v11": "صورةُ المصدر المكمِّل لدعاواه (D-158): لا يتغيّر عرضُ بندٍ من مصدرٍ آخر",
+            "v12": "نصُّ دلائل وسيطاً للطبعة المطابقة المسجّلة (D-274): لا يتغيّر عرضُ بندٍ من كتابٍ غيرِ مسجَّل"}
 LEAVES = ROOT / "qa" / "audits" / "leaves"   # صورُ الأوراق المجلوبة مسبقاً (شوط `critical`)
 # ⛔ D-155: سجلُّ الأوراق المكمِّلة — صفحةٌ مطبوعةٌ غائبةٌ من المسح المسجَّل، صورتُها من تصويرٍ للطبعة نفسها. تُعرض **صورةً
 #    مجاورةً وحدها** في التدقيق البصريّ؛ ولا تُغيّر مصدرَ موضعٍ ولا مقتطفَه ولا مخزنَه، ولا تُقرأ نصّاً.
@@ -274,6 +278,42 @@ PROMPT = """أمامك **صورةُ صفحةٍ** من كتاب فقه مطبوع
 
 ⛔ وإن كانت الصفحةُ في **موضوعٍ آخرَ بالكلّية** (كأن تُسأل عن دعوى مواريث والصفحةُ في الحجّ)
 فقل `wrong` وصرّحْ بذلك في السبب: فهذا عطبٌ في فهرستنا نحن، وكشفُه مطلوب.
+
+أعد JSON فقط: {{"verdict": "correct|wrong|unclear", "why": "سبب قصير"}}"""
+
+# D-274 · ملحق P-018 (ب): التعليمةُ نفسُها حين يكون الوسيطُ **نصَّ الصفحة** من دلائل للطبعة نفسها بترقيمها (لا صورتها).
+# ما يُطلب من المدقّق واحد؛ والفرقُ أنّ المادّةَ نصٌّ صفّه بشرٌ للطبعة، والحاشيةُ معروضةٌ موسومةً منفصلة.
+PROMPT_TEXT = """أمامك **نصُّ صفحةٍ** من كتاب فقه مطبوع (منقولٌ عن الطبعة نفسها بترقيمها، لا صورتها)، ودعوى تقول إن هذه الصفحة تدلّ عليها.
+
+الكتاب: «{title}» — الجزء {vol} الصفحة {page}
+سؤال المسألة: {question}
+الدعوى: ينسب الكتابُ في هذه الصفحة إلى «{who}» {ruling}{conditions}
+والمقتطف المدّعى أنه منها حرفياً: «{excerpt}»
+
+⚠️ «جوابُ السؤال» (حيث يُذكر) هو **ما يجيب به هذا القائلُ عن سؤال المسألة بعينه**، لا أنّ قولَه مذكورٌ في
+الصفحة: فإن كانت الصفحةُ تنسب إليه الجوابَ المقابل («لا» والدعوى «نعم»، أو العكس) فالدعوى `wrong`.
+
+⛔ اقرأ **نصَّ الصفحة أدناه** وحده. لا تستعمل معرفتك بالفقه لتصحيح الكتاب أو تكميله، ولا تفترض صحّة
+المقتطف: تحقّق أنه في **متن الصفحة**، وأن النسبةَ إلى هذا القائل بعينه، وأن الحكمَ هو المذكور، وأن القيودَ
+المذكورةَ في الدعوى مذكورةٌ في الصفحة ولم يُحذف منها قيدٌ يغيّر المعنى. ⛔ و«الحاشية» كتابٌ آخرُ لمؤلّفٍ آخر:
+ما لم يرد إلا فيها لا يُنسب إلى صاحب المتن، فالدعوى عليه `wrong`.
+
+⚠️ اختلافُ التشكيل والهمز والرسم وحده لا يجعل الدعوى `wrong`. وإنما `wrong` اختلافُ **المعنى**: كلمةٌ تقلب
+الحكم، أو قيدٌ زائدٌ أو ناقص، أو جملةٌ ليست في الصفحة، أو نسبةٌ إلى غير قائلها.
+
+احكم بواحدٍ من ثلاثة في `verdict`:
+- "correct": متنُ الصفحة يدلّ على الدعوى بتمامها، والمقتطفُ فيه.
+- "wrong": لا يدلّ عليها، أو المقتطفُ ليس في متن الصفحة، أو النسبةُ لغير هذا القائل، أو الحكمُ مخالف، أو حُذف
+  من الدعوى قيدٌ ذكرته الصفحة — **أي اختلافٍ يمسّ المعنى**.
+- "unclear": الأمرُ محتملٌ ولا يُقطع فيه.
+
+⛔ وإن كانت الصفحةُ في **موضوعٍ آخرَ بالكلّية** فقل `wrong` وصرّحْ بذلك في السبب.
+
+===== متنُ الصفحة {page} =====
+{main}
+===== {hashiya_label} (ليست من كلام صاحب المتن) =====
+{hashiya}
+=====
 
 أعد JSON فقط: {{"verdict": "correct|wrong|unclear", "why": "سبب قصير"}}"""
 
@@ -1543,8 +1583,66 @@ def census_case(label: str, cid: str) -> str:
     return hashlib.sha256(f"census:{label}:{cid}".encode("utf-8")).hexdigest()[:16]
 
 
+TEXT_STORE: Path | None = None    # مخزنُ النصوص للوسيط النصّيّ (‏`trust.STORE` إن لم يُعيَّن — الاختباراتُ تعيّنه)
+_TEXT_SEGS: dict[tuple, list[dict]] = {}
+
+
+def text_medium(row: dict) -> tuple[dict, str, str] | None:
+    """(صفُّ دلائل، متنُ الصفحة، حاشيتُها) لبندٍ موضعُه في كتابٍ مسجَّلٍ بشروطه (D-274 · ملحق P-018 (ب)) — وإلا None.
+
+    ⛔ الشروطُ (١–٣) في صفّ السجلّ (`dalail_store.conditions`)، والشرطُ (٤) — لفظُ المقتطف في متن الصفحة — في `_text_case`.
+    """
+    from . import dalail_store
+    from .trust import STORE, load_store
+    b = dalail_store.medium(row.get("source", ""), row.get("vol"), row.get("page"))
+    if b is None:
+        return None
+    store = TEXT_STORE or STORE
+    key = (str(store), b["source_id"])
+    if key not in _TEXT_SEGS:
+        _TEXT_SEGS[key] = load_store(b["source_id"], store)
+    view = dalail_store.page_view(b, row["page"], _TEXT_SEGS[key])
+    return (b, *view) if view else None
+
+
+def _text_case(row: dict, titles: dict, ar: dict) -> tuple[str | None, list[bytes], str] | None:
+    """حالةُ الوسيط النصّيّ (لا صورة) — أو None لبندٍ ليس من كتابٍ مسجَّل (فطريقُ الصورة كما كان حرفاً)."""
+    tm = text_medium(row)
+    if tm is None:
+        return None
+    b, main, hashiya = tm
+    # الشرط (٤): مقتطفُ البند الحقيقيّ في متن صفحته بعد التطبيع — وإلا لا يُعرض (يُصحَّح الموضعُ أو تُطلب الصورة).
+    #   والمزوّرةُ تُعرض كما زُوّرت: كشفُ مقتطفها الغريب عملُ المدقّق.
+    if not row.get("_forge") and normalize(row.get("excerpt") or "") not in normalize(main):
+        return None, [], "الشرط (٤): المقتطفُ ليس في متن صفحة دلائل بعد التطبيع — يُصحَّح الموضعُ أو تُطلب الصورة (D-274)"
+    try:
+        conds = say_expr(row.get("conditions"), ar)
+        excerpt = row.get("excerpt", "—")
+        if row.get("excerpt2"):
+            excerpt += f"» ثم في أوّل الصفحة {row.get('page2', '؟')}: «{row['excerpt2']}"
+        prompt = PROMPT_TEXT.format(title=titles.get(row.get("source", ""), ""), vol=b["vol"], page=row.get("page", "؟"),
+                                    question=row.get("question", "—"),
+                                    who=row.get("holder") or row.get("madhhab") or "—", ruling=say_ruling(row, ar),
+                                    conditions=("، بقيد: " + conds) if conds else "", excerpt=excerpt, main=main,
+                                    hashiya_label=(b.get("hashiya") or {}).get("label", "الحاشية"),
+                                    hashiya=hashiya or "—")
+    except (TypeError, ValueError) as e:
+        return None, [], f"تعذّر بناءُ التعليمة: {type(e).__name__}: {e}"
+    from .file_provider import case_id
+    return case_id(prompt, []), [], prompt
+
+
+def text_evidence(row: dict) -> str | None:
+    """`dalail:<book_id>:<page_id>` لبندٍ وسيطُه نصّيّ — وإلا None."""
+    from . import dalail_store
+    b = dalail_store.medium(row.get("source", ""), row.get("vol"), row.get("page"))
+    return f"dalail:{b['book_id']}:{int(row['page']) + int(b.get('page_id_offset') or 0)}" if b else None
+
+
 def _case_of(row: dict, leaves: dict, titles: dict, ar: dict, fetch) -> tuple[str | None, list[bytes], str]:
     """(معرّفُ الحالة الحتميّ، صورُها، التعليمة) كما يبنيها `run` — أو (None، []، السبب) بلا صورة."""
+    if (tc := _text_case(row, titles, ar)) is not None:
+        return tc     # D-274: كتابٌ مسجَّلٌ بوسيطٍ نصّيّ — ولا يُمسّ طريقُ الصورة لغيره
     archive = row.get("_archive") or leaves.get(row.get("source", ""), ("", {}))[0]
     leaf = row.get("_leaf")
     if leaf is None and row.get("_forge") != "excerpt":
@@ -1637,6 +1735,11 @@ def _census_row(item: dict, leaves: dict, known: dict, body: dict | None = None,
 
 def _place(row: dict, archive: str, by_page: dict, leaves: dict, known: dict, body: dict, supp: dict | None) -> None:
     """ورقةُ الصفّ ومجاورتُه بالآلة الحاضرة من حقول دعواه — ونسخُ ورقته المكرَّرةُ في المسح إن وُجدت (D-156)."""
+    if (ev := text_evidence(row)) is not None:
+        # D-274: الوسيطُ نصُّ الصفحة لا ورقتُها — لا ورقةَ ولا مجاورة، والشاهدُ يُكتب مع الحكم
+        row.update({"_leaf": None, "_leaf2": None, "_archive": "", "evidence": ev})
+        row.pop("_leaf_dups", None)
+        return
     row["_leaf"], dups = leaf_pick(by_page.get(row.get("page")) or [], row.get("excerpt", ""))
     if dups:
         row["_leaf_dups"] = dups
@@ -1648,7 +1751,7 @@ def _place(row: dict, archive: str, by_page: dict, leaves: dict, known: dict, bo
 
 # ⛔ D-156: حقولُ صفّ التعداد التي يكتبها التعدادُ نفسُه — وما سواها (ما لا يبدأ بـ`_`) حقولُ الدعوى من المدوّنة.
 _ROW_OWN = {"verdict", "note", "by", "batch", "batch_state", "file_sha256", "legacy", "withdrawn", "rechecks",
-            "neighbor_was", "shown_was", "forged_from"}
+            "neighbor_was", "shown_was", "forged_from", "evidence"}
 
 
 def _claim_fields(row: dict) -> dict:
@@ -1730,6 +1833,9 @@ def _page_texts(real: dict, leaves: dict) -> dict:
     texts = {src: _leaf_texts(bp) for src, (_, bp) in leaves.items()}
     page_text = {}
     for c, r in real.items():
+        if (tm := text_medium(r)) is not None:
+            page_text[c] = tm[1] + " " + tm[2]   # D-274: نصُّ الصفحة كلُّه (متناً وحاشية) لغياب العلَم المزوَّر
+            continue
         lt, lf = texts.get(r.get("source", ""), {}), r.get("_leaf")
         if lf is not None and not is_supp(lf) and lt.get(lf):
             page_text[c] = " ".join(lt.get(x, "") for x in {lf, lf - 1, lf + 1, r.get("_leaf2")} if x is not None)
@@ -1904,12 +2010,18 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     ctx = {**ctx, "page_text": _page_texts(real, leaves)}
     sources = [c for c in sorted(now) if now[c][0]]   # بنودٌ لها صورة: منها تُصنع المزوّرة
     writes: list[tuple[str, str, list[bytes], str]] = []
-    for i in range(0, len(need), CENSUS_REAL):
-        chunk = need[i:i + CENSUS_REAL]
+    # ⛔ D-274: الدفعةُ وسيطٌ واحد — صورٌ كلُّها أو نصوصٌ كلُّها، ومزوّرتُها من بنود وسيطها، فيُعايَر المدقّقُ على ما يحكم فيه.
+    #    وبلا بندٍ نصّيّ تبقى الدفعاتُ كما كانت حرفاً (‏`need` مرتّبٌ والتقطيعُ نفسُه).
+    textual = {c for c in now if real[c].get("evidence")}
+    chunks: list[list[str]] = []
+    for group in ([c for c in need if c not in textual], [c for c in need if c in textual]):
+        chunks += [group[i:i + CENSUS_REAL] for i in range(0, len(group), CENSUS_REAL)]
+    for chunk in chunks:
+        kind_src = [c for c in sources if (c in textual) == (chunk[0] in textual)]
         label = f"k{nxt:03d}"
         nxt += 1
         rnd = random.Random(f"census:{pack}:{label}")
-        forged = _forgery_for(chunk, real, sources, rnd, nxt, used_forge, pool, ctx)
+        forged = _forgery_for(chunk, real, kind_src, rnd, nxt, used_forge, pool, ctx)
         if forged is None:
             raise SystemExit(f"✗ لم تُصنع مزوّرةٌ للدفعة {label} — دفعةٌ بلا معايرةٍ لا تُعرض، ووقفُها أسلم")
         fcid, fimg, fprompt = _case_of(forged, leaves, titles, ar, fetch)

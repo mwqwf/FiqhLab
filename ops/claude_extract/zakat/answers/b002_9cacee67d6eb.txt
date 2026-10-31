@@ -1,0 +1,26 @@
+{"answers":[
+{"id":"cfe094e70cbcce3d","answer":{"verdicts":[
+{"id":"qawl:zakat.b254tabyin.debt_on_poor_or_bankrupt_debtor.other","agree":true,"condition_supported":true,"why":"ينسب إلى الحسن بن زياد عدم الوجوب إذا كان الغريم فقيراً."},
+{"id":"qawl:zakat.b254tabyin.debt_on_poor_or_bankrupt_debtor.other.2","agree":true,"condition_supported":true,"why":"«وكذا قال محمد» يحيل إلى عدم الوجوب، وقيده «إذا كان مفلساً»."}
+]}},
+{"id":"8aafcb5e19d992ca","answer":{"verdicts":[
+{"id":"qawl:zakat.b257tabyin.hiba_part_of_nisab.other","agree":true,"condition_supported":null,"why":"عند محمد تسقط زكاة القدر المؤدّى."},
+{"id":"qawl:zakat.b257tabyin.hiba_part_of_nisab.other.2","agree":true,"condition_supported":null,"why":"عند أبي يوسف لا يسقط، فالزكاة ثابتة."}
+]}},
+{"id":"4883978871d0e9df","answer":{"agree":true,"condition_supported":true,"why":"ينسب إلى الشافعية في بعض الوجوه اشتراط الرعي في جميع الحول كالنصاب، وهذا هو القيد."}},
+{"id":"ecc8f35cd31ffded","answer":{"verdicts":[
+{"id":"qawl:zakat.b257tabyin.camels_25_obligation.other","agree":false,"condition_supported":false,"why":"المقتطف لا يذكر المحكوم به ولا عدد الإبل، ولا يصرّح بالحكم."},
+{"id":"qawl:zakat.b257tabyin.camels_25_obligation.other.2","agree":false,"condition_supported":true,"why":"يذكر وجوب خمس شياه في خمس وعشرين، لكنه لا ينسبه إلى علي. العدد 25 مذكور."}
+]}},
+{"id":"a6f6ada9b1eddc68","answer":{"verdicts":[
+{"id":"qawl:zakat.b257tabyin.gift_debt_to_rich_debtor.other","agree":true,"condition_supported":false,"why":"«قيل يضمن قدر الواجب» يدل على ثبوت الضمان. المقتطف يذكر الهبة بعد وجوب الزكاة ولا يذكر غنى المدين."},
+{"id":"qawl:zakat.b257tabyin.gift_debt_to_rich_debtor.other.2","agree":true,"condition_supported":false,"why":"«وقيل لا يضمن» يدل على انتفاء الضمان. المقتطف لا يذكر القيد."}
+]}},
+{"id":"f419e9bcd4b077ea","answer":{"agree":true,"condition_supported":true,"why":"ينسب إلى الشافعي أن في الزيادة الواحدة على مائة وعشرين ثلاث بنات لبون."}},
+{"id":"47c2ed0d4cd24aee","answer":{"verdicts":[
+{"id":"qawl:zakat.b260tabyin.cow_nisab_zakat.other","agree":false,"condition_supported":false,"why":"المقتطف يذكر القائلين دون الحكم ودون عدد البقر."},
+{"id":"qawl:zakat.b260tabyin.cow_nisab_zakat.zahiri","agree":true,"condition_supported":true,"why":"أهل الظاهر: لا زكاة في أقل من خمسين من البقر."},
+{"id":"qawl:zakat.b260tabyin.cow_nisab_zakat.other.2","agree":true,"condition_supported":true,"why":"قوم: في خمس من البقر شاة."}
+]}},
+{"id":"84e8545ff846dd52","answer":{"agree":false,"type_ok":true,"why":"المقتطف يضعّف حديث معاذ بعدم ثبوته، ولا يذكر في نصه المسألة (ما زاد على الأربعين). وصف «ثبوت الخبر» صحيح في ذاته."}}
+]}

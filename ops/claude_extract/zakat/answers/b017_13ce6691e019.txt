@@ -1,0 +1,61 @@
+{"answers":[{"id":"5eb9e93c63aad2fe","answer":{"masail":[
+{"key":"tawzi_sinf_wahid","title_ar":"الاقتصار على صنف واحد في دفع الزكاة","title_en":"Giving zakat to only one category","question_ar":"هل يجوز لصاحب المال أن يقتصر في دفع الزكاة على صنف واحد أو شخص واحد؟","question_en":"May the owner give zakat to only one category or one person?",
+"variables":[{"key":"iqtisar_sinf_wahid","type":"bool","ar":"اقتصر الدافع على صنف واحد أو شخص واحد","en":"The giver limited it to one category or one person","role":"shart"}],
+"aqwal":[
+{"madhhab":"hanafi","holder":"تقريرُ المؤلّف في المذهب","hukm":"JAIZ","conditions":{"var":"iqtisar_sinf_wahid","op":"eq","value":true},"excerpt":"أَيْ صَاحِبُ الْمَالِ مُخَيَّرٌ إنْ شَاءَ أَعْطَاهَا جَمِيعَهُمْ وَإِنْ شَاءَ اقْتَصَرَ عَلَى صِنْفٍ وَاحِدٍ","page":299},
+{"madhhab":"other","holder":"عُمَرَ وَعَلِيٍّ وَابْنِ عَبَّاسٍ وَمُعَاذِ بْنِ جَبَلٍ وَحُذَيْفَةَ بْنِ الْيَمَانِ","hukm":"JAIZ","conditions":{"var":"iqtisar_sinf_wahid","op":"eq","value":true},"excerpt":"وَهُوَ قَوْلُ عُمَرَ وَعَلِيٍّ وَابْنِ عَبَّاسٍ وَمُعَاذِ بْنِ جَبَلٍ وَحُذَيْفَةَ بْنِ الْيَمَانِ","page":299},
+{"madhhab":"shafii","holder":"الشَّافِعِيُّ","hukm":"LA_YAJUZ","conditions":{"var":"iqtisar_sinf_wahid","op":"eq","value":true},"excerpt":"وَقَالَ الشَّافِعِيُّ لَا يَجُوزُ إلَّا إذَا دَفَعَ الزَّكَاةَ إلَى ثَمَانِيَةِ أَصْنَافٍ","page":299}],
+"sabab":{"type":"other","excerpt":"فَاللَّامُ التَّمْلِيكِ وَأَشْرَكَ بَيْنَهُمْ بِوَاوِ التَّشْرِيكِ","page":299}},
+{"key":"zakat_dhimmi","title_ar":"دفع الزكاة إلى الذمي","title_en":"Giving zakat to a dhimmi","question_ar":"هل يجوز دفع الزكاة إلى ذمي؟","question_en":"Is it permissible to give zakat to a dhimmi?",
+"variables":[{"key":"dafa_zakat_dhimmi","type":"bool","ar":"دُفعت الزكاة إلى ذمي","en":"Zakat is given to a dhimmi","role":"shart"}],
+"aqwal":[
+{"madhhab":"hanafi","holder":"تقريرُ المؤلّف في المذهب","hukm":"LA_YAJUZ","conditions":{"var":"dafa_zakat_dhimmi","op":"eq","value":true},"excerpt":"أَيْ لَا يَجُوزُ دَفْعُ الزَّكَاةِ إلَى ذِمِّيٍّ","page":300},
+{"madhhab":"other","holder":"زُفَرُ","hukm":"JAIZ","conditions":{"var":"dafa_zakat_dhimmi","op":"eq","value":true},"excerpt":"وَقَالَ زُفَرُ يَجُوزُ لِقَوْلِهِ تَعَالَى","page":300}],
+"sabab":{"type":"umum_khusus","excerpt":"قُلْنَا النَّصُّ مَخْصُوصٌ بِقَوْلِهِ تَعَالَى {إِنَّمَا يَنْهَاكُمُ اللَّهُ عَنِ الَّذِينَ","page":300}},
+{"key":"ghayr_zakat_dhimmi","title_ar":"دفع غير الزكاة من الصدقات إلى الذمي","title_en":"Giving non-zakat charity to a dhimmi","question_ar":"هل يصح دفع غير الزكاة من الصدقات كصدقة الفطر والكفارات إلى الذمي؟","question_en":"Is giving non-zakat charity such as sadaqat al-fitr and expiations to a dhimmi valid?",
+"variables":[{"key":"dafa_ghayr_zakat_dhimmi","type":"bool","ar":"دُفع غير الزكاة من الصدقات إلى ذمي","en":"Non-zakat charity is given to a dhimmi","role":"shart"}],
+"aqwal":[
+{"madhhab":"hanafi","holder":"تقريرُ المؤلّف في المذهب","hukm":"JAIZ","conditions":{"var":"dafa_ghayr_zakat_dhimmi","op":"eq","value":true},"excerpt":"أَيْ صَحَّ دَفْعُ غَيْرِ الزَّكَاةِ مِنْ الصَّدَقَاتِ إلَى الذِّمِّيِّ كَصَدَقَةِ الْفِطْرِ وَالْكَفَّارَاتِ","page":300},
+{"madhhab":"other","holder":"أَبُو يُوسُفَ","hukm":"LA_YAJUZ","conditions":{"var":"dafa_ghayr_zakat_dhimmi","op":"eq","value":true},"excerpt":"وَقَالَ أَبُو يُوسُفَ وَالشَّافِعِيُّ لَا يَجُوزُ لِمَا رَوَيْنَا مِنْ حَدِيثِ مُعَاذٍ","page":300},
+{"madhhab":"shafii","holder":"الشَّافِعِيُّ","hukm":"LA_YAJUZ","conditions":{"var":"dafa_ghayr_zakat_dhimmi","op":"eq","value":true},"excerpt":"وَقَالَ أَبُو يُوسُفَ وَالشَّافِعِيُّ لَا يَجُوزُ لِمَا رَوَيْنَا مِنْ حَدِيثِ مُعَاذٍ","page":300}],
+"sabab":null},
+{"key":"bina_masjid_zakat","title_ar":"بناء المسجد ونحوه بالزكاة","title_en":"Building a mosque and the like with zakat","question_ar":"هل يجوز بناء المسجد ونحوه بالزكاة؟","question_en":"May a mosque and the like be built with zakat?",
+"variables":[{"key":"sarf_fima_la_tamlik_fihi","type":"bool","ar":"صُرفت الزكاة فيما لا تمليك فيه كبناء المسجد","en":"Zakat is spent where there is no transfer of ownership, such as building a mosque","role":"mani"}],
+"aqwal":[
+{"madhhab":"hanafi","holder":"تقريرُ المؤلّف في المذهب","hukm":"LA_YAJUZ","conditions":{"var":"sarf_fima_la_tamlik_fihi","op":"eq","value":true},"excerpt":"أَيْ لَا يَجُوزُ أَنْ يُبْنَى بِالزَّكَاةِ الْمَسْجِدُ لِأَنَّ التَّمْلِيكَ شَرْطٌ فِيهَا","page":300}],
+"sabab":null},
+{"key":"kafan_wa_dayn_mayyit","title_ar":"تكفين الميت وقضاء دينه بالزكاة","title_en":"Shrouding the dead and paying his debt with zakat","question_ar":"هل يجوز تكفين الميت أو قضاء دينه بالزكاة؟","question_en":"May zakat be used to shroud the dead or pay his debt?",
+"variables":[
+{"key":"gharad_sarf","type":"enum","values":["takfin","qada_dayn_mayyit"],"values_ar":{"takfin":"تكفين الميت","qada_dayn_mayyit":"قضاء دين الميت"},"values_en":{"takfin":"shrouding the dead","qada_dayn_mayyit":"paying the debt of the dead"},"ar":"وجه صرف الزكاة","en":"Purpose of spending the zakat","role":"shart"},
+{"key":"bi_amr_mayyit","type":"bool","ar":"كان القضاء بأمر المدين","en":"The payment was by his order","role":"shart"}],
+"aqwal":[
+{"madhhab":"hanafi","holder":"تقريرُ المؤلّف في المذهب","hukm":"LA_YAJUZ","conditions":{"var":"gharad_sarf","op":"in","value":["takfin","qada_dayn_mayyit"]},"excerpt":"أَيْ لَا يَجُوزُ أَنْ يُكَفَّنَ بِهَا مَيِّتٌ وَلَا يُقْضَى بِهَا دَيْنُ الْمَيِّتِ","page":300},
+{"madhhab":"other","holder":"الْغَايَةِ مَعْزِيًّا إلَى الْمُحِيطِ وَالْمُفِيدِ","hukm":"JAIZ","conditions":{"all":[{"var":"gharad_sarf","op":"eq","value":"qada_dayn_mayyit"},{"var":"bi_amr_mayyit","op":"eq","value":true}]},"excerpt":"أَنَّهُ لَوْ قُضِيَ بِهَا دَيْنُ حَيٍّ أَوْ مَيِّتٍ بِأَمْرِهِ جَازَ","page":300}],
+"sabab":null},
+{"key":"shira_qinn_li_itq","title_ar":"شراء عبد بالزكاة لإعتاقه","title_en":"Buying a slave with zakat to free him","question_ar":"هل يجوز أن يشترى بالزكاة عبد فيعتق؟","question_en":"May a slave be bought with zakat and freed?",
+"variables":[{"key":"shira_abd_li_itq","type":"bool","ar":"اشتُري بالزكاة عبد ليُعتق","en":"A slave is bought with zakat to be freed","role":"shart"}],
+"aqwal":[
+{"madhhab":"hanafi","holder":"تقريرُ المؤلّف في المذهب","hukm":"LA_YAJUZ","conditions":{"var":"shira_abd_li_itq","op":"eq","value":true},"excerpt":"أَيْ لَا يَجُوزُ أَنْ يُشْتَرَى بِهَا عَبْدٌ فَيُعْتَقُ خِلَافًا لِمَالِكٍ","page":301},
+{"madhhab":"maliki","holder":"مَالِكٍ","hukm":"JAIZ","conditions":{"var":"shira_abd_li_itq","op":"eq","value":true},"excerpt":"أَيْ لَا يَجُوزُ أَنْ يُشْتَرَى بِهَا عَبْدٌ فَيُعْتَقُ خِلَافًا لِمَالِكٍ","page":301}],
+"sabab":null},
+{"key":"dafa_usul_furu","title_ar":"الدفع إلى الأصول والفروع والزوجة والعبد ونحوهم","title_en":"Giving to ascendants, descendants, wife, slave and the like","question_ar":"هل يجوز دفع الزكاة إلى أصوله وفروعه وزوجته وعبده ومكاتبه ومدبره وأم ولده؟","question_en":"May zakat be given to one's ascendants, descendants, wife, slave, mukatab, mudabbar and umm walad?",
+"variables":[
+{"key":"qarabat_al_mutalaqqi","type":"enum","values":["usul","furu","zawja","abd","mukatab","mudabbar","umm_walad"],"values_ar":{"usul":"أصوله","furu":"فروعه","zawja":"زوجته","abd":"عبده","mukatab":"مكاتبه","mudabbar":"مدبره","umm_walad":"أم ولده"},"values_en":{"usul":"his ascendants","furu":"his descendants","zawja":"his wife","abd":"his slave","mukatab":"his mukatab","mudabbar":"his mudabbar","umm_walad":"his umm walad"},"ar":"صلة المدفوع إليه بالدافع","en":"Relation of the recipient to the giver","role":"mani"},
+{"key":"naw_al_sadaqa","type":"enum","values":["zakat_wa_sadaqat_wajiba","khums_rikaz"],"values_ar":{"zakat_wa_sadaqat_wajiba":"الزكاة وسائر الصدقات الواجبة كالكفارات وصدقة الفطر والنذور","khums_rikaz":"خمس الركاز"},"values_en":{"zakat_wa_sadaqat_wajiba":"zakat and other obligatory charities such as expiations, sadaqat al-fitr and vows","khums_rikaz":"the fifth of buried treasure"},"ar":"نوع الصدقة","en":"Type of charity","role":"shart"}],
+"aqwal":[
+{"madhhab":"hanafi","holder":"تقريرُ المؤلّف في المذهب","hukm":"LA_YAJUZ","conditions":{"var":"naw_al_sadaqa","op":"eq","value":"zakat_wa_sadaqat_wajiba"},"excerpt":"أَيْ لَا يَجُوزُ الدَّفْعُ إلَى أُصُولِهِ وَهُمْ الْأَبَوَانِ وَالْأَجْدَادُ وَالْجَدَّاتُ","page":301},
+{"madhhab":"hanafi","holder":"تقريرُ المؤلّف في المذهب","hukm":"JAIZ","conditions":{"all":[{"var":"naw_al_sadaqa","op":"eq","value":"khums_rikaz"},{"var":"qarabat_al_mutalaqqi","op":"in","value":["usul","furu"]}]},"excerpt":"بِخِلَافِ خُمُسِ الرِّكَازِ حَيْثُ يَجُوزُ دَفْعُهُ إلَى أُصُولِهِ وَفُرُوعِهِ إذَا كَانُوا فُقَرَاءَ","page":301}],
+"sabab":null},
+{"key":"dafa_zawja_li_zawjiha","title_ar":"دفع المرأة زكاتها إلى زوجها","title_en":"A wife giving her zakat to her husband","question_ar":"هل يجوز أن تدفع المرأة زكاتها إلى زوجها؟","question_en":"May a wife give her zakat to her husband?",
+"variables":[{"key":"dafa_mar_a_li_zawjiha","type":"bool","ar":"دفعت المرأة الزكاة إلى زوجها","en":"A wife gives zakat to her husband","role":"shart"}],
+"aqwal":[
+{"madhhab":"hanafi","holder":"أَبُو حَنِيفَةَ","hukm":"LA_YAJUZ","conditions":{"var":"dafa_mar_a_li_zawjiha","op":"eq","value":true},"excerpt":"وَلِأَبِي حَنِيفَةَ مَا ذَكَرْنَا مِنْ الِاتِّصَالِ بَيْنَهُمَا","page":301},
+{"madhhab":"other","holder":"أَبُو يُوسُفَ وَمُحَمَّدٌ","hukm":"JAIZ","conditions":{"var":"dafa_mar_a_li_zawjiha","op":"eq","value":true},"excerpt":"وَفِيمَا إذَا دَفَعَتْ الْمَرْأَةُ لِزَوْجِهَا خِلَافُ أَبِي يُوسُفَ وَمُحَمَّدٍ الشَّافِعِيِّ","page":301},
+{"madhhab":"shafii","holder":"الشَّافِعِيُّ","hukm":"JAIZ","conditions":{"var":"dafa_mar_a_li_zawjiha","op":"eq","value":true},"excerpt":"وَفِيمَا إذَا دَفَعَتْ الْمَرْأَةُ لِزَوْجِهَا خِلَافُ أَبِي يُوسُفَ وَمُحَمَّدٍ الشَّافِعِيِّ","page":301}],
+"sabab":null},
+{"key":"muallafa_qulubuhum_sahm","title_ar":"سقوط سهم المؤلفة قلوبهم","title_en":"Lapse of the share of those whose hearts are reconciled","question_ar":"هل بقي سهم المؤلفة قلوبهم من مصارف الزكاة؟","question_en":"Does the share of the muallafat al-qulub remain among the zakat recipients?",
+"variables":[{"key":"sinf_muallafa","type":"bool","ar":"المدفوع إليه من المؤلفة قلوبهم","en":"The recipient is among the muallafat al-qulub","role":"shart"}],
+"aqwal":[
+{"madhhab":"hanafi","holder":"تقريرُ المؤلّف في المذهب","hukm":"MUNTAFI","conditions":{"var":"sinf_muallafa","op":"eq","value":true},"excerpt":"وَقَدْ سَقَطَ مِنْهُمْ الْمُؤَلَّفَةُ قُلُوبُهُمْ لِمَا ذَكَرْنَا","page":299}],
+"sabab":null}
+]}}]}

@@ -1,0 +1,13 @@
+{"answers":[
+{"id":"aa22d3422da78aaf","answer":{"agree":true,"condition_supported":true,"why":"يقرّر جزماً أن النصاب إذا كمل في ابتداء الحول وانتهائه فنقصانه بينهما لا يسقط الزكاة، وهو عين القيد."}},
+{"id":"d8a5f4fcf81dd7b9","answer":{"agree":true,"condition_supported":true,"why":"يقرّر جزماً ضمّ الذهب إلى الفضة بالقيمة لإكمال النصاب، وذكر الذهب والفضة معاً يغطي القيد."}},
+{"id":"1630de50e47cfb0f","answer":{"agree":true,"condition_supported":false,"why":"يقرّر وجوب اليمين لأنه منكر، لكن لا يذكر دعوى عدم تمام الحول أو الدين أو الأداء."}},
+{"id":"831b39d294c85a95","answer":{"agree":true,"condition_supported":false,"why":"يقرّر جزماً عدم التصديق في السوائم في هذه الصورة، لكن لا يذكر في المقتطف ادّعاء الأداء بنفسه إلى الفقراء في المصر؛ الصورة مُحالة إلى ما قبله."}},
+{"id":"7feee9f46bb9104d","answer":{"verdicts":[
+{"id":"qawl:zakat.b284tabyin.ushr_khamr_khinzir_harbi_dhimmi.hanafi","agree":true,"condition_supported":true,"why":"يقرّر جزماً أنه يعشر الخمر من قيمتها، والقيد (الخمر وحدها) مذكور."},
+{"id":"qawl:zakat.b284tabyin.ushr_khamr_khinzir_harbi_dhimmi.hanafi.2","agree":true,"condition_supported":true,"why":"قوله «دون الخنزير» يقرّر جزماً انتفاء العشر في الخنزير، والقيد (الخنزير وحده) مذكور."}
+]}},
+{"id":"2a472d6ebf03627f","answer":{"agree":true,"condition_supported":null,"why":"يقرّر جزماً أنه لا يعشر من مال المضاربة، ولا قيد مع القول."}},
+{"id":"c60200e2cc817a08","answer":{"agree":true,"condition_supported":true,"why":"يقرّر جزماً أن المضارب يعشر نصيبه من الربح إذا بلغ نصاباً، والقيد مذكور حرفياً."}},
+{"id":"115e7f9535b31dec","answer":{"agree":true,"condition_supported":false,"why":"يقرّر أخذ الخمس من الرصاص في أرض خراج أو عشر، لكن المقتطف لا يذكر إلا الرصاص ولا يستوفي بقية القيد (ذهب، فضة، حديد، صفر)."}}
+]}

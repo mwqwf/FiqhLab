@@ -1,0 +1,31 @@
+{"answers": [
+{"id":"7fad6391cec1e66b","answer":{"verdicts":[
+{"id":"qawl:zakat.b305tabyin.fitr_for_child_claimed_by_two_partners.other","agree":true,"condition_supported":false,"why":"المقتطف ينسب لأبي يوسف وجوب صدقة تامة على كل واحد عن الولد، لكنه لا يذكر ادعاء الشريكين صراحةً."},
+{"id":"qawl:zakat.b305tabyin.fitr_for_child_claimed_by_two_partners.other.2","agree":true,"condition_supported":false,"why":"ينسب لمحمد وجوب صدقة واحدة عليهما؛ لا ذكر لادعائهما الولد، وإن ذُكرت الولاية لهما."}
+]}},
+{"id":"aa5b84720a202519","answer":{"verdicts":[
+{"id":"qawl:zakat.b308tabyin.fitra_khiyar_slave.other","agree":true,"condition_supported":true,"why":"قول زفر: تجب على من له الخيار كيفما كان."},
+{"id":"qawl:zakat.b308tabyin.fitra_khiyar_slave.shafii","agree":true,"condition_supported":true,"why":"قول الشافعي: تجب على من له الملك."}
+]}},
+{"id":"284084cc830510bd","answer":{"verdicts":[
+{"id":"qawl:zakat.b308tabyin.fitra_quantity_kinds.other","agree":false,"condition_supported":false,"why":"المقتطف يقول إن الزبيب بمنزلة الشعير فقط، ولا يصرّح بالحكم المنسوب (SAHIH) ولا بالصاع الكامل."},
+{"id":"qawl:zakat.b308tabyin.fitra_quantity_kinds.shafii","agree":true,"condition_supported":true,"why":"الشافعي: من الجميع صاع ولا يجزئ نصف صاع من بر."}
+]}},
+{"id":"ac2b3c5f610a9aed","answer":{"verdicts":[
+{"id":"qawl:zakat.b308tabyin.sa_weight_ratl.hanafi","agree":true,"condition_supported":true,"why":"الصاع ثمانية أرطال بالبغدادي عند أبي حنيفة ومحمد."},
+{"id":"qawl:zakat.b308tabyin.sa_weight_ratl.other","agree":true,"condition_supported":true,"why":"المقتطف نفسه ينسب الثمانية لمحمد مع أبي حنيفة."},
+{"id":"qawl:zakat.b308tabyin.sa_weight_ratl.other.2","agree":true,"condition_supported":true,"why":"أبو يوسف: خمسة أرطال وثلث."}
+]}},
+{"id":"9b4ecd029fffe522","answer":{"agree":true,"condition_supported":true,"why":"الشافعي: الوجوب يتعلق بغروب شمس اليوم الأخير من رمضان."}},
+{"id":"99c492989fbbc705","answer":{"verdicts":[
+{"id":"qawl:zakat.b308tabyin.fitra_measure_weight_or_volume.hanafi","agree":true,"condition_supported":true,"why":"رواية أبي يوسف عن أبي حنيفة: الاعتبار بالوزن."},
+{"id":"qawl:zakat.b308tabyin.fitra_measure_weight_or_volume.other","agree":true,"condition_supported":true,"why":"رواية ابن رستم عن محمد: يعتبر بالكيل."}
+]}},
+{"id":"b97ea5b2c3dfbb29","answer":{"verdicts":[
+{"id":"qawl:zakat.b311tabyin.taqdim_sadaqat_fitr.other","agree":true,"condition_supported":true,"why":"خلف بن أيوب: يجوز التعجيل بعد دخول رمضان لا قبله، وهو يشمل القيد المذكور (في رمضان)."},
+{"id":"qawl:zakat.b311tabyin.taqdim_sadaqat_fitr.other.2","agree":true,"condition_supported":true,"why":"قيل: يجوز في النصف الأخير من رمضان."},
+{"id":"qawl:zakat.b311tabyin.taqdim_sadaqat_fitr.other.3","agree":true,"condition_supported":true,"why":"وقيل في العشر الأخير."},
+{"id":"qawl:zakat.b311tabyin.taqdim_sadaqat_fitr.other.4","agree":true,"condition_supported":null,"why":"الحسن بن زياد: لا يجوز تعجيلها أصلاً؛ ولا قيد."}
+]}},
+{"id":"7b4f01b842ac4403","answer":{"agree":true,"condition_supported":true,"why":"الحسن بن زياد: تسقط بمضي يوم الفطر، وهو القيد المذكور."}}
+]}
