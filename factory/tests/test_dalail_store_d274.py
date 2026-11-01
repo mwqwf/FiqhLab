@@ -118,8 +118,16 @@ class ConditionsTest(unittest.TestCase):
 
     def test_registry_on_disk_is_tabyin_only_and_sound(self):
         books = ds.books()
-        self.assertEqual({("src:tabyin-al-haqaiq", 23023, 1)}, {(b["source_id"], b["book_id"], b["vol"]) for b in books})
+        # D-274 زكاةُ ج1، وD-288 وصايا ج6 ص182 وحدها — ولا كتابَ ولا مدىً غيرُهما بلا قرار
+        self.assertEqual({("src:tabyin-al-haqaiq", 23023, 1), ("src:tabyin-al-haqaiq", 23023, 6)},
+                         {(b["source_id"], b["book_id"], b["vol"]) for b in books})
+        self.assertEqual({"D-274", "D-288"}, {b["decision"] for b in books})
+        self.assertEqual([182, 182], ds.entry("tabyin-wasaya-j6")["pages"])
         self.assertEqual([], [e for b in books for e in ds.conditions(b)])
+        # الصفحةُ وحدها وسيطٌ نصّيّ في ج6، وما سواها من ج6 (الفرائض ص231–253 بقراءة الصور) لا
+        self.assertIsNotNone(ds.medium("src:tabyin-al-haqaiq", 6, 182))
+        self.assertIsNone(ds.medium("src:tabyin-al-haqaiq", 6, 241))
+        self.assertIsNone(ds.medium("src:tabyin-al-haqaiq", None, 182))
 
 
 class MediumTest(Tmp):

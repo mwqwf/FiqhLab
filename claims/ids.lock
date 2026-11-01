@@ -304,6 +304,7 @@ claim:0e47bdbf96208c7b
 claim:0e521c57d39fa630
 claim:0e54e85903ac0a12
 claim:0e6c225821f992a4
+claim:0e767b075d86eba8
 claim:0e944c678de2b67d
 claim:0ea18ad3f5a8bc1d
 claim:0ea279e4cb7ca862
@@ -3643,6 +3644,7 @@ claim:ac48065455b09935
 claim:ac55263553d61bf9
 claim:ac6b2a6ebb6a7758
 claim:ac799aafb0bfdf35
+claim:ac879f4b039e4f83
 claim:ac8b5f79a79e5138
 claim:ac902a5ae4447ec7
 claim:ac96a951b3eb8db7
@@ -5333,6 +5335,7 @@ claim:f96d57463c1ba884
 claim:f9703045774abb1f
 claim:f97716d73012bd51
 claim:f97851b6224606a6
+claim:f9799cc02406c329
 claim:f97bca6958581774
 claim:f98fb63d3c9e474c
 claim:f9922043dcd1621d
@@ -9590,6 +9593,7 @@ loc:fec12cc0d1e98ba2
 loc:fec91b10f65e552a
 loc:fed0fb4b9be79d23
 loc:fed8035714332b7b
+loc:fefd79e7fdd54c6c
 loc:ff024a796aec4d26
 loc:ff02bd9ea94ad7a1
 loc:ff1c03de6cc124f7
@@ -11719,6 +11723,7 @@ qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.shafii
 qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.zahiri
 qawl:faraid.b162.irth_alqatil_khata.hanafi
 qawl:faraid.b162.irth_alqatil_khata.hanafi.2
+qawl:faraid.b162.irth_alqatil_khata.hanafi.3
 qawl:faraid.b162.irth_alqatil_khata.hanbali
 qawl:faraid.b162.irth_alqatil_khata.hanbali.2
 qawl:faraid.b162.irth_alqatil_khata.other
@@ -12345,6 +12350,7 @@ qawl:faraid.b289.al_masalah_al_mushtarakah.zahiri
 qawl:faraid.b289.hajb_al_ikhwah_li_ab_bil_ashqa.other
 qawl:faraid.b289.hajb_al_jadd_lil_ikhwah.hanafi
 qawl:faraid.b289.hajb_al_jadd_lil_ikhwah.other
+qawl:faraid.b289.hajb_al_jadd_lil_ikhwah.other.2
 qawl:faraid.b289.hajb_al_jadd_lil_ikhwah.zahiri
 qawl:faraid.b289.mirath_al_ukht_maa_al_bint.other
 qawl:faraid.b289.mirath_al_ukht_maa_al_bint.zahiri
@@ -12837,6 +12843,7 @@ qawl:faraid.b62.jadd_hajb_bani_al_ikhwah_wa_walad_al_umm.other.4
 qawl:faraid.b62.jadd_with_ikwah.hanafi
 qawl:faraid.b62.jadd_with_ikwah.other
 qawl:faraid.b62.jadd_with_ikwah.other.2
+qawl:faraid.b62.jadd_with_ikwah.other.3
 qawl:faraid.b62.jadd_with_ikwah.zahiri
 qawl:faraid.b63taqrir.ijma_jadd_warith.other
 qawl:faraid.b63taqrir.ijma_jadd_warith.other.2
