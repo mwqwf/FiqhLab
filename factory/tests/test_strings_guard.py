@@ -35,7 +35,7 @@ class StringsGuardTest(unittest.TestCase):
     def test_args_mismatch(self):
         self.assertIn("وسائط مختلفة", " ".join(self.guard({"a": "س %1$s و%2$d"}, {"a": "x %1$s"})))
 
-    # ٤ (D-285): «ما الحكم عند المتأخرون» — اسمُ القائل مخزونٌ مرفوعاً فلا يقع مجروراً
+    # ٤ (D-286): «ما الحكم عند المتأخرون» — اسمُ القائل مخزونٌ مرفوعاً فلا يقع مجروراً
     def holders(self, **over):
         ar = {"hukm_at": "%1$s، قال به %2$s", "q_facts": "أيّ الوقائع مؤثرة على ما قاله %1$s؟",
               "q_hukm": "ما الحكم على ما قاله %1$s؟", "q_illa": "ما علّة ما قاله %1$s؟",
