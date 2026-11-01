@@ -151,7 +151,8 @@ class ExtractPromptTest(unittest.TestCase):
         got = {sid: extract.taqrir_madhhab(s) for sid, s in srcs.items()}
         self.assertEqual({"src:al-kharshi": "maliki", "src:tabyin-al-haqaiq": "hanafi", "src:al-muhadhdhab": "shafii",
                           "src:hashiyat-al-bajuri-shanshuri": "shafii", "src:al-insaf": "hanbali",
-                          "src:hashiyat-al-adawi": "maliki"},   # D-271: حاشيةُ كتابِ مذهبٍ تُلحق كأصلها
+                          "src:hashiyat-al-adawi": "maliki",   # D-271: حاشيةُ كتابِ مذهبٍ تُلحق كأصلها
+                          "src:kashshaf-al-qina": "hanbali"},   # D-298: شرحُ الإقناع كتابُ مذهبٍ غيرُ مقارن
                          {k: v for k, v in got.items() if v})
         for sid in ("src:al-mughni", "src:al-mughni-supp", "src:al-sharh-al-kabir", "src:al-muhalla",
                     "src:bidayat-al-mujtahid"):
