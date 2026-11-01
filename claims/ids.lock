@@ -1489,6 +1489,7 @@ claim:46bd874dd461ea28
 claim:46c1a2ccab59109c
 claim:46e15a95cc7a11e4
 claim:46ee980eb7a57a70
+claim:46f33a12f3c520c2
 claim:46fc9d028f6c1eff
 claim:46fe869c42ee4281
 claim:47086b92860dca20
@@ -6785,6 +6786,7 @@ loc:48b83eed4059c9c1
 loc:48bb3159dcb28377
 loc:48d2e995e4b6bd9c
 loc:48d5c180f9ec3d13
+loc:48d9c3e642568ba7
 loc:4905df30fb5c67ed
 loc:491c07ca5ee867a4
 loc:49288cde54551019
@@ -12345,6 +12347,7 @@ qawl:faraid.b28.sharaf_fard_or_tasib.other
 qawl:faraid.b28.sharaf_fard_or_tasib.other.2
 qawl:faraid.b280.butlan_al_wasiyya_li_warith.hanafi
 qawl:faraid.b280.butlan_al_wasiyya_li_warith.hanbali
+qawl:faraid.b280.butlan_al_wasiyya_li_warith.hanbali.2
 qawl:faraid.b280.butlan_al_wasiyya_li_warith.maliki
 qawl:faraid.b280.butlan_al_wasiyya_li_warith.shafii
 qawl:faraid.b283.hajb_walad_al_ibn_lil_zawjayn_wal_umm.other
