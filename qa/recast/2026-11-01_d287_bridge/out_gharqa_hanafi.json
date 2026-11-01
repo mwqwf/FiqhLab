@@ -1,0 +1,18 @@
+{
+ "masala": "masala:faraid.b295.tawaruth_al_gharqa_wal_hadma",
+ "add": true,
+ "bridge": "khilaf:la_tawaruth_bayn_al_gharqa@hanafi",
+ "source": "src:tabyin-al-haqaiq",
+ "page": 241,
+ "kitab": "كتاب الفرائض",
+ "why": "التبيين ص241: متنُ الكنز «ولا توارث بين الغرقى والحرق الا اذا علم ترتيب الموتى» وشرحُه — تقريرُ المذهب في كتابٍ حنفيّ بلا نسبةٍ إلى أبي حنيفة (فلا يُعاد خطأ دعوى التعاضد المتقاعدة في D-267)",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "hanafi",
+   "hukm": "MUNTAFI",
+   "conditions": {"var": "unknown_order_of_death", "op": "eq", "value": true},
+   "excerpt": "ولا توارث بين الغرقى والحرق الا اذا علم ترتيب الموتى) أي اذا مات جماعة في الغرق أو الاحتراق ولا يدرى أيهم مات أولا جعلوا كأنهم ماتوا جميعا"
+  }
+ ]
+}

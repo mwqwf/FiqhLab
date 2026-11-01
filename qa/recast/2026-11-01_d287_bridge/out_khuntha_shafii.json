@@ -1,0 +1,19 @@
+{
+ "masala": "masala:faraid.b114.khuntha_mushkil_inheritance_rules",
+ "add": true,
+ "bridge": "khilaf:khuntha_al_adarr_wa_al_waqf@shafii",
+ "source": "src:al-muhadhdhab",
+ "page": 33,
+ "kitab": "كتاب الفرائض",
+ "why": "المهذّب ص33: الخنثى المشكل يرث ميراثَ أنثى ويُعطى من معه اليقين ويوقف المشكوك فيه — تقريرُ المذهب في كتابٍ شافعيّ (بدل دعوى التعاضد المتقاعدة من الباجوري ص196، D-275)",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "shafii",
+   "hukm": "THABIT",
+   "conditions": {"var": "is_khuntha_mushkil", "op": "eq", "value": true},
+   "value": "al_yaqin_wa_al_waqf",
+   "excerpt": "وان لم يعرف فهو الخنثى المشكل وورث ميراث أنثى فان كان أنثى وحده ورث النصف فان كان معه ابن ورث الثلث وورث الابن النصف لانه يقين ووقف السدس لانه مشكوك فيه"
+  }
+ ]
+}

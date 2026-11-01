@@ -1,0 +1,19 @@
+{
+ "masala": "masala:faraid.b194.miqdar_al_mouqaf_lil_hamal",
+ "add": true,
+ "bridge": "khilaf:haml_wahid@hanafi",
+ "source": "src:tabyin-al-haqaiq",
+ "page": 241,
+ "kitab": "كتاب الفرائض",
+ "why": "التبيين ص241: متنُ الكنز «ووقف للحمل حظ ابن» وشرحُه «وقف لاجله نصيب ابن وهذا قول أبي يوسف … والفتوى على الاول» — تقريرُ المذهب في كتابٍ حنفيّ",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "hanafi",
+   "hukm": "WAJIB",
+   "conditions": {"const": true},
+   "value": "one_male",
+   "excerpt": "ووقف للحمل حظ ابن) أي اذا ترك الميت امرأة حاملة أو غيرها ممن يرثه ولدا هو وقف لاجله نصيب ابن"
+  }
+ ]
+}
