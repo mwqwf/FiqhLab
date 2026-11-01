@@ -293,7 +293,7 @@ fun Onboarding(data: Loaded, ui: UiState) {
         // رأسُ الترحيب على نمط «حول» في التطبيقين: الشعارُ ثم الاسمُ كبيراً بلون الهويّة ثم السطرُ التعريفيّ
         Spacer(Modifier.height(Spacing.l))
         androidx.compose.foundation.Image(painterResource(R.drawable.lubab_logo), contentDescription = null,
-            Modifier.size(72.dp).clip(Radius.l))
+            Modifier.size(72.dp).clip(Radius.l).background(Brand.colors.logo))  // أرضُ الشعار (D-292)
         Text(stringResource(R.string.app_name), Modifier.padding(top = Spacing.s), style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary)
         Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -843,7 +843,7 @@ fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (S
         // «حول» على نمط التطبيقين: الاسمُ عنواناً والشعارُ تحته، ثم الإصدارُ والحزمةُ والتدقيقُ صفوفاً
         GroupTitle(stringResource(R.string.about))
         androidx.compose.foundation.Image(painterResource(R.drawable.lubab_logo), contentDescription = null,
-            Modifier.padding(bottom = Spacing.s).size(56.dp).clip(Radius.m))
+            Modifier.padding(bottom = Spacing.s).size(56.dp).clip(Radius.m).background(Brand.colors.logo))
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // رقمُ إصدار التطبيق من الحزمة المثبَّتة نفسها، فلا يُنسى تحديثُه عند رفع versionName

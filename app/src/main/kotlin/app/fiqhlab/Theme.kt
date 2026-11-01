@@ -129,6 +129,8 @@ data class BrandColors(
     val rubric: Color,
     /** مدادُ المذاهب الخمسة بترتيب `MADHHABS`، ولغيرها `other`. */
     val madhhab: Map<String, Color>, val other: Color,
+    /** أرضُ الشعار: صورتُه شفّافةٌ وحلقتُها بيضاء، فتضيع على الكاغد بلا أرضها. */
+    val logo: Color = LogoMyrtle,
 ) {
     fun ink(madhhab: String?): Color = this.madhhab[madhhab] ?: other
 }
