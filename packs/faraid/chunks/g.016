@@ -1,3 +1,7 @@
+{"entity": "Variable", "id": "var:faraid.b18taqrir.man_katab", "name_key": "text:faraid.b18taqrir.man_katab.name", "type": "enum", "values": ["sabi", "majnun"]}
+{"entity": "Variable", "id": "var:faraid.b190.divorce_unspecified_and_husband_died", "name_key": "text:faraid.b190.divorce_unspecified_and_husband_died.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b190.heir_disqualified_by_impediment", "name_key": "text:faraid.b190.heir_disqualified_by_impediment.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b190.tayin_al_mutallaqa_wa_qismat_al_mirath", "name_key": "text:faraid.b190.tayin_al_mutallaqa_wa_qismat_al_mirath.name", "role": "jawab", "type": "enum", "values": ["al_qura", "al_mirath_baynahunna", "yutallaqna_kulluhunna", "waqf_al_mirath", "butlan_al_talaq"]}
 {"entity": "Variable", "id": "var:faraid.b194.has_coheir_demand", "name_key": "text:faraid.b194.has_coheir_demand.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b194.max_fathers_count", "name_key": "text:faraid.b194.max_fathers_count.name", "role": "jawab", "type": "enum", "values": ["one", "two", "three", "unlimited"]}
 {"entity": "Variable", "id": "var:faraid.b194.reserved_shares", "name_key": "text:faraid.b194.reserved_shares.name", "role": "jawab", "type": "enum", "values": ["two_children", "four_children", "one_male"]}
