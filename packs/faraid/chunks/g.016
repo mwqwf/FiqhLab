@@ -1,3 +1,7 @@
+{"entity": "Variable", "id": "var:faraid.b162.qatl_bihaqq_aw_ghayr_madhmun", "name_key": "text:faraid.b162.qatl_bihaqq_aw_ghayr_madhmun.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b162.qatl_khata", "name_key": "text:faraid.b162.qatl_khata.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b164.asl_al_masala", "name_key": "text:faraid.b164.asl_al_masala.name", "type": "enum", "values": ["asl_two", "asl_other"]}
+{"entity": "Variable", "id": "var:faraid.b166.deceased_is_kafir", "name_key": "text:faraid.b166.deceased_is_kafir.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b166.different_religions", "name_key": "text:faraid.b166.different_religions.name", "role": "mani", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b166.heir_is_muslim", "name_key": "text:faraid.b166.heir_is_muslim.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b16taqrir.sentence_aspect", "name_key": "text:faraid.b16taqrir.sentence_aspect.name", "role": "jawab", "type": "enum", "values": ["inshai_mana", "khabari_mana"]}
