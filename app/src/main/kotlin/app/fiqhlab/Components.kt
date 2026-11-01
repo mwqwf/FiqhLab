@@ -1,6 +1,8 @@
 package app.fiqhlab
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +30,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,33 +41,63 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /*
- * المكوّناتُ المشتركة (D-173): الهيكلُ والبطاقاتُ والصفوفُ على نمط «مصحفك» و«منبر»، فلا تُبنى في كلّ شاشةٍ
- * على حدة. ⛔ لا نصَّ للمستخدم هنا إلا من الموارد (INV-11)، ولا لونَ ولا مسافةَ إلا من `Theme.kt`.
+ * المكوّناتُ المشتركة (D-173 · D-292): الهيكلُ والبطاقاتُ والصفوفُ بهويّة «لباب العلم» (المخطوط المحقَّق)،
+ * فلا تُبنى في كلّ شاشةٍ على حدة. ⛔ لا نصَّ للمستخدم هنا إلا من الموارد (INV-11)، ولا لونَ ولا مسافةَ إلا من `Theme.kt`.
  */
 
 /**
  * الشريطُ العلويّ الموحّد: عنوانٌ في الوسط، وسهمُ رجوعٍ في الشاشات غير الجذرية (ينعكس مع الاتجاه).
- * لونُه لونُ الهويّة كما في «منبر»: الأساسيُّ بنصٍّ أبيض في الفاتح، وسطحٌ داكنٌ بنصٍّ ذهبيّ في الداكن.
+ * خلفيتُه آسيُّ الشعار في الوضعين، وتحته **جدولُ التذهيب**: خطّان ذهبيّان كإطار صفحة المخطوط (D-292).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppBar(title: String, back: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
-    val dark = MaterialTheme.colorScheme.surface.let { it.red + it.green + it.blue < 1.5f }
-    val container = if (dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.primary
-    val content = if (dark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
-    CenterAlignedTopAppBar(
-        title = { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        navigationIcon = {
-            if (back != null) IconButton(back) {
-                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
-            }
-        },
-        actions = { actions() },
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = container, titleContentColor = content,
-            navigationIconContentColor = content, actionIconContentColor = content,
-        ),
-    )
+    val b = Brand.colors
+    Column {
+        CenterAlignedTopAppBar(
+            title = { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            navigationIcon = {
+                if (back != null) IconButton(back) {
+                    Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
+                }
+            },
+            actions = { actions() },
+            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                containerColor = b.bar, titleContentColor = b.onBar,
+                navigationIconContentColor = b.onBar, actionIconContentColor = b.onBar,
+            ),
+        )
+        GiltBand()
+    }
+}
+
+/** جدولُ التذهيب تحت الشريط: خطٌّ ذهبيٌّ تامّ، وفرجةٌ بلون الشريط، وخطٌّ أرقّ — كإطار الصفحة المذهّبة. */
+@Composable
+fun GiltBand() {
+    val b = Brand.colors
+    Column(Modifier.fillMaxWidth().background(b.bar)) {
+        Box(Modifier.fillMaxWidth().height(GiltRuleWidth * 2).background(b.gilt))
+        Spacer(Modifier.height(GiltRuleWidth * 2))
+        Box(Modifier.fillMaxWidth().height(GiltRuleWidth).background(b.gilt.copy(alpha = 0.6f)))
+    }
+}
+
+/**
+ * رأسُ فصلٍ محمَّر: عنوانٌ بالحُمرة كتحمير «مسألة» و«فصل» في المخطوط، ويمتدّ بعده جدولٌ ذهبيٌّ رقيق إلى
+ * حافة الصفحة. دلالةُ عنوانٍ لقارئ الشاشة.
+ */
+@Composable
+fun RubricHeading(text: String, small: Boolean = false) {
+    val b = Brand.colors
+    Row(
+        Modifier.fillMaxWidth().padding(top = Spacing.l, bottom = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, Modifier.semantics { heading() },
+            style = if (small) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium, color = b.rubric)
+        Spacer(Modifier.width(Spacing.s))
+        Box(Modifier.weight(1f).height(GiltRuleWidth).background(b.gilt.copy(alpha = 0.55f)))
+    }
 }
 
 /** صفحةٌ كاملة: شريطٌ علويٌّ بعنوانها وسهمِ رجوع، ومحتوًى مزاحٌ عنه. تستعملها الشاشاتُ غيرُ الجذرية. */
@@ -75,38 +106,38 @@ fun Page(title: String, back: (() -> Unit)?, content: @Composable (PaddingValues
     Scaffold(topBar = { AppBar(title, back) }) { pad -> content(pad) }
 }
 
-/** عنوانُ مجموعةٍ في الإعدادات وغيرها (نمط «مصحفك»): صغيرٌ بلون الهويّة ودلالةُ عنوانٍ لقارئ الشاشة. */
+/** عنوانُ مجموعةٍ في الإعدادات وغيرها: رأسُ فصلٍ محمَّرٌ بالحجم الصغير. */
 @Composable
-fun GroupTitle(text: String) = Text(
-    text, Modifier.padding(top = Spacing.l, bottom = Spacing.xs).semantics { heading() },
-    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-)
+fun GroupTitle(text: String) = RubricHeading(text, small = true)
 
 /**
- * بطاقةُ قسمٍ مربّعة (نمط «مصحفك» `SectionCard` و«منبر» `SectionCard`): أيقونةٌ بلون الهويّة، وعنوانٌ في
- * الوسط، وسطرُ حالٍ أو عدد. خلفيتُها تدرّجٌ هادئ من حاوية الثانويّ إلى السطح، وزاويتُها «لوحٌ بارز».
+ * بطاقةُ قسمٍ: ورقةٌ مرفوعة على الكاغد بإطارٍ مذهّبٍ مزدوج (خطٌّ خارجيٌّ وجدولٌ داخليٌّ أرقّ) كإطار صفحة
+ * العنوان في المخطوط (D-292)؛ أيقونةٌ بالآسيّ، وعنوانٌ في الوسط، وسطرُ حالٍ أو عددٍ بالذهب المقروء.
  * تُعرض اثنتان في الصفّ (`SectionGrid`).
  */
 @Composable
 fun SectionCard(title: String, status: String?, icon: Painter?, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
+    val b = Brand.colors
     Card(
         onClick = onClick, modifier = modifier.heightIn(min = 132.dp), shape = Radius.l,
         colors = CardDefaults.cardColors(containerColor = c.surfaceContainerLow),
+        border = BorderStroke(GiltRuleWidth, b.gilt.copy(alpha = 0.8f)),
     ) {
         Column(
             Modifier.fillMaxWidth().heightIn(min = 132.dp)
-                .background(Brush.horizontalGradient(listOf(c.secondaryContainer.copy(alpha = 0.55f), c.surfaceContainerHigh)))
-                .padding(Spacing.m + Spacing.xxs),
+                .padding(Spacing.xs)
+                .border(GiltRuleWidth, b.gilt.copy(alpha = 0.35f), Radius.s)
+                .padding(Spacing.m),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
             if (icon != null) {
-                Icon(icon, contentDescription = null, Modifier.size(32.dp), tint = c.primary)
+                Icon(icon, contentDescription = null, Modifier.size(30.dp), tint = c.primary)
                 Spacer(Modifier.height(Spacing.s))
             }
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, maxLines = 3)  // «Fasting and Spiritual Retreat» تحتاج ثلاثة أسطر؛ بسطرين قُطعت «Retreat» بلا علامة
             if (status != null) Text(status, Modifier.padding(top = Spacing.xs), style = MaterialTheme.typography.labelMedium,
-                color = c.primary, textAlign = TextAlign.Center)
+                color = c.secondary, textAlign = TextAlign.Center)
         }
     }
 }
