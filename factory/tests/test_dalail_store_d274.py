@@ -131,12 +131,13 @@ class ConditionsTest(unittest.TestCase):
         # D-274 زكاةُ ج1، وD-288 وصايا ج6 ص182، وD-295 صفحاتٌ مفردة (جنايات التبيين ج6 ص102 · وصايا الخرشي ج8 ص171 ·
         #   وصايا الشرح الكبير ج6 ص432)، وD-297 وصايا الإنصاف ج7 ص193–194 (ترقيمُه مقيسٌ بالصورة 13/13)،
         #   وD-298 وصايا كشّاف القناع ج10 ص214 (ط وزارة العدل، مقيسٌ بالصورة 16/16، وفاصلُ حواشيه «_________»)
+        #   وD-300 كتابُ الخنثى من التبيين ج6 ص214–218 وفصلُ الولاء من الخرشي ج8 ص161–166 (بإزاحتَي صفّيهما المقيستين)
         #   — ولا كتابَ ولا مدىً غيرُها بلا قرار
         self.assertEqual({("src:tabyin-al-haqaiq", 23023, 1), ("src:tabyin-al-haqaiq", 23023, 6),
                           ("src:al-kharshi", 91, 8), ("src:al-sharh-al-kabir", 1153, 6), ("src:al-insaf", 21609, 7),
                           ("src:kashshaf-al-qina", 622, 10)},
                          {(b["source_id"], b["book_id"], b["vol"]) for b in books})
-        self.assertEqual({"D-274", "D-288", "D-295", "D-297", "D-298"}, {b["decision"] for b in books})
+        self.assertEqual({"D-274", "D-288", "D-295", "D-297", "D-298", "D-300"}, {b["decision"] for b in books})
         self.assertEqual([193, 194], ds.entry("insaf-wasaya-j7")["pages"])
         self.assertEqual("", ds.numbering_gap(ds.entry("insaf-wasaya-j7")))   # قيس في ج7 نفسه
         self.assertEqual([214, 214], ds.entry("kashshaf-wasaya-j10")["pages"])
@@ -144,9 +145,11 @@ class ConditionsTest(unittest.TestCase):
         self.assertEqual("_________", ds.entry("kashshaf-wasaya-j10")["hashiya"]["separator"])
         self.assertEqual([182, 182], ds.entry("tabyin-wasaya-j6")["pages"])
         self.assertEqual({"tabyin-jinayat-j6": [102, 102], "kharshi-wasaya-j8": [171, 171],
-                          "sharh-kabir-wasaya-j6": [432, 432]},
+                          "sharh-kabir-wasaya-j6": [432, 432], "tabyin-khuntha-j6": [214, 218],
+                          "kharshi-wala-j8": [161, 166]},
                          {k: ds.entry(k)["pages"] for k in ("tabyin-jinayat-j6", "kharshi-wasaya-j8",
-                                                            "sharh-kabir-wasaya-j6")})
+                                                            "sharh-kabir-wasaya-j6", "tabyin-khuntha-j6",
+                                                            "kharshi-wala-j8")})
         self.assertEqual([], [e for b in books for e in ds.conditions(b)])
         # الصفحةُ وحدها وسيطٌ نصّيّ في ج6، وما سواها من ج6 (الفرائض ص231–253 بقراءة الصور) لا
         self.assertIsNotNone(ds.medium("src:tabyin-al-haqaiq", 6, 182))
