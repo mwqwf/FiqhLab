@@ -69,6 +69,16 @@ class SplitTest(unittest.TestCase):
     def test_no_separator_all_main(self):
         self.assertEqual(("أ ب", ""), ds.split("أ ب"))
 
+    def test_underscore_separator_d298(self):
+        """كشّاف القناع ط وزارة العدل (622): الحاشيةُ بعد سطر «_________» — والصفُّ يسمّي فاصلَه (D-298)."""
+        page = "(وهو) مصدر وقف (¬١).\r_________\r(¬١) سبل: جعله في سبيل الله."
+        self.assertEqual(("(وهو) مصدر وقف (¬١).", "(¬١) سبل: جعله في سبيل الله."), ds.split(page, "_________"))
+        # فاصلُ كتابٍ لا يقطع نصَّ كتابٍ آخر: بالفاصل الافتراضيّ «ــ» يبقى السطرُ كلُّه متناً
+        self.assertEqual("", ds.split(page)[1])
+        self.assertEqual("", ds.split("أ\nــ\nب", "_________")[1])
+        self.assertEqual([], ds.conditions({**GOOD, "hashiya": {**GOOD["hashiya"], "separator": "_________"}}))
+        self.assertTrue(ds.conditions({**GOOD, "hashiya": {**GOOD["hashiya"], "separator": "***"}}))
+
 
 class IngestTest(Tmp):
     def test_chunks_joined_and_other_rows_untouched(self):
@@ -119,14 +129,19 @@ class ConditionsTest(unittest.TestCase):
     def test_registry_on_disk_is_tabyin_only_and_sound(self):
         books = ds.books()
         # D-274 زكاةُ ج1، وD-288 وصايا ج6 ص182، وD-295 صفحاتٌ مفردة (جنايات التبيين ج6 ص102 · وصايا الخرشي ج8 ص171 ·
-        #   وصايا الشرح الكبير ج6 ص432)، وD-297 وصايا الإنصاف ج7 ص193–194 (ترقيمُه مقيسٌ بالصورة 13/13)
+        #   وصايا الشرح الكبير ج6 ص432)، وD-297 وصايا الإنصاف ج7 ص193–194 (ترقيمُه مقيسٌ بالصورة 13/13)،
+        #   وD-298 وصايا كشّاف القناع ج10 ص214 (ط وزارة العدل، مقيسٌ بالصورة 16/16، وفاصلُ حواشيه «_________»)
         #   — ولا كتابَ ولا مدىً غيرُها بلا قرار
         self.assertEqual({("src:tabyin-al-haqaiq", 23023, 1), ("src:tabyin-al-haqaiq", 23023, 6),
-                          ("src:al-kharshi", 91, 8), ("src:al-sharh-al-kabir", 1153, 6), ("src:al-insaf", 21609, 7)},
+                          ("src:al-kharshi", 91, 8), ("src:al-sharh-al-kabir", 1153, 6), ("src:al-insaf", 21609, 7),
+                          ("src:kashshaf-al-qina", 622, 10)},
                          {(b["source_id"], b["book_id"], b["vol"]) for b in books})
-        self.assertEqual({"D-274", "D-288", "D-295", "D-297"}, {b["decision"] for b in books})
+        self.assertEqual({"D-274", "D-288", "D-295", "D-297", "D-298"}, {b["decision"] for b in books})
         self.assertEqual([193, 194], ds.entry("insaf-wasaya-j7")["pages"])
         self.assertEqual("", ds.numbering_gap(ds.entry("insaf-wasaya-j7")))   # قيس في ج7 نفسه
+        self.assertEqual([214, 214], ds.entry("kashshaf-wasaya-j10")["pages"])
+        self.assertEqual("", ds.numbering_gap(ds.entry("kashshaf-wasaya-j10")))
+        self.assertEqual("_________", ds.entry("kashshaf-wasaya-j10")["hashiya"]["separator"])
         self.assertEqual([182, 182], ds.entry("tabyin-wasaya-j6")["pages"])
         self.assertEqual({"tabyin-jinayat-j6": [102, 102], "kharshi-wasaya-j8": [171, 171],
                           "sharh-kabir-wasaya-j6": [432, 432]},

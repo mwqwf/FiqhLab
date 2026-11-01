@@ -36,6 +36,9 @@ from .trust import STORE
 
 REGISTRY = Path(__file__).resolve().parents[1] / "data" / "dalail_books.json"
 SEPARATOR_RE = re.compile(r"^\s*ــ\s*$")
+# الفواصلُ المعروفة بين المتن والحاشية في نصوص الشاملة: «ــ» (تبيين الحقائق، الإنصاف) وسطرُ الشرطات السفلية
+# «_________» (كشّاف القناع ط وزارة العدل، D-298)؛ والصفُّ يسمّي فاصلَه، فلا يُقطع نصُّ كتابٍ بفاصل كتابٍ آخر
+SEPARATORS = {"ــ": SEPARATOR_RE, "_________": re.compile(r"^\s*_{5,}\s*$")}
 LABEL_RE = re.compile(r"^\s*\[حاشية[^\]]*\]\s*$")
 DOTS_RE = re.compile(r"^[\s.]*$")
 # إحالةُ الآية في الشاملة: «[البقرة: ٤٣]» · «[التوبة: ١٠٣ - ١٠٤]» — عملُ الصافّ لا لفظُ الطبعة (D-014)
@@ -70,7 +73,7 @@ def conditions(b: dict) -> list[str]:
     num = b.get("numbering") or {}
     if not num.get("measured") or (num.get("n") or 0) < MIN_NUMBERING or num.get("matched") != num.get("n"):
         out.append(f"الشرط (٢): الترقيمُ غيرُ مقيسٍ على ≥{MIN_NUMBERING} مواضع بلا استثناء")
-    if (b.get("hashiya") or {}).get("separator") != "ــ":
+    if (b.get("hashiya") or {}).get("separator") not in SEPARATORS:
         out.append("الشرط (٣): لا فاصلَ مسجَّلٌ بين المتن والحاشية")
     return out
 
@@ -106,10 +109,12 @@ def page_texts(raws: list[Path], book_id: int) -> dict[int, dict]:
     return out
 
 
-def split(text: str) -> tuple[str, str]:
-    """(المتن، الحاشية) عند أوّل سطرٍ فاصلٍ «ــ»؛ ويُطرح سطرُ «[حاشية …]» وما كان نقاطاً فقط."""
+def split(text: str, separator: str = "ــ") -> tuple[str, str]:
+    """(المتن، الحاشية) عند أوّل سطرٍ فاصلٍ (‏`separator` من `SEPARATORS`، و«ــ» افتراضاً)؛ ويُطرح سطرُ «[حاشية …]»
+    وما كان نقاطاً فقط."""
+    sep_re = SEPARATORS[separator]
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    cut = next((i for i, ln in enumerate(lines) if SEPARATOR_RE.match(ln)), len(lines))
+    cut = next((i for i, ln in enumerate(lines) if sep_re.match(ln)), len(lines))
     main, hashiya = lines[:cut], lines[cut + 1:]
     hashiya = [ln for ln in hashiya if not LABEL_RE.match(ln) and not DOTS_RE.match(ln)]
     return _tidy(main), _tidy(hashiya)
@@ -144,7 +149,7 @@ def segments(b: dict, texts: dict[int, dict]) -> list[dict]:
         if t is None or t["part"] != str(b.get("part", b["vol"])) or t["page"] != page:
             miss.append(page)
             continue
-        main, hashiya = split(t["text"])
+        main, hashiya = split(t["text"], (b.get("hashiya") or {}).get("separator", "ــ"))
         main = clean_main(main)
         base = {"path": [b["kitab"]], "vol": b["vol"], "page": page}
         dal = f"{b['book_id']}:{page + off}"
