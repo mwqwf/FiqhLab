@@ -4,15 +4,15 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "c5ae69f37b0209ec6a9b6dea365178cffe1bd2c06256bb6cf75f0eabd510e602"
+   "sha256": "fe29dae9bdcc57775369ceff61744cf1d9c7f88e5087032c219a154f44a9fd33"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "29f186fd4003c3e4fe5f2cb75cae185a920d9983b9689ae5fd73f6598b8635e9"
+   "sha256": "2b3d9534e7ed54a9e99e3965c905276cf491e7a2a13a30b88246e706f2df2440"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "697722c942ca6ded10004f1d97b19a8c66582d00510514869c46f8d3371c7d01"
+   "sha256": "a4e4db385c3ea5bcb456a5c92c4d97f670f24b7016bb573ea2a57c651f598c7d"
   },
   {
    "path": "chunks/g.003",
@@ -28,11 +28,11 @@
   },
   {
    "path": "chunks/g.006",
-   "sha256": "ac0bf88d7d1225d7674b0ed790f8637aada8ef22396d6a406ac01ac918c7a1b3"
+   "sha256": "7ef60d2af08ae1cd4de322506af734ef5af9a014d25fa4b11db56372dac52284"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "ae9ba157379b810a30dcf2619093628a10542af67e111beb84f988d51ce7de63"
+   "sha256": "f213cc2b97dc1ddb3c5885de9eec15780d7fb9f0285ca73eb92e525beb9a4c4c"
   },
   {
    "path": "chunks/g.008",
@@ -40,7 +40,7 @@
   },
   {
    "path": "chunks/g.009",
-   "sha256": "c3727db845c0793f7f062c4a03beca82e8dc606a82635ff5b4661f1728b20f4d"
+   "sha256": "08507048ea96199b3b8a5e4940252674c913810e57b2f780484bd4a4275f3e45"
   },
   {
    "path": "chunks/g.010",
@@ -95,11 +95,11 @@
   "claude"
  ],
  "id": "faraid",
- "khilaf_map": "cba40e996fb1fe0c221fe655c0014b018ece512c93ccc15209ec64d97d67c390",
+ "khilaf_map": "eb7e8a7fddbe2de448c2c752bd89a084f9332030c86d117a077484994b899f17",
  "license_ok": true,
  "same_family_as_arbiter": true,
  "same_family_claims": 11,
- "sha256": "39c060d8ddb40a71e6198549329d4048091ebd8da41ec7614bdc72aff7802342",
+ "sha256": "95c69b27d588d3b4f5347a6129b8f205e6f7e6d6bbdc4dd0d83c5c2d5a8b6deb",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -123,9 +123,9 @@
  ],
  "trust_histogram": {
   "R0": 113,
-  "R1": 1769,
+  "R1": 1764,
   "R2": 44,
-  "R3": 211
+  "R3": 216
  },
  "unformulated": 24,
  "value_question_held": 148,
