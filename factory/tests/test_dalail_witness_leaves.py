@@ -33,6 +33,10 @@ class WitnessLeavesTest(unittest.TestCase):
         #   والشرح الكبير ج6 بلا شاهد (طبعةُ المنار ج6 لا مسحَ لها في السجلّ)
         # D-297: ووصايا الإنصاف ج7 ص193–194 = الورقتان 220–221 في ملفّ ج7–8 (الورقةُ = الصفحة + 27)
         # D-298: ووصايا الكشّاف ج10 ص214 = الورقة 213 في keame10 (الورقةُ = الصفحة − 1)
+        # D-302: وعيّناتُ مجلّدات الشاهد بلا وسيط (ج3 وج5 من التبيين وج4 من الخرشي) في مجلّداتها؛ تُفحص في test_dalail_volume_d302
+        new = {"tabyin-al-haqaiq-j3", "tabyin-al-haqaiq-j5", "al-kharshi-j4"}
+        self.assertEqual(new, {x["path"].parent.name for x in got6 if x["path"].parent.name in new})
+        got6 = [x for x in got6 if x["path"].parent.name not in new]
         self.assertEqual([182, 183, 184, 102, 103, 104, 169, 170, 171, 220, 221, 213], [x["leaf"] for x in got6])
         ks = [x for x in got6 if x["archive"] == "keame/keame10.pdf"]
         self.assertEqual([(213, Path("/x/kashshaf-al-qina"))], [(x["leaf"], x["path"].parent) for x in ks])

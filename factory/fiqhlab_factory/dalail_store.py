@@ -73,6 +73,10 @@ def conditions(b: dict) -> list[str]:
     num = b.get("numbering") or {}
     if not num.get("measured") or (num.get("n") or 0) < MIN_NUMBERING or num.get("matched") != num.get("n"):
         out.append(f"الشرط (٢): الترقيمُ غيرُ مقيسٍ على ≥{MIN_NUMBERING} مواضع بلا استثناء")
+    elif num.get("basis") == "dalail" and not num.get("image_vols"):
+        # D-302: مجلّدٌ بلا وسيطٍ في المخزن ولا صورة يُقاس ترقيمُه بردّ دلائل نفسِه (المعرّفُ والجزءُ والرقمُ المطبوع)؛
+        # وهذا يثبت الإزاحةَ لا موافقةَ المطبوع، فلا يُقبل إلا وموافقةُ الطبعة نفسِها مقيسةٌ بالصورة في أجزاءٍ أخرى تُسمّى
+        out.append("الشرط (٢): ترقيمٌ مقيسٌ بردّ دلائل وحده بلا جزءٍ من الطبعة نفسها مقيسٍ بالصورة (`image_vols`)")
     if (b.get("hashiya") or {}).get("separator") not in SEPARATORS:
         out.append("الشرط (٣): لا فاصلَ مسجَّلٌ بين المتن والحاشية")
     return out
@@ -224,9 +228,13 @@ def medium(source_id: str, vol, page, registry: Path | None = None) -> dict | No
 def numbering_gap(b: dict) -> str:
     """ما لم يُقَس من الترقيم في جزء الصفّ نفسه — فارغٌ إن قيس النصُّ في الجزء ذاته (يُعلَن في ready والبيان)."""
     num = b.get("numbering") or {}
-    if num.get("vol", b.get("vol")) == b.get("vol"):
-        return ""
-    return num.get("gap") or f"الترقيمُ مقيسٌ في ج{num.get('vol')} لا في ج{b.get('vol')}"
+    if num.get("vol", b.get("vol")) != b.get("vol"):
+        return num.get("gap") or f"الترقيمُ مقيسٌ في ج{num.get('vol')} لا في ج{b.get('vol')}"
+    if num.get("basis") == "dalail":
+        # D-302: إزاحةُ الجزء مقيسةٌ بردّ دلائل، وموافقةُ المطبوع بالصورة في أجزاءٍ أخرى من الطبعة — يُعلَن حتى تُقاس بصوره
+        return num.get("gap") or (f"ترقيمُ ج{b.get('vol')} مقيسٌ بردّ دلائل لا بالصورة؛ وموافقةُ الطبعة للمطبوع مقيسةٌ "
+                                  f"بالصورة في ج{'/ج'.join(str(v) for v in num.get('image_vols') or [])}")
+    return ""
 
 
 def witness_leaves(pack: str, base: Path | None = None, registry: Path | None = None) -> list[dict]:
