@@ -31,6 +31,7 @@ import json
 import math
 import random
 import sys
+import os
 import time
 from pathlib import Path
 
@@ -147,6 +148,11 @@ def build_sheet(pack: str, tg: list[tuple[dict, list[dict]]], seed: int = 289, m
     return sheet, key, skipped
 
 
+# D-291: استراحةُ 429 في ورقة التحقّق: ستّون ثانيةً تكفي لتجدّد الحدّ الدقيقيّ، وعشرُ محاولاتٍ للبند الواحد.
+PAUSE = float(os.environ.get("FIQHLAB_FAMILY_429_PAUSE", "60"))
+PAUSE_TRIES = int(os.environ.get("FIQHLAB_FAMILY_429_TRIES", "10"))
+
+
 def ask_sheet(client, sheet: list[dict], deadline: float = 0) -> dict[str, dict]:
     """يسأل الحَكَمَ بنداً بنداً. نفادُ الحصّة أو المهلة يُبقي الباقي بلا حكم — فتسقط المعايرةُ (لم يُعرض ≠ رُدّ)."""
     started, out = time.monotonic(), {}
@@ -154,14 +160,22 @@ def ask_sheet(client, sheet: list[dict], deadline: float = 0) -> dict[str, dict]
         if deadline and time.monotonic() - started > deadline:
             print(f"⏱️ انقضت المهلة ({deadline:.0f}ث) بعد {len(out)} بنداً", flush=True)
             break
-        try:
-            got, model = client.ask(PROMPT.format(**{k: item[k] for k in ("title", "question", "who", "hukm", "value",
-                                                                          "conditions", "excerpt", "objection",
-                                                                          "context")}),
-                                    tag=f"family-verify:{item['id']}")
-        except Exhausted as e:
-            print(f"✗ نفدت الحصّة بعد {len(out)} بنداً — {e}", flush=True)
-            break
+        prompt = PROMPT.format(**{k: item[k] for k in ("title", "question", "who", "hukm", "value",
+                                                        "conditions", "excerpt", "objection", "context")})
+        got = model = None
+        for attempt in range(PAUSE_TRIES + 1):
+            try:
+                got, model = client.ask(prompt, tag=f"family-verify:{item['id']}")
+                break
+            except Exhausted as e:
+                # D-291: 429 الدقيقيّ استراحةٌ لا نفاد (الشوط 41275073661 وقف بعد 4 بنودٍ وحصّةُ اليوم باقية):
+                #   يُستراح PAUSE ثانيةً ويُعاد البندُ نفسه ما بقيت مهلة؛ ولا يقف الشوطُ إلا إن لم يبقَ 429 (موتٌ يوميّ أو عطب).
+                late = deadline and time.monotonic() - started + PAUSE > deadline
+                if "HTTP 429" not in str(e) or attempt == PAUSE_TRIES or late:
+                    print(f"✗ نفدت الحصّة بعد {len(out)} بنداً — {e}", flush=True)
+                    return out
+                print(f"⏸ استراحةُ 429 ({PAUSE:.0f}ث) عند البند {item['id']}، المحاولة {attempt + 1}", flush=True)
+                time.sleep(PAUSE)
         v = (got or {}).get("verdict") if isinstance(got, dict) else None
         out[item["id"]] = {"verdict": v if v in ("accept", "reject", "abstain") else "abstain",
                            "why": str((got or {}).get("why", "") if isinstance(got, dict) else "")[:300],
