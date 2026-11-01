@@ -29,7 +29,7 @@ class WitnessLeavesTest(unittest.TestCase):
             self.assertEqual([], ds.witness_leaves(p))
         # D-288: ورقةُ التبيين ج6 ص182 وجارتاها في `thkd6`، للجلب وحده
         got6 = ds.witness_leaves("faraid", base=Path("/x"))
-        # D-292: وجنايات التبيين ج6 ص102 (102–104) ووصايا الخرشي ج8 ص171 (169–171 في khrchi-8، أوراقُ الفرائض نفسها)؛
+        # D-295: وجنايات التبيين ج6 ص102 (102–104) ووصايا الخرشي ج8 ص171 (169–171 في khrchi-8، أوراقُ الفرائض نفسها)؛
         #   والشرح الكبير ج6 بلا شاهد (طبعةُ المنار ج6 لا مسحَ لها في السجلّ)
         self.assertEqual([182, 183, 184, 102, 103, 104, 169, 170, 171], [x["leaf"] for x in got6])
         tab = [x for x in got6 if x["leaf"] not in (169, 170, 171)]

@@ -118,12 +118,12 @@ class ConditionsTest(unittest.TestCase):
 
     def test_registry_on_disk_is_tabyin_only_and_sound(self):
         books = ds.books()
-        # D-274 زكاةُ ج1، وD-288 وصايا ج6 ص182، وD-292 صفحاتٌ مفردة (جنايات التبيين ج6 ص102 · وصايا الخرشي ج8 ص171 ·
+        # D-274 زكاةُ ج1، وD-288 وصايا ج6 ص182، وD-295 صفحاتٌ مفردة (جنايات التبيين ج6 ص102 · وصايا الخرشي ج8 ص171 ·
         #   وصايا الشرح الكبير ج6 ص432) — ولا كتابَ ولا مدىً غيرُها بلا قرار
         self.assertEqual({("src:tabyin-al-haqaiq", 23023, 1), ("src:tabyin-al-haqaiq", 23023, 6),
                           ("src:al-kharshi", 91, 8), ("src:al-sharh-al-kabir", 1153, 6)},
                          {(b["source_id"], b["book_id"], b["vol"]) for b in books})
-        self.assertEqual({"D-274", "D-288", "D-292"}, {b["decision"] for b in books})
+        self.assertEqual({"D-274", "D-288", "D-295"}, {b["decision"] for b in books})
         self.assertEqual([182, 182], ds.entry("tabyin-wasaya-j6")["pages"])
         self.assertEqual({"tabyin-jinayat-j6": [102, 102], "kharshi-wasaya-j8": [171, 171],
                           "sharh-kabir-wasaya-j6": [432, 432]},
@@ -275,7 +275,7 @@ class NumberingGapTest(unittest.TestCase):
 
 
 class BorrowedTextualTest(unittest.TestCase):
-    """D-292: مصدرُ مزوّرة الدفعة النصّيّة من ورقة حزمةٍ أخرى — الموثوقُ الصحيحُ النصّيُّ وحده، ولا تُمسّ تلك الورقة."""
+    """D-295: مصدرُ مزوّرة الدفعة النصّيّة من ورقة حزمةٍ أخرى — الموثوقُ الصحيحُ النصّيُّ وحده، ولا تُمسّ تلك الورقة."""
 
     def test_only_trusted_correct_textual_rows_of_other_packs(self):
         d = Path(tempfile.mkdtemp())

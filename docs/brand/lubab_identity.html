@@ -1,0 +1,207 @@
+<title>هوية لباب العلم</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* التخطيط: صفحةُ مخطوطٍ محقَّق — عنوانٌ في إطارٍ مذهّب، ثم فصولٌ محمَّرة الرؤوس، والشاشتان جنباً إلى جنب */
+:root{
+  --paper:#F2F4EE; --leaf:#FBFCF8; --ink:#1B201D; --muted:#454C47;
+  --myrtle:#17463F; --bar:#103532; --onbar:#F2F4EE;
+  --gilt:#B98A2E; --giltink:#7E5A14; --rubric:#A3242E; --line:#D2D9CF;
+  --hanafi:#2F4A8A; --maliki:#3D6B2E; --shafii:#0F6670; --hanbali:#7A3E8C; --zahiri:#8A5A12;
+  --display:"Amiri","Noto Naskh Arabic",serif; --body:"Noto Naskh Arabic","Amiri",serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0A1A18; --leaf:#0E2421; --ink:#E6E8E1; --muted:#AEB5AE;
+  --myrtle:#E3B04B; --bar:#12302C; --onbar:#E3B04B;
+  --gilt:#9C7A33; --giltink:#E3B04B; --rubric:#EE8F86; --line:#24413C;
+  --hanafi:#8FA8E8; --maliki:#9CC98A; --shafii:#6FC7CF; --hanbali:#CFA0DE; --zahiri:#E2B36B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0A1A18; --leaf:#0E2421; --ink:#E6E8E1; --muted:#AEB5AE;
+  --myrtle:#E3B04B; --bar:#12302C; --onbar:#E3B04B;
+  --gilt:#9C7A33; --giltink:#E3B04B; --rubric:#EE8F86; --line:#24413C;
+  --hanafi:#8FA8E8; --maliki:#9CC98A; --shafii:#6FC7CF; --hanbali:#CFA0DE; --zahiri:#E2B36B; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.85;direction:rtl;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:56px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;font-weight:700}
+p{margin:0;max-width:62ch}
+/* الافتتاح: صفحةُ العنوان في إطارٍ مزدوج */
+.title-page{border:1.5px solid var(--gilt);padding:6px;border-radius:4px}
+.title-page>div{border:1px solid color-mix(in srgb,var(--gilt) 45%,transparent);border-radius:2px;
+  padding:clamp(28px,6vw,64px) clamp(18px,5vw,56px);display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,48px);align-items:center}
+.mark{width:clamp(96px,16vw,148px);aspect-ratio:1;max-width:100%;border-radius:22%;background:#103532;display:grid;place-items:center}
+.mark svg{width:78%;height:78%}
+.kicker{color:var(--rubric);font-family:var(--display);font-size:20px}
+h1{font-size:clamp(44px,8vw,80px);line-height:1.15;color:var(--ink)}
+.lede{color:var(--muted);font-size:18px;margin-top:8px}
+/* رأسُ الفصل المحمَّر: العلامةُ التي تتكرّر في التطبيق */
+.rubric{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.rubric h2{color:var(--rubric);font-size:28px;white-space:nowrap}
+.rubric::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--gilt) 60%,transparent)}
+.note{color:var(--muted);font-size:15.5px}
+/* المداد: خمسة ألوان */
+.inks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.ink{display:grid;gap:4px}
+.chip{height:84px;border-radius:6px;border:1px solid var(--line)}
+.ink b{font-family:var(--display);font-size:19px}
+.ink span{color:var(--muted);font-size:14.5px;line-height:1.6}
+.ink code{font-family:var(--mono);font-size:12.5px;color:var(--muted);direction:ltr;text-align:right}
+/* العلامات الخمس */
+.signs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px 36px}
+.sign{display:grid;gap:10px;align-content:start;min-width:0}
+.sign h3{font-size:21px}
+.demo{background:var(--leaf);border:1px solid var(--line);border-radius:8px;padding:16px;min-height:96px;display:grid;align-content:center;gap:8px}
+.band{height:2px;background:var(--gilt)} .band2{height:1px;background:color-mix(in srgb,var(--gilt) 60%,transparent);margin-top:2px}
+.bar{background:var(--bar);color:var(--onbar);font-family:var(--display);font-weight:700;font-size:20px;text-align:center;padding:10px;border-radius:6px 6px 0 0}
+.bandwrap{background:var(--bar);padding-bottom:3px;border-radius:0 0 2px 2px}
+.frame{border:1px solid color-mix(in srgb,var(--gilt) 80%,transparent);border-radius:12px;padding:4px;background:var(--leaf);max-width:200px;justify-self:center;width:100%}
+.frame>div{border:1px solid color-mix(in srgb,var(--gilt) 35%,transparent);border-radius:8px;padding:14px;text-align:center}
+.frame b{font-family:var(--display);font-size:20px;display:block}
+.frame small{color:var(--giltink);font-size:14px}
+.qawl{display:flex;background:var(--leaf);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.qawl i{width:4px;flex:none}
+.qawl div{padding:8px 12px;font-family:var(--display);font-weight:700;font-size:16.5px}
+.madhhabs{display:grid;gap:6px}
+/* الشاشتان */
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;justify-items:center}
+figure{margin:0;display:grid;gap:10px;justify-items:center;width:100%;max-width:340px}
+figcaption{color:var(--muted);font-size:14.5px}
+.phone{width:100%;border-radius:28px;overflow:hidden;border:6px solid #1c2421;font-family:"Amiri",serif;
+  --p-paper:#F2F4EE;--p-leaf:#FBFCF8;--p-ink:#1B201D;--p-mut:#454C47;--p-bar:#103532;--p-onbar:#F2F4EE;--p-gilt:#B98A2E;--p-rub:#A3242E;--p-prim:#17463F;--p-sec:#7E5A14;--p-nav:#FBFCF8;--p-ind:#F1E3BF;
+  --h:#2F4A8A;--m:#3D6B2E;--s:#0F6670;--hb:#7A3E8C;--z:#8A5A12;background:var(--p-paper);color:var(--p-ink)}
+.phone.dark{--p-paper:#0A1A18;--p-leaf:#0E2421;--p-ink:#E6E8E1;--p-mut:#AEB5AE;--p-bar:#12302C;--p-onbar:#E3B04B;--p-gilt:#9C7A33;--p-rub:#EE8F86;--p-prim:#E3B04B;--p-sec:#7FC1B3;--p-nav:#0E2421;--p-ind:#1E4640;
+  --h:#8FA8E8;--m:#9CC98A;--s:#6FC7CF;--hb:#CFA0DE;--z:#E2B36B}
+.p-bar{background:var(--p-bar);color:var(--p-onbar);text-align:center;font-weight:700;font-size:19px;padding:14px 10px 10px}
+.p-band{background:var(--p-bar);padding-bottom:3px}.p-band i{display:block;height:2px;background:var(--p-gilt)}.p-band i+i{height:1px;margin-top:2px;opacity:.6}
+.p-body{padding:4px 14px 14px;display:grid;gap:7px}
+.p-h{display:flex;align-items:center;gap:8px;color:var(--p-rub);font-weight:700;font-size:15.5px;margin-top:8px}
+.p-h::after{content:"";flex:1;height:1px;background:var(--p-gilt);opacity:.55}
+.p-q{display:flex;background:var(--p-leaf);border-radius:8px;overflow:hidden}
+.p-q i{width:4px;flex:none}.p-q div{padding:7px 10px;font-size:14.5px;line-height:1.6}
+.p-q b{display:block}.p-q small{color:var(--p-mut);font-size:12px}
+.p-t{font-size:20px;font-weight:700;margin-top:6px}.p-sub{color:var(--p-prim);font-weight:700;font-size:15px}
+.p-sum{font-size:14.5px;line-height:1.75}
+.p-nav{border-top:1px solid color-mix(in srgb,var(--p-gilt) 55%,transparent);background:var(--p-nav);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:12.5px;padding:8px 4px 10px;color:var(--p-mut)}
+.p-nav span:first-child b{display:block;margin:0 auto 2px;width:44px;height:22px;border-radius:11px;background:var(--p-ind)}
+.p-nav span b{display:block;margin:0 auto 2px;width:44px;height:22px}
+.p-nav span:first-child{color:var(--p-sec)}
+/* القواعد */
+.rules{display:grid;gap:10px;padding:0;margin:0;list-style:none;counter-reset:r}
+.rules li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline}
+.rules li::before{content:"◆";color:var(--gilt);font-size:12px}
+a:focus-visible{outline:2px solid var(--gilt);outline-offset:2px}
+@media (max-width:560px){.title-page>div{grid-template-columns:1fr;justify-items:start}.rubric h2{white-space:normal}}
+</style>
+
+<div class="wrap">
+
+<header class="title-page"><div>
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="27" fill="none" stroke="#F2EBDD" stroke-width="3.2"/>
+      <path d="M86 16 C70 30 56 44 50 50 C44 56 34 66 22 82 C30 70 40 58 48 50 C54 44 70 28 86 16Z" fill="#E3B04B"/>
+      <circle cx="50" cy="50" r="5.2" fill="#E3B04B"/><circle cx="50" cy="50" r="2.8" fill="#103532"/>
+      <path d="M56 61h12M58 66h8" stroke="#F2EBDD" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </div>
+  <div>
+    <div class="kicker">الهويّة البصريّة · المخطوط المحقَّق</div>
+    <h1>لباب العلم</h1>
+    <p class="lede">ألوانُ التطبيق كلُّها من شعاره المعتمد: آسيُّ الخلفية، وذهبُ القلم، وبياضُ الدائرة. ولغتُه البصريّة من صفحة الكتاب الفقهيّ المحقَّق: إطارٌ مذهّب، ورؤوسُ فصولٍ بالحُمرة، وورقٌ تقرؤه طويلاً بلا تعب.</p>
+  </div>
+</div></header>
+
+<section>
+  <div class="rubric"><h2>المداد</h2></div>
+  <div class="inks">
+    <div class="ink"><div class="chip" style="background:var(--bar)"></div><b>الآسيّ</b><span>الشريطُ العلويّ في الوضعين، والأساسيّ في الفاتح.</span><code>#103532 · #17463F</code></div>
+    <div class="ink"><div class="chip" style="background:#E3B04B"></div><b>التذهيب</b><span>أساسيُّ الداكن، وجداولُ الإطار والفواصل.</span><code>#E3B04B · #B98A2E</code></div>
+    <div class="ink"><div class="chip" style="background:var(--rubric)"></div><b>الحُمرة</b><span>رؤوسُ الأقسام وحدها، كتحمير «مسألة» و«فصل».</span><code>#A3242E · #EE8F86</code></div>
+    <div class="ink"><div class="chip" style="background:#F2F4EE"></div><b>الكاغد</b><span>أرضُ الفاتح، مائلةٌ إلى خضرة الشعار.</span><code>#F2F4EE</code></div>
+    <div class="ink"><div class="chip" style="background:#0A1A18"></div><b>الحبر الآسيّ</b><span>أرضُ الداكن، لا أزرقَ ليليّاً مستعاراً.</span><code>#0A1A18</code></div>
+  </div>
+  <p class="note" style="margin-top:14px">كلُّ نصٍّ على خلفيته يجتاز تباين WCAG AA (٤٫٥ فأكثر)، والقيمُ المقيسة مكتوبةٌ بجوار كلّ لونٍ في <code>Theme.kt</code>.</p>
+</section>
+
+<section>
+  <div class="rubric"><h2>العلامات الخمس</h2></div>
+  <div class="signs">
+    <div class="sign"><h3>جدولُ التذهيب</h3>
+      <div class="demo" style="padding:0;overflow:hidden"><div class="bar">لباب العلم</div><div class="bandwrap"><div class="band"></div><div class="band2"></div></div></div>
+      <p class="note">خطّان ذهبيّان تحت الشريط العلويّ كإطار الصفحة المذهّبة، وخطٌّ رقيقٌ فوق التبويبات.</p></div>
+    <div class="sign"><h3>رأسُ الفصل المحمَّر</h3>
+      <div class="demo"><div class="rubric" style="margin:0"><h2 style="font-size:22px">الأقوال</h2></div></div>
+      <p class="note">عنوانُ القسم بالحُمرة، ويمتدّ بعده جدولٌ ذهبيّ إلى حافة الصفحة.</p></div>
+    <div class="sign"><h3>البطاقةُ المؤطَّرة</h3>
+      <div class="demo"><div class="frame"><div><b>الفرائض</b><small>٤٢ مسألة</small></div></div></div>
+      <p class="note">ورقةٌ مرفوعة بإطارٍ مذهّبٍ مزدوج بدل التدرّج اللونيّ العامّ.</p></div>
+    <div class="sign"><h3>مدادُ المذاهب</h3>
+      <div class="demo madhhabs">
+        <div class="qawl"><i style="background:var(--hanafi)"></i><div>الحنفية: حرام</div></div>
+        <div class="qawl"><i style="background:var(--maliki)"></i><div>المالكية: حرام</div></div>
+        <div class="qawl"><i style="background:var(--shafii)"></i><div>الشافعية: حرام</div></div>
+        <div class="qawl"><i style="background:var(--hanbali)"></i><div>الحنابلة: حرام</div></div>
+        <div class="qawl"><i style="background:var(--zahiri)"></i><div>الظاهرية: جائز</div></div>
+      </div>
+      <p class="note">لونٌ ثابتٌ لكلّ مذهب يتعرّفه القارئ في كلّ مسألة. الألوانُ متكافئةُ الثقل عمداً، فلا يبدو أحدُها راجحاً.</p></div>
+    <div class="sign"><h3>حوافُّ الورق</h3>
+      <div class="demo" style="grid-template-columns:repeat(5,1fr);align-items:end;gap:8px">
+        <div style="height:34px;border:1.5px solid var(--gilt);border-radius:6px"></div>
+        <div style="height:44px;border:1.5px solid var(--gilt);border-radius:8px"></div>
+        <div style="height:54px;border:1.5px solid var(--gilt);border-radius:10px"></div>
+        <div style="height:64px;border:1.5px solid var(--gilt);border-radius:12px"></div>
+        <div style="height:74px;border:1.5px solid var(--gilt);border-radius:24px"></div>
+      </div>
+      <p class="note">زوايا مشدودة ٦ · ٨ · ١٠ · ١٢ · ٢٤. الاستدارةُ الكبيرة في كلّ شيء تُذيب الهويّة في قالب Material العامّ.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="rubric"><h2>في التطبيق</h2></div>
+  <div class="phones">
+    <figure><div class="phone">
+      <div class="p-bar">ربا الفضل في غير الستة</div><div class="p-band"><i></i><i></i></div>
+      <div class="p-body">
+        <div class="p-t">ربا الفضل في غير الستة</div>
+        <div class="p-sub">ما حكم بيع غير الستة بجنسه متفاضلاً؟</div>
+        <div class="p-h">الخلاصة</div>
+        <div class="p-sum">في المسألة خلاف: حرام، قال به الحنفية والحنابلة والمالكية والشافعية · جائز، قال به الظاهرية</div>
+        <div class="p-h">الأقوال</div>
+        <div class="p-q"><i style="background:var(--h)"></i><div><b>الحنفية: حرام</b><small>بشرط: مكيل أو موزون</small></div></div>
+        <div class="p-q"><i style="background:var(--m)"></i><div><b>المالكية: حرام</b><small>بشرط: مقتات مدّخر</small></div></div>
+        <div class="p-q"><i style="background:var(--s)"></i><div><b>الشافعية: حرام</b><small>بشرط: مطعوم</small></div></div>
+        <div class="p-q"><i style="background:var(--z)"></i><div><b>الظاهرية: جائز</b></div></div>
+      </div>
+      <div class="p-nav"><span><b></b>المرجع</span><span><b></b>المختبر</span><span><b></b>مستواي</span><span><b></b>الإعدادات</span></div>
+    </div><figcaption>صفحةُ المسألة · الفاتح</figcaption></figure>
+
+    <figure><div class="phone dark">
+      <div class="p-bar">ربا الفضل في غير الستة</div><div class="p-band"><i></i><i></i></div>
+      <div class="p-body">
+        <div class="p-t">ربا الفضل في غير الستة</div>
+        <div class="p-sub">ما حكم بيع غير الستة بجنسه متفاضلاً؟</div>
+        <div class="p-h">الخلاصة</div>
+        <div class="p-sum">في المسألة خلاف: حرام، قال به الحنفية والحنابلة والمالكية والشافعية · جائز، قال به الظاهرية</div>
+        <div class="p-h">الأقوال</div>
+        <div class="p-q"><i style="background:var(--h)"></i><div><b>الحنفية: حرام</b><small>بشرط: مكيل أو موزون</small></div></div>
+        <div class="p-q"><i style="background:var(--m)"></i><div><b>المالكية: حرام</b><small>بشرط: مقتات مدّخر</small></div></div>
+        <div class="p-q"><i style="background:var(--s)"></i><div><b>الشافعية: حرام</b><small>بشرط: مطعوم</small></div></div>
+        <div class="p-q"><i style="background:var(--z)"></i><div><b>الظاهرية: جائز</b></div></div>
+      </div>
+      <div class="p-nav"><span><b></b>المرجع</span><span><b></b>المختبر</span><span><b></b>مستواي</span><span><b></b>الإعدادات</span></div>
+    </div><figcaption>صفحةُ المسألة · الداكن</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="rubric"><h2>قواعد الاستعمال</h2></div>
+  <ul class="rules">
+    <li><span>الحُمرةُ لرؤوس الأقسام وحدها. لا تُستعمل لزرٍّ ولا لتنبيه، فالخطأ له لونُه الدلاليّ المستقلّ.</span></li>
+    <li><span>الذهبُ في الفاتح زخرفٌ لا نصّ؛ والنصُّ الذهبيّ يأخذ الدرجةَ المقروءة <code>#7E5A14</code>.</span></li>
+    <li><span>مدادُ المذهب في شريط القول وحده، ولا يُلوَّن به اسمُ المذهب ولا حكمُه.</span></li>
+    <li><span>كلُّ لونٍ يُقرأ من <code>MaterialTheme.colorScheme</code> أو <code>Brand.colors</code>، ولا تُكتب قيمةٌ في شاشة.</span></li>
+    <li><span>الخطُّ أميري بسلّمه كما هو، فلا يزيد حجمُ التطبيق شيئاً.</span></li>
+  </ul>
+</section>
+
+</div>

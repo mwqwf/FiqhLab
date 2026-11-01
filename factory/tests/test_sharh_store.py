@@ -101,7 +101,7 @@ class DerivedStore(unittest.TestCase, Fixture):
         self.assertTrue(sharh_store.check(self.store, **self.kw), "تحريرٌ يدويٌّ للمخزن المشتقّ مرّ على الحارس")
 
     def test_dalail_rows_survive_rebuild_after_the_derived(self):
-        """D-292: صفحةٌ أُدخلت من دلائل (‏`dalail` شاهدُها) تبقى بعد إعادة البناء، وما سواها في المشتقّ يُعاد اشتقاقه."""
+        """D-295: صفحةٌ أُدخلت من دلائل (‏`dalail` شاهدُها) تبقى بعد إعادة البناء، وما سواها في المشتقّ يُعاد اشتقاقه."""
         sharh_store.build(self.store, **self.kw)
         f = self.store / "al-sharh-al-kabir.jsonl"
         extra = dict(seg("نصّ ج6 ص432 من دلائل", page=432, leaf=None), vol=6, dalail={"book": 1153, "page": 432})

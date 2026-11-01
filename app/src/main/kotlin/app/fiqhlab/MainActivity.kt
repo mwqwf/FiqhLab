@@ -11,6 +11,10 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -209,13 +213,17 @@ private fun AppBody(data: Loaded, ui: UiState) {
         Screen.Tabs -> Scaffold(
             topBar = { AppBar(stringResource(if (tab == 0) R.string.app_name else TABS[tab].first)) },
             bottomBar = {
-                NavigationBar {
+                // جدولٌ ذهبيٌّ رقيقٌ يفصل التبويبات عن الصفحة، كالشريط العلويّ (D-292)
+                Column {
+                Box(Modifier.fillMaxWidth().height(GiltRuleWidth).background(Brand.colors.gilt.copy(alpha = 0.55f)))
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     TABS.forEachIndexed { i, (label, icon) ->
                         // الوسمُ ظاهرٌ بجوار الأيقونة، فلا وصفَ مكرّراً لقارئ الشاشة
                         NavigationBarItem(selected = tab == i, onClick = { tab = i }, alwaysShowLabel = true,
                             icon = { Icon(painterResource(icon), contentDescription = null) },
                             label = { Text(stringResource(label)) })
                     }
+                }
                 }
             },
         ) { pad ->

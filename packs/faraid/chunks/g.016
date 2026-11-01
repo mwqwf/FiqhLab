@@ -1,3 +1,7 @@
+{"entity": "Variable", "id": "var:faraid.b166.different_religions", "name_key": "text:faraid.b166.different_religions.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b166.heir_is_muslim", "name_key": "text:faraid.b166.heir_is_muslim.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b16taqrir.sentence_aspect", "name_key": "text:faraid.b16taqrir.sentence_aspect.name", "role": "jawab", "type": "enum", "values": ["inshai_mana", "khabari_mana"]}
+{"entity": "Variable", "id": "var:faraid.b16taqrir.target_prophet", "name_key": "text:faraid.b16taqrir.target_prophet.name", "type": "enum", "values": ["our_prophet", "other_prophets"]}
 {"entity": "Variable", "id": "var:faraid.b170.idlal_bil_jadd", "name_key": "text:faraid.b170.idlal_bil_jadd.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b170.ikhtilaf_diyar", "name_key": "text:faraid.b170.ikhtilaf_diyar.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b170.islam_qabla_qisma", "name_key": "text:faraid.b170.islam_qabla_qisma.name", "type": "bool"}

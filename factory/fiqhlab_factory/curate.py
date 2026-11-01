@@ -216,7 +216,7 @@ def retire_masala(store: Store, op: dict, stamp: str) -> bool:
 
 SPLIT_FROM = "split_from:"   # وسمُ المسألة الجديدة المولودة من قسمة مسألة وصفٍ محجوبة (D-160)
 SPLIT_INTO = "split_into:"   # وسمُ مسألة الوصف المتقاعدة: كلُّ مسألة «هل» قامت مقامها
-KHILAF_GAP = "khilaf_gap:"   # وسمُ مسألةٍ كُتبت لوجه خلافٍ بلا مسألة في جسر الحزمة (D-292)
+KHILAF_GAP = "khilaf_gap:"   # وسمُ مسألةٍ كُتبت لوجه خلافٍ بلا مسألة في جسر الحزمة (D-295)
 SPLIT_RETIRED_ITEM = "بند متقاعد: مسألتُه قُسمت مسائلَ «هل» (D-160)"
 
 
@@ -243,7 +243,7 @@ def new_masala(store: Store, op: dict) -> bool:
     ورفعُ الحجب لـ`release` بعد التحكيم. ⛔ الأصلُ محجوبٌ، والمعرّفُ لم يُستعمل قطّ (INV-08)، والسؤالُ يمرّ بقواعد
     المركّب (‏`lint_claims.compound_rules`، D-141) — وإلا رُفض. والتكرارُ بلا أثر.
 
-    **ومسألةٌ لوجهِ خلافٍ بلا مسألة** (D-292، ‏`for_khilaf` بدل `split_from`): رمزُ خلافٍ يُخرجه الحلّالُ وصفُّه في
+    **ومسألةٌ لوجهِ خلافٍ بلا مسألة** (D-295، ‏`for_khilaf` بدل `split_from`): رمزُ خلافٍ يُخرجه الحلّالُ وصفُّه في
     جسر الخلاف بلا مسألةٍ واحدة (‏`masail` فارغة، كـ`khilaf:al_wasiyya_li_warith` قبل MW.3)، أو وجهٌ لا تسعه مسائلُ صفّه
     (فرعٌ تنفيه أسئلتُها). تُكتب المسألةُ بالشروط نفسها (محجوبةٌ، بلغتين، «هل» بسيط، معرّفٌ لم يُستعمل) ووسمِ
     `khilaf_gap:<الرمز>`، و`bab_id` من الخطّة أو باب الحزمة، و`file` إلزاميّ؛ وتُلحق بـ`masail` صفّ الرمز في الكتابة نفسها.
@@ -963,7 +963,7 @@ def add_var(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
         claim = {"entity": "Claim", "id": ncid, "kind": "attribution", "subject_ref": nq,
                  "statement": f"{holder}: {hukm}", "locus_ids": [lid],
                  "extractor": {"model": REFRAME_WRITER, "version": ADD_VAR_VERSION, "run": f"curate:{stamp}"},
-                 # D-292: كاتبُه وكيلُ Claude ولجنتُه من عائلته ⇐ وسمُ العائلة (D-266) كما يكتبه `claim_rows`،
+                 # D-295: كاتبُه وكيلُ Claude ولجنتُه من عائلته ⇐ وسمُ العائلة (D-266) كما يكتبه `claim_rows`،
                  #   وإلا أفلت من السقف فبلغ R3 بلا عائلةٍ أخرى (كذا shafii.3 في b194 قبل هذا الإصلاح)
                  **({"extractor_family": fam} if (fam := extractor_family(REFRAME_WRITER)) else {}),
                  "verifier": {"models": [], "agree": False}, "trust": "R0", "status": "disputed",
