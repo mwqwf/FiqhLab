@@ -11,7 +11,8 @@
 حرفاً (أوّلُ ما تحت الخطّ الفاصل في صورة الورقة)، و`before` آخرُ ما فوقه (حارسٌ على موضع القطع).
 كلُّ ما في الصفحة من المرسى فصاعداً يصير `origin` (افتراضاً `other_work`)؛ والمقطعُ الذي يقع المرسى
 في وسطه يُقسم قسمين. **والاتجاهُ المعاكس (D-283):** صفٌّ `origin: author` ومعه `from` و`last` يعيد مقطعاً
-**كاملاً** يبدأ بالمرسى وينتهي بـ`last` من `from` إلى `author` (كلامُ المؤلّف موسومٌ خطأً، كوسم الخرشي المقلوب D-268). ⛔ ولا يُمسّ `path` ولا `page` ولا `leaf`: المواضعُ القائمة تطابق بها.
+**كاملاً** يبدأ بالمرسى وينتهي بـ`last` من `from` إلى `author` (كلامُ المؤلّف موسومٌ خطأً، كوسم الخرشي المقلوب D-268).
+ومعه `split: true` (D-289) يعود الرأسُ من المرسى إلى آخر `last` وحده، ويبقى الذيلُ (حاشيةٌ ملصقةٌ بلا فاصل) على وسمه. ⛔ ولا يُمسّ `path` ولا `page` ولا `leaf`: المواضعُ القائمة تطابق بها.
 
 **الأثرُ المتتابع** (‏`cascade`): دعوى غيرُ متقاعدة صار مقتطفُها في الشرح لا في متن المؤلف ⇐ تُقاعَد
 بسببها (INV-08: لا حذف)، ويُحذف صفُّ جدول القرار لقولٍ تقاعدت دعاواه كلُّها؛ ثم `trust --reindex`.
@@ -154,9 +155,24 @@ def _plan_restore(segs: list[dict], row: dict) -> tuple[list[dict], dict] | None
             raise ValueError(f"ص{row['page']}: لا مقطعَ يبدأ بالمرسى «{row['anchor'][:30]}» (أُعيد الإدخال؟)")
         return None
     at = todo[0]
+    out = [dict(segs[i]) for i in idx]
+    if row.get("split"):
+        # ⛔ D-289: مقطعٌ قرأته الآلةُ شرحاً ثم حاشيةً بلا فاصل (الخرشي ص225 وص226): يعود رأسُه **من المرسى إلى آخر
+        #    `last`** وحده `author`، ويبقى ذيلُه على وسمه. و`last` واحدٌ في المقطع لا يلتبس، ولا يكون آخرَه (فذاك بلا `split`).
+        text = segs[at]["text"]
+        hits = _find(text, row["last"])
+        if len(hits) != 1:
+            raise ValueError(f"ص{row['page']}: آخرُ الرأس «{row['last'][:30]}» في المقطع {len(hits)} مرّة — لا قسمةَ بلا موضعٍ واحد")
+        end = hits[0] + len(row["last"])
+        head, tail = text[:end], text[end:].lstrip()
+        if not tail:
+            raise ValueError(f"ص{row['page']}: «{row['last'][:30]}» آخرُ المقطع — صفٌّ بلا `split`")
+        k = idx.index(at)
+        out[k]["text"], out[k]["origin"] = head, "author"
+        out.insert(k + 1, dict(segs[at], text=tail))
+        return out, {"split": True, "retagged": 1, "chars": len(head), "restored": True}
     if not segs[at]["text"].rstrip().endswith(row["last"]):
         raise ValueError(f"ص{row['page']}: المقطعُ لا ينتهي بـ«{row['last'][:30]}» — ليس المقطعَ المشهود له")
-    out = [dict(segs[i]) for i in idx]
     out[idx.index(at)]["origin"] = "author"
     return out, {"split": False, "retagged": 1, "chars": len(segs[at]["text"]), "restored": True}
 

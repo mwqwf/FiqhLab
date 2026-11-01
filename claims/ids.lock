@@ -180,6 +180,7 @@ claim:08133dacd6a1e6fa
 claim:0831132d19ef4f01
 claim:0832226449ec9bef
 claim:08378196f2706f69
+claim:083f405ce100e899
 claim:085c91f9235a5913
 claim:0864422e4d47f36f
 claim:0888e261e04c1198
@@ -2054,6 +2055,7 @@ claim:616519ab3333abea
 claim:6176bfa6422809d0
 claim:618d1d9dd42687a5
 claim:61a6178062780499
+claim:61a7a45241f40116
 claim:61b0ee391acd99e2
 claim:61c0d700ba720db3
 claim:61c0f9b769a1c5cf
@@ -5223,6 +5225,7 @@ claim:f38d56302d12affa
 claim:f399efc658c71cff
 claim:f3b155e8f6e2db29
 claim:f3b18529a683d562
+claim:f3ca53aaefe9f20c
 claim:f3d7d6c467b067f5
 claim:f3da52fa0a2cde11
 claim:f3e2321b02884a85
@@ -7147,6 +7150,7 @@ loc:610e4cf3f6407805
 loc:6130ff729fcea88e
 loc:613a84bb460fb0b2
 loc:6146894425d67c04
+loc:61524a9dd9c5f3d0
 loc:6159f69342ac8898
 loc:61633741e96b7cb4
 loc:6170731c25390d33
@@ -8059,6 +8063,7 @@ loc:9b5cef6dbef9e995
 loc:9b65822396cab9d4
 loc:9b6c89d5080c1bda
 loc:9bb4479e9d44bff5
+loc:9bc000212590fd08
 loc:9bd77a7f01d1bddf
 loc:9bdbee7e029f890e
 loc:9bf0184f6c441432
@@ -9007,6 +9012,7 @@ loc:d915c04679d190c5
 loc:d91d5d82a74f4f91
 loc:d91f618f081d9414
 loc:d92ae33305fee1ce
+loc:d93086352ed04e9d
 loc:d937439cdca2559a
 loc:d941303cb8a94578
 loc:d94345a4a2e2a002
@@ -11431,6 +11437,8 @@ qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanafi.2
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanbali
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanbali.2
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.hanbali.3
+qawl:faraid.b114.khuntha_mushkil_inheritance_rules.maliki
+qawl:faraid.b114.khuntha_mushkil_inheritance_rules.maliki.2
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.other
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.other.2
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.other.3
@@ -12860,6 +12868,7 @@ qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.hanbali.2
 qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.maliki
 qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.maliki.2
 qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.maliki.3
+qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.maliki.4
 qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.other
 qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.other.2
 qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.other.3

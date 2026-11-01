@@ -45,7 +45,7 @@ run() {
 # (‏`gh workflow run factory-daily.yml -f step=adjudicate`). والقيمةُ الافتراضية `all`.
 STEP="${FIQHLAB_STEP:-all}"
 case "$STEP" in
-  all|critical|extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack) ;;
+  all|critical|verify-family|extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack) ;;
   *) echo "⛔ خطوةٌ غير معروفة: $STEP"; exit 2 ;;
 esac
 want() { [ "$STEP" = all ] || [ "$STEP" = "$1" ]; }
@@ -69,6 +69,21 @@ note "==== بدء خط الإنتاج السحابيّ (الخطوة: $STEP)"
 PACK="${FIQHLAB_PACK:-faraid}"
 SRC_SLUGS="${FIQHLAB_SOURCES:-bidayat-al-mujtahid al-mughni}"
 SRC_UNDERS=$(printf '%s' "$SRC_SLUGS" | tr '-' '_')
+# (D-289) **تحقّقُ عائلةٍ أخرى لسقف العائلة** — `FIQHLAB_STEP=verify-family`: الأقوالُ المقبولةُ التي يحبسها سقفُ D-266
+#    عند R1 (كاتبُها وحكّامُها Claude) تُعرض بورقةٍ عمياء بمزوّراتها على Gemini 3.6/3.1 واحتياطِه Gemma (لا نماذجُ D-096)،
+#    ولا يُطبَّق حكمٌ إلا بعد اجتياز المعايرة؛ ثم إعادةُ الرتب، وترقيةُ جسر الخلاف، والقفل. ⛔ لا يُشغَّل بـ`all`،
+#    ولا فحصَ ولا بناءَ هنا: النتيجةُ تُدفع إلى فرع `claude/family-verified` (خطوةُ الإيداع في المسار) لا إلى main،
+#    فتدمجها جلسةٌ بعد الفحص والتعداد والحزمة (نسقُ `fetch-leaves` ⇐ `claude/leaves-fetched`).
+if [ "$STEP" = verify-family ]; then
+  note '(D-289) تحقّقُ عائلةٍ أخرى لسقف العائلة'
+  run python -m fiqhlab_factory.family_verify "$PACK" --deadline "${FIQHLAB_FAMILY_DEADLINE:-1800}"
+  run python -m fiqhlab_factory.trust --reindex
+  if [ "$PACK" = faraid ]; then run python -m fiqhlab_factory.faraid_khilaf relink; fi
+  run python -m fiqhlab_factory.claims --lock
+  rm -f "$root/ops/out/.step"
+  note '==== انتهى تحقّقُ العائلة — الإيداعُ إلى فرع claude/family-verified في خطوة المسار التالية'
+  exit 0
+fi
 if [ "$STEP" = critical ]; then
   note '(⚡) المسارُ الحرج مركّباً (D-108)'
   before_q=$(cd "$root/factory" && python -m fiqhlab_factory.adjudicate pending "$PACK" 2>/dev/null || echo 0)

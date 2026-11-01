@@ -20,7 +20,8 @@ on:
         required: false
         default: critical   # ⛔ الشوطُ اليدويّ بلا اختيارٍ لا يُنفق على الخطّ كلّه (وقع 2026-09-30: الشوط 36683592890)
         type: choice
-        options: [all, critical, extract, repair, reextract, values, adjudicate, books, audit, corroborate, sabab, edges, translate, pack]
+        # D-289: `verify-family` تحقّقُ عائلةٍ أخرى لسقف العائلة (D-266) — نتيجتُه إلى فرع claude/family-verified لا إلى main
+        options: [all, critical, verify-family, extract, repair, reextract, values, adjudicate, books, audit, corroborate, sabab, edges, translate, pack]
       # D-177: الخطُّ على أيّ باب لا الفرائض وحدها — الافتراضيُّ ما كان عليه حرفاً
       pack:
         description: 'معرّف الحزمة (faraid · salah · zakat …)'
@@ -98,13 +99,13 @@ jobs:
 
       # ⏱️ شوطُ `critical` لا يبني المحرّك (لا فحصَ Gradle فيه)، فلا تُنفق دقيقتُه على تجهيز Java
       - uses: actions/setup-java@v6
-        if: inputs.step != 'critical'
+        if: inputs.step != 'critical' && inputs.step != 'verify-family'
         with:
           distribution: temurin
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v5
-        if: inputs.step != 'critical'
+        if: inputs.step != 'critical' && inputs.step != 'verify-family'
         with:
           cache-read-only: false
 
@@ -157,7 +158,7 @@ jobs:
           # فأشعل سطرُ تعليقٍ شوطاً كاملاً بلا حاجة (وقع 2026-09-20). والصوابُ في زنادٍ يُنفق
           # مالاً: **ما لم يُفهم لا يُفعل**. والجدولةُ وحدَها هي التي تعني `all`.
           case "$step" in
-            extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack|critical|all) ;;
+            extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack|critical|verify-family|all) ;;
             *)
               if [ -n "$from_kick" ]; then
                 echo "لا خطوةَ مفهومةً في آخر ops/kick.txt («$step») — لا يُشغَّل شيء"
@@ -177,6 +178,15 @@ jobs:
           #    (وقع 2026-09-30). والقفلُ إلحاقيٌّ لا يمحو شيئاً (INV-08)، وإن فسدت المدوّنة رفض ولم يُقفل.
           (cd factory && python -m fiqhlab_factory.claims --lock) || echo '⚠️ تعذّر قفلُ المعرّفات — راجع الخلاصة'
           git add -A claims qa factory/books.json factory/store ops/out packs packs_dev
+          # D-289: نتيجةُ `verify-family` تُدفع إلى فرعٍ مستقلّ لا إلى main (نسقُ fetch-leaves ⇐ claude/leaves-fetched)،
+          #   فتجلبها جلسةٌ وتفحصها وتعدّها وتبني الحزمة ثم تدمجها. ⛔ لا يكتب هذا الشوطُ في مصدر الحقيقة.
+          if [ "${{ inputs.step }}" = "verify-family" ]; then
+            git diff --cached --quiet && { echo 'لا تغيّرَ من تحقّق العائلة'; exit 0; }
+            git checkout -b claude/family-verified
+            git commit -q -m "تحقّقُ عائلةٍ أخرى لسقف العائلة (D-289) — شوطُ verify-family $(date -u +%F)"
+            git push -f origin claude/family-verified
+            exit 0
+          fi
           if git diff --cached --quiet; then
             echo 'لا جديد اليوم'
           else

@@ -15,6 +15,7 @@
 #   bash scripts/cloud_run.sh sabab           # تحقّقُ أسباب الخلاف المحصودة حتميّاً (D-094)
 #   bash scripts/cloud_run.sh edges           # تحقّقُ حوافّ القاعدة والأصل والاستثناء المحصودة (M3.12)
 #   bash scripts/cloud_run.sh critical        # المسارُ الحرج مركّباً: تحكيمٌ (GitHub Models) ← … ← جلبُ أوراق التدقيق (D-108)
+#   bash scripts/cloud_run.sh verify-family   # تحقّقُ عائلةٍ أخرى لسقف العائلة (D-289) ⇐ فرعُ claude/family-verified لا main
 #   bash scripts/cloud_run.sh corroborate|translate|extract|repair|values|all
 #
 # **ثلاثةُ طرقٍ للإشعال، تُجرَّب بالترتيب ولا يقف العملُ على واحدةٍ منها (D-065):**
@@ -32,7 +33,7 @@ REPO="${FIQHLAB_REPO:-mwqwf/FiqhLab}"
 API="https://api.github.com/repos/$REPO"
 STEP="${1:-all}"
 case "$STEP" in
-  all|critical|extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack) ;;
+  all|critical|verify-family|extract|repair|reextract|values|adjudicate|books|audit|corroborate|sabab|edges|translate|pack) ;;
   *) echo "⛔ خطوةٌ غير معروفة: $STEP"; sed -n '/الاستعمال:/,/^#$/p' "$0"; exit 2 ;;
 esac
 
@@ -108,5 +109,13 @@ echo "→ جلبُ ما أودعه الشوط"
 git fetch -q origin main && echo "  origin/main الآن: $(git log --oneline -1 origin/main)"
 git merge-base --is-ancestor origin/main HEAD 2>/dev/null \
   || echo "  ⚠️ فيه جديدٌ ليس عندك — ادمجه حين تشاء: git merge --no-edit origin/main" 
+if [ "$STEP" = verify-family ]; then
+  # D-289: النتيجةُ في فرعٍ لا في main — تُجلب وتُفحص ثم تدمجها الجلسة (نسقُ claude/leaves-fetched)
+  if git fetch -q origin claude/family-verified 2>/dev/null; then
+    echo "  النتيجة: origin/claude/family-verified — $(git log --oneline -1 origin/claude/family-verified)"
+  else
+    echo "  لا فرعَ claude/family-verified — لم يتغيّر شيء أو لم يُدفع"
+  fi
+fi
 echo "$st" | grep -q success || { echo "⛔ الشوط لم ينجح — اقرأ سجلَّه على صفحة الشوط أعلاه"; exit 1; }
 echo "✓ تمّت الخطوة «$STEP»"
