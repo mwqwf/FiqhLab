@@ -267,8 +267,7 @@ fun codeText(prefix: String, code: String): String {
 fun Title(text: String) = Text(text, style = MaterialTheme.typography.titleLarge)   // الثخانةُ من السلّم (FiqhType)
 
 @Composable
-fun Section(text: String) = Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.padding(top = Spacing.l, bottom = Spacing.xs).semantics { heading() })
+fun Section(text: String) = RubricHeading(text)
 
 @Composable
 fun DevBanner() = Text(
@@ -530,12 +529,12 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
         if (depth >= 1) {
             Section(stringResource(R.string.opinions))
             qawls.forEach { q ->
-                // بطاقةُ قولٍ: زاويةُ بطاقة، وسطحٌ خفيف، وشريطُ لونٍ جانبيٌّ بلون الهويّة يميّز القولَ كما تميّز
-                // ألوانُ الأقسام بطاقاتِ «منبر»
+                // بطاقةُ قولٍ: زاويةُ بطاقة، وسطحٌ خفيف، وشريطٌ جانبيٌّ بـ**مداد المذهب** (D-292): لونٌ ثابتٌ
+                // لكلّ مذهب يتعرّفه القارئُ في كلّ مسألة، متكافئُ الثقل فلا ترجيحَ فيه (INV-12)
                 Card(Modifier.fillMaxWidth().padding(vertical = Spacing.xs + Spacing.xxs), shape = Radius.m,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                   Row(Modifier.height(IntrinsicSize.Min)) {
-                    Box(Modifier.width(Spacing.xs).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+                    Box(Modifier.width(Spacing.xs).fillMaxHeight().background(Brand.colors.ink(q.strOrNull("madhhab"))))
                     Column(Modifier.padding(Spacing.m).weight(1f)) {
                         // القائلُ وحكمُه — بلا تكرار نصّ السؤال المعروض في رأس الصفحة (قالبُ الحزمة
                         // `tpl:qawl` يُلحقه لسياقاتٍ أخرى كالموقع)؛ والاسمُ معزولُ الاتجاه

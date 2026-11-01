@@ -8,6 +8,10 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -18,90 +22,150 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /*
- * نظامُ التصميم الواحد لـFiqhLab (INV-10 · D-173): كلُّ لونٍ وخطٍّ ومسافةٍ وشكلٍ في التطبيق يُستمدّ من هنا،
- * ولا تُكتب قيمةٌ من هذه في شاشة. الهويّةُ هويّةُ عائلة تطبيقات المالك («مصحفك» و«منبر»): **حبرٌ ليليّ
- * وذهبٌ وفيروزيّ** وخطُّ أميري — فيعرف مستخدمُ أحدها الآخرَ من نظرة. كلُّ زوجِ (نصّ/خلفية) أدناه يجتاز
- * تباين WCAG AA (≥ 4.5). ⛔ لا نصَّ للمستخدم في هذا الملفّ (INV-11).
+ * نظامُ التصميم الواحد لـ«لباب العلم» (INV-10 · D-292): كلُّ لونٍ وخطٍّ ومسافةٍ وشكلٍ في التطبيق يُستمدّ من هنا،
+ * ولا تُكتب قيمةٌ من هذه في شاشة. الهويّةُ هويّةُ **المخطوط المحقَّق** مستمدّةً من الشعار المعتمد نفسِه:
+ * - **الآسيّ** (أخضرُ الشعار الغامق `#103532`): الشريطُ العلويّ والأساسيّ في الفاتح.
+ * - **التذهيب** (ذهبُ القلم في الشعار): الأساسيُّ في الداكن، وجداولُ الإطار والفواصل في الوضعين.
+ * - **الحُمرة** (مدادُ التحمير في المخطوطات: «مسألة»، «فصل»، «قال»): عناوينُ الأقسام وحدها.
+ * - **الكاغد**: ورقٌ مائلٌ إلى خضرة الشعار لا عاجيٌّ مستعار؛ والداكنُ حبرٌ آسيٌّ لا أزرقُ ليليّ.
+ * - **مدادُ المذاهب**: لونٌ ثابتٌ لكلّ مذهبٍ في شريط قوله، يتعرّفه القارئُ في كلّ مسألة. ألوانٌ متكافئةُ الثقل
+ *   عمداً فلا يوحي أحدُها بترجيح (INV-12).
+ * كلُّ زوجِ (نصّ/خلفية) أدناه يجتاز تباين WCAG AA (≥ 4.5)، والأرقامُ بجواره مقيسة. ⛔ لا نصَّ للمستخدم هنا (INV-11).
  */
 
-// ── سلالمُ الهويّة الثلاثة (القيمُ نفسُها في «مصحفك» و«منبر») ──
-private val Ink900 = Color(0xFF01050B)
-private val Ink800 = Color(0xFF020E1D)   // خلفيةُ الوضع الداكن
-private val Ink700 = Color(0xFF031623)
-private val Ink600 = Color(0xFF05232C)
-private val Ink500 = Color(0xFF072A33)
-private val Gold400 = Color(0xFFF4BB44)  // الأساسيُّ في الداكن
-private val Gold900 = Color(0xFF885618)  // الثانويُّ (الذهبيّ) في الفاتح
-private val Gem500 = Color(0xFF025864)   // الأساسيُّ (الفيروزيّ) في الفاتح
-private val Ivory = Color(0xFFF8F6F1)    // خلفيةُ الفاتح: عاجيٌّ كورق المصحف
-private val PositiveOnDark = Color(0xFF67AF96)
-private val BlueBrand = Color(0xFF14405E)
+// ── سلالمُ الهويّة ──
+private val Myrtle900 = Color(0xFF061412)   // أعمقُ سطوح الداكن
+private val Myrtle800 = Color(0xFF0A1A18)   // خلفيةُ الداكن
+private val Myrtle700 = Color(0xFF0E2421)
+private val Myrtle600 = Color(0xFF12302C)
+private val Myrtle500 = Color(0xFF173A35)
+private val LogoMyrtle = Color(0xFF103532)  // خلفيةُ الشعار المعتمد = الشريطُ العلويّ
+private val Myrtle400 = Color(0xFF17463F)   // الأساسيُّ في الفاتح (على الكاغد 9.6)
+private val Gilt = Color(0xFFE3B04B)        // ذهبُ القلم: الأساسيُّ في الداكن (9.0) ونصُّ الشريط الداكن
+private val GiltRule = Color(0xFFB98A2E)    // ذهبُ الجداول والفواصل في الفاتح (زخرفٌ لا نصّ)
+private val GiltInk = Color(0xFF7E5A14)     // ذهبٌ يُقرأ على الكاغد (5.6)
+private val Rubric = Color(0xFFA3242E)      // الحُمرة على الكاغد (6.7)
+private val RubricOnDark = Color(0xFFEE8F86) // الحُمرة على الحبر (7.6)
+private val Paper = Color(0xFFF2F4EE)       // الكاغد: خلفيةُ الفاتح
+private val PaperLeaf = Color(0xFFFBFCF8)   // ورقةٌ مرفوعة (بطاقة) على الكاغد
 
-/** اللوحة الفاتحة — أدوار Material3. */
+/** اللوحة الفاتحة — أدوار Material3: آسيٌّ على كاغد، والذهبُ ثانويّ. */
 private val Light = lightColorScheme(
-    primary = Gem500,                         // على العاجيّ 8.6
+    primary = Myrtle400,                      // 9.6
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD2E9EB),
-    onPrimaryContainer = Color(0xFF02333A),   // 10.9
-    secondary = Gold900,                      // 5.6 — للّمسات والعناوين الثانوية
+    primaryContainer = Color(0xFFD3E5DF),
+    onPrimaryContainer = Color(0xFF0B2B26),
+    secondary = GiltInk,                      // 5.6
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFF6E6C2),
-    onSecondaryContainer = Color(0xFF3A2404),
-    tertiary = BlueBrand,
+    secondaryContainer = Color(0xFFF1E3BF),   // مؤشّرُ التبويب المختار: ذهبٌ خفيف
+    onSecondaryContainer = Color(0xFF3A2804),
+    tertiary = Rubric,                        // 6.7 — الحُمرة دورٌ ثالث لا يُستعمل إلا للعناوين
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFDCE7F2),
-    onTertiaryContainer = Color(0xFF0B2436),
-    background = Ivory,
-    onBackground = Color(0xFF1A1A17),         // 15.6
-    surface = Ivory,
-    onSurface = Color(0xFF1A1A17),
-    surfaceVariant = Color(0xFFEDE9E0),
-    onSurfaceVariant = Color(0xFF45443F),     // 8.9
+    tertiaryContainer = Color(0xFFF8DCD8),
+    onTertiaryContainer = Color(0xFF410A0E),
+    background = Paper,
+    onBackground = Color(0xFF1B201D),         // 14.9
+    surface = Paper,
+    onSurface = Color(0xFF1B201D),
+    surfaceVariant = Color(0xFFE3E8E0),
+    onSurfaceVariant = Color(0xFF454C47),     // 8.0
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF3F0EA),
-    surfaceContainer = Color(0xFFEEEAE2),
-    surfaceContainerHigh = Color(0xFFE8E3D9),
-    surfaceContainerHighest = Color(0xFFE2DDD2),
-    outline = Color(0xFF6E6B63),              // نصٌّ ثانويّ 5.0
-    outlineVariant = Color(0xFFD4CFC4),
-    error = Color(0xFFB3261E),                // 6.1
+    surfaceContainerLow = PaperLeaf,
+    surfaceContainer = Color(0xFFEAEEE6),
+    surfaceContainerHigh = Color(0xFFE3E8DF),
+    surfaceContainerHighest = Color(0xFFDCE2D8),
+    outline = Color(0xFF5E665F),              // نصٌّ ثانويّ 5.4
+    outlineVariant = Color(0xFFD2D9CF),
+    error = Color(0xFFB3261E),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFF9DEDC),
     onErrorContainer = Color(0xFF410E0B),
 )
 
-/** اللوحة الداكنة — الأدوارُ نفسُها بقيمٍ مصمَّمةٍ لا مقلوبةٍ آلياً: ذهبٌ على حبر. */
+/** اللوحة الداكنة — مصمَّمةٌ لا مقلوبة: ذهبٌ على حبرٍ آسيّ. */
 private val Dark = darkColorScheme(
-    primary = Gold400,                        // على الحبر 11.2
-    onPrimary = Color(0xFF3A2A00),            // 7.6
+    primary = Gilt,                           // 9.0
+    onPrimary = Color(0xFF2E2000),
     primaryContainer = Color(0xFF4A3A10),
-    onPrimaryContainer = Color(0xFFFDE7B0),   // 8.9
-    secondary = PositiveOnDark,               // 7.2
-    onSecondary = Color(0xFF00382A),
-    secondaryContainer = Color(0xFF0F3A33),
-    onSecondaryContainer = Color(0xFFBFE9D9),
-    tertiary = Color(0xFF90B8F8),
-    onTertiary = Color(0xFF0B2436),
-    tertiaryContainer = Color(0xFF1E3A52),
-    onTertiaryContainer = Color(0xFFD6E4F7),
-    background = Ink800,
-    onBackground = Color(0xFFE8E4DA),         // 15.9
-    surface = Ink800,
-    onSurface = Color(0xFFE8E4DA),
-    surfaceVariant = Ink600,
-    onSurfaceVariant = Color(0xFFB5B1A7),     // 8.8
-    surfaceContainerLowest = Ink900,
-    surfaceContainerLow = Ink700,
-    surfaceContainer = Ink600,
-    surfaceContainerHigh = Ink500,
-    surfaceContainerHighest = Color(0xFF0E3640),
-    outline = Color(0xFF9A968C),              // 6.0
-    outlineVariant = Color(0xFF1E3A42),
-    error = Color(0xFFFFB4AB),                // 10.5
+    onPrimaryContainer = Color(0xFFFBE6B4),
+    secondary = Color(0xFF7FC1B3),            // آسيٌّ فاتح 8.7
+    onSecondary = Color(0xFF00382F),
+    secondaryContainer = Color(0xFF1E4640),   // مؤشّرُ التبويب المختار
+    onSecondaryContainer = Color(0xFFC6EDE3),
+    tertiary = RubricOnDark,                  // 7.6
+    onTertiary = Color(0xFF4A0B10),
+    tertiaryContainer = Color(0xFF5C1A1F),
+    onTertiaryContainer = Color(0xFFFFDAD5),
+    background = Myrtle800,
+    onBackground = Color(0xFFE6E8E1),         // 14.5
+    surface = Myrtle800,
+    onSurface = Color(0xFFE6E8E1),
+    surfaceVariant = Myrtle600,
+    onSurfaceVariant = Color(0xFFAEB5AE),     // 8.5
+    surfaceContainerLowest = Myrtle900,
+    surfaceContainerLow = Myrtle700,
+    surfaceContainer = Myrtle600,
+    surfaceContainerHigh = Myrtle500,
+    surfaceContainerHighest = Color(0xFF1E4640),
+    outline = Color(0xFF8A938C),              // 5.7
+    outlineVariant = Color(0xFF24413C),
+    error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
 )
+
+/**
+ * ألوانُ الهويّة التي لا دورَ لها في Material3: الشريطُ وجدولُ التذهيب والحُمرةُ ومدادُ المذاهب.
+ * تُقرأ بـ`Brand.colors` داخل `FiqhTheme`.
+ */
+@Immutable
+data class BrandColors(
+    /** خلفيةُ الشريط العلويّ ونصُّه. */
+    val bar: Color, val onBar: Color,
+    /** جدولُ التذهيب: خطُّ الإطار والفواصل (زخرفٌ لا يحمل نصّاً). */
+    val gilt: Color,
+    /** الحُمرة: عناوينُ الأقسام كتحمير المخطوط. */
+    val rubric: Color,
+    /** مدادُ المذاهب الخمسة بترتيب `MADHHABS`، ولغيرها `other`. */
+    val madhhab: Map<String, Color>, val other: Color,
+) {
+    fun ink(madhhab: String?): Color = this.madhhab[madhhab] ?: other
+}
+
+private val LightBrand = BrandColors(
+    bar = LogoMyrtle, onBar = Paper,          // 12.0
+    gilt = GiltRule, rubric = Rubric,
+    madhhab = mapOf(
+        "hanafi" to Color(0xFF2F4A8A),        // نيليّ 7.7
+        "maliki" to Color(0xFF3D6B2E),        // زيتونيّ 5.7
+        "shafii" to Color(0xFF0F6670),        // فيروزيّ 6.0
+        "hanbali" to Color(0xFF7A3E8C),       // أرجوانيّ 6.5
+        "zahiri" to Color(0xFF8A5A12),        // مُغْرَة 5.3
+    ),
+    other = Color(0xFF5E665F),
+)
+
+private val DarkBrand = BrandColors(
+    bar = Myrtle600, onBar = Gilt,            // 7.1
+    gilt = Color(0xFF9C7A33), rubric = RubricOnDark,
+    madhhab = mapOf(
+        "hanafi" to Color(0xFF8FA8E8),
+        "maliki" to Color(0xFF9CC98A),
+        "shafii" to Color(0xFF6FC7CF),
+        "hanbali" to Color(0xFFCFA0DE),
+        "zahiri" to Color(0xFFE2B36B),
+    ),
+    other = Color(0xFF8A938C),
+)
+
+private val LocalBrand = staticCompositionLocalOf { LightBrand }
+
+/** مدخلُ ألوان الهويّة: `Brand.colors.rubric` وأخواتها. */
+object Brand {
+    val colors: BrandColors
+        @Composable @ReadOnlyComposable get() = LocalBrand.current
+}
 
 /**
  * الخطُّ العربيّ المضمَّن: **أميري** (رخصة OFL، نصُّها في `assets/licenses/Amiri-OFL.txt`) — خطُّ «مصحفك»
@@ -114,7 +178,7 @@ val Amiri = FontFamily(
 )
 
 /**
- * السلّمُ الطباعيّ العربيّ: سلّمُ «مصحفك» نفسُه بخطّ أميري (العناوين عريضة، والمتن 18/16).
+ * السلّمُ الطباعيّ العربيّ بخطّ أميري (العناوين عريضة، والمتن 18/16).
  * ⛔ بلا `lineHeight` ثابت: أميري عالي الحركات، والارتفاعُ الثابتُ يقصّ الشدّةَ والضمّة.
  */
 val FiqhType: Typography = Typography().let { t ->
@@ -145,7 +209,7 @@ val LatinType: Typography = Typography().let { t ->
         titleMedium = t.titleMedium.bold(), titleSmall = t.titleSmall.bold())
 }
 
-/** المسافاتُ الموحَّدة (سلّمُ «مصحفك»): بدلُ القيم المبعثرة في الشاشات. */
+/** المسافاتُ الموحَّدة: بدلُ القيم المبعثرة في الشاشات. */
 object Spacing {
     /** بين سطرين متلاصقين في جدول (صفّ المقارنة، حقل إدخال). */
     val xxs = 2.dp
@@ -163,14 +227,20 @@ object Spacing {
     val touch = 48.dp
 }
 
-/** الزوايا: خمسُ درجات — رقاقة 8 · حقل 12 · بطاقة 16 · لوحٌ بارز 20 · ورقةٌ سفلية 28. */
+/**
+ * الزوايا: خمسُ درجاتٍ مشدودة كحوافّ الورق والإطار (D-292) — رقاقة 6 · حقل 8 · بطاقة 10 · لوحٌ بارز 12 ·
+ * ورقةٌ سفلية 24. الاستدارةُ الكبيرة في كلّ شيءٍ تُذيب الهويّة في قالب Material العامّ.
+ */
 object Radius {
-    val xs = RoundedCornerShape(8.dp)
-    val s = RoundedCornerShape(12.dp)
-    val m = RoundedCornerShape(16.dp)
-    val l = RoundedCornerShape(20.dp)
-    val xl = RoundedCornerShape(28.dp)
+    val xs = RoundedCornerShape(6.dp)
+    val s = RoundedCornerShape(8.dp)
+    val m = RoundedCornerShape(10.dp)
+    val l = RoundedCornerShape(12.dp)
+    val xl = RoundedCornerShape(24.dp)
 }
+
+/** سُمكُ جدول التذهيب (خطِّ الإطار والفاصل). */
+val GiltRuleWidth = 1.dp
 
 /** الدرجاتُ نفسُها في `MaterialTheme.shapes` فتأخذها مكوّنات Material تلقائياً. */
 val FiqhShapes = Shapes(
@@ -184,9 +254,11 @@ val FiqhShapes = Shapes(
 /** السمةُ الوحيدة للتطبيق ولقطاته: الفاتحُ والداكنُ يتبعان النظام، والسلّمُ الطباعيُّ يتبع لغة الواجهة. */
 @Composable
 fun FiqhTheme(dark: Boolean = isSystemInDarkTheme(), lang: String = "ar", content: @Composable () -> Unit) =
-    MaterialTheme(
-        colorScheme = if (dark) Dark else Light,
-        typography = if (lang == "ar") FiqhType else LatinType,
-        shapes = FiqhShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalBrand provides if (dark) DarkBrand else LightBrand) {
+        MaterialTheme(
+            colorScheme = if (dark) Dark else Light,
+            typography = if (lang == "ar") FiqhType else LatinType,
+            shapes = FiqhShapes,
+            content = content,
+        )
+    }
