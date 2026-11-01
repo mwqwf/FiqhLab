@@ -34,7 +34,9 @@ concurrency:
 
 jobs:
   build:
-    if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok' && github.ref == 'refs/heads/main'
+    # ‏`main` أو فرعُ جلسةٍ سحابيّة `claude/*` (D-292): الجلسةُ لا تبني التطبيقَ في حاويتها (dl.google.com
+    # محجوب)، فتحتاج هذا المسارَ لتسجيل لقطاتِ تغييرٍ مقصود في الواجهة على فرعها قبل الدمج.
+    if: vars.FIQHLAB_ACTIONS_BUDGET == 'ok' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/claude/'))
     runs-on: ubuntu-latest
     timeout-minutes: 30  # الفحصُ الكامل وحده يتجاوز عشر دقائق (أُلغي الشوط 13 بالمهلة قبل البناء)
     steps:
@@ -78,8 +80,9 @@ jobs:
           else
             git diff --cached --stat
             git commit -m "إعادة تسجيل اللقطات المرجعية بعلم (شوط app-build ${GITHUB_RUN_ID})"
-            git pull --rebase --autostash origin main || true
-            git push origin HEAD:main
+            # إلى الفرع نفسِه الذي شُغّل عليه الشوط: ‏main أو فرعُ الجلسة — لا يُكتب في main من فرع
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
       - name: أسماءُ الاختبارات الفاشلة في السجلّ
