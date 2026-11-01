@@ -10,6 +10,11 @@ on:
         required: false
         default: 'salah faraid'
         type: string
+      leaves:
+        description: 'أوراقٌ بعينها (اختياريّ · D-293)، مثل al-kharshi:224,225 — تُجلب ولو لم تحتجها دعوى حيّة'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -38,6 +43,15 @@ jobs:
           for p in ${{ inputs.packs }}; do
             python -m fiqhlab_factory.audit_visual fetch-leaves "$p" --held --deadline 600 || echo "⚠️ $p لم يكتمل"
           done
+
+      # D-293: أوراقٌ بعينها لا تراها الدعاوى الحيّةُ ولا المحجوبة (كأوراق قولٍ تقاعد لغياب صورته)
+      - name: جلبُ أوراقٍ بعينها
+        if: inputs.leaves != ''
+        working-directory: factory
+        env:
+          LEAVES: ${{ inputs.leaves }}
+        run: |
+          python -m fiqhlab_factory.audit_visual fetch-leaves --leaves "$LEAVES" --deadline 300 || echo "⚠️ الأوراقُ المسمّاة لم تكتمل"
 
       # ترجمة السراجيّة لـ Rumsey (ملك عامّ · D-262): نصٌّ خامّ داخليّ لا يُودع (INV-09)، فيُرفع أثراً لا إيداعاً
       - name: نصُّ السراجيّة

@@ -22,6 +22,7 @@
   python -m fiqhlab_factory.audit_visual census-recheck <pack> [--claims ID,…] [--reason "…"] [--refresh-neighbors] [--restore ID,…] [--open-only] [--dry-run]   # D-152 · D-155
   python -m fiqhlab_factory.audit_visual leaves <pack>                  # الأوراقُ المطلوبة للجلب المسبق
   python -m fiqhlab_factory.audit_visual fetch-leaves <pack> [--held] [--workers 4] [--timeout 60] [--deadline 600]
+  python -m fiqhlab_factory.audit_visual fetch-leaves [<pack>] --leaves "al-kharshi:224,225 [مجلّد:ورقة,…]"   # أوراقٌ بعينها (D-293)
 
 ☁️ **المدقّقُ وكلاءُ الجلسة عبر المزوّد الملفّيّ (D-108):** `FIQHLAB_FILE_PROVIDER=<مجلد>` ثم
 `cycle`، ثم `file_provider export|import` — والتفصيلُ في `docs/FILE_PROVIDER.md`. والصورُ تُقرأ من
@@ -1014,6 +1015,54 @@ def held_pool(pack: str, base: Path | None = None) -> list[dict]:
             row |= {"page2": loci[1].get("page"), "excerpt2": loci[1].get("excerpt", "")}
         out.append(row)
     return out
+
+
+def named_leaves(spec: str, base: Path | None = None, registry: Path | None = None) -> list[dict]:
+    """أوراقٌ **بعينها** ببنود `leaves_needed` من مواصفةٍ مثل «al-kharshi:224,225 tabyin-al-haqaiq-j1:30» (D-293).
+
+    للجلب وحده: ما لا تراه الدعاوى الحيّةُ ولا المحجوبة — كأوراق قولٍ تقاعد لغياب صورته، فلا يعود حتى تُجلب.
+    والمجلّدُ اسمُ مجلّد الأوراق نفسُه (‏`qa/audits/leaves/<مجلّد>`): من `books.json` (أو معرّفُ المصدر أو عنصرُ
+    الأرشيف)، أو مجلّدُ شاهدٍ في سجلّ الدلائل. والمجموعاتُ تُفصل بمسافةٍ أو «;»، والأوراقُ بفاصلةٍ أو مدًى «224-225».
+    ⛔ مجلّدٌ مجهولٌ أو ورقةٌ غيرُ عدديّة ⇒ `ValueError` قبل أيّ جلب: صورةٌ في غير مجلّدها أسوأُ من لا صورة.
+    """
+    from .dalail_store import books as dalail_books
+    cfg = json.loads((Path(__file__).resolve().parents[1] / "books.json").read_text(encoding="utf-8"))
+    slugs = _slugs()
+    where: dict[str, str] = {}
+    for b in cfg.get("books", []):
+        slug = slugs[b["archive"]]   # آخرُ كتابٍ للعنصر يسمّي مجلّدَه (انظر `_slugs`)
+        for k in (slug, b["source_id"], b["archive"]):
+            where.setdefault(k, b["archive"])
+    witness: dict[str, str] = {}
+    for b in dalail_books(registry):
+        w = b.get("witness") or {}
+        if w.get("archive") and w.get("dir"):
+            witness.setdefault(w["dir"], w["archive"])
+    out: dict[tuple[str, Path], dict] = {}
+    for group in re.split(r"[\s;]+", spec.strip()):
+        if not group:
+            continue
+        name, sep, nums = group.rpartition(":")
+        if not sep or not name or not nums:
+            raise ValueError(f"مواصفةٌ معيبة «{group}» — الصيغة: <مجلّد>:<ورقة>,<ورقة>")
+        lfs: list[int] = []
+        for n in nums.split(","):
+            lo, dash, hi = n.partition("-")
+            if not lo.isdigit() or (dash and not hi.isdigit()):
+                raise ValueError(f"ورقةٌ غيرُ عدديّة «{n}» في «{group}»")
+            lfs += list(range(int(lo), int(hi) + 1)) if dash else [int(lo)]
+        if name in where:
+            archive = where[name]
+            paths = [(lf, leaf_path(archive, lf, base, slugs)) for lf in lfs]
+        elif name in witness:
+            archive = witness[name]
+            paths = [(lf, (base or LEAVES) / name / f"{lf}.jpg") for lf in lfs]
+        else:
+            raise ValueError(f"مجلّدٌ مجهول «{name}» — لا كتابَ له في books.json ولا شاهدَ في سجلّ الدلائل")
+        for lf, path in paths:
+            out.setdefault((archive, path), {"archive": archive, "leaf": lf, "path": path, "have": path.exists(),
+                                             "claims": 0, "neighbor_of": 0})
+    return list(out.values())
 
 
 def fetch_leaves(pack: str, workers: int = WORKERS, timeout: int = 60, deadline: float = 600,
@@ -2448,6 +2497,22 @@ def main(argv: list[str]) -> int:
         have = sum(1 for x in need if x["have"])
         print(f"— {len(need)} ورقة مطلوبة لدعاوى {args[0]} النشطة: موجودٌ {have} وناقصٌ {len(need) - have}")
     elif cmd == "fetch-leaves":
+        # D-293: ‏`--leaves`: أوراقٌ بعينها (انظر `named_leaves`) — وبلا حزمةٍ تُجلب هي وحدها
+        pack = args[0] if args and not args[0].startswith("--") else None
+        named = None
+        if "--leaves" in opts:
+            try:
+                named = named_leaves(opts["--leaves"])
+            except ValueError as e:
+                print(f"✗ {e}")
+                return 2
+        if pack is None:
+            if named is None:
+                print(__doc__)
+                return 2
+            fetch_leaves("", int(opts.get("--workers", WORKERS)), int(opts.get("--timeout", 60)),
+                         float(opts.get("--deadline", 600)), need=named)
+            return 0
         # ‏`--held`: أوراقُ المسائل المحجوبة أيضاً (انظر `held_pool`) — للجلب وحده
         need = None
         if "--held" in args:
@@ -2458,6 +2523,10 @@ def main(argv: list[str]) -> int:
             # D-274: وعيّنةُ شاهد الترقيم بالصورة لكتب دلائل في الباب (جزءٌ لم يُقَس نصُّه) — للجلب وحده
             from .dalail_store import witness_leaves
             need += witness_leaves(args[0])
+        if named:
+            need = need if need is not None else leaves_needed(pack)
+            have = {(x["archive"], x["path"]) for x in need}
+            need += [x for x in named if (x["archive"], x["path"]) not in have]
         fetch_leaves(args[0], int(opts.get("--workers", WORKERS)), int(opts.get("--timeout", 60)),
                      float(opts.get("--deadline", 600)), need=need)
     elif cmd in ("run", "report"):
