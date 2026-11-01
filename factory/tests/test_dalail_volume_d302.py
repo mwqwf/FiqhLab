@@ -77,8 +77,10 @@ class DalailVolumeTest(unittest.TestCase):
 
     def test_ingested_volume_is_in_store_with_its_vol(self):
         from fiqhlab_factory.trust import load_store
+        # صفحاتُ ج3 للمفقود وحده (أبوابُ اللعان والمرتدّين في ج3 أُدخلت في D-303 بصفوفها؛ وحارسُها test_dalail_volume_d303)
         for sid, vol, pages in (("src:tabyin-al-haqaiq", 3, [310, 311, 312]), ("src:al-kharshi", 4, [153, 154])):
-            segs = [s for s in load_store(sid) if s.get("vol") == vol and s.get("origin") == "author"]
+            segs = [s for s in load_store(sid) if s.get("vol") == vol and s.get("origin") == "author"
+                    and not (sid == "src:tabyin-al-haqaiq" and s["page"] < 300)]
             with self.subTest(sid=sid):
                 self.assertEqual(pages, sorted(s["page"] for s in segs))
                 self.assertTrue(all(s.get("dalail") and "leaf" not in s for s in segs), "لا ورقةَ مسح: لا يدخل `_leaves`")
