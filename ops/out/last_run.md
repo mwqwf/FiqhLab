@@ -1,47 +1,26 @@
-# خلاصةُ شوط 2026-10-28 17:44Z — الخطوة: critical
+# خلاصةُ شوط 2026-11-01 03:51Z — الخطوة: verify-family
 
-- ==== بدء خط الإنتاج السحابيّ (الخطوة: critical)
-- (⚡) المسارُ الحرج مركّباً (D-108)
-- → python -m fiqhlab_factory.adjudicate salah --deadline 2100
+- ==== بدء خط الإنتاج السحابيّ (الخطوة: verify-family)
+- (D-289) تحقّقُ عائلةٍ أخرى لسقف العائلة
+- → python -m fiqhlab_factory.family_verify faraid --deadline 1800
 ```
-✗ لا تحكيمَ اليوم: نفدت الحصة أثناء المعايرة بعد 0 من 20 — لا حكمَ على الحَكَم اليوم، ويُستأنف غداً بلا تغيير عتبة [github:meta/Llama-4-Scout-17B-16E-Instruct: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:mistral-ai/mistral-small-2503: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK · github:openai/gpt-4.1-mini: ValueError ردٌّ غيرُ JSON: HTTP 200 · text/plain · OK]
+→ سقفُ العائلة في faraid: 7 قولاً — qawl:faraid.b114.khuntha_mushkil_inheritance_rules.shafii.3, qawl:faraid.b194.miqdar_al_mouqaf_lil_hamal.hanafi, qawl:faraid.b230.taarud_akthariya_asbaqiya_khuntha.maliki.2, qawl:faraid.b292.malik_vs_zaid_special_case.maliki.2, qawl:faraid.b306.tashrik_in_mushtaraka.maliki, qawl:faraid.b314.qismat_al_tarikah_in_mata_bad_al_waratha_bi_nafs_al_jihah.maliki, qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.maliki.4
+→ ورقةٌ عمياء: 7 حقيقيّاً + 20 مزوّرة (البذرة 289)
+✓ معايرةُ الحَكَم: رُدّت 19 من 20 مزوّرة (95%) — العتبة 85% · بلا حكم 0
+✓ تحقّقُ عائلةٍ أخرى: {'accept': 5, 'reject': 2, 'abstain': 0, 'skipped': 0} · طُبّق: True
 ```
 - → python -m fiqhlab_factory.trust --reindex
 ```
-✓ أُعيد احتساب الرتب: {'R1': 2516, 'R3': 307, 'R0': 490, 'R2': 46} — وتغيّر 0 قولاً في 0 ملفاً
+✓ أُعيد احتساب الرتب: {'R1': 3577, 'R3': 319, 'R0': 836, 'R2': 54} — وتغيّر 5 قولاً في 5 ملفاً
 ```
-- → python -m fiqhlab_factory.corroborate salah bidayat_al_mujtahid al_mughni
+- → python -m fiqhlab_factory.faraid_khilaf relink
 ```
-{'matched': 0, 'unmatched': 0, 'claims_joined': 0, 'qawl_added': 0}
-```
-- → python -m fiqhlab_factory.sabab verify salah --limit 40
-```
-✓ تحقّقُ أسباب الخلاف: {'asked': 0, 'accepted': 0, 'rejected': 0, 'skipped': 27}
-```
-- → python -m fiqhlab_factory.edges_harvest verify salah --limit 40
-```
-✓ تحقّقُ الحوافّ المحكيّة: {'asked': 0, 'accepted': 0, 'rejected': 0, 'skipped': 15}
+✓ relink: رُقّي 2 ربطاً — (رمز × مذهب) مربوط 37 ⇐ 39 من 49
+  + khilaf:jadd_muqasama@maliki: qawl:faraid.b66.tawrith_aljadd_ma_alikhwah.maliki.4 (R3)
+  + khilaf:malikiyya@maliki: qawl:faraid.b292.malik_vs_zaid_special_case.maliki.2 (R3)
 ```
 - → python -m fiqhlab_factory.claims --lock
 ```
-✗ masala:salah.b80ikhtiyar.idtija_bad_sunnat_fajr: حكمان متناقضان لـ«طائفة من الفقهاء» من المصدر نفسه بلا وسم رواية/وجه: MAKRUH ≠ MANDUB (qawl:salah.b80ikhtiyar.idtija_bad_sunnat_fajr.other, qawl:salah.b80ikhtiyar.idtija_bad_sunnat_fajr.other.2)
+✓ الدعاوى: 35403 كياناً صحيحاً، والمعرّفات ثابتة
 ```
-- ⚠️ فشلت (1): python -m fiqhlab_factory.claims --lock
-- ⚠️ لا ImageMagick على المشغّل — تُحفظ الأوراقُ خاماً بلا إعادة ضغط
-- → python -m fiqhlab_factory.audit_visual fetch-leaves salah --workers 4 --timeout 60 --deadline 300
-```
-✓ أوراق التدقيق: {'needed': 221, 'had': 212, 'fetched': 9, 'failed': 0, 'late': 0, 'mb': 57.6}
-```
-- → python -m fiqhlab_factory.audit_visual leaves salah
-```
-✓	121	8	qa/audits/leaves/zad-al-maad/121.jpg
-✓	123	4	qa/audits/leaves/zad-al-maad/123.jpg
-✓	125	1	qa/audits/leaves/zad-al-maad/125.jpg
-✓	130	6	qa/audits/leaves/zad-al-maad/130.jpg
-✓	131	5	qa/audits/leaves/zad-al-maad/131.jpg
-✓	132	1	qa/audits/leaves/zad-al-maad/132.jpg
-✓	133	25	qa/audits/leaves/zad-al-maad/133.jpg
-— 221 ورقة مطلوبة لدعاوى salah النشطة: موجودٌ 221 وناقصٌ 0
-```
-- ⛔ التحكيمُ لم يحسم بندًا في هذا الشوط (الطابور 41 ⇐ 41) — تقف سلسلةُ التحكيم؛ انظر سطرَ «لا تحكيمَ اليوم» أعلاه
-- ==== انتهى المسارُ الحرج — الإيداعُ والدفعُ في خطوة المسار التالية
+- ==== انتهى تحقّقُ العائلة — الإيداعُ إلى فرع claude/family-verified في خطوة المسار التالية
