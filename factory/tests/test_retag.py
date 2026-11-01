@@ -111,6 +111,27 @@ class RetagStore(unittest.TestCase):
                 retag.apply([bad], store_dir=self.store, log=None)
         self.assertEqual("modern_addition", _jsonl(self.store / "bk.jsonl")[0]["origin"])
 
+    def test_restore_head_and_keep_glued_hashiya_tail(self):
+        """D-289: مقطعٌ قرأته الآلةُ شرحاً ثم حاشيةً بلا فاصل ⇐ `split` يعيد رأسَه وحده إلى المؤلّف، والذيلُ على وسمه."""
+        tail = "(قوله يرث القاتل) أى من المال"
+        _write(self.store / "bk.jsonl", [seg(MUGHNI), seg(SHARH + " " + tail, origin="modern_addition")])
+        row = {"store": "bk", "page": 5, "leaf": 9, "anchor": "سهم ولكل ابن عم", "last": "دون الدية", "split": True,
+               "origin": "author", "from": "modern_addition", "why": "اختبار"}
+        changes = retag.apply([row], store_dir=self.store, log=None)
+        self.assertTrue(changes[0]["split"] and changes[0]["restored"])
+        got = _jsonl(self.store / "bk.jsonl")
+        self.assertEqual([(MUGHNI, "author"), (SHARH, "author"), (tail, "modern_addition")],
+                         [(s["text"], s["origin"]) for s in got])
+        self.assertEqual([], retag.apply([row], store_dir=self.store, log=None), "التشغيلُ الثاني بلا أثر")
+        self.assertEqual([], retag.shape_errors(store_dir=self.store, books=self.dir / "none.json", spec=[row]))
+        # آخرٌ ملتبسٌ أو هو آخرُ المقطع ⇐ لا يُكتب شيء
+        _write(self.store / "bk.jsonl", [seg(SHARH + " دون الدية " + tail, origin="modern_addition")])
+        with self.assertRaises(SystemExit):
+            retag.apply([row], store_dir=self.store, log=None)
+        _write(self.store / "bk.jsonl", [seg(SHARH, origin="modern_addition")])
+        with self.assertRaises(SystemExit):
+            retag.apply([row], store_dir=self.store, log=None)
+
 
 def _corpus(statuses: list[str]) -> Corpus:
     """مصدرٌ واحدٌ وموضعٌ في الشرح، ودعاوى عليه بالحالات المعطاة."""

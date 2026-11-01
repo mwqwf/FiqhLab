@@ -4,85 +4,85 @@
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "66982037ca8ed72b4f0a792ab2b53961b1f3dc24cefd658a8a8fa4fe7e9cf3f0"
+   "sha256": "c5ae69f37b0209ec6a9b6dea365178cffe1bd2c06256bb6cf75f0eabd510e602"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "c4f02feb594e341e4c85980f059cce47611aee91cdbf99053a38ff32aa8931fa"
+   "sha256": "29f186fd4003c3e4fe5f2cb75cae185a920d9983b9689ae5fd73f6598b8635e9"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "8938353b65915c08526457cf4cb7a58b7ce8060aeeee8f9f44b8fce28b46c853"
+   "sha256": "697722c942ca6ded10004f1d97b19a8c66582d00510514869c46f8d3371c7d01"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "34c9f4836b9317ef14931a55fc73269141f60586a9b7bf12d8e926bf89c584ff"
+   "sha256": "0c85ea000f5cf1557d47eda8883a3eb612befc5c0875c52f472bd89f749d0467"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "be466983f329cdaa35389eb1ffd7479432486a6deb1cdd35da95fc9722f53b5b"
+   "sha256": "22725528dda8e68031646c481c6cf6b23e9fc22c143dab30111eeaae27df55dc"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "c376a5ef5182abe5a5d2f2e80e9f3346ffa5b339c088e807019309d5aec23b61"
+   "sha256": "bb584e887dbf428d1bdc29f360b981fee8e9edfa30eb7403c6d41bab4892dbb3"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "1751ad4f7e60b6a8982d287caf90f650a2ef84fa8fe990ed55e49115affaf5c2"
+   "sha256": "ac0bf88d7d1225d7674b0ed790f8637aada8ef22396d6a406ac01ac918c7a1b3"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "6d6f689d9bbc7d569860c8241017f7fc8614e1570dccfe3358fdd3145940c736"
+   "sha256": "ae9ba157379b810a30dcf2619093628a10542af67e111beb84f988d51ce7de63"
   },
   {
    "path": "chunks/g.008",
-   "sha256": "45f8430c9f9c4b17afd0d8320258544c61d6db881bf521e49a61ef6cd0a661ca"
+   "sha256": "66d934b5bfb0442068693fc9f4be2eb7508992839e0616da2c7de00002ed0dab"
   },
   {
    "path": "chunks/g.009",
-   "sha256": "cc86bb76f1ba29b8cef580e524dc7a6413a365564d73595c190ce5d234287ff8"
+   "sha256": "c3727db845c0793f7f062c4a03beca82e8dc606a82635ff5b4661f1728b20f4d"
   },
   {
    "path": "chunks/g.010",
-   "sha256": "e9d06981233952be117735bba5a4d85acbf8fce8311cfb86d8558a513d49a7b9"
+   "sha256": "7fd47ca64f13de95e2990808dbb50b695095eb681def652972046f07cc4dc924"
   },
   {
    "path": "chunks/g.011",
-   "sha256": "7e48334b3d0733e0c8af35a5840b2ea7bd1b0f9038145c20a33749675b648106"
+   "sha256": "dd73a9aa1fe67d58a4c74f5c15efe8ca97f1c34a01300f36347761d31dff818b"
   },
   {
    "path": "chunks/g.012",
-   "sha256": "9f2e3f53cc23d16dc2750070b87427b11911c1951fab9e76aabd79a70e8eb91a"
+   "sha256": "08d00af4e9594d186be3741fdb947afe7d910b6dcea2b2b812317ee4054a4aa2"
   },
   {
    "path": "chunks/g.013",
-   "sha256": "4a87d8d6d3dcb9305f11749fe4e4b982422cdcfe0db3b492034bb9ab01019f87"
+   "sha256": "000ed7af8a4f9780eb5be5daf3418ba003108d0ef2343c6c79a95eb5a1de99f2"
   },
   {
    "path": "chunks/g.014",
-   "sha256": "afd692e0b47ce18bb0f0638e106767447a318f23467c78dd512c871593735c9e"
+   "sha256": "1a2143ced628393058006bb763614f5a4f76e69a7334c64d6d46b908eace2c4f"
   },
   {
    "path": "chunks/g.015",
-   "sha256": "27eaeaaa6520279a4dbfba0e9e2390bd96b82087c0d33d2af45f46f780d08732"
+   "sha256": "9ff8e65d38a6d79bc76e641c175f32c0f60351f876ecd508d3d0c437e4ee4614"
   },
   {
    "path": "chunks/g.016",
-   "sha256": "57cd887d164a26c1b1505d0cad3626fec2ce0767ca3a8898b6d44cecf3380d31"
+   "sha256": "201408e301c4f10e57f2056f5bae2b297cbc2f313acbfada48a8fa06fe740899"
   }
  ],
  "counts": {
   "Alim": 2,
   "Bab": 5,
-  "Claim": 1194,
+  "Claim": 1195,
   "Dalil": 40,
-  "DecisionTable": 941,
+  "DecisionTable": 942,
   "Edge": 68,
   "Istidlal": 37,
-  "Locus": 947,
+  "Locus": 948,
   "Masala": 427,
   "Qaida": 2,
-  "Qawl": 941,
+  "Qawl": 942,
   "Sabab": 3,
   "Source": 19,
   "Term": 120,
@@ -95,11 +95,11 @@
   "claude"
  ],
  "id": "faraid",
- "khilaf_map": "56507d6de2f5386a81a9a136b89a82ee307655e8fedbf4569f99b46289d963f0",
+ "khilaf_map": "cba40e996fb1fe0c221fe655c0014b018ece512c93ccc15209ec64d97d67c390",
  "license_ok": true,
  "same_family_as_arbiter": true,
- "same_family_claims": 10,
- "sha256": "31d00148520dcc9d5821d50f8bbe3a787d9e13a7d6358f0bbe1aebc13ede603c",
+ "same_family_claims": 11,
+ "sha256": "39c060d8ddb40a71e6198549329d4048091ebd8da41ec7614bdc72aff7802342",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -123,7 +123,7 @@
  ],
  "trust_histogram": {
   "R0": 113,
-  "R1": 1767,
+  "R1": 1769,
   "R2": 44,
   "R3": 211
  },

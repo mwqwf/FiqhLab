@@ -178,12 +178,28 @@ def author_of(c: Corpus, source_id: str) -> str:
 
 def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
     """الرتبة المستحقة للقول من دعاواه النشطة (TRUST_MODEL)."""
+    rank, good = _rank_before_cap(c, qawl, ok)
+    # ⛔ D-266: قولٌ كلُّ دعاواه المحتسبة استخرجتها عائلةُ الجلسة ولم يوافق عليها إلا العائلةُ نفسُها (محقّقاً أو حَكَماً)
+    #    لا يرتفع فوق R1 — الشاهدُ الثاني من بيت الأوّل ليس مستقلاً. وبلا الوسم (كلُّ حزم Gemini) لا يتغيّر شيء.
+    if rank not in ("R0", "R1") and same_family_only(good):
+        return "R1"
+    return rank
+
+
+def family_capped(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> list[dict]:
+    """دعاوى القول المحتسبة إن كان سقفُ العائلة (D-266) هو ما يحبسه عند R1 — وإلا []. تقرؤه خطوةُ `verify-family` (D-289)."""
+    rank, good = _rank_before_cap(c, qawl, ok)
+    return good if rank not in ("R0", "R1") and same_family_only(good) else []
+
+
+def _rank_before_cap(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> tuple[str, list[dict]]:
+    """الرتبةُ من المصادر قبل سقف العائلة، ودعاواها المحتسبة."""
     all_claims = [c.entities[i] for i in qawl["claims"] if i in c.entities]
     if any(k["status"] == "disputed" for k in all_claims):
-        return "R0"
+        return "R0", []
     good = good_claims(c, qawl, ok)
     if not good:
-        return "R0"
+        return "R0", []
     sources = {c.entities[li]["source_id"] for k in good for li in k["locus_ids"]}
     authors = {author_of(c, s) for s in sources}
     in_madhhab = [s for s in sources if "madhhab_text" in c.entities[s]["role"]
@@ -199,11 +215,7 @@ def compute_rank(c: Corpus, qawl: dict, ok: dict[str, str | None]) -> str:
         rank = "R3+" if tarjih else "R3"
     else:
         rank = "R2" if len(authors) >= 2 else "R1"
-    # ⛔ D-266: قولٌ كلُّ دعاواه المحتسبة استخرجتها عائلةُ الجلسة ولم يوافق عليها إلا العائلةُ نفسُها (محقّقاً أو حَكَماً)
-    #    لا يرتفع فوق R1 — الشاهدُ الثاني من بيت الأوّل ليس مستقلاً. وبلا الوسم (كلُّ حزم Gemini) لا يتغيّر شيء.
-    if rank != "R1" and same_family_only(good):
-        return "R1"
-    return rank
+    return rank, good
 
 
 def _family_or_none(name: str) -> str | None:
