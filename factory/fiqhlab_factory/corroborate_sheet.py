@@ -22,6 +22,7 @@
 ⛔ **لا نداءَ نموذجٍ في هذا الملفّ:** الحكمُ لأسطول وكلاءٍ خارجيّ يقرأ الدفعات (D-111).
 
 تشغيل: python -m fiqhlab_factory.corroborate_sheet export <pack> --out DIR --key KEY [--seed S] [--batch N] [--exclude-keys K1,K2] [--a-src SRC] [--b-src SRC]
+       python -m fiqhlab_factory.corroborate_sheet export-all <pack> --out DIR --key KEY [--seed S] [--batch N] [--exclude-keys K1,K2] [--max-real N]
        python -m fiqhlab_factory.corroborate_sheet export-bridge <pack> --out DIR --key KEY [--seed S] [--batch N] [--exclude-keys K1,K2] [--b-src SRC …]
        python -m fiqhlab_factory.corroborate_sheet ingest <pack> --dir DIR --key KEY [--dry-run]
 """
@@ -197,6 +198,120 @@ def candidates(c, ok, a_src: str = A_SRC, b_src: str = B_SRC) -> dict:
     return out
 
 
+FAR_KEEP = 200       # D-299: مجمعُ مزوّرات «far» لكلّ زوجِ كتابين يُختصر حتمياً (ملايينُ الأزواج البعيدة لا تلزم)
+
+
+def _rank_with(c, q: dict, b_src: str) -> str:
+    """الرتبةُ التي يبلغها قولٌ وحيدُ المصدر لو عاضده كتابُ `b_src` (حسابُ `trust._rank_before_cap` نفسُه)."""
+    from .trust import author_of
+    srcs = _sources_of(c, q) | {b_src}
+    in_madhhab = [s for s in srcs if "madhhab_text" in (c.entities[s].get("role") or [])
+                  and c.entities[s].get("madhhab") == q["madhhab"]]
+    if in_madhhab and q["madhhab"] != "other":
+        return "R3"
+    return "R2" if len({author_of(c, s) for s in srcs}) >= 2 else "R1"
+
+
+def pair_claim(c, ok, qa: dict, qb: dict) -> tuple[str, list[str], list[dict]] | None:
+    """دعوى التعاضد التي يكتبها `apply_pairs` لزوج (أ، ب): (معرّفُها، مواضعُها، دعاوى ب المحتسبة) — أو None.
+    والمعرّفُ حتميّ (`sha1(مواضع|القول)`)، فدعوى سابقةٌ تقاعدت بالمعرّف نفسه يعرفها `export-all` فلا يعرض زوجها."""
+    gb = good_claims(c, qb, ok)
+    have = {li for k in qa["claims"] if k in c.entities for li in c.entities[k]["locus_ids"]}
+    lids = sorted({li for k in gb for li in k["locus_ids"]} - have)
+    if not lids:
+        return None
+    return "claim:" + hashlib.sha1(f"{'|'.join(lids)}|{qa['id']}".encode()).hexdigest()[:16], lids, gb
+
+
+def candidates_all(c, ok, pack: str) -> dict:
+    """D-299: ترشيحُ `candidates` نفسُه لكلّ قولٍ R1 وحيدِ المصدر في الحزمة، مقابَلاً بمسائل **كلّ كتابٍ آخر**
+    في المخزن لمؤلّفٍ آخر (‏`author_of`؛ فالشرحُ الكبير والصفحتان المكمّلتان «المغني» نفسُه، والعدويُّ الخرشيُّ).
+
+    الضماناتُ كلُّها من `candidates`: المذهبُ نفسُه، والقائلُ المعيَّنُ المشترك في `other`، وأقربُ ثلاثِ مسائل
+    بتشابه ≥ MIN_SCORE، ومجامعُ المزوّرات لا تتقاطع مع البنود الحقيقية. ويُضاف لكلّ بندٍ حقيقيّ الكتابان
+    والرتبةُ التي يبلغها قولُ أ لو قُبل (`gain`) ليُرتَّب ما يرفع إلى R3 أوّلاً.
+    """
+    from .trust import author_of
+    pre = f"qawl:{pack}."
+    a_srcs = sorted({next(iter(s)) for q in c.of("Qawl") if q["id"].startswith(pre) and q.get("trust") == "R1"
+                     and len(s := _sources_of(c, q)) == 1})
+    b_srcs = sorted({loc["source_id"] for loc in c.of("Locus")})
+    out: dict[str, list] = {"real": [], "near": [], "far": [], "other": []}
+    seen: set[tuple[str, str]] = set()
+    for a_src in a_srcs:
+        for b_src in b_srcs:
+            if b_src == a_src or b_src not in c.entities or author_of(c, a_src) == author_of(c, b_src):
+                continue
+            got = candidates(c, ok, a_src, b_src)
+            for a, b, s in got["real"]:
+                qa = c.entities[a]
+                if not a.startswith(pre) or qa.get("trust") != "R1" or (a, b) in seen:
+                    continue
+                gain = _rank_with(c, qa, b_src)
+                if RANKS.index(gain) <= RANKS.index("R1"):
+                    continue
+                seen.add((a, b))
+                out["real"].append((a, b, s, a_src, b_src, gain))
+            for k in ("near", "other"):
+                out[k] += [x for x in got[k] if x[0].startswith(pre)]
+            far = [x for x in got["far"] if x[0].startswith(pre)]
+            out["far"] += far[::max(1, len(far) // FAR_KEEP)]
+    # ⛔ زوجٌ حقيقيٌّ في أيّ ترشيحٍ لا يكون مزوّرةً في ترشيحٍ آخر
+    real = {(a, b) for a, b, *_ in out["real"]}
+    for k in ("near", "far", "other"):
+        out[k] = sorted({x for x in out[k] if (x[0], x[1]) not in real})
+    return out
+
+
+def export_all(pack: str, out: Path, key_path: Path, batch: int = 20, seed: int = 299, forged_share: float = 0.2,
+               base: Path = ROOT, store: Path = STORE, exclude: set[tuple[str, str]] | None = None,
+               max_real: int = 0) -> dict:
+    """D-299: ورقةُ تعاضدٍ عمياء لأقوال R1 في الحزمة مقابَلةً بكلّ كتابٍ آخر (‏`candidates_all`).
+
+    الصيغةُ والمفتاحُ والمزوّراتُ (≥ 20٪) و`ingest`/`mirror` كما في `export` بلا فرق. وما يرفع إلى R3 أوّلاً، ثم
+    بمعرّف القول. `max_real` يقسم المجتمعَ أوراقاً: الورقةُ التالية تُصدَّر بـ`--exclude-keys` مفتاحِ السابقة.
+    ويُستثنى زوجٌ دعواه بمعرّفها موجودةٌ (ولو متقاعدة): حُكم فيها من قبل فلا تُعرض لحكمٍ آخر (D-048 · D-287).
+    """
+    if key_path.resolve().is_relative_to(out.resolve()):
+        raise SystemExit("✗ المفتاحُ داخل مجلّد الدفعات فيراه الحَكَم — ضعه خارجه")
+    rnd = random.Random(seed)
+    c = load(base / "claims")
+    if c.errors:
+        raise SystemExit("✗ مدوّنة معطوبة:\n" + "\n".join(c.errors[:5]))
+    ctx = _context(c, store)
+    cands = candidates_all(c, ctx["ok"], pack)
+    real = []
+    for a, b, s, a_src, b_src, gain in cands["real"]:
+        if (a, b) in (exclude or set()):
+            continue
+        pc = pair_claim(c, ctx["ok"], c.entities[a], c.entities[b])
+        if pc is None or pc[0] in c.entities:
+            continue
+        real.append((gain, a, b))
+    real.sort(key=lambda x: (-RANKS.index(x[0]), x[1], x[2]))
+    if max_real:
+        real = real[:max_real]
+    if not real:
+        raise SystemExit("✗ لا زوجَ جديداً لم يُحكم فيه")
+    need = max(20, math.ceil(forged_share / (1 - forged_share) * len(real)))
+    forged = _forgeries(c, cands, need, rnd)
+    if len(forged) < need:
+        raise SystemExit(f"✗ تعذّر بناءُ {need} مزوّرة (بُني {len(forged)}) — لا ورقةَ بلا مسطرة")
+    items = [("real", a, b, None) for _, a, b in real] + forged
+    rnd.shuffle(items)
+    key, files = write_sheet(ctx, items, out, key_path, batch,
+                             {"pack": pack, "seed": seed, "tool": TOOL, "a_src": "*", "b_src": "*", "mode": "all"})
+    n_real = sum(1 for v in key.values() if v["kind"] == "real")
+    n_forged = len(key) - n_real
+    gains = {}
+    for g, a, b in real:
+        gains[g] = gains.get(g, 0) + 1
+    print(f"✓ ورقةُ تعاضدٍ عمياء (كلُّ الكتب): {n_real} زوجاً حقيقياً + {n_forged} مزوّرة "
+          f"({n_forged / max(len(key), 1):.0%}) في {len(files)} دفعة · الرتبةُ المرجوّة {gains}")
+    return {"real": n_real, "forged": n_forged, "batches": files, "gain": gains,
+            "by_kind": {k: sum(1 for v in key.values() if v["kind"] == k) for k in ("real",) + KINDS}}
+
+
 KINDS = ("flip", "holder", "far")
 
 
@@ -342,20 +457,23 @@ def apply_pairs(pack: str, pairs: list[tuple[str, str, str]], sig: str, base: Pa
         if qa.get("trust", "R0") == "R0" or any(
                 c.entities[k]["status"] == "disputed" for k in qa["claims"] if k in c.entities):
             continue
-        gb = good_claims(c, qb, ok)
-        have = {li for k in qa["claims"] if k in c.entities for li in c.entities[k]["locus_ids"]}
-        # ما عند قول أ من مواضع لا يُعاد في دعوى التعاضد: الدعوى شاهدُ المصدر الآخر وحده
-        lids = sorted({li for k in gb for li in k["locus_ids"]} - have)
-        if not lids:
+        # ما عند قول أ من مواضع لا يُعاد في دعوى التعاضد: الدعوى شاهدُ المصدر الآخر وحده.
+        # والمعرّفُ بطريقة المشروع (`extract`): sha1 للموضع والقول — فالتكرارُ يُنتج المعرّفَ نفسه فيُتخطّى
+        pc = pair_claim(c, ok, qa, qb)
+        if pc is None:
             continue
-        # المعرّفُ بطريقة المشروع (`extract`): sha1 للموضع والقول — فالتكرارُ يُنتج المعرّفَ نفسه فيُتخطّى
-        cid = "claim:" + hashlib.sha1(f"{'|'.join(lids)}|{a}".encode()).hexdigest()[:16]
+        cid, lids, gb = pc
         if cid in c.entities or any(x["id"] == cid for x in new.get(a, [])):
             continue
         models = sorted({m for k in gb for m in (k.get("verifier") or {}).get("models", [])} | {f"arbiter:{model}"})
         who = qa.get("holder") or qa["madhhab"]
+        # ⛔ D-299 (سقفُ D-266): شاهدُ ب استخرجته عائلةٌ موسومةٌ واحدة ⇐ الدعوى تحمل وسمَها، فلا يرفع تعاضدُ
+        #    عائلةٍ لنفسها قولاً فوق R1 بدعوى بلا وسم. وشاهدٌ غيرُ موسوم (Gemini) يبقى بلا وسمٍ كما كان.
+        fams = {k.get("extractor_family") for k in gb}
+        fam = next(iter(fams)) if len(fams) == 1 else None
         new.setdefault(a, []).append({
             "entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": a,
+            **({"extractor_family": fam} if fam else {}),
             "statement": f"{who}: {qa['ruling']['hukm']}", "locus_ids": lids,
             "extractor": {"model": "deterministic:corroborate_sheet", "version": TOOL, "run": f"corroborate:{sig}"},
             "verifier": {"models": models, "agree": True}, "trust": "R1", "status": "active",
@@ -497,7 +615,7 @@ def main(argv: list[str]) -> int:
         opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
         mirror_sheet(argv[1], Path(opts["--dir"]), Path(opts["--key"]))
         return 0
-    if len(argv) < 2 or argv[0] not in ("export", "export-bridge", "ingest"):
+    if len(argv) < 2 or argv[0] not in ("export", "export-all", "export-bridge", "ingest"):
         print(__doc__)
         return 2
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
@@ -511,6 +629,11 @@ def main(argv: list[str]) -> int:
         books = tuple(x for i, a in enumerate(argv[:-1]) if a == "--b-src" for x in argv[i + 1].split(",") if x)
         export_bridge(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 20)),
                       int(opts.get("--seed", 101)), exclude=prior, books=books or BOOKS)
+        return 0
+    if argv[0] == "export-all":
+        # D-299: كلُّ قولٍ R1 وحيدِ المصدر مقابَلاً بكلّ كتابٍ آخر؛ `--max-real` يقسم الورقة
+        export_all(argv[1], Path(opts["--out"]), Path(opts["--key"]), int(opts.get("--batch", 20)),
+                   int(opts.get("--seed", 299)), exclude=prior, max_real=int(opts.get("--max-real", 0)))
         return 0
     if argv[0] == "export":
         # D-200: `--b-src` كتابُ مذهبٍ غيرُ المغني (التبيين · الخرشي · المهذّب · الباجوري) ليبلغ قولُ مذهبه R2
