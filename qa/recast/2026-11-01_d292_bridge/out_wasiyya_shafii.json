@@ -1,0 +1,18 @@
+{
+ "masala": "masala:faraid.b280.butlan_al_wasiyya_li_warith",
+ "add": true,
+ "bridge": "khilaf:al_wasiyya_li_warith@shafii",
+ "source": "src:hashiyat-al-bajuri-shanshuri",
+ "page": 45,
+ "kitab": "كتاب الفرائض",
+ "why": "حاشية الباجوري على الشنشوري ص45 (الورقة 37): في الحقوق المتعلّقة بالتركة «والرابع الوصية»: «واذا أوصى للوارث توقفت الوصية على اجازة باقي الورثة ولو كانت بأقل تمول» — تقريرُ المؤلّف في كتابٍ شافعيّ أنّ الوصيّةَ لوارثٍ موقوفةٌ على الإجازة فلا تنفذ دونها",
+ "aqwal": [
+  {
+   "who": "تقريرُ المؤلّف في المذهب",
+   "madhhab": "shafii",
+   "hukm": "THABIT",
+   "conditions": {"const": true},
+   "excerpt": "واذا أوصى للوارث توقفت الوصية على اجازة باقي الورثة ولو كانت بأقل تمول"
+  }
+ ]
+}

@@ -118,6 +118,9 @@ def derive(store_dir: Path = STORE, spec_path: Path = SPEC, decide_path: Path = 
         out.append(seg)
         stats["pages"].add(s["page"])
         stats["chars"] += len(s["text"])
+    # D-292: مقاطعُ صفٍّ مسجَّلٍ في `dalail_books.json` (نصُّ دلائل 1153 للطبعة نفسها، ‏`dalail_store ingest`) ليست من
+    #   مخزن المغني فلا تُشتقّ منه، وتبقى كما أدخلها مُدخِلُها بعد المشتقّ وبترتيبها — ولا يُقبل منها إلا ما يحمل شاهدَه.
+    out += [r for r in _rows(store_dir / f"{NAME}.jsonl") if r.get("dalail")]
     return out, {"segments": len(out), "pages": len(stats["pages"]), "chars": stats["chars"],
                  "skipped_pages": dict(sorted(stats["skipped_pages"].items())), "excluded": dict(sorted(skip.items()))}
 

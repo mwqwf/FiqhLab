@@ -143,6 +143,7 @@ claim:059790df7a5bf3c3
 claim:0598043aab70713a
 claim:05a698f6d1848c61
 claim:05b4fc25c056729b
+claim:05d446ae549d39ff
 claim:05e4cbf58b66925b
 claim:05f98fee0bb5a2ad
 claim:0615c5a01abd4b70
@@ -1479,6 +1480,7 @@ claim:468ef12ffb471b5d
 claim:46904b2b03995474
 claim:469c852cd5f9f959
 claim:46a2ded8bbf8c963
+claim:46a3614353006f53
 claim:46b3f535d64d3537
 claim:46b8e3771d6e0fb7
 claim:46bd29b6fe2bf4e5
@@ -2241,6 +2243,7 @@ claim:6a72412a21d5763b
 claim:6a825dc3bdb7ad4e
 claim:6a8803c95109eafe
 claim:6a884886d1e85091
+claim:6a8ed14b876c141c
 claim:6a91c76748e1baac
 claim:6a9495cdafecc185
 claim:6ab1a794d58d8101
@@ -4051,6 +4054,7 @@ claim:bdebfbff2e5488e1
 claim:bdec7911728177b2
 claim:bdf7268b19de9726
 claim:bdfaf46c173f55a5
+claim:be09d3a9dffe01e3
 claim:be0e7456fa004379
 claim:be212090f25cccf1
 claim:be227b959f73b88a
@@ -4523,6 +4527,7 @@ claim:d224062dfa650b10
 claim:d232f9dfca91ba8e
 claim:d2368855e0759e72
 claim:d238b2916c8a72b4
+claim:d23f83f7d39868c9
 claim:d25c8700e13f8c9a
 claim:d2685212f5ca27c3
 claim:d26b750dfcc80992
@@ -4732,6 +4737,7 @@ claim:dbbea535e4329788
 claim:dbdbe0da0cd40350
 claim:dbe4c77d9591cb5b
 claim:dc118bfb91961c23
+claim:dc1c5a043cedec94
 claim:dc1e8ace874f1f2d
 claim:dc21492d81f33e9f
 claim:dc26b1a21cccc8f2
@@ -5185,6 +5191,7 @@ claim:f139887027dca5c5
 claim:f13d92e6ed88c331
 claim:f14373bb4d8fc51f
 claim:f14f56d4d8a90092
+claim:f15174bdfaa4253f
 claim:f16cdc9b15a8b7d0
 claim:f1731652ba716000
 claim:f1747bb78d595551
@@ -5756,6 +5763,7 @@ loc:040179f2042d4e84
 loc:04189278dbfa39e0
 loc:042fd995590c3db3
 loc:0434d77cab08d05b
+loc:04563d14db47defc
 loc:0497b225aa12241d
 loc:049b24014ae25a83
 loc:04b7d3ec757d7c65
@@ -5977,6 +5985,7 @@ loc:12e966909b90cdfd
 loc:12f53336ea953244
 loc:12fbad683abfafc8
 loc:130618e78b28bf28
+loc:130b03e17c792795
 loc:131f9eb940706e22
 loc:132b25b6c5af6b23
 loc:1335e8e67c1ed550
@@ -7349,6 +7358,7 @@ loc:6e176ef051e79bf3
 loc:6e2aba8f29ddd535
 loc:6e3f9391e85a364a
 loc:6e426401c16a4a50
+loc:6e4683aedfe3375f
 loc:6e741ec31a03f6bd
 loc:6e767ce5e607950c
 loc:6e9663b61d2b7316
@@ -7404,6 +7414,7 @@ loc:71b99b189634b8bb
 loc:71c15c40bdac41df
 loc:71db9ab27131f9c9
 loc:72023abdec7f2551
+loc:7218a11ca6721c02
 loc:721ceab2d87d12f1
 loc:722e3722faa49a60
 loc:723317ba868c0aff
@@ -7655,6 +7666,7 @@ loc:808b406799c54e4c
 loc:809e3443e30719d4
 loc:80ae8e1ef3c91838
 loc:80cb6e4191220182
+loc:80d370ae19dc0c8d
 loc:80d5b1441612720a
 loc:80d66a617c3b00d9
 loc:80f299041fe371d4
@@ -9005,6 +9017,7 @@ loc:d8cb9978afa998b3
 loc:d8d8e9c65d971441
 loc:d8dd8cf455eb338c
 loc:d8ec29f01d32ba1d
+loc:d8f7eab835227c07
 loc:d90a087713925bf6
 loc:d913f2b032e8f3d6
 loc:d914678faf85de02
@@ -9735,6 +9748,7 @@ masala:faraid.b146.tarjih_alamat_khuntha_albaul
 masala:faraid.b147.hajb_al_um_min_al_thulth_ila_al_sudus_ind_muadh
 masala:faraid.b147.hukm_al_awl_ind_tazahum_al_furood
 masala:faraid.b147.ijtima_al_thumn_ma_al_thulth_aw_al_rub
+masala:faraid.b148.waqf_ma_zad_ala_al_yaqin_lil_khuntha_al_marju
 masala:faraid.b14taqrir.thawab_salat_kitabatan_wa_lafdhan
 masala:faraid.b150.iqrar_akhowayn_tajahud
 masala:faraid.b150.iqrar_akhowayn_tasdeeq_wahid
@@ -10001,6 +10015,7 @@ masala:faraid.b26taqrir.irth_mutaallaqa_marad_al_mawt
 masala:faraid.b28.itlaq_al_jahl
 masala:faraid.b28.nisba_ila_al_faraiid
 masala:faraid.b28.sharaf_fard_or_tasib
+masala:faraid.b280.butlan_al_wasiyya_li_warith
 masala:faraid.b283.hajb_walad_al_ibn_lil_zawjayn_wal_umm
 masala:faraid.b283.mirath_al_bintayn
 masala:faraid.b283.sifat_tawrith_dhawi_al_arham
@@ -11678,6 +11693,7 @@ qawl:faraid.b147.hajb_al_um_min_al_thulth_ila_al_sudus_ind_muadh.other
 qawl:faraid.b147.hajb_al_um_min_al_thulth_ila_al_sudus_ind_muadh.shafii
 qawl:faraid.b147.hukm_al_awl_ind_tazahum_al_furood.shafii
 qawl:faraid.b147.ijtima_al_thumn_ma_al_thulth_aw_al_rub.shafii
+qawl:faraid.b148.waqf_ma_zad_ala_al_yaqin_lil_khuntha_al_marju.hanbali
 qawl:faraid.b14taqrir.thawab_salat_kitabatan_wa_lafdhan.shafii
 qawl:faraid.b14taqrir.thawab_salat_kitabatan_wa_lafdhan.shafii.2
 qawl:faraid.b150.iqrar_akhowayn_tajahud.other
@@ -11732,6 +11748,7 @@ qawl:faraid.b162.hal_alkufr_millah_wahidah_fi_al_irth.zahiri
 qawl:faraid.b162.irth_alqatil_khata.hanafi
 qawl:faraid.b162.irth_alqatil_khata.hanafi.2
 qawl:faraid.b162.irth_alqatil_khata.hanafi.3
+qawl:faraid.b162.irth_alqatil_khata.hanafi.4
 qawl:faraid.b162.irth_alqatil_khata.hanbali
 qawl:faraid.b162.irth_alqatil_khata.hanbali.2
 qawl:faraid.b162.irth_alqatil_khata.other
@@ -11977,6 +11994,7 @@ qawl:faraid.b194.akthar_ma_yulhaq_bihi_alwalad_minal_aba.shafii
 qawl:faraid.b194.dafw_miraath_shuraka_hamal.hanafi
 qawl:faraid.b194.dafw_miraath_shuraka_hamal.shafii
 qawl:faraid.b194.dafw_miraath_shuraka_hamal.shafii.2
+qawl:faraid.b194.dafw_miraath_shuraka_hamal.shafii.3
 qawl:faraid.b194.guardian_oath_calculating_minimum_maintenance.other
 qawl:faraid.b194.guardian_oath_calculating_minimum_maintenance.other.2
 qawl:faraid.b194.guardian_resignation_during_life_of_testator.other
@@ -12323,6 +12341,10 @@ qawl:faraid.b28.itlaq_al_jahl.other.2
 qawl:faraid.b28.nisba_ila_al_faraiid.other
 qawl:faraid.b28.sharaf_fard_or_tasib.other
 qawl:faraid.b28.sharaf_fard_or_tasib.other.2
+qawl:faraid.b280.butlan_al_wasiyya_li_warith.hanafi
+qawl:faraid.b280.butlan_al_wasiyya_li_warith.hanbali
+qawl:faraid.b280.butlan_al_wasiyya_li_warith.maliki
+qawl:faraid.b280.butlan_al_wasiyya_li_warith.shafii
 qawl:faraid.b283.hajb_walad_al_ibn_lil_zawjayn_wal_umm.other
 qawl:faraid.b283.hajb_walad_al_ibn_lil_zawjayn_wal_umm.other.2
 qawl:faraid.b283.mirath_al_bintayn.other
@@ -17391,6 +17413,10 @@ text:faraid.b147.wujud_al_ikhwa_ma_a_al_um_fi_al_awl.name.ar
 text:faraid.b147.wujud_al_ikhwa_ma_a_al_um_fi_al_awl.name.en
 text:faraid.b147.ziyadat_al_furood.name.ar
 text:faraid.b147.ziyadat_al_furood.name.en
+text:faraid.b148.waqf_ma_zad_ala_al_yaqin_lil_khuntha_al_marju.q.ar
+text:faraid.b148.waqf_ma_zad_ala_al_yaqin_lil_khuntha_al_marju.q.en
+text:faraid.b148.waqf_ma_zad_ala_al_yaqin_lil_khuntha_al_marju.title.ar
+text:faraid.b148.waqf_ma_zad_ala_al_yaqin_lil_khuntha_al_marju.title.en
 text:faraid.b14taqrir.jam_bayna_kitaba_wa_lafdh.name.ar
 text:faraid.b14taqrir.jam_bayna_kitaba_wa_lafdh.name.en
 text:faraid.b14taqrir.thawab_salat_kitabatan_wa_lafdhan.q.ar
@@ -18063,6 +18089,8 @@ text:faraid.b194.guardian_resignation_during_life_of_testator.title.ar
 text:faraid.b194.guardian_resignation_during_life_of_testator.title.en
 text:faraid.b194.has_coheir_demand.name.ar
 text:faraid.b194.has_coheir_demand.name.en
+text:faraid.b194.lil_warith_sahm_muqaddar.name.ar
+text:faraid.b194.lil_warith_sahm_muqaddar.name.en
 text:faraid.b194.max_fathers_count.name.ar
 text:faraid.b194.max_fathers_count.name.en
 text:faraid.b194.max_fathers_count.name.value.one.ar
@@ -19351,6 +19379,10 @@ text:faraid.b28.usage_type.name.value.haqiqa_fimarakkab_majaz.ar
 text:faraid.b28.usage_type.name.value.haqiqa_fimarakkab_majaz.en
 text:faraid.b28.usage_type.name.value.mushtarak.ar
 text:faraid.b28.usage_type.name.value.mushtarak.en
+text:faraid.b280.butlan_al_wasiyya_li_warith.q.ar
+text:faraid.b280.butlan_al_wasiyya_li_warith.q.en
+text:faraid.b280.butlan_al_wasiyya_li_warith.title.ar
+text:faraid.b280.butlan_al_wasiyya_li_warith.title.en
 text:faraid.b283.daughters_count.name.ar
 text:faraid.b283.daughters_count.name.en
 text:faraid.b283.hajb_walad_al_ibn_lil_zawjayn_wal_umm.q.ar
@@ -29941,6 +29973,7 @@ var:faraid.b190.sick_husband_specifies_divorced_wife
 var:faraid.b190.tayin_al_mutallaqa_wa_qismat_al_mirath
 var:faraid.b194.accepted_in_lifetime
 var:faraid.b194.has_coheir_demand
+var:faraid.b194.lil_warith_sahm_muqaddar
 var:faraid.b194.max_fathers_count
 var:faraid.b194.reserved_shares
 var:faraid.b194taqrir.accepted_during_lifetime

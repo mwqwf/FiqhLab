@@ -1,93 +1,97 @@
 {
  "audit": "machine",
  "camp_lost_held": 8,
+ "census_text_evidence": 3,
+ "census_text_numbering_gap": [
+  "sharh-kabir-wasaya-j6: الترقيمُ مقيسٌ في ج7 (المواريث) لا في ج6 (الوصايا): لا موضعَ في المخزن من ج6"
+ ],
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "fe29dae9bdcc57775369ceff61744cf1d9c7f88e5087032c219a154f44a9fd33"
+   "sha256": "84e85b3326ec110c58e9de1156cc9a392de230edbb1f55d4704dc75a3dcf5262"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "2b3d9534e7ed54a9e99e3965c905276cf491e7a2a13a30b88246e706f2df2440"
+   "sha256": "831e1dac1c2265f674bfdbfd21143c2101d4f4469a7ccef02d9f10d918aeaaf1"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "a4e4db385c3ea5bcb456a5c92c4d97f670f24b7016bb573ea2a57c651f598c7d"
+   "sha256": "523d132dd290f09c4d68af529143b3a1122c9ff0f6d32cd0489b11b71f7fc30e"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "0c85ea000f5cf1557d47eda8883a3eb612befc5c0875c52f472bd89f749d0467"
+   "sha256": "9eeab4afbf713ed9d03dc2deb1740cf93070ab460c7d46c24c6161e922009bf0"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "22725528dda8e68031646c481c6cf6b23e9fc22c143dab30111eeaae27df55dc"
+   "sha256": "6c4af532d493ae07aef4a417a9a118ef0b545ad46176c7789adaf6786b44a338"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "bb584e887dbf428d1bdc29f360b981fee8e9edfa30eb7403c6d41bab4892dbb3"
+   "sha256": "2a9305afc66d6bd971ebfd364fb02a7f234f2aba087327557ca93eff391b04c1"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "7ef60d2af08ae1cd4de322506af734ef5af9a014d25fa4b11db56372dac52284"
+   "sha256": "56449b1a7cc5c0cf25305025bf7e3d510e72ada003de3168ee8983b13e9029a3"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "f213cc2b97dc1ddb3c5885de9eec15780d7fb9f0285ca73eb92e525beb9a4c4c"
+   "sha256": "2b3dba21acf92db38cc4270837d1531e5a69523e5c92af39c301e0f4d7c90552"
   },
   {
    "path": "chunks/g.008",
-   "sha256": "66d934b5bfb0442068693fc9f4be2eb7508992839e0616da2c7de00002ed0dab"
+   "sha256": "6ae4e5b3a2a7c53a39eb6abf31476ee45ef7b2f56f402888fd74caa3a3998777"
   },
   {
    "path": "chunks/g.009",
-   "sha256": "08507048ea96199b3b8a5e4940252674c913810e57b2f780484bd4a4275f3e45"
+   "sha256": "6ecb8041b9dd8fd2f76e8d368f60dba8a87a543c3646b1c5b84092b85e005e3b"
   },
   {
    "path": "chunks/g.010",
-   "sha256": "7fd47ca64f13de95e2990808dbb50b695095eb681def652972046f07cc4dc924"
+   "sha256": "a42e6be7aa29585f26f89f64cf7b5baf7fa7697efabce1c1042818a6ce27c8c7"
   },
   {
    "path": "chunks/g.011",
-   "sha256": "dd73a9aa1fe67d58a4c74f5c15efe8ca97f1c34a01300f36347761d31dff818b"
+   "sha256": "9f002b5c76f7db168da5038758596eec5524dafb5b1f81cae02ddee82386631b"
   },
   {
    "path": "chunks/g.012",
-   "sha256": "08d00af4e9594d186be3741fdb947afe7d910b6dcea2b2b812317ee4054a4aa2"
+   "sha256": "53aab530a8687c7048dc37497793c13b21b22504b9d0be2e1b7a32a2aff8b353"
   },
   {
    "path": "chunks/g.013",
-   "sha256": "000ed7af8a4f9780eb5be5daf3418ba003108d0ef2343c6c79a95eb5a1de99f2"
+   "sha256": "afc6050b938f100433e9ebc17ec2ee3d76a7aaa470d17b2319439cd461fec464"
   },
   {
    "path": "chunks/g.014",
-   "sha256": "1a2143ced628393058006bb763614f5a4f76e69a7334c64d6d46b908eace2c4f"
+   "sha256": "b4e9a33c3fcef6998678de3b4e49860c27a55280570927bea1e6cfe50f2d7cbe"
   },
   {
    "path": "chunks/g.015",
-   "sha256": "9ff8e65d38a6d79bc76e641c175f32c0f60351f876ecd508d3d0c437e4ee4614"
+   "sha256": "665c91823ff507ce77399af9974807cf59be6407e4cc9ec3c7279953188d151b"
   },
   {
    "path": "chunks/g.016",
-   "sha256": "201408e301c4f10e57f2056f5bae2b297cbc2f313acbfada48a8fa06fe740899"
+   "sha256": "122e4ea341554f63df6c0276e5c095b751a654194c3daa64e166096958443779"
   }
  ],
  "counts": {
   "Alim": 2,
   "Bab": 5,
-  "Claim": 1195,
+  "Claim": 1201,
   "Dalil": 40,
-  "DecisionTable": 942,
+  "DecisionTable": 948,
   "Edge": 68,
   "Istidlal": 37,
-  "Locus": 948,
-  "Masala": 427,
+  "Locus": 954,
+  "Masala": 429,
   "Qaida": 2,
-  "Qawl": 942,
+  "Qawl": 948,
   "Sabab": 3,
   "Source": 19,
   "Term": 120,
-  "Text": 3116,
-  "Variable": 426
+  "Text": 3126,
+  "Variable": 427
  },
  "dev": false,
  "engine_min": 1,
@@ -95,11 +99,11 @@
   "claude"
  ],
  "id": "faraid",
- "khilaf_map": "eb7e8a7fddbe2de448c2c752bd89a084f9332030c86d117a077484994b899f17",
+ "khilaf_map": "4372ecd410d736a977cca07b9e9c2c61f25fee4a9c8b211917e2fa5512f9a3bf",
  "license_ok": true,
  "same_family_as_arbiter": true,
- "same_family_claims": 11,
- "sha256": "95c69b27d588d3b4f5347a6129b8f205e6f7e6d6bbdc4dd0d83c5c2d5a8b6deb",
+ "same_family_claims": 19,
+ "sha256": "ba14f2479e543d333de4a0047bb7dc429aa5e381690abccaa205eef14fb94ba1",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -123,9 +127,9 @@
  ],
  "trust_histogram": {
   "R0": 113,
-  "R1": 1764,
+  "R1": 1774,
   "R2": 44,
-  "R3": 216
+  "R3": 218
  },
  "unformulated": 24,
  "value_question_held": 148,
