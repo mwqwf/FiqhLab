@@ -72,6 +72,8 @@ data class MatrixCell(
     val blocked: Boolean = false,
     val exhausted: Boolean = false,
     val excluded: Boolean = false,
+    /** مُنع مَن في الخليّة من الإرث بمانعٍ قام به (‏`Mawani`) في هذا المذهب — كلُّهم لا بعضُهم (MW.7). */
+    val mamnu: Boolean = false,
 )
 
 data class MatrixRow(
@@ -89,6 +91,8 @@ data class MadhhabColumn(
     val madhhab: Madhhab,
     val solution: Solution,
     val tarika: TarikaResult? = null,
+    /** مَن حُذف بمانعٍ في هذا المذهب ورمزُ خطوته (فارغٌ بلا موانع أو حين امتنع الحساب). */
+    val mamnu: List<Pair<Mani, String>> = emptyList(),
 ) {
     val unsupported get() = solution.unsupported
 }
@@ -115,11 +119,34 @@ private fun reduced(num: Long, den: Long): Fraction = Fraction(num, den).let { F
 /**
  * يحلّ المسألة بالمذاهب الأربعة (`Faraid.solve` لكلّ مذهب، و`TarikaSolver` إن أُعطيت تركة).
  * ترتيبُ الأعمدة ترتيبُ `Madhhab.entries` الزمنيّ لا ترتيبُ تفضيل.
+ *
+ * `mawani` (MW.7): موانعُ الإرث كما في `Mawani.solve` لكلّ مذهبٍ بعينه — فالقاتلُ خطأً يُحذف عند مَن يمنعه، ويُعلن
+ * امتناعُ الحساب عند المالكيّة؛ وكلُّ عمودٍ يحسب ورثتَه الباقين **بأعدادهم بعد الحذف**، والتركةُ بالمبلغ عليهم.
+ * وبلا موانع فالحسابُ هو نفسُه حرفاً بحرف.
  */
-fun Faraid.solveAll(estate: Estate, tarika: Tarika? = null, khilafMap: KhilafMap = KhilafMap.EMPTY): FaraidMatrix {
+fun Faraid.solveAll(
+    estate: Estate,
+    tarika: Tarika? = null,
+    khilafMap: KhilafMap = KhilafMap.EMPTY,
+    mawani: List<Mani> = emptyList(),
+): FaraidMatrix {
     val c = estate.filterValues { it > 0 }
+    // الورثةُ الباقون في كلّ مذهبٍ بعد الموانع (وحيث امتنع الحسابُ بمانعٍ: الورثةُ كما أُدخلوا، والعمودُ ممتنع)
+    val left = mutableMapOf<Madhhab, Estate>()
     val cols = Madhhab.entries.associateWith { m ->
-        MadhhabColumn(m, solve(c, m), tarika?.let { TarikaSolver.solve(c, it, m) })
+        if (mawani.isEmpty()) {
+            left[m] = c
+            MadhhabColumn(m, solve(c, m), tarika?.let { TarikaSolver.solve(c, it, m) })
+        } else {
+            val r = Mawani.solve(c, mawani, m)
+            val rest = c.toMutableMap()
+            r.mamnu.forEach { (mani, _) -> rest[mani.heir] = (rest[mani.heir] ?: 0) - mani.count }
+            val e = rest.filterValues { it > 0 }
+            left[m] = e
+            // التركةُ بالمبلغ لا تُقسم في عمودٍ امتنع حسابُه (بمانعٍ أو بغيره): لا قسمةَ بلا حكم
+            val tr = if (r.solved && e.isNotEmpty()) tarika?.let { TarikaSolver.solve(e, it, m) } else null
+            MadhhabColumn(m, r.solution, tr, r.mamnu)
+        }
     }
     // وامتناعُ الحلّ في مذهبٍ دون غيره سببٌ معلنٌ أيضاً برمزه في الخريطة (`unsupported:*`)
     val codeSets = cols.mapValues { (_, col) ->
@@ -131,10 +158,13 @@ fun Faraid.solveAll(estate: Estate, tarika: Tarika? = null, khilafMap: KhilafMap
     fun cell(col: MadhhabColumn, h: Heir): MatrixCell {
         val s = col.solution
         val amount = col.tarika?.byHeir?.get(h)
+        // كلُّ مَن في الصنف ممنوع: لا يرث ولا يحجب، ونصيبُه صفرٌ معلَّمٌ بسببه (لا «محجوب»)
+        val allMamnu = col.mamnu.isNotEmpty() && (left.getValue(col.madhhab)[h] ?: 0) == 0
+        if (allMamnu && s.solved) return MatrixCell(Fraction.ZERO, 0L, s.corrected, amount, mamnu = true)
         if (!s.solved || s.corrected == 0L) return MatrixCell(null, null, null, amount)
         val per = s.sharesPerHead[h] ?: 0L
         return MatrixCell(
-            share = reduced(per * (c[h] ?: 0), s.corrected),
+            share = reduced(per * (left.getValue(col.madhhab)[h] ?: 0), s.corrected),
             sharesPerHead = per,
             corrected = s.corrected,
             amount = amount,
@@ -147,7 +177,7 @@ fun Faraid.solveAll(estate: Estate, tarika: Tarika? = null, khilafMap: KhilafMap
     val rows = c.keys.sortedBy { it.ordinal }.map { h ->
         val cells = cols.mapValues { (_, col) -> cell(col, h) }
         // الاختلافُ في النصيب أو المبلغ أو الحال، لا في المصحّ (فالمصحُّ يختلف بلا اختلاف نصيب)
-        val keys = cells.values.map { listOf(it.share, it.amount, it.blocked, it.exhausted, it.excluded) }
+        val keys = cells.values.map { listOf(it.share, it.amount, it.blocked, it.exhausted, it.excluded, it.mamnu) }
         val differs = keys.distinct().size > 1
         MatrixRow(h, c[h]!!, cells, differs, if (differs) disputed else emptyList())
     }

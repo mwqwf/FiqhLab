@@ -147,6 +147,8 @@ sealed interface Screen {
     data class Masala(val id: String) : Screen
     data class Lab(val masalaId: String?, val targeted: Boolean = false) : Screen
     data object Faraid : Screen
+    /** معالجُ حساب المواريث (MW.7 · D-285): أربعُ خطواتٍ ووصفٌ حرّ ومصفوفةٌ رباعيّة — في بناء المطوّر وحده (D-041). */
+    data object Mirath : Screen
     /** حاسبةُ الزكاة (§ك · D-199): في بناء المطوّر وحده بإنذار «تجريبي». */
     data object Zakat : Screen
     data object Pro : Screen
@@ -198,6 +200,7 @@ private fun AppBody(data: Loaded, ui: UiState) {
         is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
         is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
         Screen.Faraid -> FaraidScreen(ui, back = back)
+        Screen.Mirath -> MirathScreen(data, ui, go = go, back = back)
         // ⛔ `dev` يأذن بعرض ما حسمه وجهٌ غيرُ مربوط (`allowUnbound`) — في حزمة التطوير وحدها (D-199)
         Screen.Zakat -> ZakatScreen(ui, dev = data.manifest.dev, back = back)
         Screen.Pro -> ProScreen(ui, back)
