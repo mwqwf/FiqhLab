@@ -1905,6 +1905,21 @@ def _forgery_for(chunk: list[str], real: dict, sources: list[str], rnd: random.R
     return None
 
 
+def _borrowed_textual(pack: str, out: Path) -> dict[str, dict]:
+    """بنودُ الوسيط النصّيّ (D-274) الموثوقةُ الصحيحةُ في أوراق تعداد الحزم الأخرى — مصدرُ مزوّرةٍ لدفعةٍ نصّيّةٍ لا
+    يجد لها وسيطُ حزمتها مصدراً (D-295). قراءةٌ وحدها؛ ونسخٌ لا تمسّ صفوفَ تلك الأوراق."""
+    got: dict[str, dict] = {}
+    for p in sorted(out.glob("*.census.jsonl")):
+        if p.name == f"{pack}.census.jsonl":
+            continue
+        _, rs = read_sheet(p)
+        for r in rs:
+            if (not r.get("_forge") and r.get("evidence") and r.get("verdict") == "correct"
+                    and r.get("batch_state") == "trusted"):
+                got.setdefault(r["claim"], {k: v for k, v in r.items() if k not in ("withdrawn", "shown_was")})
+    return got
+
+
 def _page_texts(real: dict, leaves: dict) -> dict:
     """نصُّ المخزن لورقة كلّ بندٍ وما حولها — تحتاجه مزوّرةُ القائل (D-134)."""
     texts = {src: _leaf_texts(bp) for src, (_, bp) in leaves.items()}
@@ -2095,12 +2110,24 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     chunks: list[list[str]] = []
     for group in ([c for c in need if c not in textual], [c for c in need if c in textual]):
         chunks += [group[i:i + CENSUS_REAL] for i in range(0, len(group), CENSUS_REAL)]
+    borrowed: dict[str, dict] | None = None
     for chunk in chunks:
         kind_src = [c for c in sources if (c in textual) == (chunk[0] in textual)]
         label = f"k{nxt:03d}"
         nxt += 1
         rnd = random.Random(f"census:{pack}:{label}")
-        forged = _forgery_for(chunk, real, kind_src, rnd, nxt, used_forge, pool, ctx)
+        src_rows, src_ctx = real, ctx
+        mas = {real[c].get("masala") for c in chunk}
+        if chunk[0] in textual and not [c for c in kind_src if c not in chunk and real[c].get("masala") not in mas]:
+            # D-295: دفعةٌ نصّيّةٌ لا بندَ نصّيّاً في حزمتها من غير مسائلها (كأوّل صفحةٍ من دلائل في الفرائض) ⇐ مزوّرتُها
+            #   من بنود الوسيط نفسه **الموثوقة الصحيحة** في ورقة تعداد حزمةٍ أخرى (D-274: الوسيطُ واحدٌ في الدفعة)،
+            #   ولا يُكتب في تلك الورقة شيء. وبلا ذلك تبقى الدفعاتُ كما كانت حرفاً.
+            if borrowed is None:
+                borrowed = _borrowed_textual(pack, out)
+            src_rows = {**borrowed, **real}
+            kind_src = sorted(c for c in borrowed if c not in real)
+            src_ctx = {**ctx, "page_text": {**_page_texts(borrowed, leaves), **ctx["page_text"]}}
+        forged = _forgery_for(chunk, src_rows, kind_src, rnd, nxt, used_forge, pool, src_ctx)
         if forged is None:
             raise SystemExit(f"✗ لم تُصنع مزوّرةٌ للدفعة {label} — دفعةٌ بلا معايرةٍ لا تُعرض، ووقفُها أسلم")
         fcid, fimg, fprompt = _case_of(forged, leaves, titles, ar, fetch)

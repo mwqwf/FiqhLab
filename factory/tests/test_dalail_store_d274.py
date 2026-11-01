@@ -118,11 +118,17 @@ class ConditionsTest(unittest.TestCase):
 
     def test_registry_on_disk_is_tabyin_only_and_sound(self):
         books = ds.books()
-        # D-274 زكاةُ ج1، وD-288 وصايا ج6 ص182 وحدها — ولا كتابَ ولا مدىً غيرُهما بلا قرار
-        self.assertEqual({("src:tabyin-al-haqaiq", 23023, 1), ("src:tabyin-al-haqaiq", 23023, 6)},
+        # D-274 زكاةُ ج1، وD-288 وصايا ج6 ص182، وD-295 صفحاتٌ مفردة (جنايات التبيين ج6 ص102 · وصايا الخرشي ج8 ص171 ·
+        #   وصايا الشرح الكبير ج6 ص432) — ولا كتابَ ولا مدىً غيرُها بلا قرار
+        self.assertEqual({("src:tabyin-al-haqaiq", 23023, 1), ("src:tabyin-al-haqaiq", 23023, 6),
+                          ("src:al-kharshi", 91, 8), ("src:al-sharh-al-kabir", 1153, 6)},
                          {(b["source_id"], b["book_id"], b["vol"]) for b in books})
-        self.assertEqual({"D-274", "D-288"}, {b["decision"] for b in books})
+        self.assertEqual({"D-274", "D-288", "D-295"}, {b["decision"] for b in books})
         self.assertEqual([182, 182], ds.entry("tabyin-wasaya-j6")["pages"])
+        self.assertEqual({"tabyin-jinayat-j6": [102, 102], "kharshi-wasaya-j8": [171, 171],
+                          "sharh-kabir-wasaya-j6": [432, 432]},
+                         {k: ds.entry(k)["pages"] for k in ("tabyin-jinayat-j6", "kharshi-wasaya-j8",
+                                                            "sharh-kabir-wasaya-j6")})
         self.assertEqual([], [e for b in books for e in ds.conditions(b)])
         # الصفحةُ وحدها وسيطٌ نصّيّ في ج6، وما سواها من ج6 (الفرائض ص231–253 بقراءة الصور) لا
         self.assertIsNotNone(ds.medium("src:tabyin-al-haqaiq", 6, 182))
@@ -266,6 +272,31 @@ class NumberingGapTest(unittest.TestCase):
             self.assertEqual({"thkd1"}, {x["archive"] for x in got})
             self.assertEqual(Path(t) / "j1" / "255.jpg", got[1]["path"])
             self.assertEqual([], ds.witness_leaves("salah", base=Path(t), registry=reg))
+
+
+class BorrowedTextualTest(unittest.TestCase):
+    """D-295: مصدرُ مزوّرة الدفعة النصّيّة من ورقة حزمةٍ أخرى — الموثوقُ الصحيحُ النصّيُّ وحده، ولا تُمسّ تلك الورقة."""
+
+    def test_only_trusted_correct_textual_rows_of_other_packs(self):
+        d = Path(tempfile.mkdtemp())
+        head = json.dumps({"_audit": "x", "kind": "census"})
+        rows = {
+            "zakat": [{"claim": "claim:ok", "evidence": "dalail:23023:251", "verdict": "correct", "batch_state": "trusted",
+                       "withdrawn": [{"x": 1}]},
+                      {"claim": "claim:img", "verdict": "correct", "batch_state": "trusted"},
+                      {"claim": "claim:wrong", "evidence": "dalail:23023:252", "verdict": "wrong", "batch_state": "trusted"},
+                      {"claim": "claim:open", "evidence": "dalail:23023:253", "verdict": None, "batch_state": "open"},
+                      {"claim": "claim:forged", "evidence": "dalail:23023:254", "verdict": "correct",
+                       "batch_state": "trusted", "_forge": "holder"}],
+            "faraid": [{"claim": "claim:own", "evidence": "dalail:23023:102", "verdict": "correct", "batch_state": "trusted"}],
+        }
+        for p, rs in rows.items():
+            (d / f"{p}.census.jsonl").write_text("\n".join([head] + [json.dumps(r) for r in rs]) + "\n", encoding="utf-8")
+        before = (d / "zakat.census.jsonl").read_text(encoding="utf-8")
+        got = av._borrowed_textual("faraid", d)
+        self.assertEqual(["claim:ok"], sorted(got))
+        self.assertNotIn("withdrawn", got["claim:ok"])
+        self.assertEqual(before, (d / "zakat.census.jsonl").read_text(encoding="utf-8"), "كُتب في ورقة الحزمة الأخرى")
 
 
 if __name__ == "__main__":

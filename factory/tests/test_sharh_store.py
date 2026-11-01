@@ -100,6 +100,19 @@ class DerivedStore(unittest.TestCase, Fixture):
         f.write_text(f.read_text(encoding="utf-8").replace("سهمان", "ثلاثة أسهم"), encoding="utf-8")
         self.assertTrue(sharh_store.check(self.store, **self.kw), "تحريرٌ يدويٌّ للمخزن المشتقّ مرّ على الحارس")
 
+    def test_dalail_rows_survive_rebuild_after_the_derived(self):
+        """D-295: صفحةٌ أُدخلت من دلائل (‏`dalail` شاهدُها) تبقى بعد إعادة البناء، وما سواها في المشتقّ يُعاد اشتقاقه."""
+        sharh_store.build(self.store, **self.kw)
+        f = self.store / "al-sharh-al-kabir.jsonl"
+        extra = dict(seg("نصّ ج6 ص432 من دلائل", page=432, leaf=None), vol=6, dalail={"book": 1153, "page": 432})
+        _write(f, _jsonl(f) + [extra, seg("تحريرٌ يدويّ بلا شاهد", page=433)])
+        got, st = sharh_store.derive(self.store, **self.kw)
+        self.assertEqual(extra, got[-1], "سقط صفُّ دلائل من المخزن المشتقّ عند إعادة بنائه")
+        self.assertNotIn("تحريرٌ يدويّ بلا شاهد", [s["text"] for s in got], "قُبل صفٌّ بلا شاهدٍ من دلائل")
+        self.assertEqual(st["segments"], len(got))
+        sharh_store.build(self.store, **self.kw)
+        self.assertEqual([], sharh_store.check(self.store, **self.kw), "صفُّ دلائل يُسقط الحارس")
+
     def test_inconsistent_decisions_refuse(self):
         self.reverse.write_text(json.dumps([]), encoding="utf-8")   # القراراتُ تقول معكوسة والملفّ لا
         with self.assertRaises(ValueError):

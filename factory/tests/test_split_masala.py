@@ -111,6 +111,27 @@ class SplitMasala(unittest.TestCase):
         self.apply([_new(), _split()])
         self.assertEqual(once, self.part.read_text(encoding="utf-8"))
 
+    def test_new_masala_for_a_khilaf_face_without_masala(self):
+        """D-295: مسألةٌ محجوبةٌ لرمز خلافٍ لا مسألةَ في صفّه، تُلحق بـ`masail` صفّه في الكتابة نفسها."""
+        km = self.root / "faraid" / "khilaf_map.jsonl"
+        code = "khilaf:al_wasiyya_li_warith"
+        _write(km, [{"entity": "KhilafLink", "code": code, "kind": "khilaf", "madhahib": ["hanafi"], "masail": [],
+                     "links": {}, "unlinked": {"hanafi": "لا مسألة"}}])
+        op = _new(split_from=None, for_khilaf=code, file="part.jsonl")
+        self.apply([op])
+        m = self.ent()[NEW]
+        self.assertEqual(set(m["tags"]), {"value_question:held", f"khilaf_gap:{code}"})
+        self.assertEqual(m["bab_id"], "bab:faraid")
+        self.assertEqual(_jsonl(km)[0]["masail"], [NEW])
+        once = (self.part.read_text(encoding="utf-8"), km.read_text(encoding="utf-8"))
+        self.apply([op])
+        self.assertEqual(once, (self.part.read_text(encoding="utf-8"), km.read_text(encoding="utf-8")),
+                         "إعادةُ التطبيق كرّرت المسألة أو رمزَها في الصفّ")
+
+    def test_new_masala_for_khilaf_refusals(self):
+        self.refused([_new(for_khilaf="khilaf:la_yujad")], "واحدٌ منهما بالضبط")
+        self.refused([_new(split_from=None, for_khilaf="khilaf:la_yujad")], "لا صفَّ خلافٍ")
+
     def test_split_refusals(self):
         self.refused([_split(masala=KEEP, into=[NEW])], "لا تُقسم إلا مسألةٌ محجوبة")
         rows = _jsonl(self.part)

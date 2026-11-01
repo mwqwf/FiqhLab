@@ -216,6 +216,7 @@ def retire_masala(store: Store, op: dict, stamp: str) -> bool:
 
 SPLIT_FROM = "split_from:"   # وسمُ المسألة الجديدة المولودة من قسمة مسألة وصفٍ محجوبة (D-160)
 SPLIT_INTO = "split_into:"   # وسمُ مسألة الوصف المتقاعدة: كلُّ مسألة «هل» قامت مقامها
+KHILAF_GAP = "khilaf_gap:"   # وسمُ مسألةٍ كُتبت لوجه خلافٍ بلا مسألة في جسر الحزمة (D-295)
 SPLIT_RETIRED_ITEM = "بند متقاعد: مسألتُه قُسمت مسائلَ «هل» (D-160)"
 
 
@@ -240,19 +241,38 @@ def new_masala(store: Store, op: dict) -> bool:
     بنصّي عنوانها وسؤالها بلغتين (‏`machine` بصدق) **محجوبةً** (‏`value_question:held`) ووسمِ `split_from:<الأصل>`،
     بلا قولٍ ولا متغيّر؛ وأقوالُها بعدُ `recast ingest` بجوابٍ `add` (مقتطفٌ حرفيٌّ من المخزن، INV-01) ثم ورقةٌ عمياء،
     ورفعُ الحجب لـ`release` بعد التحكيم. ⛔ الأصلُ محجوبٌ، والمعرّفُ لم يُستعمل قطّ (INV-08)، والسؤالُ يمرّ بقواعد
-    المركّب (‏`lint_claims.compound_rules`، D-141) — وإلا رُفض. والتكرارُ بلا أثر."""
+    المركّب (‏`lint_claims.compound_rules`، D-141) — وإلا رُفض. والتكرارُ بلا أثر.
+
+    **ومسألةٌ لوجهِ خلافٍ بلا مسألة** (D-295، ‏`for_khilaf` بدل `split_from`): رمزُ خلافٍ يُخرجه الحلّالُ وصفُّه في
+    جسر الخلاف بلا مسألةٍ واحدة (‏`masail` فارغة، كـ`khilaf:al_wasiyya_li_warith` قبل MW.3)، أو وجهٌ لا تسعه مسائلُ صفّه
+    (فرعٌ تنفيه أسئلتُها). تُكتب المسألةُ بالشروط نفسها (محجوبةٌ، بلغتين، «هل» بسيط، معرّفٌ لم يُستعمل) ووسمِ
+    `khilaf_gap:<الرمز>`، و`bab_id` من الخطّة أو باب الحزمة، و`file` إلزاميّ؛ وتُلحق بـ`masail` صفّ الرمز في الكتابة نفسها.
+    ⛔ لا رمزَ بلا صفٍّ من نوع `khilaf` في جسر الحزمة، ولا يُجمع الأصلان في عمليةٍ واحدة."""
     from .lint_claims import compound_rules
-    mid, old = op["masala"], op["split_from"]
+    mid, old, gap = op["masala"], op.get("split_from"), op.get("for_khilaf")
     if not str(op.get("why") or "").strip():
         raise SystemExit(f"{mid}: `new_masala` بلا سببٍ صريح")
-    _, om = store.find(old, "Masala")
+    if bool(old) == bool(gap):
+        raise SystemExit(f"{mid}: `split_from` أو `for_khilaf` — واحدٌ منهما بالضبط")
+    tag = f"{SPLIT_FROM}{old}" if old else f"{KHILAF_GAP}{gap}"
     have = [r for r in store.all("Masala") if r["id"] == mid]
     if have:
-        if f"{SPLIT_FROM}{old}" in have[0].get("tags", []):
+        if tag in have[0].get("tags", []):
             return False      # طُبّق من قبل
-        raise SystemExit(f"{mid}: مسألةٌ قائمةٌ ليست من قسمة {old}")
-    if HELD not in om.get("tags", []) or om.get("status") == "retired":
-        raise SystemExit(f"{old}: لا يُقسم إلا سؤالُ وصفٍ محجوبٌ حيّ ({HELD})")
+        raise SystemExit(f"{mid}: مسألةٌ قائمةٌ ليست من {'قسمة ' + old if old else 'وجه ' + gap}")
+    if old:
+        _, om = store.find(old, "Masala")
+        if HELD not in om.get("tags", []) or om.get("status") == "retired":
+            raise SystemExit(f"{old}: لا يُقسم إلا سؤالُ وصفٍ محجوبٌ حيّ ({HELD})")
+        bab = om["bab_id"]
+    else:
+        rows = [r for r in store.all("KhilafLink") if r.get("code") == gap and r.get("kind") == "khilaf"]
+        if len(rows) != 1:
+            raise SystemExit(f"{gap}: لا صفَّ خلافٍ واحدٌ بهذا الرمز في جسر {store.pack}")
+        if not op.get("file"):
+            raise SystemExit(f"{mid}: `file` إلزاميٌّ لمسألة وجه الخلاف")
+        bab = op.get("bab_id") or f"bab:{store.pack}"
+        om = {"bab_id": bab}
     if not mid.startswith(f"masala:{store.pack}."):
         raise SystemExit(f"{mid}: ليست من حزمة {store.pack}")
     stem = mid[len("masala:"):]
@@ -270,8 +290,10 @@ def new_masala(store: Store, op: dict) -> bool:
     def text(key: str, kind: str, lang: str, body: str) -> dict:
         return {"entity": "Text", "id": f"{key}.{lang}", "key": key, "owner_ref": mid, "kind": kind, "lang": lang,
                 "level": "student", "body": body.strip(), "provenance": "machine", "source_lang": "ar"}
-    m = {"entity": "Masala", "id": mid, "bab_id": om["bab_id"], "title_key": tk, "question_key": qk,
-         "status": "active", "variables": [], "tags": sorted({HELD, f"{SPLIT_FROM}{old}"})}
+    m = {"entity": "Masala", "id": mid, "bab_id": bab, "title_key": tk, "question_key": qk,
+         "status": "active", "variables": [], "tags": sorted({HELD, tag})}
+    if gap:   # تُلحق بمسائل صفّ الرمز فيجيزها `recast ingest` بـ`bridge` (‏`_bridge_gap`)
+        rows[0]["masail"] = list(rows[0].get("masail") or []) + [mid]
     store.files[f] += [m] + [text(k, kind, lang, d[lang]) for k, kind, d in ((tk, "title", title),
                                                                         (qk, "question", question))
                              for lang in ("ar", "en")]
@@ -834,7 +856,7 @@ ADD_VAR_ROLES = ("shart", "mani", "sabab")   # دورُ الواقعة في ال
 
 def add_var(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
     """متغيّرٌ شرطيٌّ منطقيٌّ جديدٌ في مسألة، وأقوالٌ جديدةٌ R0 تقرؤه على مواضعَ قائمة (انظر رأس الوحدة)."""
-    from .extract import HUKMS, MADHHABS
+    from .extract import HUKMS, MADHHABS, extractor_family
     from .recast import fresh_id
     from .review import DISPUTE
     out = {"var": None, "added": []}
@@ -941,6 +963,9 @@ def add_var(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
         claim = {"entity": "Claim", "id": ncid, "kind": "attribution", "subject_ref": nq,
                  "statement": f"{holder}: {hukm}", "locus_ids": [lid],
                  "extractor": {"model": REFRAME_WRITER, "version": ADD_VAR_VERSION, "run": f"curate:{stamp}"},
+                 # D-295: كاتبُه وكيلُ Claude ولجنتُه من عائلته ⇐ وسمُ العائلة (D-266) كما يكتبه `claim_rows`،
+                 #   وإلا أفلت من السقف فبلغ R3 بلا عائلةٍ أخرى (كذا shafii.3 في b194 قبل هذا الإصلاح)
+                 **({"extractor_family": fam} if (fam := extractor_family(REFRAME_WRITER)) else {}),
                  "verifier": {"models": [], "agree": False}, "trust": "R0", "status": "disputed",
                  "history": [f"{stamp} {ADD_VAR_MARK} {var}" + (f" خلفاً لـ{succ}" if succ else "")
                              + f": {why} — ينتظر تحكيماً أعمى"]}
@@ -1114,7 +1139,7 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             if not guarded:
                 guard_before, guarded = _guards(load(base)), True
             if new_masala(store, op):
-                stats.setdefault("new_masail", []).append((op["split_from"], op["masala"]))
+                stats.setdefault("new_masail", []).append((op.get("split_from") or op.get("for_khilaf"), op["masala"]))
         elif kind == "split_masala":
             r = split_masala(store, op, stamp, queue)
             if r["retired"]:

@@ -1,8 +1,45 @@
+{"entity": "Variable", "id": "var:faraid.b166.different_religions", "name_key": "text:faraid.b166.different_religions.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b166.heir_is_muslim", "name_key": "text:faraid.b166.heir_is_muslim.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b16taqrir.sentence_aspect", "name_key": "text:faraid.b16taqrir.sentence_aspect.name", "role": "jawab", "type": "enum", "values": ["inshai_mana", "khabari_mana"]}
+{"entity": "Variable", "id": "var:faraid.b16taqrir.target_prophet", "name_key": "text:faraid.b16taqrir.target_prophet.name", "type": "enum", "values": ["our_prophet", "other_prophets"]}
+{"entity": "Variable", "id": "var:faraid.b170.idlal_bil_jadd", "name_key": "text:faraid.b170.idlal_bil_jadd.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b170.ikhtilaf_diyar", "name_key": "text:faraid.b170.ikhtilaf_diyar.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b170.islam_qabla_qisma", "name_key": "text:faraid.b170.islam_qabla_qisma.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b170.itq_qabla_qisma", "name_key": "text:faraid.b170.itq_qabla_qisma.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.born_6_months_after_apostasy", "name_key": "text:faraid.b174.born_6_months_after_apostasy.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.death_on_apostasy", "name_key": "text:faraid.b174.death_on_apostasy.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.fleeing_to_dar_harb", "name_key": "text:faraid.b174.fleeing_to_dar_harb.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.irtidad_in_marad_mawt", "name_key": "text:faraid.b174.irtidad_in_marad_mawt.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.is_zandiq", "name_key": "text:faraid.b174.is_zandiq.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.ishtibah_nikah", "name_key": "text:faraid.b174.ishtibah_nikah.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.luhuq_dar_harb_awlad_sighar", "name_key": "text:faraid.b174.luhuq_dar_harb_awlad_sighar.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.masir_mal_al_murtad", "name_key": "text:faraid.b174.masir_mal_al_murtad.name", "role": "jawab", "type": "enum", "values": ["fay_fi_bayt_al_mal", "li_warathatihi_min_al_muslimin", "li_ahl_dinihi"]}
+{"entity": "Variable", "id": "var:faraid.b174.more_than_two_grandmothers", "name_key": "text:faraid.b174.more_than_two_grandmothers.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.tariqat_qismat_al_mirath_ind_al_ishtibah", "name_key": "text:faraid.b174.tariqat_qismat_al_mirath_ind_al_ishtibah.name", "role": "jawab", "type": "enum", "values": ["al_qura", "al_qisma_ala_al_dawa", "al_waqf"]}
+{"entity": "Variable", "id": "var:faraid.b178.death_or_islam_after_iddah", "name_key": "text:faraid.b178.death_or_islam_after_iddah.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b178.is_habla_min_zina", "name_key": "text:faraid.b178.is_habla_min_zina.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b178.is_nikah_mahram", "name_key": "text:faraid.b178.is_nikah_mahram.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b178.nikah_without_witnesses", "name_key": "text:faraid.b178.nikah_without_witnesses.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b18.has_children_or_siblings", "name_key": "text:faraid.b18.has_children_or_siblings.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b18.has_female_descendant", "name_key": "text:faraid.b18.has_female_descendant.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b18.has_male_descendant", "name_key": "text:faraid.b18.has_male_descendant.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b18.qada_ad_dayn_hasal", "name_key": "text:faraid.b18.qada_ad_dayn_hasal.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b18.spouse_type", "name_key": "text:faraid.b18.spouse_type.name", "type": "enum", "values": ["husband", "wife"]}
+{"entity": "Variable", "id": "var:faraid.b182.divorced_thrice_before_consummation_in_death_sickness", "name_key": "text:faraid.b182.divorced_thrice_before_consummation_in_death_sickness.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b186.fi_marad_al_mawt", "name_key": "text:faraid.b186.fi_marad_al_mawt.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b186.inqida_al_idda", "name_key": "text:faraid.b186.inqida_al_idda.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b186.ishtibah_al_fasid_bi_as_sahih", "name_key": "text:faraid.b186.ishtibah_al_fasid_bi_as_sahih.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b186.jahl_as_sabiq", "name_key": "text:faraid.b186.jahl_as_sabiq.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b186.muta_fi_al_idda", "name_key": "text:faraid.b186.muta_fi_al_idda.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b186.tawzi_al_mirath_bayna_al_mutallaqa_wa_al_thaniya", "name_key": "text:faraid.b186.tawzi_al_mirath_bayna_al_mutallaqa_wa_al_thaniya.name", "role": "jawab", "type": "enum", "values": ["yarithanihi_jamian", "kulluhu_lil_thaniya", "kulluhu_lil_mutallaqa"]}
+{"entity": "Variable", "id": "var:faraid.b18taqrir.applies_to_other_prophets", "name_key": "text:faraid.b18taqrir.applies_to_other_prophets.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b18taqrir.is_female", "name_key": "text:faraid.b18taqrir.is_female.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b18taqrir.man_katab", "name_key": "text:faraid.b18taqrir.man_katab.name", "type": "enum", "values": ["sabi", "majnun"]}
 {"entity": "Variable", "id": "var:faraid.b190.divorce_unspecified_and_husband_died", "name_key": "text:faraid.b190.divorce_unspecified_and_husband_died.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b190.heir_disqualified_by_impediment", "name_key": "text:faraid.b190.heir_disqualified_by_impediment.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b190.tayin_al_mutallaqa_wa_qismat_al_mirath", "name_key": "text:faraid.b190.tayin_al_mutallaqa_wa_qismat_al_mirath.name", "role": "jawab", "type": "enum", "values": ["al_qura", "al_mirath_baynahunna", "yutallaqna_kulluhunna", "waqf_al_mirath", "butlan_al_talaq"]}
 {"entity": "Variable", "id": "var:faraid.b194.has_coheir_demand", "name_key": "text:faraid.b194.has_coheir_demand.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b194.lil_warith_sahm_muqaddar", "name_key": "text:faraid.b194.lil_warith_sahm_muqaddar.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b194.max_fathers_count", "name_key": "text:faraid.b194.max_fathers_count.name", "role": "jawab", "type": "enum", "values": ["one", "two", "three", "unlimited"]}
 {"entity": "Variable", "id": "var:faraid.b194.reserved_shares", "name_key": "text:faraid.b194.reserved_shares.name", "role": "jawab", "type": "enum", "values": ["two_children", "four_children", "one_male"]}
 {"entity": "Variable", "id": "var:faraid.b196taqrir.mal_type", "name_key": "text:faraid.b196taqrir.mal_type.name", "type": "enum", "values": ["crops_and_fruits", "qualifying_livestock"]}
