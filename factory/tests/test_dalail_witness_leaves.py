@@ -25,8 +25,13 @@ class WitnessLeavesTest(unittest.TestCase):
         self.assertEqual(21, len(got))
         self.assertEqual({"thkd1"}, {x["archive"] for x in got})
         self.assertTrue(all(x["path"].parent == Path("/x/tabyin-al-haqaiq-j1") for x in got))
-        for p in ("salah", "faraid", "sawm", "hajj"):
+        for p in ("salah", "sawm", "hajj"):
             self.assertEqual([], ds.witness_leaves(p))
+        # D-288: ورقةُ التبيين ج6 ص182 وجارتاها في `thkd6`، للجلب وحده
+        got6 = ds.witness_leaves("faraid", base=Path("/x"))
+        self.assertEqual([182, 183, 184], [x["leaf"] for x in got6])
+        self.assertEqual({"tabeen_al7qaeq/thkd6.pdf"}, {x["archive"] for x in got6})
+        self.assertTrue(all(x["path"].parent == Path("/x/tabyin-al-haqaiq") for x in got6))
 
     def test_gap_disclosed(self):
         self.assertEqual("", ds.numbering_gap(ds.entry("tabyin-zakat")))   # ج1 قيس بصوره (D-274)

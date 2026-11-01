@@ -1,3 +1,63 @@
+{"entity": "Variable", "id": "var:faraid.b198.acknowledged_by_all_existing_heirs", "name_key": "text:faraid.b198.acknowledged_by_all_existing_heirs.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198.acknowledgers_composition", "name_key": "text:faraid.b198.acknowledgers_composition.name", "type": "enum", "values": ["two_men", "man_and_two_women", "two_any_gender"]}
+{"entity": "Variable", "id": "var:faraid.b198.bint_ibn_count", "name_key": "text:faraid.b198.bint_ibn_count.name", "type": "int"}
+{"entity": "Variable", "id": "var:faraid.b198.emerged_portion", "name_key": "text:faraid.b198.emerged_portion.name", "type": "enum", "values": ["majority", "minority"]}
+{"entity": "Variable", "id": "var:faraid.b198.has_any_sound", "name_key": "text:faraid.b198.has_any_sound.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198.has_bint_sulb", "name_key": "text:faraid.b198.has_bint_sulb.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198.has_cried_loudly", "name_key": "text:faraid.b198.has_cried_loudly.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198.has_life_sign_movement_or_suckling", "name_key": "text:faraid.b198.has_life_sign_movement_or_suckling.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198.is_spouse", "name_key": "text:faraid.b198.is_spouse.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198.man_yuthbitu_iqraruhu_al_nasab", "name_key": "text:faraid.b198.man_yuthbitu_iqraruhu_al_nasab.name", "role": "jawab", "type": "enum", "values": ["jami_al_waratha", "rajulan_aw_rajul_wa_imraatan", "ithnan", "ithnan_dhakarayn_aw_unthayayn"]}
+{"entity": "Variable", "id": "var:faraid.b198.marriage_validity", "name_key": "text:faraid.b198.marriage_validity.name", "type": "enum", "values": ["sahih", "fasid_muttafaq", "fasid_mukhtalaf"]}
+{"entity": "Variable", "id": "var:faraid.b198.number_of_acknowledgers", "name_key": "text:faraid.b198.number_of_acknowledgers.name", "role": "shart", "type": "int"}
+{"entity": "Variable", "id": "var:faraid.b198.separated_fully_alive", "name_key": "text:faraid.b198.separated_fully_alive.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198taqrir.is_single_no_bint", "name_key": "text:faraid.b198taqrir.is_single_no_bint.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198taqrir.is_single_shaqiqa_no_bint", "name_key": "text:faraid.b198taqrir.is_single_shaqiqa_no_bint.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198taqrir.radd_status", "name_key": "text:faraid.b198taqrir.radd_status.name", "type": "enum", "values": ["allowed", "prevented"]}
+{"entity": "Variable", "id": "var:faraid.b2.has_child_grandchild_father_or_grandfather", "name_key": "text:faraid.b2.has_child_grandchild_father_or_grandfather.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b2.has_male_descendant_or_father", "name_key": "text:faraid.b2.has_male_descendant_or_father.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b2.kalalah_definition", "name_key": "text:faraid.b2.kalalah_definition.name", "role": "jawab", "type": "enum", "values": ["waratha_ma_ada_walad_walid", "al_mayyit_alladhi_la_walad_lahu_wa_la_walid", "qarabah_al_um"]}
+{"entity": "Variable", "id": "var:faraid.b20.is_independent", "name_key": "text:faraid.b20.is_independent.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b200taqrir.grandmother_count", "name_key": "text:faraid.b200taqrir.grandmother_count.name", "type": "enum", "values": ["up_to_two", "more_than_two"]}
+{"entity": "Variable", "id": "var:faraid.b200taqrir.marriage_condition", "name_key": "text:faraid.b200taqrir.marriage_condition.name", "type": "enum", "values": ["valid_death_before_entry", "other"]}
+{"entity": "Variable", "id": "var:faraid.b200taqrir.maternal_sibling_count", "name_key": "text:faraid.b200taqrir.maternal_sibling_count.name", "type": "enum", "values": ["one", "multiple"]}
+{"entity": "Variable", "id": "var:faraid.b202.almuqir_bihi_dakar", "name_key": "text:faraid.b202.almuqir_bihi_dakar.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b202.miqdar_ma_yadfauhu_al_muqir", "name_key": "text:faraid.b202.miqdar_ma_yadfauhu_al_muqir.name", "role": "jawab", "type": "enum", "values": ["thuluth_ma_fi_yadihi", "nisf_ma_fi_yadihi"]}
+{"entity": "Variable", "id": "var:faraid.b202.sister_share_mode", "name_key": "text:faraid.b202.sister_share_mode.name", "role": "jawab", "type": "enum", "values": ["sharing_with_grandfather", "blocked_by_grandfather"]}
+{"entity": "Variable", "id": "var:faraid.b206.brothers_deny_each_other", "name_key": "text:faraid.b206.brothers_deny_each_other.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b206.hazardous_disappearance", "name_key": "text:faraid.b206.hazardous_disappearance.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b206.heir_alive_at_distribution", "name_key": "text:faraid.b206.heir_alive_at_distribution.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b206.heir_is_missing", "name_key": "text:faraid.b206.heir_is_missing.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b206.muddat_intizar_al_mafqud", "name_key": "text:faraid.b206.muddat_intizar_al_mafqud.name", "role": "jawab", "type": "enum", "values": ["ila_al_yaqin_aw_ijtihad_al_hakim", "tamam_tisin_sana", "tamam_sabin_sana", "tamam_miah_wa_ishrin_sana"]}
+{"entity": "Variable", "id": "var:faraid.b208.male_preference", "name_key": "text:faraid.b208.male_preference.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b20taqrir.badhala_alwarith_qimataha", "name_key": "text:faraid.b20taqrir.badhala_alwarith_qimataha.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b20taqrir.dayn_akthar_min_qimat_altarika", "name_key": "text:faraid.b20taqrir.dayn_akthar_min_qimat_altarika.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b20taqrir.relation_type", "name_key": "text:faraid.b20taqrir.relation_type.name", "type": "enum", "values": ["identical", "different_concept_and_extension"]}
+{"entity": "Variable", "id": "var:faraid.b20taqrir.talaba_alghurama_albay", "name_key": "text:faraid.b20taqrir.talaba_alghurama_albay.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b210.is_marad_makhuf", "name_key": "text:faraid.b210.is_marad_makhuf.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b214.wat_hadath", "name_key": "text:faraid.b214.wat_hadath.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b22.full_siblings_count", "name_key": "text:faraid.b22.full_siblings_count.name", "type": "int"}
+{"entity": "Variable", "id": "var:faraid.b22.has_husband", "name_key": "text:faraid.b22.has_husband.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b22.has_mother_or_grandmother", "name_key": "text:faraid.b22.has_mother_or_grandmother.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b22.maternal_siblings_count", "name_key": "text:faraid.b22.maternal_siblings_count.name", "type": "int"}
+{"entity": "Variable", "id": "var:faraid.b22.shares_exceed_estate", "name_key": "text:faraid.b22.shares_exceed_estate.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b22.siblings_count", "name_key": "text:faraid.b22.siblings_count.name", "type": "int"}
+{"entity": "Variable", "id": "var:faraid.b225.al_maslak", "name_key": "text:faraid.b225.al_maslak.name", "role": "jawab", "type": "enum", "values": ["al_tawil", "al_tafwid"]}
+{"entity": "Variable", "id": "var:faraid.b230.al_nadhar_ila_adad_al_adla", "name_key": "text:faraid.b230.al_nadhar_ila_adad_al_adla.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b230.itibar_akthariya", "name_key": "text:faraid.b230.itibar_akthariya.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b230.marjah_taarud", "name_key": "text:faraid.b230.marjah_taarud.name", "role": "jawab", "type": "enum", "values": ["akthariya", "asbaqiya"]}
+{"entity": "Variable", "id": "var:faraid.b230taqrir.itibar_akthariya", "name_key": "text:faraid.b230taqrir.itibar_akthariya.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b231.division_method", "name_key": "text:faraid.b231.division_method.name", "role": "jawab", "type": "enum", "values": ["halves", "thirds"]}
+{"entity": "Variable", "id": "var:faraid.b231.father_is_inheriting", "name_key": "text:faraid.b231.father_is_inheriting.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b231.mother_is_inheriting", "name_key": "text:faraid.b231.mother_is_inheriting.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b231.siblings_count", "name_key": "text:faraid.b231.siblings_count.name", "role": "sabab", "type": "enum", "values": ["two", "three_or_more"]}
+{"entity": "Variable", "id": "var:faraid.b231taqrir.case_type", "name_key": "text:faraid.b231taqrir.case_type.name", "type": "enum", "values": ["father_and_spouse"]}
+{"entity": "Variable", "id": "var:faraid.b231taqrir.grandfather_present", "name_key": "text:faraid.b231taqrir.grandfather_present.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b231taqrir.lineage_condition", "name_key": "text:faraid.b231taqrir.lineage_condition.name", "role": "jawab", "type": "enum", "values": ["male_between_two_females", "any_male_line"]}
+{"entity": "Variable", "id": "var:faraid.b231taqrir.siblings_count", "name_key": "text:faraid.b231taqrir.siblings_count.name", "type": "enum", "values": ["two_siblings", "three_or_more"]}
+{"entity": "Variable", "id": "var:faraid.b231taqrir.with_grandfather_and_spouse", "name_key": "text:faraid.b231taqrir.with_grandfather_and_spouse.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b232taqrir.signs_conflicting", "name_key": "text:faraid.b232taqrir.signs_conflicting.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b233taqrir.ab_warith", "name_key": "text:faraid.b233taqrir.ab_warith.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b233taqrir.um_waritha", "name_key": "text:faraid.b233taqrir.um_waritha.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b235.adam_alab", "name_key": "text:faraid.b235.adam_alab.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b235.bintain_sulb", "name_key": "text:faraid.b235.bintain_sulb.name", "role": "shart", "type": "bool"}
@@ -43,6 +103,8 @@
 {"entity": "Variable", "id": "var:faraid.b289.surat_al_faridah", "name_key": "text:faraid.b289.surat_al_faridah.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b289.wujud_akhawat_li_ab", "name_key": "text:faraid.b289.wujud_akhawat_li_ab.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b289.wujud_al_bint", "name_key": "text:faraid.b289.wujud_al_bint.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_al_ikhwah", "name_key": "text:faraid.b289.wujud_al_ikhwah.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b289.wujud_al_jadd", "name_key": "text:faraid.b289.wujud_al_jadd.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b289.wujud_al_ukht", "name_key": "text:faraid.b289.wujud_al_ukht.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b289.wujud_dakar_li_ab", "name_key": "text:faraid.b289.wujud_dakar_li_ab.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b289.wujud_ikhwah_ashiqqa", "name_key": "text:faraid.b289.wujud_ikhwah_ashiqqa.name", "role": "mani", "type": "bool"}
@@ -156,10 +218,12 @@
 {"entity": "Variable", "id": "var:faraid.b61taqrir.child_and_heir_status", "name_key": "text:faraid.b61taqrir.child_and_heir_status.name", "type": "enum", "values": ["alive_or_has_heir", "dead_no_heir"]}
 {"entity": "Variable", "id": "var:faraid.b62.father_alive", "name_key": "text:faraid.b62.father_alive.name", "role": "mani", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b62.full_siblings_present", "name_key": "text:faraid.b62.full_siblings_present.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b62.has_grandfather", "name_key": "text:faraid.b62.has_grandfather.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b62.husband_present", "name_key": "text:faraid.b62.husband_present.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b62.is_maternal_brother", "name_key": "text:faraid.b62.is_maternal_brother.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b62.maternal_siblings_count", "name_key": "text:faraid.b62.maternal_siblings_count.name", "role": "sabab", "type": "int"}
 {"entity": "Variable", "id": "var:faraid.b62.mother_present", "name_key": "text:faraid.b62.mother_present.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b62.siblings_type", "name_key": "text:faraid.b62.siblings_type.name", "type": "enum", "values": ["full_or_paternal", "maternal"]}
 {"entity": "Variable", "id": "var:faraid.b63taqrir.jadd_line", "name_key": "text:faraid.b63taqrir.jadd_line.name", "type": "enum", "values": ["paternal", "maternal"]}
 {"entity": "Variable", "id": "var:faraid.b65.dalla_bi_dhakar_ghayr_warith", "name_key": "text:faraid.b65.dalla_bi_dhakar_ghayr_warith.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b65.is_shaddha", "name_key": "text:faraid.b65.is_shaddha.name", "type": "bool"}
