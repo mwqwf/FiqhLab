@@ -270,8 +270,13 @@ class Client:
                                                 "out": usage.get("candidatesTokenCount", 0), "cost_usd": 0}) + "\n")
                         return (parse_json(text) if json_mode else text), model
                     except urllib.error.HTTPError as e:
-                        why[model] = f"HTTP {e.code} {_redact(_body(e), self._keys(model))}"
-                        if e.code == 429:
+                        raw = _body(e)
+                        why[model] = f"HTTP {e.code} {_redact(raw, self._keys(model))}"
+                        if e.code == 429 and "PerDay" in raw:
+                            # D-291: جسمُ 429 يُقرأ (درسُ مصنع المتفائل): الحدُّ اليوميُّ وحده يُميت (المفتاح، النموذج)،
+                            #   وما سواه حدٌّ دقيقيٌّ = استراحةٌ لا نفاد.
+                            self.dead.add((i, model))
+                        elif e.code == 429:
                             throttled = True
                             self.throttled[(i, model)] = self.throttled.get((i, model), 0) + 1
                             time.sleep(THROTTLE_SLEEP)      # إلى المفتاح التالي، لا موت
