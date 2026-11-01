@@ -200,6 +200,7 @@ claim:092f78b8cb774321
 claim:0936ab93c70c0853
 claim:0961841bdcbca2ed
 claim:0993c9db65984dbd
+claim:099f04067a0bda87
 claim:09a0c56bc6de1995
 claim:09a346e67a9cba97
 claim:09ad81c3b6863e08
@@ -872,6 +873,7 @@ claim:2abf051c1f5274e1
 claim:2ac06b84a08a9619
 claim:2acd672222de0f19
 claim:2ae9bec91c2ef184
+claim:2af5b2b389794eeb
 claim:2afa489fa7b1c0e7
 claim:2b05fc41d8ec8133
 claim:2b0daa908745ce57
@@ -1043,6 +1045,7 @@ claim:3293bc43f13246e9
 claim:32a1f56a48bfdec0
 claim:32a6d3e819e1d88e
 claim:32af363d7885b7fe
+claim:32b2001144afb9ee
 claim:32c5424d0aaa066e
 claim:32c71ef0b3721cf2
 claim:32ccf1e6038971a7
@@ -1742,6 +1745,7 @@ claim:52cd9094991ef4ed
 claim:52cebd24e8f30295
 claim:52d7251590d31e3c
 claim:52e646685107702d
+claim:52f31ae3ace4fb57
 claim:530c4226556e9b68
 claim:530e6b296a5b7939
 claim:531773a71a44cc3e
@@ -2260,6 +2264,7 @@ claim:6b78a13257885cee
 claim:6b824fb934aa6561
 claim:6ba93ebed8844125
 claim:6bab76619321d9c3
+claim:6bb9b4fc6311c32d
 claim:6bca10fa683a41e6
 claim:6bce17a03afba72c
 claim:6bce483784397d9d
@@ -2691,6 +2696,7 @@ claim:7f93f356d4848a25
 claim:7f9be447d1ea2971
 claim:7fa136748baf0832
 claim:7fd7a8f7830303dc
+claim:7fefdec3cd17087c
 claim:8008ff780206ae1f
 claim:801790feaf143726
 claim:8043b799f7f517a8
@@ -2818,6 +2824,7 @@ claim:859b5376b8b9eb78
 claim:85ae008c86f89356
 claim:85b04eabfd9badf3
 claim:85c1cbaace936a84
+claim:85c6e4fd62e09a68
 claim:85c8dd85912b370c
 claim:85e5c8f2d4baabe9
 claim:85e8e61b6cdbd83f
@@ -3051,6 +3058,7 @@ claim:90b843903e81fea7
 claim:90c4bf11cd45a765
 claim:90c7570c1ffcab8f
 claim:90e1a6d20d9e04b1
+claim:90ed41dfaa0b8705
 claim:90efa7c4e86b9d5d
 claim:90f3ee312e6b3806
 claim:90f46c01a5e498e8
@@ -3113,6 +3121,7 @@ claim:94118fda43e4e7db
 claim:9416b7d51e3fe3c3
 claim:941ea4109eb86d29
 claim:942450baf3af9957
+claim:942c723811c64354
 claim:9446f40d2318153c
 claim:9448364908834ab6
 claim:945e30aa3d37ec12
@@ -3365,6 +3374,7 @@ claim:9fee99cb76920d53
 claim:9ffa875e8f89e9cc
 claim:a00f422ab052f179
 claim:a013b2588640110d
+claim:a0179dea609070ec
 claim:a0240c07e4cba69a
 claim:a025db40bd9346bc
 claim:a0386bea88cfbf80
@@ -5996,6 +6006,7 @@ loc:14d12ada7565a7d4
 loc:14dea06460b5ae7b
 loc:14e2c92f3bfce946
 loc:14ee0a13b7c7d0c6
+loc:14f471d0565d4574
 loc:1538758f6ff718a8
 loc:153ee270c73fc07e
 loc:154f1231dd3a656b
@@ -6397,6 +6408,7 @@ loc:3070dce8e56befd2
 loc:307d2ce6b4274068
 loc:308bad64d774332c
 loc:309f2cdca08846d1
+loc:30ad6e3cbb4a7b7d
 loc:30d564e54505eb99
 loc:30fb765f88555ec7
 loc:310b4e9a6e22747e
@@ -6519,6 +6531,7 @@ loc:38baea7176f9d7e2
 loc:38bb4c9a6ed07f75
 loc:38bbc5155adb0655
 loc:38bdb9e318b15aac
+loc:38d057dcd45f8c1a
 loc:38da2b2a12e8d887
 loc:38dc5020a67cdc08
 loc:38e1da886d4ebf8d
@@ -7617,6 +7630,7 @@ loc:7fa67647302c72fc
 loc:7fb8071b0408b6ce
 loc:7fba97fe4a14c1be
 loc:7fc93743d3a44da5
+loc:7fd8760d577bcf16
 loc:7fd933b7651fb959
 loc:7fdc627b0b7f1a81
 loc:7ff197c01582fe7b
@@ -11419,6 +11433,7 @@ qawl:faraid.b114.khuntha_mushkil_inheritance_rules.other.3
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.other.4
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.shafii
 qawl:faraid.b114.khuntha_mushkil_inheritance_rules.shafii.2
+qawl:faraid.b114.khuntha_mushkil_inheritance_rules.shafii.3
 qawl:faraid.b114.khuntha_urination_outlet_ijma.other
 qawl:faraid.b114.maternal_uncles_blocked_by_maternal_grandfather.hanbali
 qawl:faraid.b114.three_different_maternal_uncles_inheritance.hanbali
@@ -11952,6 +11967,7 @@ qawl:faraid.b194.dafw_miraath_shuraka_hamal.shafii.2
 qawl:faraid.b194.guardian_oath_calculating_minimum_maintenance.other
 qawl:faraid.b194.guardian_oath_calculating_minimum_maintenance.other.2
 qawl:faraid.b194.guardian_resignation_during_life_of_testator.other
+qawl:faraid.b194.miqdar_al_mouqaf_lil_hamal.hanafi
 qawl:faraid.b194.miqdar_al_mouqaf_lil_hamal.hanbali
 qawl:faraid.b194.miqdar_al_mouqaf_lil_hamal.other
 qawl:faraid.b194.miqdar_al_mouqaf_lil_hamal.other.2
@@ -12356,6 +12372,7 @@ qawl:faraid.b292.kharqa_case.other.3
 qawl:faraid.b292.kharqa_case.other.4
 qawl:faraid.b292.kharqa_case.other.5
 qawl:faraid.b292.malik_vs_zaid_special_case.maliki
+qawl:faraid.b292.malik_vs_zaid_special_case.maliki.2
 qawl:faraid.b292.malik_vs_zaid_special_case.other
 qawl:faraid.b292.malik_vs_zaid_special_case.other.2
 qawl:faraid.b292.muaddah_grandfather_siblings.hanbali
@@ -12398,6 +12415,7 @@ qawl:faraid.b295.tawaruth_ahl_al_milal_al_mukhtalifa.shafii
 qawl:faraid.b295.tawaruth_ahl_al_milal_al_mukhtalifa.zahiri
 qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.hanafi
 qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.hanafi.2
+qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.hanafi.3
 qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.maliki
 qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.other
 qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.shafii
