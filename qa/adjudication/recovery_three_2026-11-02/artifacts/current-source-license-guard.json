@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-02T13:05:51.457944+00:00",
+  "scope": "actual entire current ingested corpus graph serialization and SQLite compilation, not full release pack",
+  "checks": {
+    "loc:73f2438abefba6dd": {
+      "graph_excerpt_absent": true,
+      "sqlite_excerpt_absent": true,
+      "source_unverified": true,
+      "shippable_text": false
+    },
+    "loc:a79f83264fba74f2": {
+      "graph_excerpt_absent": true,
+      "sqlite_excerpt_absent": true,
+      "source_unverified": true,
+      "shippable_text": false
+    },
+    "loc:9ea24f9651867525": {
+      "graph_excerpt_absent": true,
+      "sqlite_excerpt_absent": true,
+      "source_unverified": true,
+      "shippable_text": false
+    }
+  }
+}

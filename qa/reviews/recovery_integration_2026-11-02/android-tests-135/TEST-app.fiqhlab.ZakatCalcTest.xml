@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.ZakatCalcTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:23:58.187Z" hostname="93ed27005543" time="0.113">
+  <properties/>
+  <testcase name="threeCurrenciesMixed" classname="app.fiqhlab.ZakatCalcTest" time="0.042"/>
+  <testcase name="stepsSplitPerSinfAndRelevantAwjuh" classname="app.fiqhlab.ZakatCalcTest" time="0.046"/>
+  <testcase name="missingRateIsDeclared" classname="app.fiqhlab.ZakatCalcTest" time="0.002"/>
+  <testcase name="explainKeysAreAllKnown" classname="app.fiqhlab.ZakatCalcTest" time="0.007"/>
+  <testcase name="numbersAreFormattedExactlyThenRounded" classname="app.fiqhlab.ZakatCalcTest" time="0.001"/>
+  <testcase name="unboundIsWithheldOutsideDevBuild" classname="app.fiqhlab.ZakatCalcTest" time="0.001"/>
+  <testcase name="kuwaitiDinarThreeDecimals" classname="app.fiqhlab.ZakatCalcTest" time="0.001"/>
+  <testcase name="numbersAreReadAsPeopleWriteThem" classname="app.fiqhlab.ZakatCalcTest" time="0.0"/>
+  <testcase name="fieldsAreCheckedWithReasons" classname="app.fiqhlab.ZakatCalcTest" time="0.001"/>
+  <testcase name="goldAndCashCombined" classname="app.fiqhlab.ZakatCalcTest" time="0.006"/>
+  <testcase name="gold21KaratInTroyOunces" classname="app.fiqhlab.ZakatCalcTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

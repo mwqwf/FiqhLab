@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.PureLogicTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:22:23.027Z" hostname="93ed27005543" time="0.045">
+  <properties/>
+  <testcase name="الخلاف يجمع بالحكم بترتيب أول ظهور" classname="app.fiqhlab.PureLogicTest" time="0.003"/>
+  <testcase name="سبب الخلاف بلا دعوى متحققة لا يُعرض" classname="app.fiqhlab.PureLogicTest" time="0.001"/>
+  <testcase name="جملة لسنا جهة إفتاء لا تُحذف من مواضعها" classname="app.fiqhlab.PureLogicTest" time="0.008"/>
+  <testcase name="الميسَّر يرى الأنصبة والخلاف لا تفاصيل الحساب" classname="app.fiqhlab.PureLogicTest" time="0.001"/>
+  <testcase name="عزل الاتجاه يحيط النص ولا يغيّره" classname="app.fiqhlab.PureLogicTest" time="0.0"/>
+  <testcase name="الشرح بلغة العرض وحدها ولا يُعرض غير المتحقق" classname="app.fiqhlab.PureLogicTest" time="0.002"/>
+  <testcase name="الميسَّر يرى في التقدير ما يُعطى الآن وما يوقف" classname="app.fiqhlab.PureLogicTest" time="0.001"/>
+  <testcase name="مفتاح المهارة يُفكّ إلى نوعها ومسألتها" classname="app.fiqhlab.PureLogicTest" time="0.0"/>
+  <testcase name="عطف الأسماء بحسب اللغة" classname="app.fiqhlab.PureLogicTest" time="0.0"/>
+  <testcase name="حكم واحد بقيدين مختلفين ليس اتفاقا" classname="app.fiqhlab.PureLogicTest" time="0.002"/>
+  <testcase name="الطالب لا يرى التصحيح ويرى الأصل" classname="app.fiqhlab.PureLogicTest" time="0.0"/>
+  <testcase name="ما لا يُقرأ لا يُخمَّن" classname="app.fiqhlab.PureLogicTest" time="0.002"/>
+  <testcase name="سبب الخلاف المتحقق يُعرض بموضعه" classname="app.fiqhlab.PureLogicTest" time="0.001"/>
+  <testcase name="موضع المقتطف بلا مجلد يعرض صفحته وحدها" classname="app.fiqhlab.PureLogicTest" time="0.0"/>
+  <testcase name="المختبر يتخطى المسألة الموسومة فلا تمرين جوابه اتفاق" classname="app.fiqhlab.PureLogicTest" time="0.005"/>
+  <testcase name="المختبر لا يولد تمرين حكم لمسألة اتحد حكمها واختلف قيدها" classname="app.fiqhlab.PureLogicTest" time="0.007"/>
+  <testcase name="اتفاق كاذب بقيم مختلفة" classname="app.fiqhlab.PureLogicTest" time="0.001"/>
+  <testcase name="مسار الموضع يعرض بلا أقواس مقلوبة أو مبتورة" classname="app.fiqhlab.PureLogicTest" time="0.001"/>
+  <testcase name="الكسر يُقرأ بالأرقام العربية واللاتينية" classname="app.fiqhlab.PureLogicTest" time="0.001"/>
+  <testcase name="المجهول يُسمّى من التركة إن كان واحداً بعددٍ واحد" classname="app.fiqhlab.PureLogicTest" time="0.0"/>
+  <testcase name="المتخصص يرى كل خطوة" classname="app.fiqhlab.PureLogicTest" time="0.0"/>
+  <testcase name="المسألة الموسومة تُعرف بوسمها وحده" classname="app.fiqhlab.PureLogicTest" time="0.001"/>
+  <testcase name="المسألة ذات السبب ترى قائمة المسائل التي تشاركه" classname="app.fiqhlab.PureLogicTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

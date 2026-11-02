@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.FaraidCalcTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:22:05.120Z" hostname="93ed27005543" time="0.208">
+  <properties/>
+  <testcase name="heirsAreCheckedWithReasons" classname="app.fiqhlab.FaraidCalcTest" time="0.017"/>
+  <testcase name="amountFieldsAreChecked" classname="app.fiqhlab.FaraidCalcTest" time="0.004"/>
+  <testcase name="munasakhaShareTextHasItsSectionsInOrder" classname="app.fiqhlab.FaraidCalcTest" time="0.087"/>
+  <testcase name="munasakhaDeclaresWhatItCannotSettleAndComparesTheSchools" classname="app.fiqhlab.FaraidCalcTest" time="0.006"/>
+  <testcase name="bequestToANonInheritingRelativeIsLikeAStranger" classname="app.fiqhlab.FaraidCalcTest" time="0.008"/>
+  <testcase name="munasakhaInputsAreCheckedWithReasons" classname="app.fiqhlab.FaraidCalcTest" time="0.001"/>
+  <testcase name="munasakhaMamuniyyaReportAddsUpTheSamePersons" classname="app.fiqhlab.FaraidCalcTest" time="0.006"/>
+  <testcase name="disagreementWithoutSchoolIsDeclaredAndCompared" classname="app.fiqhlab.FaraidCalcTest" time="0.002"/>
+  <testcase name="awlIsReported" classname="app.fiqhlab.FaraidCalcTest" time="0.001"/>
+  <testcase name="debtsConsumingTheEstateLeaveNoInheritance" classname="app.fiqhlab.FaraidCalcTest" time="0.001"/>
+  <testcase name="numbersAreFormattedPerLanguageWithoutRounding" classname="app.fiqhlab.FaraidCalcTest" time="0.001"/>
+  <testcase name="amountsDebtsAndBequestsAreAccountedExactly" classname="app.fiqhlab.FaraidCalcTest" time="0.003"/>
+  <testcase name="badAmountsAreExplainedNotGuessed" classname="app.fiqhlab.FaraidCalcTest" time="0.001"/>
+  <testcase name="shareTextHasEverySectionAndTheDisclaimers" classname="app.fiqhlab.FaraidCalcTest" time="0.005"/>
+  <testcase name="securedDebtShowsTheOrderAndIsDeclaredWhenItCompetesWithTheFuneral" classname="app.fiqhlab.FaraidCalcTest" time="0.02"/>
+  <testcase name="munasakhaDividesTheMoneyByTheJamiaAndHoldsWhatAwaitsConsent" classname="app.fiqhlab.FaraidCalcTest" time="0.012"/>
+  <testcase name="hamlIsComputedByTaqdirAndHeldShareShown" classname="app.fiqhlab.FaraidCalcTest" time="0.021"/>
+  <testcase name="aDeceasedHeirWithNoShareMeansNoMunasakha" classname="app.fiqhlab.FaraidCalcTest" time="0.005"/>
+  <testcase name="plainReportSharesFromTheSolver" classname="app.fiqhlab.FaraidCalcTest" time="0.001"/>
+  <testcase name="amountsAreReadAsPeopleWriteThem" classname="app.fiqhlab.FaraidCalcTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

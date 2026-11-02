@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.MirathWizardTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:22:20.191Z" hostname="93ed27005543" time="0.163">
+  <properties/>
+  <testcase name="مفاتيح الأسئلة والأسباب بلغتين" classname="app.fiqhlab.MirathWizardTest" time="0.055"/>
+  <testcase name="الخطوات أربع بترتيبها ولا تجاوز بخطأ" classname="app.fiqhlab.MirathWizardTest" time="0.009"/>
+  <testcase name="كل الورثة ممنوعون فلا ورثة" classname="app.fiqhlab.MirathWizardTest" time="0.005"/>
+  <testcase name="الشاشة لا تقطع نصا ولا تحسب إلا من التأكيد" classname="app.fiqhlab.MirathWizardTest" time="0.016"/>
+  <testcase name="الوصف يسأل ثم يملأ النموذج ولا يحسب" classname="app.fiqhlab.MirathWizardTest" time="0.034"/>
+  <testcase name="بلا موانع النتيجة هي تقرير الحاسبة والمصفوفة من solveAll" classname="app.fiqhlab.MirathWizardTest" time="0.027"/>
+  <testcase name="لا حساب قبل التأكيد" classname="app.fiqhlab.MirathWizardTest" time="0.003"/>
+  <testcase name="أخطاء الموانع بأعيانها" classname="app.fiqhlab.MirathWizardTest" time="0.002"/>
+  <testcase name="القاتل عمدا يحذف ويقسم على الباقين" classname="app.fiqhlab.MirathWizardTest" time="0.002"/>
+  <testcase name="الوصية بكسر من المال تقال ولا تحسب مبلغا" classname="app.fiqhlab.MirathWizardTest" time="0.002"/>
+  <testcase name="القاتل خطأ يحسم بالمذهب ويعلن عند المالكية" classname="app.fiqhlab.MirathWizardTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

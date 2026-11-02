@@ -56,6 +56,12 @@ def items(pack: str, include_disputed: bool = False, base: Path | None = None) -
     c = shippable_corpus(pack, d)  # الباب ومعه claims/common، ثم ما يُسقطه البناء
     if c.errors:
         raise SystemExit("✗ مدوّنة معطوبة، لا تُدقَّق قبل إصلاحها:\n" + "\n".join(c.errors[:10]))
+    return items_from_corpus(pack, c, include_disputed)
+
+
+def items_from_corpus(pack: str, c, include_disputed: bool = False) -> list[dict]:
+    """بنود العرض من المدوّنة الحالية نفسها؛ لا لقطة دليل بديلة."""
+    from .pack import shippable_claims
     out = []
     # ‏`--include-disputed` يضمّ المختلف فيه لا **المتقاعد**: دعوى رُفضت لا تدخل مقام الدقّة
     allowed = ("active", "disputed") if include_disputed else ("active",)
@@ -226,7 +232,7 @@ def _recheck_ok(row: dict) -> bool:
                     for x in rounds))
 
 
-def census_status(pack: str, ids, out: Path | None = None) -> dict:
+def census_status(pack: str, ids, out: Path | None = None, corpus=None, store: Path | None = None) -> dict:
     """تقدّمُ التعداد على دعاوى اليوم `ids` — ومنه حكمُ البوّابة (`complete`).
 
     `trusted`: حكمٌ من دفعةٍ موثوقة (تعدادٍ أو ورقةٍ سابقة) · `wrong`/`unclear`: منها · `judged`: له حكمٌ
@@ -238,12 +244,26 @@ def census_status(pack: str, ids, out: Path | None = None) -> dict:
            "correct": 0, "wrong": 0, "unclear": 0, "unjudged": len(ids), "open_batches": 0,
            "missed_batches": 0, "withdrawn": 0, "withdrawn_wrong": 0, "complete": False,
            "wrong_claims": [], "first_unjudged": "", "text_evidence": 0}
+    from .census_extension import load_extensions, manifest_path
+    has_extensions = (manifest_path(pack, path.parent).exists() or manifest_path(pack, path.parent).is_symlink())
     if not path.exists():
+        if has_extensions:
+            res["extension_errors"] = ["امتداد بلا دفتر تعداد أصلي"]
         return res
     head, rows = read_sheet(path)
     if head.get("kind") != "census":
         res["exists"] = False
+        if has_extensions:
+            res["extension_errors"] = ["دفتر الامتداد الأصلي ليس تعدادًا"]
         return res
+    if (manifest_path(pack, path.parent).exists() or manifest_path(pack, path.parent).is_symlink()):
+        try:
+            extra, evidence = load_extensions(pack, ids, path.parent, path, head, rows, corpus, store)
+            rows = rows + extra
+            res["extensions"] = evidence
+        except (ValueError, OSError, KeyError, TypeError, IndexError) as exc:
+            res["extension_errors"] = [str(exc)]
+            return res
     groups: dict[str, list[dict]] = {}
     for r in rows:
         if r.get("batch") and r.get("batch_state") in ("trusted", "untrusted", "open"):
@@ -252,7 +272,7 @@ def census_status(pack: str, ids, out: Path | None = None) -> dict:
     res["open_batches"] = sum(1 for ms in groups.values() if any(m.get("batch_state") == "open" for m in ms))
     res["missed_batches"] = sum(1 for ms in groups.values()
                                 if any(m.get("_forge") and m.get("verdict") in ("correct", "unclear") for m in ms))
-    real = {r["claim"]: r for r in rows if not r.get("_forge")}
+    real = {r["claim"]: r for r in rows if not r.get("_forge") and not r.get("_support")}
     unjudged = []
     for cid in sorted(ids):
         r = real.get(cid)

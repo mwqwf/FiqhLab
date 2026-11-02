@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.ScreenshotTest" tests="39" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:22:23.107Z" hostname="93ed27005543" time="80.104">
+  <properties/>
+  <testcase name="levelMap" classname="app.fiqhlab.ScreenshotTest" time="1.333"/>
+  <testcase name="searchResults" classname="app.fiqhlab.ScreenshotTest" time="1.516"/>
+  <testcase name="mirathWaratha" classname="app.fiqhlab.ScreenshotTest" time="2.917"/>
+  <testcase name="faraidHeirs" classname="app.fiqhlab.ScreenshotTest" time="2.24"/>
+  <testcase name="browse" classname="app.fiqhlab.ScreenshotTest" time="2.754"/>
+  <testcase name="masala" classname="app.fiqhlab.ScreenshotTest" time="1.016"/>
+  <testcase name="faraidReportDaynBilAyn" classname="app.fiqhlab.ScreenshotTest" time="1.441"/>
+  <testcase name="mirathResultPro" classname="app.fiqhlab.ScreenshotTest" time="2.216"/>
+  <testcase name="reference" classname="app.fiqhlab.ScreenshotTest" time="0.712"/>
+  <testcase name="masalaDalil" classname="app.fiqhlab.ScreenshotTest" time="1.512"/>
+  <testcase name="babMatrix" classname="app.fiqhlab.ScreenshotTest" time="0.936"/>
+  <testcase name="masalaSabab" classname="app.fiqhlab.ScreenshotTest" time="1.467"/>
+  <testcase name="masalaExplain" classname="app.fiqhlab.ScreenshotTest" time="3.332"/>
+  <testcase name="mirathWasf" classname="app.fiqhlab.ScreenshotTest" time="2.019"/>
+  <testcase name="faraidCalcMunasakha" classname="app.fiqhlab.ScreenshotTest" time="5.172"/>
+  <testcase name="lab" classname="app.fiqhlab.ScreenshotTest" time="0.868"/>
+  <testcase name="dark" classname="app.fiqhlab.ScreenshotTest" time="1.611"/>
+  <testcase name="onboarding" classname="app.fiqhlab.ScreenshotTest" time="0.932"/>
+  <testcase name="masalaLenses" classname="app.fiqhlab.ScreenshotTest" time="2.241"/>
+  <testcase name="masalaUnformulated" classname="app.fiqhlab.ScreenshotTest" time="2.363"/>
+  <testcase name="faraidCalcErrors" classname="app.fiqhlab.ScreenshotTest" time="2.913"/>
+  <testcase name="faraidCalcFilled" classname="app.fiqhlab.ScreenshotTest" time="4.699"/>
+  <testcase name="faraidReportMunasakha" classname="app.fiqhlab.ScreenshotTest" time="4.845"/>
+  <testcase name="faraidReportHaml" classname="app.fiqhlab.ScreenshotTest" time="2.309"/>
+  <testcase name="zakatReportNaqis" classname="app.fiqhlab.ScreenshotTest" time="1.847"/>
+  <testcase name="mirathResultFree" classname="app.fiqhlab.ScreenshotTest" time="3.769"/>
+  <testcase name="faraidCalcEmpty" classname="app.fiqhlab.ScreenshotTest" time="1.886"/>
+  <testcase name="faraidHeirsArhamEntered" classname="app.fiqhlab.ScreenshotTest" time="1.326"/>
+  <testcase name="faraidReportAmount" classname="app.fiqhlab.ScreenshotTest" time="1.604"/>
+  <testcase name="appShell" classname="app.fiqhlab.ScreenshotTest" time="1.113"/>
+  <testcase name="faraidReportKhilaf" classname="app.fiqhlab.ScreenshotTest" time="0.501"/>
+  <testcase name="settings" classname="app.fiqhlab.ScreenshotTest" time="0.882"/>
+  <testcase name="zakatCalcFilled" classname="app.fiqhlab.ScreenshotTest" time="6.31"/>
+  <testcase name="faraidReportPlain" classname="app.fiqhlab.ScreenshotTest" time="1.188"/>
+  <testcase name="zakatReport" classname="app.fiqhlab.ScreenshotTest" time="2.643"/>
+  <testcase name="zakatCalcKhilaf" classname="app.fiqhlab.ScreenshotTest" time="0.739"/>
+  <testcase name="mirathMawani" classname="app.fiqhlab.ScreenshotTest" time="1.037"/>
+  <testcase name="mirathTaakid" classname="app.fiqhlab.ScreenshotTest" time="1.18"/>
+  <testcase name="zakatCalcEmpty" classname="app.fiqhlab.ScreenshotTest" time="0.688"/>
+  <system-out><![CDATA[Roborazzi: level_map_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: level_map_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: search_results_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: search_results_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: mirath_waratha_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4767600, width=822, height=5800) changed:false
+Roborazzi: mirath_waratha_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4767600, width=822, height=5800) changed:false
+Roborazzi: faraid_heirs_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3288000, width=822, height=4000) changed:false
+Roborazzi: faraid_heirs_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3288000, width=822, height=4000) changed:false
+Roborazzi: browse_bab_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2301600, width=822, height=2800) changed:false
+Roborazzi: browse_kitab_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2301600, width=822, height=2800) changed:false
+Roborazzi: browse_masail_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2301600, width=822, height=2800) changed:false
+Roborazzi: browse_bab_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2301600, width=822, height=2800) changed:false
+Roborazzi: browse_kitab_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2301600, width=822, height=2800) changed:false
+Roborazzi: browse_masail_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2301600, width=822, height=2800) changed:false
+Roborazzi: masala_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: masala_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: faraid_report_dayn_bil_ayn_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2630400, width=822, height=3200) changed:false
+Roborazzi: faraid_report_dayn_bil_ayn_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2630400, width=822, height=3200) changed:false
+Roborazzi: mirath_result_pro_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4767600, width=822, height=5800) changed:false
+Roborazzi: mirath_result_pro_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4767600, width=822, height=5800) changed:false
+Roborazzi: reference_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: reference_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: masala_dalil_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3288000, width=822, height=4000) changed:false
+Roborazzi: masala_dalil_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3288000, width=822, height=4000) changed:false
+Roborazzi: bab_matrix_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2301600, width=822, height=2800) changed:false
+Roborazzi: bab_matrix_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2301600, width=822, height=2800) changed:false
+Roborazzi: masala_sabab_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3288000, width=822, height=4000) changed:false
+Roborazzi: masala_sabab_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3288000, width=822, height=4000) changed:false
+Roborazzi: masala_explain_simple_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4274400, width=822, height=5200) changed:false
+Roborazzi: masala_explain_expert_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4274400, width=822, height=5200) changed:false
+Roborazzi: masala_explain_simple_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4274400, width=822, height=5200) changed:false
+Roborazzi: masala_explain_expert_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4274400, width=822, height=5200) changed:false
+Roborazzi: mirath_wasf_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2466000, width=822, height=3000) changed:false
+Roborazzi: mirath_wasf_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2466000, width=822, height=3000) changed:false
+Roborazzi: faraid_calc_munasakha_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=7809000, width=822, height=9500) changed:false
+Roborazzi: faraid_calc_munasakha_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=7809000, width=822, height=9500) changed:false
+Roborazzi: lab_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: lab_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: onboarding_dark_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: masala_dark_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: settings_dark_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: onboarding_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: onboarding_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: masala_lens_simple.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: masala_lens_student.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: masala_lens_advanced.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: masala_lens_expert.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: masala_unformulated_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: masala_unformulated_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: faraid_calc_errors_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=5425200, width=822, height=6600) changed:false
+Roborazzi: faraid_calc_filled_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=6411600, width=822, height=7800) changed:false
+Roborazzi: faraid_calc_filled_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=6411600, width=822, height=7800) changed:false
+Roborazzi: faraid_report_munasakha_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=5014200, width=822, height=6100) changed:false
+Roborazzi: faraid_report_munasakha_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=5014200, width=822, height=6100) changed:false
+Roborazzi: faraid_report_haml_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2466000, width=822, height=3000) changed:false
+Roborazzi: zakat_report_naqis_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1479600, width=822, height=1800) changed:false
+Roborazzi: mirath_result_free_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3616800, width=822, height=4400) changed:false
+Roborazzi: mirath_result_free_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3616800, width=822, height=4400) changed:false
+Roborazzi: faraid_calc_empty_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4767600, width=822, height=5800) changed:false
+Roborazzi: faraid_heirs_arham_entered_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2301600, width=822, height=2800) changed:false
+Roborazzi: faraid_report_amount_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3123600, width=822, height=3800) changed:false
+Roborazzi: faraid_report_amount_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3123600, width=822, height=3800) changed:false
+Roborazzi: app_shell_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: app_shell_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: faraid_report_khilaf_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1972800, width=822, height=2400) changed:false
+Roborazzi: settings_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: settings_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1464804, width=822, height=1782) changed:false
+Roborazzi: zakat_calc_filled_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=8220000, width=822, height=10000) changed:false
+Roborazzi: zakat_calc_filled_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=8220000, width=822, height=10000) changed:false
+Roborazzi: faraid_report_plain_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2137200, width=822, height=2600) changed:false
+Roborazzi: zakat_report_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4438800, width=822, height=5400) changed:false
+Roborazzi: zakat_report_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4438800, width=822, height=5400) changed:false
+Roborazzi: zakat_calc_khilaf_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3041400, width=822, height=3700) changed:false
+Roborazzi: mirath_mawani_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2466000, width=822, height=3000) changed:false
+Roborazzi: mirath_mawani_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2466000, width=822, height=3000) changed:false
+Roborazzi: mirath_taakid_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2137200, width=822, height=2600) changed:false
+Roborazzi: mirath_taakid_en.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2137200, width=822, height=2600) changed:false
+Roborazzi: zakat_calc_empty_ar.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2219400, width=822, height=2700) changed:false
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

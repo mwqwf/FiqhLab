@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.BrowseContextTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:22:04.818Z" hostname="93ed27005543" time="0.291">
+  <properties/>
+  <testcase name="المسألةُ والقولُ والمتغيّرُ تُردّ إلى مسألةٍ واحدة، والمصطلحُ لا" classname="app.fiqhlab.BrowseContextTest" time="0.141"/>
+  <testcase name="البحثُ يجد المسألةَ من سؤالها ومن اسم متغيّرها ومن المصطلح بلغتيه" classname="app.fiqhlab.BrowseContextTest" time="0.052"/>
+  <testcase name="عناوينُ التصفّح من نصوص الحزمة ومقاطع المسار، لا من المعرّفات" classname="app.fiqhlab.BrowseContextTest" time="0.063"/>
+  <testcase name="سياقُ النتيجة اسمُ الباب ثمّ الموضعُ الرئيس بلغة العرض" classname="app.fiqhlab.BrowseContextTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,35 @@
+{
+  "engine": {
+    "tests": 100,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp_first": "2026-11-02T13:54:12.278Z",
+    "timestamp_last": "2026-11-02T13:54:30.162Z"
+  },
+  "plugins/faraid": {
+    "tests": 206,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp_first": "2026-11-02T13:55:16.275Z",
+    "timestamp_last": "2026-11-02T13:55:48.905Z"
+  },
+  "plugins/zakat": {
+    "tests": 66,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp_first": "2026-11-02T13:54:50.745Z",
+    "timestamp_last": "2026-11-02T13:54:57.878Z"
+  },
+  "inputs": {
+    "checked": 565,
+    "changed": []
+  },
+  "gradle": {
+    "rerun_tasks": true,
+    "executed": 12,
+    "success": true
+  }
+}

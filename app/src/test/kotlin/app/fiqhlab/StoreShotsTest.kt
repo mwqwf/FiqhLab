@@ -21,6 +21,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import app.fiqhlab.engine.PackLoader
+import app.fiqhlab.engine.Answer
+import app.fiqhlab.engine.Exercise
+import app.fiqhlab.engine.Grader
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -48,6 +51,54 @@ import javax.imageio.ImageIO
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
 class StoreShotsTest {
+
+    // العينة المرجعية موجودة في الحزمة الحية؛ البذرة وحدها لا تثبتها إذا تغير عدد المسائل.
+    private val labCaseId = "masala:sawm.b211siyam.jima_nasi_qada_kaffara"
+
+    private fun fixedLabSession(data: Loaded, ui: UiState): List<Exercise> {
+        assertEquals("عينة اللقطة غابت من الحزمة", "Masala", data.graph.entityType(labCaseId))
+        assertEquals("عينة اللقطة غير نشطة", "active", data.graph.require(labCaseId)["status"])
+        assertTrue("عينة اللقطة بلا جدول حنفي", data.graph.table(labCaseId, "hanafi") != null)
+        return buildSession(data, ui, labCaseId, targeted = false, seed = 7).also { session ->
+            assertTrue("عينة اللقطة لا تنتج تمرينًا حقيقيًا", session.isNotEmpty())
+            assertTrue("جلسة العينة تسربت إلى مسألة أخرى", session.all { it.masalaId == labCaseId })
+            assertEquals("نطاق العينة تغير", "hanafi", session.first().scope)
+        }
+    }
+
+    @Test
+    fun thePinnedLabShotUsesALiveExerciseFromTheShippedPack() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val data = shippedData(ctx)
+        val ui = UiState(Prefs(ctx)).also { it.plan = app.fiqhlab.engine.Plan.FREE; it.madhhab = "hanafi" }
+        val session = fixedLabSession(data, ui)
+        val first = session.first()
+        assertTrue("جواب العينة الصحيح لا يصححه المصحح", Grader(data.graph, data.ev).grade(first, first.correct).correct)
+        println("عينة المختبر: عدد التمارين=${session.size} · المسألة=${first.masalaId} · النطاق=${first.scope} · النوع=${first.kind} · الوقائع=${first.facts} · الخيارات=${first.options} · الجواب=${first.correct}")
+    }
+
+    @Test
+    fun theGeneralSessionRemainsDeterministicAndSolvable() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val data = shippedData(ctx)
+        val ui = UiState(Prefs(ctx)).also { it.plan = app.fiqhlab.engine.Plan.FREE; it.madhhab = null }
+        val session = buildSession(data, ui, null, targeted = false, seed = 7)
+        assertEquals("البيانات والبذرة نفسهما يجب أن تنتجا الجلسة نفسها", session,
+            buildSession(data, ui, null, targeted = false, seed = 7))
+        assertTrue("الجلسة العامة فارغة أو تجاوزت حدها", session.isNotEmpty() && session.size <= 5)
+        val grader = Grader(data.graph, data.ev)
+        for (ex in session) {
+            assertTrue("تمرين بلا مسألة مشحونة", ex.masalaId != null && data.graph[ex.masalaId!!] != null)
+            assertTrue("تمرين بلا مهارة", ex.skill.isNotBlank())
+            assertTrue("الجواب الصحيح لا يقبله المصحح", grader.grade(ex, ex.correct).correct)
+            val refs = ex.options.map { it.ref }.toSet()
+            when (val answer = ex.correct) {
+                is Answer.Choice -> assertTrue("الجواب ليس من الخيارات", answer.refs.isNotEmpty() && refs.containsAll(answer.refs))
+                is Answer.Order -> assertTrue("ترتيب فارغ", answer.refs.isNotEmpty())
+                is Answer.Steps -> assertTrue("خطوات فارغة", answer.steps.isNotEmpty())
+            }
+        }
+    }
 
     private val root = File(System.getProperty("user.dir")!!).parentFile!!
     // العربيةُ للغة المتجر الافتراضية، والإنجليزيةُ لصفحة en-US — من الحزمة المشحونة نفسِها
@@ -90,13 +141,16 @@ class StoreShotsTest {
     }
 
     @Composable
-    private fun Screen(lang: String, pro: Boolean, body: @Composable (Loaded, UiState) -> Unit) {
+    private fun Screen(lang: String, pro: Boolean, madhhab: String?, body: @Composable (Loaded, UiState) -> Unit) {
         val ctx = LocalContext.current.localized(lang)
         val data = shippedData(ctx)
         // ⛔ تدقيق Play (الملاحظتان 66 و17): اللقطاتُ بالخطة المجانية كما يراها مَن نزّل التطبيق،
         // ولا تُلتقط بالاشتراك إلا لقطةُ ميزةٍ مدفوعة، وعليها وسمٌ ظاهرٌ داخل الصورة (`pro_only`).
         val plan = if (pro) app.fiqhlab.engine.Plan.PRO else app.fiqhlab.engine.Plan.FREE
-        val ui = UiState(Prefs(ctx)).also { it.lang = lang; it.plan = plan }
+        val ui = UiState(Prefs(ctx)).also {
+            it.lang = lang; it.plan = plan
+            if (madhhab != null) it.madhhab = madhhab
+        }
         CompositionLocalProvider(
             LocalContext provides ctx,
             LocalResources provides ctx.resources,
@@ -120,11 +174,11 @@ class StoreShotsTest {
     }
 
     private fun shot(
-        lang: String, n: Int, name: String, pro: Boolean = false,
+        lang: String, n: Int, name: String, pro: Boolean = false, madhhab: String? = null,
         body: @Composable (Loaded, UiState) -> Unit,
     ): File {
         val f = File(dir(lang), "%02d-%s.png".format(n, name))
-        captureRoboImage(f.path) { Screen(lang, pro, body) }
+        captureRoboImage(f.path) { Screen(lang, pro, madhhab, body) }
         return f.also(::opaque)
     }
 
@@ -145,10 +199,52 @@ class StoreShotsTest {
      * تمارينُ من جلسات المختبر على الحزمة المشحونة، يصحّحها `Grader` ويحدّثها `LearnerModel` كما في
      * التطبيق — صوابٌ في ثلثيها وخطأٌ في ثلثها — لا أرقامٌ مكتوبةٌ باليد.
      */
+    private val mapCaseIds = listOf(
+        "masala:faraid.b10.fard_albint_alalwahida",
+        "masala:hajj.b257hajj.hajj_niyaba_when_unable",
+        "masala:salah.b100.praying_at_midday_jumuah",
+        labCaseId,
+        "masala:zakat.b225zakat.zakat_dhimmi_taghlib",
+    )
+
+    private fun mapExercises(d: Loaded, u: UiState): List<Exercise> = mapCaseIds.flatMap { id ->
+        assertEquals("عينة الخريطة غابت أو تعطلت: $id", "active", d.graph.require(id)["status"])
+        buildSession(d, u, id, false, seed = 7).also {
+            assertTrue("عينة الخريطة بلا تمرين: $id", it.isNotEmpty())
+            assertTrue(it.all { ex -> ex.masalaId == id })
+        }
+    }
+
+    @Test
+    fun theMapFixtureUsesLiveCasesAndShowsSuccessAndMistakes() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val d = shippedData(ctx)
+        val u = UiState(Prefs(ctx)).also { it.plan = app.fiqhlab.engine.Plan.PRO; it.madhhab = null }
+        val exercises = mapExercises(d, u)
+        assertEquals(mapCaseIds.toSet(), exercises.map { it.masalaId }.toSet())
+        val grader = Grader(d.graph, d.ev)
+        assertTrue(exercises.all { grader.grade(it, it.correct).correct })
+        practised(d, u)
+        val states = u.prefs.learner().values
+        assertTrue("الخريطة لا تعرض نجاحًا", states.any { it.mastery > 0.0 })
+        assertTrue("الخريطة لا تعرض أخطاء", states.any { it.errors.isNotEmpty() })
+        for (id in mapCaseIds) assertTrue("مسألة لا تظهر في الخريطة", states.any { it.skill.endsWith("@$id") })
+        assertTrue(states.all { it.mastery in 0.0..1.0 })
+        val expected = mapOf("bab:faraid" to 0.3, "bab:hajj" to 0.2,
+            "bab:salah" to 0.3, "bab:sawm" to 0.2, "bab:zakat" to 0.2)
+        for ((bab, mastery) in expected) {
+            val ids = d.masailOf(bab).map { it["id"] as String }.toSet()
+            val mine = states.filter { st -> ids.any { st.skill.endsWith("@$it") } }
+            assertTrue("باب بلا مهارات في العينة: $bab", mine.isNotEmpty())
+            assertEquals("نسبة الخريطة لا تطابق الإجابات: $bab", mastery, mine.map { it.mastery }.average(), 0.000001)
+        }
+        println("حالات خريطة العينة: " + states.joinToString { "${it.skill}:${it.mastery}:${it.errors}" })
+    }
+
     private fun practised(d: Loaded, u: UiState) {
         val grader = app.fiqhlab.engine.Grader(d.graph, d.ev)
         val states = u.prefs.learner()
-        (1..4).flatMap { buildSession(d, u, null, false, seed = it) }.forEachIndexed { i, ex ->
+        mapExercises(d, u).forEachIndexed { i, ex ->
             val right = ex.correct
             val given = when {
                 i % 3 != 2 -> right
@@ -183,9 +279,14 @@ class StoreShotsTest {
         val files = listOf(
             shot(lang, 1, "reference") { d, u -> ReferenceTab(d, u) {} },
             shot(lang, 2, "masala") { d, u ->
-                MasalaScreen(d, u, d.masailOf(d.babs.first()["id"] as String).first()["id"] as String, {}, {})
+                val id = "masala:faraid.b10.fard_albint_alalwahida"
+                assertEquals("عينة تفاصيل المسألة غير نشطة", "active", d.graph.require(id)["status"])
+                MasalaScreen(d, u, id, {}, {})
             },
-            shot(lang, 3, "lab") { d, u -> LabScreen(d, u, null, false, {}, {}, seed = 7) },
+            shot(lang, 3, "lab", madhhab = "hanafi") { d, u ->
+                fixedLabSession(d, u)
+                LabScreen(d, u, labCaseId, false, {}, {}, seed = 7)
+            },
             shot(lang, 4, "level-map", pro = true) { d, u -> practised(d, u); LevelMap(d, u) {} },
             shot(lang, 5, "settings") { d, u -> SettingsTab(d, u) {} },
             shot(lang, 6, "onboarding") { d, u -> Onboarding(d, u) },

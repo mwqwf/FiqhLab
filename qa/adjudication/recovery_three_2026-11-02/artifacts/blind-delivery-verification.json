@@ -1,0 +1,22 @@
+{
+  "checked_at_utc": "2026-11-02T12:47:42.695132+00:00",
+  "items": 23,
+  "real": 3,
+  "forged": 20,
+  "uniform_fields_and_nonempty_sides": true,
+  "all_pair_payloads_unique": true,
+  "blind_sha256": {
+    "asl-p360-scale1600.png": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8",
+    "mubdi-probe-243.png": "e77c9877aff4dd1e744d3f44f011496c1552cb7c391a61c2b8af3c7c55fda49e",
+    "README.txt": "83d798d4ca50dfcae440fc9a5001e2b2dba0ba4b5bfef0889056806b3e8b0f98",
+    "tamhid2-context-054.png": "1b9721c4095a15056bd0de6b2768c72faced360a7d483ae22c018ac19a26754c",
+    "tamhid2-probe56.png": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956",
+    "asl-context-361.png": "8584836bc7795bfeafc1fcde7a1e66ab03d37ed485db9195587673b119bfcfe9",
+    "tamhid2-context-055.png": "0c0ac87bdc02d55aa6996db967f873b895bcfe5ef9f35b87d1f27dbc98fbc6bf",
+    "asl-context-363.png": "a64ee80087e98d771770301270eb125e15678479e6adb9d0c2a409b0857a7072",
+    "asl-context-362.png": "f00c4d305508a4961f8dc2450a8d8583c7cb8ea219bab1542324d1142a12c86d",
+    "batch_01.json": "a97ecd37c9b94ee50caa86b8ddbcbf040f34baeb547ccda29be74f21c8dd9603",
+    "source-context.json": "554ddd2a1fb43460c4c40e751d3064e84e170ca69cf92787380c55c8d975abfd"
+  },
+  "no_verdicts_created": true
+}

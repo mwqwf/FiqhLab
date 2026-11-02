@@ -1,0 +1,20 @@
+{
+  "new": [
+    "claim:0ee804e927cde9a8",
+    "claim:5faf02dec8645eee",
+    "claim:bcfca4a3636720c4",
+    "loc:73f2438abefba6dd",
+    "loc:9ea24f9651867525",
+    "loc:a79f83264fba74f2",
+    "src:al-asl-al-shaybani",
+    "src:al-mubdi",
+    "src:al-tamhid-ibn-abd-al-barr"
+  ],
+  "removed": [],
+  "changed": [
+    "qawl:faraid.b206.estate_division_with_missing_heir.hanafi",
+    "qawl:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz.hanbali",
+    "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanafi"
+  ],
+  "d312_sha256": "412e4cf1aa86f84f52f59d005c15a9eba6218bb72d0cd5dba2134774781d96a8"
+}

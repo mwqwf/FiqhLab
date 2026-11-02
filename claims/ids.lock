@@ -341,6 +341,7 @@ claim:0ecb531093051273
 claim:0ed6e4ab4ea0364b
 claim:0ede26336ea3005f
 claim:0ee5e4a9aab1d2a7
+claim:0ee804e927cde9a8
 claim:0ef868339b31845d
 claim:0efa1b0db8b1f3f6
 claim:0f03fef9c6a06ea0
@@ -2171,6 +2172,7 @@ claim:5f6a3533b05632fd
 claim:5f6bf20b147b4de1
 claim:5f6fe286fd0c314e
 claim:5fad5ffd1b08d8ee
+claim:5faf02dec8645eee
 claim:5faffc35ad93eeb7
 claim:5fb01a80396de16a
 claim:5fc596a0a9b2df8a
@@ -4323,6 +4325,7 @@ claim:bcdc1125ef03d051
 claim:bcddc8a0076ad0bd
 claim:bce027f5ccafddb9
 claim:bce4a1f9171fbf6c
+claim:bcfca4a3636720c4
 claim:bd0676cf64a30d01
 claim:bd144c0042b6528d
 claim:bd1f158f2e5fc66b
@@ -7920,6 +7923,7 @@ loc:73cf033ed3a45df9
 loc:73daa2497a9fbef9
 loc:73e1a1bd04ea42b2
 loc:73e9acce592eaeb9
+loc:73f2438abefba6dd
 loc:73f5d21572d84d78
 loc:740dff56edcac6eb
 loc:741984eb6be19dc5
@@ -8624,6 +8628,7 @@ loc:9e8506f8ba161e85
 loc:9e9076e3341ce6d4
 loc:9e9cb714c29a4f0d
 loc:9ea01a99b96357fb
+loc:9ea24f9651867525
 loc:9eb56186482a4a0a
 loc:9f033c48b5898fd6
 loc:9f1a166fb377daf8
@@ -8763,6 +8768,7 @@ loc:a76c1596081fed52
 loc:a77cb5bc31b52148
 loc:a780b8678cf7fadc
 loc:a785c2357df1ca1a
+loc:a79f83264fba74f2
 loc:a7cc04a896f305cb
 loc:a7d1d8ae5bb60733
 loc:a7d903b418f255c7
@@ -16925,18 +16931,21 @@ sabab:zakat.b251zakat.mualafatu_qulubuhum_share
 sabab:zakat.b253fitr.zakat_fitr_disbelieving_slave
 sabab:zakat.b255fitr.jins_zakat_fitr
 sabab:zakat.b255fitr.zakat_fitr_abeed_tijara
+src:al-asl-al-shaybani
 src:al-dhakhira
 src:al-hawi-al-kabir
 src:al-ikhtiyarat-al-fiqhiyya
 src:al-insaf
 src:al-istidhkar
 src:al-kharshi
+src:al-mubdi
 src:al-mughni
 src:al-mughni-supp
 src:al-muhadhdhab
 src:al-muhalla
 src:al-sharh-al-kabir
 src:al-sunan-al-kubra
+src:al-tamhid-ibn-abd-al-barr
 src:bidayat-al-mujtahid
 src:fath-al-bari
 src:hashiyat-al-adawi

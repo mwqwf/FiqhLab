@@ -1,0 +1,24 @@
+{
+  "created_at_utc": "2026-11-02T12:42:45.680399+00:00",
+  "classification": "new transcription of measured author spans, NOT recovered original full store",
+  "source_id": "src:al-asl-al-shaybani",
+  "license": "unverified",
+  "shippable_text": false,
+  "pages_transcribed_spans": [
+    360,
+    361
+  ],
+  "context_images_provided": [
+    360,
+    361,
+    362,
+    363
+  ],
+  "footnotes_excluded": true,
+  "pdf_sha256": "5a0050aef63f8ca3dff30ab1852020a993ffb1012a118309311c8542e4e5726b",
+  "store_sha256": "e0c2fd326e8b52d6483191a901b84dd29861562756c1f3f1c5841ce576b6eb2c",
+  "historical_store_sha256_not_matched": "eb6422c748c0194e8d7ace4786b32b731fe5244d0231ca723b036360c6e70822",
+  "original_witness_excerpt_locus_matches": true,
+  "original_census_case_matches": true,
+  "new_committee_required_because_original_arbitration_keys_missing": true
+}

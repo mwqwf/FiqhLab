@@ -1,0 +1,52 @@
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmps3h6zdp5/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmpu2fu8y_e/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8 — ✅ مكتمل
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmpbnbtrce_/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 1, "settled_untrusted": 1, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 1, "new_forged": 1, "cases_written": 5, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 2, "trusted_files": 0, "short": 0, "unknown_id": 2, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 4 · موثوق 4 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 4 من 8
+✓ ورقة تدقيق بصريّ: /tmp/tmpv1ubd311/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 0, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 100, 'left': 100}
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 0/20 وكُشفت 0 · بنودٌ صحيحة محكومة 0/80 · دقّة 0.00% (العتبة 98%)
+✗ لا يُشحن الباب: 100 بنداً بلا حكم: claim:f.000, claim:f.001, claim:f.002, claim:f.003, claim:f.005 …
+✓ 20 دفعة في /tmp/tmpv1ubd311/fp/batches — 100 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 100, 'rejected': 0, 'duplicate': 0}
+✓ تدقيقٌ بصريّ: {'correct': 80, 'wrong': 20, 'unclear': 0, 'no_image': 0, 'pending': 0, 'left': 0}
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 100.00% (العتبة 98%)
+✓ الورقة اجتازت — والوسم «دُقّق آلياً ولم يراجعه بشر»
+✓ ورقة تدقيق بصريّ: /tmp/tmp9cqnhyuh/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ ورقةٌ بآلةٍ سابقة لا تُستأنف (faraid.v1.jsonl): تُسحب ورقةٌ جديدة بالآلة v13 ونسخة التزوير 3، والقديمةُ تبقى سجلاً كما هي
+✓ ورقة تدقيق بصريّ: /tmp/tmp9cqnhyuh/faraid.v2.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ 1 دفعة في /tmp/tmpn_ow0z36/batches — 1 حالة بلا حكم (0 محكومة)
+✓ 0 دفعة في /tmp/tmpn_ow0z36/batches — 1 حالة بلا حكم (0 محكومة)
+✓ 5 دفعة في /tmp/tmpq1eudvu5/batches — 25 حالة بلا حكم (0 محكومة)
+  ✗ answers.json: معرّفٌ غيرُ معروف '0000000000000000'
+  ✗ answers.json: d49631daf8318a3b حكمٌ غيرُ مسموح 'accept'
+  ✗ answers.json: fe427041f50d43fd بلا سبب
+  ✗ answers.json: معرّفٌ غيرُ معروف None
+✓ استيراد: {'accepted': 2, 'rejected': 4, 'duplicate': 0}
+  ✗ answers.json: معرّفٌ غيرُ معروف '0000000000000000'
+  ✗ answers.json: d49631daf8318a3b حكمٌ غيرُ مسموح 'accept'
+  ✗ answers.json: fe427041f50d43fd بلا سبب
+  ✗ answers.json: معرّفٌ غيرُ معروف None
+✓ استيراد: {'accepted': 0, 'rejected': 4, 'duplicate': 2}
+✓ 5 دفعة في /tmp/tmpq1eudvu5/batches — 23 حالة بلا حكم (2 محكومة)
+✓ ورقة تدقيق بصريّ: /tmp/tmpnk_eq_2h/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 0, 'wrong': 0, 'unclear': 0, 'no_image': 100, 'pending': 0, 'left': 100}
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 0/20 وكُشفت 0 · بنودٌ صحيحة محكومة 0/80 · دقّة 0.00% (العتبة 98%)
+✗ لا يُشحن الباب: 100 بنداً بلا حكم: claim:f.000, claim:f.001, claim:f.002, claim:f.003, claim:f.005 …
+  ✗ الورقة 9 (al-mughni): RuntimeError: تعذّر
+✓ أوراق التدقيق: {'needed': 10, 'had': 1, 'fetched': 8, 'failed': 1, 'late': 0, 'mb': 0.0}
+----------------------------------------------------------------------
+Ran 25 tests in 21.621s
+
+OK

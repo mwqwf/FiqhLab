@@ -203,7 +203,9 @@ def _supp_books(path: Path | None = None) -> dict[str, tuple[str, dict[int, list
 # المزوّد الملفّيّ، بينما المستخرج Gemini، والمحقق Gemma، والحَكَم GPT/Mistral/Llama (GitHub Models)
 # واحتياطُه GPT-OSS. لا بديلٌ نصي هنا: الصورةُ شرطٌ لا تحسين (D-050).
 # ⛔ اسمُ عائلةٍ عامّ (`claude-session`) لا معرّفُ نموذجٍ محدّد.
-AUDITOR = ["file:claude-session"]
+from .file_provider import MODEL as FILE_AUDITOR_MODEL
+
+AUDITOR = [FILE_AUDITOR_MODEL]
 
 
 def recorded_families(base: Path | None = None) -> set[str]:
@@ -1762,7 +1764,7 @@ def legacy_trust(provider: Path, sheets: list[Path], leaves: dict, titles: dict,
       - والحكمُ المُعاد استعمالُه حكمُ هذا الملفّ بعينه في المخزن (أوّلُ حكمٍ هو الحَكَم).
     """
     from .file_provider import answer_files, verdicts
-    store = verdicts(provider)
+    store = verdicts(provider, expected_model=MODEL_TAG)
     kind: dict[str, set[bool]] = {}
     for sh in sheets:
         _, rows = read_sheet(sh)
@@ -1978,6 +1980,7 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     غيرَها، و`refresh_neighbors` (‏`--refresh-neighbors`) يعيد حسابَها لها وحدها فيُطرح حكمُها بالخطوة (٢ب) (D-153).
     ⛔ لا ينتظر حسمَ الطابور كما ينتظره `cycle`: التعدادُ تزايديّ — ما يدخل الحزمةَ بعده يُضاف ويُدقَّق وحده.
     """
+    from .claims import load
     from .file_provider import verdicts, write_case
     out = out_dir or AUDITS
     d = provider or Path(os.environ.get("FIQHLAB_FILE_PROVIDER") or ROOT / "ops" / "file_provider")
@@ -1987,7 +1990,7 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     pool = pool if pool is not None else audit.items(pack, base=base)
     leaves = leaves_index if leaves_index is not None else _leaves()
     titles = titles if titles is not None else _titles()
-    ar = ar if ar is not None else _arabic()
+    ar = ar if ar is not None else (_arabic(load(base)) if base is not None else _arabic())
     if fetch is None:
         def fetch(a, lf):
             return fetch_leaf(a, lf, network=False)
@@ -2006,7 +2009,7 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
         raise SystemExit(f"✗ ورقةُ التعداد {path.name} بآلةٍ أخرى ({head.get('tool')}/{head.get('forgery')}) — "
                          "لا تُخلط أحكامُ آلتين (D-128)")
     _upgrade_head(head)
-    store = verdicts(d)
+    store = verdicts(d, expected_model=MODEL_TAG)
     stats = {"population": len(pool), "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0,
              "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0,
              "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0,
@@ -2108,8 +2111,8 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     nxt = max(used_labels, default=0) + 1
     used_forge = {(r.get("forged_from"), r.get("_forge")) for r in rows if r.get("_forge")}
     if ctx is None:
-        ctx = _forge_ctx(base) if given is None else _pool_ctx(pool)
-    ctx = {**ctx, "page_text": _page_texts(real, leaves)}
+        ctx = _forge_ctx(base) if given is None or base is not None else _pool_ctx(pool)
+    ctx = {**ctx, "ar": ar, "page_text": _page_texts(real, leaves)}
     sources = [c for c in sorted(now) if now[c][0]]   # بنودٌ لها صورة: منها تُصنع المزوّرة
     writes: list[tuple[str, str, list[bytes], str]] = []
     # ⛔ D-274: الدفعةُ وسيطٌ واحد — صورٌ كلُّها أو نصوصٌ كلُّها، ومزوّرتُها من بنود وسيطها، فيُعايَر المدقّقُ على ما يحكم فيه.
@@ -2160,7 +2163,10 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
         write_case(d, cid, prompt, img, batch=label)
     out.mkdir(parents=True, exist_ok=True)
     _write(path, head, rows)
-    status = audit.census_status(pack, list(now), out)
+    from .census_extension import manifest_path
+    extension = manifest_path(pack, out)
+    status_corpus = load(base or ROOT / "claims") if extension.exists() or extension.is_symlink() else None
+    status = audit.census_status(pack, list(now), out, corpus=status_corpus)
     stats["status"] = status
     if status["complete"]:
         log = out / "log.jsonl"
@@ -2228,6 +2234,7 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
     المجاورةُ والحالةُ القديمتان** فبقي الحكمُ الأوّل على ما رآه مدقّقُه. وهو طريقُ دعوى خارج مجتمع التعداد (مسألتُها محجوبة)،
     فـ`census --refresh-neighbors` لا يبلغها.
     """
+    from .claims import load
     from .file_provider import verdicts, write_case
     out = out_dir or AUDITS
     d = provider or Path(os.environ.get("FIQHLAB_FILE_PROVIDER") or ROOT / "ops" / "file_provider")
@@ -2250,7 +2257,7 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
                  "howto": "census-recheck ثم file_provider export --only r ثم وكيلٌ لكلّ دفعة ثم import ثم "
                           "census-recheck — ولا تقرأ هذا السجلَّ ولا حالاتِه قبل الاستيراد (فيه _forge)"}
         ledger = []
-    store = verdicts(d)
+    store = verdicts(d, expected_model=MODEL_TAG)
     real = {r["claim"]: r for r in rows if not r.get("_forge")}
     today = time.strftime("%Y-%m-%d")
     stats = {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0,
@@ -2318,7 +2325,7 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
 
     leaves = leaves_index if leaves_index is not None else _leaves()
     titles = titles if titles is not None else _titles()
-    ar = ar if ar is not None else _arabic()
+    ar = ar if ar is not None else (_arabic(load(base)) if base is not None else _arabic())
     if fetch is None:
         def fetch(a, lf):
             return fetch_leaf(a, lf, network=False)
@@ -2381,8 +2388,8 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
         pool = pool if pool is not None else audit.items(pack, base=base)
         in_pool = {x["claim"] for x in pool}
         if ctx is None:
-            ctx = _forge_ctx(base) if given is None else _pool_ctx(pool)
-        ctx = {**ctx, "page_text": _page_texts(real, leaves)}
+            ctx = _forge_ctx(base) if given is None or base is not None else _pool_ctx(pool)
+        ctx = {**ctx, "ar": ar, "page_text": _page_texts(real, leaves)}
         # الحشوُ والمزوّراتُ من دعاوى الحزمة اليوم ذواتِ الصورة؛ والحشوُ محكومٌ `correct` موثوقاً، فلا يُستدلّ به على شيء
         sources = sorted(c for c in in_pool if c in real and not audit.recheck_open(real[c])
                          and _case_of(real[c], leaves, titles, ar, fetch)[0] == real[c].get("_cid"))
@@ -2498,7 +2505,7 @@ def _restore_claims(back: list[tuple[str, dict]], base: Path | None, rank: bool)
     return done
 
 
-MODEL_TAG = "file:claude-session"
+MODEL_TAG = FILE_AUDITOR_MODEL
 
 
 def main(argv: list[str]) -> int:

@@ -38,7 +38,7 @@ def blockers(pack: str = "faraid") -> dict:
     # تقدّمُ التعداد الشامل (D-141) على ما يُشحن اليوم — للعرض؛ وحكمُه داخلٌ في `audit_gate` نفسِه
     from .audit import census_status
     from .pack import shippable_claims
-    out["census"] = census_status(pack, [q["id"] for q in shippable_claims(pack, c)])
+    out["census"] = census_status(pack, [q["id"] for q in shippable_claims(pack, c)], corpus=c)
     # D-266: إفصاحُ عائلة المستخرج (فارغٌ لكلّ حزمةٍ بلا الوسم، فلا يتغيّر تقريرُها)
     from .pack import family_disclosure
     if fam := family_disclosure(pack, c):

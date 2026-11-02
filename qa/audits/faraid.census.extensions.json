@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "pack": "faraid",
+  "base_sha256": "412e4cf1aa86f84f52f59d005c15a9eba6218bb72d0cd5dba2134774781d96a8",
+  "rounds": [
+    {
+      "claim_ids": [
+        "claim:0ee804e927cde9a8",
+        "claim:bcfca4a3636720c4",
+        "claim:5faf02dec8645eee"
+      ],
+      "auditor": "file:gpt-session",
+      "sheet": {
+        "path": "round3/census.jsonl",
+        "sha256": "ec3f0e39463eb9a550731c0064b9abac4d373ca0bffb1e94abd37e688021b931"
+      },
+      "verdicts": {
+        "path": "round3/verdicts.jsonl",
+        "sha256": "c0070a26011e53f79cc80c3abe9945ee5fdab08fc14a45d06e42123ee35378d7"
+      },
+      "imports": {
+        "path": "round3/imports.jsonl",
+        "sha256": "c0b8c77b51b5935288bab15387e0522abb958527dfd297df2de010549bc37e0f"
+      },
+      "answers": [
+        {
+          "path": "round3/b001.json",
+          "sha256": "ee5da24b82181df6e6862a78188c8203dbc815ed4f6a1128ae9f3cee58181833"
+        },
+        {
+          "path": "round3/b002.json",
+          "sha256": "4fb8ff17c46d21909dbc312aaac2bb6fe2a558e966bc076dc8339dc3c82214c6"
+        }
+      ],
+      "cases": {
+        "path": "round3/cases.jsonl",
+        "sha256": "302fa27ef7961bfcc04f9a8a808746a62adfae6a849b8b02b3be526dc8b2b6f3"
+      },
+      "images": [
+        {
+          "path": "round3/img/6dcfe2abec84874a.jpg",
+          "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038"
+        },
+        {
+          "path": "round3/img/aa858e9206bfb7cb.jpg",
+          "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038"
+        },
+        {
+          "path": "round3/img/6b2afa8a775651b7.jpg",
+          "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038"
+        },
+        {
+          "path": "round3/img/838ac621d015f124.jpg",
+          "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956"
+        },
+        {
+          "path": "round3/img/581ddeba8be67e3f.jpg",
+          "sha256": "e77c9877aff4dd1e744d3f44f011496c1552cb7c391a61c2b8af3c7c55fda49e"
+        },
+        {
+          "path": "round3/img/340c7e02df74417e.jpg",
+          "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8"
+        },
+        {
+          "path": "round3/img/77d2aed3718d4011.jpg",
+          "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8"
+        },
+        {
+          "path": "round3/img/722d6f6ecc0830f5.jpg",
+          "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956"
+        },
+        {
+          "path": "round3/img/a2581438cdedade7.jpg",
+          "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "graph": {
+    "sources": 3,
+    "loci": 3,
+    "source_excerpts_absent": true
+  },
+  "sqlite": {
+    "sources": 3,
+    "loci": 3,
+    "source_excerpts_absent": true
+  },
+  "checked_at_utc": "2026-11-02T13:17:42.772686+00:00"
+}

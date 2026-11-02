@@ -1,0 +1,8 @@
+{
+  "checked_at": "2026-11-02T13:04:25.555795+00:00",
+  "delta_hashes_match": true,
+  "new_entities": 6,
+  "new_qawl_ops": 3,
+  "new_claims_only": true,
+  "note": "delta extraction corrected before delivery: preserve raw entity tags; compare immutable pre-ingest snapshot, not cached Corpus objects. No re-ingest or judgment alteration."
+}

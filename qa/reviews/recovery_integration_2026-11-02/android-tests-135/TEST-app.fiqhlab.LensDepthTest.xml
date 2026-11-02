@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.LensDepthTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:22:09.232Z" hostname="93ed27005543" time="10.938">
+  <properties/>
+  <testcase name="everyLensShowsSomethingDifferentFromTheOneBeforeIt" classname="app.fiqhlab.LensDepthTest" time="10.892"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

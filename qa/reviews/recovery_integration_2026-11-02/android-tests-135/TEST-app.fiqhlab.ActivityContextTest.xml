@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.ActivityContextTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:21:40.469Z" hostname="93ed27005543" time="24.328">
+  <properties/>
+  <testcase name="localizedContextStillReachesTheActivity" classname="app.fiqhlab.ActivityContextTest" time="23.16"/>
+  <testcase name="noActivityOutsideOne" classname="app.fiqhlab.ActivityContextTest" time="0.131"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

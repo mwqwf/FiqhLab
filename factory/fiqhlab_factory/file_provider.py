@@ -27,6 +27,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -36,7 +37,15 @@ from pathlib import Path
 
 from .llm import Pending, parse_json
 
-MODEL = "file:claude-session"   # ⛔ اسمُ عائلةٍ عامّ لا معرّفُ نموذجٍ محدّد (لا يُكتب في المستودع)
+def selected_auditor() -> str:
+    """اختيار صريح عند بدء العملية؛ اسم عائلة جلسة لا إصدار نموذج مخمّن."""
+    model = os.environ.get("FIQHLAB_FILE_AUDITOR", "file:claude-session")
+    if model not in {"file:claude-session", "file:gpt-session"}:
+        raise ValueError("هوية المدقق الملفّي غير مدعومة: " + model)
+    return model
+
+
+MODEL = selected_auditor()
 DEFAULT_ALLOWED = ("correct", "wrong", "unclear")
 IMAGE_BATCH = 5    # 4–6 حالاتٍ للصورة: الصورةُ ثقيلةٌ على سياق الوكيل
 TEXT_BATCH = 11    # 10–12 للنصّ
@@ -73,11 +82,17 @@ def _rows(path: Path) -> list[dict]:
     return out
 
 
-def verdicts(d: Path) -> dict[str, dict]:
+def verdicts(d: Path, expected_model: str | None = None) -> dict[str, dict]:
     """{المعرّف: الحكم} — وأوّلُ حكمٍ لمعرّفٍ هو الحَكَم (لا يُكتب فوقه)."""
     out: dict[str, dict] = {}
     for r in _rows(d / "verdicts.jsonl"):
         out.setdefault(r.get("id", ""), r)
+    if expected_model is not None:
+        for row in out.values():
+            # الآثار القديمة بلا هوية لا تُرقّى إلى شهادة من عائلة جديدة.
+            by = row.get("by", "file:claude-session")
+            if by != expected_model:
+                raise ValueError("هوية حكم محفوظ لا تطابق المدقق المختار؛ استخدم مجلدًا جديدًا: " + str(by))
     return out
 
 
@@ -102,7 +117,7 @@ def answer(d: Path, parts: list[dict]) -> str:
     prompt, images = _split(parts)
     cid = case_id(prompt, images)
     with _LOCK:
-        got = verdicts(d).get(cid)
+        got = verdicts(d, expected_model=MODEL).get(cid)
         if got:
             return json.dumps({"verdict": got["verdict"], "why": got.get("why", "")}, ensure_ascii=False)
         if cid not in cases(d):
@@ -221,7 +236,7 @@ def import_(d: Path, files: list[Path]) -> dict:
 
     وما سوى ذلك **يُرفض ويُطبع سببُه** ولا يُكتب — والحالةُ تبقى منتظرةً تُعاد في تصديرٍ قادم.
     """
-    known, done = cases(d), verdicts(d)
+    known, done = cases(d), verdicts(d, expected_model=MODEL)
     stats = {"accepted": 0, "rejected": 0, "duplicate": 0}
     rejected: list[str] = []
     new: list[dict] = []

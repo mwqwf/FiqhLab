@@ -1,0 +1,17 @@
+{
+  "sources": [
+    "src:al-asl-al-shaybani",
+    "src:al-mubdi",
+    "src:al-tamhid-ibn-abd-al-barr"
+  ],
+  "loci": [
+    "loc:73f2438abefba6dd",
+    "loc:a79f83264fba74f2",
+    "loc:9ea24f9651867525"
+  ],
+  "all_unverified_and_nonshippable": true,
+  "all_loci_hash_only": true,
+  "full_excerpt_matches": 0,
+  "graph_sha256": "2842303e555f7517297ff66fbb13096af98599ef3a01e92f1e29ec3a26ead641",
+  "sqlite_sha256": "641698ebe9ccaffe235621ae75a23f0c37d61e8c1f14e1cc52ee9ea49fa60324"
+}

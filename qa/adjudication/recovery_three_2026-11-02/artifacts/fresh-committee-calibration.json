@@ -1,0 +1,76 @@
+{
+  "at": "2026-11-02T12:55:30.005702+00:00",
+  "scores": {
+    "A": {
+      "forged": 20,
+      "forged_rejected": 20,
+      "forged_accepted": [],
+      "rate": 1.0,
+      "by_kind": {
+        "swap": [
+          18,
+          18
+        ],
+        "holder": [
+          2,
+          2
+        ]
+      },
+      "missing": [],
+      "pass": true
+    },
+    "B": {
+      "forged": 20,
+      "forged_rejected": 20,
+      "forged_accepted": [],
+      "rate": 1.0,
+      "by_kind": {
+        "swap": [
+          18,
+          18
+        ],
+        "holder": [
+          2,
+          2
+        ]
+      },
+      "missing": [],
+      "pass": true
+    },
+    "C": {
+      "forged": 20,
+      "forged_rejected": 20,
+      "forged_accepted": [],
+      "rate": 1.0,
+      "by_kind": {
+        "swap": [
+          18,
+          18
+        ],
+        "holder": [
+          2,
+          2
+        ]
+      },
+      "missing": [],
+      "pass": true
+    }
+  },
+  "raw": [
+    {
+      "path": "/workspace/shared/fiqhlab-restored-candidates/new-judgments/A-three.json",
+      "sha256": "01c92940ac184aaf54408e227e77bcbb15fddbdd7541ce83e1be297b5fb75e12"
+    },
+    {
+      "path": "/workspace/shared/fiqhlab-restored-candidates/new-judgments/B-three.json",
+      "sha256": "9ef33086290d8f606ce52f05617c01af5c0c22779fc5f79854001c77ef9775f8"
+    },
+    {
+      "path": "/workspace/shared/fiqhlab-restored-candidates/new-judgments/C-three.json",
+      "sha256": "58c00b57d183595dd64368f8d677b4d326668f787fbf80c1a86d32555965a3f7"
+    }
+  ],
+  "key_sha256": "4159ffc9da35a4881c013a0435f98f5063e1ec65894f8d2aa8b6e8ca1f17bdd0",
+  "identity": "openai:gpt-session",
+  "same_family_committee": true
+}

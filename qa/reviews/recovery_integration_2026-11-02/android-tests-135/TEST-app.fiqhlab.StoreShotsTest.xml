@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.StoreShotsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:23:43.223Z" hostname="93ed27005543" time="14.957">
+  <properties/>
+  <testcase name="sixStoreShotsAtTheSizePlayAccepts" classname="app.fiqhlab.StoreShotsTest" time="6.548"/>
+  <testcase name="theMapFixtureUsesLiveCasesAndShowsSuccessAndMistakes" classname="app.fiqhlab.StoreShotsTest" time="0.81"/>
+  <testcase name="sixEnglishStoreShotsFromTheShippedPack" classname="app.fiqhlab.StoreShotsTest" time="5.848"/>
+  <testcase name="everyBookOnTheReferenceShotHasMasail" classname="app.fiqhlab.StoreShotsTest" time="0.514"/>
+  <testcase name="theGeneralSessionRemainsDeterministicAndSolvable" classname="app.fiqhlab.StoreShotsTest" time="0.752"/>
+  <testcase name="thePinnedLabShotUsesALiveExerciseFromTheShippedPack" classname="app.fiqhlab.StoreShotsTest" time="0.477"/>
+  <system-out><![CDATA[Roborazzi: 01-reference.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 02-masala.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 03-lab.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 04-level-map.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 05-settings.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 06-onboarding.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+حالات خريطة العينة: skill:hukm_on_matn@masala:faraid.b10.fard_albint_alalwahida:0.3:{}, skill:facts@masala:faraid.b10.fard_albint_alalwahida:0.3:{}, skill:istidlal_order@masala:faraid.b10.fard_albint_alalwahida:0.3:{}, skill:hukm_on_matn@masala:hajj.b257hajj.hajj_niyaba_when_unable:0.3:{}, skill:facts@masala:hajj.b257hajj.hajj_niyaba_when_unable:0.3:{}, skill:attribution@masala:hajj.b257hajj.hajj_niyaba_when_unable:0.0:{err:wrong_madhhab=1}, skill:hukm_on_matn@masala:salah.b100.praying_at_midday_jumuah:0.3:{}, skill:attribution@masala:salah.b100.praying_at_midday_jumuah:0.3:{}, skill:hukm_on_matn@masala:sawm.b211siyam.jima_nasi_qada_kaffara:0.0:{err:mixed_scopes=1}, skill:facts@masala:sawm.b211siyam.jima_nasi_qada_kaffara:0.3:{}, skill:attribution@masala:sawm.b211siyam.jima_nasi_qada_kaffara:0.3:{}, skill:hukm_on_matn@masala:zakat.b225zakat.zakat_dhimmi_taghlib:0.0:{err:wrong_hukm=1}, skill:facts@masala:zakat.b225zakat.zakat_dhimmi_taghlib:0.3:{}, skill:attribution@masala:zakat.b225zakat.zakat_dhimmi_taghlib:0.3:{}
+Roborazzi: 01-reference.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 02-masala.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 03-lab.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 04-level-map.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 05-settings.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+Roborazzi: 06-onboarding.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2073600, width=1080, height=1920) changed:false
+عينة المختبر: عدد التمارين=3 · المسألة=masala:sawm.b211siyam.jima_nasi_qada_kaffara · النطاق=hanafi · النوع=HUKM_ON_MATN · الوقائع={var:sawm.b211siyam.is_forgetful=true} · الخيارات=[Option(ref=MUNTAFI), Option(ref=WAJIB), Option(ref=HARAM)] · الجواب=Choice(refs=[MUNTAFI])
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

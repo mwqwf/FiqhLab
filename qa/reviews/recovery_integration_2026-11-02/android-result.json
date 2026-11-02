@@ -1,0 +1,14 @@
+{
+  "result": {
+    "tests": 135,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "apk_sha256": "86220ab4a890d62a0b3da5667101b2231f806dc07daf861fd51c823c39003888",
+  "apk_size": 15939750,
+  "graph_sha256": "2842303e555f7517297ff66fbb13096af98599ef3a01e92f1e29ec3a26ead641",
+  "environment": "recovered-integration",
+  "production_changes_during_test": false,
+  "reference_changes_during_test": false
+}

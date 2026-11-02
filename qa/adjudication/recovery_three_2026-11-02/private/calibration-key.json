@@ -1,0 +1,201 @@
+{
+ "pack": "faraid",
+ "seed": 202611021240,
+ "tool": "cw-v1",
+ "witness_file": "witnesses-new-reconstructed.json",
+ "items": {
+  "w001": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b292.ijma_two_grandmothers_share.other",
+   "a": "qawl:faraid.b292.ijma_two_grandmothers_share.other",
+   "b": "loc:a79f83264fba74f2"
+  },
+  "w002": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b318taqrir.iqrar_ghayr_al_warith.maliki",
+   "a": "qawl:faraid.b318taqrir.iqrar_ghayr_al_warith.maliki",
+   "b": "loc:73f2438abefba6dd"
+  },
+  "w003": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b231.jaddah_two_sides_division.other",
+   "a": "qawl:faraid.b231.jaddah_two_sides_division.other",
+   "b": "loc:a79f83264fba74f2"
+  },
+  "w004": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b178.irth_bi_jami_al_qarabat.shafii.3",
+   "a": "qawl:faraid.b178.irth_bi_jami_al_qarabat.shafii.3",
+   "b": "loc:73f2438abefba6dd"
+  },
+  "w005": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b306.radd_ala_as_hab_al_furud.maliki",
+   "a": "qawl:faraid.b306.radd_ala_as_hab_al_furud.maliki",
+   "b": "loc:9ea24f9651867525"
+  },
+  "w006": {
+   "kind": "real",
+   "qawl": "qawl:faraid.b206.estate_division_with_missing_heir.hanafi",
+   "a": "qawl:faraid.b206.estate_division_with_missing_heir.hanafi",
+   "b": "loc:a79f83264fba74f2",
+   "witness": {
+    "qawl": "qawl:faraid.b206.estate_division_with_missing_heir.hanafi",
+    "source": "src:al-asl-al-shaybani",
+    "locus": {
+     "entity": "Locus",
+     "id": "loc:a79f83264fba74f2",
+     "source_id": "src:al-asl-al-shaybani",
+     "path": [
+      "كتاب المفقود"
+     ],
+     "vol": 9,
+     "page": 360,
+     "excerpt": "فإن القاضي لا ينبغي له أن يحرك المال من موضعه ولا يقف منه شيئاً للمفقود؛ لأنه لا يعلم يرث أو لا يرث. فلا يقف شيئاً وهو لا يعلم أنه له.",
+     "excerpt_hash": "sha256:8091a6fd00c58de722152865002c716f68cd39d3748b0d21b0265bf438b54492"
+    },
+    "claim": "claim:bcfca4a3636720c4",
+    "gain": "R3"
+   }
+  },
+  "w007": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b54.maximum_number_of_inheriting_grandmothers.hanbali",
+   "a": "qawl:faraid.b54.maximum_number_of_inheriting_grandmothers.hanbali",
+   "b": "loc:a79f83264fba74f2"
+  },
+  "w008": {
+   "kind": "holder",
+   "qawl": "qawl:faraid.b206.estate_division_with_missing_heir.hanafi",
+   "a": "qawl:faraid.b206.estate_division_with_missing_heir.hanafi",
+   "b": "loc:a79f83264fba74f2"
+  },
+  "w009": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b52taqrir.irth_al_mubaiad.hanafi",
+   "a": "qawl:faraid.b52taqrir.irth_al_mubaiad.hanafi",
+   "b": "loc:9ea24f9651867525"
+  },
+  "w010": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b170.itq_abd_qabla_qismat_mirath.other.2",
+   "a": "qawl:faraid.b170.itq_abd_qabla_qismat_mirath.other.2",
+   "b": "loc:73f2438abefba6dd"
+  },
+  "w011": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b322.tuwama_al_mustamana.other.2",
+   "a": "qawl:faraid.b322.tuwama_al_mustamana.other.2",
+   "b": "loc:73f2438abefba6dd"
+  },
+  "w012": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b174.ishtibah_al_nikah_al_sahih_bil_fasid_fii_al_mirath.hanbali.2",
+   "a": "qawl:faraid.b174.ishtibah_al_nikah_al_sahih_bil_fasid_fii_al_mirath.hanbali.2",
+   "b": "loc:73f2438abefba6dd"
+  },
+  "w013": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b115.divorce_in_terminal_illness_inheritance.other",
+   "a": "qawl:faraid.b115.divorce_in_terminal_illness_inheritance.other",
+   "b": "loc:9ea24f9651867525"
+  },
+  "w014": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b198.iqrar_al_waratha_bi_musharik_fi_al_mirath.shafii.2",
+   "a": "qawl:faraid.b198.iqrar_al_waratha_bi_musharik_fi_al_mirath.shafii.2",
+   "b": "loc:9ea24f9651867525"
+  },
+  "w015": {
+   "kind": "real",
+   "qawl": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanafi",
+   "a": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanafi",
+   "b": "loc:9ea24f9651867525",
+   "witness": {
+    "qawl": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanafi",
+    "source": "src:al-tamhid-ibn-abd-al-barr",
+    "locus": {
+     "entity": "Locus",
+     "id": "loc:9ea24f9651867525",
+     "source_id": "src:al-tamhid-ibn-abd-al-barr",
+     "path": [
+      "باب الثاء"
+     ],
+     "vol": 2,
+     "page": 56,
+     "excerpt": "أَسْلَمَ عَلَى مِيرَاثِهَا بَعْدَ مَوْتِهَا قَبْلَ أَنْ يُقْسَمَ فَلَمْ يُوَرَّثْ قَالَ أَبُو عُمَرَ عَلَى هَذَا مَذْهَبُ مَالِكٍ والشافعي وأبي حنيفة والثوري والأوزاعي والليث وَمَنْ قَالَ بِقَوْلِهِمْ",
+     "excerpt_hash": "sha256:89f0821990b0ff5c78ce100def90274033e9dc91ad9f44fad9d1e855c8e566f2"
+    },
+    "claim": "claim:5faf02dec8645eee",
+    "gain": "R2"
+   }
+  },
+  "w016": {
+   "kind": "real",
+   "qawl": "qawl:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz.hanbali",
+   "a": "qawl:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz.hanbali",
+   "b": "loc:73f2438abefba6dd",
+   "witness": {
+    "qawl": "qawl:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz.hanbali",
+    "source": "src:al-mubdi",
+    "locus": {
+     "entity": "Locus",
+     "id": "loc:73f2438abefba6dd",
+     "source_id": "src:al-mubdi",
+     "path": [
+      "كتاب الجنائز"
+     ],
+     "vol": 2,
+     "page": 243,
+     "excerpt": "(مُقَدَّمًا عَلَى الدَّيْنِ وَغَيْرِهِ) لِأَنَّ الْمُفْلِسَ يُقَدَّمُ بِالْكُسْوَةِ عَلَى الدَّيْنِ فَكَذَا الْمَيِّتُ، وَلِأَنَّهُ إِذَا قُدِّمَ عَلَى الدَّيْنِ فَعَلَى غَيْرِهِ أَوْلَى، وَقِيلَ: يُقَدَّمُ دَيْنُ الرَّهْنِ، وَأَرْشُ الْجِنَايَةِ",
+     "excerpt_hash": "sha256:55ca4b4cbde4c98e867c9175784c601cf76f6f5354ad01a5ce844d111f31a710"
+    },
+    "claim": "claim:0ee804e927cde9a8",
+    "gain": "R3"
+   }
+  },
+  "w017": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanbali",
+   "a": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanbali",
+   "b": "loc:a79f83264fba74f2"
+  },
+  "w018": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.other",
+   "a": "qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.other",
+   "b": "loc:9ea24f9651867525"
+  },
+  "w019": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b196taqrir.zakat_al_tafrit_mowsa_biha.maliki",
+   "a": "qawl:faraid.b196taqrir.zakat_al_tafrit_mowsa_biha.maliki",
+   "b": "loc:73f2438abefba6dd"
+  },
+  "w020": {
+   "kind": "holder",
+   "qawl": "qawl:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz.hanbali",
+   "a": "qawl:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz.hanbali",
+   "b": "loc:73f2438abefba6dd"
+  },
+  "w021": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b186.talaq_al_marid_mubtatat_mutaqaddim_al_idda.shafii.4",
+   "a": "qawl:faraid.b186.talaq_al_marid_mubtatat_mutaqaddim_al_idda.shafii.4",
+   "b": "loc:a79f83264fba74f2"
+  },
+  "w022": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b206.inheritance_eligibility_from_missing_person.other.2",
+   "a": "qawl:faraid.b206.inheritance_eligibility_from_missing_person.other.2",
+   "b": "loc:9ea24f9651867525"
+  },
+  "w023": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali.3",
+   "a": "qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali.3",
+   "b": "loc:a79f83264fba74f2"
+  }
+ },
+ "refused": []
+}

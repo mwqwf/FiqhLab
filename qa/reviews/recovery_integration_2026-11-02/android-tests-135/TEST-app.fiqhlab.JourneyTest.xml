@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:22:08.810Z" hostname="93ed27005543" time="0.402">
+  <properties/>
+  <testcase name="theJourneyWorksInBothLanguages" classname="app.fiqhlab.JourneyTest" time="0.168"/>
+  <testcase name="theWholeP1JourneyHoldsTogether" classname="app.fiqhlab.JourneyTest" time="0.183"/>
+  <testcase name="theFreePlanCannotSeeTheDeepLenses" classname="app.fiqhlab.JourneyTest" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

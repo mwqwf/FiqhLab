@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-02",
+  "pack": "faraid",
+  "arbiter": "openai:gpt-session",
+  "blind": true,
+  "tool": "cw-v1",
+  "proposal_model": "openai:gpt-session",
+  "proposal_family": "gpt",
+  "key_sha": "79a27f6b99edc15c",
+  "calibration": {
+    "forged": 20,
+    "forged_rejected": 20,
+    "forged_accepted": [],
+    "rate": 1.0,
+    "by_kind": {
+      "swap": [
+        18,
+        18
+      ],
+      "holder": [
+        2,
+        2
+      ]
+    },
+    "missing": [],
+    "pass": true
+  },
+  "real": 3,
+  "stats": {
+    "same": 3,
+    "different": 0,
+    "abstain": 0
+  },
+  "applied": true,
+  "added": [
+    {
+      "a": "qawl:faraid.b206.estate_division_with_missing_heir.hanafi",
+      "source": "src:al-asl-al-shaybani",
+      "page": 360,
+      "claim": "claim:bcfca4a3636720c4",
+      "before": "R1",
+      "after": "R3"
+    },
+    {
+      "a": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanafi",
+      "source": "src:al-tamhid-ibn-abd-al-barr",
+      "page": 56,
+      "claim": "claim:5faf02dec8645eee",
+      "before": "R1",
+      "after": "R2"
+    },
+    {
+      "a": "qawl:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz.hanbali",
+      "source": "src:al-mubdi",
+      "page": 243,
+      "claim": "claim:0ee804e927cde9a8",
+      "before": "R1",
+      "after": "R3"
+    }
+  ]
+}

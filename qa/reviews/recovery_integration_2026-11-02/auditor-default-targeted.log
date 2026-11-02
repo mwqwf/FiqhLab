@@ -1,0 +1,99 @@
+✓ ورقة تدقيق بصريّ: /tmp/tmpnnrg_23k/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ ورقةٌ بآلةٍ سابقة لا تُستأنف (faraid.v1.jsonl): تُسحب ورقةٌ جديدة بالآلة v13 ونسخة التزوير 3، والقديمةُ تبقى سجلاً كما هي
+✓ ورقة تدقيق بصريّ: /tmp/tmpnnrg_23k/faraid.v2.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ استئنافُ الورقة القائمة faraid.v2.jsonl (دعاوى اليوم 120 كلُّها في مجموعتها)
+✓ ورقة تدقيق بصريّ: /tmp/tmpuzp7xy7r/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmpuzp7xy7r/faraid.v2.jsonl — 100 من 400 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmpzsz624js/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ ورقةٌ بآلةٍ سابقة لا تُستأنف (faraid.v1.jsonl): تُسحب ورقةٌ جديدة بالآلة v13 ونسخة التزوير 3، والقديمةُ تبقى سجلاً كما هي
+✓ ورقة تدقيق بصريّ: /tmp/tmpzsz624js/faraid.v2.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmppqmhatdz/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ استئنافُ الورقة القائمة faraid.v1.jsonl (دعاوى اليوم 110 كلُّها في مجموعتها)
+✓ ورقة تدقيق بصريّ: /tmp/tmppqmhatdz/faraid.v2.jsonl — 100 من 121 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmpwhft2h7c/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ لا يُبدأ التدقيقُ بعد: في الطابور 213 بنداً يحسمها التحكيم (D-048)، وحسمُها يكبّر المجتمعَ فيُبطل الورقة. شغّل `adjudicate` أوّلاً (أو `--force` إن كنتَ تريد قياساً لا شحناً).
+======================================================================
+ERROR: test_file_auditor_identity (unittest.loader._FailedTest.test_file_auditor_identity)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_file_auditor_identity
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/shared/fiqhlab-recovery-integration/factory/tests/test_file_auditor_identity.py", line 9, in <module>
+    from tests import test_census as tc
+  File "/workspace/shared/fiqhlab-recovery-integration/factory/tests/test_census.py", line 18, in <module>
+    from test_audit_visual import pool
+ModuleNotFoundError: No module named 'test_audit_visual'
+
+
+======================================================================
+ERROR: test_file_provider (unittest.loader._FailedTest.test_file_provider)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_file_provider
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/shared/fiqhlab-recovery-integration/factory/tests/test_file_provider.py", line 17, in <module>
+    from test_audit_visual import pool
+ModuleNotFoundError: No module named 'test_audit_visual'
+
+
+----------------------------------------------------------------------
+Ran 65 tests in 187.146s
+
+FAILED (errors=2)
+✓ ورقة تدقيق بصريّ: /tmp/tmp6sktc540/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ استئنافُ الورقة القائمة faraid.v1.jsonl (دعاوى اليوم 120 كلُّها في مجموعتها)
+✓ ورقة تدقيق بصريّ: /tmp/tmpubjv6c05/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmpma7lnbu1/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 100, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 0, 'left': 0}
+✓ ورقة تدقيق بصريّ: /tmp/tmp_wzfmn0q/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 2/20 وكُشفت 2 · بنودٌ صحيحة محكومة 0/80 · دقّة 0.00% (العتبة 98%)
+✗ لا يُشحن الباب: 98 بنداً بلا حكم: claim:f.000, claim:f.002, claim:f.003, claim:f.005, claim:f.006 …
+✓ ورقة تدقيق بصريّ: /tmp/tmptftsvay_/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmpa8iunv0_/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 1, 'wrong': 0, 'unclear': 0, 'no_image': 99, 'pending': 0, 'left': 99}
+✓ ورقة تدقيق بصريّ: /tmp/tmpmqmuyh3r/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 100, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 0, 'left': 0}
+✓ ورقة تدقيق بصريّ: /tmp/tmp6sz5yw0g/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 100.00% (العتبة 98%)
+✓ الورقة اجتازت — والوسم «دُقّق آلياً ولم يراجعه بشر»
+✓ ورقة تدقيق بصريّ: /tmp/tmp20gq0pa8/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 95.00% (العتبة 98%)
+  ✗ claim:f.026: wrong — 
+  ✗ claim:f.054: wrong — 
+  ✗ claim:f.086: wrong — 
+  ✗ claim:f.118: wrong — 
+✗ لا يُشحن الباب: الدقّة 95.00% دون العتبة 98%
+✓ ورقة تدقيق بصريّ: /tmp/tmpe8rhvj6o/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 19 · بنودٌ صحيحة محكومة 80/80 · دقّة 100.00% (العتبة 98%)
+✗ لا يُشحن الباب: مرّت 1 مزوّرة: claim:f.001(hukm→correct)
+✓ ورقة تدقيق بصريّ: /tmp/tmpirpfstc4/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 100.00% (العتبة 98%)
+✓ الورقة اجتازت — والوسم «دُقّق آلياً ولم يراجعه بشر»
+✓ ورقة تدقيق بصريّ: /tmp/tmp_ll3qhi_/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 0.00% (العتبة 98%)
+  ✗ claim:f.000: unclear — 
+  ✗ claim:f.002: unclear — 
+  ✗ claim:f.003: unclear — 
+  ✗ claim:f.005: unclear — 
+  ✗ claim:f.006: unclear — 
+  ✗ claim:f.007: unclear — 
+  ✗ claim:f.008: unclear — 
+  ✗ claim:f.011: unclear — 
+  ✗ claim:f.012: unclear — 
+  ✗ claim:f.013: unclear — 
+✗ لا يُشحن الباب: الدقّة 0.00% دون العتبة 98%
+✓ ورقة تدقيق بصريّ: /tmp/tmpubjimp4l/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 0, 'wrong': 0, 'unclear': 0, 'no_image': 100, 'pending': 0, 'left': 100}
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 0/20 وكُشفت 0 · بنودٌ صحيحة محكومة 0/80 · دقّة 0.00% (العتبة 98%)
+✗ لا يُشحن الباب: 100 بنداً بلا حكم: claim:f.000, claim:f.001, claim:f.002, claim:f.003, claim:f.005 …
+✓ ورقة تدقيق بصريّ: /tmp/tmpkq1w9jh0/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 100, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 0, 'left': 0}
+✓ ورقة تدقيق بصريّ: /tmp/tmp_ytdwhvt/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp_ytdwhvt/faraid.v2.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp_ytdwhvt/faraid.v3.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp_q6x1v66/a/faraid.v3.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp_q6x1v66/b/faraid.v3.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)

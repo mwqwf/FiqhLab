@@ -329,13 +329,19 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     from .audit import AUDITS, census_path, census_status   # كسولٌ كما يستورد audit هذا الملفَّ
     # ⛔ D-266: حزمةٌ فيها دعوى استخرجتها عائلةُ الجلسة لا تكفيها العيّنة: التعدادُ الشامل المكتمل (D-141) وحده.
     #    وكلُّ حزمةٍ بلا هذا الوسم تمرّ بالبوّابة كما كانت حرفاً.
+    from .census_extension import manifest_path
+    audits = log.parent if log else AUDITS
+    if (manifest_path(pack_id, audits).exists() or manifest_path(pack_id, audits).is_symlink()):
+        status = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)], audits, corpus=c)
+        if status.get("extension_errors"):
+            return [f"{pack_id}: امتداد التعداد مرفوض: " + "؛ ".join(status["extension_errors"])]
     family = family_claims(pack_id, c)
     if family:
         audits = log.parent if log else AUDITS
         if not census_path(pack_id, audits).exists():
             return [f"{pack_id}: {len(family)} دعوى استخرجتها عائلةُ {family[0]['extractor_family']} — لا تُشحن إلا بتعدادٍ "
                     f"شاملٍ مكتمل بمزوّرات (D-266 · D-141)، ولم يُبدأ: python -m fiqhlab_factory.audit_visual census {pack_id}"]
-        cs = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)], audits)
+        cs = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)], audits, corpus=c)
         if cs["complete"]:
             return []
         return [f"{pack_id}: التعدادُ الشامل ({cs['sheet']}) لم يكتمل وفي الحزمة دعاوى عائلة الجلسة — موثوقٌ صحيح "
@@ -349,7 +355,7 @@ def audit_gate(pack_id: str, c: Corpus, log: Path | None = None) -> list[str]:
     #    ولا يُذكر سببُه إلا إن وُجدت ورقتُه، فلا يتغيّر ما تقوله البوّابةُ لحزمةٍ لم يُبدأ تعدادُها.
     audits = log.parent if log else AUDITS
     if census_path(pack_id, audits).exists():
-        cs = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)], audits)
+        cs = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)], audits, corpus=c)
         if cs["complete"]:
             return []
         out.append(f"{pack_id}: التعدادُ الشامل ({cs['sheet']}) لم يكتمل — موثوقٌ صحيح {cs['correct']} من "
@@ -369,7 +375,7 @@ def census_text_disclosure(pack_id: str, c: Corpus) -> dict:
     from .audit import census_path, census_status
     if c is None or not census_path(pack_id).exists():
         return {}
-    n = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)]).get("text_evidence", 0)
+    n = census_status(pack_id, [q["id"] for q in shippable_claims(pack_id, c)], corpus=c).get("text_evidence", 0)
     if not n:
         return {}
     from .dalail_store import books, numbering_gap

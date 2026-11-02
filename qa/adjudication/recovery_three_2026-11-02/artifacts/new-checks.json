@@ -1,0 +1,56 @@
+[
+  {
+    "qawl": "qawl:faraid.b44taqrir.tagdim_haqq_ain_ala_tjhiz.hanbali",
+    "source": "src:al-mubdi",
+    "locus": {
+      "entity": "Locus",
+      "id": "loc:73f2438abefba6dd",
+      "source_id": "src:al-mubdi",
+      "path": [
+        "كتاب الجنائز"
+      ],
+      "vol": 2,
+      "page": 243,
+      "excerpt": "(مُقَدَّمًا عَلَى الدَّيْنِ وَغَيْرِهِ) لِأَنَّ الْمُفْلِسَ يُقَدَّمُ بِالْكُسْوَةِ عَلَى الدَّيْنِ فَكَذَا الْمَيِّتُ، وَلِأَنَّهُ إِذَا قُدِّمَ عَلَى الدَّيْنِ فَعَلَى غَيْرِهِ أَوْلَى، وَقِيلَ: يُقَدَّمُ دَيْنُ الرَّهْنِ، وَأَرْشُ الْجِنَايَةِ",
+      "excerpt_hash": "sha256:55ca4b4cbde4c98e867c9175784c601cf76f6f5354ad01a5ce844d111f31a710"
+    },
+    "claim": "claim:0ee804e927cde9a8",
+    "gain": "R3"
+  },
+  {
+    "qawl": "qawl:faraid.b206.estate_division_with_missing_heir.hanafi",
+    "source": "src:al-asl-al-shaybani",
+    "locus": {
+      "entity": "Locus",
+      "id": "loc:a79f83264fba74f2",
+      "source_id": "src:al-asl-al-shaybani",
+      "path": [
+        "كتاب المفقود"
+      ],
+      "vol": 9,
+      "page": 360,
+      "excerpt": "فإن القاضي لا ينبغي له أن يحرك المال من موضعه ولا يقف منه شيئاً للمفقود؛ لأنه لا يعلم يرث أو لا يرث. فلا يقف شيئاً وهو لا يعلم أنه له.",
+      "excerpt_hash": "sha256:8091a6fd00c58de722152865002c716f68cd39d3748b0d21b0265bf438b54492"
+    },
+    "claim": "claim:bcfca4a3636720c4",
+    "gain": "R3"
+  },
+  {
+    "qawl": "qawl:faraid.b170.islam_kafir_qabla_qismat_mirath.hanafi",
+    "source": "src:al-tamhid-ibn-abd-al-barr",
+    "locus": {
+      "entity": "Locus",
+      "id": "loc:9ea24f9651867525",
+      "source_id": "src:al-tamhid-ibn-abd-al-barr",
+      "path": [
+        "باب الثاء"
+      ],
+      "vol": 2,
+      "page": 56,
+      "excerpt": "أَسْلَمَ عَلَى مِيرَاثِهَا بَعْدَ مَوْتِهَا قَبْلَ أَنْ يُقْسَمَ فَلَمْ يُوَرَّثْ قَالَ أَبُو عُمَرَ عَلَى هَذَا مَذْهَبُ مَالِكٍ والشافعي وأبي حنيفة والثوري والأوزاعي والليث وَمَنْ قَالَ بِقَوْلِهِمْ",
+      "excerpt_hash": "sha256:89f0821990b0ff5c78ce100def90274033e9dc91ad9f44fad9d1e855c8e566f2"
+    },
+    "claim": "claim:5faf02dec8645eee",
+    "gain": "R2"
+  }
+]

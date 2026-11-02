@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.fiqhlab.ZakatReportTextTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:23:58.306Z" hostname="93ed27005543" time="0.472">
+  <properties/>
+  <testcase name="everyEngineKeyHasBothLanguages" classname="app.fiqhlab.ZakatReportTextTest" time="0.068"/>
+  <testcase name="arabicReportHasNoLatinAndNoRawKeys" classname="app.fiqhlab.ZakatReportTextTest" time="0.138"/>
+  <testcase name="everyCurrencyNameIsArabic" classname="app.fiqhlab.ZakatReportTextTest" time="0.166"/>
+  <testcase name="englishReportResolvesEveryKey" classname="app.fiqhlab.ZakatReportTextTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

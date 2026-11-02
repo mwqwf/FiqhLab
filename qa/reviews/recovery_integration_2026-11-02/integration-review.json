@@ -1,0 +1,39 @@
+{
+  "frozen_files": 892,
+  "base_sha256": "412e4cf1aa86f84f52f59d005c15a9eba6218bb72d0cd5dba2134774781d96a8",
+  "evidence_files": 15,
+  "judgments": 9,
+  "census": {
+    "sheet": "faraid.census.jsonl",
+    "exists": true,
+    "population": 1258,
+    "judged": 1258,
+    "trusted": 1258,
+    "correct": 1258,
+    "wrong": 0,
+    "unclear": 0,
+    "unjudged": 0,
+    "open_batches": 0,
+    "missed_batches": 17,
+    "withdrawn": 115,
+    "withdrawn_wrong": 5,
+    "complete": true,
+    "wrong_claims": [],
+    "first_unjudged": "",
+    "text_evidence": 55,
+    "extensions": [
+      {
+        "sheet": "round3/census.jsonl",
+        "sha256": "ec3f0e39463eb9a550731c0064b9abac4d373ca0bffb1e94abd37e688021b931",
+        "auditor": "file:gpt-session",
+        "claim_ids": [
+          "claim:0ee804e927cde9a8",
+          "claim:5faf02dec8645eee",
+          "claim:bcfca4a3636720c4"
+        ],
+        "same_family_as_arbiter": true
+      }
+    ]
+  },
+  "audit_gate": []
+}

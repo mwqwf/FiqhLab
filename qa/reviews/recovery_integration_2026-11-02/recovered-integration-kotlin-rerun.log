@@ -1,0 +1,48 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/shared/fiqhlab-java-home -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=34375 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34375
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine:processResources NO-SOURCE
+> Task :engine:processTestResources NO-SOURCE
+> Task :plugins:faraid:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:faraid:processResources NO-SOURCE
+> Task :plugins:faraid:processTestResources NO-SOURCE
+> Task :plugins:zakat:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:zakat:processResources NO-SOURCE
+> Task :plugins:zakat:processTestResources NO-SOURCE
+> Task :engine:compileKotlin
+> Task :engine:compileJava NO-SOURCE
+> Task :engine:classes UP-TO-DATE
+> Task :engine:jar
+> Task :engine:compileTestKotlin
+> Task :engine:compileTestJava NO-SOURCE
+> Task :engine:testClasses UP-TO-DATE
+> Task :plugins:faraid:compileKotlin
+> Task :plugins:zakat:compileKotlin
+
+> Task :engine:test
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/shared/fiqhlab-java-home -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=34375 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34375
+
+> Task :plugins:zakat:compileJava NO-SOURCE
+> Task :plugins:zakat:classes UP-TO-DATE
+> Task :plugins:zakat:jar
+> Task :plugins:faraid:compileJava NO-SOURCE
+> Task :plugins:faraid:classes UP-TO-DATE
+> Task :plugins:faraid:jar
+> Task :plugins:zakat:compileTestKotlin
+> Task :plugins:zakat:compileTestJava NO-SOURCE
+> Task :plugins:zakat:testClasses UP-TO-DATE
+
+> Task :plugins:zakat:test
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/shared/fiqhlab-java-home -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=34375 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34375
+
+> Task :plugins:faraid:compileTestKotlin
+> Task :plugins:faraid:compileTestJava NO-SOURCE
+> Task :plugins:faraid:testClasses UP-TO-DATE
+
+> Task :plugins:faraid:test
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/shared/fiqhlab-java-home -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=34375 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34375
+
+BUILD SUCCESSFUL in 3m 8s
+12 actionable tasks: 12 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
