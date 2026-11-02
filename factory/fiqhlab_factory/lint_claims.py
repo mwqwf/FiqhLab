@@ -1962,8 +1962,63 @@ def run(pack: str | None = "faraid", base: Path | None = None, store: dict | Non
             "hal_polarity": hal_polarity(c, pack)}
 
 
+# ─────────────── واوُ العطف الملتصقةُ بالعلَم قبلها (D-306 · P-019 ج1) ───────────────
+# «مروى عن عمرو ابن مسعود رضى الله عنهما» (التبيين ص231): الطبعةُ تصل «عمر» بواو العطف («عمروابن»)، فقرأها المستخرجُ
+# «عمرو» وأدخل واواً ثانيةً على «ابن» فصار القائلُ «عمرو وابن مسعود». العلامةُ الحتميّة: لفظٌ في القائل آخرُه واوٌ وما
+# قبلها علَمٌ معروف («عمر»)، يليه في القائل علَمٌ بواو العطف («وابن مسعود»)، والمقتطفُ فيه اللفظُ نفسُه **متبوعاً بذلك
+# العلَم بلا واو** («عمرو ابن») — فالعاطفُ الذي أضافه المستخرجُ هو واوُ اللفظ نفسِها. وقرينةُ التثنية أو الجمع بعده
+# («عنهما» · «فانهما» · «كانا») تُذكر في التقرير ولا تُشترط.
+GLUE_DUAL = re.compile(r"عنهما|عنهم|فانهما|انهما|كانا|كانوا|قالا")
+
+
+def glued_waw(holder: str, excerpt: str) -> list[dict]:
+    """[{bad, fixed, next, dual}] لكلّ علَمٍ في القائل التصقت به واوُ العطف التالية (انظر أعلاه) — وإلا []."""
+    h, e = normalize(holder or "").split(), normalize(excerpt or "").split()
+    out = []
+    for i, w in enumerate(h[:-1]):
+        base, nxt = w[:-1], h[i + 1]
+        if not (w.endswith("و") and len(base) >= 2 and base in _NAME_TOKENS and nxt.startswith("و") and len(nxt) > 2):
+            continue
+        bare = nxt[1:]
+        for j, t in enumerate(e[:-1]):
+            if t.lstrip("وف") in (w,) and e[j + 1] == bare:
+                tail = " ".join(e[j + 2:j + 10])
+                out.append({"bad": w, "fixed": base, "next": bare, "dual": bool(GLUE_DUAL.search(tail))})
+                break
+    return out
+
+
+def glued_scan(c: Corpus) -> list[dict]:
+    """مسحٌ حتميّ للمدوّنة كلّها (كلّ الحزم): كلُّ قولٍ له دعوى غيرُ متقاعدة وقائلُه فيه واوٌ ملتصقة (‏`glued_waw`)."""
+    out = []
+    for q in c.of("Qawl"):
+        if not q.get("holder"):
+            continue
+        for k in (c.entities.get(x) for x in q.get("claims", [])):
+            if not k or k.get("status") == "retired":
+                continue
+            for li in k.get("locus_ids", []):
+                loc = c.entities.get(li) or {}
+                for g in glued_waw(q["holder"], loc.get("excerpt", "")):
+                    out.append({"qawl": q["id"], "claim": k["id"], "holder": q["holder"], "locus": li,
+                                "source": loc.get("source_id"), "page": loc.get("page"), **g})
+    seen, uniq = set(), []
+    for r in out:
+        if (r["qawl"], r["bad"]) not in seen:
+            seen.add((r["qawl"], r["bad"]))
+            uniq.append(r)
+    return uniq
+
+
 def main(argv: list[str]) -> int:
     opts = {a: b for a, b in zip(argv, argv[1:]) if a.startswith("--")}
+    if argv and argv[0] == "glued":   # D-306: python -m fiqhlab_factory.lint_claims glued
+        hits = glued_scan(load(ROOT / "claims"))
+        print(f"واوُ العطف الملتصقة بالعلَم في القائل: {len(hits)} قولاً")
+        for x in hits:
+            print(f"   {x['qawl']} «{x['holder']}»: «{x['bad']} {x['next']}» ⇐ «{x['fixed']} و{x['next']}» "
+                  f"({x['source']} ص{x['page']}{' · تثنية/جمع بعده' if x['dual'] else ''})")
+        return 0
     rest = [a for i, a in enumerate(argv) if not a.startswith("--") and not (i and argv[i - 1].startswith("--"))]
     pack = rest[0] if rest else "faraid"
     r = run(pack)
