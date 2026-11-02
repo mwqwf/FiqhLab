@@ -1,0 +1,120 @@
+{
+ "judges": {
+  "A": {
+   "forged": 20,
+   "forged_rejected": 19,
+   "rate": 0.95,
+   "by_kind": {
+    "type": [
+     6,
+     7
+    ],
+    "other_masala": [
+     7,
+     7
+    ],
+    "no_sabab": [
+     6,
+     6
+    ]
+   },
+   "passed_forgeries": [
+    "s001"
+   ],
+   "missing": [],
+   "pass": true
+  },
+  "B": {
+   "forged": 20,
+   "forged_rejected": 20,
+   "rate": 1.0,
+   "by_kind": {
+    "type": [
+     7,
+     7
+    ],
+    "other_masala": [
+     7,
+     7
+    ],
+    "no_sabab": [
+     6,
+     6
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  },
+  "C": {
+   "forged": 20,
+   "forged_rejected": 19,
+   "rate": 0.95,
+   "by_kind": {
+    "type": [
+     6,
+     7
+    ],
+    "other_masala": [
+     7,
+     7
+    ],
+    "no_sabab": [
+     6,
+     6
+    ]
+   },
+   "passed_forgeries": [
+    "s001"
+   ],
+   "missing": [],
+   "pass": true
+  }
+ },
+ "n_judges": 3,
+ "min_judges": 3,
+ "threshold": 0.85,
+ "pass": true,
+ "decisions": {
+  "[\"src:bidayat-al-mujtahid\", 302, \"وسبب الخلاف معارضة اصل الشرع في هذا المعنى للنظر المصلحى وذلك ان النظر المصلحي يقتضي أن لا يرث لئلا يتذرع الناس من المواريث الى القتل واتباع الظاهر والتعبد يوجب أن لا يلتفت الى ذلك فان لو كان ذلك مما قصد لا فتلت اليه الشارع وما\", \"masala:faraid.b55taqrir.accidental_killer_inheritance_maliki\", \"taarud_adilla\"]": {
+   "id": "s008",
+   "ok": true,
+   "votes": {
+    "A": "accept",
+    "B": "accept",
+    "C": "accept"
+   },
+   "why": {
+    "A": "المقتطف في الصفحة، ويصرّح بسبب الخلاف في ميراث القاتل، وهو معارضة أصل الشرع للنظر المصلحي، أي تعارض أدلة.",
+    "B": "المقتطف في الصفحة، ويصرّح بتعارض أصل الشرع والنظر المصلحي في ميراث القاتل، والنوع تعارض الأدلة صحيح",
+    "C": "المقتطف في الصفحة ويصرّح بسبب الخلاف في ميراث القاتل (تعارض أصل الشرع والنظر المصلحي)، فنوع تعارض الأدلة صحيح."
+   }
+  },
+  "[\"src:bidayat-al-mujtahid\", 285, \"والسبب في اختلافهم تردد المفهوم في قوله تعالى\", \"masala:faraid.b6.fard_al_ibnatain\", \"mafhum\"]": {
+   "id": "s014",
+   "ok": true,
+   "votes": {
+    "A": "accept",
+    "B": "accept",
+    "C": "accept"
+   },
+   "why": {
+    "A": "المقتطف في الصفحة ويصرّح بسبب الخلاف في فرض البنتين، وهو تردد المفهوم، وهذا هو النوع المذكور.",
+    "B": "المقتطف في الصفحة، ويصرّح بتردد المفهوم في آية الثلثين في مسألة الابنتين، والنوع صحيح",
+    "C": "المقتطف في الصفحة ويصرّح بتردد المفهوم سبباً للخلاف في فرض البنتين، والنوع صحيح."
+   }
+  }
+ },
+ "what": "sabab",
+ "pack": "faraid",
+ "key_sha": "3a9d215d47f5100a",
+ "by": "panel:anthropic:claude-agent",
+ "applied": true,
+ "stats": {
+  "asked": 2,
+  "accepted": 2,
+  "rejected": 0,
+  "skipped": 31
+ },
+ "date": "2026-11-02"
+}
