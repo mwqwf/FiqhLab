@@ -1,7 +1,7 @@
 {
  "audit": "machine",
  "camp_lost_held": 8,
- "census_text_evidence": 53,
+ "census_text_evidence": 55,
  "census_text_numbering_gap": [
   "sharh-kabir-wasaya-j6: الترقيمُ مقيسٌ في ج7 (المواريث) لا في ج6 (الوصايا): لا موضعَ في المخزن من ج6",
   "tabyin-mafqud-j3: ترقيمُ ج3 مقيسٌ بردّ دلائل لا بالصورة؛ وموافقةُ الطبعة للمطبوع مقيسةٌ بالصورة في ج1/ج6",
@@ -32,7 +32,9 @@
   "hawi-talaq-marid-j10: ترقيمُ ج10 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
   "ikhtilaf-haml-j2: ترقيمُ ج2 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
   "ikhtilaf-talaq-marid-j2: ترقيمُ ج2 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
-  "dhakhira-asabat-j13: ترقيمُ ج13 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية"
+  "dhakhira-asabat-j13: ترقيمُ ج13 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
+  "kashshaf-mafqud-j10: ترقيمُ ج10 مقيسٌ بردّ دلائل لا بالصورة؛ وموافقةُ الطبعة للمطبوع مقيسةٌ بالصورة في ج10",
+  "hawi-ikhtilaf-din-j8: ترقيمُ ج8 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة (دار الكتب العلمية) وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية"
  ],
  "chunks": [
   {
@@ -41,82 +43,82 @@
   },
   {
    "path": "chunks/g.001",
-   "sha256": "5a6e4a73c68533e7603d232fc880bbe7333c21abbb0dfc078fed11367e6de389"
+   "sha256": "62bd08409e05ea4f5d2f73e5447fab7bdd72e68633bdb0e1977ed8a6068d9330"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "df3bcf3adf9f7ddd04b845f604163b64d6ffdca4ec0a81c3a369998cf55246d7"
+   "sha256": "6d50b3503119f0b7281819c9084119e895c82c2947513144908433fa13d23a88"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "48d7955d0a707d9c55cf196e48b8ebbd401f1e128f9b765f84597b55b78d1e42"
+   "sha256": "f071c262d9acd4484d98b17086a8f83b29900c21004c3eb2cc355ee969935b23"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "63d64fa1b376ba403a397504a1821ebdf204f1a22b17f7942ff594fa39472b83"
+   "sha256": "a9c385a4a325a2a10dd0fc468718f2569db1bf67e9ca3450c289f2b964cd44d9"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "fa6d7668dfaf17b0937b00179eeef9e11f3c4a02de111cb26f212dd5501af6c6"
+   "sha256": "1e26708d4fbc9c644522b26b5537eaee6d99661b3be63f95a176d53c6ea14d4f"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "eb24b9bf0ceb5c9f6bb2dd3a40356972f86493952f8dc8a6e62240e6667c994e"
+   "sha256": "dc69c4fa41119629487b15625addde6161e42bc5d3a84251ad4815b81340c784"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "3e3f052322b1fcf86bf409ffef401b862762ade5e4a171a42ac55bcde43bf5ea"
+   "sha256": "b5cfab8689273731e02e23f5a63dc8af72bc048e71adbdc2c93d51a6a631847f"
   },
   {
    "path": "chunks/g.008",
-   "sha256": "1fbacc07d4bc829c80994c16d44ac3ffb5e63cafc9f8c6d585eaa94ed5528282"
+   "sha256": "75441647fbccef243ec66263e1644a1d179d26d732bdd9f507851caeaaeffb66"
   },
   {
    "path": "chunks/g.009",
-   "sha256": "7813d9a094c3945d8f0bcc7bb981e3fd98a2275bd0f79253734dab8af20056ab"
+   "sha256": "edd7a445443fee70b2f1579ebd66e8dcd574f216cd29892add079423020f04be"
   },
   {
    "path": "chunks/g.010",
-   "sha256": "b9fc2a7174fba86e860a7a2ad56374a235589a8bca6fd15ba851ad64e938f024"
+   "sha256": "cb1b3404d19b4191bc7c2521eff10882ef2380d5f9cf73a7e539f57d5603373f"
   },
   {
    "path": "chunks/g.011",
-   "sha256": "5662469cce8c5c99072e49931808af078dc34b30e7f903ea88092a970adf80c4"
+   "sha256": "d1ed2094984b374212e74163736ab6b60a8611c1825bd25b0661e76c3f61b157"
   },
   {
    "path": "chunks/g.012",
-   "sha256": "024cda478b882608fb9d48ea85fce52529807da0ec507d2226c481f1c047178c"
+   "sha256": "6963d37e299187db9bd88a5b405c641bb2009ca581acbeb0258b0c4d21fd4480"
   },
   {
    "path": "chunks/g.013",
-   "sha256": "39e42b7aad1e53ec64cad6a4e9dcef5062a4fc6a0f766b7dc5ca6dce120cefe3"
+   "sha256": "c8532df40333b94ca437eed1abb6ed6d5b025c485837d83f88345b7beb6b70dc"
   },
   {
    "path": "chunks/g.014",
-   "sha256": "3634dd21e7586948b5ef05e9feac3f460afe9501c11b8629d85ac1a19beaf7c9"
+   "sha256": "0d5c8eef2e0ee756c0a4198e33da2dcd65c29bcdf2461a11303642b94d4be9ad"
   },
   {
    "path": "chunks/g.015",
-   "sha256": "dba0dfc477ef0f497c2b4c1e2c3acfeb3091c4521ff5920273d45453d29364be"
+   "sha256": "82f9bb1207b38e6fc013a2f5ce5db52ef67d273e27570b0e8e6f423882ee318a"
   },
   {
    "path": "chunks/g.016",
-   "sha256": "da2c1d4ba9bbdb2ad5b6b9fabeeb5a5f95265b37ef3d2006dd262239e34b35da"
+   "sha256": "24ca3d7563ecac260616621d38b8d0c6606329501c63c4149286619937371e84"
   },
   {
    "path": "chunks/g.017",
-   "sha256": "5a02f9c64c4d902f739d3d6b1732e995225e2a988f3b69076e69f15313053989"
+   "sha256": "90836cbbff897f3e965609c1a88b51b3c41c17fed1ed6edc0c744fd015597c8f"
   }
  ],
  "counts": {
   "Alim": 2,
   "Bab": 5,
-  "Claim": 1525,
+  "Claim": 1528,
   "Dalil": 42,
   "DecisionTable": 951,
   "Edge": 80,
   "Istidlal": 37,
-  "Locus": 1153,
+  "Locus": 1154,
   "Masala": 429,
   "Qaida": 5,
   "Qawl": 951,
@@ -135,8 +137,8 @@
  "khilaf_map": "4e226f36b19364fb034af1be5767eacc96b7d3f975b84a2efb625694ac426a3d",
  "license_ok": true,
  "same_family_as_arbiter": true,
- "same_family_claims": 183,
- "sha256": "1b59ea003b7a1dc8fce6037683e2393afb89c2c3615e78d0fe591bcdb7d1c39f",
+ "same_family_claims": 185,
+ "sha256": "bcc9f84dbcd5cbd42e6007ba5356e2600f44aafb805f95f1a2cb56df9f35a641",
  "sources": [
   "src:al-dhakhira",
   "src:al-hawi-al-kabir",
@@ -166,8 +168,8 @@
  ],
  "trust_histogram": {
   "R0": 113,
-  "R1": 1876,
-  "R2": 194,
+  "R1": 1877,
+  "R2": 196,
   "R3": 293
  },
  "unformulated": 24,

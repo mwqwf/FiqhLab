@@ -1,3 +1,7 @@
+{"entity": "Variable", "id": "var:faraid.b123.estate_exhausted_with_full_and_uterine_siblings", "name_key": "text:faraid.b123.estate_exhausted_with_full_and_uterine_siblings.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b123.has_full_brother_asabah", "name_key": "text:faraid.b123.has_full_brother_asabah.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.claimed_by_adulterer", "name_key": "text:faraid.b126.claimed_by_adulterer.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.father_recanted_after_death", "name_key": "text:faraid.b126.father_recanted_after_death.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b126.hadd_established", "name_key": "text:faraid.b126.hadd_established.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b126.has_fard_sharer", "name_key": "text:faraid.b126.has_fard_sharer.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b126.has_two_kinship_links", "name_key": "text:faraid.b126.has_two_kinship_links.name", "role": "sabab", "type": "bool"}
