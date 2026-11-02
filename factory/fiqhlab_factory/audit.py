@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 
 from .claims import ROOT, load
+from .lint_claims import corroboration_holder
 
 THRESHOLD = 0.98   # ⛔ عتبة دقة الدلالة (ROADMAP M3): لا تُخفَّض أبداً
 MIN_SAMPLE = 30    # ⛔ أصغر عيّنة يُحتجّ بها
@@ -77,7 +78,8 @@ def items(pack: str, include_disputed: bool = False, base: Path | None = None) -
             "masala": qawl.get("masala_id", ""),
             "question": _text(c, masala.get("question_key", "")),
             "statement": claim.get("statement", ""),
-            "madhhab": qawl.get("madhhab", ""), "holder": qawl.get("holder", ""),
+            # P-013 (D-306): دعوى التعاضد بالقائل المشترك تُعرض بقائلها هي؛ وما سواها قائلُ القول حرفاً كما كان
+            "madhhab": qawl.get("madhhab", ""), "holder": corroboration_holder(claim, qawl),
             "conditions": (qawl.get("ruling") or {}).get("conditions"),
             "source": loc.get("source_id", ""), "page": loc.get("page"),
             "excerpt": loc.get("excerpt", ""),

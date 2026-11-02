@@ -1,3 +1,7 @@
+{"entity": "Variable", "id": "var:faraid.b198.has_bint_sulb", "name_key": "text:faraid.b198.has_bint_sulb.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198.has_cried_loudly", "name_key": "text:faraid.b198.has_cried_loudly.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198.has_life_sign_movement_or_suckling", "name_key": "text:faraid.b198.has_life_sign_movement_or_suckling.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198.is_spouse", "name_key": "text:faraid.b198.is_spouse.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b198.man_yuthbitu_iqraruhu_al_nasab", "name_key": "text:faraid.b198.man_yuthbitu_iqraruhu_al_nasab.name", "role": "jawab", "type": "enum", "values": ["jami_al_waratha", "rajulan_aw_rajul_wa_imraatan", "ithnan", "ithnan_dhakarayn_aw_unthayayn"]}
 {"entity": "Variable", "id": "var:faraid.b198.marriage_validity", "name_key": "text:faraid.b198.marriage_validity.name", "type": "enum", "values": ["sahih", "fasid_muttafaq", "fasid_mukhtalaf"]}
 {"entity": "Variable", "id": "var:faraid.b198.number_of_acknowledgers", "name_key": "text:faraid.b198.number_of_acknowledgers.name", "role": "shart", "type": "int"}
