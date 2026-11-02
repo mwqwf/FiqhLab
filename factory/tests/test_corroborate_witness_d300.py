@@ -151,6 +151,21 @@ class ForgeriesTest(WitnessBase):
             else:
                 self.assertNotIn("مالك", x)
 
+    def test_small_sheet_gets_more_distinct_far_swaps_d304(self):
+        """D-304: ورقةٌ صغيرة لا تبلغ مسطرتَها بمبادلةٍ واحدةٍ للشاهد تُزاد مبادلاتٍ بعيدةً أخرى بلا تكرار."""
+        c = self.corpus()
+        from fiqhlab_factory.corroborate_sheet import _context
+        ctx = _context(c, self.store)
+        got, _ = cw.check(c, ctx["ok"], GOOD, P, {}, self.store)
+        out = cw.forgeries(c, ctx, [got], P, 50, random.Random(1))
+        swaps = [x for kind, _, x in out if kind == "swap"]
+        far = [q["id"] for q in c.of("Qawl") if q["id"].startswith(f"qawl:{P}.") and q.get("trust") != "R0"
+               and c.entities[q["id"]]["masala_id"] != c.entities[A1]["masala_id"]]
+        self.assertGreater(len(swaps), 1 if len(far) > 1 else 0)
+        self.assertEqual(len(swaps), len(set(swaps)))
+        for x in swaps:
+            self.assertNotEqual(c.entities[x]["masala_id"], c.entities[A1]["masala_id"])
+
 
 if __name__ == "__main__":
     import unittest

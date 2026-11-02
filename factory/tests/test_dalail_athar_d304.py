@@ -79,7 +79,7 @@ class RegistryTest(unittest.TestCase):
                if '"src:al-sunan-al-kubra"' in x]
         self.assertEqual(1, len(src))
         # كتابُ آثارٍ لا كتابُ مذهب: دليلٌ بلا مذهب، فلا يصنع R3 لمذهبٍ ما
-        self.assertIsNone(src[0]["madhhab"])
+        self.assertNotIn("madhhab", src[0])
         self.assertEqual(["dalil"], src[0]["role"])
         self.assertFalse(src[0]["shippable_text"])
 

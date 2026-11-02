@@ -161,6 +161,19 @@ def forgeries(c, ctx: dict, wits: list[dict], pack: str, need: int, rnd: random.
         turn += 1
         w, x = (holder if kind == "holder" else swap).pop()
         out.append((kind, w, x))
+    if len(out) < need:
+        # D-304: ورقةٌ صغيرةٌ أقوالُها كلُّها «other» (آثار الصحابة) لا مزوّرةَ «holder» لها، ومبادلةٌ واحدةٌ لكلّ شاهد لا تبلغ
+        # المسطرة — فتُزاد مبادلاتٌ أخرى بعيدةٌ للشاهد نفسه بالتناوب، بلا تكرار. وما بلغ المسطرةَ قبلها لا يتغيّر
+        used = {(w["claim"], x) for kind, w, x in out if kind == "swap"}
+        extra = {w["claim"]: [q for q in pool_q if c.entities[q]["masala_id"] != c.entities[w["qawl"]]["masala_id"]
+                              and score(bw[w["qawl"]], bw[q], idf) < FAR_SCORE and (w["claim"], q) not in used]
+                 for w in wits}
+        for v in extra.values():
+            rnd.shuffle(v)
+        while len(out) < need and any(extra.values()):
+            for w in wits:
+                if len(out) < need and extra[w["claim"]]:
+                    out.append(("swap", w, extra[w["claim"]].pop()))
     return out
 
 
