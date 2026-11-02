@@ -119,7 +119,73 @@ class Reholder(unittest.TestCase):
         self.assertEqual("ابن مسعود: THABIT", curate.holder_line("ابن مسعود: THABIT", OLD, NEW))
 
 
+class AddQawl(unittest.TestCase):
+    """P-019 ج2: قولٌ جديدٌ R0 من موضعٍ جديد في مصدرٍ مسجَّل، والقولُ القائمُ لا يُمسّ."""
+    TEXT = "حدثنا يزيد عن الشعبي وَقَالَ شُرَيْحٌ: لَا يُورَّثُ الْوَلَاءَ أُنْثَى إِلَّا شَيْئًا أَعْتَقَتْهُ ثم قال غيره"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pack_dir(Path(tmp.name) / "claims", n=2)
+        self.queue = self.root.parent / "queue.jsonl"
+        _write(self.queue, [])
+        src = {"entity": "Source", "id": "src:athar", "title": "آثار", "author": "مؤلف", "role": ["dalil"],
+               "edition": "ط", "text_origin": "author", "license": "unverified", "shippable_text": False}
+        common = self.root / "common" / "athar.jsonl"
+        _write(common, [src])
+        self.segs = [{"path": ["كتاب الولاء"], "vol": 10, "page": 511, "origin": "author", "text": self.TEXT}]
+        self.before = {r["id"]: r for f in (self.root / "faraid").glob("*.jsonl") for r in _jsonl(f) if r.get("id")}
+
+    def op(self, **kw):
+        loc = {"source": "src:athar", "vol": 10, "page": 511, "excerpt": "لا يورث الولاء انثى الا شيئا اعتقته"}
+        return {"op": "add_qawl", "masala": "masala:faraid.m01", "madhhab": "other", "holder": "شريح",
+                "hukm": "MUNTAFI", "locus": {**loc, **kw.pop("locus", {})}, "why": "روايةٌ ثانية", "witness": "ج10 ص511",
+                **kw}
+
+    def apply(self, ops):
+        with mock.patch.object(curate, "SEGMENTS", lambda sid: self.segs), \
+                mock.patch.object(curate, "_guards", lambda c: []), \
+                mock.patch.object(curate, "_as_accepted", lambda c, fresh: []):
+            return curate.apply(ops, base=self.root, queue_path=self.queue, stamp="2026-11-02")
+
+    def test_new_qawl_new_locus_disputed_and_queued_old_untouched(self):
+        s = self.apply([self.op()])
+        (r,) = s["added_qawls"]
+        e = {x["id"]: x for f in (self.root / "faraid").glob("*.jsonl") for x in _jsonl(f) if x.get("id")}
+        q, k, loc = e[r["qawl"]], e[r["claim"]], e[r["locus"]]
+        self.assertEqual(("other", "شريح", "MUNTAFI", "R0"), (q["madhhab"], q["holder"], q["ruling"]["hukm"], q["trust"]))
+        self.assertEqual(("disputed", [r["locus"]], "شريح: MUNTAFI"), (k["status"], k["locus_ids"], k["statement"]))
+        # المقتطفُ برسم المخزن حرفاً (مشكولاً)، وجزؤه وصفحتُه
+        self.assertEqual(("src:athar", 10, 511), (loc["source_id"], loc["vol"], loc["page"]))
+        self.assertIn("شُرَيْحٌ", self.TEXT)
+        self.assertIn(loc["excerpt"], self.TEXT)
+        (item,) = _jsonl(self.queue)
+        self.assertEqual((r["qawl"], "النموذج الثاني لم يوافق"), (item["qawl"], item["why"]))
+        for k_, v in self.before.items():   # لا يُمسّ قولٌ ولا دعوى قائمة
+            self.assertEqual(v, e[k_], k_)
+        self.assertEqual([], load(self.root).errors)
+        self.assertEqual([], self.apply([self.op()]).get("added_qawls", []), "معادٌ بلا أثر")
+
+    def test_refusals(self):
+        for bad in (self.op(witness=""), self.op(why=""), self.op(holder=""), self.op(hukm="X"),
+                    self.op(locus={"source": "src:none"}), self.op(locus={"excerpt": "قال مالك لا يرث شيئا ابدا"}),
+                    self.op(locus={"page": 512}), self.op(locus={"vol": 9}),
+                    self.op(conditions={"var": "var:faraid.v99", "op": "eq", "value": True})):
+            with self.assertRaises(SystemExit):
+                self.apply([bad])
+        self.assertEqual([], _jsonl(self.queue))
+
+
 class RealCorpus(unittest.TestCase):
+    def test_second_shurayh_riwaya_is_a_new_qawl_and_the_first_stays(self):
+        c = load(lint_claims.ROOT / "claims")
+        first = c.entities["qawl:faraid.b304.wirathat_al_nisa_lil_wala.other.4"]
+        new = c.entities["qawl:faraid.b304.wirathat_al_nisa_lil_wala.other.5"]
+        self.assertEqual(("شريح", "THABIT", "R1"), (first["holder"], first["ruling"]["hukm"], first["trust"]))
+        self.assertEqual(("شريح", "MUNTAFI"), (new["holder"], new["ruling"]["hukm"]))
+        (k,) = [c.entities[x] for x in new["claims"]]
+        (loc,) = [c.entities[x] for x in k["locus_ids"]]
+        self.assertEqual(("src:al-sunan-al-kubra", 10, 511), (loc["source_id"], loc["vol"], loc["page"]))
     def test_the_measured_qawl_is_corrected(self):
         c = load(lint_claims.ROOT / "claims")
         old = c.entities["qawl:faraid.b231taqrir.mother_share_with_grandfather.other.2"]

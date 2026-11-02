@@ -59,6 +59,13 @@
   يفصّل نصُّه حكمَه بالواقعة الجديدة («إن كان دفع بقضاء … وإن كان بغير قضاء …») يخلفه قولان جديدان يسمّيانه
   `succeeds` ⇐ تُقاعَد دعاواه «أُعيد ترميزه: قسمه المتغيّر إلى …» كما في `reframe`، ولا يُستبدَل قولٌ بلا خَلَف.
 
+- **تصحيحُ رسم القائل** (‏`holder`، D-306 · P-019 ج1): قولٌ جديدٌ بمعرّفٍ جديد والقائلِ المصحَّح على المواضع نفسها،
+  ودعاوى القديم تتقاعد بسطرٍ في `history` (INV-08)، بشرط `was` (القائلُ القائم حرفاً) و`why` و`witness`، ويمرّ الجديدُ
+  بحارس القائل D-134 بالإعفاء المعلَن في الخطّة وحده (‏`exempt` ⇐ `qa/lint/holder_exempt.jsonl`).
+- **قولٌ جديدٌ من موضعٍ جديد** (‏`add_qawl`، D-306 · P-019 ج2): روايةٌ عن قائلٍ في كتابٍ مسجَّل (كتابُ آثار) لا قولَ لها ⇐
+  موضعٌ يُطلب مقتطفُه حرفاً في المخزن (INV-01، ولا لفظَ قرآنيّ INV-14) وقولٌ R0 ودعوى `disputed` إلى ورقةٍ عمياء،
+  ولا يُمسّ قولٌ قائم.
+
 - **قسمةُ سؤال وصفٍ محجوب** (D-151 §٤ ← D-160): «ما حالاتُ…؟» لا يُجاب برمز ⇐ `new_masala` يكتب مسألةَ «هل»
   جديدةً محجوبةً (‏`value_question:held` · `split_from:`) بنصّيها بلغتين بلا قول، وأقوالُها بـ`recast ingest` (`add`)؛
   ثم `split_masala` يُقاعد الأصلَ بوسم `split_into:` لكلّ مسألةٍ قامت مقامه، ودعاوى أقواله R0 بسببها.
@@ -239,6 +246,91 @@ def reholder(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict | No
     exempt = [{"claim": k["id"], "name": x["name"], "leaf": x["leaf"], "why": why, "verified": x["verified"]}
               for k in new_claims for x in op.get("exempt", [])]
     return {"old": q["id"], "new": new_qid, "claims": [k["id"] for k in new_claims], "exempt": exempt}
+
+
+ADD_QAWL_VERSION = "curate.add_qawl.v1"
+ADD_QAWL_MARK = "وُلد من موضعٍ جديد"   # علامةُ `add_qawl` في `history`
+SEGMENTS = None   # (المصدر) ⇐ مقاطعُ المخزن؛ يُبدَّل في الاختبار وإلا `trust.load_store`
+
+
+def add_qawl(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict | None:
+    """قولٌ جديدٌ R0 من **موضعٍ جديد** في مصدرٍ مسجَّل (D-306 · P-019 ج2) — كروايةٍ ثانيةٍ عن قائلٍ في كتاب آثار.
+
+    `add_var` يكتب قولاً جديداً على موضعٍ قائمٍ في مسألته وحده؛ وهذا يكتب الموضعَ نفسَه أيضاً: المقتطفُ يُطلب في متن
+    المؤلّف بصفحته (وجزئه إن كان) في المخزن ويُكتب برسمه هناك حرفاً (INV-01 · `trust.verify_locus`)، والدعوى `disputed`
+    بلا مدقّق وبندُ طابورٍ «النموذج الثاني لم يوافق» ⇐ ورقةٌ عمياء (‏`adjudicate export`)، ولا رتبةَ قبلها.
+    ⛔ لا يُمسّ قولٌ قائم (الروايةُ الأولى تبقى كما هي)، ولا يُقبل بلا `why` و`witness`، ولا مقتطفٌ فيه لفظٌ قرآنيّ
+    (INV-14)، ولا مسألةٌ متقاعدة، ولا قيدٌ على ما ليس من متغيّراتها. ومعادٌ بلا أثر: القولُ نفسُه بموضعه لا يُكتب مرّتين."""
+    from .arabic import literal, normalize
+    from .extract import HUKMS, MADHHABS, extractor_family, locus_id
+    from .quran_guard import find as quran_find
+    from .recast import fresh_id
+    from .review import DISPUTE
+    from .trust import excerpt_hash, load_store, verify_locus
+    mf, m = store.find(op["masala"], "Masala")
+    if m.get("status") == "retired":
+        raise SystemExit(f"{m['id']}: لا يُكتب قولٌ في مسألةٍ متقاعدة")
+    madhhab, hukm, holder = op.get("madhhab"), op.get("hukm"), str(op.get("holder") or "").strip()
+    cond = op.get("conditions") or {"const": True}
+    if madhhab not in MADHHABS or hukm not in HUKMS or not holder:
+        raise SystemExit(f"{m['id']}: مذهبٌ أو حكمٌ غيرُ مسموح أو قائلٌ مفقود ({madhhab!r}, {hukm!r}, {holder!r})")
+    for need in ("why", "witness"):
+        if not str(op.get(need) or "").strip():
+            raise SystemExit(f"{m['id']}: قولٌ جديدٌ بلا «{need}» — لا قولَ بلا سببٍ وشاهد")
+    if expr_vars(cond) - set(m.get("variables", [])):
+        raise SystemExit(f"{m['id']}: القيدُ يقرأ ما ليس من متغيّرات المسألة")
+    loc = op.get("locus") or {}
+    sid, page, vol, ex = loc.get("source"), loc.get("page"), loc.get("vol"), str(loc.get("excerpt") or "").strip()
+    sources = {r["id"] for f in sorted((store.base / "common").glob("*.jsonl"))
+               for r in (json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip())
+               if r.get("entity") == "Source"}
+    if sid not in sources:
+        raise SystemExit(f"{sid!r}: مصدرٌ غيرُ مسجَّل في claims/common (INV-01)")
+    if not isinstance(page, int) or len(ex) < 15:
+        raise SystemExit(f"{m['id']}: الموضعُ يحتاج صفحةً عدديّة ومقتطفاً حرفيّاً")
+    if quran_find(ex):
+        raise SystemExit(f"{m['id']}: في المقتطف لفظٌ قرآنيّ — اختر مقتطفاً يتجنّبه (INV-14)")
+    segs = (SEGMENTS or load_store)(sid)
+    needle = normalize(ex)
+    hits = [s for s in segs if s.get("page") == page and (vol is None or s.get("vol") == vol)
+            and s.get("origin", "author") == "author" and needle in normalize(s["text"])]
+    if len(hits) != 1:
+        raise SystemExit(f"{m['id']}: المقتطفُ في متن المؤلّف ص{page}{f' ج{vol}' if vol else ''}: "
+                         f"{'غائب' if not hits else 'ملتبسٌ في أكثرَ من مقطع'}")
+    seg = hits[0]
+    shown = literal(needle, seg["text"]) or ex
+    lid = locus_id(sid, page, shown)
+    locus = {"entity": "Locus", "id": lid, "source_id": sid, "path": seg["path"][:1],
+             **({"vol": seg["vol"]} if seg.get("vol") is not None else {}), "page": page,
+             "excerpt": shown, "excerpt_hash": excerpt_hash(shown)}
+    if why := verify_locus(locus, segs):
+        raise SystemExit(f"{m['id']}: {why}")
+    ruling = {"hukm": hukm, "conditions": cond}
+    for q in store.all("Qawl"):
+        if q["masala_id"] == m["id"] and q.get("holder") == holder and q["ruling"] == ruling and any(
+                lid in store.find(k, "Claim")[1].get("locus_ids", []) for k in q.get("claims", [])):
+            return None   # طُبّق من قبل
+    nq = fresh_id(f"qawl:{m['id'][len('masala:'):]}.{madhhab}", store.taken)
+    ncid = "claim:" + hashlib.sha1(f"{lid}|{nq}".encode()).hexdigest()[:16]   # كما في `claim_rows`
+    if ncid in store.taken:
+        raise SystemExit(f"{ncid}: معرّفُ دعوى مستعملٌ من قبل (INV-08)")
+    store.taken.add(ncid)
+    note = f"{op['why']} — الشاهد: {op['witness']}"
+    claim = {"entity": "Claim", "id": ncid, "kind": "attribution", "subject_ref": nq,
+             "statement": f"{holder}: {hukm}", "locus_ids": [lid],
+             "extractor": {"model": REFRAME_WRITER, "version": ADD_QAWL_VERSION, "run": f"curate:{stamp}"},
+             **({"extractor_family": fam} if (fam := extractor_family(REFRAME_WRITER)) else {}),
+             "verifier": {"models": [], "agree": False}, "trust": "R0", "status": "disputed",
+             "history": [f"{stamp} {ADD_QAWL_MARK} ({sid} ص{page}): {note} — ينتظر تحكيماً أعمى"]}
+    nqr = {"entity": "Qawl", "id": nq, "masala_id": m["id"], "madhhab": madhhab, "holder": holder,
+           "rank_in_madhhab": "unknown", "ruling": ruling, "trust": "R0", "claims": [ncid]}
+    have_locus = any(r.get("id") == lid for rows in store.files.values() for r in rows)
+    store.files[mf] += ([] if have_locus else [locus]) + [claim, nqr]
+    queue.append({"why": DISPUTE, "qawl": nq, "excerpt": shown, "added_qawl": sid, "model": REFRAME_WRITER,
+                  "verifier": {"agree": False, "why": f"قولٌ جديدٌ من موضعٍ جديد ({sid} ص{page}) — يُحكَّم بورقةٍ عمياء"}})
+    for f in EXPLAIN_FIELDS:   # الشرحُ بُني على أقوالها قبله
+        m.pop(f, None)
+    return {"qawl": nq, "claim": ncid, "locus": lid}
 
 
 def duplicate(store: Store, op: dict, stamp: str, queue: list[dict]) -> bool:
@@ -1185,6 +1277,13 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
             if new:
                 stats["rehomed"].append((op["qawl"], new))
                 touched |= {op["qawl"], new}
+        elif kind == "add_qawl":
+            if not guarded:
+                guard_before, guarded = _guards(load(base)), True
+            r = add_qawl(store, op, stamp, queue)
+            if r:
+                stats.setdefault("added_qawls", []).append(r)
+                touched.add(r["qawl"])
         elif kind == "holder":
             r = reholder(store, op, stamp, queue)
             if r:
@@ -1295,7 +1394,8 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
         restore(c.errors)
     if guarded:
         fresh = [e for e in _guards(c) if e not in guard_before]
-        fresh += _as_accepted(load(base), {n for _, n in stats["recoded"]} | set(stats["added"]))
+        fresh += _as_accepted(load(base), {n for _, n in stats["recoded"]} | set(stats["added"])
+                              | {r["qawl"] for r in stats.get("added_qawls", [])})
         if stats["added"]:
             from .lint_claims import load_store as lint_store
             fresh += _add_var_lines(load(base), lint_store(), added_in, set(stats["added"]))
@@ -1457,6 +1557,8 @@ def write_exempt(lines: list[dict], path: Path | None = None) -> int:
 def _say(stats: dict) -> None:
     for old, new in stats["rehomed"]:
         print(f"  نُقل {old} ⇐ {new}")
+    for r in stats.get("added_qawls", []):
+        print(f"  قولٌ جديد {r['qawl']} من موضعٍ جديد {r['locus']} (R0 إلى الطابور)")
     for r in stats.get("reheld", []):
         print(f"  صُحّح قائلُ {r['old']} ⇐ {r['new']} ({len(r['claims'])} دعوى جديدة على المواضع نفسها)")
     print(f"✓ التصحيح: نُقل {len(stats['rehomed'])} قولاً · تقاعد {stats['duplicates']} مكرَّراً · "
