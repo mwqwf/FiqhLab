@@ -73,10 +73,13 @@ def conditions(b: dict) -> list[str]:
     num = b.get("numbering") or {}
     if not num.get("measured") or (num.get("n") or 0) < MIN_NUMBERING or num.get("matched") != num.get("n"):
         out.append(f"الشرط (٢): الترقيمُ غيرُ مقيسٍ على ≥{MIN_NUMBERING} مواضع بلا استثناء")
-    elif num.get("basis") == "dalail" and not num.get("image_vols"):
+    elif num.get("basis") == "dalail" and not num.get("image_vols") and not _markers_ok(b):
         # D-302: مجلّدٌ بلا وسيطٍ في المخزن ولا صورة يُقاس ترقيمُه بردّ دلائل نفسِه (المعرّفُ والجزءُ والرقمُ المطبوع)؛
         # وهذا يثبت الإزاحةَ لا موافقةَ المطبوع، فلا يُقبل إلا وموافقةُ الطبعة نفسِها مقيسةٌ بالصورة في أجزاءٍ أخرى تُسمّى
+        # — أو (D-304) كتابُ آثارٍ بفواصل الطبعة ⦗N⦘ داخل نصّه (`paging: markers`) وتأكيدُ الصورة معلَّقٌ معلَنٌ (`image_pending`)
         out.append("الشرط (٢): ترقيمٌ مقيسٌ بردّ دلائل وحده بلا جزءٍ من الطبعة نفسها مقيسٍ بالصورة (`image_vols`)")
+    if b.get("paging") == "markers" and not _window(b):
+        out.append("D-304: صفُّ فواصل بلا نافذة معرّفاتٍ (`page_ids` = [الأوّل، الأخير])")
     if (b.get("hashiya") or {}).get("separator") not in SEPARATORS:
         out.append("الشرط (٣): لا فاصلَ مسجَّلٌ بين المتن والحاشية")
     return out
@@ -111,6 +114,64 @@ def page_texts(raws: list[Path], book_id: int) -> dict[int, dict]:
             continue
         out[pid] = {"part": str(g["part"]), "page": g["page"], "text": text}
     return out
+
+
+MARKER_RE = re.compile(r"\s*⦗([٠-٩0-9]+)⦘\s*")
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+
+def _window(b: dict) -> list[int] | None:
+    w = b.get("page_ids")
+    return w if isinstance(w, list) and len(w) == 2 and all(isinstance(x, int) for x in w) and w[0] <= w[1] else None
+
+
+def _markers_ok(b: dict) -> bool:
+    """D-304: كتابُ آثارٍ مقسومٌ في الشاملة حديثاً حديثاً (معرّفاتٌ كثيرةٌ للصفحة المطبوعة الواحدة)، وفواصلُ الطبعة ⦗N⦘ في
+    نصّه نفسِه. فالقياسُ لكلّ معرّفٍ أنّ رقمَه المطبوع هو الصفحةُ الجارية بعد آخر فاصل — لا إزاحةٌ ثابتة. ولا جزءَ من
+    الطبعة مقيسٌ بالصورة، فيُقبل بشرطين: نافذةُ معرّفاتٍ مسمّاة، وتأكيدُ الصورة معلَّقٌ معلَنٌ (`image_pending`) يطبعه
+    `numbering_gap` في ready والبيان."""
+    num = b.get("numbering") or {}
+    return b.get("paging") == "markers" and _window(b) is not None and bool(num.get("image_pending"))
+
+
+def marker_pages(b: dict, texts: dict[int, dict]) -> tuple[dict[int, dict], list[str]]:
+    """({الصفحة المطبوعة: {text، ids}}، الأخطاء) من معرّفات نافذة الصفّ بفواصل ⦗N⦘ (D-304).
+
+    ⛔ معرّفٌ غائب، أو من جزءٍ آخر، أو رقمُه المطبوعُ غيرُ الصفحة الجارية، أو فاصلٌ غيرُ التالي ⇒ خطأ (لا مخزنَ بثغرة).
+    ولا تُعطى إلا صفحةٌ رُئي أوّلُها وآخرُها داخل النافذة: الأولى والأخيرة ناقصتان فتُطرحان.
+    """
+    a, z = _window(b)
+    part = str(b.get("part", b["vol"]))
+    errs, pages, order = [], {}, []
+    cur = None
+    for pid in range(a, z + 1):
+        t = texts.get(pid)
+        if t is None or t["part"] != part:
+            errs.append(f"المعرّف {pid} غائبٌ أو من جزءٍ آخر")
+            continue
+        if cur is None:
+            cur = t["page"]
+        elif t["page"] != cur:
+            errs.append(f"المعرّف {pid}: رقمُه المطبوع {t['page']} والصفحةُ الجارية {cur}")
+            cur = t["page"]
+        chunks = MARKER_RE.split(t["text"])
+        for i, chunk in enumerate(chunks):
+            if i % 2:
+                n = int(chunk.translate(_DIGITS))
+                if n != cur + 1:
+                    errs.append(f"المعرّف {pid}: الفاصل ⦗{n}⦘ بعد الصفحة {cur}")
+                cur = n
+                continue
+            if chunk.strip():
+                g = pages.setdefault(cur, {"parts": [], "ids": []})
+                g["parts"].append(chunk.strip())
+                if pid not in g["ids"]:
+                    g["ids"].append(pid)
+                if cur not in order:
+                    order.append(cur)
+    full = {p: {"text": "\n".join(g["parts"]), "ids": g["ids"]} for p, g in pages.items()
+            if order and order[0] < p < order[-1]}
+    return full, errs
 
 
 def split(text: str, separator: str = "ــ") -> tuple[str, str]:
@@ -148,6 +209,22 @@ def segments(b: dict, texts: dict[int, dict]) -> list[dict]:
     off = int(b.get("page_id_offset") or 0)
     tag = (b.get("hashiya") or {}).get("label", "حاشية")
     miss, out = [], []
+    if b.get("paging") == "markers":
+        # D-304: الصفحةُ المطبوعة تُجمع من معرّفاتها بفواصل الطبعة، وشاهدُها أوّلُ معرّفٍ فيها
+        full, errs = marker_pages(b, texts)
+        if errs:
+            raise SystemExit("✗ " + " · ".join(errs[:10]))
+        for page in range(a, z + 1):
+            g = full.get(page)
+            if g is None:
+                miss.append(page)
+                continue
+            main = clean_main(g["text"])
+            out.append({"path": [b["kitab"]], "vol": b["vol"], "page": page, "origin": "author", "text": main,
+                        "dalail": f"{b['book_id']}:{g['ids'][0]}", "dalail_ids": g["ids"]})
+        if miss:
+            raise SystemExit(f"✗ صفحاتٌ لم يُرَ أوّلُها وآخرُها في النافذة: {miss}")
+        return out
     for page in range(a, z + 1):
         t = texts.get(page + off)
         if t is None or t["part"] != str(b.get("part", b["vol"])) or t["page"] != page:
@@ -169,7 +246,10 @@ def segments(b: dict, texts: dict[int, dict]) -> list[dict]:
 
 def own(b: dict, seg: dict) -> bool:
     """المقطعُ من كتاب الصفّ وجزئه (فيُستبدل) — وما سواه لا يُمسّ."""
-    return seg.get("path", [""])[0] == b["kitab"] and seg.get("vol") == b["vol"]
+    if seg.get("path", [""])[0] != b["kitab"] or seg.get("vol") != b["vol"]:
+        return False
+    # D-304: صفوفُ الفواصل نوافذُ من الكتاب والجزء نفسيهما، فلا يملك الصفُّ إلا صفحاتِ مداه
+    return b.get("paging") != "markers" or b["pages"][0] <= (seg.get("page") or -1) <= b["pages"][1]
 
 
 def merge(rows: list[dict], b: dict, segs: list[dict]) -> list[dict]:
@@ -230,6 +310,10 @@ def numbering_gap(b: dict) -> str:
     num = b.get("numbering") or {}
     if num.get("vol", b.get("vol")) != b.get("vol"):
         return num.get("gap") or f"الترقيمُ مقيسٌ في ج{num.get('vol')} لا في ج{b.get('vol')}"
+    if num.get("basis") == "dalail" and not num.get("image_vols") and num.get("image_pending"):
+        # D-304: لا جزءَ من الطبعة مقيسٌ بالصورة بعد — يُعلَن حتى تُجلب أوراقُها
+        return num.get("gap") or (f"ترقيمُ ج{b.get('vol')} مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه "
+                                  f"الطبعة مقيسٌ بالصورة بعد: {num['image_pending']}")
     if num.get("basis") == "dalail":
         # D-302: إزاحةُ الجزء مقيسةٌ بردّ دلائل، وموافقةُ المطبوع بالصورة في أجزاءٍ أخرى من الطبعة — يُعلَن حتى تُقاس بصوره
         return num.get("gap") or (f"ترقيمُ ج{b.get('vol')} مقيسٌ بردّ دلائل لا بالصورة؛ وموافقةُ الطبعة للمطبوع مقيسةٌ "
@@ -263,6 +347,16 @@ def page_view(b: dict, page: int, segs: list[dict]) -> tuple[str, str] | None:
     if not main:
         return None
     return main, "\n".join(s["text"] for s in here if s.get("origin") != "author")
+
+
+def evidence_page_id(b: dict, page: int, segs: list[dict] | None = None) -> int | None:
+    """معرّفُ صفحة دلائل لموضعٍ في صفّ السجلّ: الإزاحةُ الثابتة، أو (D-304) أوّلُ معرّفٍ في الصفحة من مقطع المخزن."""
+    if b.get("paging") != "markers":
+        return int(page) + int(b.get("page_id_offset") or 0)
+    for s in segs or []:
+        if own(b, s) and s.get("page") == page and s.get("dalail"):
+            return int(str(s["dalail"]).split(":")[1])
+    return None
 
 
 def main(argv: list[str]) -> int:

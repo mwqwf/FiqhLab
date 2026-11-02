@@ -1713,7 +1713,15 @@ def text_evidence(row: dict) -> str | None:
     """`dalail:<book_id>:<page_id>` لبندٍ وسيطُه نصّيّ — وإلا None."""
     from . import dalail_store
     b = dalail_store.medium(row.get("source", ""), row.get("vol"), row.get("page"))
-    return f"dalail:{b['book_id']}:{int(row['page']) + int(b.get('page_id_offset') or 0)}" if b else None
+    if not b:
+        return None
+    if b.get("paging") == "markers":
+        # D-304: صفحةُ كتاب الآثار من معرّفاتٍ كثيرة، فالشاهدُ أوّلُ معرّفٍ فيها من مقطع المخزن
+        from .trust import STORE, load_store
+        segs = load_store(b["source_id"], TEXT_STORE or STORE)
+        pid = dalail_store.evidence_page_id(b, int(row["page"]), segs)
+        return f"dalail:{b['book_id']}:{pid}" if pid is not None else None
+    return f"dalail:{b['book_id']}:{int(row['page']) + int(b.get('page_id_offset') or 0)}"
 
 
 def _case_of(row: dict, leaves: dict, titles: dict, ar: dict, fetch) -> tuple[str | None, list[bytes], str]:

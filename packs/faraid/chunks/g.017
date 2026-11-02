@@ -1,3 +1,14 @@
+{"entity": "Variable", "id": "var:faraid.b198.man_yuthbitu_iqraruhu_al_nasab", "name_key": "text:faraid.b198.man_yuthbitu_iqraruhu_al_nasab.name", "role": "jawab", "type": "enum", "values": ["jami_al_waratha", "rajulan_aw_rajul_wa_imraatan", "ithnan", "ithnan_dhakarayn_aw_unthayayn"]}
+{"entity": "Variable", "id": "var:faraid.b198.marriage_validity", "name_key": "text:faraid.b198.marriage_validity.name", "type": "enum", "values": ["sahih", "fasid_muttafaq", "fasid_mukhtalaf"]}
+{"entity": "Variable", "id": "var:faraid.b198.number_of_acknowledgers", "name_key": "text:faraid.b198.number_of_acknowledgers.name", "role": "shart", "type": "int"}
+{"entity": "Variable", "id": "var:faraid.b198.separated_fully_alive", "name_key": "text:faraid.b198.separated_fully_alive.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198taqrir.is_single_no_bint", "name_key": "text:faraid.b198taqrir.is_single_no_bint.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198taqrir.is_single_shaqiqa_no_bint", "name_key": "text:faraid.b198taqrir.is_single_shaqiqa_no_bint.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b198taqrir.radd_status", "name_key": "text:faraid.b198taqrir.radd_status.name", "type": "enum", "values": ["allowed", "prevented"]}
+{"entity": "Variable", "id": "var:faraid.b2.has_child_grandchild_father_or_grandfather", "name_key": "text:faraid.b2.has_child_grandchild_father_or_grandfather.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b2.has_male_descendant_or_father", "name_key": "text:faraid.b2.has_male_descendant_or_father.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b2.kalalah_definition", "name_key": "text:faraid.b2.kalalah_definition.name", "role": "jawab", "type": "enum", "values": ["waratha_ma_ada_walad_walid", "al_mayyit_alladhi_la_walad_lahu_wa_la_walid", "qarabah_al_um"]}
+{"entity": "Variable", "id": "var:faraid.b20.is_independent", "name_key": "text:faraid.b20.is_independent.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b200taqrir.grandmother_count", "name_key": "text:faraid.b200taqrir.grandmother_count.name", "type": "enum", "values": ["up_to_two", "more_than_two"]}
 {"entity": "Variable", "id": "var:faraid.b200taqrir.marriage_condition", "name_key": "text:faraid.b200taqrir.marriage_condition.name", "type": "enum", "values": ["valid_death_before_entry", "other"]}
 {"entity": "Variable", "id": "var:faraid.b200taqrir.maternal_sibling_count", "name_key": "text:faraid.b200taqrir.maternal_sibling_count.name", "type": "enum", "values": ["one", "multiple"]}

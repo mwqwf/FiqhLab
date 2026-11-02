@@ -134,13 +134,15 @@ class ConditionsTest(unittest.TestCase):
         #   وD-300 كتابُ الخنثى من التبيين ج6 ص214–218 وفصلُ الولاء من الخرشي ج8 ص161–166 (بإزاحتَي صفّيهما المقيستين)
         #   وD-302 مجلّداتُ شاهدٍ بلا وسيط: التبيين ج3 (المفقود) وج5 (الإقرار · الولاء)، والخرشي ج4 (المفقود)
         #   وD-303 أبوابٌ أخرى من المجلّدين نفسيهما: التبيين ج3 (اللعان · المرتدّون) وج5 (موت المكاتب)
+        #   وD-304 كتابُ آثارٍ بنمط الفواصل ⦗N⦘: السنن الكبرى للبيهقي (7861) ج6 (الجدّ · ولد الملاعنة) وج10 (الولاء)
         #   — ولا كتابَ ولا مدىً غيرُها بلا قرار
         self.assertEqual({("src:tabyin-al-haqaiq", 23023, 1), ("src:tabyin-al-haqaiq", 23023, 6),
                           ("src:al-kharshi", 91, 8), ("src:al-sharh-al-kabir", 1153, 6), ("src:al-insaf", 21609, 7),
                           ("src:kashshaf-al-qina", 622, 10), ("src:tabyin-al-haqaiq", 23023, 3),
-                          ("src:tabyin-al-haqaiq", 23023, 5), ("src:al-kharshi", 91, 4)},
+                          ("src:tabyin-al-haqaiq", 23023, 5), ("src:al-kharshi", 91, 4),
+                          ("src:al-sunan-al-kubra", 7861, 6), ("src:al-sunan-al-kubra", 7861, 10)},
                          {(b["source_id"], b["book_id"], b["vol"]) for b in books})
-        self.assertEqual({"D-274", "D-288", "D-295", "D-297", "D-298", "D-300", "D-302", "D-303"}, {b["decision"] for b in books})
+        self.assertEqual({"D-274", "D-288", "D-295", "D-297", "D-298", "D-300", "D-302", "D-303", "D-304"}, {b["decision"] for b in books})
         self.assertEqual([193, 194], ds.entry("insaf-wasaya-j7")["pages"])
         self.assertEqual("", ds.numbering_gap(ds.entry("insaf-wasaya-j7")))   # قيس في ج7 نفسه
         self.assertEqual([214, 214], ds.entry("kashshaf-wasaya-j10")["pages"])
