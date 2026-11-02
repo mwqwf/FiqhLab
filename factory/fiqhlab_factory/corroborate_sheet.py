@@ -77,6 +77,24 @@ def same_holder(a: dict, b: dict) -> bool:
     return bool(holder_tokens(a.get("holder", "")) & holder_tokens(b.get("holder", "")))
 
 
+def shared_holder(qa: dict, qb: dict) -> str | None:
+    """P-013 (D-306): القائلُ المشترك المسمّى الذي قام عليه ترشيحُ الزوج، لقول أ `other` **مركّب** (علَمان فأكثر):
+    أعلامُ أ التي يشترك لفظُها المعيِّن مع قائل ب (‏`same_holder`)، برسمها في قائل أ — ولقولٍ غيرِ مركّبٍ None
+    (فالعبارةُ قائلُ أ كلُّه كما كانت). ⛔ وإن كانت أعلامُ أ كلُّها مشتركةً فالقائمةُ كلُّها (لا بعضٌ يُحذف بلا سبب)."""
+    from .lint_claims import holder_span, split_holder
+    if qa.get("madhhab") != "other" or qb.get("madhhab") != "other":
+        return None
+    names = split_holder(qa.get("holder", ""))
+    if len(names) < 2:
+        return None
+    theirs = holder_tokens(qb.get("holder", ""))
+    mine = [n for n in names if holder_tokens(n) & theirs]
+    if not mine or len(mine) == len(names):
+        return None
+    spans = [holder_span(qa["holder"], n) for n in mine]
+    return "، ".join(s or n for s, n in zip(spans, mine))
+
+
 def _sources_of(c, q: dict) -> set[str]:
     return {c.entities[li]["source_id"] for k in q.get("claims", []) if k in c.entities
             for li in c.entities[k].get("locus_ids", []) if li in c.entities}
@@ -263,6 +281,21 @@ def candidates_all(c, ok, pack: str) -> dict:
     return out
 
 
+def holder_missing(c, lstore: dict, who: str, lids: list[str]) -> list[str]:
+    """أعلامُ `who` التي لا يُثبتها حارسُ القائل (D-134) في صفحة مواضع الدعوى ولا جارتيها: حسابُ `lint_claims.holders`
+    نفسُه (صحيحٌ في الصفحة، أو في المجاورة وحدها؛ والغائبُ والملتبسُ بلا قرينةٍ وعطبُ القراءة يُمسكها)."""
+    from .lint_claims import _page, _pages, _src, attest, split_holder
+    loci = [c.entities[li] for li in lids if li in c.entities]
+    if not any(_page(lstore, _src(L), L["page"]).strip() for L in loci):
+        return []   # لا نصَّ للورقة في المخزن فلا حكم — كما في الحارس نفسه
+    out = []
+    for n in split_holder(who):
+        if not any(attest(n, _page(lstore, _src(L), L["page"])) == "ok"
+                   or attest(n, _pages(lstore, _src(L), L["page"]), fuzzy=False) == "ok" for L in loci):
+            out.append(n)
+    return out
+
+
 def export_all(pack: str, out: Path, key_path: Path, batch: int = 20, seed: int = 299, forged_share: float = 0.2,
                base: Path = ROOT, store: Path = STORE, exclude: set[tuple[str, str]] | None = None,
                max_real: int = 0) -> dict:
@@ -280,12 +313,35 @@ def export_all(pack: str, out: Path, key_path: Path, batch: int = 20, seed: int 
         raise SystemExit("✗ مدوّنة معطوبة:\n" + "\n".join(c.errors[:5]))
     ctx = _context(c, store)
     cands = candidates_all(c, ctx["ok"], pack)
+    from .lint_claims import load_store as lint_store
+    from .quran_guard import find as quran_find
+    lstore = lint_store(store)
     real = []
+    # P-013 (D-306): يُقاس حارسُ القائل D-134 على الدعوى التي ستُكتب، قبل العبارة المشتركة وبعدها؛ وما يبقى محجوباً بعدها
+    #   لا يُعرض على الحَكَم (يُردّ عند البناء أيّاً كان حكمُه)
+    d134 = {"blocked_before": 0, "blocked_after": 0, "freed": [], "compound": 0}
     for a, b, s, a_src, b_src, gain in cands["real"]:
         if (a, b) in (exclude or set()):
             continue
-        pc = pair_claim(c, ctx["ok"], c.entities[a], c.entities[b])
+        qa, qb = c.entities[a], c.entities[b]
+        pc = pair_claim(c, ctx["ok"], qa, qb)
         if pc is None or pc[0] in c.entities:
+            continue
+        shared = shared_holder(qa, qb)
+        d134["compound"] += bool(shared)
+        before = bool(qa.get("holder")) and bool(holder_missing(c, lstore, qa["holder"], pc[1]))
+        after = bool(qa.get("holder")) and bool(holder_missing(c, lstore, shared or qa["holder"], pc[1]))
+        d134["blocked_before"] += before
+        d134["blocked_after"] += after
+        if before and not after:
+            d134["freed"].append((a, b))
+        if after:
+            continue
+        # INV-14 (D-306): زوجٌ في أحد مقتطفيه لفظٌ قرآنيّ (ولو بقراءةٍ معطوبةٍ دون عتبة الإبدال) لا يُعرض: دعوى التعاضد
+        #   تحمل مواضعَ الطرف الآخر بالاتجاهين (`mirror`)، ولا يُقبل نصٌّ قرآنيٌّ محرَّفٌ في دعوى جديدة
+        if any(quran_find(c.entities[li]["excerpt"]) for q in (qa, qb) for k in good_claims(c, q, ctx["ok"])
+               for li in k["locus_ids"] if li in c.entities):
+            d134.setdefault("quran", []).append((a, b))
             continue
         real.append((gain, a, b))
     real.sort(key=lambda x: (-RANKS.index(x[0]), x[1], x[2]))
@@ -308,7 +364,13 @@ def export_all(pack: str, out: Path, key_path: Path, batch: int = 20, seed: int 
         gains[g] = gains.get(g, 0) + 1
     print(f"✓ ورقةُ تعاضدٍ عمياء (كلُّ الكتب): {n_real} زوجاً حقيقياً + {n_forged} مزوّرة "
           f"({n_forged / max(len(key), 1):.0%}) في {len(files)} دفعة · الرتبةُ المرجوّة {gains}")
-    return {"real": n_real, "forged": n_forged, "batches": files, "gain": gains,
+    print(f"✓ حارسُ القائل D-134 على الأزواج الجديدة: يحجب {d134['blocked_before']} بالقائمة كلّها ⇐ "
+          f"{d134['blocked_after']} بالقائل المشترك (P-013؛ مركّبٌ {d134['compound']}) — صار صالحاً {len(d134['freed'])}")
+    for a, b in d134["freed"]:
+        print(f"   {a} ⇐ {b}")
+    for a, b in d134.get("quran", []):
+        print(f"   ✗ INV-14 (لفظٌ قرآنيّ في مقتطف): {a} ⇐ {b}")
+    return {"real": n_real, "forged": n_forged, "batches": files, "gain": gains, "d134": d134,
             "by_kind": {k: sum(1 for v in key.values() if v["kind"] == k) for k in ("real",) + KINDS}}
 
 
@@ -466,7 +528,8 @@ def apply_pairs(pack: str, pairs: list[tuple[str, str, str]], sig: str, base: Pa
         if cid in c.entities or any(x["id"] == cid for x in new.get(a, [])):
             continue
         models = sorted({m for k in gb for m in (k.get("verifier") or {}).get("models", [])} | {f"arbiter:{model}"})
-        who = qa.get("holder") or qa["madhhab"]
+        # P-013 (D-306): قولٌ `other` مركّبٌ يُعاضَد بالقائل المشترك المسمّى في الموضع الآخر لا بالقائمة كلّها
+        who = shared_holder(qa, qb) or qa.get("holder") or qa["madhhab"]
         # ⛔ D-299 (سقفُ D-266): شاهدُ ب استخرجته عائلةٌ موسومةٌ واحدة ⇐ الدعوى تحمل وسمَها، فلا يرفع تعاضدُ
         #    عائلةٍ لنفسها قولاً فوق R1 بدعوى بلا وسم. وشاهدٌ غيرُ موسوم (Gemini) يبقى بلا وسمٍ كما كان.
         fams = {k.get("extractor_family") for k in gb}
@@ -533,6 +596,25 @@ def apply_pairs(pack: str, pairs: list[tuple[str, str, str]], sig: str, base: Pa
     errors = c3.errors + check_id_lock(c3, lock) + (guard(c3, store) if not c3.errors else [])
     if errors:
         restore(errors)
+    # حارسا البناء D-139 (التفصيل) وD-134 (القائل) على صفحات الدعاوى الجديدة (D-306، كما في `corroborate_witness`):
+    #   زوجٌ يوقظ أحدَهما على قول أ يُسقط وحده (لا الورقةُ كلُّها) ويُعاد التطبيقُ بغيره — فلا تُكتب دعوى يردّها البناء
+    from .lint_claims import guard as holder_guard, load_store as lint_store, split_rulings_guard
+    lstore = lint_store(store)
+    loud = (set(split_rulings_guard(c3, lstore)) | set(holder_guard(c3, lstore))) - \
+        (set(split_rulings_guard(c, lstore)) | set(holder_guard(c, lstore)))
+    if loud:
+        bad = {ln.split(": ", 1)[0] for ln in loud} & set(new)
+        for f, text in backup.items():
+            f.write_text(text, encoding="utf-8")
+        if lock_before is None:
+            lock.unlink(missing_ok=True)
+        else:
+            lock.write_text(lock_before, encoding="utf-8")
+        if not bad:
+            raise SystemExit("✗ التعاضد أيقظ حارساً على غير أقواله فرُدّت المدوّنة:\n" + "\n".join(sorted(loud)[:10]))
+        for ln in sorted(loud):
+            print(f"  ✗ أُسقط زوجٌ يوقظ حارساً: {ln}", flush=True)
+        return apply_pairs(pack, [p for p in pairs if p[0] not in bad], sig, base, store, model)
     return [d for d in done if d["a"] in new]
 
 

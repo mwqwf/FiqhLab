@@ -381,6 +381,39 @@ def split_holder(holder: str) -> list[str]:
     return [p for p in out if not COLLECTIVE.search(p) and not _described_view(p)]
 
 
+def holder_span(holder: str, name: str) -> str | None:
+    """رسمُ العلَم `name` (جزءٌ مطبَّعٌ من `split_holder`) كما هو في القائل الأصليّ، بلا واو العطف — أو None."""
+    words = (holder or "").replace("،", " ، ").replace("(", " ( ").replace(")", " ) ").split()
+    want = name.split()
+    for i in range(len(words) - len(want) + 1):
+        got = [normalize(w) for w in words[i:i + len(want)]]
+        if got[0].startswith("و") and got[0][1:] == want[0]:
+            got[0] = got[0][1:]
+            span = words[i:i + len(want)]
+            span[0] = span[0][1:]
+        else:
+            span = words[i:i + len(want)]
+        if got == want:
+            return " ".join(span)
+    return None
+
+
+def corroboration_holder(claim: dict, qawl: dict) -> str:
+    """القائلُ الذي تشهد له الدعوى (P-013 · D-306): دعوى التعاضد على قولٍ `other` مركّبٍ تُكتب بالقائل المشترك المسمّى
+    في الموضع الآخر («ابن مسعود: THABIT» لقول «عمر وابن مسعود») — فيُثبَت ذاك وحده في صفحتها ويُعرض في التعداد.
+    ⛔ لا يُقبل إلا أن تكون أعلامُ العبارة **بعضاً حقيقيّاً** من أعلام القول (لا علَماً جديداً ولا القائمةَ كلَّها)،
+    وفي دعوى تعاضدٍ وحدها؛ وإلا فقائلُ القول كما كان، فلا يتغيّر بندٌ قائم."""
+    from .trust import _is_corroboration
+    full = qawl.get("holder") or ""
+    if not _is_corroboration(claim) or qawl.get("madhhab") != "other" or not full:
+        return full
+    head, sep, _ = (claim.get("statement") or "").rpartition(":")
+    if not sep or head.strip() == full.strip():
+        return full
+    mine, all_ = set(split_holder(head)), set(split_holder(full))
+    return head.strip() if mine and mine < all_ else full
+
+
 def _described_view(p: str) -> bool:
     """وصفُ قولٍ بمبناه («قول بناء على…»، «القول بالتوريث») بلا علَمٍ غيرِ ملتبسٍ فيه (D-209 · ‏`DESCRIBED_VIEW`)."""
     return bool(DESCRIBED_VIEW.match(p)) and not any(_is_name(t) for t in p.split()[1:])
@@ -565,7 +598,8 @@ def holders(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
         # صاحبَه نفسَه في `other` وحده): «أبو حنيفة وأصحابه» من المغني يعضده التبيينُ بـ«وبه أخذ أصحابنا» (جسرُ D-217)
         if _is_corroboration(k) and q.get("madhhab") not in (None, "", "other") and taqrir_attested(c, q, loci):
             continue
-        names = split_holder(q.get("holder") or "")
+        who = corroboration_holder(k, q)    # P-013: دعوى التعاضد بالقائل المشترك يُثبَت فيها ذاك وحده
+        names = split_holder(who)
         if not names:
             continue
         # عُرفُ «الاختيارات» (D-207): قولُ صاحب الكتاب بمعرّفه من مواضعه — يُثبته الكتابُ نفسُه
@@ -591,7 +625,7 @@ def holders(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
             {None: missing, "weak": weak, "adjacent": adjacent, "ocr": ocr}.get(best, []).append(n)
         if (missing or weak or ocr) and not ikhtiyar_voice_attested(store, q, loci):   # D-215
             L = loci[0] if loci else {}
-            out.append({"claim": k["id"], "qawl": q["id"], "masala": q["masala_id"], "holder": q.get("holder"),
+            out.append({"claim": k["id"], "qawl": q["id"], "masala": q["masala_id"], "holder": who,
                         "madhhab": q.get("madhhab"), "hukm": q["ruling"]["hukm"], "trust": q.get("trust"),
                         "source": L.get("source_id"), "page": L.get("page"), "excerpt": L.get("excerpt"),
                         "missing": missing, "weak": weak, "ocr": ocr, "adjacent_only": adjacent})
