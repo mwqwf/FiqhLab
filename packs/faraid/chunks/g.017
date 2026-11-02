@@ -1,3 +1,21 @@
+{"entity": "Variable", "id": "var:faraid.b162.ittihad_addin_bayn_alkuffar", "name_key": "text:faraid.b162.ittihad_addin_bayn_alkuffar.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b162.qatl_bihaqq_aw_ghayr_madhmun", "name_key": "text:faraid.b162.qatl_bihaqq_aw_ghayr_madhmun.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b162.qatl_khata", "name_key": "text:faraid.b162.qatl_khata.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b164.asl_al_masala", "name_key": "text:faraid.b164.asl_al_masala.name", "type": "enum", "values": ["asl_two", "asl_other"]}
+{"entity": "Variable", "id": "var:faraid.b166.deceased_is_kafir", "name_key": "text:faraid.b166.deceased_is_kafir.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b166.different_religions", "name_key": "text:faraid.b166.different_religions.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b166.heir_is_muslim", "name_key": "text:faraid.b166.heir_is_muslim.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b16taqrir.sentence_aspect", "name_key": "text:faraid.b16taqrir.sentence_aspect.name", "role": "jawab", "type": "enum", "values": ["inshai_mana", "khabari_mana"]}
+{"entity": "Variable", "id": "var:faraid.b16taqrir.target_prophet", "name_key": "text:faraid.b16taqrir.target_prophet.name", "type": "enum", "values": ["our_prophet", "other_prophets"]}
+{"entity": "Variable", "id": "var:faraid.b170.idlal_bil_jadd", "name_key": "text:faraid.b170.idlal_bil_jadd.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b170.ikhtilaf_diyar", "name_key": "text:faraid.b170.ikhtilaf_diyar.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b170.islam_qabla_qisma", "name_key": "text:faraid.b170.islam_qabla_qisma.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b170.itq_qabla_qisma", "name_key": "text:faraid.b170.itq_qabla_qisma.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.born_6_months_after_apostasy", "name_key": "text:faraid.b174.born_6_months_after_apostasy.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.death_on_apostasy", "name_key": "text:faraid.b174.death_on_apostasy.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.fleeing_to_dar_harb", "name_key": "text:faraid.b174.fleeing_to_dar_harb.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.irtidad_in_marad_mawt", "name_key": "text:faraid.b174.irtidad_in_marad_mawt.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.is_zandiq", "name_key": "text:faraid.b174.is_zandiq.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b174.ishtibah_nikah", "name_key": "text:faraid.b174.ishtibah_nikah.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b174.luhuq_dar_harb_awlad_sighar", "name_key": "text:faraid.b174.luhuq_dar_harb_awlad_sighar.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b174.masir_mal_al_murtad", "name_key": "text:faraid.b174.masir_mal_al_murtad.name", "role": "jawab", "type": "enum", "values": ["fay_fi_bayt_al_mal", "li_warathatihi_min_al_muslimin", "li_ahl_dinihi"]}
