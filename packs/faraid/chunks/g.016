@@ -1,3 +1,7 @@
+{"body": "عدم وجود الابن المباشر", "entity": "Text", "id": "text:faraid.b73.adam_alibn.name.ar", "key": "text:faraid.b73.adam_alibn.name", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "var:faraid.b73.adam_alibn", "provenance": "machine+verified", "source_lang": "ar"}
+{"body": "Absence of direct son", "entity": "Text", "id": "text:faraid.b73.adam_alibn.name.en", "key": "text:faraid.b73.adam_alibn.name", "kind": "name", "lang": "en", "level": "student", "owner_ref": "var:faraid.b73.adam_alibn", "provenance": "machine", "source_lang": "ar"}
+{"body": "عدم وجود المعصب", "entity": "Text", "id": "text:faraid.b73.adam_almuassib.name.ar", "key": "text:faraid.b73.adam_almuassib.name", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "var:faraid.b73.adam_almuassib", "provenance": "machine+verified", "source_lang": "ar"}
+{"body": "Absence of male co-heir", "entity": "Text", "id": "text:faraid.b73.adam_almuassib.name.en", "key": "text:faraid.b73.adam_almuassib.name", "kind": "name", "lang": "en", "level": "student", "owner_ref": "var:faraid.b73.adam_almuassib", "provenance": "machine", "source_lang": "ar"}
 {"body": "عدم وجود الأخ المعصب", "entity": "Text", "id": "text:faraid.b73.adam_almuassib_shaqiqah.name.ar", "key": "text:faraid.b73.adam_almuassib_shaqiqah.name", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "var:faraid.b73.adam_almuassib_shaqiqah", "provenance": "machine+verified", "source_lang": "ar"}
 {"body": "Absence of male co-heir brother", "entity": "Text", "id": "text:faraid.b73.adam_almuassib_shaqiqah.name.en", "key": "text:faraid.b73.adam_almuassib_shaqiqah.name", "kind": "name", "lang": "en", "level": "student", "owner_ref": "var:faraid.b73.adam_almuassib_shaqiqah", "provenance": "machine", "source_lang": "ar"}
 {"body": "انفراد بنت الابن", "entity": "Text", "id": "text:faraid.b73.infirad.name.ar", "key": "text:faraid.b73.infirad.name", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "var:faraid.b73.infirad", "provenance": "machine+verified", "source_lang": "ar"}
@@ -494,7 +498,3 @@
 {"entity": "Variable", "id": "var:faraid.b198.bint_ibn_count", "name_key": "text:faraid.b198.bint_ibn_count.name", "type": "int"}
 {"entity": "Variable", "id": "var:faraid.b198.emerged_portion", "name_key": "text:faraid.b198.emerged_portion.name", "type": "enum", "values": ["majority", "minority"]}
 {"entity": "Variable", "id": "var:faraid.b198.has_any_sound", "name_key": "text:faraid.b198.has_any_sound.name", "role": "shart", "type": "bool"}
-{"entity": "Variable", "id": "var:faraid.b198.has_bint_sulb", "name_key": "text:faraid.b198.has_bint_sulb.name", "type": "bool"}
-{"entity": "Variable", "id": "var:faraid.b198.has_cried_loudly", "name_key": "text:faraid.b198.has_cried_loudly.name", "role": "shart", "type": "bool"}
-{"entity": "Variable", "id": "var:faraid.b198.has_life_sign_movement_or_suckling", "name_key": "text:faraid.b198.has_life_sign_movement_or_suckling.name", "role": "shart", "type": "bool"}
-{"entity": "Variable", "id": "var:faraid.b198.is_spouse", "name_key": "text:faraid.b198.is_spouse.name", "type": "bool"}
