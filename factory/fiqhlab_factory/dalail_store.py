@@ -134,6 +134,11 @@ def _markers_ok(b: dict) -> bool:
     return b.get("paging") == "markers" and _window(b) is not None and bool(num.get("image_pending"))
 
 
+def _ends_clean(t: dict | None) -> bool:
+    """D-305: المعرّفُ السابق مقروءٌ (فالانتقالُ إلى الصفحة التالية عند حدّه لا عن ثغرة)."""
+    return t is not None
+
+
 def marker_pages(b: dict, texts: dict[int, dict]) -> tuple[dict[int, dict], list[str]]:
     """({الصفحة المطبوعة: {text، ids}}، الأخطاء) من معرّفات نافذة الصفّ بفواصل ⦗N⦘ (D-304).
 
@@ -151,6 +156,12 @@ def marker_pages(b: dict, texts: dict[int, dict]) -> tuple[dict[int, dict], list
             continue
         if cur is None:
             cur = t["page"]
+        elif t["page"] == cur + 1 and pid > a and _ends_clean(texts.get(pid - 1)):
+            # D-305: حدُّ الصفحة عند حدّ المعرّف — الشاملةُ لا تضع ⦗N⦘ إذا بدأ الحديثُ أوّلَ الصفحة، ورقمُ المعرّف المطبوعُ
+            # هو الصفحةُ التالية بعينها؛ فلا ثغرة. ⛔ وقفزةٌ بأكثرَ من صفحة أو رجوعٌ يبقيان خطأً كما كانا.
+            cur = t["page"]
+            if cur not in order:
+                order.append(cur)
         elif t["page"] != cur:
             errs.append(f"المعرّف {pid}: رقمُه المطبوع {t['page']} والصفحةُ الجارية {cur}")
             cur = t["page"]
