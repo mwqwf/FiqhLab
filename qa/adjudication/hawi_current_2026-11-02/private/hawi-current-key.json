@@ -1,0 +1,153 @@
+{
+ "pack": "faraid",
+ "seed": 202611021323,
+ "tool": "cw-v1",
+ "witness_file": "witness-current.json",
+ "items": {
+  "w001": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b28.itlaq_al_jahl.other",
+   "a": "qawl:faraid.b28.itlaq_al_jahl.other",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w002": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b147.ijtima_al_thumn_ma_al_thulth_aw_al_rub.shafii",
+   "a": "qawl:faraid.b147.ijtima_al_thumn_ma_al_thulth_aw_al_rub.shafii",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w003": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b130.irth_al_mukatab_wa_fi_yadihi_wafa_kitabatihi.shafii",
+   "a": "qawl:faraid.b130.irth_al_mukatab_wa_fi_yadihi_wafa_kitabatihi.shafii",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w004": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b326.khuntha_multiple_inheritance_rule.other",
+   "a": "qawl:faraid.b326.khuntha_multiple_inheritance_rule.other",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w005": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b2.hajb_al_ikwah_bil_ibn_wa_al_ab.other",
+   "a": "qawl:faraid.b2.hajb_al_ikwah_bil_ibn_wa_al_ab.other",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w006": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b115.apostate_inheritance.hanbali",
+   "a": "qawl:faraid.b115.apostate_inheritance.hanbali",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w007": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b178.tawaruth_nikah_al_habla_min_zina.other",
+   "a": "qawl:faraid.b178.tawaruth_nikah_al_habla_min_zina.other",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w008": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.hanbali.4",
+   "a": "qawl:faraid.b162.man_alqatl_ghayr_almadhmun_minal_irth.hanbali.4",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w009": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b54.maternal_near_grandmother_blocking_paternal_distant.other",
+   "a": "qawl:faraid.b54.maternal_near_grandmother_blocking_paternal_distant.other",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w010": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.shafii",
+   "a": "qawl:faraid.b58.jaddah_abawiyyah_hayat_ibn.shafii",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w011": {
+   "kind": "real",
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.shafii.3",
+   "a": "qawl:faraid.b134.mubaddad_inheritance.shafii.3",
+   "b": "loc:c9dc379aff205488",
+   "witness": {
+    "qawl": "qawl:faraid.b134.mubaddad_inheritance.shafii.3",
+    "source": "src:al-hawi-al-kabir-1414",
+    "locus": {
+     "entity": "Locus",
+     "id": "loc:c9dc379aff205488",
+     "source_id": "src:al-hawi-al-kabir-1414",
+     "path": [
+      "كتاب النفقات"
+     ],
+     "vol": 11,
+     "page": 453,
+     "excerpt": "وأما استشهاده بأنه يتبعض في ميراث ماله، فالجواب عنه أن الشافعي لم يختلف قوله إنه لا يرث واختلف قوله هل يورث على قولين: أحدهما: وهو قوله في القديم، وبه قال مالك إنه لا يورث لم يرث، ويكون جميع ماله لسيده تغليباً لحكم الرق فعلى هذا يسقط الاستشهاد به.",
+     "excerpt_hash": "sha256:8076a51a2d0a9c0c35e0fdd0f42c439ae42d87eae4931171f183ee22e879c2d1"
+    },
+    "claim": "claim:04ed54953ea6a941",
+    "gain": "R3"
+   }
+  },
+  "w012": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b77.farad_al_bintayn.other.2",
+   "a": "qawl:faraid.b77.farad_al_bintayn.other.2",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w013": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud.hanafi",
+   "a": "qawl:faraid.b178.tawaruth_kuffar_nikah_bila_shuhud.hanafi",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w014": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b212.qismat_dhawi_al_arham_inda_ikhtilaf_al_wasait.other",
+   "a": "qawl:faraid.b212.qismat_dhawi_al_arham_inda_ikhtilaf_al_wasait.other",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w015": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b194.akthar_ma_yulhaq_bihi_alwalad_minal_aba.hanbali",
+   "a": "qawl:faraid.b194.akthar_ma_yulhaq_bihi_alwalad_minal_aba.hanbali",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w016": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b70.fard_for_sole_sisters_with_grandfather.other",
+   "a": "qawl:faraid.b70.fard_for_sole_sisters_with_grandfather.other",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w017": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b50taqrir.wala_al_muwalah_cause.hanafi",
+   "a": "qawl:faraid.b50taqrir.wala_al_muwalah_cause.hanafi",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w018": {
+   "kind": "holder",
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.shafii.3",
+   "a": "qawl:faraid.b134.mubaddad_inheritance.shafii.3",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w019": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali.3",
+   "a": "qawl:faraid.b54.paternal_near_grandmother_blocking_maternal_distant.hanbali.3",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w020": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b26taqrir.irth_al_qatil.other.2",
+   "a": "qawl:faraid.b26taqrir.irth_al_qatil.other.2",
+   "b": "loc:c9dc379aff205488"
+  },
+  "w021": {
+   "kind": "swap",
+   "qawl": "qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.hanbali.3",
+   "a": "qawl:faraid.b94.tafwidil_or_taswiya_dhukur_inath_arham.hanbali.3",
+   "b": "loc:c9dc379aff205488"
+  }
+ },
+ "refused": []
+}

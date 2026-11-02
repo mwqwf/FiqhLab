@@ -1,3 +1,6 @@
+{"body": "عدد الإخوة لأم", "entity": "Text", "id": "text:faraid.b62.maternal_siblings_count.name.ar", "key": "text:faraid.b62.maternal_siblings_count.name", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "var:faraid.b62.maternal_siblings_count", "provenance": "machine+verified", "source_lang": "ar"}
+{"body": "Number of maternal siblings", "entity": "Text", "id": "text:faraid.b62.maternal_siblings_count.name.en", "key": "text:faraid.b62.maternal_siblings_count.name", "kind": "name", "lang": "en", "level": "student", "owner_ref": "var:faraid.b62.maternal_siblings_count", "provenance": "machine", "source_lang": "ar"}
+{"body": "وجود الأم", "entity": "Text", "id": "text:faraid.b62.mother_present.name.ar", "key": "text:faraid.b62.mother_present.name", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "var:faraid.b62.mother_present", "provenance": "machine+verified", "source_lang": "ar"}
 {"body": "Presence of mother", "entity": "Text", "id": "text:faraid.b62.mother_present.name.en", "key": "text:faraid.b62.mother_present.name", "kind": "name", "lang": "en", "level": "student", "owner_ref": "var:faraid.b62.mother_present", "provenance": "machine", "source_lang": "ar"}
 {"body": "نوع الإخوة", "entity": "Text", "id": "text:faraid.b62.siblings_type.name.ar", "key": "text:faraid.b62.siblings_type.name", "kind": "name", "lang": "ar", "level": "student", "owner_ref": "var:faraid.b62.siblings_type", "provenance": "machine+verified", "source_lang": "ar"}
 {"body": "Type of siblings", "entity": "Text", "id": "text:faraid.b62.siblings_type.name.en", "key": "text:faraid.b62.siblings_type.name", "kind": "name", "lang": "en", "level": "student", "owner_ref": "var:faraid.b62.siblings_type", "provenance": "machine", "source_lang": "ar"}
@@ -495,6 +498,3 @@
 {"entity": "Variable", "id": "var:faraid.b115.death_on_apostasy", "name_key": "text:faraid.b115.death_on_apostasy.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b115.degree_relative", "name_key": "text:faraid.b115.degree_relative.name", "type": "enum", "values": ["same_degree", "lower_degree"]}
 {"entity": "Variable", "id": "var:faraid.b115.has_male_co_heir", "name_key": "text:faraid.b115.has_male_co_heir.name", "role": "shart", "type": "bool"}
-{"entity": "Variable", "id": "var:faraid.b115.has_paternal_brother", "name_key": "text:faraid.b115.has_paternal_brother.name", "role": "shart", "type": "bool"}
-{"entity": "Variable", "id": "var:faraid.b118.death_after_liaan_before_separation", "name_key": "text:faraid.b118.death_after_liaan_before_separation.name", "role": "sabab", "type": "bool"}
-{"entity": "Variable", "id": "var:faraid.b118.multiple_khunthas", "name_key": "text:faraid.b118.multiple_khunthas.name", "role": "sabab", "type": "bool"}

@@ -1,0 +1,174 @@
+{
+ "qawls": 951,
+ "qawl_ranks": {
+  "hanafi": {
+   "R1": 48,
+   "R2": 20,
+   "R3": 36
+  },
+  "maliki": {
+   "R1": 27,
+   "R2": 22,
+   "R3": 60
+  },
+  "shafii": {
+   "R1": 26,
+   "R2": 16,
+   "R3": 122
+  },
+  "hanbali": {
+   "R1": 6,
+   "R2": 1,
+   "R3": 78
+  },
+  "other": {
+   "R1": 331,
+   "R2": 132
+  },
+  "zahiri": {
+   "R1": 20,
+   "R2": 6
+  }
+ },
+ "r1_by": {
+  "hanafi": 48,
+  "maliki": 27,
+  "shafii": 26,
+  "hanbali": 6,
+  "other": 331,
+  "zahiri": 20
+ },
+ "r1_four": 107,
+ "r1_total": 458,
+ "masail": {
+  "all": {
+   "only_r1": 136,
+   "total": 429,
+   "all_r2": 163,
+   "some_r1": 130
+  },
+  "khilafi": {
+   "some_r1": 118,
+   "total": 254,
+   "only_r1": 77,
+   "all_r2": 59
+  }
+ },
+ "masail_without_qawl": 0,
+ "edges": {
+  "Sabab": {
+   "total": 5,
+   "ge_r2": 0,
+   "ranks": {
+    "R1": 5
+   }
+  },
+  "Qaida": {
+   "total": 5,
+   "ge_r2": 0,
+   "ranks": {
+    "R1": 5
+   }
+  },
+  "Edge": {
+   "total": 12,
+   "ge_r2": 0,
+   "ranks": {
+    "R1": 12
+   }
+  }
+ },
+ "computed_edges": 68,
+ "bridge_masail": 43,
+ "calculator_r1_four": 8,
+ "calculator_top": [
+  {
+   "qawl": "qawl:faraid.b114.khuntha_mushkil_inheritance_rules.shafii.2",
+   "madhhab": "shafii",
+   "masala": "masala:faraid.b114.khuntha_mushkil_inheritance_rules",
+   "hukm": "THABIT=var:faraid.b114.tariqat_tawrith_al_khuntha:al_yaqin_wa_al_waqf",
+   "codes": [
+    "khilaf:khuntha_al_adarr_wa_al_waqf",
+    "khilaf:khuntha_aswa_al_halayn",
+    "khilaf:khuntha_nisf_al_mirathayn",
+    "unsupported:KHUNTHA"
+   ],
+   "candidate": true
+  },
+  {
+   "qawl": "qawl:faraid.b292.malik_vs_zaid_special_case.maliki",
+   "madhhab": "maliki",
+   "masala": "masala:faraid.b292.malik_vs_zaid_special_case",
+   "hukm": "THABIT",
+   "codes": [
+    "khilaf:malikiyya"
+   ],
+   "candidate": true
+  },
+  {
+   "qawl": "qawl:faraid.b194.dafw_miraath_shuraka_hamal.hanafi",
+   "madhhab": "hanafi",
+   "masala": "masala:faraid.b194.dafw_miraath_shuraka_hamal",
+   "hukm": "JAIZ",
+   "codes": [
+    "khilaf:haml_la_hadda_li_adadih",
+    "khilaf:haml_waqf_al_qisma",
+    "unsupported:HAML"
+   ],
+   "candidate": false
+  },
+  {
+   "qawl": "qawl:faraid.b295.tawaruth_al_gharqa_wal_hadma.hanafi.2",
+   "madhhab": "hanafi",
+   "masala": "masala:faraid.b295.tawaruth_al_gharqa_wal_hadma",
+   "hukm": "THABIT",
+   "codes": [
+    "khilaf:la_tawaruth_bayn_al_gharqa",
+    "mani:mawt_maan",
+    "unsupported:GHARQA_WA_HADMA"
+   ],
+   "candidate": false
+  },
+  {
+   "qawl": "qawl:faraid.b130.miraath_al_abd.hanafi.2",
+   "madhhab": "hanafi",
+   "masala": "masala:faraid.b130.miraath_al_abd",
+   "hukm": "MUNTAFI",
+   "codes": [
+    "mani:riqq"
+   ],
+   "candidate": false
+  },
+  {
+   "qawl": "qawl:faraid.b134.mubaddad_inheritance.maliki.2",
+   "madhhab": "maliki",
+   "masala": "masala:faraid.b134.mubaddad_inheritance",
+   "hukm": "MUNTAFI",
+   "codes": [
+    "unsupported:MUBAAD"
+   ],
+   "candidate": false
+  },
+  {
+   "qawl": "qawl:faraid.b206.estate_division_with_missing_heir.shafii.2",
+   "madhhab": "shafii",
+   "masala": "masala:faraid.b206.estate_division_with_missing_heir",
+   "hukm": "MUNTAFI",
+   "codes": [
+    "unsupported:MAFQUD"
+   ],
+   "candidate": false
+  },
+  {
+   "qawl": "qawl:faraid.b206.mafqud_non_hazardous_waiting_period.hanafi.2",
+   "madhhab": "hanafi",
+   "masala": "masala:faraid.b206.mafqud_non_hazardous_waiting_period",
+   "hukm": "THABIT=var:faraid.b206.muddat_intizar_al_mafqud:ila_al_yaqin_aw_ijtihad_al_hakim",
+   "codes": [
+    "unsupported:MAFQUD"
+   ],
+   "candidate": false
+  }
+ ],
+ "met_literal": false
+}

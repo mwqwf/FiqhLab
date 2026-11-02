@@ -74,6 +74,80 @@
           "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038"
         }
       ]
+    },
+    {
+      "claim_ids": [
+        "claim:04ed54953ea6a941"
+      ],
+      "auditor": "file:gpt-session",
+      "sheet": {
+        "path": "hawi-readability-round2/census.jsonl",
+        "sha256": "4a252f6b12c4219718d90ccdb19bdc1b53086068bb442352fe4dd090027c390a"
+      },
+      "cases": {
+        "path": "hawi-readability-round2/cases.jsonl",
+        "sha256": "675b0831f360455508efd01e31847df8fc273cf583ca93a905739ab6a2f8d8fe"
+      },
+      "imports": {
+        "path": "hawi-readability-round2/imports.jsonl",
+        "sha256": "c5df5c8cafad56f15ad192bec23572773e8acbc97c32d9223a997a7890aca1cd"
+      },
+      "verdicts": {
+        "path": "hawi-readability-round2/verdicts.jsonl",
+        "sha256": "2d2652f2e08077d953a9877937db7ab2f39b084a4181e1f246e9662afbba7868"
+      },
+      "answers": [
+        {
+          "path": "hawi-readability-round2/b001.json",
+          "sha256": "5d12a89fc31394f922dbb0edec809b3be11c5fcad925b30fab543e39fd27b8b8"
+        },
+        {
+          "path": "hawi-readability-round2/b002.json",
+          "sha256": "36ad9fcd73968ef633d845ca1763936f3505352e454af78dcd11d3522a0b0e22"
+        }
+      ],
+      "images": [
+        {
+          "path": "hawi-readability-round2/img/230bb23edf9e707c.jpg",
+          "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956"
+        },
+        {
+          "path": "hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+          "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750"
+        },
+        {
+          "path": "hawi-readability-round2/img/581ddeba8be67e3f.jpg",
+          "sha256": "e77c9877aff4dd1e744d3f44f011496c1552cb7c391a61c2b8af3c7c55fda49e"
+        },
+        {
+          "path": "hawi-readability-round2/img/77d2aed3718d4011.jpg",
+          "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8"
+        },
+        {
+          "path": "hawi-readability-round2/img/838ac621d015f124.jpg",
+          "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956"
+        },
+        {
+          "path": "hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+          "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750"
+        },
+        {
+          "path": "hawi-readability-round2/img/9c4076baee645cf5.jpg",
+          "sha256": "2ac954f7c78372abe916c09d62f26c3de7bd5d56b02252d9a3c18c46ae778154"
+        },
+        {
+          "path": "hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+          "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750"
+        },
+        {
+          "path": "hawi-readability-round2/img/f199d2db871694ac.jpg",
+          "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750"
+        },
+        {
+          "path": "hawi-readability-round2/img/fb3fec10ffd904f0.jpg",
+          "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8"
+        }
+      ]
     }
   ]
 }

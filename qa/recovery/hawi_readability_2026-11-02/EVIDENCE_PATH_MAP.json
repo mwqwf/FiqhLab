@@ -1,0 +1,344 @@
+{
+  "created_at_utc": "2026-11-02T16:05:32.718942+00:00",
+  "records": [
+    {
+      "original_path": "readability-round2/readability-provenance.json",
+      "sha256": "3acdb03f8d6e38050535c3edb8838d2e72f0bca4b2a4203d5f24c6e664a8d287",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/readability-round2/readability-provenance.json"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/generation.log",
+      "sha256": "cbe89be5006b297613a071c992ef7450128eba811a87d107f732dc267c71acec",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/readability-round2/generation.log"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/preflight.log",
+      "sha256": "cb6ce84e7daf45683d0b494196659b851bdb2f2fb5e20afff52080d72d1a3623",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/readability-round2/preflight.log"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "artifacts/round2-census-selection.json",
+      "sha256": "0dac31b4adba4c434b4b1db0d39cf641b080387ad3b17610cb3c1168a27f8c6b",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/artifacts/round2-census-selection.json"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "artifacts/round2-census-export.json",
+      "sha256": "aa1b55e1c7fbedd4239488157b686e6ed2428c0f5e90a8d980d6a4ab164c1d49",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/artifacts/round2-census-export.json"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "artifacts/round2-census-preflight.json",
+      "sha256": "b3072b3efa6c94b0171a063dd87b32d73c550efb2a7cf5c94464bad8818192ec",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/artifacts/round2-census-preflight.json"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/evidence/mughni-leaf125-p121-highres.png",
+      "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+        "qa/audits/hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+        "qa/audits/hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+        "qa/audits/hawi-readability-round2/img/f199d2db871694ac.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/evidence/front-006.png",
+      "sha256": "d73f69dc6b9f3846aac006c6e61071c28525d57231fa4bdd5309c74fa8b95931",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/readability-round2/evidence/front-006.png"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/cases.jsonl",
+      "sha256": "675b0831f360455508efd01e31847df8fc273cf583ca93a905739ab6a2f8d8fe",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/cases.jsonl"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/9c4076baee645cf5.jpg",
+      "sha256": "2ac954f7c78372abe916c09d62f26c3de7bd5d56b02252d9a3c18c46ae778154",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/9c4076baee645cf5.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/9c4076baee645cf5.jpg",
+        "qa/adjudication/hawi_current_2026-11-02/blind/hawi-current-recovery/hawi11-p453.png",
+        "qa/audits/hawi-readability-round2/img/9c4076baee645cf5.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/3c23051eaf403ba5.jpg",
+      "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+        "qa/audits/hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+        "qa/audits/hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+        "qa/audits/hawi-readability-round2/img/f199d2db871694ac.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/838ac621d015f124.jpg",
+      "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/838ac621d015f124.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/230bb23edf9e707c.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/838ac621d015f124.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b002/230bb23edf9e707c.jpg",
+        "qa/audits/hawi-readability-round2/img/838ac621d015f124.jpg",
+        "qa/audits/hawi-readability-round2/img/230bb23edf9e707c.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/230bb23edf9e707c.jpg",
+      "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/838ac621d015f124.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/230bb23edf9e707c.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/838ac621d015f124.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b002/230bb23edf9e707c.jpg",
+        "qa/audits/hawi-readability-round2/img/838ac621d015f124.jpg",
+        "qa/audits/hawi-readability-round2/img/230bb23edf9e707c.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/581ddeba8be67e3f.jpg",
+      "sha256": "e77c9877aff4dd1e744d3f44f011496c1552cb7c391a61c2b8af3c7c55fda49e",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/581ddeba8be67e3f.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/581ddeba8be67e3f.jpg",
+        "qa/audits/hawi-readability-round2/img/581ddeba8be67e3f.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/fb3fec10ffd904f0.jpg",
+      "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/fb3fec10ffd904f0.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/77d2aed3718d4011.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/fb3fec10ffd904f0.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b002/77d2aed3718d4011.jpg",
+        "qa/audits/hawi-readability-round2/img/fb3fec10ffd904f0.jpg",
+        "qa/audits/hawi-readability-round2/img/77d2aed3718d4011.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/bda8a2fb6bbc9fd1.jpg",
+      "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+        "qa/audits/hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+        "qa/audits/hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+        "qa/audits/hawi-readability-round2/img/f199d2db871694ac.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/88e0f75d29db6ac9.jpg",
+      "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+        "qa/audits/hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+        "qa/audits/hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+        "qa/audits/hawi-readability-round2/img/f199d2db871694ac.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/f199d2db871694ac.jpg",
+      "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+        "qa/audits/hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+        "qa/audits/hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+        "qa/audits/hawi-readability-round2/img/f199d2db871694ac.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/img/77d2aed3718d4011.jpg",
+      "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/fb3fec10ffd904f0.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/77d2aed3718d4011.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/fb3fec10ffd904f0.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b002/77d2aed3718d4011.jpg",
+        "qa/audits/hawi-readability-round2/img/fb3fec10ffd904f0.jpg",
+        "qa/audits/hawi-readability-round2/img/77d2aed3718d4011.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/INSTRUCTIONS.txt",
+      "sha256": "152920e88998dc46be9baad045cc91d9a03b4630d1b494cdcb2f43f21f4cdcb8",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/readability-round2/provider/batches/INSTRUCTIONS.txt"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b001/9c4076baee645cf5.jpg",
+      "sha256": "2ac954f7c78372abe916c09d62f26c3de7bd5d56b02252d9a3c18c46ae778154",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/9c4076baee645cf5.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/9c4076baee645cf5.jpg",
+        "qa/adjudication/hawi_current_2026-11-02/blind/hawi-current-recovery/hawi11-p453.png",
+        "qa/audits/hawi-readability-round2/img/9c4076baee645cf5.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b001/838ac621d015f124.jpg",
+      "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/838ac621d015f124.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/230bb23edf9e707c.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/838ac621d015f124.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b002/230bb23edf9e707c.jpg",
+        "qa/audits/hawi-readability-round2/img/838ac621d015f124.jpg",
+        "qa/audits/hawi-readability-round2/img/230bb23edf9e707c.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b001/cases.json",
+      "sha256": "85765ab0c17fbdd7cab10a5e8580ff5ac6f82c4e9c8111662f2cb9f4c14e6cb0",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/readability-round2/provider/batches/b001/cases.json"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b001/581ddeba8be67e3f.jpg",
+      "sha256": "e77c9877aff4dd1e744d3f44f011496c1552cb7c391a61c2b8af3c7c55fda49e",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/581ddeba8be67e3f.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/581ddeba8be67e3f.jpg",
+        "qa/audits/hawi-readability-round2/img/581ddeba8be67e3f.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b001/fb3fec10ffd904f0.jpg",
+      "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/fb3fec10ffd904f0.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/77d2aed3718d4011.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/fb3fec10ffd904f0.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b002/77d2aed3718d4011.jpg",
+        "qa/audits/hawi-readability-round2/img/fb3fec10ffd904f0.jpg",
+        "qa/audits/hawi-readability-round2/img/77d2aed3718d4011.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b001/bda8a2fb6bbc9fd1.jpg",
+      "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+        "qa/audits/hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+        "qa/audits/hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+        "qa/audits/hawi-readability-round2/img/f199d2db871694ac.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b002/3c23051eaf403ba5.jpg",
+      "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+        "qa/audits/hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+        "qa/audits/hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+        "qa/audits/hawi-readability-round2/img/f199d2db871694ac.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b002/cases.json",
+      "sha256": "54a9c9a893393b12ddd2eff5ce429e4fceeaab8fabdff2e934688291df1d5e42",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/readability-round2/provider/batches/b002/cases.json"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b002/230bb23edf9e707c.jpg",
+      "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/838ac621d015f124.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/230bb23edf9e707c.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/838ac621d015f124.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b002/230bb23edf9e707c.jpg",
+        "qa/audits/hawi-readability-round2/img/838ac621d015f124.jpg",
+        "qa/audits/hawi-readability-round2/img/230bb23edf9e707c.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b002/88e0f75d29db6ac9.jpg",
+      "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+        "qa/audits/hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+        "qa/audits/hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+        "qa/audits/hawi-readability-round2/img/f199d2db871694ac.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b002/f199d2db871694ac.jpg",
+      "sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+      "repo_paths": [
+        "qa/audits/hawi-readability-round2/img/3c23051eaf403ba5.jpg",
+        "qa/audits/hawi-readability-round2/img/bda8a2fb6bbc9fd1.jpg",
+        "qa/audits/hawi-readability-round2/img/88e0f75d29db6ac9.jpg",
+        "qa/audits/hawi-readability-round2/img/f199d2db871694ac.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/provider/batches/b002/77d2aed3718d4011.jpg",
+      "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8",
+      "repo_paths": [
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/fb3fec10ffd904f0.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/img/77d2aed3718d4011.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b001/fb3fec10ffd904f0.jpg",
+        "qa/recovery/hawi_readability_2026-11-02/census-provider-current/batches/b002/77d2aed3718d4011.jpg",
+        "qa/audits/hawi-readability-round2/img/fb3fec10ffd904f0.jpg",
+        "qa/audits/hawi-readability-round2/img/77d2aed3718d4011.jpg"
+      ],
+      "note": "نسخة مطابقة بالبصمة"
+    },
+    {
+      "original_path": "readability-round2/private/faraid.census.jsonl",
+      "sha256": "a04b86e487cd92f0fee57f6255e32d56581fd6a7417b8477bce45171c4c19d81",
+      "repo_paths": [],
+      "note": "حالة قبل الحكم؛ دفتر الحكم الحالي تغير بإضافة الأحكام، وهذه بصمة اللقطة السابقة وليست الملف المحكوم الحالي"
+    }
+  ]
+}

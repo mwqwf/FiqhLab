@@ -1,0 +1,98 @@
+{
+  "checked_at": "2026-11-02T13:48:39.251187+00:00",
+  "batches": {
+    "k001": {
+      "tool_batch_ok": true,
+      "members": 5,
+      "forged": 1,
+      "forged_wrong": 1,
+      "real_verdicts": {
+        "correct": 4,
+        "wrong": 0,
+        "unclear": 0
+      }
+    },
+    "k002": {
+      "tool_batch_ok": true,
+      "members": 5,
+      "forged": 1,
+      "forged_wrong": 1,
+      "real_verdicts": {
+        "correct": 3,
+        "wrong": 0,
+        "unclear": 1
+      }
+    }
+  },
+  "new_hawi_claim": {
+    "claim": "claim:04ed54953ea6a941",
+    "qawl": "qawl:faraid.b134.mubaddad_inheritance.shafii.3",
+    "masala": "masala:faraid.b134.mubaddad_inheritance",
+    "question": "هل يرث العبدُ المبعَّض (بعضُه حرّ)؟",
+    "statement": "الشافعي في القديم: MUNTAFI",
+    "madhhab": "shafii",
+    "holder": "الشافعي في القديم",
+    "conditions": {
+      "const": true
+    },
+    "source": "src:al-hawi-al-kabir-1414",
+    "page": 453,
+    "excerpt": "وأما استشهاده بأنه يتبعض في ميراث ماله، فالجواب عنه أن الشافعي لم يختلف قوله إنه لا يرث واختلف قوله هل يورث على قولين: أحدهما: وهو قوله في القديم، وبه قال مالك إنه لا يورث لم يرث، ويكون جميع ماله لسيده تغليباً لحكم الرق فعلى هذا يسقط الاستشهاد به.",
+    "verifier_agree": true,
+    "trust": "R1",
+    "verdict": "correct",
+    "note": "النص يقرر أن الشافعي لم يختلف قوله إنه لا يرث، ثم يجعل خلاف القديم والجديد في كونه يورث؛ والمقتطف موجود والقديم لا يثبت له الإرث.",
+    "vol": 11,
+    "_leaf": 452,
+    "_leaf2": null,
+    "_archive": "AlhawiAlkabir/hakb11.pdf",
+    "by": "machine:file:gpt-session",
+    "batch": "k001",
+    "batch_state": "trusted",
+    "_cid": "2abb1acb9d838c75",
+    "_case": "9c4076baee645cf5",
+    "file_sha256": "d38e060f7f26d2b560b0530e10312d7c0f3f7af4e1016f4bf47464aec21f2e76"
+  },
+  "complete": false,
+  "blocking_support": {
+    "claim": "claim:9e5266253fbe3b34",
+    "qawl": "qawl:faraid.b118.tawaruth_bad_liaan_qabla_tafriq.zahiri",
+    "masala": "masala:faraid.b118.tawaruth_bad_liaan_qabla_tafriq",
+    "question": "هل يتوارث الزوجان إذا تم اللعان بينهما ومات أحدهما قبل أن يفرق الحاكم بينهما؟",
+    "statement": "داود: MUNTAFI",
+    "madhhab": "zahiri",
+    "holder": "داود",
+    "conditions": {
+      "var": "var:faraid.b118.death_after_liaan_before_separation",
+      "op": "eq",
+      "value": true
+    },
+    "source": "src:al-mughni",
+    "page": 121,
+    "excerpt": "وروي نحو ذلك عن لزهري وربيعة والاوزاعي وداود لان اللعان يقتضي التحريم المؤبد",
+    "verifier_agree": true,
+    "trust": "R1",
+    "verdict": "unclear",
+    "note": "الصورة المعروضة قصاصة صغيرة جداً من ركن الصفحة، ولا يظهر فيها نص المسألة أو اسم داود أو المقتطف؛ فلا يمكن التحقق من النسبة والحكم منها.",
+    "_leaf": 125,
+    "_leaf2": null,
+    "_archive": "9-1341-1348/‏المغني 7 - ابن قدامة - مطبعة المنار؛ 1341-1348.pdf",
+    "by": "machine:file:gpt-session",
+    "batch": "k002",
+    "batch_state": "trusted",
+    "_cid": "114e97ce8e99f4b8",
+    "_case": "a2581438cdedade7",
+    "file_sha256": "8387e42ba89c2c9130ad0b7d45ab42224aabbd42b3e1189ee867f7bd2e496558"
+  },
+  "image_diagnosis": {
+    "provider_equals_blind": true,
+    "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+    "dimensions": [
+      774,
+      1106
+    ],
+    "visual_check": "full page printed121, not a small corner crop; historical unclear is preserved, viewing failure possible but not established",
+    "proposal": "re-render archive leaf125 from original PDF at higher resolution into a NEW evidence file; independent fresh image-based judgment needed, no change to old answer"
+  },
+  "no_verdict_altered": true
+}

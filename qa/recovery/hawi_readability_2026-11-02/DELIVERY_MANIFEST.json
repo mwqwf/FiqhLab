@@ -1,0 +1,265 @@
+{
+  "checked_at_utc": "2026-11-02T16:09:59.820590+00:00",
+  "files": [
+    {
+      "path": "CURRENT_CENSUS_SETTLED_INCOMPLETE_SHA256.json",
+      "sha256": "f2c144395f62b11f0e182ca5f1cebcb29b2c29dcdc18a428fa27849204312b23",
+      "size": 4369
+    },
+    {
+      "path": "EVIDENCE_PATH_MAP.json",
+      "sha256": "22003f2cd89d10423bb516c8d7b4fdf5a5af9dc9d213d49bb31d585f11aa9161",
+      "size": 18038
+    },
+    {
+      "path": "README_AR.md",
+      "sha256": "cadff4e99c9997c767a6d94cecbc925fd8f56a20cd1a97d5a1fda80a954d4595",
+      "size": 1494
+    },
+    {
+      "path": "artifacts/current-census-import.json",
+      "sha256": "678064631fc38992611bbe366a955b3d4de86241741d142bbf463dd6185fe708",
+      "size": 410
+    },
+    {
+      "path": "artifacts/current-census-result-evidence.json",
+      "sha256": "9cfc79b5a3bfd72ae2f1475d6b0fdcc873728c2653e93f77117d160ca5b17751",
+      "size": 4221
+    },
+    {
+      "path": "artifacts/current-census-settled.json",
+      "sha256": "ae849a11649188f529ae487f36038ba2b93959599ea73254fd5b8a3bcc45a266",
+      "size": 1001
+    },
+    {
+      "path": "artifacts/readability-remediation-lineage.json",
+      "sha256": "19c955c0c115b713bd4e50718a890e283f37b5de345ecd3e28af17cf5094b650",
+      "size": 1351
+    },
+    {
+      "path": "artifacts/round2-calibration-evidence.json",
+      "sha256": "1151f52bce3ed523f8c886733cc70cd0adb1666c06696ed4d6ca7289b38e426e",
+      "size": 430
+    },
+    {
+      "path": "artifacts/round2-census-export.json",
+      "sha256": "aa1b55e1c7fbedd4239488157b686e6ed2428c0f5e90a8d980d6a4ab164c1d49",
+      "size": 1357
+    },
+    {
+      "path": "artifacts/round2-census-import.json",
+      "sha256": "956e7a1e91918a097139c5b9fa9c068ebc358c16ef80bc5622f2ca056b9e8313",
+      "size": 418
+    },
+    {
+      "path": "artifacts/round2-census-preflight.json",
+      "sha256": "b3072b3efa6c94b0171a063dd87b32d73c550efb2a7cf5c94464bad8818192ec",
+      "size": 2346
+    },
+    {
+      "path": "artifacts/round2-census-selection.json",
+      "sha256": "0dac31b4adba4c434b4b1db0d39cf641b080387ad3b17610cb3c1168a27f8c6b",
+      "size": 1302
+    },
+    {
+      "path": "artifacts/round2-census-settled.json",
+      "sha256": "4e63b4510eaf444f250cc5d6e68d47f54debb864aa7967cc8c2a10e071cbd1b1",
+      "size": 1000
+    },
+    {
+      "path": "census-private-current/faraid.census.jsonl",
+      "sha256": "78cfd5d963973862a3c19200c4bc2837e3fe9b534f33f7df808ddf15274eb793",
+      "size": 15680
+    },
+    {
+      "path": "census-provider-current/answers_current/b001.json",
+      "sha256": "d38e060f7f26d2b560b0530e10312d7c0f3f7af4e1016f4bf47464aec21f2e76",
+      "size": 1588
+    },
+    {
+      "path": "census-provider-current/answers_current/b002.json",
+      "sha256": "8387e42ba89c2c9130ad0b7d45ab42224aabbd42b3e1189ee867f7bd2e496558",
+      "size": 1716
+    },
+    {
+      "path": "census-provider-current/batches/INSTRUCTIONS.txt",
+      "sha256": "1f2eb2a5ceb8879133eac9fa470a39dac6abb133e52b9dfffe650c456b6f5fed",
+      "size": 1098
+    },
+    {
+      "path": "census-provider-current/batches/b001/581ddeba8be67e3f.jpg",
+      "sha256": "e77c9877aff4dd1e744d3f44f011496c1552cb7c391a61c2b8af3c7c55fda49e",
+      "size": 86824
+    },
+    {
+      "path": "census-provider-current/batches/b001/6b2afa8a775651b7.jpg",
+      "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+      "size": 127059
+    },
+    {
+      "path": "census-provider-current/batches/b001/838ac621d015f124.jpg",
+      "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956",
+      "size": 76235
+    },
+    {
+      "path": "census-provider-current/batches/b001/9c4076baee645cf5.jpg",
+      "sha256": "2ac954f7c78372abe916c09d62f26c3de7bd5d56b02252d9a3c18c46ae778154",
+      "size": 94216
+    },
+    {
+      "path": "census-provider-current/batches/b001/cases.json",
+      "sha256": "71980acf951e2da52d5863b08aa396185cf1c7ea13146fd2bff13a14b68745b4",
+      "size": 18496
+    },
+    {
+      "path": "census-provider-current/batches/b001/fb3fec10ffd904f0.jpg",
+      "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8",
+      "size": 77977
+    },
+    {
+      "path": "census-provider-current/batches/b002/230bb23edf9e707c.jpg",
+      "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956",
+      "size": 76235
+    },
+    {
+      "path": "census-provider-current/batches/b002/77d2aed3718d4011.jpg",
+      "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8",
+      "size": 77977
+    },
+    {
+      "path": "census-provider-current/batches/b002/a2245ceb3a99be80.jpg",
+      "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+      "size": 127059
+    },
+    {
+      "path": "census-provider-current/batches/b002/a2581438cdedade7.jpg",
+      "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+      "size": 127059
+    },
+    {
+      "path": "census-provider-current/batches/b002/aa858e9206bfb7cb.jpg",
+      "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+      "size": 127059
+    },
+    {
+      "path": "census-provider-current/batches/b002/cases.json",
+      "sha256": "b4e0b886ba6c57e89d0d4935e1c4d324940410c58e72322a506be9f0214d4455",
+      "size": 17987
+    },
+    {
+      "path": "census-provider-current/cases.jsonl",
+      "sha256": "4860cca6b0d86d2480c4521ef0a37bd5847785137df4ab9421d367dc10a863b3",
+      "size": 36433
+    },
+    {
+      "path": "census-provider-current/img/230bb23edf9e707c.jpg",
+      "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956",
+      "size": 76235
+    },
+    {
+      "path": "census-provider-current/img/581ddeba8be67e3f.jpg",
+      "sha256": "e77c9877aff4dd1e744d3f44f011496c1552cb7c391a61c2b8af3c7c55fda49e",
+      "size": 86824
+    },
+    {
+      "path": "census-provider-current/img/6b2afa8a775651b7.jpg",
+      "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+      "size": 127059
+    },
+    {
+      "path": "census-provider-current/img/77d2aed3718d4011.jpg",
+      "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8",
+      "size": 77977
+    },
+    {
+      "path": "census-provider-current/img/838ac621d015f124.jpg",
+      "sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956",
+      "size": 76235
+    },
+    {
+      "path": "census-provider-current/img/9c4076baee645cf5.jpg",
+      "sha256": "2ac954f7c78372abe916c09d62f26c3de7bd5d56b02252d9a3c18c46ae778154",
+      "size": 94216
+    },
+    {
+      "path": "census-provider-current/img/a2245ceb3a99be80.jpg",
+      "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+      "size": 127059
+    },
+    {
+      "path": "census-provider-current/img/a2581438cdedade7.jpg",
+      "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+      "size": 127059
+    },
+    {
+      "path": "census-provider-current/img/aa858e9206bfb7cb.jpg",
+      "sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+      "size": 127059
+    },
+    {
+      "path": "census-provider-current/img/fb3fec10ffd904f0.jpg",
+      "sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8",
+      "size": 77977
+    },
+    {
+      "path": "census-provider-current/imports.jsonl",
+      "sha256": "f221ba3fc09cd62ac173779a694784032cfa62da0ca4576f080045db1d787819",
+      "size": 294
+    },
+    {
+      "path": "census-provider-current/verdicts.jsonl",
+      "sha256": "2c27c8968ac99a18a5870d8fb9ab73343a838c034f4a037f07813988e30ff89b",
+      "size": 4368
+    },
+    {
+      "path": "current-census-answers/b001.json",
+      "sha256": "d38e060f7f26d2b560b0530e10312d7c0f3f7af4e1016f4bf47464aec21f2e76",
+      "size": 1588
+    },
+    {
+      "path": "current-census-answers/b002.json",
+      "sha256": "8387e42ba89c2c9130ad0b7d45ab42224aabbd42b3e1189ee867f7bd2e496558",
+      "size": 1716
+    },
+    {
+      "path": "readability-round2/PREJUDGMENT_SHA256.json",
+      "sha256": "84744f278b70ab4b97c155cc9717d3fb71bfdde30d9834b00a5862be3942c72f",
+      "size": 4303
+    },
+    {
+      "path": "readability-round2/evidence/front-006.png",
+      "sha256": "d73f69dc6b9f3846aac006c6e61071c28525d57231fa4bdd5309c74fa8b95931",
+      "size": 1653013
+    },
+    {
+      "path": "readability-round2/generation.log",
+      "sha256": "cbe89be5006b297613a071c992ef7450128eba811a87d107f732dc267c71acec",
+      "size": 1694
+    },
+    {
+      "path": "readability-round2/preflight.log",
+      "sha256": "cb6ce84e7daf45683d0b494196659b851bdb2f2fb5e20afff52080d72d1a3623",
+      "size": 8
+    },
+    {
+      "path": "readability-round2/provider/batches/INSTRUCTIONS.txt",
+      "sha256": "152920e88998dc46be9baad045cc91d9a03b4630d1b494cdcb2f43f21f4cdcb8",
+      "size": 905
+    },
+    {
+      "path": "readability-round2/provider/batches/b001/cases.json",
+      "sha256": "85765ab0c17fbdd7cab10a5e8580ff5ac6f82c4e9c8111662f2cb9f4c14e6cb0",
+      "size": 18496
+    },
+    {
+      "path": "readability-round2/provider/batches/b002/cases.json",
+      "sha256": "54a9c9a893393b12ddd2eff5ce429e4fceeaab8fabdff2e934688291df1d5e42",
+      "size": 17987
+    },
+    {
+      "path": "readability-round2/readability-provenance.json",
+      "sha256": "3acdb03f8d6e38050535c3edb8838d2e72f0bca4b2a4203d5f24c6e664a8d287",
+      "size": 3437
+    }
+  ]
+}

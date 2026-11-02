@@ -1,0 +1,21 @@
+{
+  "got": {
+    "qawl": "qawl:faraid.b134.mubaddad_inheritance.shafii.3",
+    "source": "src:al-hawi-al-kabir-1414",
+    "locus": {
+      "entity": "Locus",
+      "id": "loc:c9dc379aff205488",
+      "source_id": "src:al-hawi-al-kabir-1414",
+      "path": [
+        "كتاب النفقات"
+      ],
+      "vol": 11,
+      "page": 453,
+      "excerpt": "وأما استشهاده بأنه يتبعض في ميراث ماله، فالجواب عنه أن الشافعي لم يختلف قوله إنه لا يرث واختلف قوله هل يورث على قولين: أحدهما: وهو قوله في القديم، وبه قال مالك إنه لا يورث لم يرث، ويكون جميع ماله لسيده تغليباً لحكم الرق فعلى هذا يسقط الاستشهاد به.",
+      "excerpt_hash": "sha256:8076a51a2d0a9c0c35e0fdd0f42c439ae42d87eae4931171f183ee22e879c2d1"
+    },
+    "claim": "claim:04ed54953ea6a941",
+    "gain": "R3"
+  },
+  "why": ""
+}

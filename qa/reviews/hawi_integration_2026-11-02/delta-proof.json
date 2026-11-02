@@ -1,0 +1,15 @@
+{
+  "added": [
+    "claim:04ed54953ea6a941",
+    "loc:c9dc379aff205488",
+    "src:al-hawi-al-kabir-1414"
+  ],
+  "removed": [],
+  "changed": {
+    "qawl:faraid.b134.mubaddad_inheritance.shafii.3": [
+      "claims",
+      "trust"
+    ]
+  },
+  "base_commit": "a5806ef1bcc7f9960021cf9b8c20ed2f97bd7750"
+}

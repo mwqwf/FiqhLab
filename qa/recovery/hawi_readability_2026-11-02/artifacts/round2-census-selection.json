@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-02T13:53:21.725206+00:00",
+  "criterion": "measured single-image support only, selected before any new census judgment; all answers will be fresh, no legacy transfer",
+  "required_new_claim": "claim:04ed54953ea6a941",
+  "selection": [
+    {
+      "claim": "claim:04ed54953ea6a941",
+      "source": "src:al-hawi-al-kabir-1414",
+      "leaf": 452,
+      "leaf2": null
+    },
+    {
+      "claim": "claim:0ee804e927cde9a8",
+      "source": "src:al-mubdi",
+      "leaf": 242,
+      "leaf2": null
+    },
+    {
+      "claim": "claim:33d8346d51b88b9a",
+      "source": "src:al-mughni",
+      "leaf": 125,
+      "leaf2": null
+    },
+    {
+      "claim": "claim:5faf02dec8645eee",
+      "source": "src:al-tamhid-ibn-abd-al-barr",
+      "leaf": 55,
+      "leaf2": null
+    },
+    {
+      "claim": "claim:6a4db1832da0eebc",
+      "source": "src:al-mughni",
+      "leaf": 125,
+      "leaf2": null
+    },
+    {
+      "claim": "claim:9e5266253fbe3b34",
+      "source": "src:al-mughni",
+      "leaf": 125,
+      "leaf2": null
+    },
+    {
+      "claim": "claim:bcfca4a3636720c4",
+      "source": "src:al-asl-al-shaybani",
+      "leaf": 359,
+      "leaf2": null
+    },
+    {
+      "claim": "claim:c8697e5908d1bf93",
+      "source": "src:al-mughni",
+      "leaf": 125,
+      "leaf2": null
+    }
+  ]
+}

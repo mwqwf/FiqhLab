@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-02",
+  "pack": "faraid",
+  "arbiter": "openai:gpt-session",
+  "blind": true,
+  "tool": "cw-v1",
+  "proposal_model": "openai:gpt-session",
+  "proposal_family": "gpt",
+  "key_sha": "89bd0e48f1403c8e",
+  "calibration": {
+    "forged": 20,
+    "forged_rejected": 20,
+    "forged_accepted": [],
+    "rate": 1.0,
+    "by_kind": {
+      "swap": [
+        19,
+        19
+      ],
+      "holder": [
+        1,
+        1
+      ]
+    },
+    "missing": [],
+    "pass": true
+  },
+  "real": 1,
+  "stats": {
+    "same": 1,
+    "different": 0,
+    "abstain": 0
+  },
+  "applied": false,
+  "added": []
+}

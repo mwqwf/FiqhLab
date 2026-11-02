@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-11-02T13:26:00.135822+00:00",
+  "pdf_sha256": "17ecd68b4da2ec56d3189316d27870af019ec0c0e9d31e7d54684cfa2c080ccd",
+  "pdf_matches_pre_loss": true,
+  "original_url": "https://archive.org/download/AlhawiAlkabir/hakb11.pdf",
+  "pages": [
+    {
+      "pdf_page": 451,
+      "printed_page": 451,
+      "leaf": 450,
+      "png_sha256_current": "9abe0fb0cae3213b5b5d31df748b87198441a3cc5940a972d67f99228932df8e",
+      "repeated_original_command_matches": true,
+      "original_png_pre_loss_sha_available": false
+    },
+    {
+      "pdf_page": 452,
+      "printed_page": 452,
+      "leaf": 451,
+      "png_sha256_current": "adc8395a9b3107606026b81ab6a90708208bbf8e4b88998b217260aa24707ec5",
+      "repeated_original_command_matches": true,
+      "original_png_pre_loss_sha_available": false
+    },
+    {
+      "pdf_page": 453,
+      "printed_page": 453,
+      "leaf": 452,
+      "png_sha256_current": "2ac954f7c78372abe916c09d62f26c3de7bd5d56b02252d9a3c18c46ae778154",
+      "repeated_original_command_matches": true,
+      "original_png_pre_loss_sha_available": false
+    }
+  ],
+  "scope": "offset zero measured at451–453 only; titles newly rendered; no claim to restored historical case/png hashes"
+}

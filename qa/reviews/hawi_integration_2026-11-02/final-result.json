@@ -1,0 +1,40 @@
+{
+  "factory_tests": 1622,
+  "factory_seconds": 706.223,
+  "gradle_tests": 507,
+  "total_distinct_tests": 2129,
+  "check_exit_code": 0,
+  "locked_inputs": 965,
+  "locked_changes": [],
+  "protected_inputs": 162,
+  "protected_changes": [],
+  "differential": {
+    "faraid": {
+      "pairs": 49874,
+      "same": 49858,
+      "explained": 16,
+      "unexplained": 0,
+      "excluded": 1196
+    },
+    "munasakhat": {
+      "pairs": 9956,
+      "same": 9955,
+      "explained": 1,
+      "unexplained": 0,
+      "excluded": 44
+    },
+    "rights": {
+      "pairs": 10000,
+      "same": 10000,
+      "unexplained": 0
+    },
+    "zakat": {
+      "pairs": 36145,
+      "same": 36145,
+      "unexplained": 0
+    }
+  },
+  "check_log_sha256": "d86a59b7396b92b3facba52ae21aa4d1db1f656a626fffe4023ee073ce0c5c13",
+  "remote_writes": false,
+  "device_or_emulator_test": false
+}

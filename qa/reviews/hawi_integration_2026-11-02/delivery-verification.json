@@ -1,0 +1,9 @@
+{
+  "checked_at_utc": "2026-11-02T16:09:59.996094+00:00",
+  "base_commit": "a5806ef1bcc7f9960021cf9b8c20ed2f97bd7750",
+  "checked_base_files": 1517,
+  "unexpected_runtime_changes": [],
+  "locked_inputs": 965,
+  "changed_locked_inputs": [],
+  "sqlite_apk_pdf_excluded": true
+}

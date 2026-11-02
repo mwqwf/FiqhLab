@@ -1,3 +1,6 @@
+{"entity": "Variable", "id": "var:faraid.b115.has_paternal_brother", "name_key": "text:faraid.b115.has_paternal_brother.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b118.death_after_liaan_before_separation", "name_key": "text:faraid.b118.death_after_liaan_before_separation.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b118.multiple_khunthas", "name_key": "text:faraid.b118.multiple_khunthas.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b118.tamam_liaan_wa_tafriq", "name_key": "text:faraid.b118.tamam_liaan_wa_tafriq.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b119.asabat_nasab_wa_wala_exist", "name_key": "text:faraid.b119.asabat_nasab_wa_wala_exist.name", "role": "sabab", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b119.mahjub_bil_wasf_exist", "name_key": "text:faraid.b119.mahjub_bil_wasf_exist.name", "role": "sabab", "type": "bool"}

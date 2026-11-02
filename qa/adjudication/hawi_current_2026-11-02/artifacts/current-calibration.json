@@ -1,0 +1,77 @@
+{
+  "at": "2026-11-02T13:31:37.980094+00:00",
+  "scores": {
+    "A": {
+      "forged": 20,
+      "forged_rejected": 20,
+      "forged_accepted": [],
+      "rate": 1.0,
+      "by_kind": {
+        "swap": [
+          19,
+          19
+        ],
+        "holder": [
+          1,
+          1
+        ]
+      },
+      "missing": [],
+      "pass": true
+    },
+    "B": {
+      "forged": 20,
+      "forged_rejected": 20,
+      "forged_accepted": [],
+      "rate": 1.0,
+      "by_kind": {
+        "swap": [
+          19,
+          19
+        ],
+        "holder": [
+          1,
+          1
+        ]
+      },
+      "missing": [],
+      "pass": true
+    },
+    "C": {
+      "forged": 20,
+      "forged_rejected": 20,
+      "forged_accepted": [],
+      "rate": 1.0,
+      "by_kind": {
+        "swap": [
+          19,
+          19
+        ],
+        "holder": [
+          1,
+          1
+        ]
+      },
+      "missing": [],
+      "pass": true
+    }
+  },
+  "raw": [
+    {
+      "path": "/workspace/shared/fiqhlab-restored-hawi/new-judgments/A.json",
+      "sha256": "0dc1813a7b2330f82f307ff111e70a3b451a43109d39f15b7ce60882de1738e3"
+    },
+    {
+      "path": "/workspace/shared/fiqhlab-restored-hawi/new-judgments/B.json",
+      "sha256": "a7ccadda9b588a154cb90c9938724af65aaad9ecc86a8bdd43cf10bfed69caea"
+    },
+    {
+      "path": "/workspace/shared/fiqhlab-restored-hawi/new-judgments/C.json",
+      "sha256": "d419ff87c332a597b9b5c0bb54622e3f315f84640d5d71df84316b1e78619e19"
+    }
+  ],
+  "key_sha256": "dc97a23b02aebcff725e16cccf5c7f14ab119a9c39de90e9ca429189d8d072a8",
+  "actual_model": "openai:gpt-session",
+  "same_family_committee": true,
+  "human_review": false
+}

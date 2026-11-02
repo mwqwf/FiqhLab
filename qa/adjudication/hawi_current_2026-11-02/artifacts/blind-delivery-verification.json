@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-02T13:27:30.440166+00:00",
+  "fresh_blind_rows": 21,
+  "unique_payloads": true,
+  "uniform_fields": true,
+  "key_outside_blind": true,
+  "not_calibrated_or_ingested": true,
+  "blind_files": {
+    "blind/hawi-current-recovery/title-001.png": "86ce02801c06948104378966686606dcd12c04fb364af7a235463a2a49db346c",
+    "blind/hawi-current-recovery/hawi11-p452.png": "adc8395a9b3107606026b81ab6a90708208bbf8e4b88998b217260aa24707ec5",
+    "blind/hawi-current-recovery/README.txt": "83d798d4ca50dfcae440fc9a5001e2b2dba0ba4b5bfef0889056806b3e8b0f98",
+    "blind/hawi-current-recovery/title-002.png": "980e9d1964cec1b995bf1ae8a18ae5b75f0ade37260c9ed0e72fd5061b64c353",
+    "blind/hawi-current-recovery/hawi11-p453.png": "2ac954f7c78372abe916c09d62f26c3de7bd5d56b02252d9a3c18c46ae778154",
+    "blind/hawi-current-recovery/hawi11-p451.png": "9abe0fb0cae3213b5b5d31df748b87198441a3cc5940a972d67f99228932df8e",
+    "blind/hawi-current-recovery/batch_01.json": "d9e5c64f0a3cdfa148cc1f298309992ee5425cc932999375f43b53546492063c",
+    "blind/hawi-current-recovery/source-context.json": "9fdc4a51b2d456b42ecfa8a0f150fbcb66cf82d2d30cbe541bed66bfbf9aba41"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "at": "2026-11-02T13:55:45.690264+00:00",
+  "purpose": "material image readability repair with same source page and identical complete pool; not rejudging unchanged disputed image",
+  "prior_round_all_recorded_files_unchanged": true,
+  "same_claims_same_support_same_questions_same_excerpt_same_batches": true,
+  "old_pdf_prior_sha_available": false,
+  "new_pdf_sha256": "620c5b2332b5ee8fc3d0e539f40f608238b5cbb97cbb1e94c2be0b6a18cc3fb3",
+  "url": "https://archive.org/download/9-1341-1348/%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348.pdf",
+  "edition_visually_verified": "مطبعة المنار بمصر، الطبعة الأولى1348هـ، الجزءالسابع؛ PDF6 العنوان، يضع المغني أعلى والشرح الكبير أسفل",
+  "printed_page": 121,
+  "pdf_page": 126,
+  "leaf": 125,
+  "measured_only_this_locus": true,
+  "pdf_embedded_scan_size": [
+    1547,
+    2211
+  ],
+  "pdf_embedded_scan_ppi": 200,
+  "old_image_sha256": "49e3eb970841c3c1089dc3462368bfce74e60391ff4fb4ff6e09444eb3526038",
+  "old_image_size": [
+    774,
+    1106
+  ],
+  "new_image_sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750",
+  "new_image_size": [
+    1820,
+    2600
+  ],
+  "render_command": "pdftoppm -f 126 -l 126 -scale-to 2600 -png -singlefile <same downloaded archive PDF> <new file>",
+  "no_generated_or_altered_text": true,
+  "visual_same_content_checked": true,
+  "case_changes": [
+    {
+      "claim": "claim:04ed54953ea6a941",
+      "forge_kind": null,
+      "old_case": "9c4076baee645cf5",
+      "new_case": "9c4076baee645cf5",
+      "case_changed": false
+    },
+    {
+      "claim": "claim:0ee804e927cde9a8",
+      "forge_kind": null,
+      "old_case": "581ddeba8be67e3f",
+      "new_case": "581ddeba8be67e3f",
+      "case_changed": false
+    },
+    {
+      "claim": "claim:33d8346d51b88b9a",
+      "forge_kind": null,
+      "old_case": "6b2afa8a775651b7",
+      "new_case": "bda8a2fb6bbc9fd1",
+      "case_changed": true
+    },
+    {
+      "claim": "claim:5faf02dec8645eee",
+      "forge_kind": null,
+      "old_case": "838ac621d015f124",
+      "new_case": "838ac621d015f124",
+      "case_changed": false
+    },
+    {
+      "claim": "claim:6a4db1832da0eebc",
+      "forge_kind": null,
+      "old_case": "a2245ceb3a99be80",
+      "new_case": "88e0f75d29db6ac9",
+      "case_changed": true
+    },
+    {
+      "claim": "claim:9e5266253fbe3b34",
+      "forge_kind": null,
+      "old_case": "a2581438cdedade7",
+      "new_case": "3c23051eaf403ba5",
+      "case_changed": true
+    },
+    {
+      "claim": "claim:bcfca4a3636720c4",
+      "forge_kind": null,
+      "old_case": "77d2aed3718d4011",
+      "new_case": "77d2aed3718d4011",
+      "case_changed": false
+    },
+    {
+      "claim": "claim:c8697e5908d1bf93",
+      "forge_kind": null,
+      "old_case": "aa858e9206bfb7cb",
+      "new_case": "f199d2db871694ac",
+      "case_changed": true
+    },
+    {
+      "claim": "claim:bcfca4a3636720c4",
+      "forge_kind": "excerpt",
+      "old_case": "fb3fec10ffd904f0",
+      "new_case": "fb3fec10ffd904f0",
+      "case_changed": false
+    },
+    {
+      "claim": "claim:5faf02dec8645eee",
+      "forge_kind": "excerpt",
+      "old_case": "230bb23edf9e707c",
+      "new_case": "230bb23edf9e707c",
+      "case_changed": false
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "modules": {
+    "engine": {
+      "tests": 100,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "first": "2026-11-02T14:36:40.731Z",
+      "last": "2026-11-02T14:36:50.109Z"
+    },
+    "plugins/faraid": {
+      "tests": 206,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "first": "2026-11-02T14:37:42.130Z",
+      "last": "2026-11-02T14:38:02.566Z"
+    },
+    "plugins/zakat": {
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "first": "2026-11-02T14:37:25.022Z",
+      "last": "2026-11-02T14:37:34.810Z"
+    },
+    "app": {
+      "tests": 135,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "first": "2026-11-02T14:38:35.859Z",
+      "last": "2026-11-02T14:40:08.065Z"
+    }
+  },
+  "rerun_tasks": true,
+  "executed_tasks": 58,
+  "locked_inputs_unchanged": 965,
+  "apk_sha256": "d58cd1873849a6f5d55dd616770ddcd51f90152f461bdd9cb6483a6f078e67c5",
+  "apk_size": 15940942,
+  "graph_sha256": "7368e2c2f77e49bcc6fc49107c563dcb0698801e4cfaa9e7b9d9c24860d6e918"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-02T13:46:49.922170+00:00",
+  "result": {
+    "accepted": 10,
+    "rejected": 0,
+    "duplicate": 0,
+    "reasons": []
+  },
+  "files": {
+    "census-provider-current/answers_current/b001.json": "d38e060f7f26d2b560b0530e10312d7c0f3f7af4e1016f4bf47464aec21f2e76",
+    "census-provider-current/answers_current/b002.json": "8387e42ba89c2c9130ad0b7d45ab42224aabbd42b3e1189ee867f7bd2e496558"
+  }
+}

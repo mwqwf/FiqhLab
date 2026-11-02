@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-11-02T14:03:44.117538+00:00",
+  "kind": "explicit image-readability remediation, not old-verdict correction or silent conflict suppression",
+  "original_round": {
+    "sheet": "census-private-current/faraid.census.jsonl",
+    "sha256": "78cfd5d963973862a3c19200c4bc2837e3fe9b534f33f7df808ddf15274eb793",
+    "case": "a2581438cdedade7",
+    "verdict": "unclear",
+    "raw_sha256": "8387e42ba89c2c9130ad0b7d45ab42224aabbd42b3e1189ee867f7bd2e496558",
+    "retained_unchanged": true,
+    "complete": false
+  },
+  "new_round": {
+    "sheet": "readability-round2/private/faraid.census.jsonl",
+    "sha256": "4a252f6b12c4219718d90ccdb19bdc1b53086068bb442352fe4dd090027c390a",
+    "case": "3c23051eaf403ba5",
+    "verdict": "correct",
+    "raw_sha256": "36ad9fcd73968ef633d845ca1763936f3505352e454af78dcd11d3522a0b0e22",
+    "fresh_blind_auditor": true,
+    "same_family": true
+  },
+  "source_improvement": "readability-round2/readability-provenance.json",
+  "source_provenance_sha256": "3acdb03f8d6e38050535c3edb8838d2e72f0bca4b2a4203d5f24c6e664a8d287",
+  "same_pool_and_content": true,
+  "extension_selection_reason": "only fully settled readability-repaired current round; original unclear round remains preserved and explicitly superseded for this extension, not treated as correct",
+  "subject_claim": "claim:9e5266253fbe3b34"
+}

@@ -1,0 +1,18 @@
+{
+  "review_accepted": true,
+  "candidate_code_copied": false,
+  "protected_files_unchanged": 162,
+  "first_unclear_retained": true,
+  "base_census_sha256": "412e4cf1aa86f84f52f59d005c15a9eba6218bb72d0cd5dba2134774781d96a8",
+  "pack_py_sha256": "3c57e370797035cd385d9d10de2500d6fafa808b481275f708695557d21d0f82",
+  "qawl_operations": [
+    {
+      "qawl": "qawl:faraid.b134.mubaddad_inheritance.shafii.3",
+      "append_claims": [
+        "claim:04ed54953ea6a941"
+      ],
+      "trust_before": "R1",
+      "trust_after": "R3"
+    }
+  ]
+}

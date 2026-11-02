@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-02T14:04:14.683061+00:00",
+  "batches": {
+    "k001": {
+      "tool_batch_ok": true,
+      "members": 5,
+      "forged": 1,
+      "forged_wrong": 1,
+      "real_correct": 4
+    },
+    "k002": {
+      "tool_batch_ok": true,
+      "members": 5,
+      "forged": 1,
+      "forged_wrong": 1,
+      "real_correct": 4
+    }
+  },
+  "human_review": false,
+  "actual_auditor": "file:gpt-session",
+  "same_family": true
+}

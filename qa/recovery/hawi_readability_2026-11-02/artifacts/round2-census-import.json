@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-02T14:01:50.438020+00:00",
+  "result": {
+    "accepted": 10,
+    "rejected": 0,
+    "duplicate": 0,
+    "reasons": []
+  },
+  "files": {
+    "readability-round2/provider/answers_current/b001.json": "5d12a89fc31394f922dbb0edec809b3be11c5fcad925b30fab543e39fd27b8b8",
+    "readability-round2/provider/answers_current/b002.json": "36ad9fcd73968ef633d845ca1763936f3505352e454af78dcd11d3522a0b0e22"
+  }
+}

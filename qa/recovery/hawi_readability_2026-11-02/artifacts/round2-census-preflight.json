@@ -1,0 +1,70 @@
+{
+  "at": "2026-11-02T13:54:14.918696+00:00",
+  "prejudgment_only": true,
+  "checked": 10,
+  "errors": [],
+  "cases": [
+    {
+      "case": "9c4076baee645cf5",
+      "claim": "claim:04ed54953ea6a941",
+      "forge_kind": null,
+      "image_sha256": "2ac954f7c78372abe916c09d62f26c3de7bd5d56b02252d9a3c18c46ae778154"
+    },
+    {
+      "case": "581ddeba8be67e3f",
+      "claim": "claim:0ee804e927cde9a8",
+      "forge_kind": null,
+      "image_sha256": "e77c9877aff4dd1e744d3f44f011496c1552cb7c391a61c2b8af3c7c55fda49e"
+    },
+    {
+      "case": "bda8a2fb6bbc9fd1",
+      "claim": "claim:33d8346d51b88b9a",
+      "forge_kind": null,
+      "image_sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750"
+    },
+    {
+      "case": "838ac621d015f124",
+      "claim": "claim:5faf02dec8645eee",
+      "forge_kind": null,
+      "image_sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956"
+    },
+    {
+      "case": "88e0f75d29db6ac9",
+      "claim": "claim:6a4db1832da0eebc",
+      "forge_kind": null,
+      "image_sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750"
+    },
+    {
+      "case": "3c23051eaf403ba5",
+      "claim": "claim:9e5266253fbe3b34",
+      "forge_kind": null,
+      "image_sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750"
+    },
+    {
+      "case": "77d2aed3718d4011",
+      "claim": "claim:bcfca4a3636720c4",
+      "forge_kind": null,
+      "image_sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8"
+    },
+    {
+      "case": "f199d2db871694ac",
+      "claim": "claim:c8697e5908d1bf93",
+      "forge_kind": null,
+      "image_sha256": "933b4d8c5f53e0d6105cd5a8495e40f3174ffcbed5ac175fa7e741ce474d8750"
+    },
+    {
+      "case": "fb3fec10ffd904f0",
+      "claim": "claim:bcfca4a3636720c4",
+      "forge_kind": "excerpt",
+      "image_sha256": "1b58dc0b8e443f087a2d8624a78a802b86696bb5e9238860b11463325912e8f8"
+    },
+    {
+      "case": "230bb23edf9e707c",
+      "claim": "claim:5faf02dec8645eee",
+      "forge_kind": "excerpt",
+      "image_sha256": "acfdb1475991493be77c089a1ce1702a8dd355d52bca6b6ba3baaf96ee907956"
+    }
+  ],
+  "sheet_sha256": "a04b86e487cd92f0fee57f6255e32d56581fd6a7417b8477bce45171c4c19d81",
+  "provider_cases_sha256": "675b0831f360455508efd01e31847df8fc273cf583ca93a905739ab6a2f8d8fe"
+}

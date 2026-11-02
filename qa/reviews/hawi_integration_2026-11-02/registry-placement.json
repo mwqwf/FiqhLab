@@ -1,0 +1,8 @@
+{
+  "source": "src:al-hawi-al-kabir-1414",
+  "fix": "same reviewed Source row appended to canonical registry instead of separate common file",
+  "runtime_code_changed": false,
+  "no_exemption_added": true,
+  "registry_before": "804a7589424273160f22e731a0cb35cb16a6a8d2f5bd6b19824b56c1ef0b492e",
+  "registry_after": "6c782bb77a7abeb60fd28253f71c4fdbc9ff5b584f2280949dffbb4f905a3055"
+}
