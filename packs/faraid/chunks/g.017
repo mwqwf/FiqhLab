@@ -1,3 +1,24 @@
+{"entity": "Variable", "id": "var:faraid.b126.hadd_established", "name_key": "text:faraid.b126.hadd_established.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.has_fard_sharer", "name_key": "text:faraid.b126.has_fard_sharer.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.has_two_kinship_links", "name_key": "text:faraid.b126.has_two_kinship_links.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.is_denied_twin", "name_key": "text:faraid.b126.is_denied_twin.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.is_ibn_mulaanah", "name_key": "text:faraid.b126.is_ibn_mulaanah.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.is_twin_and_other_alive", "name_key": "text:faraid.b126.is_twin_and_other_alive.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b126.is_walad_zina", "name_key": "text:faraid.b126.is_walad_zina.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b127.has_sahib_fard", "name_key": "text:faraid.b127.has_sahib_fard.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b127.wosf_al_mal", "name_key": "text:faraid.b127.wosf_al_mal.name", "type": "enum", "values": ["halal", "haram"]}
+{"entity": "Variable", "id": "var:faraid.b12taqrir.al_meaning", "name_key": "text:faraid.b12taqrir.al_meaning.name", "role": "jawab", "type": "enum", "values": ["istighraq", "jins", "ahd"]}
+{"entity": "Variable", "id": "var:faraid.b130.is_father_bought_and_freed", "name_key": "text:faraid.b130.is_father_bought_and_freed.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b130.is_prisoner_alive", "name_key": "text:faraid.b130.is_prisoner_alive.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b130.is_slave", "name_key": "text:faraid.b130.is_slave.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b130.life_indicator", "name_key": "text:faraid.b130.life_indicator.name", "role": "jawab", "type": "enum", "values": ["crying_sneezing_breathing", "movement_or_spasm_only"]}
+{"entity": "Variable", "id": "var:faraid.b131.taking_suds_method", "name_key": "text:faraid.b131.taking_suds_method.name", "type": "enum", "values": ["fard", "tasib"]}
+{"entity": "Variable", "id": "var:faraid.b134.freedom_degree", "name_key": "text:faraid.b134.freedom_degree.name", "role": "shart", "type": "enum", "values": ["none", "partial", "full"]}
+{"entity": "Variable", "id": "var:faraid.b134.has_other_life_signs", "name_key": "text:faraid.b134.has_other_life_signs.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b134.has_sound", "name_key": "text:faraid.b134.has_sound.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b135.counting_in_muadadah", "name_key": "text:faraid.b135.counting_in_muadadah.name", "role": "shart", "type": "enum", "values": ["counted", "not_counted"]}
+{"entity": "Variable", "id": "var:faraid.b135.inheritance_mode", "name_key": "text:faraid.b135.inheritance_mode.name", "role": "shart", "type": "enum", "values": ["by_fard", "by_tasib", "both_aspects"]}
+{"entity": "Variable", "id": "var:faraid.b138.qismat_al_mal_bayn_ibn_nisfuhu_hurr_wa_ibn_ibn", "name_key": "text:faraid.b138.qismat_al_mal_bayn_ibn_nisfuhu_hurr_wa_ibn_ibn.name", "role": "jawab", "type": "enum", "values": ["al_mal_baynahuma", "li_ibn_al_ibn_al_rub"]}
 {"entity": "Variable", "id": "var:faraid.b138.son_half_free_with_free_grandson", "name_key": "text:faraid.b138.son_half_free_with_free_grandson.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b14.adam_al_walad_wa_walad_al_ibn", "name_key": "text:faraid.b14.adam_al_walad_wa_walad_al_ibn.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b14.adam_ithnayn_fa_saaidan_ikhwah", "name_key": "text:faraid.b14.adam_ithnayn_fa_saaidan_ikhwah.name", "role": "shart", "type": "bool"}

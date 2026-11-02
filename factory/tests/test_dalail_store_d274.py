@@ -139,16 +139,18 @@ class ConditionsTest(unittest.TestCase):
         #   وكتابُ الفرائض من كشّاف القناع ج10 ص329–331 (مقيسٌ بالصورة 11/11)
         #   وD-309 كتابان جديدان بإزاحةٍ ثابتة معلَّقٍ تأكيدُ صورتها: الحاوي الكبير (6157) ج8 والاستذكار (1722) ج5
         #   وD-310 كتابان آخران بإزاحةٍ ثابتة معلَّقٍ تأكيدُ صورتها: الذخيرة للقرافي (1717) ج13 ومختصر اختلاف العلماء (6222) ج4
+        #   وD-311 أجزاءٌ أخرى من الكتب نفسها بإزاحةٍ ثابتة: الحاوي ج7 (إقرار الوارث) وج10 (طلاق المريض)، واختلاف العلماء ج2
         #   — ولا كتابَ ولا مدىً غيرُها بلا قرار
         self.assertEqual({("src:al-sharh-al-kabir", 1153, 7), ("src:tabyin-al-haqaiq", 23023, 1), ("src:tabyin-al-haqaiq", 23023, 6),
                           ("src:al-dhakhira", 1717, 13), ("src:ikhtilaf-al-ulama", 6222, 4),
+                          ("src:al-hawi-al-kabir", 6157, 7), ("src:al-hawi-al-kabir", 6157, 10), ("src:ikhtilaf-al-ulama", 6222, 2),
                           ("src:al-kharshi", 91, 8), ("src:al-sharh-al-kabir", 1153, 6), ("src:al-insaf", 21609, 7),
                           ("src:kashshaf-al-qina", 622, 10), ("src:tabyin-al-haqaiq", 23023, 3),
                           ("src:tabyin-al-haqaiq", 23023, 5), ("src:al-kharshi", 91, 4),
                           ("src:al-sunan-al-kubra", 7861, 6), ("src:al-sunan-al-kubra", 7861, 10),
                           ("src:al-hawi-al-kabir", 6157, 8), ("src:al-istidhkar", 1722, 5)},
                          {(b["source_id"], b["book_id"], b["vol"]) for b in books})
-        self.assertEqual({"D-274", "D-288", "D-295", "D-297", "D-298", "D-300", "D-302", "D-303", "D-304", "D-305", "D-308", "D-309", "D-310"}, {b["decision"] for b in books})
+        self.assertEqual({"D-274", "D-288", "D-295", "D-297", "D-298", "D-300", "D-302", "D-303", "D-304", "D-305", "D-308", "D-309", "D-310", "D-311"}, {b["decision"] for b in books})
         self.assertEqual([193, 194], ds.entry("insaf-wasaya-j7")["pages"])
         self.assertEqual("", ds.numbering_gap(ds.entry("insaf-wasaya-j7")))   # قيس في ج7 نفسه
         self.assertEqual([214, 214], ds.entry("kashshaf-wasaya-j10")["pages"])
