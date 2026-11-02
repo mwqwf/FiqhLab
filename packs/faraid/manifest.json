@@ -1,7 +1,7 @@
 {
  "audit": "machine",
  "camp_lost_held": 8,
- "census_text_evidence": 25,
+ "census_text_evidence": 33,
  "census_text_numbering_gap": [
   "sharh-kabir-wasaya-j6: الترقيمُ مقيسٌ في ج7 (المواريث) لا في ج6 (الوصايا): لا موضعَ في المخزن من ج6",
   "tabyin-mafqud-j3: ترقيمُ ج3 مقيسٌ بردّ دلائل لا بالصورة؛ وموافقةُ الطبعة للمطبوع مقيسةٌ بالصورة في ج1/ج6",
@@ -17,96 +17,103 @@
   "bayhaqi-arham-j6: ترقيمُ ج6 مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان ط العلمية ج6 وج10 وأوراقُ الصفحات المسمّاة (أو طبعة حيدر آباد 1344هـ التي ترقيمُها ترقيمُها) — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
   "bayhaqi-umm-j6: ترقيمُ ج6 مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان ط العلمية ج6 وج10 وأوراقُ الصفحات المسمّاة (أو طبعة حيدر آباد 1344هـ التي ترقيمُها ترقيمُها) — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
   "bayhaqi-ibnay-amm-j6: ترقيمُ ج6 مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان ط العلمية ج6 وج10 وأوراقُ الصفحات المسمّاة (أو طبعة حيدر آباد 1344هـ التي ترقيمُها ترقيمُها) — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
-  "kashshaf-faraid-j10: ترقيمُ ج10 مقيسٌ بردّ دلائل لا بالصورة؛ وموافقةُ الطبعة للمطبوع مقيسةٌ بالصورة في ج10"
+  "kashshaf-faraid-j10: ترقيمُ ج10 مقيسٌ بردّ دلائل لا بالصورة؛ وموافقةُ الطبعة للمطبوع مقيسةٌ بالصورة في ج10",
+  "hawi-dhawi-arham-j8: ترقيمُ ج8 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة (دار الكتب العلمية) وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
+  "hawi-qatil-gharqa-j8: ترقيمُ ج8 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة (دار الكتب العلمية) وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
+  "hawi-khuntha-haml-j8: ترقيمُ ج8 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة (دار الكتب العلمية) وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
+  "hawi-radd-j8: ترقيمُ ج8 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة (دار الكتب العلمية) وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
+  "istidhkar-jadda-j5: ترقيمُ ج5 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة (دار الكتب العلمية) وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
+  "istidhkar-la-mirath-j5: ترقيمُ ج5 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة (دار الكتب العلمية) وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
+  "istidhkar-gharqa-mulaana-j5: ترقيمُ ج5 مقيسٌ بإزاحةٍ ثابتة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان الطبعة (دار الكتب العلمية) وأوراقُ الصفحات المسمّاة — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية"
  ],
  "chunks": [
   {
    "path": "chunks/g.000",
-   "sha256": "a75cf132fc81e3965fa077e96486e34e464586af274fd54963afb7f33c274cc0"
+   "sha256": "513504a7dfb71e0a1e6ce62567c74c3c32dd7e51b387a567f8a684fa828b7ff7"
   },
   {
    "path": "chunks/g.001",
-   "sha256": "c34c3205bbaea083a25ae13d8ce6c0568eb705d363dafa55f31913bba6a41af7"
+   "sha256": "e852547f3ae57e3c038854a195ec7d3ae48a3ce20d4c926c5c3d4ccf769cf74b"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "4c907c147a6eb22605f994e3907596b6c8d4518375b9d1d1b7460851dd3ac27e"
+   "sha256": "3738f02f363414afbbb1d217d926a6e47abe64c0e5a76b2c052ddfd36f4a7cfc"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "43a62024b0d3f4ba4db2eebd7c399ba86a0d200414128e119a9cd37e05c9216c"
+   "sha256": "048bb744d74e23f0ac5141673d81dd0d44d1be9bbdd949d3d7ac1a3bfc271024"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "c2ecb858c3bfb4c506ae4162613d20b77fed78465425a6dd894d786ac2df5655"
+   "sha256": "482f09fe03b2193358962bcdc4b491de28b8714856fbcdd492ddedec45c24584"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "84b3820923f8d1ed9ab934607d558396387870f99f9765e4032bd49577b235a9"
+   "sha256": "d652b5757f523a4f882f9c6c21313a766c47df1f2c0361e4497a40e58c45b941"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "0d0135929806eafee5c25d49d4c5e8b9d857d1a41eb8b523761c3b15b52be434"
+   "sha256": "32726b2665c71f909f22373d53168e612dd4bef83146d2229c95055b1d815fc0"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "afc06f2b85c9d9bdae9676d8a3afd56b13193e7c48db9db725368a2320571936"
+   "sha256": "e637ed381a77edf0417d4f33113739e41a65e3d6a735de02c352a300db5effb4"
   },
   {
    "path": "chunks/g.008",
-   "sha256": "cb611b32e24cf1642997466cc1ad44c0f17299e0d02595b3a9074d86fcf000dd"
+   "sha256": "d1cf4a55b788f6c9b55b732a0f9d6765c1a5f8e0f299126fd18284276bd2f771"
   },
   {
    "path": "chunks/g.009",
-   "sha256": "6a12ffdf4ec6038329049df45a58f45aa9b80b6d96174616413456f72d0e3e75"
+   "sha256": "bc4cb26de2e8367adc653d2890c3d59ed89ea91b34f47550246b6fc02602f365"
   },
   {
    "path": "chunks/g.010",
-   "sha256": "c9552cff657fee51817e8cbdecd51d7cf7e8e82500343377f079395a9aa5047f"
+   "sha256": "9f7e5f5ea622850d374550ab660102facdd24e0b85c346d84eeccbc3b1c8c342"
   },
   {
    "path": "chunks/g.011",
-   "sha256": "93186e819a38c61a0b68dcd6900fb685ac8b0583e5cb83e7b96f821abec366f1"
+   "sha256": "ebeccd349e3a19448f1842184c8321fc663b1c472ab420c78d51d69f449e4180"
   },
   {
    "path": "chunks/g.012",
-   "sha256": "e7e0366d2d8b6cc40ac242cba1fa55f9b8395cc4b8ede9720603d64c58bbeada"
+   "sha256": "74728752c8b5012e86e7080dc37b1d16a1252f03c3ca2c5e3b687d0973698945"
   },
   {
    "path": "chunks/g.013",
-   "sha256": "47094f16c1dd21319df93bc6bef7d6f546461a7c33b2c9a80fac0e2d0e5ce0b0"
+   "sha256": "b699146dfdf543336ca5a4ff0055e9f990b3abe4ef03cd9d8ed0010e3662921e"
   },
   {
    "path": "chunks/g.014",
-   "sha256": "17ebf71bc21cd221519a8cbb3f73c6ffcf271c0f2ebe1136dbdaa258437d5f47"
+   "sha256": "f6c10c7a5c88c54a39491501e0991f67f7ed7984a5443b88396ac1f0a380dc46"
   },
   {
    "path": "chunks/g.015",
-   "sha256": "e3a4ab118982ce49fe9cec9c5f93bbce48a37ff6fb9084638403ea4ee850a1b8"
+   "sha256": "964ead5ae89c6855be90b89e418bfcd4fd8973292f51b67b166528b7dfb6e6eb"
   },
   {
    "path": "chunks/g.016",
-   "sha256": "bd8debaa5360c83f59b18061a4dfbbc32e4f3567cfcf7327334bd94a9a63d9c2"
+   "sha256": "e29c12290776633731c99180ad1a7314dc5ec2ff2ad099b5876944fa8afce445"
   },
   {
    "path": "chunks/g.017",
-   "sha256": "9fa0159c6dc3126150014439c59d41fa7a33b911a2e6d3667f07b16b4b453f58"
+   "sha256": "c37633acfde21c773c671188b0e733b3bd1875cfe7a64b5d646276b704ee58bd"
   }
  ],
  "counts": {
   "Alim": 2,
   "Bab": 5,
-  "Claim": 1492,
+  "Claim": 1500,
   "Dalil": 42,
   "DecisionTable": 951,
   "Edge": 80,
   "Istidlal": 37,
-  "Locus": 1124,
+  "Locus": 1132,
   "Masala": 429,
   "Qaida": 5,
   "Qawl": 951,
   "Sabab": 5,
-  "Source": 21,
+  "Source": 23,
   "Term": 120,
   "Text": 3129,
   "Variable": 427
@@ -120,11 +127,13 @@
  "khilaf_map": "4e226f36b19364fb034af1be5767eacc96b7d3f975b84a2efb625694ac426a3d",
  "license_ok": true,
  "same_family_as_arbiter": true,
- "same_family_claims": 155,
- "sha256": "a075ee5494d7dcfe1812e6e1b3df918f040435978a869a2e180007b665a29ca6",
+ "same_family_claims": 163,
+ "sha256": "92bd63a2bb6923595af0c63e04744a8edfd87b83cbfaa84ee79e15de94734e2b",
  "sources": [
+  "src:al-hawi-al-kabir",
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
+  "src:al-istidhkar",
   "src:al-kharshi",
   "src:al-mughni",
   "src:al-mughni-supp",
@@ -148,8 +157,8 @@
  "trust_histogram": {
   "R0": 113,
   "R1": 1871,
-  "R2": 175,
-  "R3": 284
+  "R2": 180,
+  "R3": 287
  },
  "unformulated": 24,
  "value_question_held": 148,

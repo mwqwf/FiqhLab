@@ -39,6 +39,7 @@ claim:0159f505f53ef287
 claim:015ad3af342a2bfa
 claim:01791a4f983fece6
 claim:017f75d7ad002f4d
+claim:01855507a68ba97c
 claim:01887e97cd0c765e
 claim:01923665deb3e6e8
 claim:0198b270bd9161f2
@@ -224,6 +225,7 @@ claim:09a346e67a9cba97
 claim:09ad81c3b6863e08
 claim:09bfe8f6948628e1
 claim:09bfed79d333f524
+claim:09c4b25148bdd2a1
 claim:09c78ebcdda1e88d
 claim:09d0a30519382945
 claim:09e68a6a86d318b3
@@ -2541,6 +2543,7 @@ claim:705c05271f48bce6
 claim:7063aebc05de1e45
 claim:7067a5bff113834c
 claim:706b94c7a453e3ed
+claim:7073fbc5b4e5e12b
 claim:7087df78910e315b
 claim:70886c4ef531360c
 claim:70a10af946275983
@@ -3401,6 +3404,7 @@ claim:9776827a4f6c91c3
 claim:978730489b433dfa
 claim:978c3e597c27b52c
 claim:978e5ef7b656191f
+claim:978f8e619604e357
 claim:978ff477f3bbb998
 claim:9794d1b766c47b3a
 claim:979655e867c55d54
@@ -3891,6 +3895,7 @@ claim:ac965c754f58069f
 claim:ac96a951b3eb8db7
 claim:ac96d64ea744b63f
 claim:ac982b9ca25f9eb0
+claim:aca14b8d1a412735
 claim:acaad30c01d812b5
 claim:acad573439675fa5
 claim:acb8d84c2f3c921a
@@ -4927,6 +4932,7 @@ claim:d74ce95b424a0bd7
 claim:d758271ec19755b2
 claim:d75aa778ad38feb8
 claim:d76fe429ddcbde45
+claim:d77775fcc25d54a1
 claim:d783b63bfa3f9248
 claim:d7864ab63d18c486
 claim:d790b9fd3c0e5e3f
@@ -5305,6 +5311,8 @@ claim:e72e60637feffcc6
 claim:e734da42102eecff
 claim:e75a05a223ec9cd5
 claim:e75d36c90dde8dde
+claim:e773181df80ddad1
+claim:e77391d7c1d0d6ec
 claim:e77e70be0cdc0d05
 claim:e7899a7c3218fef9
 claim:e79004474aada1d2
@@ -6659,6 +6667,7 @@ loc:26f2830e15eef4be
 loc:272df2542a93a51f
 loc:272ed0b4d1b726b3
 loc:274436232d99c832
+loc:278cfcbdd7bdfd55
 loc:2790931ba3ef5d98
 loc:27aa188d25e92fd0
 loc:27b03c531e1b3e3d
@@ -7387,6 +7396,7 @@ loc:555d57aa65bbbd52
 loc:5585304a2d1d67f1
 loc:5592c6980c426b0d
 loc:55ad4d8e76af9a4a
+loc:55bf8d1d5c41232b
 loc:55c02bd71dfa0e88
 loc:55d5f7956d7fe178
 loc:55da57e68a5314b6
@@ -8047,6 +8057,7 @@ loc:7c6f12ced8b374b8
 loc:7c726e28427de31f
 loc:7c98c66a27e3620f
 loc:7c9f6f890cc3bb50
+loc:7cb4f4d995266f1a
 loc:7ce336fcac1b8e6d
 loc:7ce72dddbf00ebe9
 loc:7ce8e854bcdc0c54
@@ -8274,6 +8285,7 @@ loc:8aae5838ef29e6ca
 loc:8ab87e4b7801f294
 loc:8abe043bf62bdf3e
 loc:8abe0856cfbbeb21
+loc:8acac6bd5cdedce3
 loc:8adc4e24e6899ba6
 loc:8af60e9bbc9e0a23
 loc:8af905e494ff0597
@@ -8450,6 +8462,7 @@ loc:959bb9cd8b60cecf
 loc:95a3d5285ec3b137
 loc:95a408729e9078e7
 loc:95b3de591f1d0f0b
+loc:95c5f94fd98ec06f
 loc:95d5df048562851c
 loc:96535bbf31cd1b25
 loc:9653bae3316ce282
@@ -9096,6 +9109,7 @@ loc:c00acd87460c6716
 loc:c02de3230e1608ae
 loc:c0511efced353386
 loc:c052da23c1e26529
+loc:c07086b8f8b3e48a
 loc:c093cc2dd87eaa90
 loc:c09d181c58b022e6
 loc:c0a6e1cd813dbcaa
@@ -9681,6 +9695,7 @@ loc:e38dae33e9bf56cc
 loc:e39194015f695588
 loc:e396626d90897155
 loc:e3a878dae4935df0
+loc:e3a9bad8d8dd97be
 loc:e3b0bf66a5a0581e
 loc:e3bebf8fe639f199
 loc:e3d1b062cee38031
@@ -9896,6 +9911,7 @@ loc:f0e65f079d6777c4
 loc:f0f134ed58b7df39
 loc:f1329d6ad6e12bef
 loc:f1383c5d4e9ea86a
+loc:f13cd5cb15d32f7b
 loc:f1400d0d3728fd60
 loc:f140e2f0abc7a9d3
 loc:f142d86ddb7394e4
@@ -16859,8 +16875,10 @@ sabab:zakat.b251zakat.mualafatu_qulubuhum_share
 sabab:zakat.b253fitr.zakat_fitr_disbelieving_slave
 sabab:zakat.b255fitr.jins_zakat_fitr
 sabab:zakat.b255fitr.zakat_fitr_abeed_tijara
+src:al-hawi-al-kabir
 src:al-ikhtiyarat-al-fiqhiyya
 src:al-insaf
+src:al-istidhkar
 src:al-kharshi
 src:al-mughni
 src:al-mughni-supp

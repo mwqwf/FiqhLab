@@ -73,7 +73,7 @@ def conditions(b: dict) -> list[str]:
     num = b.get("numbering") or {}
     if not num.get("measured") or (num.get("n") or 0) < MIN_NUMBERING or num.get("matched") != num.get("n"):
         out.append(f"الشرط (٢): الترقيمُ غيرُ مقيسٍ على ≥{MIN_NUMBERING} مواضع بلا استثناء")
-    elif num.get("basis") == "dalail" and not num.get("image_vols") and not _markers_ok(b):
+    elif num.get("basis") == "dalail" and not num.get("image_vols") and not _markers_ok(b) and not _offset_pending_ok(b):
         # D-302: مجلّدٌ بلا وسيطٍ في المخزن ولا صورة يُقاس ترقيمُه بردّ دلائل نفسِه (المعرّفُ والجزءُ والرقمُ المطبوع)؛
         # وهذا يثبت الإزاحةَ لا موافقةَ المطبوع، فلا يُقبل إلا وموافقةُ الطبعة نفسِها مقيسةٌ بالصورة في أجزاءٍ أخرى تُسمّى
         # — أو (D-304) كتابُ آثارٍ بفواصل الطبعة ⦗N⦘ داخل نصّه (`paging: markers`) وتأكيدُ الصورة معلَّقٌ معلَنٌ (`image_pending`)
@@ -132,6 +132,14 @@ def _markers_ok(b: dict) -> bool:
     `numbering_gap` في ready والبيان."""
     num = b.get("numbering") or {}
     return b.get("paging") == "markers" and _window(b) is not None and bool(num.get("image_pending"))
+
+
+def _offset_pending_ok(b: dict) -> bool:
+    """D-309: كتابُ مذهبٍ جديدٌ بإزاحةٍ ثابتة (لا فواصلَ في نصّه) لم يُقَس منه جزءٌ بالصورة بعد، وarchive.org محجوبٌ من الحاوية.
+    يُقبل كصفّ الفواصل (D-304) بشرطين صريحين: نوعُ الترقيم معلَنٌ `paging: "offset"`، وتأكيدُ الصورة معلَّقٌ معلَنٌ
+    (`image_pending`) يطبعه `numbering_gap` في ready والبيان. والصفُّ بلا هذا الإعلان مرفوضٌ كما كان (D-302)."""
+    num = b.get("numbering") or {}
+    return b.get("paging") == "offset" and bool(num.get("image_pending"))
 
 
 def _ends_clean(t: dict | None) -> bool:
@@ -323,7 +331,8 @@ def numbering_gap(b: dict) -> str:
         return num.get("gap") or f"الترقيمُ مقيسٌ في ج{num.get('vol')} لا في ج{b.get('vol')}"
     if num.get("basis") == "dalail" and not num.get("image_vols") and num.get("image_pending"):
         # D-304: لا جزءَ من الطبعة مقيسٌ بالصورة بعد — يُعلَن حتى تُجلب أوراقُها
-        return num.get("gap") or (f"ترقيمُ ج{b.get('vol')} مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه "
+        how = "بإزاحةٍ ثابتة" if b.get("paging") == "offset" else "بفواصل الطبعة"   # D-309 · D-304
+        return num.get("gap") or (f"ترقيمُ ج{b.get('vol')} مقيسٌ {how} في ردّ دلائل لا بالصورة، ولا جزءَ من هذه "
                                   f"الطبعة مقيسٌ بالصورة بعد: {num['image_pending']}")
     if num.get("basis") == "dalail":
         # D-302: إزاحةُ الجزء مقيسةٌ بردّ دلائل، وموافقةُ المطبوع بالصورة في أجزاءٍ أخرى من الطبعة — يُعلَن حتى تُقاس بصوره
