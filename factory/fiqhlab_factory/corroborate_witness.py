@@ -101,7 +101,7 @@ def check(c, ok: dict, w: dict, pack: str, stores: dict, store: Path = STORE) ->
     have = {li for k in q["claims"] if k in c.entities for li in c.entities[k]["locus_ids"]}
     if lid in have:
         return None, "الموضعُ من مواضع القول أصلاً"
-    gain = _rank_with(c, q, sid)
+    gain = _rank_with(c, q, sid, ok)
     if RANKS.index(gain) <= RANKS.index("R1"):
         return None, "الشاهدُ لا يرفع رتبتَه (المؤلّفُ نفسُه أو ليس كتابَ مذهبه)"
     cid = "claim:" + hashlib.sha1(f"{lid}|{qid}".encode()).hexdigest()[:16]
@@ -123,6 +123,36 @@ def _witness_side(ctx: dict, wit: dict) -> dict:
 def _qtext(c, qid: str) -> str:
     m = c.entities.get(c.entities[qid]["masala_id"], {})
     return _text(c, m.get("question_key", "")) + " " + _text(c, m.get("title_key", ""))
+
+
+def _named_in(who: str, wit: dict) -> bool:
+    """أيُسمّي مقتطفُ الشاهد علَماً من أعلام القائل `who`؟ (D-308: فلا يكون القائلُ البديلُ مزوّرةً حقّاً)"""
+    from .lint_claims import attest, split_holder
+    text = wit["locus"]["excerpt"]
+    return any(attest(n, text, fuzzy=False) == "ok" for n in split_holder(who))
+
+
+# D-308: أعلامُ المذاهب الأربعة وأسماؤها كما تُحكى في كتب المقارنة — مطبَّعةً بـ`normalize`
+IMAMS = {"hanafi": ("ابو حنيفه", "ابي حنيفه", "اصحاب الراي", "الحنفيه"),
+         "maliki": ("مالك", "المالكيه"),
+         "shafii": ("الشافعي", "الشافعيه"),
+         "hanbali": ("احمد", "الحنابله")}
+
+
+def voiced(text: str) -> set[str]:
+    """المذاهبُ الأربعة التي يسمّي النصُّ إمامَها أو أصحابَه (بحدود الكلمة، بعد التطبيع)."""
+    import re
+    t = " " + re.sub(r"[^\w]+", " ", normalize(text)) + " "
+    return {m for m, names in IMAMS.items() if any(re.search(rf"(?<!\S)[وف]?{re.escape(n)}(?!\S)", t) for n in names)}
+
+
+def _page_text(ctx: dict, loc: dict) -> str:
+    segs = ctx.get("pages", {}).get(loc["source_id"], {}).get(loc["page"])
+    if segs is None:
+        from .trust import load_store
+        segs = [s["text"] for s in load_store(loc["source_id"]) if s.get("page") == loc["page"]
+                and s.get("origin", "author") == "author"]
+    return "\n".join(segs) + "\n" + loc.get("excerpt", "")
 
 
 def forgeries(c, ctx: dict, wits: list[dict], pack: str, need: int, rnd: random.Random) -> list[tuple]:
@@ -150,9 +180,19 @@ def forgeries(c, ctx: dict, wits: list[dict], pack: str, need: int, rnd: random.
     holder = []
     for w in wits:
         m = c.entities[w["qawl"]]["madhhab"]
-        others = [x for x in named if x != m and whos.get(x)]
+        # D-308: صفحةُ الشاهد قد تسمّي أئمّةً كثيرين («والشافعي وأصحاب الرأي»، «نصّ عليه أحمد»)، فالقائلُ البديلُ من
+        # مذهبٍ تسمّيه الصفحةُ ليس مزوّرةً بل قد يكون حقيقة (قُبل كذلك بالإجماع في ورقتي d308 وd308b) — فلا يُسحب
+        # البديلُ إلا من مذهبٍ لا تسمّيه صفحةُ الشاهد ولا مقتطفُه
+        said = voiced(_page_text(ctx, w["locus"]))
+        others = [x for x in named if x != m and whos.get(x) and x not in said]
         if m in named and others:
-            holder.append((w, rnd.choice(whos[rnd.choice(others)])))
+            pick = rnd.choice(whos[rnd.choice(others)])
+            if _named_in(pick, w):
+                pool = [h for x in others for h in whos[x] if not _named_in(h, w)]
+                if not pool:
+                    continue
+                pick = rnd.choice(pool)
+            holder.append((w, pick))
     rnd.shuffle(swap)
     rnd.shuffle(holder)
     out, turn = [], 0

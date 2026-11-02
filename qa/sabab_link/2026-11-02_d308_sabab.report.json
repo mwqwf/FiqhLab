@@ -1,0 +1,102 @@
+{
+ "judges": {
+  "A": {
+   "forged": 9,
+   "forged_rejected": 9,
+   "rate": 1.0,
+   "by_kind": {
+    "no_sabab": [
+     3,
+     3
+    ],
+    "type": [
+     3,
+     3
+    ],
+    "other_masala": [
+     3,
+     3
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  },
+  "B": {
+   "forged": 9,
+   "forged_rejected": 9,
+   "rate": 1.0,
+   "by_kind": {
+    "no_sabab": [
+     3,
+     3
+    ],
+    "type": [
+     3,
+     3
+    ],
+    "other_masala": [
+     3,
+     3
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  },
+  "C": {
+   "forged": 9,
+   "forged_rejected": 9,
+   "rate": 1.0,
+   "by_kind": {
+    "no_sabab": [
+     3,
+     3
+    ],
+    "type": [
+     3,
+     3
+    ],
+    "other_masala": [
+     3,
+     3
+    ]
+   },
+   "passed_forgeries": [],
+   "missing": [],
+   "pass": true
+  }
+ },
+ "n_judges": 3,
+ "min_judges": 3,
+ "threshold": 0.85,
+ "pass": true,
+ "decisions": {
+  "[\"src:bidayat-al-mujtahid\", 280, \"وسبب الخلاف هل المنع لملة الو رثة أو عبادة فمن قال عبادة قال لا تجوز وان اجازها الورثة ومن قال بالمنع لحق الو رثة أجازها اذا اجازها الو رثة وتردد هذا الخلاف راجع الى تردد المفهوم من قوله عليه الصلاة والسلام\", \"masala:faraid.b280.butlan_al_wasiyya_li_warith\", \"mafhum\"]": {
+   "id": "s010",
+   "ok": false,
+   "votes": {
+    "A": "reject",
+    "B": "reject",
+    "C": "reject"
+   },
+   "why": {
+    "A": "المقتطف في الصفحة ويصرّح بسبب الخلاف في المسألة، لكنّ التردد فيه هل المنع معقول المعنى لحق الورثة أم تعبد، وهذا ليس مفهوم المخالفة؛ فالنوع غير صادق.",
+    "B": "السؤال عن حالة عدم الإجازة وهي مجمَعٌ عليها، والمقتطف في حالة الإجازة؛ و«المفهوم» فيه بمعنى معقولية المعنى لا مفهوم المخالفة",
+    "C": "السبب (علة الورثة أو عبادة) في مسألة إجازة الورثة لا عدمها، و«المفهوم» فيه معقولية المعنى لا مفهوم المخالفة، فالنوع غير صادق"
+   }
+  }
+ },
+ "what": "sabab",
+ "pack": "faraid",
+ "key_sha": "3e7f09170550b1b3",
+ "by": "panel:anthropic:claude-agent",
+ "applied": true,
+ "stats": {
+  "asked": 1,
+  "accepted": 0,
+  "rejected": 1,
+  "skipped": 32
+ },
+ "date": "2026-11-02"
+}

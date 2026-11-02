@@ -2366,6 +2366,7 @@ claim:690de9ac0da9604a
 claim:690fc59d89d76a5d
 claim:691177e977ead535
 claim:693262a13b44e85f
+claim:6949f06498c1e9da
 claim:69818c1754e97e0e
 claim:6988a99c0d6acec5
 claim:69a125276f634a4a
@@ -2678,6 +2679,7 @@ claim:76f1aa8e72f75306
 claim:7701c96c1143088c
 claim:7704c13f2602c832
 claim:770647c42319d3ef
+claim:7707758db5ea7527
 claim:772976c26a75918f
 claim:772f061901585dcc
 claim:773849a48278181c
@@ -5829,6 +5831,7 @@ claim:ff9bcfc01db4cc0b
 claim:ffafeab7d2c3629a
 claim:ffc026e9fdd01c82
 dalil:faraid.1dfc9df8e1a0
+dalil:faraid.24e6eb55259e
 dalil:faraid.352f114cb523
 dalil:faraid.3fb35db4c7de
 dalil:faraid.6bdbdbdbc46c
@@ -6624,6 +6627,7 @@ loc:24a35c7035221caa
 loc:24b0cd69abc29d1b
 loc:24c4eb314ac7c993
 loc:24e466f786df533c
+loc:24e6eb55259ea3d7
 loc:24eb4f4032ea7e0c
 loc:24f3f443697facc4
 loc:2502d336d285ccd9
@@ -7704,6 +7708,7 @@ loc:6a64338b67f8e6ed
 loc:6a650f675135a577
 loc:6a6a05f112924eac
 loc:6a7461f81a26f14b
+loc:6a85715071b4571f
 loc:6a90e89bfd0258e2
 loc:6a95610d36d44575
 loc:6a9851dc45ab405d
@@ -11863,6 +11868,7 @@ qaida:faraid.3b3e4b693742
 qaida:faraid.c5cf41cd05c5
 qaida:faraid.dfa245d984e5
 qaida:faraid.f2355909790f
+qaida:faraid.f9151c946ea0
 qawl:faraid.b10.fard_albint_alalwahida.other
 qawl:faraid.b10.fard_banat_alibn_ma_albint.other
 qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other
@@ -23718,6 +23724,7 @@ text:qaida.faraid.3b3e4b693742.ar
 text:qaida.faraid.c5cf41cd05c5.ar
 text:qaida.faraid.dfa245d984e5.ar
 text:qaida.faraid.f2355909790f.ar
+text:qaida.faraid.f9151c946ea0.ar
 text:salah.b100.for_jihad.name.ar
 text:salah.b100.for_jihad.name.en
 text:salah.b100.ghusl_jumuah_ruling.q.ar

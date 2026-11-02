@@ -16,7 +16,8 @@
   "bayhaqi-wala-j10: ترقيمُ ج10 مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان ط العلمية ج6 وج10 وأوراقُ الصفحات المسمّاة (أو طبعة حيدر آباد 1344هـ التي ترقيمُها ترقيمُها) — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
   "bayhaqi-arham-j6: ترقيمُ ج6 مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان ط العلمية ج6 وج10 وأوراقُ الصفحات المسمّاة (أو طبعة حيدر آباد 1344هـ التي ترقيمُها ترقيمُها) — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
   "bayhaqi-umm-j6: ترقيمُ ج6 مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان ط العلمية ج6 وج10 وأوراقُ الصفحات المسمّاة (أو طبعة حيدر آباد 1344هـ التي ترقيمُها ترقيمُها) — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
-  "bayhaqi-ibnay-amm-j6: ترقيمُ ج6 مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان ط العلمية ج6 وج10 وأوراقُ الصفحات المسمّاة (أو طبعة حيدر آباد 1344هـ التي ترقيمُها ترقيمُها) — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية"
+  "bayhaqi-ibnay-amm-j6: ترقيمُ ج6 مقيسٌ بفواصل الطبعة في ردّ دلائل لا بالصورة، ولا جزءَ من هذه الطبعة مقيسٌ بالصورة بعد: صورةُ عنوان ط العلمية ج6 وج10 وأوراقُ الصفحات المسمّاة (أو طبعة حيدر آباد 1344هـ التي ترقيمُها ترقيمُها) — لم يُعيَّن لها مسحٌ في archive.org، وarchive.org محجوبٌ من الحاوية",
+  "kashshaf-faraid-j10: ترقيمُ ج10 مقيسٌ بردّ دلائل لا بالصورة؛ وموافقةُ الطبعة للمطبوع مقيسةٌ بالصورة في ج10"
  ],
  "chunks": [
   {
@@ -25,89 +26,89 @@
   },
   {
    "path": "chunks/g.001",
-   "sha256": "d3a9ff57a2af25db977ffe934856c5a00bd98350da5493c7170cfe302662f080"
+   "sha256": "c34c3205bbaea083a25ae13d8ce6c0568eb705d363dafa55f31913bba6a41af7"
   },
   {
    "path": "chunks/g.002",
-   "sha256": "db72345e35326e2d75f00bdf8b3c4b9b5a6fadfc45ace95fcb896dc32b71d7cb"
+   "sha256": "4c907c147a6eb22605f994e3907596b6c8d4518375b9d1d1b7460851dd3ac27e"
   },
   {
    "path": "chunks/g.003",
-   "sha256": "b6e4e70441eae0ce4ab797e976fd5b7d19c7012da275472a31710d2e6ccd61cd"
+   "sha256": "43a62024b0d3f4ba4db2eebd7c399ba86a0d200414128e119a9cd37e05c9216c"
   },
   {
    "path": "chunks/g.004",
-   "sha256": "a918bc846d668a5fd11c11156aeaba1f6e79d9fcc4d1f04f993e092090f46339"
+   "sha256": "c2ecb858c3bfb4c506ae4162613d20b77fed78465425a6dd894d786ac2df5655"
   },
   {
    "path": "chunks/g.005",
-   "sha256": "e5fe89446680a96cf0560417df58abd27ced85570059cace52863b0c2e5d9834"
+   "sha256": "84b3820923f8d1ed9ab934607d558396387870f99f9765e4032bd49577b235a9"
   },
   {
    "path": "chunks/g.006",
-   "sha256": "547b6c29d79e9c32c4b3449fbd4f6f666bf84fc21311494ee2d82a76f9cafc83"
+   "sha256": "0d0135929806eafee5c25d49d4c5e8b9d857d1a41eb8b523761c3b15b52be434"
   },
   {
    "path": "chunks/g.007",
-   "sha256": "8b5ab6e5f4a4c1889a4088d345d98da0c818c8776265e6c117fea590fc4a2278"
+   "sha256": "afc06f2b85c9d9bdae9676d8a3afd56b13193e7c48db9db725368a2320571936"
   },
   {
    "path": "chunks/g.008",
-   "sha256": "9eb5674efe05e8a741c196dedfe5996f50bb15e3410b9c34b6f5dd81fa157b2e"
+   "sha256": "cb611b32e24cf1642997466cc1ad44c0f17299e0d02595b3a9074d86fcf000dd"
   },
   {
    "path": "chunks/g.009",
-   "sha256": "57dc88ed89f1a6bb3e948cee43ca77376fbaa9b4744d20768fe92af46580ad33"
+   "sha256": "6a12ffdf4ec6038329049df45a58f45aa9b80b6d96174616413456f72d0e3e75"
   },
   {
    "path": "chunks/g.010",
-   "sha256": "a78c6da3f529c29e9b069772ef9ba1f7d02b1c3e762a4678dae0b1ded367f1d9"
+   "sha256": "c9552cff657fee51817e8cbdecd51d7cf7e8e82500343377f079395a9aa5047f"
   },
   {
    "path": "chunks/g.011",
-   "sha256": "008669e5c9500cb1d8933e43875be5487327678b553b05515259565051961b47"
+   "sha256": "93186e819a38c61a0b68dcd6900fb685ac8b0583e5cb83e7b96f821abec366f1"
   },
   {
    "path": "chunks/g.012",
-   "sha256": "e558760c82c21057518b6b38ca136b01008dbcdbce6f357b7922b9064893f6e7"
+   "sha256": "e7e0366d2d8b6cc40ac242cba1fa55f9b8395cc4b8ede9720603d64c58bbeada"
   },
   {
    "path": "chunks/g.013",
-   "sha256": "30aa1f72c62bb5f5ceca5511e4d30b6dfe3c9dd53b5c08c360902ac3a69244a2"
+   "sha256": "47094f16c1dd21319df93bc6bef7d6f546461a7c33b2c9a80fac0e2d0e5ce0b0"
   },
   {
    "path": "chunks/g.014",
-   "sha256": "d78e1e371ceb4cb700187ab91a14fe7c58792b52b7be8962ec63f0833dbcb68a"
+   "sha256": "17ebf71bc21cd221519a8cbb3f73c6ffcf271c0f2ebe1136dbdaa258437d5f47"
   },
   {
    "path": "chunks/g.015",
-   "sha256": "a25837edb01510be811fd9cb8d9b8adacf7905dfe90299c879ad01fe1f8370d6"
+   "sha256": "e3a4ab118982ce49fe9cec9c5f93bbce48a37ff6fb9084638403ea4ee850a1b8"
   },
   {
    "path": "chunks/g.016",
-   "sha256": "24ba5fd2bdce41e7a7ffb7fd27f1e8b559cd9b6228a1c37fb092f53a54532b27"
+   "sha256": "bd8debaa5360c83f59b18061a4dfbbc32e4f3567cfcf7327334bd94a9a63d9c2"
   },
   {
    "path": "chunks/g.017",
-   "sha256": "9ed8bc0152ca4549d80295c106ab0727b3a38cfa85cca3dabfa3a5cbc01e01a7"
+   "sha256": "9fa0159c6dc3126150014439c59d41fa7a33b911a2e6d3667f07b16b4b453f58"
   }
  ],
  "counts": {
   "Alim": 2,
   "Bab": 5,
-  "Claim": 1490,
-  "Dalil": 41,
+  "Claim": 1492,
+  "Dalil": 42,
   "DecisionTable": 951,
-  "Edge": 78,
+  "Edge": 80,
   "Istidlal": 37,
-  "Locus": 1122,
+  "Locus": 1124,
   "Masala": 429,
-  "Qaida": 4,
+  "Qaida": 5,
   "Qawl": 951,
   "Sabab": 5,
   "Source": 21,
   "Term": 120,
-  "Text": 3128,
+  "Text": 3129,
   "Variable": 427
  },
  "dev": false,
@@ -120,7 +121,7 @@
  "license_ok": true,
  "same_family_as_arbiter": true,
  "same_family_claims": 155,
- "sha256": "0d1b3c11b0b4ce7465848e8719fd1f9a76b13dd1ba16f3a7d587ce4dda3dcb5a",
+ "sha256": "a075ee5494d7dcfe1812e6e1b3df918f040435978a869a2e180007b665a29ca6",
  "sources": [
   "src:al-ikhtiyarat-al-fiqhiyya",
   "src:al-insaf",
@@ -146,7 +147,7 @@
  ],
  "trust_histogram": {
   "R0": 113,
-  "R1": 1869,
+  "R1": 1871,
   "R2": 175,
   "R3": 284
  },

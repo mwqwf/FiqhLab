@@ -1,3 +1,12 @@
+{"entity": "Variable", "id": "var:faraid.b174.ishtibah_nikah", "name_key": "text:faraid.b174.ishtibah_nikah.name", "role": "sabab", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.luhuq_dar_harb_awlad_sighar", "name_key": "text:faraid.b174.luhuq_dar_harb_awlad_sighar.name", "role": "shart", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.masir_mal_al_murtad", "name_key": "text:faraid.b174.masir_mal_al_murtad.name", "role": "jawab", "type": "enum", "values": ["fay_fi_bayt_al_mal", "li_warathatihi_min_al_muslimin", "li_ahl_dinihi"]}
+{"entity": "Variable", "id": "var:faraid.b174.more_than_two_grandmothers", "name_key": "text:faraid.b174.more_than_two_grandmothers.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b174.tariqat_qismat_al_mirath_ind_al_ishtibah", "name_key": "text:faraid.b174.tariqat_qismat_al_mirath_ind_al_ishtibah.name", "role": "jawab", "type": "enum", "values": ["al_qura", "al_qisma_ala_al_dawa", "al_waqf"]}
+{"entity": "Variable", "id": "var:faraid.b178.death_or_islam_after_iddah", "name_key": "text:faraid.b178.death_or_islam_after_iddah.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b178.is_habla_min_zina", "name_key": "text:faraid.b178.is_habla_min_zina.name", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b178.is_nikah_mahram", "name_key": "text:faraid.b178.is_nikah_mahram.name", "role": "mani", "type": "bool"}
+{"entity": "Variable", "id": "var:faraid.b178.nikah_without_witnesses", "name_key": "text:faraid.b178.nikah_without_witnesses.name", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b18.has_children_or_siblings", "name_key": "text:faraid.b18.has_children_or_siblings.name", "role": "mani", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b18.has_female_descendant", "name_key": "text:faraid.b18.has_female_descendant.name", "role": "shart", "type": "bool"}
 {"entity": "Variable", "id": "var:faraid.b18.has_male_descendant", "name_key": "text:faraid.b18.has_male_descendant.name", "role": "mani", "type": "bool"}
