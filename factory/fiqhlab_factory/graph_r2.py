@@ -53,13 +53,15 @@ def measure(graph: list[dict], bridge: list[dict] | None = None, top: int = 15) 
     r1_masail = []
     for mid, qs in sorted(qawls_of.items()):
         ranks = [q.get("trust") for q in qs]
-        state = ("all_r2" if all(_at_least(r) for r in ranks)
-                 else "only_r1" if not any(_at_least(r) for r in ranks) else "some_r1")
+        # الرتبةُ المفقودة أو R0 ليست R1؛ تبقى عائقاً ظاهراً ولا تُطمس في عدّها.
+        state = ("below_r1_or_unknown" if any(r not in RANKS or r == "R0" for r in ranks)
+                 else "all_r2" if all(_at_least(r) for r in ranks)
+                 else "only_r1" if all(r == "R1" for r in ranks) else "some_r1")
         khilafi = len({ruling_key(q.get("ruling")) for q in qs}) > 1
         for scope in ("all", "khilafi") if khilafi else ("all",):
             rows[scope][state] += 1
             rows[scope]["total"] += 1
-        if state != "all_r2":
+        if "R1" in ranks:
             r1_masail.append(mid)
     no_qawl = sorted(m for m in masail if m not in qawls_of)
 
@@ -67,7 +69,7 @@ def measure(graph: list[dict], bridge: list[dict] | None = None, top: int = 15) 
     qawl_ranks = {g: Counter() for g in GROUPS}
     for q in by["Qawl"]:
         g = q.get("madhhab") if q.get("madhhab") in GROUPS else "other"
-        qawl_ranks[g][q.get("trust", "?")] += 1
+        qawl_ranks[g][q.get("trust") or "?"] += 1
     r1_by = {g: qawl_ranks[g].get("R1", 0) for g in GROUPS}
 
     # ٣) الحوافّ المحكيّة: رتبةُ أعلى دعوى نشطة
@@ -113,7 +115,9 @@ def measure(graph: list[dict], bridge: list[dict] | None = None, top: int = 15) 
         "edges": edges, "computed_edges": computed,
         "bridge_masail": len(codes_of),
         "calculator_r1_four": len(impact), "calculator_top": impact[:top],
-        "met_literal": rows["all"]["all_r2"] == rows["all"]["total"]
+        "met_literal": bool(masail) and bool(qawls_of) and not no_qawl
+        and all(mid in masail for mid in qawls_of)
+        and rows["all"]["all_r2"] == rows["all"]["total"]
         and all(v["ge_r2"] == v["total"] for v in edges.values()),
     }
 
@@ -131,9 +135,11 @@ def report(s: dict) -> None:
     print("## M5.3 بتعريف الخارطة — الرسمُ المرجعيّ بدعاوى ≥R2 (من الحزمة المبنيّة)")
     print(f"- المسائل ذاتُ الأقوال: {a.get('total', 0)} — كلُّ أقوالها ≥R2: {a.get('all_r2', 0)}"
           f" · فيها R1: {a.get('some_r1', 0)} · كلُّها R1: {a.get('only_r1', 0)}"
+          f" · فيها R0 أو رتبةٌ مجهولة: {a.get('below_r1_or_unknown', 0)}"
           f" (ومسائلُ بلا قولٍ في الحزمة: {s['masail_without_qawl']})")
     print(f"- الخلافيّةُ منها: {k.get('total', 0)} — كلُّ أقوالها ≥R2: {k.get('all_r2', 0)}"
-          f" · فيها R1: {k.get('some_r1', 0)} · كلُّها R1: {k.get('only_r1', 0)}")
+          f" · فيها R1: {k.get('some_r1', 0)} · كلُّها R1: {k.get('only_r1', 0)}"
+          f" · فيها R0 أو رتبةٌ مجهولة: {k.get('below_r1_or_unknown', 0)}")
     print(f"- الأقوال: {s['qawls']} · R1: {s['r1_total']} — الأربعة {s['r1_four']} ("
           + " · ".join(f"{g} {s['r1_by'][g]}" for g in FOUR)
           + f") · other {s['r1_by']['other']} · الظاهريّة {s['r1_by']['zahiri']}")
@@ -143,7 +149,7 @@ def report(s: dict) -> None:
     print(f"- مسائلُ جسر الخلاف: {s['bridge_masail']} · أقوالُ الأربعة R1 فيها: {s['calculator_r1_four']}")
     for x in s["calculator_top"]:
         print(f"  · {x['qawl']} ({x['hukm']}){' ★مرشَّح' if x['candidate'] else ''} ⇐ {', '.join(x['codes'])}")
-    print("- الحكم بالتعريف الحرفيّ: " + ("✅ متحقّق" if s["met_literal"] else "⛔ لم يتحقّق — بقي ما فوقه R1"))
+    print("- الحكم بالتعريف الحرفيّ: " + ("✅ متحقّق" if s["met_literal"] else "⛔ لم يتحقّق — الرسم ناقص أو فيه رتب دون R2 أو مجهولة"))
 
 
 def main(argv: list[str]) -> int:

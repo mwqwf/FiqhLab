@@ -1,5 +1,7 @@
 """D-307: قياسُ M5.3 بتعريف الخارطة (`graph_r2`) — حتميّ على رسمٍ صغيرٍ مصنوع، وعلى الحزمة المبنيّة إن وُجدت."""
 import unittest
+import io
+from contextlib import redirect_stdout
 
 from fiqhlab_factory import graph_r2 as g
 from fiqhlab_factory.claims import ROOT
@@ -59,13 +61,58 @@ class Measure(unittest.TestCase):
         good = [e for e in good if not (e.get("entity") == "Masala" and e["id"] != "masala:x.a")]
         self.assertTrue(g.measure(good, [])["met_literal"])
 
+    def test_empty_or_incomplete_graph_does_not_meet_definition(self):
+        masala = {"entity": "Masala", "id": "masala:x.a"}
+        q = qawl("qawl:x.a", "masala:x.a", "hanafi", "R2")
+        for graph in ([], [masala], [q],
+                      [masala, q, {"entity": "Masala", "id": "masala:x.empty"}],
+                      [masala, q, qawl("qawl:x.orphan", "masala:x.missing", "hanafi", "R2")]):
+            with self.subTest(graph=graph):
+                self.assertFalse(g.measure(graph)["met_literal"])
+
+    def test_r0_and_unknown_ranks_are_not_reported_as_r1(self):
+        for rank in ("R0", "unknown", "", None):
+            for companion in (None, "R1", "R2"):
+                with self.subTest(rank=rank, companion=companion):
+                    graph = [{"entity": "Masala", "id": "masala:x.a"},
+                             qawl("qawl:x.a", "masala:x.a", "hanafi", rank)]
+                    if companion:
+                        graph.append(qawl("qawl:x.b", "masala:x.a", "maliki", companion))
+                    s = g.measure(graph)
+                    self.assertFalse(s["met_literal"])
+                    self.assertEqual({"below_r1_or_unknown": 1, "total": 1}, s["masail"]["all"])
+                    self.assertEqual(["masala:x.a"] if companion == "R1" else [], s["r1_masail"])
+
+    def test_report_handles_empty_graph_and_missing_ranks(self):
+        graph = [{"entity": "Masala", "id": "masala:x.a"},
+                 qawl("qawl:x.a", "masala:x.a", "hanafi", None),
+                 qawl("qawl:x.b", "masala:x.a", "hanafi", "R2"),
+                 qawl("qawl:x.c", "masala:x.a", "hanafi", "unknown"),
+                 qawl("qawl:x.d", "masala:x.a", "hanafi", "")]
+        s = g.measure(graph)
+        self.assertEqual({"?": 2, "R2": 1, "unknown": 1}, s["qawl_ranks"]["hanafi"])
+        for measured in (g.measure([]), s):
+            with self.subTest(measured=measured), redirect_stdout(io.StringIO()) as out:
+                g.report(measured)
+                self.assertIn("لم يتحقّق", out.getvalue())
+                self.assertIn("رتبةٌ مجهولة", out.getvalue())
+
+    def test_all_supported_high_ranks_still_pass(self):
+        for rank in ("R2", "R3", "R3+", "R4"):
+            with self.subTest(rank=rank):
+                self.assertTrue(g.measure([
+                    {"entity": "Masala", "id": "masala:x.a"},
+                    qawl("qawl:x.a", "masala:x.a", "hanafi", rank),
+                ])["met_literal"])
+
 
 @unittest.skipUnless((ROOT / "packs" / "faraid" / "graph.jsonl").exists(), "لا حزمةَ مبنيّة")
 class RealPack(unittest.TestCase):
     def test_counts_add_up(self):
         s = g.run("faraid")
         a = s["masail"]["all"]
-        self.assertEqual(a["total"], a.get("all_r2", 0) + a.get("some_r1", 0) + a.get("only_r1", 0))
+        self.assertEqual(a["total"], sum(a.get(k, 0) for k in
+                                      ("all_r2", "some_r1", "only_r1", "below_r1_or_unknown")))
         self.assertEqual(s["r1_total"], sum(s["r1_by"].values()))
 
 

@@ -577,7 +577,7 @@ def retire_sabab(store: Store, op: dict, stamp: str) -> list[str]:
 
 def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
     """سؤالُ قيمةٍ ⇐ سؤالٌ ثنائيّ، وكلُّ قولٍ يتغيّر رمزُه ⇐ قولٌ جديدٌ R0 إلى الطابور (انظر رأس الوحدة)."""
-    from .extract import HUKMS
+    from .extract import HUKMS, extractor_family
     from .recast import fresh_id
     from .review import DISPUTE
     out = {"question": 0, "recoded": [], "dropped": [], "unlinked": [], "vars": []}
@@ -663,8 +663,9 @@ def reframe(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
             store.taken.add(ncid)
             who = q.get("holder") or q["madhhab"]
             new_claims.append(dict(
-                k, id=ncid, subject_ref=nq, statement=f"{who}: {hukm}", trust="R0", status="disputed",
+                {key: value for key, value in k.items() if key != "extractor_family"}, id=ncid, subject_ref=nq, statement=f"{who}: {hukm}", trust="R0", status="disputed",
                 verifier={"models": [], "agree": False},
+                **({"extractor_family": fam} if (fam := extractor_family(REFRAME_WRITER)) else {}),
                 extractor={"model": REFRAME_WRITER, "version": REFRAME_VERSION, "run": f"curate:{stamp}"},
                 history=[f"{stamp} {REFRAME_MARK} من {qid} ({old}←{hukm}"
                          + (f"، وحُذف {var} من قيده" if cond != q["ruling"]["conditions"] else "")
@@ -870,7 +871,7 @@ def revalue(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
     ٤) ⛔ لا قولَ حيّاً يبقى بلا قيمة (حارسُ `value`): كلُّ قولٍ حيٍّ مذكورٌ في `recode` أو `drop` بسببه.
     والمسألةُ تبقى محجوبةً حتى تُحكَّم الورقة ثم `release`."""
     from .claims import JAWAB, VALUE_HUKMS
-    from .extract import HUKMS
+    from .extract import HUKMS, extractor_family
     from .recast import fresh_id
     from .review import DISPUTE
     out = {"recoded": [], "dropped": [], "vars": [], "texts": 0, "unlinked": []}
@@ -952,8 +953,9 @@ def revalue(store: Store, op: dict, stamp: str, queue: list[dict]) -> dict:
             store.taken.add(ncid)
             who = q.get("holder") or q["madhhab"]
             new_claims.append(dict(
-                k, id=ncid, subject_ref=nq, statement=f"{who}: {hukm}", trust="R0", status="disputed",
+                {key: value for key, value in k.items() if key != "extractor_family"}, id=ncid, subject_ref=nq, statement=f"{who}: {hukm}", trust="R0", status="disputed",
                 verifier={"models": [], "agree": False},
+                **({"extractor_family": fam} if (fam := extractor_family(REFRAME_WRITER)) else {}),
                 extractor={"model": REFRAME_WRITER, "version": REVALUE_VERSION, "run": f"curate:{stamp}"},
                 history=[f"{stamp} {REFRAME_MARK} من {qid} ({old}←{hukm}، وقيمةُ الجواب {vid}={val} تُضاف الآن ولم "
                          f"يقرأها قيدُه): {why} — ينتظر تحكيماً أعمى"]))

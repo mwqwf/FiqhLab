@@ -24,6 +24,10 @@
 
 تشغيل: python -m fiqhlab_factory.corroborate_witness export <pack> --witness FILE --out DIR --key KEY [--seed S] [--batch N]
        python -m fiqhlab_factory.corroborate_witness ingest <pack> --dir DIR --key KEY [--dry-run]
+           [--proposal-model anthropic:claude-agent] [--arbiter anthropic:claude-agent]
+
+هوية المقترح غير هوية الحكم؛ للعمل الجديد في جلسة OpenAI يُستخدم openai:gpt-session لكل دور نفذته فعلًا.
+الاسم يصف عائلة الجلسة لا إصدار نموذج؛ لا يغير هوية أي عملية سابقة ولا يعفي من سقف العائلة.
 """
 from __future__ import annotations
 
@@ -184,6 +188,11 @@ def forgeries(c, ctx: dict, wits: list[dict], pack: str, need: int, rnd: random.
         # مذهبٍ تسمّيه الصفحةُ ليس مزوّرةً بل قد يكون حقيقة (قُبل كذلك بالإجماع في ورقتي d308 وd308b) — فلا يُسحب
         # البديلُ إلا من مذهبٍ لا تسمّيه صفحةُ الشاهد ولا مقتطفُه
         said = voiced(_page_text(ctx, w["locus"]))
+        # قد يحكي كتابُ المذهب قولَه بـ«المذهب/نصّ عليه/وعنه» بلا اسم الإمام (وقع في D-312).
+        # نستبعد مذهبَ المصدر المذهبي احترازاً من تزويرٍ صادق، ولا نفسّر الضمير ولا نثبت به نسبة.
+        source = c.entities.get(w["locus"]["source_id"], {})
+        if "madhhab_text" in source.get("role", []) and source.get("madhhab") in named:
+            said.add(source["madhhab"])
         others = [x for x in named if x != m and whos.get(x) and x not in said]
         if m in named and others:
             pick = rnd.choice(whos[rnd.choice(others)])
@@ -290,8 +299,12 @@ def _files_of(base: Path, pack: str) -> list[Path]:
 
 
 def apply_witnesses(pack: str, wits: list[tuple[dict, str]], sig: str, base: Path = ROOT, store: Path = STORE,
-                    model: str = SHEET_ARBITER) -> list[dict]:
+                    model: str = SHEET_ARBITER, proposal_model: str = "anthropic:claude-agent") -> list[dict]:
     """لكلّ شاهدٍ حُكم `same`: موضعٌ جديد ودعوى تعاضدٍ لقول أ، ثم رتبتُه (لا تُخفض). إلحاقٌ فقط، والردُّ عند الفساد."""
+    proposal_family = model_family(proposal_model)
+    model_family(model)
+    if proposal_family not in {"claude", "gpt"}:
+        raise ValueError("عائلة مقترح الشاهد غير مدعومة: " + proposal_model)
     claims_dir = base / "claims"
     c = load(claims_dir)
     if c.errors:
@@ -312,11 +325,11 @@ def apply_witnesses(pack: str, wits: list[tuple[dict, str]], sig: str, base: Pat
         placed.add(loc["id"])
         rows.append({
             "entity": "Claim", "id": got["claim"], "kind": "attribution", "subject_ref": qa["id"],
-            "extractor_family": "claude",
+            "extractor_family": proposal_family,
             "statement": f"{qa.get('holder') or qa['madhhab']}: {qa['ruling']['hukm']}", "locus_ids": [loc["id"]],
             "extractor": {"model": MODEL, "version": TOOL, "run": f"witness:{sig}"},
             "verifier": {"models": [f"arbiter:{model}"], "agree": True}, "trust": "R1", "status": "active",
-            "history": [f"{stamp} شاهدٌ من كتاب المذهب ({model}، لجنةٌ عمياء): same — {why or 'بلا سبب مكتوب'} — "
+            "history": [f"{stamp} شاهدٌ من كتاب المذهب ({model}، لجنةٌ عمياء؛ مقترح: {proposal_model}): same — {why or 'بلا سبب مكتوب'} — "
                         f"{loc['source_id']} ص{loc['page']} (ورقة {sig})"]})
         new.setdefault(qa["id"], []).extend(rows)
         done.append({"a": qa["id"], "source": loc["source_id"], "page": loc["page"], "claim": got["claim"],
@@ -386,8 +399,12 @@ def apply_witnesses(pack: str, wits: list[tuple[dict, str]], sig: str, base: Pat
 
 
 def ingest(pack: str, verdict_dir: Path, key_path: Path, base: Path = ROOT, store: Path = STORE,
-           model: str = SHEET_ARBITER, threshold: float = 0.85, dry_run: bool = False) -> dict:
+           model: str = SHEET_ARBITER, threshold: float = 0.85, dry_run: bool = False,
+           proposal_model: str = "anthropic:claude-agent") -> dict:
     """يصحّح المزوّراتِ أوّلاً، ثم — إن اجتاز الحَكَمُ وكانت الورقةُ تامّة — يطبّق شواهدَ `same`."""
+    proposal_family = model_family(proposal_model)
+    if proposal_family not in {"claude", "gpt"}:
+        raise ValueError("عائلة مقترح الشاهد غير مدعومة: " + proposal_model)
     used = {model_family(m) for m in EXTRACTOR + VERIFIER}
     if model_family(model) in used:
         raise RuntimeError("الحَكَم ليس من عائلةٍ مستقلة عن المستخرج والمدقّق: " + model)
@@ -407,6 +424,7 @@ def ingest(pack: str, verdict_dir: Path, key_path: Path, base: Path = ROOT, stor
     real = {cid: v for cid, v in key.items() if v["kind"] == "real"}
     stats = {k: sum(1 for cid in real if verdicts.get(cid) == k) for k in VERDICTS}
     report = {"date": time.strftime("%Y-%m-%d"), "pack": pack, "arbiter": model, "blind": True, "tool": TOOL,
+              "proposal_model": proposal_model, "proposal_family": proposal_family,
               "key_sha": sig, "calibration": s, "real": len(real), "stats": stats, "applied": False, "added": []}
     print(f"✓ معايرةٌ عمياء: رُدّت {s['forged_rejected']} من {s['forged']} مزوّرة ({s['rate']:.0%}) — "
           f"العتبة {threshold:.0%}", flush=True)
@@ -414,7 +432,7 @@ def ingest(pack: str, verdict_dir: Path, key_path: Path, base: Path = ROOT, stor
         print(f"✗ {len(s['missing'])} بنداً بلا حكم — الورقةُ ناقصة فلا يُطبَّق شيء", flush=True)
     if s["pass"] and not dry_run:
         wits = [(v["witness"], why.get(cid, "")) for cid, v in sorted(real.items()) if verdicts.get(cid) == "same"]
-        report["added"] = apply_witnesses(pack, wits, sig, base, store, model)
+        report["added"] = apply_witnesses(pack, wits, sig, base, store, model, proposal_model)
         report["applied"] = True
     elif not s["pass"]:
         print("✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق شيء", flush=True)
@@ -438,7 +456,9 @@ def main(argv: list[str]) -> int:
         export(argv[1], Path(opts["--witness"]), Path(opts["--out"]), Path(opts["--key"]),
                int(opts.get("--batch", 20)), int(opts.get("--seed", 300)))
         return 0
-    r = ingest(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv)
+    r = ingest(argv[1], Path(opts["--dir"]), Path(opts["--key"]), dry_run="--dry-run" in argv,
+               model=opts.get("--arbiter", SHEET_ARBITER),
+               proposal_model=opts.get("--proposal-model", "anthropic:claude-agent"))
     return 0 if r["calibration"]["pass"] else 1
 
 
