@@ -1,0 +1,126 @@
+{
+  "target": "dalil:zakat.hadith.a918da56ce32",
+  "base_commit": "739fd9a1012b58def6dda8316c6cbbd3a8dea524",
+  "status": "suspend_route_equivalence",
+  "production_changes": 0,
+  "judge_calls": 0,
+  "tests": {
+    "evidence_only": 9,
+    "full_suite_rerun": false
+  },
+  "images_committed": false,
+  "comparison": {
+    "target": "dalil:zakat.hadith.a918da56ce32",
+    "decision": "suspend_route_equivalence",
+    "production_changes": 0,
+    "judge_calls": 0,
+    "visual_evidence": {
+      "bidaya_1329": "عن أبي سعيد عن أبيه",
+      "bidaya_dki_1416": "عن ابن أبي صعير عن أبيه",
+      "bidaya_ibnhazm_1416": "عن أبي سعيد عن أبيه",
+      "abudawud_1619": "النعمان بن راشد",
+      "abudawud_1620": "بكر بن وائل",
+      "abudawud_1621": "ابن جريج"
+    },
+    "explicit_typo_proof_found": false,
+    "modern_edition_crossref": 1620,
+    "same_specific_route_established": false,
+    "textual_family_inference": "Related al-Zuhri/Ibn Abi Suayr reports; specific upstream branch not established by Ibn Rushd abbreviated wording."
+  },
+  "source_reports": [
+    {
+      "path": "FINAL_SHA256.json",
+      "sha256": "9e8d35f1f2745817b3ecab95f20d590ac755e1d28567748ad1c9a306bb8c11be"
+    },
+    {
+      "path": "route-comparison/FINAL_SHA256.json",
+      "sha256": "5b2f64e0bb4c98b502e9cc5662a41c2dceaa2881c958e6f8657d1fc5ae199d27"
+    },
+    {
+      "path": "route-comparison/REPORT_AR.md",
+      "sha256": "8af9c7824cdb44c2cf62d539726fe55a9e03bb7b8ea04aee6ffce1ad336470b9"
+    },
+    {
+      "path": "route-comparison/comparison.json",
+      "sha256": "2cc058e6cb1730e544736c32e274b2d125e1d396606865cc055eb24e88faf73f"
+    }
+  ],
+  "pages": [
+    {
+      "local_evidence_name": "bidaya-scan/n260.jpg",
+      "sha256": "505261d5c2a2ca57bc1d4f2072021a06f5967bbf0f82c5854a8f16f870fd154d",
+      "source_url": "https://archive.org/download/AAlexandrina-194192/page/n260.jpg"
+    },
+    {
+      "local_evidence_name": "bidaya-scan/n261.jpg",
+      "sha256": "a251a1fcce69c3a95e66b9814df50c95607573aedd48cfc4277c39c054b1d5c8",
+      "source_url": "https://archive.org/download/AAlexandrina-194192/page/n261.jpg"
+    },
+    {
+      "local_evidence_name": "route-comparison/ad-nyu-5.jpg",
+      "sha256": "dbae62a3b229b439cec02de4e35e842c48fb16c2860caa93cca9933eeb73c54d",
+      "source_url": "https://sites.dlib.nyu.edu/viewer/books/aub_aco000883/5",
+      "page_reference": "ad-nyu-5.jpg"
+    },
+    {
+      "local_evidence_name": "route-comparison/ad-nyu-157.jpg",
+      "sha256": "9347cba8e15493d61be836fca3ff4fdf444436cd0eebd3fe56425b85e8b6bef2",
+      "source_url": "https://sites.dlib.nyu.edu/viewer/books/aub_aco000883/157",
+      "page_reference": "ad-nyu-157.jpg"
+    },
+    {
+      "local_evidence_name": "route-comparison/ad-nyu-158.jpg",
+      "sha256": "3918ce09c64ef5bac2653d3092687326865463e2d2ae13773585a25e982a5d46",
+      "source_url": "https://sites.dlib.nyu.edu/viewer/books/aub_aco000883/158",
+      "page_reference": "ad-nyu-158.jpg"
+    },
+    {
+      "local_evidence_name": "route-comparison/bidaya-1.png",
+      "sha256": "0191bc5cb9f8abc22b18955a5712a4a4feb4b32bccb5da5fbc1cc02b93ee0208",
+      "source_url": "https://perpustakaanislamdigital.com/pdf/ffm_mlk46.pdf",
+      "page_reference": "bidaya-1.png"
+    },
+    {
+      "local_evidence_name": "route-comparison/bidaya-2.png",
+      "sha256": "9332f371932ec48fcae97d83cceaef05d217a556d09ce1881a41f300674be379",
+      "source_url": "https://perpustakaanislamdigital.com/pdf/ffm_mlk46.pdf",
+      "page_reference": "bidaya-2.png"
+    },
+    {
+      "local_evidence_name": "route-comparison/bidaya-137.png",
+      "sha256": "d07b9a63900baaa0b14ea24b7fb490ad1237b05c557873a3b5c2d29e5a063248",
+      "source_url": "https://perpustakaanislamdigital.com/pdf/ffm_mlk46.pdf",
+      "page_reference": "bidaya-137.png"
+    },
+    {
+      "local_evidence_name": "route-comparison/bidaya-138.png",
+      "sha256": "d0daabfecae536b9ef52fbd7f629068c3aa73de29d54aa80314d3e0ae15b93e2",
+      "source_url": "https://perpustakaanislamdigital.com/pdf/ffm_mlk46.pdf",
+      "page_reference": "bidaya-138.png"
+    },
+    {
+      "local_evidence_name": "route-comparison/bidaya-139.png",
+      "sha256": "9b72b2cb85d505818f37cdf5ae5e961355ae6f0130e611817e1f8d35cb9db514",
+      "source_url": "https://perpustakaanislamdigital.com/pdf/ffm_mlk46.pdf",
+      "page_reference": "bidaya-139.png"
+    },
+    {
+      "local_evidence_name": "route-comparison/bait-2.png",
+      "sha256": "c53b8531944bcf586b7f564858d07a649e70808ea86010ed818e12ace2ba1a30",
+      "source_url": "https://baitalzakat.com/files/zakat-book/baitalzakat.com-B100073.pdf",
+      "page_reference": "bait-2.png"
+    },
+    {
+      "local_evidence_name": "route-comparison/bait-3.png",
+      "sha256": "b8288eb0b2e07a5baaa48a9f801a211985bdd8375635683407c6db3bb875dbfe",
+      "source_url": "https://baitalzakat.com/files/zakat-book/baitalzakat.com-B100073.pdf",
+      "page_reference": "bait-3.png"
+    },
+    {
+      "local_evidence_name": "route-comparison/bait-552.png",
+      "sha256": "4f9e41f6abb14f98a81080f5790c998bf02f955604bfdd5441330791c5de9e4e",
+      "source_url": "https://baitalzakat.com/files/zakat-book/baitalzakat.com-B100073.pdf",
+      "page_reference": "bait-552.png"
+    }
+  ]
+}
