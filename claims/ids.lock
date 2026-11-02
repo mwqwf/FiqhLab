@@ -254,6 +254,7 @@ claim:0ab3c77b096b513a
 claim:0afc128c939f3b68
 claim:0b1478f5b5cd7c4a
 claim:0b1909e9a8267f13
+claim:0b1fdc080a411585
 claim:0b22efaafa90410a
 claim:0b29f768a1edcc00
 claim:0b2bb126e3c9ef47
@@ -1482,6 +1483,7 @@ claim:4297b1dc00cb6781
 claim:429a8a0b68ccb49a
 claim:429e1b34bcfb56e7
 claim:42a0587a2d932e01
+claim:42a776079c33c322
 claim:42aa26bb72c75778
 claim:42b646aed3750720
 claim:42bb1e6bf154d08d
@@ -3498,6 +3500,7 @@ claim:9c5a2c98093d4aa9
 claim:9c5b538ff4dc3f6e
 claim:9c698d7f29123322
 claim:9c6c89f6d5f35238
+claim:9c71c7adfb4ec7cc
 claim:9c7b321c0a7a7aa4
 claim:9c82b4dc215bcaba
 claim:9c8df44f1a193b9d
@@ -3990,6 +3993,7 @@ claim:b09fa101131d8fdf
 claim:b0b0a503bc8cb716
 claim:b0bd7dd43e7b8833
 claim:b0bf2b2cd25d9890
+claim:b0c07e716d3304db
 claim:b0c9df33396b485b
 claim:b0c9f360befc49ee
 claim:b0d1d60cb7eea75b
@@ -4125,6 +4129,7 @@ claim:b6528d0d10bddb78
 claim:b66041eb04dae322
 claim:b66e85260da064de
 claim:b66f87e4c994ebb3
+claim:b671fe129c04611a
 claim:b67b8bc2fac969a7
 claim:b682a95b55a35224
 claim:b68a7e7b8d6b1e55
@@ -5716,6 +5721,7 @@ claim:fac42b74404ce473
 claim:faca10a00be7423e
 claim:facc03b854e012c8
 claim:facd830b7035af45
+claim:face0e6eaa04d0f1
 claim:fae000391f453c26
 claim:fae8e9faaaa39c6e
 claim:faee54cc950541cd
@@ -5822,6 +5828,7 @@ claim:ff63a98dad3058e2
 claim:ff9bcfc01db4cc0b
 claim:ffafeab7d2c3629a
 claim:ffc026e9fdd01c82
+dalil:faraid.1dfc9df8e1a0
 dalil:faraid.352f114cb523
 dalil:faraid.3fb35db4c7de
 dalil:faraid.6bdbdbdbc46c
@@ -6517,6 +6524,7 @@ loc:1de548e48722f7f9
 loc:1de70250bcf788fe
 loc:1de704d3a047e324
 loc:1df5cfbad5a2dcfd
+loc:1dfc9df8e1a036b0
 loc:1e0214f922f335b1
 loc:1e322163645f4318
 loc:1e3d9569fae48a8e
@@ -6628,6 +6636,7 @@ loc:257668476ec1a757
 loc:25960b25831a589d
 loc:25976b61ee3d6ff4
 loc:25be21bde900ad9d
+loc:25d45c8fe75356f1
 loc:25d81a8ffd0e0bd4
 loc:25e49bcb485624e7
 loc:25ee407ce1394049
@@ -7114,6 +7123,7 @@ loc:455877481aa30947
 loc:456d1e446ac43388
 loc:45703086d56c0102
 loc:457c877ecdea1e2c
+loc:4584e58f40ff85a8
 loc:45a6ed1a9b26bc82
 loc:45acaa702da00026
 loc:45b78af988bad23d
@@ -7657,6 +7667,7 @@ loc:67d2dbaa737fb04c
 loc:67d9a3ab1c3eb841
 loc:6817f09d5681ed13
 loc:681b0b1725d01e76
+loc:681df1e0a431dfbb
 loc:68267b7da0dd9abb
 loc:6831ebaad337a088
 loc:6832f1d5c7722916
@@ -8215,6 +8226,7 @@ loc:885a57df9437d3cf
 loc:886f010da117bfdd
 loc:886f146d111d7cbc
 loc:8883f2d5c813eb6a
+loc:888a1bcf5ea56e12
 loc:889473061b531efc
 loc:88ac626643a73b9b
 loc:88b9233c1c3de183
@@ -11848,7 +11860,9 @@ masala:zakat.b311tabyin.ada_fitr_after_eid_day
 masala:zakat.b311tabyin.dafa_fitr_limiskin_wahid
 masala:zakat.b311tabyin.taqdim_sadaqat_fitr
 qaida:faraid.3b3e4b693742
+qaida:faraid.c5cf41cd05c5
 qaida:faraid.dfa245d984e5
+qaida:faraid.f2355909790f
 qawl:faraid.b10.fard_albint_alalwahida.other
 qawl:faraid.b10.fard_banat_alibn_ma_albint.other
 qawl:faraid.b10.tasib_ibn_alibn_li_darajatihi.other
@@ -16655,7 +16669,9 @@ sabab:faraid.b247taqrir.radd_recipients_and_spouses
 sabab:faraid.b286.mirath_banat_alibn_ma_ibn_alibn_istikmal_thuluthayn
 sabab:faraid.b289.hajb_al_jadd_lil_ikhwah
 sabab:faraid.b301.mirath_al_qatil
+sabab:faraid.b55taqrir.accidental_killer_inheritance_maliki
 sabab:faraid.b57.kufr_one_religion
+sabab:faraid.b6.fard_al_ibnatain
 sabab:faraid.b77.farad_al_bintayn
 sabab:faraid.b77taqrir.fard_albintain
 sabab:hajj.b257hajj.hajj_niyaba_when_unable
@@ -23699,7 +23715,9 @@ text:hajj.b305hajj.place.name.value.other_haram.en
 text:hajj.b305hajj.place.name.value.outside_haram.ar
 text:hajj.b305hajj.place.name.value.outside_haram.en
 text:qaida.faraid.3b3e4b693742.ar
+text:qaida.faraid.c5cf41cd05c5.ar
 text:qaida.faraid.dfa245d984e5.ar
+text:qaida.faraid.f2355909790f.ar
 text:salah.b100.for_jihad.name.ar
 text:salah.b100.for_jihad.name.en
 text:salah.b100.ghusl_jumuah_ruling.q.ar
