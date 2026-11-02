@@ -219,10 +219,14 @@ def candidates(c, ok, a_src: str = A_SRC, b_src: str = B_SRC) -> dict:
 FAR_KEEP = 200       # D-299: مجمعُ مزوّرات «far» لكلّ زوجِ كتابين يُختصر حتمياً (ملايينُ الأزواج البعيدة لا تلزم)
 
 
-def _rank_with(c, q: dict, b_src: str) -> str:
-    """الرتبةُ التي يبلغها قولٌ وحيدُ المصدر لو عاضده كتابُ `b_src` (حسابُ `trust._rank_before_cap` نفسُه)."""
+def _rank_with(c, q: dict, b_src: str, ok: dict) -> str:
+    """الرتبةُ التي يبلغها قولٌ وحيدُ المصدر لو عاضده كتابُ `b_src` (حسابُ `trust._rank_before_cap` نفسُه).
+
+    ⛔ D-308: من مصادر دعاواه **المحتسبة** (`good_claims`) وحدها. كانت تُعدّ مصادرُ كلِّ دعاواه ولو تقاعدت: فقولُ
+    الشافعيّ الذي تقاعدت دعوى تعاضده من «المهذّب» عُدّ في مذهبه، فوُعد شاهدُ «الشرح الكبير» بـR3 وهو عند `compute_rank`
+    R1 (الشرحُ الكبير أسرةُ المغني، `AUTHOR_FAMILY`) — فكُتبت أربعُ دعاوى لا ترفع شيئاً ثم رُدّت قبل الإيداع."""
     from .trust import author_of
-    srcs = _sources_of(c, q) | {b_src}
+    srcs = {c.entities[li]["source_id"] for k in good_claims(c, q, ok) for li in k["locus_ids"]} | {b_src}
     in_madhhab = [s for s in srcs if "madhhab_text" in (c.entities[s].get("role") or [])
                   and c.entities[s].get("madhhab") == q["madhhab"]]
     if in_madhhab and q["madhhab"] != "other":
@@ -265,7 +269,7 @@ def candidates_all(c, ok, pack: str) -> dict:
                 qa = c.entities[a]
                 if not a.startswith(pre) or qa.get("trust") != "R1" or (a, b) in seen:
                     continue
-                gain = _rank_with(c, qa, b_src)
+                gain = _rank_with(c, qa, b_src, ok)
                 if RANKS.index(gain) <= RANKS.index("R1"):
                     continue
                 seen.add((a, b))

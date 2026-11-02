@@ -76,11 +76,12 @@ class CandidatesAllTest(AllBase):
 
     def test_rank_gain_needs_madhhab_book_of_the_same_madhhab(self):
         c = self.corpus()
-        self.assertEqual(cs._rank_with(c, c.entities[A1], "src:c"), "R3")
-        self.assertEqual(cs._rank_with(c, c.entities[A1], "src:b"), "R2")
-        self.assertEqual(cs._rank_with(c, c.entities[A1], "src:d"), "R1")
+        ok = trust.verified_loci(c, self.store)
+        self.assertEqual(cs._rank_with(c, c.entities[A1], "src:c", ok), "R3")
+        self.assertEqual(cs._rank_with(c, c.entities[A1], "src:b", ok), "R2")
+        self.assertEqual(cs._rank_with(c, c.entities[A1], "src:d", ok), "R1")
         hanafi = c.entities[f"qawl:{P}.a2.hanafi"]
-        self.assertEqual(cs._rank_with(c, hanafi, "src:c"), "R2")   # كتابُ مذهبٍ لغير مذهب القول: R2 لا R3
+        self.assertEqual(cs._rank_with(c, hanafi, "src:c", ok), "R2")   # كتابُ مذهبٍ لغير مذهب القول: R2 لا R3
 
 
 class ExportAllTest(AllBase):
