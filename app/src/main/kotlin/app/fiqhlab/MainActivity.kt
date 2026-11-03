@@ -112,8 +112,11 @@ class UiState(val prefs: Prefs) {
     /** هل هذه العدسة متاحة بخطة المستخدم؟ */
     fun canUse(lens: String) = Capabilities.lensAllowed(plan, lens)
 
+    var learnerRevision by mutableStateOf(0L); private set
+
     /** بعد استرجاع نسخةٍ احتياطية: تُقرأ التفضيلات من جديد فتظهر على الشاشة. */
     fun reload() {
+        learnerRevision++
         lang = prefs.lang
         lens = prefs.lens
         madhhab = prefs.madhhab
@@ -168,7 +171,7 @@ private val TABS = listOf(
 
 @Composable
 fun FiqhApp(data: Loaded, prefs: Prefs) {
-    val ui = remember { UiState(prefs) }
+    val ui = remember(prefs) { UiState(prefs) }
     // الخطةُ كما يحكم بها آخرُ استعلامٍ لـPlay (ومنه مزامنةُ onResume) تصل كلَّ الشاشات فوراً
     val synced by Billing.planChanges.collectAsState()
     LaunchedEffect(synced) { synced?.let { ui.plan = it } }

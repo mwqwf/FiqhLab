@@ -53,7 +53,7 @@ import javax.imageio.ImageIO
 class StoreShotsTest {
 
     // العينة المرجعية موجودة في الحزمة الحية؛ البذرة وحدها لا تثبتها إذا تغير عدد المسائل.
-    private val labCaseId = "masala:sawm.b211siyam.jima_nasi_qada_kaffara"
+    private val labCaseId = "masala:zakat.b229zakat.zakat_jewelry"
 
     private fun fixedLabSession(data: Loaded, ui: UiState): List<Exercise> {
         assertEquals("عينة اللقطة غابت من الحزمة", "Masala", data.graph.entityType(labCaseId))
@@ -73,6 +73,7 @@ class StoreShotsTest {
         val ui = UiState(Prefs(ctx)).also { it.plan = app.fiqhlab.engine.Plan.FREE; it.madhhab = "hanafi" }
         val session = fixedLabSession(data, ui)
         val first = session.first()
+        assertTrue(app.fiqhlab.engine.ExerciseVerifier(data.graph, data.ev).verify(first).ok)
         assertTrue("جواب العينة الصحيح لا يصححه المصحح", Grader(data.graph, data.ev).grade(first, first.correct).correct)
         println("عينة المختبر: عدد التمارين=${session.size} · المسألة=${first.masalaId} · النطاق=${first.scope} · النوع=${first.kind} · الوقائع=${first.facts} · الخيارات=${first.options} · الجواب=${first.correct}")
     }
@@ -98,6 +99,16 @@ class StoreShotsTest {
                 is Answer.Steps -> assertTrue("خطوات فارغة", answer.steps.isNotEmpty())
             }
         }
+    }
+
+    @Test
+    fun theOldR1StoreFixtureRemainsRejected() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val data = shippedData(ctx)
+        val id = "masala:sawm.b211siyam.jima_nasi_qada_kaffara"
+        assertTrue(data.graph.qawlsOf(id).all { it["trust"] == "R1" })
+        val ui = UiState(Prefs(ctx)).also { it.plan = app.fiqhlab.engine.Plan.PRO }
+        assertTrue(buildSession(data, ui, id, targeted = false, seed = 7).isEmpty())
     }
 
     private val root = File(System.getProperty("user.dir")!!).parentFile!!
@@ -200,11 +211,11 @@ class StoreShotsTest {
      * التطبيق — صوابٌ في ثلثيها وخطأٌ في ثلثها — لا أرقامٌ مكتوبةٌ باليد.
      */
     private val mapCaseIds = listOf(
-        "masala:faraid.b10.fard_albint_alalwahida",
-        "masala:hajj.b257hajj.hajj_niyaba_when_unable",
-        "masala:salah.b100.praying_at_midday_jumuah",
+        "masala:faraid.b10.fard_banat_alibn_ma_albint",
+        "masala:faraid.b10.tasib_ibn_alibn_ma_bint_wahida",
+        "masala:zakat.b231zakat.zakat_horses",
         labCaseId,
-        "masala:zakat.b225zakat.zakat_dhimmi_taghlib",
+        "masala:zakat.b235zakat.zakat_surplus_silver",
     )
 
     private fun mapExercises(d: Loaded, u: UiState): List<Exercise> = mapCaseIds.flatMap { id ->
@@ -212,6 +223,7 @@ class StoreShotsTest {
         buildSession(d, u, id, false, seed = 7).also {
             assertTrue("عينة الخريطة بلا تمرين: $id", it.isNotEmpty())
             assertTrue(it.all { ex -> ex.masalaId == id })
+            assertTrue(it.all { ex -> app.fiqhlab.engine.ExerciseVerifier(d.graph, d.ev).verify(ex).ok })
         }
     }
 
@@ -230,8 +242,7 @@ class StoreShotsTest {
         assertTrue("الخريطة لا تعرض أخطاء", states.any { it.errors.isNotEmpty() })
         for (id in mapCaseIds) assertTrue("مسألة لا تظهر في الخريطة", states.any { it.skill.endsWith("@$id") })
         assertTrue(states.all { it.mastery in 0.0..1.0 })
-        val expected = mapOf("bab:faraid" to 0.3, "bab:hajj" to 0.2,
-            "bab:salah" to 0.3, "bab:sawm" to 0.2, "bab:zakat" to 0.2)
+        val expected = mapOf("bab:faraid" to 0.3, "bab:zakat" to 0.2)
         for ((bab, mastery) in expected) {
             val ids = d.masailOf(bab).map { it["id"] as String }.toSet()
             val mine = states.filter { st -> ids.any { st.skill.endsWith("@$it") } }
@@ -284,8 +295,7 @@ class StoreShotsTest {
                 MasalaScreen(d, u, id, {}, {})
             },
             shot(lang, 3, "lab", madhhab = "hanafi") { d, u ->
-                fixedLabSession(d, u)
-                LabScreen(d, u, labCaseId, false, {}, {}, seed = 7)
+                LabReadyScreen(d, u, fixedLabSession(d, u), {}, {})
             },
             shot(lang, 4, "level-map", pro = true) { d, u -> practised(d, u); LevelMap(d, u) {} },
             shot(lang, 5, "settings") { d, u -> SettingsTab(d, u) {} },

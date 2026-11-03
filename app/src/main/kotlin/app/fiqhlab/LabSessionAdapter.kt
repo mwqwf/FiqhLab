@@ -35,7 +35,7 @@ sealed interface LabPreparation {
 }
 
 /**
- * Preparation only; not yet wired into LabScreen. No preferences, quota or learner writes.
+ * Preparation only, consumed by LabScreen. No preferences, quota or learner writes.
  * Heavy planning and verification run on a serial Default lane, never the caller/UI thread.
  * A superseded synchronous call may finish, but queued cancelled calls do not fan out CPU work.
  * Each load supersedes the previous one. Cancellation alone cannot stop synchronous planning,

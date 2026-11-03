@@ -156,8 +156,20 @@ class Prefs(ctx: Context) {
         set(v) = e.edit().putStringSet("pending_ack", v.toSet()).apply()
 
     fun doneToday(today: Long): Int = if (p.getLong("day", -1) == today) p.getInt("done", 0) else 0
-    fun countExercise(today: Long) {
+    fun countExercise(today: Long) = synchronized(p) {
         p.edit().putLong("day", today).putInt("done", doneToday(today) + 1).apply()
+    }
+
+    /** Local in-process transaction across Prefs instances: recheck quota before writing either field. */
+    internal fun recordLabGrade(day: Long, plan: Plan, exercise: app.fiqhlab.engine.Exercise,
+        grade: app.fiqhlab.engine.Grade): Boolean = synchronized(p) {
+        if (!app.fiqhlab.engine.Capabilities.exerciseAllowed(plan, exercise.kind, doneToday(day))) return@synchronized false
+        val states = learner()
+        states[exercise.skill] = app.fiqhlab.engine.LearnerModel.update(
+            states[exercise.skill] ?: LearnerState(exercise.skill), grade, day)
+        p.edit().putString("learner", encode(states)).putLong("day", day)
+            .putInt("done", doneToday(day) + 1).apply()
+        true
     }
 
     /** حالةٌ محفوظةٌ فاسدة تُقرأ فارغةً ولا تُسقط الإقلاع (المحرك: `LearnerCodec.decodeOrEmpty`). */

@@ -33,17 +33,23 @@ class JourneyTest {
 
     @Test
     fun theWholeP1JourneyHoldsTogether() {
-        val d = data
+        // Robolectric root assets.list("") is empty here; use actual bundled bytes for the known real packs.
+        val root = java.io.File(System.getProperty("user.dir")!!).parentFile!!
+        val ids = Packs.shipped(java.io.File(root, "packs").listFiles().orEmpty().filter {
+            java.io.File(it, "manifest.json").isFile }.map { it.name })
+        val (manifest, graph) = app.fiqhlab.engine.PackLoader.loadAll(ids.map { id ->
+            ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() } to
+                ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }
+        })
+        val d = Loaded(manifest, graph)
 
         // (١) بحثٌ يجد مسألةً بالعربية — ركنُ «المرجع»
-        val hits = d.search.search("سهو")
-        assertTrue("البحثُ لم يجد شيئاً", hits.isNotEmpty())
-        val masalaId = hits.firstOrNull { it.startsWith("masala:") }
-            ?: d.graph[hits.first()]?.str("masala_id")
-        assertNotNull("لا مسألةَ في نتائج البحث", masalaId)
+        val masalaId = "masala:zakat.b229zakat.zakat_jewelry"
+        val hits = d.search.search(d.texts.label(masalaId, "ar"))
+        assertTrue("البحثُ لم يجد عينة التدريب المؤهلة", masalaId in hits)
 
         // (٢) المسألةُ لها أقوالٌ، ولكلّ قولٍ رتبةُ ثقةٍ معروضة
-        val qawls = d.graph.qawlsOf(masalaId!!)
+        val qawls = d.graph.qawlsOf(masalaId)
         assertTrue("مسألةٌ بلا أقوال: $masalaId", qawls.isNotEmpty())
         assertTrue("قولٌ بلا رتبة", qawls.all { it.str("trust").isNotBlank() })
 

@@ -13,6 +13,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.delay
+import androidx.compose.ui.platform.testTag
+import app.fiqhlab.engine.LabPlanner
+import app.fiqhlab.engine.LabRequest
+import app.fiqhlab.engine.Trust
+import app.fiqhlab.engine.ExerciseVerifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -59,32 +69,12 @@ fun hukmExerciseAllowed(g: app.fiqhlab.engine.Graph, masalaId: String): Boolean 
  * («تمرّن على خطئك»، Pro). أعلام القدرات من المحرك لا من الواجهة (M4.10).
  */
 fun buildSession(data: Loaded, ui: UiState, masalaId: String?, targeted: Boolean, seed: Int): List<Exercise> {
-    val gen = ExerciseGen(data.graph, data.ev, seed)
-    val plan = ui.plan
-    val weak = if (targeted) LearnerModel.weaknesses(ui.prefs.learner().values, 5).map { it.first.substringAfter('@') } else emptyList()
-    val masail = when {
-        masalaId != null -> listOf(masalaId)
-        weak.isNotEmpty() -> weak.filter { it.startsWith("masala:") }.distinct()
-        else -> data.graph.of("Masala").map { it.str("id") }.shuffled(kotlin.random.Random(seed))
-    }.let { practicableMasail(data.graph, it) }
-    val out = mutableListOf<Exercise>()
-    for (m in masail) {
-        val scope = ui.madhhab?.takeIf { s -> data.graph.table(m, s) != null } ?: data.graph.tables(m).firstOrNull()?.scope ?: continue
-        val qawl = data.graph.qawlsOf(m).firstOrNull()?.str("id")
-        // ⛔ حكمٌ واحدٌ بقيودٍ مختلفة (D-128): لا تمرينَ حكم — جوابُه واحدٌ أيّاً كانت «الواقعة»، وقد تكون
-        //    «الواقعةُ» اختيارَ المذهب نفسَه (قاعدةُ القسمة)، فيُعلَّم المتعلّمُ اتفاقاً لا يحمله النصّ
-        val hukmOk = hukmExerciseAllowed(data.graph, m)
-        val candidates = listOfNotNull(
-            gen.hukmOnMatn(m, scope).takeIf { hukmOk }, gen.facts(m, scope), gen.attribution(m),
-            qawl?.let { gen.illa(it) }, gen.whatIf(m, scope),
-            // ترتيب سلسلة الاستدلال إن كان للمسألة استدلال في الرسم (M6: قالب 6)
-            data.graph.of("Istidlal").firstOrNull { i -> i.str("qawl_id") in data.graph.qawlsOf(m).map { it.str("id") } }
-                ?.let { gen.istidlalOrder(it.str("id")) },
-        ).filter { Capabilities.exerciseAllowed(plan, it.kind, 0) }
-        out += candidates.take(if (masalaId != null) 5 else 1)
-        if (out.size >= 5) break
-    }
-    return out.take(5)
+    if (targeted && !Capabilities.allows(ui.plan, Feature.TARGETED_PRACTICE)) return emptyList()
+    return LabPlanner(data.graph, data.ev).session(ui.prefs.learner(), LabRequest(
+        plan = ui.plan, lens = ui.allowedLens, madhhab = ui.madhhab, masalaId = masalaId,
+        targeted = targeted, doneToday = ui.prefs.doneToday(today()), today = today(),
+        minTrust = Trust.TRAINING), seed).exercises
+
 }
 
 @Composable
@@ -124,19 +114,81 @@ fun LabScreen(
     // ⚠️ **بذرةُ الجلسة ظاهرةٌ عمداً** (MC.6): كانت `System.nanoTime()` وحدَها، فكانت لقطةُ
     // المختبر **تتقلّب بين شوطٍ وشوط** فتُسقط الفحصَ بلا تغييرِ شيء — وحارسٌ يكذب مرّةً
     // يُهمَل دائماً. والقيمةُ الافتراضيّةُ هي سلوكُ التطبيق نفسُه بلا تغيير، والاختبارُ يثبّتها.
-    seed: Int = (System.nanoTime() % 100_000).toInt(),
+    seed: Int? = null,
 ) {
-    val session = remember(seed) { buildSession(data, ui, masalaId, targeted, seed) }
-    var index by remember { mutableStateOf(0) }
-    var grade by remember { mutableStateOf<Grade?>(null) }
-    val picked = remember { mutableStateListOf<String>() }
-    val grader = remember { Grader(data.graph, data.ev) }
-    Page(stringResource(R.string.tab_lab), back) { pad ->
+    val stableSeed = remember(seed) { seed ?: (System.nanoTime() % 100_000).toInt() }
+    var day by remember { mutableStateOf(today()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) { day = today() }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = java.time.ZonedDateTime.now()
+            delay(java.time.Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay(now.zone)).toMillis().coerceAtLeast(1))
+            day = today()
+        }
+    }
+    // Loaded and Prefs have identity equality; replacing either invalidates all old callbacks.
+    key(data, ui, ui.prefs, ui.plan, ui.allowedLens, ui.madhhab, ui.learnerRevision, masalaId, targeted, seed, day) {
+        val scope = rememberCoroutineScope()
+        val adapter = remember { LabSessionAdapter(scope) }
+        val state by adapter.state.collectAsState()
+        val input = remember { LabSessionInput(stableSeed, ui.plan, ui.allowedLens, ui.madhhab,
+            masalaId, targeted, ui.prefs.doneToday(day), day, learner = ui.prefs.learner()) }
+        DisposableEffect(adapter) { onDispose { adapter.close() } }
+        LaunchedEffect(adapter) { adapter.load(LabContent("loaded", data.graph, data.ev), input) }
+        when (val value = state) {
+            is LabPreparation.Ready -> LabReadyScreen(data, ui, value.session.exercises, go,
+                { adapter.cancel(); back() }, preparedDay = day)
+            else -> Page(stringResource(R.string.tab_lab), { adapter.cancel(); back() }) { pad ->
+                Column(Modifier.padding(pad).padding(Spacing.screen)) {
+                    when (value) {
+                        is LabPreparation.Empty -> EmptyState(stringResource(if (value.reason == LabEmptyReason.QUOTA)
+                            R.string.quota_reached else R.string.no_exercises))
+                        is LabPreparation.Failed -> {
+                            Text(stringResource(if (value.reason == LabFailure.TARGETED_REQUIRES_PRO) R.string.pro_only else R.string.pro_notice_error))
+                            if (value.reason == LabFailure.TARGETED_REQUIRES_PRO) TextButton({ go(Screen.Pro) }) { Text(stringResource(R.string.pro_only)) }
+                            else TextButton({ if (adapter.state.value is LabPreparation.Failed) adapter.load(LabContent("loaded", data.graph, data.ev), input) }) { Text(stringResource(R.string.pro_retry)) }
+                        }
+                        else -> LinearProgressIndicator(Modifier.fillMaxWidth().testTag("lab_loading"))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Shared production rendering; screenshot tests prepare a verified real session before rendering. */
+@Composable
+internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, go: (Screen) -> Unit, back: () -> Unit, preparedDay: Long = today()) {
+    val plan = ui.plan
+    val lens = ui.allowedLens
+    val madhhab = ui.madhhab
+    val revision = ui.learnerRevision
+    val current = remember(data, ui, ui.prefs, session, plan, lens, madhhab, revision, preparedDay) {
+        LabAnswerSession(data, session, plan, lens, ui.prefs) {
+            ui.plan == plan && ui.allowedLens == lens && ui.madhhab == madhhab && ui.learnerRevision == revision && today() == preparedDay
+        }
+    }
+    DisposableEffect(current) { onDispose { current.close() } }
+    val index = current.index
+    val grade = current.grade
+    val picked = remember(current, index) { mutableStateListOf<String>() }
+    Page(stringResource(R.string.tab_lab), { current.close(); back() }) { pad ->
     Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(Spacing.l))
         val ex = session.getOrNull(index)
         val allowed = Capabilities.exerciseAllowed(ui.plan, ex?.kind ?: Kind.HUKM_ON_MATN, ui.prefs.doneToday(today()))
         when {
+            current.blocked != null -> {
+                EmptyState(stringResource(if (current.blocked == LabEmptyReason.QUOTA) R.string.quota_reached else R.string.no_exercises))
+                return@Column
+            }
             ex == null -> {
                 EmptyState(stringResource(if (session.isEmpty()) R.string.no_exercises else R.string.session_done))
                 return@Column
@@ -176,13 +228,8 @@ fun LabScreen(
         if (g == null) {
             Button({
                 val given = if (ordering) Answer.Order(picked.toList()) else Answer.Choice(picked.toSet())
-                val result = grader.grade(ex, given)
-                grade = result
-                val states = ui.prefs.learner()
-                states[ex.skill] = LearnerModel.update(states[ex.skill] ?: LearnerState(ex.skill), result, today())
-                ui.prefs.saveLearner(states)
-                ui.prefs.countExercise(today())
-            }, Modifier.fillMaxWidth(), enabled = picked.isNotEmpty()) { Text(stringResource(R.string.check)) }
+                current.submit(index, given, today())
+            }, Modifier.fillMaxWidth().testTag("lab_check"), enabled = picked.isNotEmpty() && (!ordering || picked.size == ex.options.size)) { Text(stringResource(R.string.check)) }
         } else {
             Text(stringResource(if (g.correct) R.string.correct else R.string.incorrect), style = MaterialTheme.typography.titleMedium)
             if (!g.correct) {
@@ -196,8 +243,8 @@ fun LabScreen(
                 Text(stringResource(R.string.right_answer, right))
                 g.errors.forEach { Text("• " + codeText("err", it.removePrefix("err:"))) }
             }
-            ex.masalaId?.let { m -> TextButton({ go(Screen.Masala(m)) }) { Text(stringResource(R.string.open_masala)) } } // M6.5
-            Button({ index++; grade = null; picked.clear() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.next)) }
+            ex.masalaId?.let { m -> TextButton({ current.close(); go(Screen.Masala(m)) }) { Text(stringResource(R.string.open_masala)) } } // M6.5
+            Button({ current.next(index) }, Modifier.fillMaxWidth().testTag("lab_next")) { Text(stringResource(R.string.next)) }
         }
         Spacer(Modifier.height(Spacing.xl))
     }

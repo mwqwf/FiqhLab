@@ -85,7 +85,7 @@ class ScreenshotTest {
     @Test fun reference() = both("reference") { d, u -> ReferenceTab(d, u) {} }
 
     // ⛔ ببذرةٍ ثابتة: جلسةُ المختبر تُبنى بعشوائيّةٍ، ولقطةٌ متقلّبةٌ حارسٌ كاذب
-    @Test fun lab() = both("lab") { d, u -> LabScreen(d, u, null, false, {}, {}, seed = 7) }
+    @Test fun lab() = both("lab") { d, u -> LabReadyScreen(d, u, buildSession(d, u, null, false, 7), {}, {}) }
 
     @Test fun levelMap() = both("level_map") { d, u -> LevelMap(d, u) {} }
 
