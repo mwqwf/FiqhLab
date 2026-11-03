@@ -1,0 +1,312 @@
+{
+  "base_sha": "3dd2f4bcb5db50992ac67a92b127fd8332a6f630",
+  "added_entities": 16,
+  "added_ids": [
+    "masala:zakat.b244zakat.zaytun_not_pressed_form",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.title.ar",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.title.en",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.q.ar",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.q.en",
+    "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.ar",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.grain.ar",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.oil.ar",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.en",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.grain.en",
+    "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.oil.en",
+    "loc:082812ab2515b57a",
+    "loc:4b1b631f9c99cb5d",
+    "claim:670e40c63790cf53",
+    "qawl:zakat.b244zakat.zaytun_not_pressed_form.maliki"
+  ],
+  "added_entity_counts": {
+    "Masala": 1,
+    "Text": 10,
+    "Variable": 1,
+    "Locus": 2,
+    "Claim": 1,
+    "Qawl": 1
+  },
+  "old_rows_preserved_verbatim": 73,
+  "all_old_claims_files_unchanged_except_append": true,
+  "queue_append_only": true,
+  "log_append_only": true,
+  "ids_lock_exact_union": true,
+  "khilaf_map_unchanged": true,
+  "source_plan_matches": true,
+  "origin_verified_after_creation_and_ingest": true,
+  "verify_locus": [
+    null,
+    null
+  ],
+  "pair_problem": null,
+  "changes": [
+    {
+      "path": "claims/ids.lock",
+      "before_sha256": "5b56361f56270189f95db7ea18c667be6a435c092cac39d75249782bf43a7f68",
+      "after_sha256": "5798676391a0988e95e84dfc49d9b38ce95f79b80c151a8e5def6757f38a8a01"
+    },
+    {
+      "path": "claims/zakat/bidayat_al_mujtahid.p243zakat.jsonl",
+      "before_sha256": "963c31aea457a61920013826b5c155575c0b9309e0fe0b0416ac9713f520443d",
+      "after_sha256": "3cf992954b6345caf452df031197bcacfa317707d40906f772f4292031c02ca7"
+    },
+    {
+      "path": "qa/curation_source_questions.jsonl",
+      "before_sha256": null,
+      "after_sha256": "fe69bb832fa9bb723a3a4c2e546da8c6087e59b1a18320fc0feea0fbaea1a7e5"
+    },
+    {
+      "path": "qa/recast_log.jsonl",
+      "before_sha256": "80f8748f515a803ec3d316b713cfbf47e19fba00b928b251236d6a15d27a5a55",
+      "after_sha256": "c548ef138a36d7c4dbeaa8ae0da69d28de7aeb182bc4d6c1199eccebe2a0f774"
+    },
+    {
+      "path": "qa/review_queue.jsonl",
+      "before_sha256": "1ae6c91ffc0277a317ce52ae79cbe6a24b031f85cd8d9b43e5f2f7c271783387",
+      "after_sha256": "714b9df921824a7fdcc84974333c8901289bcec35e271d4f2abe94f8b9e8558f"
+    }
+  ],
+  "entities_before": 36081,
+  "entities_after": 36097,
+  "entity_counts_after": {
+    "Variable": 1609,
+    "Text": 13299,
+    "Masala": 1741,
+    "Locus": 4111,
+    "Claim": 5870,
+    "Qawl": 4803,
+    "DecisionTable": 4074,
+    "Sabab": 192,
+    "Dalil": 92,
+    "Istidlal": 87,
+    "Edge": 12,
+    "Qaida": 5,
+    "Term": 120,
+    "Source": 29,
+    "Bab": 5,
+    "Alim": 2,
+    "Ikhtiyar": 46
+  },
+  "new_rows": [
+    {
+      "bab_id": "bab:zakat",
+      "entity": "Masala",
+      "id": "masala:zakat.b244zakat.zaytun_not_pressed_form",
+      "question_key": "text:zakat.b244zakat.zaytun_not_pressed_form.q",
+      "status": "active",
+      "tags": [
+        "new_value_answer:var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+        "source_question:c95ca9d43fef7614107bdbce5371008b547c50f7d7efda50b620a7e800deb203",
+        "value_question:held"
+      ],
+      "title_key": "text:zakat.b244zakat.zaytun_not_pressed_form.title",
+      "variables": [
+        "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form"
+      ]
+    },
+    {
+      "body": "صورة إخراج الزيتون الذي لا يعصر",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.title.ar",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.title",
+      "kind": "title",
+      "lang": "ar",
+      "level": "student",
+      "owner_ref": "masala:zakat.b244zakat.zaytun_not_pressed_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "body": "Form of payment for olives that are not pressed",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.title.en",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.title",
+      "kind": "title",
+      "lang": "en",
+      "level": "student",
+      "owner_ref": "masala:zakat.b244zakat.zaytun_not_pressed_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "body": "ما صورة إخراج زكاة الزيتون الذي لا يعصر؟",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.q.ar",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.q",
+      "kind": "question",
+      "lang": "ar",
+      "level": "student",
+      "owner_ref": "masala:zakat.b244zakat.zaytun_not_pressed_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "body": "In what form is zakat paid on olives that are not pressed?",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.q.en",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.q",
+      "kind": "question",
+      "lang": "en",
+      "level": "student",
+      "owner_ref": "masala:zakat.b244zakat.zaytun_not_pressed_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "entity": "Variable",
+      "id": "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+      "name_key": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name",
+      "role": "jawab",
+      "type": "enum",
+      "values": [
+        "grain",
+        "oil"
+      ]
+    },
+    {
+      "body": "صورة المخرج",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.ar",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name",
+      "kind": "name",
+      "lang": "ar",
+      "level": "student",
+      "owner_ref": "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "body": "حبًا",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.grain.ar",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.grain",
+      "kind": "name",
+      "lang": "ar",
+      "level": "student",
+      "owner_ref": "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "body": "زيتًا",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.oil.ar",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.oil",
+      "kind": "name",
+      "lang": "ar",
+      "level": "student",
+      "owner_ref": "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "body": "Payment form",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.en",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name",
+      "kind": "name",
+      "lang": "en",
+      "level": "student",
+      "owner_ref": "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "body": "As whole olives",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.grain.en",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.grain",
+      "kind": "name",
+      "lang": "en",
+      "level": "student",
+      "owner_ref": "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "body": "As oil",
+      "entity": "Text",
+      "id": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.oil.en",
+      "key": "text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.oil",
+      "kind": "name",
+      "lang": "en",
+      "level": "student",
+      "owner_ref": "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+      "provenance": "machine",
+      "source_lang": "ar"
+    },
+    {
+      "entity": "Locus",
+      "id": "loc:082812ab2515b57a",
+      "source_id": "src:bidayat-al-mujtahid",
+      "path": [
+        "كتاب الزكاة",
+        "في نصاب الحبوب والثمار والقدر الواجب فى ذلك"
+      ],
+      "page": 244,
+      "excerpt": "وقال مالك فى العنب الذى لا ينز بباب والزيتون",
+      "excerpt_hash": "sha256:03a923d09cea8bb279b6960fbacd6acc59f5b1c2130c2ae8edad5102f8a7ca3b"
+    },
+    {
+      "entity": "Locus",
+      "id": "loc:4b1b631f9c99cb5d",
+      "source_id": "src:bidayat-al-mujtahid",
+      "path": [
+        "كتاب الزكاة",
+        "في نصاب الحبوب والثمار والقدر الواجب فى ذلك"
+      ],
+      "page": 245,
+      "excerpt": "الذى لا يعصر أرى ان يؤخذ منه حباً .",
+      "excerpt_hash": "sha256:ee13c508720da168982d8e8bd67f7ad5393b775207b48942e987e5be0063ecce"
+    },
+    {
+      "entity": "Claim",
+      "id": "claim:670e40c63790cf53",
+      "kind": "attribution",
+      "subject_ref": "qawl:zakat.b244zakat.zaytun_not_pressed_form.maliki",
+      "statement": "مالك: THABIT",
+      "locus_ids": [
+        "loc:082812ab2515b57a",
+        "loc:4b1b631f9c99cb5d"
+      ],
+      "extractor": {
+        "model": "openai:gpt-session",
+        "version": "recast.add.v1",
+        "run": "recast:2026-11-03"
+      },
+      "extractor_family": "gpt",
+      "verifier": {
+        "models": [],
+        "agree": false
+      },
+      "trust": "R0",
+      "status": "disputed",
+      "history": [
+        "2026-11-03 أُضيف قول من شاهد مصدري إلى مسألة محجوبة في masala:zakat.b244zakat.zaytun_not_pressed_form (openai:gpt-session، recast.add.v1) — إضافة قول مالك من زوج حد ص244–245 في الزيتون الذي لا يعصر فقط. الجواب حبًا، ورمز THABIT لإثبات جواب القيمة في الحكاية لا لاستنباط وجوب مستقل. يبقى R0/disputed وheld بلا مدقق أو جسر أو أهلية معايرة. — ينتظر تحكيماً أعمى"
+      ]
+    },
+    {
+      "entity": "Qawl",
+      "id": "qawl:zakat.b244zakat.zaytun_not_pressed_form.maliki",
+      "masala_id": "masala:zakat.b244zakat.zaytun_not_pressed_form",
+      "madhhab": "maliki",
+      "holder": "مالك",
+      "rank_in_madhhab": "unknown",
+      "ruling": {
+        "hukm": "THABIT",
+        "conditions": {
+          "const": true
+        },
+        "value": {
+          "var": "var:zakat.b244zakat.zaytun_not_pressed_form.payment_form",
+          "value": "grain"
+        }
+      },
+      "trust": "R0",
+      "claims": [
+        "claim:670e40c63790cf53"
+      ]
+    }
+  ]
+}

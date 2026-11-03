@@ -1,0 +1,41 @@
+{
+  "graph_sha256": "57bd6a53608d3da6c4b282fe59aff95f8b825c5562fc92d3f8887d62ddd2d850",
+  "graph_chunks_unchanged": true,
+  "new_ids_in_pack_files": [],
+  "new_ids_in_sqlite": [],
+  "held_before": 40,
+  "held_after": 41,
+  "manifest_only_change": "value_question_held: 40 → 41",
+  "khilaf_map_unchanged": true,
+  "counts": {
+    "Alim": 2,
+    "Bab": 5,
+    "Claim": 433,
+    "Dalil": 4,
+    "DecisionTable": 400,
+    "Edge": 26,
+    "Istidlal": 4,
+    "Locus": 352,
+    "Masala": 166,
+    "Qawl": 400,
+    "Sabab": 10,
+    "Source": 29,
+    "Term": 120,
+    "Text": 1334,
+    "Variable": 180
+  },
+  "other_packs_unchanged": true,
+  "tracked_pack_delta": [
+    {
+      "path": "packs/zakat/manifest.json",
+      "before_sha256": "7b2884d8c4ce7c4489972f476ad480fc54ba17850be81b70b5d088b5e2f9fc4c",
+      "after_sha256": "3d6164b03bf872286b629471dd460f72d0834f4a776d49b26c20383d1f33b398"
+    }
+  ],
+  "generated_local_output": {
+    "path": "packs/zakat/graph.sqlite",
+    "sha256": "4c90f9828fb8877418495c728bb56ec29b568c35c374ba0944dee445a33b0808",
+    "excluded_from_source_delta": true
+  },
+  "census_ready_note_ar": "حراس pack تعيد فحص الأدلة التاريخية؛ لم تنشأ ورقة أو حكم أو تدقيق جديد ولم يشغّل census أو ready كتدقيق مستقل."
+}

@@ -1,0 +1,44 @@
+{
+  "base_sha": "3dd2f4bcb5db50992ac67a92b127fd8332a6f630",
+  "check_exit": 0,
+  "python_tests": 1813,
+  "python_seconds": 730.158,
+  "kotlin": {
+    "engine": {
+      "suites": 16,
+      "tests": 100,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "plugins/faraid": {
+      "suites": 18,
+      "tests": 206,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "plugins/zakat": {
+      "suites": 11,
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "kotlin_tests": 372,
+  "kotlin_xml_timestamp_min": "2026-11-03T14:19:34.219Z",
+  "kotlin_xml_timestamp_max": "2026-11-03T14:22:10.646Z",
+  "no_android": true,
+  "no_copied_build_outputs": true,
+  "precheck_targeted_tests": 147,
+  "source_files_unchanged_during_check": true,
+  "log_sha256": "879606b2ed6d77d57a30b1c2c16598f260f64b5f4b252a71eaae5bb23ff2a965",
+  "differential_log_lines": [
+    "المقارنة التفاضلية: 49874 زوجاً · اتفاق 49858 · معلَّل 16 · غيرُ معلَّل 0 · مستثنى 1196 ← qa/faraid_diff/report.md",
+    "والمناسخات: 9956 زوجاً · اتفاق 9955 · معلَّل 1 · غيرُ معلَّل 0 · مستثنى 44",
+    "وترتيبُ الحقوق: 10000 زوجاً · اتفاق 10000 · غيرُ معلَّل 0",
+    "المقارنة التفاضليّة للزكاة: 36145 زوجاً · اتفاق 36145 · معلَّل 0 · غيرُ معلَّل 0 ← qa/zakat_diff/report.md"
+  ],
+  "note_ar": "الأربعة النهائية فقط. أسطر لجان ورفع رتب داخل اختبارات المصنع تخص fixtures مؤقتة لا تحكيمًا حيًا. استخدم كاشGradle ولم تنسخbuild/.gradle؛ XML جديد في هذه الجولة."
+}

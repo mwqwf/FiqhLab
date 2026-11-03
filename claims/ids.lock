@@ -2338,6 +2338,7 @@ claim:66e655499bd2c2b9
 claim:66e7c67aa7a6bc8a
 claim:66f3574d639ae783
 claim:6706a0b63656efff
+claim:670e40c63790cf53
 claim:670f12974eebfc71
 claim:671587e077c427f6
 claim:671b9a379704a3ec
@@ -6217,6 +6218,7 @@ loc:079e0a4c9ec7d9ff
 loc:07ef3e75a0eac178
 loc:07f3a8e84642260b
 loc:081bce3f2538c803
+loc:082812ab2515b57a
 loc:083def3db91d5de7
 loc:0846c648c32773f6
 loc:084786f4e42128a7
@@ -7266,6 +7268,7 @@ loc:4abd52b8407faf18
 loc:4aeeff73d33360e8
 loc:4b0c3b7f6f8918a0
 loc:4b179e42b67a35b9
+loc:4b1b631f9c99cb5d
 loc:4b1c56049bb2f819
 loc:4b21d624daa9c460
 loc:4b2dfd289ea5025c
@@ -11789,6 +11792,7 @@ masala:zakat.b243zakat.damm_al_hubub_wa_al_qatani
 masala:zakat.b243zakat.damm_al_jayyid_ila_al_radi
 masala:zakat.b243zakat.khars_al_zaytun
 masala:zakat.b243zakat.x
+masala:zakat.b244zakat.zaytun_not_pressed_form
 masala:zakat.b245zakat.hesab_ma_ukila_qabla_alhasad
 masala:zakat.b245zakat.ikhraj_alqimah_fi_alzakat
 masala:zakat.b245zakat.ishtirat_alhawl_fi_alzakat
@@ -16321,6 +16325,7 @@ qawl:zakat.b243zakat.x.hanafi
 qawl:zakat.b243zakat.x.other
 qawl:zakat.b243zakat.x.other.2
 qawl:zakat.b243zakat.x.zahiri
+qawl:zakat.b244zakat.zaytun_not_pressed_form.maliki
 qawl:zakat.b245zakat.hesab_ma_ukila_qabla_alhasad.hanafi
 qawl:zakat.b245zakat.hesab_ma_ukila_qabla_alhasad.maliki
 qawl:zakat.b245zakat.hesab_ma_ukila_qabla_alhasad.shafii
@@ -29113,6 +29118,16 @@ text:zakat.b243zakat.x.q.ar
 text:zakat.b243zakat.x.q.en
 text:zakat.b243zakat.x.title.ar
 text:zakat.b243zakat.x.title.en
+text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.ar
+text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.en
+text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.grain.ar
+text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.grain.en
+text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.oil.ar
+text:zakat.b244zakat.zaytun_not_pressed_form.payment_form.name.value.oil.en
+text:zakat.b244zakat.zaytun_not_pressed_form.q.ar
+text:zakat.b244zakat.zaytun_not_pressed_form.q.en
+text:zakat.b244zakat.zaytun_not_pressed_form.title.ar
+text:zakat.b244zakat.zaytun_not_pressed_form.title.en
 text:zakat.b245zakat.basis_of_zakat.name.ar
 text:zakat.b245zakat.basis_of_zakat.name.en
 text:zakat.b245zakat.basis_of_zakat.name.value.market_value.ar
@@ -31817,6 +31832,7 @@ var:zakat.b241zakat.khulta_impact
 var:zakat.b241zakat.mudd_weight_type
 var:zakat.b241zakat.nisab_required
 var:zakat.b243zakat.fruit_type
+var:zakat.b244zakat.zaytun_not_pressed_form.payment_form
 var:zakat.b245zakat.basis_of_zakat
 var:zakat.b247zakat.capital_status
 var:zakat.b249zakat.ummuhat_is_nisab

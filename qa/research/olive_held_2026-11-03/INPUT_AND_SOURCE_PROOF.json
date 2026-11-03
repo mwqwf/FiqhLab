@@ -1,0 +1,119 @@
+{
+  "base": {
+    "base_sha": "3dd2f4bcb5db50992ac67a92b127fd8332a6f630",
+    "present": 1772,
+    "all_present_git_blobs_match": true,
+    "complete_inputs": {
+      "claims/": {
+        "remote": 472,
+        "present": 472,
+        "missing": []
+      },
+      "factory/fiqhlab_factory/": {
+        "remote": 71,
+        "present": 71,
+        "missing": []
+      },
+      "factory/tests/": {
+        "remote": 137,
+        "present": 137,
+        "missing": []
+      },
+      "scripts/": {
+        "remote": 19,
+        "present": 19,
+        "missing": []
+      },
+      "engine/": {
+        "remote": 36,
+        "present": 36,
+        "missing": []
+      },
+      "plugins/": {
+        "remote": 58,
+        "present": 58,
+        "missing": []
+      }
+    },
+    "snapshot_is_partial": true,
+    "baseline_evidence": "../fiqhlab-visual-value-integration/CHECK_SUMMARY.json",
+    "baseline_sha256": "5c18d333db9f55c10790edd01a4ea8595b0d716de2bd302d2f21290aa90713a2",
+    "baseline_factory": 1813,
+    "baseline_kotlin": 372
+  },
+  "duplicate_scan": {
+    "files": 469,
+    "entity_counts": {
+      "Source": 29,
+      "Bab": 5,
+      "Text": 13289,
+      "Alim": 2,
+      "Term": 120,
+      "Variable": 1608,
+      "Masala": 1740,
+      "Locus": 4263,
+      "Claim": 5869,
+      "Qawl": 4802,
+      "DecisionTable": 4074,
+      "Dalil": 92,
+      "Edge": 12,
+      "Qaida": 5,
+      "Istidlal": 87,
+      "Sabab": 192,
+      "KhilafLink": 77,
+      "Ikhtiyar": 46
+    },
+    "retired": {
+      "Claim": 1206,
+      "Masala": 22
+    },
+    "held_masail": 481,
+    "snapshot": "c47fc6a2c61353854035bb5483a6966979a8255b15d0a27b54c5901e80432600",
+    "candidates": [
+      "masala:faraid.b196taqrir.zakatu_l_am_al_hadir",
+      "masala:faraid.b314.tartib_tashih_al_manasikhat",
+      "masala:salah.b108.wagt_at_tabkir_ila_al_jumuah",
+      "masala:salah.b108ikhtiyar.sadaqah_yawn_jumuah",
+      "masala:salah.b174salahb.adab_alfitr_wa_altariq",
+      "masala:salah.b84ikhtiyar.qiyam_al_layl_wujub_nabi",
+      "masala:zakat.b243zakat.khars_al_zaytun",
+      "masala:zakat.b243zakat.x",
+      "masala:zakat.b245zakat.hesab_ma_ukila_qabla_alhasad",
+      "masala:zakat.b245zakat.ikhraj_alqimah_fi_alzakat",
+      "masala:zakat.b245zakat.zakat_alurood_min_ayaniha",
+      "masala:zakat.b253fitr.zakat_fitr_disbelieving_slave",
+      "masala:zakat.b255fitr.ijma_aabid_mutaq_zakat_fitr",
+      "masala:zakat.b255fitr.jins_zakat_fitr"
+    ],
+    "raw_hit_count": 7,
+    "log_hit_count": 5,
+    "all_claims_present": true
+  },
+  "images": [
+    {
+      "path": "qa/audits/leaves/bidayat-al-mujtahid/249.jpg",
+      "printed_page": 244,
+      "leaf": 249,
+      "git_blob": "6a141435badbc0fc7ee72dd8ae9d156581f8a724",
+      "sha256": "13c2bd1fbca893f1b3598c70e5b1d2472f5ef62e1a423be68d1fb63c40c2d354",
+      "pixels_viewed": true,
+      "source_archive_file": "fiqhlab-calibration-source-images/249.jpg"
+    },
+    {
+      "path": "qa/audits/leaves/bidayat-al-mujtahid/250.jpg",
+      "printed_page": 245,
+      "leaf": 250,
+      "git_blob": "5e7c0ed772a15031026c9210726839f7d0be098b",
+      "sha256": "ddfe5c824fed39da8194bb75df017029a056c606e46bc804471f4fa491618a4a",
+      "pixels_viewed": true,
+      "source_archive_file": "fiqhlab-calibration-source-images/250.jpg"
+    }
+  ],
+  "proposal_sha256": "fe69bb832fa9bb723a3a4c2e546da8c6087e59b1a18320fc0feea0fbaea1a7e5",
+  "answer_sha256": "f18e823e1b240e4b95500a0180d31d9299b905b25fd98bd2b0fa3b2b788d5b00",
+  "source_question_fingerprint": "c95ca9d43fef7614107bdbce5371008b547c50f7d7efda50b620a7e800deb203",
+  "precheck_exit": 0,
+  "dry_run_exit": 0,
+  "source_plan_path": "qa/curation_source_questions.jsonl",
+  "historical_review_ar": "مانع الإنشاء السابق محفوظ في TWO_WITNESSES_HELD_2026-11-03.md؛ العقد المنشور D-313 أتاح المسار الحالي دون تغيير الحراس."
+}

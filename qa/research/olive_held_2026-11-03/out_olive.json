@@ -1,0 +1,23 @@
+{
+  "masala": "masala:zakat.b244zakat.zaytun_not_pressed_form",
+  "add": true,
+  "source": "src:bidayat-al-mujtahid",
+  "page": 244,
+  "kitab": "كتاب الزكاة",
+  "why": "إضافة قول مالك من زوج حد ص244–245 في الزيتون الذي لا يعصر فقط. الجواب حبًا، ورمز THABIT لإثبات جواب القيمة في الحكاية لا لاستنباط وجوب مستقل. يبقى R0/disputed وheld بلا مدقق أو جسر أو أهلية معايرة.",
+  "aqwal": [
+    {
+      "who": "مالك",
+      "madhhab": "maliki",
+      "hukm": "THABIT",
+      "conditions": {
+        "const": true
+      },
+      "value": "grain",
+      "excerpts": [
+        "وقال مالك فى العنب الذى لا ينز بباب والزيتون",
+        "الذى لا يعصر أرى ان يؤخذ منه حباً ."
+      ]
+    }
+  ]
+}
