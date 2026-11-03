@@ -632,6 +632,7 @@ claim:1bb07367feb926e5
 claim:1bb85884908b6675
 claim:1bb8eb8493090cca
 claim:1bc73162bb4e0cc7
+claim:1bc8cf8e594746ec
 claim:1bd84acba8752b97
 claim:1be43b6bdb7d36e8
 claim:1be468f12028cbe2
@@ -6734,6 +6735,7 @@ loc:291b93ebc1cb7e91
 loc:2923e6b8469ddb83
 loc:2930cf88c7ae7774
 loc:29797e329543e2d3
+loc:297e3ba062baff24
 loc:29844d4937abb8d6
 loc:298527e8fd1e883d
 loc:2989bbabfcd712a1
@@ -11777,6 +11779,7 @@ masala:zakat.b239zakat.tasir_al_khulta_fi_al_zakat
 masala:zakat.b239zakat.waqas_albaqar
 masala:zakat.b239zakat.zakat_daan_wa_maz
 masala:zakat.b239zakat.zakat_sighar_alibil
+masala:zakat.b240zakat.ghanam_301_due
 masala:zakat.b241zakat.khulta_definition
 masala:zakat.b241zakat.khulta_zakat_impact
 masala:zakat.b241zakat.mudd_baghdadi_weight
@@ -16294,6 +16297,7 @@ qawl:zakat.b239zakat.zakat_daan_wa_maz.maliki
 qawl:zakat.b239zakat.zakat_daan_wa_maz.shafii
 qawl:zakat.b239zakat.zakat_sighar_alibil.hanafi
 qawl:zakat.b239zakat.zakat_sighar_alibil.other
+qawl:zakat.b240zakat.ghanam_301_due.other
 qawl:zakat.b241zakat.khulta_definition.maliki
 qawl:zakat.b241zakat.khulta_definition.shafii
 qawl:zakat.b241zakat.khulta_zakat_impact.maliki
@@ -29029,6 +29033,16 @@ text:zakat.b239zakat.zakat_sighar_alibil.q.ar
 text:zakat.b239zakat.zakat_sighar_alibil.q.en
 text:zakat.b239zakat.zakat_sighar_alibil.title.ar
 text:zakat.b239zakat.zakat_sighar_alibil.title.en
+text:zakat.b240zakat.ghanam_301_due.due_sheep.name.ar
+text:zakat.b240zakat.ghanam_301_due.due_sheep.name.en
+text:zakat.b240zakat.ghanam_301_due.due_sheep.name.value.four_sheep.ar
+text:zakat.b240zakat.ghanam_301_due.due_sheep.name.value.four_sheep.en
+text:zakat.b240zakat.ghanam_301_due.due_sheep.name.value.three_sheep.ar
+text:zakat.b240zakat.ghanam_301_due.due_sheep.name.value.three_sheep.en
+text:zakat.b240zakat.ghanam_301_due.q.ar
+text:zakat.b240zakat.ghanam_301_due.q.en
+text:zakat.b240zakat.ghanam_301_due.title.ar
+text:zakat.b240zakat.ghanam_301_due.title.en
 text:zakat.b241zakat.irrigation_method.name.ar
 text:zakat.b241zakat.irrigation_method.name.en
 text:zakat.b241zakat.irrigation_method.name.value.irrigation.ar
@@ -31796,6 +31810,7 @@ var:zakat.b239zakat.khulta_aspect
 var:zakat.b239zakat.livestock_composition
 var:zakat.b239zakat.mixed_flock
 var:zakat.b239zakat.mothers_reach_nisab_alone
+var:zakat.b240zakat.ghanam_301_due.due_sheep
 var:zakat.b241zakat.irrigation_method
 var:zakat.b241zakat.khulta_criteria
 var:zakat.b241zakat.khulta_impact

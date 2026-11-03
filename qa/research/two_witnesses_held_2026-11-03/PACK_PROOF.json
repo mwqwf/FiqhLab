@@ -1,0 +1,48 @@
+{
+  "pack_graph_sha256": "57bd6a53608d3da6c4b282fe59aff95f8b825c5562fc92d3f8887d62ddd2d850",
+  "graph_unchanged": true,
+  "new_ids_in_graph": [],
+  "new_ids_in_sqlite": [],
+  "held": {
+    "camp_lost_held": 0,
+    "value_question_held": 40
+  },
+  "counts": {
+    "Alim": 2,
+    "Bab": 5,
+    "Claim": 433,
+    "Dalil": 4,
+    "DecisionTable": 400,
+    "Edge": 26,
+    "Istidlal": 4,
+    "Locus": 352,
+    "Masala": 166,
+    "Qawl": 400,
+    "Sabab": 10,
+    "Source": 29,
+    "Term": 120,
+    "Text": 1334,
+    "Variable": 180
+  },
+  "tracked_pack_delta": [
+    {
+      "path": "packs/zakat/khilaf_map.jsonl",
+      "before": "e1c4bff6bc381313f699616715e9b2362cc35e88d033ef2d300d64da65211116",
+      "after": "cd8f86771eed70989af53757a63c377e2deeeda14965dbebee55fa715e949ac9"
+    },
+    {
+      "path": "packs/zakat/manifest.json",
+      "before": "68cac1e145548f5e2df34a41c095bd3c028d8b7153a09a2b6f0df4f6088ccb2d",
+      "after": "7b2884d8c4ce7c4489972f476ad480fc54ba17850be81b70b5d088b5e2f9fc4c"
+    }
+  ],
+  "other_packs_unchanged": true,
+  "verification_note": "اعترض توقع أولي لقائمة الملفات على graph.sqlite التي ولدها pack محليًا ولم تكن في شجرة main. ليس الملف مستثنى في .gitignore، ولا نغير ذلك. يسجل مخرجًا مولدًا منفصلًا، غير مدرج في دلتا ملفات المصدر المقترحة. نجح pack وحجب جميع المعرفات الجديدة، وصحح تصنيف المخرج دون تغيير البيانات أو الحراس.",
+  "generated_local_outputs": [
+    {
+      "path": "packs/zakat/graph.sqlite",
+      "before": null,
+      "after": "4c90f9828fb8877418495c728bb56ec29b568c35c374ba0944dee445a33b0808"
+    }
+  ]
+}

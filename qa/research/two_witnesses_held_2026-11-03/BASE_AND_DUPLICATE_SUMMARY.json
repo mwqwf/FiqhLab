@@ -1,0 +1,210 @@
+{
+  "base": {
+    "main_sha": "a42afacba698dc1f08f4ff94ff2dd2ee712f7ded",
+    "local_count": 1757,
+    "matching_count": 1757,
+    "changed": [],
+    "domains": {
+      "claims/": {
+        "remote": 472,
+        "present": 472,
+        "all_present": true,
+        "missing": []
+      },
+      "factory/fiqhlab_factory/": {
+        "remote": 70,
+        "present": 70,
+        "all_present": true,
+        "missing": []
+      },
+      "factory/tests/": {
+        "remote": 135,
+        "present": 135,
+        "all_present": true,
+        "missing": []
+      },
+      "scripts/": {
+        "remote": 19,
+        "present": 19,
+        "all_present": true,
+        "missing": []
+      },
+      "engine/": {
+        "remote": 36,
+        "present": 36,
+        "all_present": true,
+        "missing": []
+      },
+      "plugins/": {
+        "remote": 58,
+        "present": 58,
+        "all_present": true,
+        "missing": []
+      },
+      "docs/": {
+        "remote": 43,
+        "present": 43,
+        "all_present": true,
+        "missing": []
+      }
+    }
+  },
+  "duplicate_scan": {
+    "claim_file_count": 469,
+    "claim_count": 5868,
+    "retired_claims": 1206
+  },
+  "matched_rows": 31,
+  "result": "لا قول مطابق للشاهدين في جميع الدعاوى الحية والمتقاعدة. أقرب أسئلة الأربعين والضأن والمعز والخرص مختلفة، ولا تورث رتبها.",
+  "nearby_sheep_questions": [
+    {
+      "path": "claims/zakat/tabyin_al_haqaiq.p263tabyin.jsonl",
+      "line": 31,
+      "id": "text:zakat.b263tabyin.sheep_zakat_nisab_ijma.q.ar",
+      "body": "هل يجب في أربعين شاةً شاةٌ؟"
+    },
+    {
+      "path": "claims/zakat/tabyin_al_haqaiq.p263tabyin.jsonl",
+      "line": 42,
+      "id": "text:zakat.b263tabyin.goat_sheep_one_jins.q.ar",
+      "body": "هل المعز والضأن جنس واحد فيكمل نصاب أحدهما بالآخر؟"
+    },
+    {
+      "path": "claims/zakat/tabyin_al_haqaiq.p263tabyin.jsonl",
+      "line": 58,
+      "id": "text:zakat.b263tabyin.thani_or_jadha_in_sheep_zakat.q.ar",
+      "body": "هل يجوز أخذ الجذع من الضأن في زكاة الغنم؟"
+    },
+    {
+      "path": "claims/zakat/tabyin_al_haqaiq.p263tabyin.jsonl",
+      "line": 81,
+      "id": "text:zakat.b263tabyin.male_in_sheep_zakat.q.ar",
+      "body": "هل يجوز أخذ الذكور في زكاة الغنم؟"
+    },
+    {
+      "path": "claims/zakat/bidayat_al_mujtahid.p239zakat.jsonl",
+      "line": 95,
+      "id": "text:zakat.b239zakat.zakat_daan_wa_maz.q.ar",
+      "body": "من أي الصنفين يأخذ المصدق الزكاة إذا اختلطت الشياح من الضأن والمعز؟"
+    },
+    {
+      "path": "claims/zakat/bidayat_al_mujtahid.p239zakat.jsonl",
+      "line": 115,
+      "id": "text:zakat.b239zakat.add_al_amya_wa_dhat_al_izza.q.ar",
+      "body": "هل تُحسب الشاة العمياء وذات العزة (المعيبة) على صاحب المال في استكمال النصاب؟"
+    },
+    {
+      "path": "claims/zakat/bidayat_al_mujtahid.p249zakat.jsonl",
+      "line": 7,
+      "id": "text:zakat.b249zakat.hawl_nasal_al_ghanam.q.ar",
+      "body": "هل يشترط أن تكون أمات الغنم نصاباً ليكون حول نسلها مبنياً على حولها؟"
+    },
+    {
+      "path": "claims/zakat/tabyin_al_haqaiq.p260tabyin.jsonl",
+      "line": 7,
+      "id": "text:zakat.b260tabyin.camels_above_120_one_more.q.ar",
+      "body": "هل تُستأنف الفريضة فيما زاد على مائةٍ وعشرين من الإبل فيجب في كلّ خمسٍ شاة؟"
+    },
+    {
+      "path": "claims/zakat/bidayat_al_mujtahid.p255fitr.jsonl",
+      "line": 129,
+      "id": "text:zakat.b255fitr.ijma_waqt_zakat_fitr_ramadan.q.ar",
+      "body": "هل تجب زكاة الفطر في آخر رمضان؟"
+    },
+    {
+      "path": "claims/zakat/bidayat_al_mujtahid.p255fitr.jsonl",
+      "line": 145,
+      "id": "text:zakat.b255fitr.tahdeed_waqt_wujoob_fitr.q.ar",
+      "body": "متى تجب زكاة الفطر تحديداً؛ أبطلوع الفجر يوم الفطر أم بغروب الشمس آخر يوم من رمضان؟"
+    },
+    {
+      "path": "claims/zakat/bidayat_al_mujtahid.p231zakat.jsonl",
+      "line": 67,
+      "id": "text:zakat.b231zakat.zakat_non_saimah_livestock.q.ar",
+      "body": "هل تجب الزكاة في غير السائمة (المعلوفة) من الإبل والبقر والغنم؟"
+    }
+  ],
+  "source_images": [
+    {
+      "file": "qa/audits/leaves/bidayat-al-mujtahid/245.jpg",
+      "git_blob": "055b8efacb08bec0720bfa130ef38ec39f267512",
+      "current_main_blob": "055b8efacb08bec0720bfa130ef38ec39f267512",
+      "sha256": "51be709dff56eb1c7227556dc99d39c8efcaf16c0b228a4f20165dcf28334e6b",
+      "matches_main": true,
+      "matches_previous_image_manifest": true
+    },
+    {
+      "file": "qa/audits/leaves/bidayat-al-mujtahid/249.jpg",
+      "git_blob": "6a141435badbc0fc7ee72dd8ae9d156581f8a724",
+      "current_main_blob": "6a141435badbc0fc7ee72dd8ae9d156581f8a724",
+      "sha256": "13c2bd1fbca893f1b3598c70e5b1d2472f5ef62e1a423be68d1fb63c40c2d354",
+      "matches_main": true,
+      "matches_previous_image_manifest": true
+    },
+    {
+      "file": "qa/audits/leaves/bidayat-al-mujtahid/250.jpg",
+      "git_blob": "5e7c0ed772a15031026c9210726839f7d0be098b",
+      "current_main_blob": "5e7c0ed772a15031026c9210726839f7d0be098b",
+      "sha256": "ddfe5c824fed39da8194bb75df017029a056c606e46bc804471f4fa491618a4a",
+      "matches_main": true,
+      "matches_previous_image_manifest": true
+    }
+  ],
+  "precheck": {
+    "exit_code": 0,
+    "targeted_tests": 97,
+    "modules": [
+      "test_new_masala_value",
+      "test_recast_proposal_identity",
+      "test_recast",
+      "test_recast_bridge",
+      "test_recast_twins",
+      "test_value_answer"
+    ],
+    "log_sha256": "f63ddd8f0373fd911a00d103b2042b71a4ae3a92a17b34160a9554619d2190ab"
+  },
+  "official_dry_run": {
+    "curate": {
+      "rehomed": [],
+      "duplicates": 0,
+      "retired_masail": 0,
+      "ranks": 0,
+      "split_vars": 0,
+      "questions": 0,
+      "recoded": [],
+      "dropped": [],
+      "unlinked": [],
+      "held": 0,
+      "vars": [],
+      "valued": [],
+      "value_texts": 0,
+      "released": [],
+      "added_vars": [],
+      "added": [],
+      "new_masail": [
+        [
+          "zakat.ghanam_301",
+          "masala:zakat.b240zakat.ghanam_301_due"
+        ]
+      ],
+      "ranks_now": {}
+    },
+    "recast": {
+      "recast": [],
+      "added": [
+        [
+          "masala:zakat.b240zakat.ghanam_301_due",
+          [
+            "qawl:zakat.b240zakat.ghanam_301_due.other"
+          ]
+        ]
+      ],
+      "dropped": [],
+      "skipped": [],
+      "errors": [],
+      "pending": [],
+      "applied": false
+    },
+    "temporary_only": true
+  }
+}

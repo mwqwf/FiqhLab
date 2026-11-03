@@ -1,0 +1,271 @@
+{
+  "command": "GRADLE_USER_HOME=/workspace/scratch/7dfd2f9852c0/fiqhlab-gradle-cache PYTHONDONTWRITEBYTECODE=1 bash scripts/check.sh --no-android",
+  "exit_code": 0,
+  "factory_tests": 1745,
+  "factory_seconds": 569.76,
+  "kotlin_tests": 372,
+  "kotlin_modules": {
+    "engine": {
+      "files": 16,
+      "tests": 100,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "details": [
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.BrowseTreeTest.xml",
+          "sha256": "48d694a08c21fa458bc1dec235b347ac62a80dd8683070231e58f2a40188910e",
+          "tests": 10
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.EngineFixesTest.xml",
+          "sha256": "55a253411d14ee6df86387edd8765c1b08945c105046a49439450ef8fb3dc833",
+          "tests": 8
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.EngineGeneralityTest.xml",
+          "sha256": "0df99a1adf373a25ebdfddb69670188a9260bcd8080a8b5cd9583433519ed1e1",
+          "tests": 9
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.EngineInfoTest.xml",
+          "sha256": "d9a0994c1bef34f9b59cab7d5e1850d3e90c0d19983120dcfd0835099c478c28",
+          "tests": 1
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.ExprTest.xml",
+          "sha256": "bd4d68b9d8ff7a5f3a807c724156e164fcc605bd411e8c6701bd35d5a26fc2b0",
+          "tests": 9
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.HadithIndexTest.xml",
+          "sha256": "ed76c3081c09322ce0aba00b2d6b0f5c0750a335f7d4124f205c8e59253bb638",
+          "tests": 3
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.HolderNamesTest.xml",
+          "sha256": "7379c5ff9a41214d4b852fcd896f0dc10fe0d375e90c9a1df38c63e714d2b2a1",
+          "tests": 4
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.PackMergeTest.xml",
+          "sha256": "7bc7aee65404ad02b95cc66c806e8d7bbec8b8c97f48b266c04e476065a0b357",
+          "tests": 3
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.PackTest.xml",
+          "sha256": "63254c2ab084db36b72507c6cb74598222492d9bf7752dafd2fa0e87d6efea81",
+          "tests": 2
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.PackUpdateTest.xml",
+          "sha256": "88b68ea77168471b6d9762d2e08e82cf61855992b9265731b2a794c27a387659",
+          "tests": 8
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.PerfBudgetTest.xml",
+          "sha256": "7a6827785dbc41cf910f45db89cf23d081f52952e1d527edad9c1b664e5d6934",
+          "tests": 4
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.PerfTest.xml",
+          "sha256": "469ba3eb5df7fdf4f58ab457279aac38440d1d11c2b98764dcf7a522f2ff0968",
+          "tests": 4
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.ProductLogicTest.xml",
+          "sha256": "ee0340454636678a97a7c889871391f9cc335ea7ef5ca3f6fb007fab7bb32839",
+          "tests": 24
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.SearchTest.xml",
+          "sha256": "4b7101461f4fb2a2b7dfd4fef1ff5ed3e4dc7ec52be6f6e566b9660005d60b9a",
+          "tests": 5
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.SimilarEdgesTest.xml",
+          "sha256": "07bb8a559302afbb5b9ccb47515ac0082a417930e375122066c45f8e8ffc46f4",
+          "tests": 2
+        },
+        {
+          "path": "engine/build/test-results/test/TEST-app.fiqhlab.engine.ValueAnswerTest.xml",
+          "sha256": "c5203e1657abf223fc3c7158a140d9f37cd0181bf36afcb7f9164e5644698fbb",
+          "tests": 4
+        }
+      ]
+    },
+    "plugins/faraid": {
+      "files": 18,
+      "tests": 206,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "details": [
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.BlockingHeirsTest.xml",
+          "sha256": "af2bfc2ebbdc308de7142cb84dad813e431f8b42e5c94abc1593227d5d7152a1",
+          "tests": 4
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.DhawuAlArhamTest.xml",
+          "sha256": "fd797929a38a23c009a392c8357082094483fca227f53db0c8b9161a7f3da2b5",
+          "tests": 18
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.DifferentialExportTest.xml",
+          "sha256": "6b31f4636e8a091cda254fb3a33e462798ee32c9da50adcfbb4ba7ae46e52470",
+          "tests": 3
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.FaraidInvariantsTest.xml",
+          "sha256": "a4c0c1c033e74fa2e7363032cab1fc583eec82d019590f87929218a046a9c7ab",
+          "tests": 12
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.FaraidMatrixMawaniTest.xml",
+          "sha256": "77c2be9c288cff80d79021d0ace0c0cc399b58a62247179e16dff46c0413facb",
+          "tests": 4
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.FaraidMatrixTest.xml",
+          "sha256": "0ca3aeef51f12fcf5abadfc1c1192a438ed2d1f29e5505d75b19b698ca8be5ac",
+          "tests": 6
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.FaraidTest.xml",
+          "sha256": "d4df15ee18a2645471a3e5f4a926b1002c232832d8cac9a1885c99baa5f168bf",
+          "tests": 31
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.GoldenSetTest.xml",
+          "sha256": "a2b60bc697b971e56c3799621659221b59f9ad1a13f1deea19806344bd24044c",
+          "tests": 4
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.HeirGroupTest.xml",
+          "sha256": "f56c37ec63b4a1fb17f09d8fd44539f56027cb1af8f467dc3bae966982abb5a5",
+          "tests": 2
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.MadhhabTest.xml",
+          "sha256": "3354116210ffd3feeb6468dc086ddd3d05bb0ab8efcc7a10b3f239eb97260071",
+          "tests": 22
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.MawaniTest.xml",
+          "sha256": "37a7a7e2c87d198efea857de1a01fa1ad7c86154bf06fb146a845a4fd87c2829",
+          "tests": 6
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.MunasakhaTest.xml",
+          "sha256": "bf81c6dff5e52a8598006db00a1ee815a5991ea95108ac071a03fa86ef63e7e8",
+          "tests": 13
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.SkillsExplainTest.xml",
+          "sha256": "1cbccb6c8b271378de850d3e1642b844f506959d765e2628992dcb00123af2bd",
+          "tests": 12
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.SolverAuditTest.xml",
+          "sha256": "655f3c5402e3198a54de7e6363ce944cb8bbd1f38e884652a4f54f9bc1e69f03",
+          "tests": 10
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.TaqdirTest.xml",
+          "sha256": "8b96d2d82ff1256cac01b9a38ed02dbe726550b52de81a55fd7a5dfc7c18fac4",
+          "tests": 29
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.TarikaTest.xml",
+          "sha256": "7c4b3adacc3b4a3b296f0be17ce5f2b98decce480924a22c71b803c8b6c8e819",
+          "tests": 11
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.UnsupportedCoverageTest.xml",
+          "sha256": "256c0986842558b2612a6efbeb78b06ba2c450c1981fa7f6a9eaf9997fdf0171",
+          "tests": 4
+        },
+        {
+          "path": "plugins/faraid/build/test-results/test/TEST-app.fiqhlab.packs.faraid.WasfParserTest.xml",
+          "sha256": "6ccfc6ad703de25836e41efde97ec13f0e23e09667e908747026a0f9178d07a1",
+          "tests": 15
+        }
+      ]
+    },
+    "plugins/zakat": {
+      "files": 11,
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "details": [
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.AnamTest.xml",
+          "sha256": "a238b94718582bb8dfa1dabcbd8de856565e4c9f496d5f5aa4af1d25a41e86cd",
+          "tests": 10
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.AthmanTest.xml",
+          "sha256": "ccae6ffc89869c4e18e57eb7137f0f36af250f2e056aa6c1dc9786c0cd25a3d8",
+          "tests": 13
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.AwjuhTest.xml",
+          "sha256": "259380bb336d94b7d33a6260cb33465b11a9d356b549b75b7d1f73875d85f303",
+          "tests": 10
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.DifferentialExportTest.xml",
+          "sha256": "1ec515dbbc86e26c0b6fe7357778c1d0bfdc9c7ce9852e9c22027c9064b704ae",
+          "tests": 1
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.EngineIsolationTest.xml",
+          "sha256": "16eea276515d1646546c9cb1384c06bcc24f7169b5f1919dadd5387e9a23142a",
+          "tests": 2
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.ExplainPluginTest.xml",
+          "sha256": "9d2d31b4ed1a42b2ad409b02d25dfcde1c57819226eb78bf7eb6c2856f8a43d7",
+          "tests": 6
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.GoldenSetTest.xml",
+          "sha256": "6055fbf700a79f0a7607f9c49072f463736e681b7edc4688f05aa6df8d38a4a0",
+          "tests": 3
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.KasrTest.xml",
+          "sha256": "22d81f85c650c674b274f86df57ac6835b41797ce07299b6a4df3f25d8aedb94",
+          "tests": 3
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.UmlatTest.xml",
+          "sha256": "0ab19c34c8f850dc4ad092ffb4f2f22e07e4fc10caa8f71b97b52ac9e9132ffa",
+          "tests": 6
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.ZakatRabtTest.xml",
+          "sha256": "307db58070af823dd2563ba6dc98af31a80c5d422ffacdbdc1f240fe5eaf2dc0",
+          "tests": 5
+        },
+        {
+          "path": "plugins/zakat/build/test-results/test/TEST-app.fiqhlab.packs.zakat.ZuruRikazFitrTest.xml",
+          "sha256": "d15bd5b6bfec3da615bd73c436f9f8029b9b9e3b115b0b3bc07fa48e297c9e0a",
+          "tests": 7
+        }
+      ]
+    }
+  },
+  "differential_log_lines": [
+    "المقارنة التفاضلية: 49874 زوجاً · اتفاق 49858 · معلَّل 16 · غيرُ معلَّل 0 · مستثنى 1196 ← qa/faraid_diff/report.md",
+    "والمناسخات: 9956 زوجاً · اتفاق 9955 · معلَّل 1 · غيرُ معلَّل 0 · مستثنى 44",
+    "وترتيبُ الحقوق: 10000 زوجاً · اتفاق 10000 · غيرُ معلَّل 0",
+    "المقارنة التفاضليّة للزكاة: 36145 زوجاً · اتفاق 36145 · معلَّل 0 · غيرُ معلَّل 0 ← qa/zakat_diff/report.md"
+  ],
+  "android_run": false,
+  "live_adjudication_run": false,
+  "log_sha256": "ae5e3a3c8c25798afbb63b45037e3028ac76ca4f7c8d7ec288c622358784a118",
+  "differential_scope": "الأربعة النهائية في قسم المقارنات، دون أي مثبتات لجنة في اختبارات المصنع."
+}

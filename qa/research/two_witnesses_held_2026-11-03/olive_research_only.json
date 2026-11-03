@@ -1,0 +1,31 @@
+{
+  "op": "new_masala",
+  "masala": "masala:zakat.b244zakat.zaytun_not_pressed_form",
+  "why": "شاهد الزيتون عند مالك ص244–245؛ لا وجه جسر مطابق ولا مسألة وصف أصلية مطابقة للقسمة.",
+  "file": "bidayat_al_mujtahid.p243zakat.jsonl",
+  "title": {
+    "ar": "صورة إخراج الزيتون الذي لا يعصر",
+    "en": "Form of payment for olives that are not pressed"
+  },
+  "question": {
+    "ar": "ما صورة إخراج زكاة الزيتون الذي لا يعصر؟",
+    "en": "In what form is zakat paid on olives that are not pressed?"
+  },
+  "answer_variable": {
+    "key": "payment_form",
+    "name": {
+      "ar": "صورة المخرج",
+      "en": "Payment form"
+    },
+    "values": {
+      "grain": {
+        "ar": "حبًا",
+        "en": "As whole olives"
+      },
+      "oil": {
+        "ar": "زيتًا",
+        "en": "As oil"
+      }
+    }
+  }
+}

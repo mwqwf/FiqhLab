@@ -1,0 +1,7 @@
+{
+  "action": "curate.new_masala",
+  "target": "masala:zakat.b244zakat.zaytun_not_pressed_form",
+  "status": "guard_rejected_before_writes",
+  "error": "masala:zakat.b244zakat.zaytun_not_pressed_form: `split_from` أو `for_khilaf` — واحدٌ منهما بالضبط",
+  "reason": "لا split_from صحيح ولا for_khilaf قائم لهذا الموضوع؛ لا تغيير للحارس أو إنشاء وجه صوري."
+}

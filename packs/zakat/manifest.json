@@ -55,7 +55,7 @@
   "claude"
  ],
  "id": "zakat",
- "khilaf_map": "e1c4bff6bc381313f699616715e9b2362cc35e88d033ef2d300d64da65211116",
+ "khilaf_map": "cd8f86771eed70989af53757a63c377e2deeeda14965dbebee55fa715e949ac9",
  "license_ok": true,
  "same_family_as_arbiter": true,
  "same_family_claims": 267,
@@ -97,6 +97,6 @@
   "R3": 6
  },
  "unformulated": 12,
- "value_question_held": 39,
+ "value_question_held": 40,
  "version": 1
 }
