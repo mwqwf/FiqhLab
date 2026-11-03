@@ -91,12 +91,10 @@ WORKERS = 4             # خيوطٌ متوازية: الانتظارُ على �
 # (‏v12 ⇐ v13 · D-283: بندٌ نصّيٌّ مقتطفُه **زوجُ حدٍّ** (‏`page2`/`excerpt2` في صفحةٍ تالية) يُعرض معه **متنُ الصفحة الثانية
 # وحاشيتُها** كما تُعرض الورقةُ الثانية في طريق الصورة — كانت الحالةُ تعرض الأولى وحدها، فقال المدقّقُ «مشتبه» في b290 وb293
 # (D-282). ولا يتغيّر عرضُ بندٍ بلا زوجِ حدٍّ حرفاً، ولا بندٍ من كتابٍ غيرِ مسجَّل.)
-TOOL = "v13"
-# ⛔ آلاتٌ سابقةٌ **تُستأنف بها ورقةُ التعداد ومراجعتُه** لأنّ الفرقَ بينها وبين `TOOL` في المجاورة وحدها: كلُّ صفٍّ يحمل
-#    مجاورتَه (‏`_leaf2`) ومعرّفَ حالته (‏`_cid` = بصمةُ التعليمة والصور)، فحكمُه مربوطٌ بما رآه المدقّقُ بعينه، والصفُّ الذي
-#    لم تتغيّر مجاورتُه يُعرض حرفاً كما عُرض. وما تغيّرت مجاورتُه لا يُمسّ إلا بـ`--refresh-neighbors` صريحاً (D-153).
-#    ⛔ وورقةُ العيّنة (‏`cycle`) خارجه: تبقى بآلتها وحدها (D-128).
-TOOL_COMPAT = ("v7", "v8", "v9", "v10", "v11", "v12")
+TOOL = "v14"
+# ⛔ v14 سياق جديد لا مجرد ورقة مجاورة: لا ترقية آلية لدفتر قديم أو لحكم unclear.
+# قارئ census_extension يستطيع التحقق من v13 بحالته القديمة ومن امتداد v14 مستقل.
+TOOL_COMPAT = ()  # v14 لا يرقّي أحكاماً تاريخية أو يعيد تفسيرها تلقائياً.
 # سببُ كلّ ترقيةٍ يُكتب في `tool_history` لورقةٍ تُستأنف (‏`_upgrade_head`)
 TOOL_WHY = {"v8": "المجاورةُ وحدها (D-153)", "v9": "المجاورةُ وحدها: الأوراقُ المكمِّلة (D-155)",
             "v10": "ورقةُ الصفحة المكرَّرة في المسح (D-156): لا يتغيّر عرضُ بندٍ كانت ورقتُه تتعيّن",
@@ -679,6 +677,9 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict], ctx: dict 
     """
     ctx = ctx or {}
     if kind == "holder":
+        # D-209: التقرير المذهبي لا يختبر وجود اسم الإمام حرفياً؛ قلب الاسم ليس مزوّرة مضمونة.
+        if row.get("attribution_basis"):
+            return False
         # ⛔⛔ D-134: العلَمُ المزوَّر **غائبٌ عن نصّ الصفحتين** (ورقةُ الموضع والمجاورةُ والورقتان حولها)، وليس قائلاً
         # لقولٍ حيٍّ في المسألة. وبلا نصٍّ معروفٍ للورقة لا يُتحقَّق الغيابُ ⇒ لا تزوير (كما لا حكمَ بلا صورة).
         text = (ctx.get("page_text") or {}).get(row.get("claim", ""))
@@ -1359,6 +1360,33 @@ def _neighbor_note(row: dict) -> str:
             "اقرأ الكلامَ متّصلاً عبر الحدّ، والدعوى منسوبةٌ إلى الصفحة الأولى وما اتّصل بها.")
 
 
+def attribution_prompt(prompt: str, row: dict) -> str:
+    """سياق v14 المستمد من السجل؛ غيابه يحفظ التعليمة التاريخية حرفاً."""
+    from .extract import MADHHAB_AR
+    basis = row.get("attribution_basis")
+    if basis is None:
+        return prompt
+    if (not isinstance(basis, dict) or basis.get("version") != 1
+            or basis.get("rule") != "D-209:a2" or basis.get("kind") != "madhhab_report"
+            or basis.get("claim_kind") not in {"corroboration", "author_report"}
+            or basis.get("madhhab") not in MADHHAB_AR or basis.get("madhhab") == "other"
+            or not isinstance(basis.get("sources"), list) or not basis["sources"]):
+        raise ValueError("سياق نسبة غير معروف؛ لا يُستنتج من بيانات الصف")
+    context = json.dumps(basis, ensure_ascii=False, sort_keys=True)
+    prompt = prompt.replace("الدعوى: ينسب الكتابُ في هذه الصفحة إلى", "دعوى التقرير المذهبي المراد فحصها، لا حكم مسبق بصحتها، على قول")
+    prompt = prompt.replace("وأن النسبةَ إلى هذا القائل بعينه،", "وأن المتن يقرر هذا الحكم للمذهب المسجّل وفق سياق النسبة أدناه،")
+    prompt = prompt.replace("اقرأ **الصورة** وحدها.", "اقرأ **الصورة** بوصفها دليل النص، مع سياق السجل المحدد أدناه فقط.")
+    prompt = prompt.replace("اقرأ **نصَّ الصفحة أدناه** وحده.", "اقرأ **نصَّ الصفحة أدناه** بوصفه دليل النص، مع سياق السجل المحدد أدناه فقط.")
+    note = ("\n\nسياق المصدر الموثق (D-209 أ2)، وليس نتيجة تدقيق: " + context
+            + "\nأساس هذه الدعوى تقرير كتاب في مذهبه أو تعاضد مذهبي، لا اقتباس تصريح باسم الإمام. "
+              "تحقق من المتن نفسه: هل العبارة تقرير للمذهب أم حكاية قول مخالف أو حاشية أو ضمير محتمل؟ "
+              "بيانات السجل لا تثبت وحدها الحكم أو القيد أو وجود المقتطف، ولا تحول الشك إلى صحيح. "
+              "لا تنسب كلام الحاشية إلى المتن، ولا تستكمل اسماً أو شرطاً بمعرفة خارجية. "
+              "إذا تعذر الجزم بالتقرير أو بالحكم والشرط فاختر unclear؛ وإذا خالفها الدليل فاختر wrong. "
+              "لا يلزم أن تكون الدعوى صحيحة لمجرد أهلية مصدرها.\n")
+    return prompt + note
+
+
 def prompt_for(row: dict, title: str, ar: dict, two: bool) -> str:
     """نصُّ التعليمة التي يراها المدقّقُ لهذا البند — **الدالّةُ الوحيدة** التي تبنيها.
 
@@ -1370,12 +1398,13 @@ def prompt_for(row: dict, title: str, ar: dict, two: bool) -> str:
     if row.get("excerpt2"):
         # زوجُ الحدّ (P-012): الجملةُ شطرُها في آخر الصفحة وتمامُها في أوّل التالية — يُعرضان معاً كما هما
         excerpt += f"» ثم في أوّل الصفحة {row.get('page2', '؟')}: «{row['excerpt2']}"
-    return PROMPT.format(title=title, page=row.get("page", "؟"), question=row.get("question", "—"),
+    prompt = PROMPT.format(title=title, page=row.get("page", "؟"), question=row.get("question", "—"),
                          neighbor=_neighbor_note(row) if two else "",
                          who=row.get("holder") or row.get("madhhab") or "—",
                          ruling=say_ruling(row, ar),
                          conditions=("، بقيد: " + conds) if conds else "",
                          excerpt=excerpt)
+    return attribution_prompt(prompt, row)
 
 
 def _ask(client: Client, row: dict, title: str, image, ar: dict) -> tuple[str, str, str]:
@@ -1693,6 +1722,7 @@ def _text_case(row: dict, titles: dict, ar: dict) -> tuple[str | None, list[byte
                                     conditions=("، بقيد: " + conds) if conds else "", excerpt=excerpt, main=main,
                                     hashiya_label=(b.get("hashiya") or {}).get("label", "الحاشية"),
                                     hashiya=hashiya or "—", more=more)
+        prompt = attribution_prompt(prompt, row)
     except (TypeError, ValueError) as e:
         return None, [], f"تعذّر بناءُ التعليمة: {type(e).__name__}: {e}"
     from .file_provider import case_id

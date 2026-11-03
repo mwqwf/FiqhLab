@@ -270,7 +270,10 @@ class CensusTest(unittest.TestCase):
         self.assertGreater(st["legacy_untrusted"], 0)
 
     # ── D-153: آلةٌ جديدةٌ في المجاورة وحدها لا تطرح أحكامَ التعداد، ولا يُمسّ إلا ما تغيّرت مجاورتُه بأمرٍ صريح ──
-    def test_a_neighbor_only_tool_change_keeps_every_verdict_and_refreshes_only_on_request(self):
+    @mock.patch.object(av, "TOOL", "v13")
+    @mock.patch.object(av, "TOOL_COMPAT", ("v7", "v8", "v9", "v10", "v11", "v12"))
+    def test_historical_v13_neighbor_only_upgrade_keeps_every_verdict(self):
+        """عقد v7→v13 التاريخي محفوظ؛ ليس ترخيصاً لترقية سياق v14."""
         p = pool(8)
         self.census(p)
         self.agent()
@@ -311,6 +314,20 @@ class CensusTest(unittest.TestCase):
             if c != p[5]["claim"]:
                 self.assertEqual(("correct", before[c]), (r["verdict"], r["_leaf2"]), f"{c} لم يُمسّ")
         self.assertEqual(0, run()["neighbor_stale"])
+
+    def test_v14_refuses_v13_upgrade_without_mutating_any_evidence(self):
+        p = pool(8)
+        with mock.patch.object(av, "TOOL", "v13"):
+            self.census(p)
+            self.agent()
+            self.census(p)
+        root = Path(self.tmp.name)
+        before = {str(f.relative_to(root)): f.read_bytes() for f in root.rglob("*") if f.is_file()}
+        self.assertTrue(self.status(p)["complete"])
+        with self.assertRaisesRegex(SystemExit, "لا تُخلط أحكامُ آلتين"):
+            self.census(p)
+        after = {str(f.relative_to(root)): f.read_bytes() for f in root.rglob("*") if f.is_file()}
+        self.assertEqual(before, after, "لا كتابة للورقة أو الحالات أو الأجوبة أو بصماتها")
 
     # ── D-156: ما تغيّر عرضُه من المدوّنة يُطرح حكمُه ويُبنى حالةً جديدة — ولا يُطرح غيرُه ──
     def test_a_claim_whose_shown_page_changed_in_the_corpus_loses_only_its_verdict(self):

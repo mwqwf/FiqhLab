@@ -25,7 +25,7 @@ import time
 from pathlib import Path
 
 from .claims import ROOT, load
-from .lint_claims import corroboration_holder
+from .lint_claims import corroboration_holder, attribution_basis
 
 THRESHOLD = 0.98   # ⛔ عتبة دقة الدلالة (ROADMAP M3): لا تُخفَّض أبداً
 MIN_SAMPLE = 30    # ⛔ أصغر عيّنة يُحتجّ بها
@@ -74,6 +74,9 @@ def items_from_corpus(pack: str, c, include_disputed: bool = False) -> list[dict
         # ⛔ قيمةُ الجواب وشطرُ زوج الحدّ الثاني (P-012 المرحلة 2) يُحملان حين يوجدان وحدهما: بندٌ بلا قيمةٍ ولا
         #    زوجٍ يبقى حرفاً كما كان، فلا تتغيّر حالتُه في التعداد ولا يُطرح حكمُه.
         extra = {"value": value} if isinstance(value, dict) else {}
+        # v14: وصف مصدر موثق، لا تزكية للنسبة ولا استبدال لحكم المدقق.
+        if basis := attribution_basis(c, claim["id"]):
+            extra["attribution_basis"] = basis
         # D-274: والجزءُ حين يحمله الموضع (مجلّدٌ ثانٍ للمصدر) — ليُعرف أيُّ نصٍّ يُعرض؛ وبلاه البندُ كما كان حرفاً
         if loc.get("vol") is not None:
             extra |= {"vol": loc["vol"]}

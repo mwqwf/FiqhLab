@@ -34,6 +34,18 @@ def _jsonl(raw: bytes) -> list[dict]:
     return rows
 
 
+def _context_comparable(actual: dict, row: dict, tool: str) -> dict:
+    """actual مشتق من المدونة لا من ورقة الأجوبة؛ الحالات القديمة لا تكتسب سياقاً بأثر رجعي."""
+    comparable = {k: v for k, v in actual.items() if k not in ("verdict", "note")}
+    if tool != "v14":
+        comparable.pop("attribution_basis", None)
+        if row.get("attribution_basis") is not None:
+            raise ValueError("حقن سياق حديث في حالة تاريخية")
+    elif row.get("attribution_basis") != comparable.get("attribution_basis"):
+        raise ValueError("سياق النسبة لا يطابق سجل المصدر الحالي")
+    return comparable
+
+
 def load_extensions(pack: str, ids: set[str], root: Path, base_path: Path,
                     head: dict, original: list[dict], corpus=None, store: Path | None = None) -> tuple[list[dict], list[dict]]:
     """لا تقبل إلا دعاوى جديدة، وتتحقق من الأجوبة الخام وهوية كل عضو في دفعاتها."""
@@ -75,8 +87,15 @@ def load_extensions(pack: str, ids: set[str], root: Path, base_path: Path,
         _, raw = _file(root, entry["sheet"])
         sheet = _jsonl(raw)
         sh, rows = sheet[0], sheet[1:]
-        if (sh.get("_audit"), sh.get("kind"), sh.get("tool"), sh.get("forgery"), sh.get("auditor")) != (
-                pack, "census", head.get("tool"), head.get("forgery"), [actor]):
+        # v14 يضيف سياق المصدر للمستقبل؛ دفتر الأصل يبقى بآلته وبصمته.
+        tool = sh.get("tool")
+        known_tools = {"v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14"}
+        if tool not in known_tools or head.get("tool") not in known_tools:
+            raise ValueError("نسخة آلة تعداد غير معروفة")
+        if tool != head.get("tool") and not (head.get("tool") == "v13" and tool == "v14"):
+            raise ValueError("نسخة آلة الجولة غير معروفة")
+        if (sh.get("_audit"), sh.get("kind"), sh.get("forgery"), sh.get("auditor")) != (
+                pack, "census", head.get("forgery"), [actor]):
             raise ValueError("هوية أو آلة الجولة لا تطابق البيان")
         # الامتداد الأول مخصص لتعداد الجلسة بعائلة حكامها نفسها، مع إفصاح إلزامي.
         if sh.get("same_family_as_arbiter") is not True:
@@ -135,7 +154,7 @@ def load_extensions(pack: str, ids: set[str], root: Path, base_path: Path,
                 if cid not in current:
                     raise ValueError("دعوى ليست في المدوّنة الحالية")
                 actual = current[cid]
-                comparable = {k: v for k, v in actual.items() if k not in ("verdict", "note")}
+                comparable = _context_comparable(actual, row, tool)
                 if row.get("_forge"):
                     kind = row["_forge"]
                     if row.get("forged_from") != cid:

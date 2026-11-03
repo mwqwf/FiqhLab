@@ -124,6 +124,58 @@ class ExtensionTest(unittest.TestCase):
         self.assertEqual(result['extensions'][0]['auditor'], 'file:gpt-session')
         self.assertEqual(self.base.read_bytes(), before)
 
+    def test_v14_context_round_on_v13_base_keeps_unclear(self):
+        before = self.base.read_bytes()
+        basis = {"version": 1, "rule": "D-209:a2", "kind": "madhhab_report",
+                 "claim_kind": "corroboration", "madhhab": "hanafi",
+                 "sources": [{"id": "src:book", "title": "كتاب", "role": ["madhhab_text"], "madhhab": "hanafi"}]}
+        self.current['claim:n']['attribution_basis'] = basis
+        self.rows[0]['attribution_basis'] = basis
+        self.rows[0]['verdict'] = 'unclear'
+        self.head['tool'] = 'v14'  # جولة جديدة فقط؛ بايتات دفتر v13 ثابتة
+        self.rebuild()
+        result = self.status()
+        self.assertFalse(result['complete'], result)
+        self.assertEqual(result['unclear'], 1)
+        self.assertFalse(result.get('extension_errors'), result)
+        self.assertEqual(before, self.base.read_bytes())
+
+    def test_injected_context_in_v13_round_is_rejected(self):
+        self.rows[0]['attribution_basis'] = {'version': 1}
+        self.rewrite_sheet()
+        self.denied()
+
+    def test_unknown_round_tool_not_accepted_as_context_upgrade(self):
+        self.head['tool'] = 'v99'
+        self.rebuild()
+        self.denied()
+
+    def test_unknown_tool_rejected_even_when_base_and_round_agree(self):
+        self.head['tool'] = 'v99'
+        self.base_rows[0]['tool'] = 'v99'
+        self.write_jsonl(self.base, self.base_rows)
+        self.rebuild()
+        self.denied()
+
+    def test_v14_context_tampering_is_semantically_rejected_after_rehash(self):
+        import copy
+        basis = {"version": 1, "rule": "D-209:a2", "kind": "madhhab_report",
+                 "claim_kind": "corroboration", "madhhab": "hanafi",
+                 "sources": [{"id": "src:book", "title": "كتاب", "role": ["madhhab_text"], "madhhab": "hanafi"}]}
+        self.current['claim:n']['attribution_basis'] = copy.deepcopy(basis)
+        self.head['tool'] = 'v14'
+        for field, value in [('role', ['comparative']), ('madhhab', 'maliki')]:
+            with self.subTest(field=field):
+                fake = copy.deepcopy(basis); fake['sources'][0][field] = value
+                self.rows[0]['attribution_basis'] = fake
+                self.rebuild()  # يعيد بصمات الورقة والحالات والأجوبة؛ ليس رفض SHA
+                self.denied()
+        self.rows[0].pop('attribution_basis')
+        self.rebuild(); self.denied()
+        self.current['claim:n'].pop('attribution_basis')
+        self.rows[0]['attribution_basis'] = basis
+        self.rebuild(); self.denied()
+
     def test_no_manifest_legacy_behavior(self):
         manifest_path('p', self.root).unlink()
         result = self.status()

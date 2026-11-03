@@ -899,6 +899,15 @@ class RealCorpusForgeryTest(unittest.TestCase):
         if not (ROOT / "claims" / "faraid").exists():
             self.skipTest("لا مدوّنة فرائض")
         items = av.audit.items("faraid")
+        from fiqhlab_factory.pack import shippable_corpus
+        from fiqhlab_factory.lint_claims import attribution_basis
+        corpus = shippable_corpus("faraid")
+        contextual = set()
+        for item in items:
+            basis = attribution_basis(corpus, item["claim"])
+            self.assertEqual(item.get("attribution_basis"), basis)
+            if basis is not None:
+                contextual.add(item["claim"])
         ctx = av._forge_ctx()
         # نصُّ المخزن لورقة كلّ بندٍ والورقتين حولها — كما يبنيه `sample` (D-134)
         leaves = av._leaves()
@@ -914,6 +923,10 @@ class RealCorpusForgeryTest(unittest.TestCase):
         for i, r in enumerate(items):
             for kind in ("condition", "hukm", "holder"):
                 row = json.loads(json.dumps(r))
+                if kind == "holder" and r["claim"] in contextual:
+                    self.assertFalse(av.forge(row, kind, random.Random(i), items, ctx))
+                    self.assertEqual(row, r, "D209: لا مزوّرة اسم ولا تعديل صف للتقرير المذهبي")
+                    continue
                 if not av.forge(row, kind, random.Random(i), items, ctx):
                     continue
                 if kind == "condition":
@@ -946,7 +959,9 @@ class RealCorpusForgeryTest(unittest.TestCase):
         # ⛔ D-134 قصر مزوّرةَ الحكم على السؤال الثنائيّ والرموز البيّنة الجواب وبلا تصادمٍ مع قولٍ حيّ (كانت > 500)
         self.assertGreater(hukm, 200)
         # نسبةً لا عدداً: المجتمعُ صار ما يُشحن وحده (D-139: 573 ⇐ 438)، و«أكثرُ البنود» نسبةٌ لا رقمٌ مطلق
-        self.assertGreater(holder, 0.85 * len(items), "علَمٌ غائبٌ متاحٌ لأكثر البنود")
+        eligible = len(items) - len(contextual)
+        self.assertGreater(eligible, 0, "لا تُفرغ عينة مزوّرات الأسماء")
+        self.assertGreater(holder, 0.85 * eligible, "علَمٌ غائبٌ متاحٌ لأكثر البنود المؤهلة لتزوير الاسم")
 
 
 if __name__ == "__main__":

@@ -222,6 +222,32 @@ def taqrir_attested(c: Corpus, q: dict, loci: list[dict]) -> bool:
     ⛔ وفي كتاب مقارنة («المغني»، «البداية») أو كتابِ مذهبٍ آخر لا يُثبت: جزمُ مؤلّف المقارنة ترجيحٌ لا تقريرُ مذهب (D-202 §٣)."""
     from .extract import taqrir_madhhab
     return bool(loci) and all(taqrir_madhhab(_source(c, L.get("source_id"))) == q.get("madhhab") for L in loci)
+
+
+def attribution_basis(c: Corpus, claim_id: str) -> dict | None:
+    """سياق D-209 من السجل الحالي، لا حكم بصحة الدعوى ولا بيانات يحقنها صف التدقيق."""
+    from .extract import is_taqrir_holder
+    from .trust import _is_corroboration
+    k = c.entities.get(claim_id, {})
+    q = c.entities.get(k.get("subject_ref"), {})
+    if (c.types.get(claim_id) != "Claim" or k.get("kind") != "attribution"
+            or q.get("madhhab") in (None, "", "other")
+            or not (_is_corroboration(k) or is_taqrir_holder(q.get("holder")))):
+        return None
+    ids = k.get("locus_ids") or []
+    if not ids or any(c.types.get(i) != "Locus" for i in ids):
+        return None
+    loci = [c.entities[i] for i in ids]
+    if not taqrir_attested(c, q, loci):
+        return None
+    sources = []
+    for sid in sorted({L["source_id"] for L in loci}):
+        s = _source(c, sid)
+        sources.append({"id": sid, "title": s.get("title", ""),
+                        "role": sorted(s.get("role") or []), "madhhab": s.get("madhhab")})
+    return {"version": 1, "rule": "D-209:a2", "kind": "madhhab_report",
+            "claim_kind": "corroboration" if _is_corroboration(k) else "author_report",
+            "madhhab": q["madhhab"], "sources": sources}
 # قيودٌ تُنزع من طرف الجزء: ما بعدها ليس قائلاً
 # D-209: وصيغةُ الترضّي والترحّم في ذيل الاسم وما بعدها («عمر بن الخطاب رضي الله عنه أولاً» — الباجوري ص121) ليست من العلَم
 QUAL_TAIL = re.compile(r"\s+(?:(?:في|فى|قبل|بعد)\s.*|(?:رضي|رحمه|رحمهم|رحمهما)\s+الله(?:\s.*)?)$")
@@ -596,7 +622,7 @@ def holders(c: Corpus, store: dict, pack: str | None = None) -> list[dict]:
             continue
         # D-209: ودعوى التعاضد في كتابٍ **في مذهب القول نفسه** تشهد بالمذهب والحكم لا بلفظ القائل (‏`corroborate` يطلب
         # صاحبَه نفسَه في `other` وحده): «أبو حنيفة وأصحابه» من المغني يعضده التبيينُ بـ«وبه أخذ أصحابنا» (جسرُ D-217)
-        if _is_corroboration(k) and q.get("madhhab") not in (None, "", "other") and taqrir_attested(c, q, loci):
+        if attribution_basis(c, k["id"]) is not None:
             continue
         who = corroboration_holder(k, q)    # P-013: دعوى التعاضد بالقائل المشترك يُثبَت فيها ذاك وحده
         names = split_holder(who)
