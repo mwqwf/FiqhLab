@@ -247,10 +247,19 @@ class SuppSourceImageTest(unittest.TestCase):
         need = av.leaves_needed("faraid", pool=[r], leaves=self.leaves)
         self.assertEqual([125], [x["leaf"] for x in need], "المكمِّلةُ مودَعةٌ لا تُجلب؛ والمجاورةُ من المسح")
 
-    def test_tool_is_raised_and_the_previous_resumes(self):
-        self.assertEqual("v13", av.TOOL)
-        self.assertIn("v11", av.TOOL_COMPAT)
-        self.assertIn("v12", av.TOOL_COMPAT)
+    def test_v14_does_not_automatically_reinterpret_previous_census_versions(self):
+        self.assertEqual("v14", av.TOOL)
+        self.assertEqual((), av.TOOL_COMPAT)
+        for version in ("v11", "v12", "v13", "v14", "v99"):
+            head = {"tool": version, "forgery": av.FORGERY, "auditor": av.AUDITOR}
+            before = json.dumps(head, sort_keys=True)
+            with self.subTest(version=version):
+                self.assertEqual(version == "v14", av._census_machine(head))
+                self.assertEqual(before, json.dumps(head, sort_keys=True))
+        # التوافق القديم يظل موثقًا كحد تاريخي، لا مسارًا حاليًا لإعادة تفسير أحكامه.
+        with mock.patch.object(av, "TOOL", "v13"), mock.patch.object(av, "TOOL_COMPAT", ("v11", "v12")):
+            for version in ("v11", "v12", "v13"):
+                self.assertTrue(av._census_machine({"tool": version, "forgery": av.FORGERY, "auditor": av.AUDITOR}))
 
 
 class SuppRecheckTest(unittest.TestCase):

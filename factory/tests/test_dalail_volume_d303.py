@@ -4,6 +4,7 @@
 الضمانات: (١) الصفوفُ مسجّلةٌ تستوفي الشروط بترقيمٍ `dalail` مقيسٍ في ملفّ D-303 بالإزاحة نفسها، (٢) الفجوةُ معلنة،
 (٣) الوسيطُ النصّيّ يُختار بالجزء والباب، (٤) صفحاتُ كلّ باب في المخزن كاملةٌ بشاهد دلائل بلا ورقة مسح. بلا شبكة.
 """
+import copy
 import json
 import unittest
 from pathlib import Path
@@ -54,14 +55,37 @@ class DalailVolumeD303Test(unittest.TestCase):
         self.assertEqual("tabyin-iqrar-j5", (ds.medium("src:tabyin-al-haqaiq", 5, 28) or {}).get("key"))
         self.assertIsNone(ds.medium("src:tabyin-al-haqaiq", 3, 25))
 
+    def assert_chapter_without_scan_leaf(self, segs, vol, pages):
+        chapter = [s for s in segs if s.get("vol") == vol and s["page"] in pages]
+        self.assertEqual(list(pages), sorted({s["page"] for s in chapter}))
+        self.assertTrue(all("leaf" not in s for s in chapter), "أبواب D303 بلا ورقة مسح موثقة")
+
     def test_chapters_are_in_store(self):
         from fiqhlab_factory.trust import load_store
         segs = [s for s in load_store("src:tabyin-al-haqaiq") if s.get("origin") == "author" and s.get("dalail")]
         for k, (vol, pages) in PAGES.items():
-            mine = sorted({s["page"] for s in segs if s.get("vol") == vol and s["page"] in pages})
             with self.subTest(k=k):
-                self.assertEqual(list(pages), mine)
-        self.assertTrue(all("leaf" not in s for s in segs), "لا ورقةَ مسح: لا يدخل `_leaves`")
+                self.assert_chapter_without_scan_leaf(segs, vol, pages)
+
+    def test_unverified_leaf_inside_a_d303_chapter_is_still_rejected(self):
+        from fiqhlab_factory.trust import load_store
+        segs = copy.deepcopy(load_store("src:tabyin-al-haqaiq"))
+        row = next(s for s in segs if s.get("vol") == 3 and s.get("page") == 13
+                   and s.get("origin") == "author" and s.get("dalail"))
+        row["leaf"] = 999
+        # لا نرشّح الصف المخالف خارج الفحص: الحارس التاريخي داخل نطاقه باقٍ.
+        with self.assertRaises(AssertionError):
+            self.assert_chapter_without_scan_leaf(segs, 3, PAGES["tabyin-lian-j3"][1])
+
+    def test_reviewed_j1_page277_binding_keeps_both_origins(self):
+        from fiqhlab_factory.trust import load_store
+        # الربط المصوّر المنشور مستقل عن أبواب D303؛ لا سماح عام بإضافة leaf.
+        page = [s for s in load_store("src:tabyin-al-haqaiq")
+                if s.get("vol") == 1 and s.get("page") == 277]
+        self.assertEqual(2, len(page))
+        self.assertEqual({"author", "other_work"}, {s.get("origin") for s in page})
+        self.assertTrue(all(s.get("dalail") for s in page))
+        self.assertTrue(all(s.get("archive") == "thkd1" and s.get("leaf") == 280 for s in page))
 
 
 if __name__ == "__main__":
