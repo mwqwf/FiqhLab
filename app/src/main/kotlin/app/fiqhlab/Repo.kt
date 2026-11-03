@@ -176,6 +176,16 @@ class Prefs(ctx: Context) {
 
     /** حالةٌ محفوظةٌ فاسدة تُقرأ فارغةً ولا تُسقط الإقلاع (المحرك: `LearnerCodec.decodeOrEmpty`). */
     fun learner(): MutableMap<String, LearnerState> = LearnerCodec.decodeOrEmpty(p.getString("learner", "{}"))
+    /** مراقبة القراءة فقط؛ الإشعار الأول بعد التسجيل يغلق فجوة قراءة اللقطة. */
+    internal fun observeLearner(onChange: (Map<String, LearnerState>) -> Unit): AutoCloseable {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "learner" || key == null) onChange(learner())
+        }
+        p.registerOnSharedPreferenceChangeListener(listener)
+        onChange(learner())
+        return AutoCloseable { p.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     fun saveLearner(m: Map<String, LearnerState>) = p.edit().putString("learner", encode(m)).apply()
 
     fun reports(): List<String> = (Json.parse(p.getString("reports", "[]")!!) as List<*>).map { it.toString() }

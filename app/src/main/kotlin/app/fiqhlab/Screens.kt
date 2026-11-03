@@ -759,53 +759,6 @@ private fun Explanation(title: String, text: Entity) {
     }
 }
 
-// ── خريطة المستوى (M6.4): المستوى الأول مجاني، والتفصيل في Pro ──
-@Composable
-fun LevelMap(data: Loaded, ui: UiState, go: (Screen) -> Unit) {
-    val states = remember { ui.prefs.learner() }
-    Column(Modifier.padding(Spacing.screen).verticalScroll(rememberScrollState())) {
-        // كلُّ بابٍ بطاقةٌ فيها اسمُه ونسبةُ إتقانه وشريطُ تقدّم (نمط بطاقات «منبر»)
-        data.babs.forEach { bab ->
-            val masail = data.masailOf(bab.str("id")).map { it.str("id") }.toSet()
-            val mine = states.values.filter { s -> masail.any { s.skill.endsWith("@$it") } }
-            val mastery = if (mine.isEmpty()) 0.0 else mine.map { it.mastery }.average()
-            Card(Modifier.fillMaxWidth().padding(bottom = Spacing.m), shape = Radius.m,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-                Column(Modifier.padding(Spacing.l)) {
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(data.texts.label(bab.str("id"), ui.lang), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                        Text(digits(stringResource(R.string.percent, (mastery * 100).toInt()), ui.lang), style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary)
-                    }
-                    LinearProgressIndicator(progress = { mastery.toFloat() },
-                        modifier = Modifier.fillMaxWidth().padding(top = Spacing.s).height(6.dp))
-                }
-            }
-        }
-        GroupTitle(stringResource(R.string.detailed_map))
-        // الخطةُ من حالة الواجهة لا من التفضيلات: الشراءُ يفتح الخريطة فوراً بلا إعادة تشغيل (M7.1)
-        if (!Capabilities.allows(ui.plan, Feature.LEVEL_MAP_DETAILED)) {
-            Text(stringResource(R.string.pro_only))
-        } else {
-            // ⛔ لا معرّفاتٍ لاتينيةً خاماً في وجه القارئ (INV-11): كان يُعرض
-            // `skill:hukm_on_matn@masala:faraid.b114…· err:mixed_scopes×1`.
-            // يُعرض بدلَها: اسمُ المسألة — نوعُ المهارة · النسبة · أسماءُ الأخطاء.
-            states.values.sortedBy { it.mastery }.forEach { s ->
-                val (kind, masala) = skillParts(s.skill)
-                // مسألةٌ من حزمةٍ غير محمّلة: يُقال ذلك صراحةً ولا يُعرض معرّفُها الخام
-                val title = data.texts.label(masala, ui.lang).takeIf { it != masala }
-                    ?: stringResource(R.string.unloaded_item)
-                // العددُ بعد الاسم معزولاً كي لا ينقلب «×1» في العربية، والنسبةُ بأرقام لغة الواجهة
-                val errs = s.errors.entries
-                    .map { (k, n) -> codeText("err", k.removePrefix("err:")) to n }
-                    .joinToString(" · ") { (name, n) -> name + " " + bidi(digits("×$n", ui.lang)) }
-                ListRow(title, codeText("kind", kind) + (if (errs.isNotEmpty()) " · $errs" else ""),
-                    trailing = digits(stringResource(R.string.percent, (s.mastery * 100).toInt()), ui.lang))
-            }
-        }
-    }
-}
-
 // ── الإعدادات (M6.7): الأساسيُّ ظاهر، وما لا يحتاجه أكثرُ الناس مطويٌّ تحت «خيارات متقدّمة» ──
 @Composable
 fun SettingsTab(data: Loaded, ui: UiState, advancedOpen: Boolean = false, go: (Screen) -> Unit) {

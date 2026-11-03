@@ -99,7 +99,11 @@ class ScreenshotTest {
         }
     }
 
-    @Test fun levelMap() = both("level_map") { d, u -> LevelMap(d, u) {} }
+    @Test fun levelMap() = both("level_map") { d, u ->
+        val ready = remember(d, u.allowedLens) { prepareLevelMap(LabContent("shot", d.graph, d.ev),
+            LevelMapInput(u.plan, u.allowedLens, today(), u.prefs.learner())) }
+        LevelMapReadyContent(d, u, ready.view, ready.lens)
+    }
 
     @Test fun settings() = both("settings") { d, u -> SettingsTab(d, u) {} }
 

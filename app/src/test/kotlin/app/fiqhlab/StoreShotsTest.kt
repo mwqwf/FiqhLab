@@ -2,6 +2,8 @@ package app.fiqhlab
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +14,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import kotlin.math.roundToInt
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -247,7 +255,13 @@ class StoreShotsTest {
             val ids = d.masailOf(bab).map { it["id"] as String }.toSet()
             val mine = states.filter { st -> ids.any { st.skill.endsWith("@$it") } }
             assertTrue("باب بلا مهارات في العينة: $bab", mine.isNotEmpty())
-            assertEquals("نسبة الخريطة لا تطابق الإجابات: $bab", mastery, mine.map { it.mastery }.average(), 0.000001)
+            assertEquals("سجل العينة لا يطابق الإجابات: $bab", mastery, mine.map { it.mastery }.average(), 0.000001)
+        }
+        val view = prepareLevelMap(LabContent("map-fixture", d.graph, d.ev),
+            LevelMapInput(u.plan, u.allowedLens, today(), u.prefs.learner())).view
+        for ((bab, oldAverage) in expected) {
+            val measured = view.babs.single { it.id == bab }
+            assertTrue("المهارات غير المجربة غابت من مقام الباب: $bab", measured.mastery > 0.0 && measured.mastery < oldAverage)
         }
         println("حالات خريطة العينة: " + states.joinToString { "${it.skill}:${it.mastery}:${it.errors}" })
     }
@@ -286,6 +300,41 @@ class StoreShotsTest {
     @Test
     fun sixEnglishStoreShotsFromTheShippedPack() = sixShots("en")
 
+    /** ينتظر الاختبار القياس ثم التمرير ثم الرسم؛ لا يراهن على توقيت callback أثناء الالتقاط. */
+    @OptIn(ExperimentalTestApi::class)
+    private fun levelMapShot(lang: String): File {
+        val f = File(dir(lang), "04-level-map.png")
+        runComposeUiTest {
+            lateinit var scroll: ScrollState
+            var headingY: Int? = null
+            setContent {
+                Screen(lang, pro = true, madhhab = null) { d, u ->
+                    val ready = remember(d, u.allowedLens) {
+                        practised(d, u)
+                        prepareLevelMap(LabContent("store-shot", d.graph, d.ev),
+                            LevelMapInput(u.plan, u.allowedLens, today(), u.prefs.learner()))
+                    }
+                    scroll = rememberScrollState()
+                    LevelMapReadyContent(d, u, ready.view, ready.lens, scroll,
+                        Modifier.testTag("store_map_details").onGloballyPositioned { position ->
+                            headingY = position.positionInParent().y.roundToInt()
+                        })
+                }
+            }
+            waitUntil(timeoutMillis = 20_000) { headingY != null && scroll.maxValue in 1 until Int.MAX_VALUE }
+            runOnIdle {
+                val target = headingY!!.coerceIn(0, scroll.maxValue)
+                assertTrue("عنوان التفاصيل لم يحتج تمريرًا", target > 0)
+                scroll.dispatchRawDelta((target - scroll.value).toFloat())
+                assertEquals("لم يبلغ التمرير عنوان التفاصيل", target, scroll.value)
+            }
+            waitForIdle()
+            onNodeWithTag("store_map_details").assertIsDisplayed()
+            onRoot().captureRoboImage(f.path)
+        }
+        return f.also(::opaque)
+    }
+
     private fun sixShots(lang: String) {
         val files = listOf(
             shot(lang, 1, "reference") { d, u -> ReferenceTab(d, u) {} },
@@ -297,7 +346,7 @@ class StoreShotsTest {
             shot(lang, 3, "lab", madhhab = "hanafi") { d, u ->
                 LabReadyScreen(d, u, fixedLabSession(d, u), {}, {})
             },
-            shot(lang, 4, "level-map", pro = true) { d, u -> practised(d, u); LevelMap(d, u) {} },
+            levelMapShot(lang),
             shot(lang, 5, "settings") { d, u -> SettingsTab(d, u) {} },
             shot(lang, 6, "onboarding") { d, u -> Onboarding(d, u) },
         )
