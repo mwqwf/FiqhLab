@@ -1,5 +1,6 @@
 package app.fiqhlab
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -135,21 +136,28 @@ fun LabScreen(
     }
     // Loaded and Prefs have identity equality; replacing either invalidates all old callbacks.
     key(data, ui, ui.prefs, ui.plan, ui.allowedLens, ui.madhhab, ui.learnerRevision, masalaId, targeted, seed, day) {
+        val revision = remember { ui.learnerRevision }
+        val selectedPack = remember { ui.prefs.pack }
         val scope = rememberCoroutineScope()
         val adapter = remember { LabSessionAdapter(scope) }
         val state by adapter.state.collectAsState()
         val input = remember { LabSessionInput(stableSeed, ui.plan, ui.allowedLens, ui.madhhab,
             masalaId, targeted, ui.prefs.doneToday(day), day, learner = ui.prefs.learner()) }
         DisposableEffect(adapter) { onDispose { adapter.close() } }
+        // رجوع النظام يبطل اختيار المحتوى فورًا، قبل إطار التخلص من الشاشة.
+        BackHandler(state is LabPreparation.Empty) { adapter.cancel(); back() }
         LaunchedEffect(adapter) { adapter.load(LabContent("loaded", data.graph, data.ev), input) }
         when (val value = state) {
             is LabPreparation.Ready -> LabReadyScreen(data, ui, value.session.exercises, go,
                 { adapter.cancel(); back() }, preparedDay = day)
             else -> Page(stringResource(R.string.tab_lab), { adapter.cancel(); back() }) { pad ->
-                Column(Modifier.padding(pad).padding(Spacing.screen)) {
+                Column(Modifier.padding(pad).padding(Spacing.screen).verticalScroll(rememberScrollState())) {
                     when (value) {
-                        is LabPreparation.Empty -> EmptyState(stringResource(if (value.reason == LabEmptyReason.QUOTA)
-                            R.string.quota_reached else R.string.no_exercises))
+                        is LabPreparation.Empty -> LabEmptyContent(data, value.reason, isCurrent = {
+                            adapter.state.value is LabPreparation.Empty && ui.plan == input.plan &&
+                                ui.allowedLens == input.lens && ui.madhhab == input.madhhab &&
+                                ui.learnerRevision == revision && today() == input.today && ui.prefs.pack == selectedPack
+                        }) { adapter.close() }
                         is LabPreparation.Failed -> {
                             Text(stringResource(if (value.reason == LabFailure.TARGETED_REQUIRES_PRO) R.string.pro_only else R.string.pro_notice_error))
                             if (value.reason == LabFailure.TARGETED_REQUIRES_PRO) TextButton({ go(Screen.Pro) }) { Text(stringResource(R.string.pro_only)) }
@@ -190,7 +198,8 @@ internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, 
                 return@Column
             }
             ex == null -> {
-                EmptyState(stringResource(if (session.isEmpty()) R.string.no_exercises else R.string.session_done))
+                if (session.isEmpty()) LabEmptyContent(data, LabEmptyReason.NO_VERIFIED_EXERCISES) { current.close() }
+                else EmptyState(stringResource(R.string.session_done))
                 return@Column
             }
             !allowed && grade == null -> {

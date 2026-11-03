@@ -121,6 +121,10 @@
     <string name="start_session">ابدأ جلسة</string>
     <string name="practice_mistakes">تمرّن على خطئك</string>
     <string name="no_exercises">لا تمارين متاحة هنا بعد</string>
+    <string name="lab_dev_empty">هذه حزمة أمثلة تجريبية، ولا تتأهل أسئلتها للتصحيح. التدريب يتطلب أقوالًا موثقة بدرجة R2 أو أعلى.</string>
+    <string name="lab_open_real_content">افتح المحتوى الحقيقي</string>
+    <string name="lab_open_real_content_hint">يستبدل أمثلة التطوير بالحزم الحقيقية في التطبيق كله، ويخفي الحاسبات التجريبية. يُعاد فتح التطبيق مع حفظ تقدمك وإعداداتك.</string>
+    <string name="lab_open_real_content_failed">تعذر فتح المحتوى الحقيقي. لم يتغير اختيار الحزمة؛ يمكنك المحاولة مرة أخرى.</string>
     <string name="session_done">أحسنت، انتهت الجلسة</string>
     <string name="quota_reached">بلغت حدّ تمارين اليوم المجانية</string>
     <string name="check">تحقّق</string>

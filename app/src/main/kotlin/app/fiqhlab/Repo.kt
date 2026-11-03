@@ -64,10 +64,12 @@ object Packs {
     fun shipped(all: List<String>): List<String> =
         all.filter { it != PackChoice.DEV && !it.endsWith("_preview") }.sorted()
 
-    fun loadBundled(ctx: Context): Loaded {
+    fun loadBundled(ctx: Context): Loaded = loadBundled(ctx, available(ctx), Prefs(ctx).pack)
+
+    /** نفس مسار التحقق والدمج، مع اختيار صريح لا يُحفظ قبل نجاح التحميل. */
+    internal fun loadBundled(ctx: Context, all: List<String>, selected: String): Loaded {
         // ⛔ لا رجوعَ إلى `dev` بلا شرط: الإصدار لا يحملها (PackChoice في المحرك)
-        val all = available(ctx)
-        val chosen = PackChoice.choose(Prefs(ctx).pack, all) ?: "dev"
+        val chosen = PackChoice.choose(selected, all) ?: "dev"
         // D-177: في الإصدار تُفتح **كلُّ** الحزم الحقيقيّة المضمّنة رسماً واحداً (الفرائض والطهارة والصلاة…)؛
         // وحزمةُ التطوير والمعاينات تُفتح وحدها كما كانت (مختارةً أو افتراضاً)
         val ids = if (chosen == PackChoice.DEV || chosen.endsWith("_preview")) listOf(chosen) else shipped(all)

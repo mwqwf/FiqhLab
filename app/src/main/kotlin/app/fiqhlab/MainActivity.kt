@@ -27,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,7 +49,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-class MainActivity : ComponentActivity() {
+/** أسماء الأصول المكتشفة في الجذر، يعاد استعمالها دون تغيير معيار قبول الحزمة. */
+internal val LocalBundledPackNames = staticCompositionLocalOf<List<String>?> { null }
+
+open class MainActivity : ComponentActivity() {
+    /** حد قراءة صغير لاختبار مسار النشاط مع قيد سرد الأصول في Robolectric. */
+    protected open fun bundledPackNames(ctx: Context): List<String> = Packs.available(ctx)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = Prefs(this)
@@ -61,8 +68,14 @@ class MainActivity : ComponentActivity() {
             // وحزمةُ dev وحدها (98 ك.ب) تأخذ نحو 90 م.ث باردةً على JVM المكتب — أضعافَ إطارٍ واحد، وحزمةُ
             // الفرائض أكبر بكثير (تدقيق Play 2026-09-30، الملاحظة 45). وبلا شبكة كما كان (INV-07).
             var loaded by remember { mutableStateOf<Result<Loaded>?>(null) }
+            var names by remember { mutableStateOf<List<String>?>(null) }
             LaunchedEffect(Unit) {
-                loaded = withContext(Dispatchers.Default) { runCatching { Packs.loadBundled(app) } }
+                val result = withContext(Dispatchers.Default) { runCatching {
+                    val all = bundledPackNames(app)
+                    all to Packs.loadBundled(app, all, prefs.pack)
+                } }
+                names = result.getOrNull()?.first
+                loaded = result.map { it.second }
             }
             FiqhTheme {
                 Surface(Modifier.fillMaxSize()) {
@@ -70,7 +83,7 @@ class MainActivity : ComponentActivity() {
                         // حالةُ تحميلٍ خفيفة: مؤشّرٌ وحده بلا نصّ
                         null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         else -> r.fold(
-                            onSuccess = { FiqhApp(it, prefs) },
+                            onSuccess = { CompositionLocalProvider(LocalBundledPackNames provides names) { FiqhApp(it, prefs) } },
                             // ⛔ لا رسالة استثناءٍ خام للمستخدم (INV-11): النصّ مفتاحٌ بلغتيه
                             onFailure = {
                                 Text(stringResource(R.string.pack_load_error),

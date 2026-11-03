@@ -87,6 +87,18 @@ class ScreenshotTest {
     // ⛔ ببذرةٍ ثابتة: جلسةُ المختبر تُبنى بعشوائيّةٍ، ولقطةٌ متقلّبةٌ حارسٌ كاذب
     @Test fun lab() = both("lab") { d, u -> LabReadyScreen(d, u, buildSession(d, u, null, false, 7), {}, {}) }
 
+    /** عارض الفراغ الإنتاجي مع خيار المحتوى الحقيقي، دون اختراع تمرين للّقطة. */
+    @Test fun labRecoveryAvailable() = both("lab_recovery_available") { _, _ ->
+        val ctx = LocalContext.current
+        val ids = listOf("dev", "faraid", "hajj", "salah", "sawm", "zakat")
+        val recovery = remember { LabContentRecovery(ids, { id -> Packs.loadBundled(ctx, ids, id) }, {}) }
+        Page(ctx.getString(R.string.tab_lab), {}) { pad ->
+            Column(Modifier.padding(pad).padding(Spacing.screen)) {
+                LabEmptyMessage(true, LabEmptyReason.NO_VERIFIED_EXERCISES, recovery)
+            }
+        }
+    }
+
     @Test fun levelMap() = both("level_map") { d, u -> LevelMap(d, u) {} }
 
     @Test fun settings() = both("settings") { d, u -> SettingsTab(d, u) {} }

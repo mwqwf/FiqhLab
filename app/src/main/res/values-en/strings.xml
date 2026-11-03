@@ -121,6 +121,10 @@
     <string name="start_session">Start a session</string>
     <string name="practice_mistakes">Practise your mistakes</string>
     <string name="no_exercises">No exercises available here yet</string>
+    <string name="lab_dev_empty">This is a development sample pack. Its questions do not qualify for grading. Training requires verified opinions rated R2 or higher.</string>
+    <string name="lab_open_real_content">Open real content</string>
+    <string name="lab_open_real_content_hint">Replace development samples with the bundled real content across the app. Experimental calculators will be hidden. The app will reopen, keeping your progress and settings.</string>
+    <string name="lab_open_real_content_failed">Real content could not be opened. Your pack selection has not changed. You can try again.</string>
     <string name="session_done">Well done, session complete</string>
     <string name="quota_reached">You reached today’s free exercise limit</string>
     <string name="check">Check</string>
