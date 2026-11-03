@@ -250,7 +250,7 @@ class ValueForgery(unittest.TestCase):
         self.assertIsNone(adj._forge(dict(case, value_ref=None, value=""), "value", random.Random(1), [], self.VALUES))
         self.assertIsNone(adj._forge(case, "hukm", random.Random(1), [], self.VALUES), "رمزٌ سالبٌ مع قيمة يفضح نفسه")
 
-    def test_visual_audit_shows_the_value_and_can_swap_it(self):
+    def test_visual_audit_shows_the_value_but_cannot_forge_it(self):
         ar = {"hukm": {"WAJIB": "واجب"}, "var": {}, "val": {("var:v", k): w for k, w in self.VALUES["var:v"]}}
         row = {"claim": "c", "qawl": "q", "masala": "m", "statement": "شريك: WAJIB", "holder": "شريك",
                "question": "ما مقدار ما يوقف للحمل؟", "value": {"var": "var:v", "value": "four"}, "excerpt": "e"}
@@ -259,8 +259,8 @@ class ValueForgery(unittest.TestCase):
         self.assertEqual("أن الحكم: واجب", av.say_ruling(plain, ar), "بندٌ بلا قيمةٍ لا يتغيّر سطرُه")
         ctx = {"vars": {"var:v": {"type": "enum", "values": ["two", "four", "one"]}}}
         pool = [row, dict(row, qawl="q2", holder="أحمد", value={"var": "var:v", "value": "two"})]
-        self.assertTrue(av.forge(row, "value", random.Random(1), pool, ctx))
-        self.assertNotIn(row["value"]["value"], ("four",))
+        self.assertFalse(av.forge(row, "value", random.Random(1), pool, ctx))
+        self.assertEqual("four", row["value"]["value"])
         self.assertFalse(av.forge(dict(plain), "value", random.Random(1), pool, ctx))
 
     def test_visual_prompt_shows_both_halves_of_a_pair(self):

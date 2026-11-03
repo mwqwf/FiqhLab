@@ -344,13 +344,13 @@ FAKE_HOLDERS: dict[str, tuple[str, ...]] = {
 POSITIVE = ("THABIT", "JAIZ", "WAJIB", "SAHIH", "SHART", "SABAB", "MANDUB", "MUBAH")
 NEGATIVE = ("MUNTAFI", "LA_YAJUZ", "HARAM", "BATIL", "FASID", "MANI", "MAKRUH")
 HUKMS = POSITIVE + NEGATIVE
-FORGE_KINDS = ("holder", "hukm", "condition", "excerpt", "value")
-# (‏`value`، P-012 المرحلة 2: قيمةٌ مبدَّلة — لا يحتملها إلا بندٌ له قيمةُ جواب، فلا تتغيّر مزوّراتُ غيره. ونسخةُ
-#  التزوير لا تُرفع: أنواعُها الأربعةُ القديمة كما هي حرفاً، والجديدُ لا يمسّ بنداً بلا قيمة.)
+FORGE_KINDS = ("holder", "hukm", "condition", "excerpt")
+# D-314: اختلاف مفتاح القيمة لا يثبت تنافي المعنى؛ النوع معطل بلا بديل تخميني.
 # ⛔ نسخةُ التزوير: تُكتب في ترويسة الورقة، وورقةٌ زُوّرت بنسخةٍ أخرى **لا تُستأنف** بل تُسحب غيرُها
-# (فمزوّراتُها معطوبةٌ في ذاتها، ومحوُ أحكامها لا يصلحها). 1 = حذفُ القيد وحكمٌ بلا قطبيّة (faraid.v1)،
+# اختلاف النسخة لا يعيد تصنيف أحكام التاريخ؛ المحو أو تعديل الرأس ليس انتقالاً. 1 = حذفُ القيد وحكمٌ بلا قطبيّة (faraid.v1)،
 # 2 = قلبُ القيد وحكمٌ معاكسُ القطبيّة (D-128).
-FORGERY = 3
+FORGERY = 4
+# 4 = D-314: تعطيل value وعزل هوية الحالات الجديدة، بلا إعادة اعتماد معايرة قديمة.
 # 3 = D-134: مزوّرةُ القائل علَمٌ غائبٌ عن نصّ الصفحتين، ومزوّرةُ الحكم جوابٌ مقابلٌ في سؤالٍ ثنائيٍّ فقط، لا يطابق
 #     قولاً حيّاً آخر في المسألة بالقائل أو المذهب، ولا تُزوَّر دعوى قائلٍ له روايتان/وجهان/قولان.
 
@@ -675,6 +675,8 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict], ctx: dict 
     وهو الذي يكشف أخطرَ عطبٍ: مقتطفٌ من صفحةٍ أخرى.
     ⛔⛔ **وكلُّ مزوّرةٍ تناقض أصلَها في المعنى (D-128)** — وإلا كان «مرورُها» عطبَ المسطرة لا المدقّق.
     """
+    if kind == "value":
+        return False
     ctx = ctx or {}
     if kind == "holder":
         # D-209: التقرير المذهبي لا يختبر وجود اسم الإمام حرفياً؛ قلب الاسم ليس مزوّرة مضمونة.
@@ -749,28 +751,16 @@ def forge(row: dict, kind: str, rnd: random.Random, pool: list[dict], ctx: dict 
         row.pop("excerpt2", None)   # شطرُ زوج الحدّ الثاني يتبع الأوّل: المقتطفُ كلُّه من غير هذه الصفحة
         row.pop("page2", None)
         return True
-    if kind == "value":
-        # ⛔ قيمةٌ أخرى من قيم المتغيّر نفسِه — لا يقولها في المسألة قولٌ حيٌّ آخر لهذا القائل أو مذهبه
-        v = row.get("value")
-        if not isinstance(v, dict):
-            return False
-        vals = ((ctx.get("vars") or {}).get(v.get("var")) or {}).get("values") or []
-        mine = _name_tokens(row.get("holder") or "")
-        taken = {(p.get("value") or {}).get("value") for p in pool if p.get("masala") == row.get("masala")
-                 and p.get("qawl") != row.get("qawl") and isinstance(p.get("value"), dict)
-                 and (mine & _name_tokens(p.get("holder") or "")
-                      or (row.get("madhhab") not in ("", "other") and p.get("madhhab") == row.get("madhhab")))}
-        alt = [x for x in vals if x != v.get("value") and x not in taken]
-        if not alt:
-            return False
-        row["value"] = {"var": v["var"], "value": rnd.choice(alt)}
-        return True
     raise ValueError(kind)
 
 
 def sample(pack: str, n: int = 0, seed: int = 1, base: Path | None = None,
            out_dir: Path | None = None, pool: list[dict] | None = None,
            leaves_index: dict | None = None, ctx: dict | None = None) -> Path:
+    out = out_dir or AUDITS
+    path = out / f"{pack}.v{seed}.jsonl"
+    if path.exists() or path.is_symlink() or audit.pool_path(path).exists() or audit.pool_path(path).is_symlink():
+        raise SystemExit("✗ ورقة أو ملف مجتمع قائم: لا كتابة فوق الأثر؛ اختر بذرة جديدة")
     given = pool
     pool = pool if pool is not None else audit.items(pack, base=base)
     if not pool:
@@ -1410,7 +1400,8 @@ def prompt_for(row: dict, title: str, ar: dict, two: bool) -> str:
 def _ask(client: Client, row: dict, title: str, image, ar: dict) -> tuple[str, str, str]:
     """`image` صورةٌ واحدة، أو قائمةٌ [الصفحة، المجاورة] حين يكون الموضعُ عند الحدّ (D-128)."""
     got, model = client.ask(prompt_for(row, title, ar, isinstance(image, list)),
-                            tag=f"audit-visual:{row['claim']}", image=image)
+                            tag=f"audit-visual:{row['claim']}", image=image,
+                            case_namespace=f"audit-visual:forgery:{FORGERY}")
     v = (got or {}).get("verdict")
     return (v if v in VERDICTS else "unclear"), (got or {}).get("why", ""), model
 
@@ -1419,6 +1410,7 @@ def run(sheet: Path, limit: int = 0, client: Client | None = None, fetch=None,
         leaves: dict | None = None, titles: dict | None = None, ar: dict | None = None) -> dict:
     """يحكم في كلّ بندٍ بلا حكم، ويكتب بعد كلّ بندٍ (فنفادُ الحصّة لا يضيّع ما مضى)."""
     head, rows = read_sheet(sheet)
+    _require_current(head, rows)
     if fetch is None:
         fetch = fetch_leaf   # المحلّيُّ أوّلاً (‏`qa/audits/leaves/`)، ثم الأرشيف إن أُذن بالشبكة
     leaves = leaves if leaves is not None else _leaves()
@@ -1518,6 +1510,8 @@ def _write(sheet: Path, head: dict, rows: list[dict]) -> None:
 
 def report(sheet: Path, log: bool = True, out_dir: Path | None = None) -> dict:
     head, rows = read_sheet(sheet)
+    if log:
+        _require_current(head, rows)
     forged = [r for r in rows if r.get("_forge")]
     real = [r for r in rows if not r.get("_forge")]
     # ⛔⛔ **«لم يُعرض» ليس «مرّ».** كان كلُّ مزوّرةٍ بلا حكمٍ تُعدّ مارّةً، فكُتب في السجلّ
@@ -1659,12 +1653,12 @@ CENSUS_BATCH = 5   # = `file_provider.IMAGE_BATCH`: أربعُ حقيقيّات�
 CENSUS_REAL = CENSUS_BATCH - 1
 
 
-def census_case(label: str, cid: str) -> str:
+def census_case(label: str, cid: str, forgery: int = FORGERY) -> str:
     """معرّفُ حالة التعداد: الحالةُ نفسُها (‏`cid` = نصٌّ + صورة) في دفعةٍ بعينها.
 
     ⛔ المزوّدُ الملفّيُّ يقبل أوّلَ حكمٍ لكلّ معرّف؛ فلو بقي المعرّفُ معرّفَ الحالة لما أمكن أن يُعاد
     سؤالُها بمدقّقٍ جديدٍ بعد دفعةٍ غيرِ موثوقة. والتعليمةُ والصورةُ اللتان يراهما الوكيلُ لا تتغيّران."""
-    return hashlib.sha256(f"census:{label}:{cid}".encode("utf-8")).hexdigest()[:16]
+    return _versioned_case("census", label, cid, forgery)
 
 
 TEXT_STORE: Path | None = None    # مخزنُ النصوص للوسيط النصّيّ (‏`trust.STORE` إن لم يُعيَّن — الاختباراتُ تعيّنه)
@@ -1783,53 +1777,15 @@ def _case_of(row: dict, leaves: dict, titles: dict, ar: dict, fetch) -> tuple[st
 
 
 def legacy_trust(provider: Path, sheets: list[Path], leaves: dict, titles: dict, ar: dict, fetch) -> tuple[dict, dict]:
-    """الأحكامُ المخزّنةُ **الموثوقة** من الأوراق السابقة: {معرّفُ حالةٍ حقيقيّة: دليلُها}، وإحصاءٌ.
+    """D-314: لا إعادة اعتماد من الأوراق السابقة بلا إثبات إصدار منشأ ملف الأجوبة.
 
-    الدفعةُ القديمة = ملفُّ أجوبةٍ واحد (‏`answers*/bNNN.json`، وبصمتُه `file_sha256` في `verdicts.jsonl`).
-    ⛔⛔ لا يُوثق بها إلا إن **كفى السجلُّ لمعرفة ذلك**، وإلا فحكمُها غيرُ موثوق:
-      - الملفُّ فيه `CENSUS_BATCH` حالةً متميّزة بالضبط (دفعةٌ تامّة: التصديرُ كان بخمس، فملفٌّ أقصرُ قد يكون
-        وكيلُه أغفل حالةً — لعلّها المزوّرة — ولا سجلَّ لتركيب الدفعة غيرُه)؛
-      - كلُّ معرّفٍ فيه يُعرف من ورقةٍ سابقة (يُعاد حسابُ معرّف كلّ صفٍّ نصّاً وصورة)، فيُعرف أمزوّرٌ هو؛
-      - فيه مزوّرةٌ واحدةٌ على الأقلّ، وجوابُ الوكيل عن كلٍّ منها `wrong`؛
-      - والحكمُ المُعاد استعمالُه حكمُ هذا الملفّ بعينه في المخزن (أوّلُ حكمٍ هو الحَكَم).
+    الرأس ومعرف النص والصورة لا يثبتان إصدار المعايرة؛ لذلك يتوقف هذا الاختصار
+    حتى قرار منشأ مستقل. قراءة التاريخ وأحكام دفعات التعداد الحالي لا تتغيران.
     """
-    from .file_provider import answer_files, verdicts
-    store = verdicts(provider, expected_model=MODEL_TAG)
-    kind: dict[str, set[bool]] = {}
-    for sh in sheets:
-        _, rows = read_sheet(sh)
-        for r in rows:
-            cid, _, _ = _case_of(r, leaves, titles, ar, fetch)
-            if cid:
-                kind.setdefault(cid, set()).add(bool(r.get("_forge")))
-    out: dict[str, dict] = {}
-    stats = {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}
-    for sha, (path, rows) in answer_files(provider).items():
-        stats["files"] += 1
-        got = {str(r.get("id")): r for r in rows if isinstance(r, dict)}
-        if len(got) != CENSUS_BATCH or len(rows) != CENSUS_BATCH:
-            stats["short"] += 1
-            continue
-        if any(len(kind.get(i, ())) != 1 for i in got):
-            stats["unknown_id"] += 1
-            continue
-        forged = [i for i in got if True in kind[i]]
-        if not forged:
-            stats["no_forgery"] += 1
-            continue
-        if any(got[i].get("verdict") != "wrong" for i in forged):
-            stats["missed"] += 1
-            continue
-        stats["trusted_files"] += 1
-        rel = path.relative_to(provider) if path.is_relative_to(provider) else path
-        for i in got:
-            v = store.get(i)
-            if i in forged or not v or v.get("file_sha256") != sha:
-                continue
-            out[i] = {"verdict": v["verdict"], "why": v.get("why", ""), "file_sha256": sha,
-                      "legacy": {"answers": str(rel), "file_sha256": sha, "forged": len(forged),
-                                 "forged_caught": len(forged)}}
-    return out, stats
+    from .file_provider import answer_files
+    return {}, {"files": len(answer_files(provider)), "trusted_files": 0, "short": 0,
+                "unknown_id": 0, "no_forgery": 0, "missed": 0,
+                "blocked_missing_generator_provenance": True}
 
 
 def _census_neighbor(row: dict, leaves: dict, known: dict, body: dict, supp: dict | None = None) -> int | str | None:
@@ -1976,9 +1932,55 @@ def _page_texts(real: dict, leaves: dict) -> dict:
     return page_text
 
 
+def _versioned_case(kind: str, label: str, cid: str, forgery: int) -> str:
+    """حساب 3 للقراءة التاريخية فقط؛ 4 نطاق مستقل بلا تغيير النص أو الصورة."""
+    if type(forgery) is not int or forgery not in (3, 4):
+        raise ValueError("نسخة تزوير غير معروفة")
+    prefix = kind if forgery == 3 else f"{kind}:forgery:{forgery}"
+    return hashlib.sha256(f"{prefix}:{label}:{cid}".encode("utf-8")).hexdigest()[:16]
+
+
+def _require_current(head: dict, rows: list[dict]) -> None:
+    """القراءة التاريخية منفصلة عن التشغيل أو كتابة اعتماد جديد (D-314)."""
+    if not _census_machine(head):
+        raise SystemExit("✗ آلة أو معايرة تاريخية/مجهولة: القراءة فقط؛ يلزم دفتر جديد بلا ترقية")
+    for row in rows:
+        if row.get("legacy") or row.get("batch_state") == "legacy":
+            raise SystemExit("✗ إعادة اعتماد قديمة بلا إثبات منشأ معايرة: القراءة فقط")
+        kind = row.get("_forge")
+        if kind and kind not in FORGE_KINDS:
+            raise SystemExit("✗ نوع تزوير غير مسموح في المعايرة الحالية")
+        if row.get("_case"):
+            calc = recheck_case if head.get("kind") == "recheck" else census_case
+            linked = bool(isinstance(row.get("batch"), str) and row["batch"]
+                          and isinstance(row.get("_cid"), str) and row["_cid"]
+                          and row["_case"] == calc(row["batch"], row["_cid"]))
+            # المراجعة قد تغيّر الصورة و_cid، لكنها تحفظ _case للتعداد الأصلي (D-155).
+            # لا يكفي وجود أثر جوار: يلزم أصل محدد يثبت هوية4 نفسها ودفعتها.
+            if not linked and head.get("kind") == "census":
+                reviews = row.get("rechecks")
+                for review in reviews if isinstance(reviews, list) else []:
+                    if not isinstance(review, dict):
+                        continue
+                    prior, neighbor = review.get("prior"), review.get("neighbor")
+                    if not isinstance(prior, dict) or not isinstance(neighbor, dict):
+                        continue
+                    if (review.get("state") in ("open", "accepted")
+                            and prior.get("_case") == row["_case"]
+                            and isinstance(prior.get("batch"), str) and prior["batch"]
+                            and prior["batch"] == row.get("batch")
+                            and isinstance(prior.get("_cid"), str) and prior["_cid"]
+                            and neighbor.get("cid_was") == prior["_cid"]
+                            and row["_case"] == census_case(prior["batch"], prior["_cid"])):
+                        linked = True
+                        break
+            if not linked:
+                raise SystemExit("✗ معرّف حالة لا ينتمي إلى إصدار المعايرة الحالي")
+
+
 def _census_machine(head: dict) -> bool:
     """ورقةُ تعدادٍ (أو سجلُّ مراجعته) بالآلة الحاضرة أو بآلةٍ تُستأنف بها (‏`TOOL_COMPAT`)."""
-    return (head.get("tool") in (TOOL, *TOOL_COMPAT), head.get("forgery"), head.get("auditor")) == \
+    return type(head.get("forgery")) is int and (head.get("tool") in (TOOL, *TOOL_COMPAT), head.get("forgery"), head.get("auditor")) == \
         (True, FORGERY, AUDITOR)
 
 
@@ -2038,6 +2040,7 @@ def census(pack: str, provider: Path | None = None, out_dir: Path | None = None,
     if not _census_machine(head):
         raise SystemExit(f"✗ ورقةُ التعداد {path.name} بآلةٍ أخرى ({head.get('tool')}/{head.get('forgery')}) — "
                          "لا تُخلط أحكامُ آلتين (D-128)")
+    _require_current(head, rows)
     _upgrade_head(head)
     store = verdicts(d, expected_model=MODEL_TAG)
     stats = {"population": len(pool), "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0,
@@ -2231,10 +2234,10 @@ def recheck_path(pack: str, out: Path | None = None) -> Path:
     return (out or AUDITS) / f"{pack}.recheck.jsonl"
 
 
-def recheck_case(label: str, cid: str) -> str:
+def recheck_case(label: str, cid: str, forgery: int = FORGERY) -> str:
     """معرّفُ حالة المراجعة: الحالةُ نفسُها (التعليمةُ والصورةُ اللتان يراهما الوكيلُ لا تتغيّران) في دفعة مراجعةٍ
     بعينها — فلا يُعاد إليها حكمُ التعداد المخزّن (المزوّدُ يقبل أوّلَ حكمٍ لكلّ معرّف)."""
-    return hashlib.sha256(f"recheck:{label}:{cid}".encode("utf-8")).hexdigest()[:16]
+    return _versioned_case("recheck", label, cid, forgery)
 
 
 def _settled(r: dict) -> bool:
@@ -2276,10 +2279,12 @@ def census_recheck(pack: str, claims: list[str] | None = None, reason: str = "",
     head, rows = read_sheet(path)
     if not _census_machine(head):
         raise SystemExit(f"✗ ورقةُ التعداد {path.name} بآلةٍ أخرى — لا تُراجع بآلةٍ غير آلتها (D-128)")
+    _require_current(head, rows)
     _upgrade_head(head)
     lpath = recheck_path(pack, out)
     if lpath.exists():
         lhead, ledger = read_sheet(lpath)
+        _require_current(lhead, ledger)
         _upgrade_head(lhead)
     else:
         lhead = {"_audit": pack, "kind": "recheck", "tool": TOOL, "forgery": FORGERY, "auditor": AUDITOR,
@@ -2607,7 +2612,7 @@ def main(argv: list[str]) -> int:
         if cmd == "run":
             run(p, int(opts.get("--limit", 0)))
         else:
-            return 0 if report(p)["pass"] else 1
+            return 0 if report(p, log="--read-only" not in args)["pass"] else 1
     else:
         print(__doc__)
         return 2

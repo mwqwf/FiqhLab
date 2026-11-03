@@ -234,7 +234,8 @@ class Client:
                 {"promptTokenCount": u.get("prompt_tokens", 0), "candidatesTokenCount": u.get("completion_tokens", 0)})
 
     def ask(self, prompt: str, json_mode: bool = True, tag: str = "",
-            image: bytes | list[bytes] | None = None, mime: str = "image/jpeg") -> tuple[object, str]:
+            image: bytes | list[bytes] | None = None, mime: str = "image/jpeg",
+            case_namespace: str | None = None) -> tuple[object, str]:
         """يعيد (الناتج، النموذج). يدوّر المفاتيح والنماذج؛ 503 زحام عابر لا يُميت المفتاح.
 
         و`image` لسؤالٍ عن **صورةٍ** لا عن نصّ (المدقّق البصريّ، MC.7/D-050): الصورةُ تتقدّم
@@ -261,7 +262,13 @@ class Client:
                     if (i, model) in self.dead:
                         continue
                     try:
-                        text, usage = self._call(model, self._keys(model)[i], parts, json_mode)
+                        if case_namespace is not None and split_model(model)[0] == "file":
+                            # عزل إعادة استعمال الحكم فقط؛ المعروض والمسارات الأخرى بلا تغيير.
+                            from . import file_provider
+                            text = file_provider.answer(Path(self._keys(model)[i]), parts, namespace=case_namespace)
+                            usage = {}
+                        else:
+                            text, usage = self._call(model, self._keys(model)[i], parts, json_mode)
                         self.k += step + 1
                         USAGE.parent.mkdir(parents=True, exist_ok=True)
                         with USAGE.open("a", encoding="utf-8") as f:

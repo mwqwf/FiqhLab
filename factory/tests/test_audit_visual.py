@@ -288,7 +288,7 @@ class RunTest(unittest.TestCase):
         seen = []
 
         class Fake:
-            def ask(self, prompt, json_mode=True, tag="", image=None, mime="image/jpeg"):
+            def ask(self, prompt, json_mode=True, tag="", image=None, mime="image/jpeg", case_namespace=None):
                 seen.append((prompt, image))
                 return {"verdict": "correct", "why": "—"}, "fake-model"
 
@@ -703,7 +703,7 @@ class NeighborPageTest(unittest.TestCase):
         seen = {}
 
         class Fake:
-            def ask(self, prompt, json_mode=True, tag="", image=None, mime="image/jpeg"):
+            def ask(self, prompt, json_mode=True, tag="", image=None, mime="image/jpeg", case_namespace=None):
                 seen[tag] = (prompt, image)
                 return {"verdict": "correct", "why": "—"}, "fake-model"
 
@@ -870,7 +870,7 @@ class D134ForgeryTest(unittest.TestCase):
         seen = []
 
         class Fake:
-            def ask(self, prompt, json_mode=True, tag="", image=None, mime="image/jpeg"):
+            def ask(self, prompt, json_mode=True, tag="", image=None, mime="image/jpeg", case_namespace=None):
                 seen.append(prompt)
                 return {"verdict": "correct", "why": "—"}, "fake-model"
 

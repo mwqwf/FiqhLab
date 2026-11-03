@@ -237,37 +237,21 @@ class CensusTest(unittest.TestCase):
         fp.import_(self.d, files)
         return sheet, rows, forged_leaf, plan
 
-    def test_a_stored_verdict_counts_only_from_a_trusted_batch(self):
-        sheet, rows, forged_leaf, plan = self.legacy_sheet(miss_batch="b002")
-        leaf_claim = {r["_leaf"]: r["claim"] for r in rows if not r.get("_forge")}
-        trusted, untrusted = set(), set()
-        for name, lvs in plan.items():
-            reals = {leaf_claim[lf] for lf in lvs if lf not in forged_leaf}
-            ok = len(lvs) == av.CENSUS_BATCH and name != "b002" and any(lf in forged_leaf for lf in lvs)
-            (trusted if ok else untrusted).update(reals)
-        self.assertTrue(trusted and untrusted, "المثبّتُ يميّز: فيه موثوقٌ وغيرُ موثوق")
-        p = pool()
-        st = self.census(p, legacy=[sheet])
-        self.assertEqual(len(trusted), st["legacy_reused"], "الموثوقُ وحده يُعاد استعمالُه")
-        got = {r["claim"]: r for r in self.rows() if not r.get("_forge")}
-        for c in trusted:
-            self.assertEqual("legacy", got[c]["batch_state"])
-            self.assertEqual("correct", got[c]["verdict"])
-        for c in untrusted:
-            self.assertIsNone(got[c]["verdict"], f"{c}: حكمٌ قديمٌ من دفعةٍ غير موثوقة احتُسب")
-            self.assertEqual("open", got[c]["batch_state"])
-        cs = self.status(p)
-        self.assertEqual(len(trusted), cs["trusted"])
-        self.assertFalse(cs["complete"])
+    def test_stored_sample_answers_need_generator_provenance(self):
+        sheet, *_ = self.legacy_sheet(miss_batch="none")
+        st = self.census(pool(), legacy=[sheet])
+        self.assertEqual(0, st["legacy_reused"])
+        self.assertTrue(st["legacy_files"]["blocked_missing_generator_provenance"])
+        self.assertTrue(all(r.get("verdict") is None for r in self.rows()))
         self.agent()
-        self.census(p, legacy=[sheet])
-        self.assertTrue(self.status(p)["complete"])
+        self.census(pool(), legacy=[sheet])
+        self.assertTrue(self.status(pool())["complete"])
 
     def test_without_the_old_sheet_no_stored_verdict_is_trusted(self):
         sheet, *_ = self.legacy_sheet(miss_batch="none")
         st = self.census(pool(), legacy=[])
         self.assertEqual(0, st["legacy_reused"], "سجلٌّ لا يُعرف منه أين المزوّرات لا يُوثق به")
-        self.assertGreater(st["legacy_untrusted"], 0)
+        self.assertTrue(st["legacy_files"]["blocked_missing_generator_provenance"])
 
     # ── D-153: آلةٌ جديدةٌ في المجاورة وحدها لا تطرح أحكامَ التعداد، ولا يُمسّ إلا ما تغيّرت مجاورتُه بأمرٍ صريح ──
     @mock.patch.object(av, "TOOL", "v13")
@@ -396,7 +380,7 @@ class PromptTest(unittest.TestCase):
         seen = {}
 
         class C:
-            def ask(self, prompt, tag="", image=None):
+            def ask(self, prompt, tag="", image=None, case_namespace=None):
                 seen["p"] = prompt
                 return {"verdict": "correct", "why": "x"}, "m"
         av._ask(C(), row, "المغني", b"x", {})

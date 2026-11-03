@@ -60,7 +60,7 @@ class ExtensionTest(unittest.TestCase):
             pixels = b"test image bytes"
             prompt = av.prompt_for(row, "كتاب", av._arabic(self.corpus), False)
             row["_cid"] = fp.case_id(prompt, [pixels])
-            row["_case"] = av.census_case("k001", row["_cid"])
+            row["_case"] = av.census_case("k001", row["_cid"], forgery=self.head["forgery"])
             ip = self.root / f"round/img/{index}.jpg"
             ip.parent.mkdir(parents=True, exist_ok=True)
             ip.write_bytes(pixels)

@@ -416,7 +416,7 @@ class VisualAuditForgeryIsBlind(unittest.TestCase):
         asked = []
 
         class C:
-            def ask(self, prompt, tag="", image=None):
+            def ask(self, prompt, tag="", image=None, case_namespace=None):
                 asked.append(prompt)
                 return {"verdict": "wrong"}, "qwen"
         row = {"claim": "claim:x", "holder": "الأوزاعي", "madhhab": "", "statement": "مالك: MUNTAFI",

@@ -109,13 +109,22 @@ def _split(parts: list[dict]) -> tuple[str, list[bytes]]:
     return prompt, images
 
 
-def answer(d: Path, parts: list[dict]) -> str:
+def scoped_case_id(cid: str, namespace: str) -> str:
+    """نطاق استئناف اختياري؛ لا يغيّر النص والصورة ولا معرّفهما التاريخي."""
+    if not isinstance(namespace, str) or not namespace:
+        raise ValueError("نطاق الحالة فارغ أو غير صالح")
+    return hashlib.sha256(f"{namespace}:{cid}".encode("utf-8")).hexdigest()[:16]
+
+
+def answer(d: Path, parts: list[dict], namespace: str | None = None) -> str:
     """حكمٌ مسجَّلٌ لهذه الحالة (نصَّ JSON)، أو تُكتب الحالةُ ويُرفع `Pending`.
 
     ⛔ لا يُخترع هنا حكمٌ بحال: غيابُ الحكم انتظارٌ لا «unclear» ولا «correct».
     """
     prompt, images = _split(parts)
     cid = case_id(prompt, images)
+    if namespace is not None:
+        cid = scoped_case_id(cid, namespace)
     with _LOCK:
         got = verdicts(d, expected_model=MODEL).get(cid)
         if got:

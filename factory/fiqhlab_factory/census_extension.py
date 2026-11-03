@@ -87,6 +87,12 @@ def load_extensions(pack: str, ids: set[str], root: Path, base_path: Path,
         _, raw = _file(root, entry["sheet"])
         sheet = _jsonl(raw)
         sh, rows = sheet[0], sheet[1:]
+        # D-314: قراءة الأثر القديم لا تجيز عبور معايرته إلى تشغيل جديد.
+        pair = (head.get("tool"), head.get("forgery"), sh.get("tool"), sh.get("forgery"))
+        historical = {(t, 3, t, 3) for t in ("v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14")}
+        allowed = historical | {("v13", 3, "v14", 3), ("v14", 4, "v14", 4)}
+        if pair not in allowed or type(head.get("forgery")) is not int or type(sh.get("forgery")) is not int:
+            raise ValueError("انتقال آلة أو معايرة غير مسموح؛ دفتر 3 لا يستقبل جولة 4")
         # v14 يضيف سياق المصدر للمستقبل؛ دفتر الأصل يبقى بآلته وبصمته.
         tool = sh.get("tool")
         known_tools = {"v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14"}
@@ -217,7 +223,7 @@ def load_extensions(pack: str, ids: set[str], root: Path, base_path: Path,
                 if shown.get("prompt") != prompt:
                     raise ValueError("التعليمة المعروضة لا تطابق إعادة بنائها")
                 raw_id = case_id(prompt, [pixels])
-                if row.get("_cid") != raw_id or row.get("_case") != av.census_case(batch, raw_id):
+                if row.get("_cid") != raw_id or row.get("_case") != av.census_case(batch, raw_id, forgery=sh["forgery"]):
                     raise ValueError("بصمة الحالة لا تطابق النص والصورة والدفعة")
                 if cid not in ids | set(primary):
                     raise ValueError("دعوى دعم مجهولة")
