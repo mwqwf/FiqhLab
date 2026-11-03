@@ -1,0 +1,28 @@
+{
+  "source_changes_since_copy": [
+    {
+      "path": "packs/zakat/khilaf_map.jsonl",
+      "before": "ef46b1099519b2d0929ab043bd6d38cced196af793f7624236a4ae43da867a0a",
+      "after": "e1c4bff6bc381313f699616715e9b2362cc35e88d033ef2d300d64da65211116"
+    },
+    {
+      "path": "packs/zakat/manifest.json",
+      "before": "c13a8ddc6b662dff79b546969c0c818207d7d650161e02044755fa8a9f1a5863",
+      "after": "68cac1e145548f5e2df34a41c095bd3c028d8b7153a09a2b6f0df4f6088ccb2d"
+    }
+  ],
+  "manifest_changes": [
+    {
+      "key": ".khilaf_map",
+      "before": "ef46b1099519b2d0929ab043bd6d38cced196af793f7624236a4ae43da867a0a",
+      "after": "e1c4bff6bc381313f699616715e9b2362cc35e88d033ef2d300d64da65211116"
+    },
+    {
+      "key": ".value_question_held",
+      "before": 38,
+      "after": 39
+    }
+  ],
+  "graph_sha256": "57bd6a53608d3da6c4b282fe59aff95f8b825c5562fc92d3f8887d62ddd2d850",
+  "aligned": true
+}

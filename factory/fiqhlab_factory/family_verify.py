@@ -40,7 +40,8 @@ from .llm import EXTRACTOR, VERIFIER, Client, Exhausted, model_family
 
 JUDGE = list(EXTRACTOR)          # gemini-3.6-flash ← gemini-3.1-flash ← gemini-3.1-flash-lite (D-096)
 JUDGE_FALLBACK = list(VERIFIER)  # Gemma
-TOOL = "family_verify.v1"
+# v2: اختيارُ المعايرة المشتركة صار مقيدًا بالمصدر وشكل القيمة؛ سجلات v1 لا تُعاد كتابتها.
+TOOL = "family_verify.v2"
 LOG = ROOT / "qa" / "family_verify_log.jsonl"
 MIN_FORGED = 20
 THRESHOLD = 0.85

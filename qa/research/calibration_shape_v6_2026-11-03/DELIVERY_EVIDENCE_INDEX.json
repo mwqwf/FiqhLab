@@ -1,0 +1,180 @@
+{
+  "invalid_v5_active": false,
+  "files": [
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/DELIVERY_REPORT.md",
+      "sha256": "b2481a95a45d7ccedc1141dc505485d2178d04c18e1b05e1c1a77e0b7dca944a",
+      "bytes": 7610
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/DELTA_MATRIX.json",
+      "sha256": "5b6847f2036a5b4e4704d040ac6ed42be3f2e8163e64066987bde29d30bbd536",
+      "bytes": 3615
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/FINAL_CHECK.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/FINAL_CHECK.log",
+      "sha256": "2c3c09a2d414ce721d53519edcb2a66cbdff0444f048ae6607bc0643efc2f8fd",
+      "bytes": 168865
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/FINAL_SHA256.json",
+      "sha256": "e495be1689a983a64f04750e78c51768d31046b70519de4bbb17260b1fe1e744",
+      "bytes": 2390
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/FINAL_TARGETED.log",
+      "sha256": "bf62f7a85dde3bd05c9ecb521f61c50a8911a24d524b14b5cdcef20f19da4334",
+      "bytes": 5319
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/INDEPENDENT_REVIEW_AR.md",
+      "sha256": "38fac48b6c295604600e8b9edbf4152d635b433dee96246802d35f62a272e9b2",
+      "bytes": 8234
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/KOTLIN_TEST_RESULTS.json",
+      "sha256": "4e747650ea85a25e3ff567aa572b930e7489fd7acacc3d2951dee2ab67afc958",
+      "bytes": 401
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/LIVE_REPLAY.json",
+      "sha256": "7e69212eae7443e6b221e2b99909c115ab65a8c4d87fbf0307f3083786abbf3a",
+      "bytes": 739
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/PACK_ALIGNMENT_REVIEW.json",
+      "sha256": "43c06a5973afb8ebda9bb7dd43a709f26482cb8116af25cea2441dfe74739a9c",
+      "bytes": 915
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/REGRESSION_WITNESSES.json",
+      "sha256": "2d453e6c7556ca568a7a22fb59a272e6d288859d037476c8fcd9c564f0bad675",
+      "bytes": 942
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/UNCHANGED_GUARDS.json",
+      "sha256": "95315f28ba8286c4ba7fb75f60a4ef6e5e8be02547e04bd42503c37e3ee227df",
+      "bytes": 470
+    },
+    {
+      "path": "qa/research/calibration_shape_v6_2026-11-03/VALUE_PROBE_LIMIT.json",
+      "sha256": "b386b30884470f44b5f3845dd17aa7a86f878ab8c679a54400d4893bd6087dd7",
+      "bytes": 516
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/BLIND_PREFLIGHT.json",
+      "sha256": "3695985aa69c07ed6a5005b4c09657d565a48aa655f19d02211b7a167f54d9c6",
+      "bytes": 1754
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/BLIND_REJECTION.json",
+      "sha256": "952a78e47eaf7feb02f3fa9a9d4c5fd4f2dc1fe226ba1de36faaf7a00ba62c09",
+      "bytes": 345
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/ENTITY_PRESERVATION.json",
+      "sha256": "53d9624ee14a36ff6eef7bb58238a69bc96de36bd43422010268bc548b5f323e",
+      "bytes": 1522
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/FINAL_KOTLIN_XML.json",
+      "sha256": "160ea21ce0f6932fcd59e3c5c065834d83bc675351b09cd3bdd4521dcf2c062f",
+      "bytes": 556
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/INGEST_STATUS.md",
+      "sha256": "76e40decbb60b5ddcbf112a3bb47df915dc3ce77843167cc24daeb1b7b79a172",
+      "bytes": 5473
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/POST_INGEST_DELTA.json",
+      "sha256": "17700d2f07765cab72d6546f147012f7e9288c7d43025f21e1b5a92b2d35682f",
+      "bytes": 1070
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/POST_INGEST_PACK_DELTA.json",
+      "sha256": "6f8de83ef76f7a9fccca24aa9fceae82802e5a8e899368ddcccf289e4e2dba43",
+      "bytes": 430
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/PROPOSAL_REVIEW.md",
+      "sha256": "5c93a359a52205de4a9478e29dd8e26c8437acc4b8deacc9f17ce5236fdd7cbf",
+      "bytes": 1645
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/SOURCE_IMAGES_VERIFIED.json",
+      "sha256": "75ec37be5678204bb77b5a3a23431a61398870e45586b885ba0614a0a6728d70",
+      "bytes": 1255
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/creation-result.json",
+      "sha256": "95000c1a80baa5976fe856d07ad842c9cd6e4db225831a88a8644cfece975fb4",
+      "bytes": 428
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/final-ready.log",
+      "sha256": "d2c344010611ff0be52c67a1ab8011699d2bc1c5edd794c925b8cf0ebed25fae",
+      "bytes": 1310
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/ingest-result.json",
+      "sha256": "cad4cb0cebf93ce1606839288c71d29cfcb12a5619bd3e995c07f9780fe6cd40",
+      "bytes": 592
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/invalid-v5/blind/batch_01.json",
+      "sha256": "219dd33cf552b5df2630df51c92a5ec0efd2174601ff51b9134feff6ad527ea3",
+      "bytes": 54648
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/invalid-v5/blind/batch_02.json",
+      "sha256": "99aac2f6aa51ad6206a878340eda50cdc04e7b47a2e04900096d9cf91069b6ad",
+      "bytes": 49132
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/invalid-v5/private/adjudication.key.json",
+      "sha256": "4bd951f9604ff0d328b79e9a2fc40cf5b6e1d567cb68e42cfbd4b1600894dae5",
+      "bytes": 2376
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/post-pack-check.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/post-pack-check.log",
+      "sha256": "9399b12200d9b7a97880fa38eeae7988064546eefedb9243b28fcac85e3bfeb8",
+      "bytes": 167760
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/proposals/curation.jsonl",
+      "sha256": "59faa81511b91e259cb91f44f31f241c964358185fc753f90fbe17d26e17da83",
+      "bytes": 1419
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/proposals/new_masala.json",
+      "sha256": "5f511381fe5cb0dba6c3873fd1475983f1ef05c214fef44896a1f6e7a8edac42",
+      "bytes": 1667
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/proposals/out_01.json",
+      "sha256": "14f3e1353bc0d55b8c23dc02b696004196a9855a9f4121fe47cefedb867f3663",
+      "bytes": 771
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/proposals/out_02.json",
+      "sha256": "71169235c8e6f1b86a6a68bcc61ed311f060e94733c15881aa27d560a7ac6171",
+      "bytes": 1078
+    },
+    {
+      "path": "qa/research/gold_silver_held_2026-11-03/proposals/out_03.json",
+      "sha256": "2a8c687ce93a22174d4b9e8705a81b24f136df95206d15630ea3fb9c181b89a7",
+      "bytes": 709
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "component": "engine",
+    "xml_files": 16,
+    "tests": 100,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "component": "plugins/faraid",
+    "xml_files": 18,
+    "tests": 206,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "component": "plugins/zakat",
+    "xml_files": 11,
+    "tests": 66,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+]

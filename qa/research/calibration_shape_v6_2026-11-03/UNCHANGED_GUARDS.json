@@ -1,0 +1,15 @@
+{
+  "unchanged_function_ast": {
+    "_forge": true,
+    "_fair_hukm_probe": true,
+    "_hukm_taken": true,
+    "_locus_twins": true,
+    "score_sheet": true,
+    "panel_verdicts": true,
+    "ingest_sheet": true,
+    "_apply": true
+  },
+  "default_min_forged": 20,
+  "threshold": 0.85,
+  "scope": "إثبات ثبات الدوال الحارسة والقارئ؛ لا شهادة بصحة كل معنى مزوّر. _forge(value) له حد سابق موثق منفصل."
+}

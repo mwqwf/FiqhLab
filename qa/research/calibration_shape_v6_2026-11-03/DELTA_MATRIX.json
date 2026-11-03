@@ -1,0 +1,98 @@
+{
+  "calibration_code": [
+    {
+      "path": "factory/fiqhlab_factory/adjudicate.py",
+      "candidate_sha256": "5cca7f8775ca29eae8e391392d2eb9d453da3d0ca0333b7cd2bf256f402af0a8",
+      "included_in_calibration_diff": true
+    },
+    {
+      "path": "factory/fiqhlab_factory/family_verify.py",
+      "candidate_sha256": "9af23695e7d3940c93d76b20cc44884b3dcecaf894889e4b82b942f75ea4bade",
+      "included_in_calibration_diff": true
+    }
+  ],
+  "calibration_tests": [
+    {
+      "path": "factory/tests/test_adjudicate_sheet.py",
+      "candidate_sha256": "b37299e2f0b3de501e614e888c3ccc72a0522acaa5ca7fe4d4c6a592cbf56da9",
+      "included_in_calibration_diff": true
+    },
+    {
+      "path": "factory/tests/test_adjudicate_shape.py",
+      "candidate_sha256": "39647186797030835950267347169a5d6dc759274b2a22b51b511aa8ed9f4482",
+      "included_in_calibration_diff": true
+    }
+  ],
+  "calibration_docs": [
+    {
+      "path": "docs/STATE.md",
+      "candidate_sha256": "5c16564e671c0f221f546fa561971c3104103a21efd33f5572ea6e10f73e408f",
+      "included_in_calibration_diff": true
+    },
+    {
+      "path": "docs/reviews/CALIBRATION_SHAPE_V6_2026-11-03.md",
+      "candidate_sha256": "d75b03dc309648cf857f72ff1455149322d60852b1df4a8e0112fba462a5f47e",
+      "included_in_calibration_diff": true
+    }
+  ],
+  "inherited_held_ingestion": [
+    {
+      "path": "claims/ids.lock",
+      "candidate_sha256": "1655ee81a77dd3916f15488beb73d45ffbce99f82909a1966d724e8176b7e035",
+      "included_in_calibration_diff": false,
+      "unchanged_from_approved_input": true
+    },
+    {
+      "path": "claims/zakat/bidayat_al_mujtahid.p235zakat.jsonl",
+      "candidate_sha256": "1ed9c0e801ace9d8ca22d9ada9f3ccea44dd431300bd718d57f3fbfd936c3814",
+      "included_in_calibration_diff": false,
+      "unchanged_from_approved_input": true
+    },
+    {
+      "path": "claims/zakat/khilaf_map.jsonl",
+      "candidate_sha256": "e1c4bff6bc381313f699616715e9b2362cc35e88d033ef2d300d64da65211116",
+      "included_in_calibration_diff": false,
+      "unchanged_from_approved_input": true
+    },
+    {
+      "path": "qa/recast_log.jsonl",
+      "candidate_sha256": "cc9e5f01ba193fc9178e8a06114c07477ff19d6c5c624d64ce75ac8cc1b27311",
+      "included_in_calibration_diff": false,
+      "unchanged_from_approved_input": true
+    },
+    {
+      "path": "qa/review_queue.jsonl",
+      "candidate_sha256": "00c47c4311a3ecdb7b511cbf646654a6c1188c49c700da8f1be6ae94d5cb0bee",
+      "included_in_calibration_diff": false,
+      "unchanged_from_approved_input": true
+    }
+  ],
+  "inherited_baseline_test_fixes": [
+    {
+      "path": "factory/tests/test_dalail_volume_d303.py",
+      "candidate_sha256": "167553e727148f0ad80221f47cae4922dd9c75b14d9c26ed8dbb4495001443f2",
+      "included_in_calibration_diff": false,
+      "unchanged_from_approved_input": true
+    },
+    {
+      "path": "factory/tests/test_supplementary_leaves.py",
+      "candidate_sha256": "e34cc2332d11f8e6bf1d4c8810b90f14093e8b8246d7036e8d4dc77b6613b46d",
+      "included_in_calibration_diff": false,
+      "unchanged_from_approved_input": true
+    }
+  ],
+  "inherited_pack_alignment": [
+    {
+      "path": "packs/zakat/khilaf_map.jsonl",
+      "candidate_sha256": "e1c4bff6bc381313f699616715e9b2362cc35e88d033ef2d300d64da65211116",
+      "included_in_calibration_diff": false,
+      "unchanged_from_approved_input": true
+    },
+    {
+      "path": "packs/zakat/manifest.json",
+      "candidate_sha256": "68cac1e145548f5e2df34a41c095bd3c028d8b7153a09a2b6f0df4f6088ccb2d",
+      "included_in_calibration_diff": false,
+      "unchanged_from_approved_input": true
+    }
+  ]
+}

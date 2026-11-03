@@ -1,0 +1,17 @@
+{
+  "source_key_sha256": "4bd951f9604ff0d328b79e9a2fc40cf5b6e1d567cb68e42cfbd4b1600894dae5",
+  "source_tool": "v5",
+  "new_tool": "v6",
+  "seed": 20261103,
+  "min_forged": 20,
+  "only": [
+    "qawl:zakat.b236zakat.combining_gold_silver_method.hanafi",
+    "qawl:zakat.b236zakat.combining_gold_silver_method.maliki",
+    "qawl:zakat.b236zakat.combining_gold_silver_method.other"
+  ],
+  "dry_run": true,
+  "status": "blocked_before_output",
+  "reason": "✗ معايرةُ المصدر/القيمة ناقصة (بداية المجتهد ونهاية المقتصد / بقيمة: 18/20) — لا استكمالَ من طبقة أخرى ولا تكرارَ أصل؛ لم تُبنَ ورقة",
+  "output_exists": false,
+  "key_exists": false
+}

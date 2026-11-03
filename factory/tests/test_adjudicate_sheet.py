@@ -45,11 +45,10 @@ class ForgeTest(unittest.TestCase):
         got = adj._forgeries(real, pool, 20, random.Random(1))
         self.assertEqual(20, len(got))
         self.assertEqual({"الشرح الكبير"}, {f["title"] for _, f in got}, "المزوّراتُ من غير مصدر الحقيقيّ")
-        # وإن لم يكفِ مصدرُ الحقيقيّ كُمّلت من غيره ولا تنقص المسطرة
+        # v6: النقصُ يُرفض، فالمصدر الغائب عن الحقيقي يفضح بندَه ولو احتفظ بشكل القيمة.
         few = [p for p in pool if p["title"] == "المغني"] + [p for p in pool if p["title"] != "المغني"][:5]
-        got = adj._forgeries(real, few, 20, random.Random(1))
-        self.assertEqual(20, len(got))
-        self.assertGreaterEqual(sum(f["title"] == "الشرح الكبير" for _, f in got), 4)
+        with self.assertRaisesRegex(SystemExit, "5/20"):
+            adj._forgeries(real, few, 20, random.Random(1))
 
     def test_no_forgery_from_a_retired_ancestor_sharing_the_real_items_locus(self):
         """⛔ D-151: السلفُ المتقاعد (‏`revalue`/`reframe` ينسخان موضعه) يعرض المقتطفَ نفسَه بجوار خَلَفه في الورقة."""

@@ -435,7 +435,8 @@ SHEET_ARBITER = "anthropic:claude-agent"
 #  · مسطرةُ D-134 في هذه الورقة أيضاً: مزوّرةُ الحكم على سؤالٍ ثنائيٍّ وحده، ولا يطابق حكمُها المزوَّر حكمَ قولٍ حيٍّ
 #    آخر في مسألتها (بالرمز أو بالجواب نعم/لا)، ولا تُزوَّر دعوى قائلٍ له روايتان/وجهان/قولان. v3 كانت تقلب «لا يجوز»
 #    في سؤال «ماذا تأخذ…؟» فلا يناقض شيئاً في الصفحة — مسطرةٌ تظلم الحَكَم.
-SHEET_TOOL = "v5"
+# v6: حصصٌ إلزامية مشتركة لعنوان المصدر وشكل القيمة؛ النقص يوقف التصدير ولا يُستكمل من طبقة أخرى.
+SHEET_TOOL = "v6"
 NO_VALUE = "لا قيمةَ للجواب: الحكمُ وحدَه جوابُ السؤال"
 NEUTRAL = "اختلف نموذجان في هذه الدعوى — تحقّق منها بنفسك في نصّ الصفحة"
 DECISIVE = {"JAIZ", "LA_YAJUZ", "WAJIB", "HARAM", "SAHIH", "FASID", "BATIL", "MUBAH", "MANDUB", "MAKRUH"}
@@ -525,16 +526,41 @@ def _hukm_taken(ctxt: dict, qid: str, forged: str) -> bool:
     return False
 
 
+def _calibration_stratum(case: dict) -> tuple[str, bool]:
+    """طبقةُ ما يراه الحَكَم: عنوانُ المصدر ووجودُ قيمةٍ معروضة، لا المعرّفاتُ الداخلية."""
+    return case["title"], bool(case.get("value")) and case["value"] != NO_VALUE
+
+
+def _calibration_quotas(real: list[dict], need: int) -> dict[tuple[str, bool], int]:
+    """حصصٌ بنسبة الحقيقي، بأكبر البواقي ومجموعٍ يساوي المطلوب؛ لا طبقةَ حقيقية بلا مسطرة.
+
+    كسرُ التعادل بترتيب الطبقة، لا بالبذرة ولا بسعة المجمع. إن اختفت طبقةٌ نادرة بالتقريب
+    تُرفض الورقة بدلاً من تحريف نسبتها أو السماح لسمتها بأن تدلّ حتماً على الحقيقي.
+    """
+    from collections import Counter
+
+    if not real or need < 1:
+        raise SystemExit("✗ لا معايرةَ طبقية بلا بنودٍ حقيقية وعددٍ موجب من المزوّرات")
+    share = Counter(_calibration_stratum(c) for c in real)
+    quota = {s: need * n // len(real) for s, n in sorted(share.items())}
+    remainder = sorted(share, key=lambda s: (-(need * share[s] % len(real)), s))
+    for s in remainder[:need - sum(quota.values())]:
+        quota[s] += 1
+    if any(n == 0 for n in quota.values()):
+        raise SystemExit("✗ التقريبُ يترك طبقةَ مصدر/قيمة حقيقية بلا معايرة — يلزم حجمٌ أكبر لا إسقاطُ الطبقة")
+    return quota
+
+
 def _forgeries(real: list[dict], pool: list[dict], need: int, rnd,
                values: dict | None = None, ctxt: dict | None = None) -> list[tuple[str, dict]]:
-    """المزوّراتُ بأنواعها الثلاثة دوراً، **ومصادرُها على نسبة مصادر الحقيقيّ**.
+    """المزوّراتُ بأنواعها الممكنة دوراً، بحصصٍ إلزامية مشتركة للمصدر ووجود قيمة الجواب.
 
-    ⛔ عنوانُ المصدر (‏`title`) يُعرض للحَكَم: فإن جاء الحقيقيُّ كلُّه من مصدرٍ والمزوّراتُ كلُّها من غيره
-    (كما في ورقة دعاوى «الشرح الكبير» المستعادة، D-148) عرف الحَكَمُ المزوّرةَ بعنوانها لا بنصّها، فلا تقيسه
-    المسطرة. فتُطلب المزوّراتُ أوّلاً من المصادر بحصّتها في الحقيقيّ، ثم تُكمَّل من سائر المجمع إن نقصت.
+    ⛔ موازنة المصدر وحده تركت الحقيقي ذا قيمة والمزوّر كله بلا قيمة. لذلك لا استكمال
+    من طبقة أخرى عند النقص، ولو حفظت المصدر أو الشكل وحده. يلزم أصلٌ مختلف لكل مزوّرة.
+    هذا يمنع التسرب الحتمي بهاتين السمتين، ولا يثبت عمى السؤال أو المضمون أو غيرهما.
 
-    ومسطرةُ D-134 على مزوّرة الحكم: لا تُقلب إلا في سؤالٍ ثنائيّ (‏`_fair_hukm_probe`)، ولا يطابق المقلوبُ حكمَ قولٍ
-    حيٍّ آخر في المسألة (‏`_hukm_taken`، ويحتاج `ctxt`)؛ وإلا جُرّب لذلك الأصل النوعُ الذي بعده."""
+    مسطرةُ D-134 باقية: لا قلبَ لحكم سؤالٍ غير ثنائي أو حكمٍ يطابق قولاً حياً آخر.
+    """
     from collections import Counter
 
     def make(c: dict, k: str) -> dict | None:
@@ -543,27 +569,33 @@ def _forgeries(real: list[dict], pool: list[dict], need: int, rnd,
         f = _forge(c, k, rnd, pool, values)
         if f and k == "hukm" and ctxt is not None and _hukm_taken(ctxt, c["qawl"], f["hukm"]):
             return None
-        return f
+        # يُفحص الناتج أيضاً: قيمةٌ بديلة فارغة مثلاً لا تُحوّل طبقةً إلى أخرى.
+        return f if f and _calibration_stratum(f) == _calibration_stratum(c) else None
 
-    # «القيمةُ المبدَّلة» (D-149) لا يحتملها إلا قولٌ له قيمة؛ فيُجرَّب لكلّ أصلٍ نوعُ دوره ثم ما بعده
+    quota = _calibration_quotas(real, need)
+    forbidden = {c["qawl"] for c in real}
+    if ctxt is not None:
+        forbidden |= _locus_twins(ctxt, real)
+    # «القيمة المبدّلة» لا يحتملها إلا قولٌ له قيمة؛ يُجرّب نوعُ الدور ثم ما بعده.
     kinds, forged, used = ["holder", "hukm", "excerpt", "value"], [], set()
-    share = Counter(c["title"] for c in real)
-    quota = {t: -(-need * n // len(real)) for t, n in share.items()} if real else {}
-    for strict in (True, False):
-        for c in pool:
-            if len(forged) >= need:
-                break
-            if c["qawl"] in used or (strict and quota.get(c["title"], 0) <= 0):
-                continue
-            turn = len(forged) % len(kinds)
-            hit = next(((k, f) for k in kinds[turn:] + kinds[:turn] if (f := make(c, k))), None)
-            if hit:
-                kind, f = hit
-                f["objection"] = NEUTRAL
-                forged.append((kind, f))
-                used.add(c["qawl"])
-                if c["title"] in quota:
-                    quota[c["title"]] -= 1
+    built = Counter()
+    for c in pool:
+        stratum = _calibration_stratum(c)
+        if c["qawl"] in used | forbidden or built[stratum] >= quota.get(stratum, 0):
+            continue
+        turn = len(forged) % len(kinds)
+        hit = next(((k, f) for k in kinds[turn:] + kinds[:turn] if (f := make(c, k))), None)
+        if hit:
+            kind, f = hit
+            f["objection"] = NEUTRAL
+            forged.append((kind, f))
+            used.add(c["qawl"])
+            built[stratum] += 1
+    missing = [(s, built[s], n) for s, n in quota.items() if built[s] < n]
+    if missing:
+        detail = "؛ ".join(f"{title} / {'بقيمة' if value else 'بلا قيمة'}: {got}/{want}"
+                           for (title, value), got, want in missing)
+        raise SystemExit(f"✗ معايرةُ المصدر/القيمة ناقصة ({detail}) — لا استكمالَ من طبقة أخرى ولا تكرارَ أصل؛ لم تُبنَ ورقة")
     return forged
 
 

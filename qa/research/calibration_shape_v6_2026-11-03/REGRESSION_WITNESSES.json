@@ -1,0 +1,31 @@
+{
+  "purpose": "شواهد انحدار: تشغيل الاختبارات الجديدة ضد محدد v5 القديم في الذاكرة فقط؛ الفشل هنا مقصود ويثبت كشف التسرب",
+  "source_unchanged": true,
+  "seed": 20261103,
+  "witnesses": [
+    {
+      "test": "test_all_value_real_has_twenty_distinct_value_forgeries",
+      "ran": 1,
+      "old_selector_detected": true,
+      "unexpected_errors": 0
+    },
+    {
+      "test": "test_joint_source_and_shape_quotas_with_largest_remainders",
+      "ran": 1,
+      "old_selector_detected": true,
+      "unexpected_errors": 0
+    },
+    {
+      "test": "test_eighteen_do_not_become_twenty_by_source_fallback_or_reuse",
+      "ran": 1,
+      "old_selector_detected": true,
+      "unexpected_errors": 0
+    },
+    {
+      "test": "test_joint_not_just_marginal_balance",
+      "ran": 1,
+      "old_selector_detected": true,
+      "unexpected_errors": 0
+    }
+  ]
+}
