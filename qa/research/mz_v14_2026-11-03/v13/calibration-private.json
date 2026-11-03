@@ -1,0 +1,18 @@
+[
+  {
+    "batch": "k001",
+    "origin": "claim:01923665deb3e6e8",
+    "donor": "claim:020fd1c182ce2bb7",
+    "excerpt": "واختلفوا في العميا وذات العزة هل تعد على صاحب المال ام لا فرأى مالك والشافعي ان تعد",
+    "store_absent": true,
+    "visual_absent": true
+  },
+  {
+    "batch": "k002",
+    "origin": "claim:1510e3ec1e2cd2d0",
+    "donor": "claim:5f62a9d141e0bc5c",
+    "excerpt": "ذهب فقهاء الحجاز مالك والليث والشافعي الى انه لا زكاة فيه اذا أرد بدل زينة واللباس",
+    "store_absent": true,
+    "visual_absent": true
+  }
+]

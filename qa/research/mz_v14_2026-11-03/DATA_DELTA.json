@@ -1,0 +1,73 @@
+[
+  {
+    "path": "claims/zakat/bidayat_al_mujtahid.p229zakat.jsonl",
+    "before_sha256": "99cdd0e302797a4f79b577ac9d4065b83e32699deaee62046665499dd9d31ba6",
+    "after_sha256": "1f6e78b4be8b1ea22b2be6ad47b7d7f6706c15c3bad40c02b04a976ca0e28950",
+    "changes": [
+      {
+        "line": 83,
+        "id": "masala:zakat.b229zakat.zakat_jewelry",
+        "fields": {
+          "tags": {
+            "before": [
+              "value_question:held"
+            ],
+            "after": null
+          }
+        }
+      }
+    ]
+  },
+  {
+    "path": "claims/common/sources.jsonl",
+    "before_sha256": "6c782bb77a7abeb60fd28253f71c4fdbc9ff5b584f2280949dffbb4f905a3055",
+    "after_sha256": "4255a76623ef12d24aebf71331c35bb3a0e9c09cf015c7139c1da4c60a1e611c",
+    "changes": [
+      {
+        "line": 20,
+        "id": "src:tabyin-al-haqaiq",
+        "fields": {
+          "edition": {
+            "before": "المطبعة الكبرى الأميرية، بولاق 1313هـ/1895م، الجزء 6 (archive.org: tabeen_al7qaeq/thkd6.pdf)؛ وحاشية الشِّلْبي بالهامش كتابٌ آخر يُحفظ منفصلاً ولا يُنسب إليه",
+            "after": "المطبعة الكبرى الأميرية، بولاق 1313هـ/1895م؛ الجزء الأول (archive.org:thkd1، صفحة العنوان leaf5: الطبعة الأولى سنة1313هـ؛ ص277=leaf280)، والجزء السادس (archive.org:tabeen_al7qaeq/thkd6.pdf)؛ وفق SRC-006 وD-274؛ وحاشية الشِّلْبي بالهامش كتابٌ آخر يُحفظ منفصلاً ولا يُنسب إليه"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "path": "factory/store/tabyin-al-haqaiq.jsonl",
+    "before_sha256": "ea6c22551c8e397259f30b9f0a294b13ea9e05f0d3f03d7f16d5f4a6d1c5082c",
+    "after_sha256": "c9cd0a7e9e4a3106592efc9a1b462be8a788961541cde97bb4877ea2fc5d2d55",
+    "changes": [
+      {
+        "line": 94,
+        "id": null,
+        "fields": {
+          "leaf": {
+            "before": null,
+            "after": 280
+          },
+          "archive": {
+            "before": null,
+            "after": "thkd1"
+          }
+        }
+      },
+      {
+        "line": 95,
+        "id": null,
+        "fields": {
+          "leaf": {
+            "before": null,
+            "after": 280
+          },
+          "archive": {
+            "before": null,
+            "after": "thkd1"
+          }
+        }
+      }
+    ]
+  }
+]

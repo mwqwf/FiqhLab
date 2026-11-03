@@ -1,0 +1,6 @@
+{
+  "restored_original_hashiya_constraint": true,
+  "cases_rebuilt_identically": 8,
+  "blind_files_changed": false,
+  "field_used_by_prompt": "Source.title not Source.edition"
+}

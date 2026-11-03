@@ -1,0 +1,22 @@
+[
+  {
+    "batch": "k001",
+    "trusted": true,
+    "forged_caught": 1,
+    "real_verdicts": {
+      "claim:5f62a9d141e0bc5c": "correct",
+      "claim:62d333be732cf513": "unclear",
+      "claim:7063aebc05de1e45": "correct"
+    }
+  },
+  {
+    "batch": "k002",
+    "trusted": true,
+    "forged_caught": 1,
+    "real_verdicts": {
+      "claim:da000de230f0b079": "correct",
+      "claim:a9c353bcbf3e23bc": "correct",
+      "claim:79f7f0b2a57c584b": "correct"
+    }
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "source_round_sha256": "c1db3c00e42aa0d611dd8efc40d48108f4b088a515f626eba9b29a1e2c67cda3",
+  "original_answers_unchanged": true,
+  "new_answers_imports_verdicts": 0,
+  "comparison": [
+    {
+      "claim": "claim:5f62a9d141e0bc5c",
+      "before_case_id": "760dd89e2b2287d9",
+      "after_case_id": "760dd89e2b2287d9",
+      "prompt_changed": false,
+      "basis": null,
+      "claim_fields_unchanged": true
+    },
+    {
+      "claim": "claim:62d333be732cf513",
+      "before_case_id": "e60aba6e3522be48",
+      "after_case_id": "031df76e9e5a94b0",
+      "prompt_changed": true,
+      "basis": {
+        "version": 1,
+        "rule": "D-209:a2",
+        "kind": "madhhab_report",
+        "claim_kind": "corroboration",
+        "madhhab": "hanafi",
+        "sources": [
+          {
+            "id": "src:tabyin-al-haqaiq",
+            "title": "تبيين الحقائق شرح كنز الدقائق",
+            "role": [
+              "madhhab_text"
+            ],
+            "madhhab": "hanafi"
+          }
+        ]
+      },
+      "claim_fields_unchanged": true
+    },
+    {
+      "claim": "claim:7063aebc05de1e45",
+      "before_case_id": "7ac678f9dfde3bee",
+      "after_case_id": "7ac678f9dfde3bee",
+      "prompt_changed": false,
+      "basis": null,
+      "claim_fields_unchanged": true
+    },
+    {
+      "claim": "claim:79f7f0b2a57c584b",
+      "before_case_id": "539dfb62fe4baec4",
+      "after_case_id": "539dfb62fe4baec4",
+      "prompt_changed": false,
+      "basis": null,
+      "claim_fields_unchanged": true
+    },
+    {
+      "claim": "claim:a9c353bcbf3e23bc",
+      "before_case_id": "fe14e99ffc8009a3",
+      "after_case_id": "fe14e99ffc8009a3",
+      "prompt_changed": false,
+      "basis": null,
+      "claim_fields_unchanged": true
+    },
+    {
+      "claim": "claim:da000de230f0b079",
+      "before_case_id": "d1697a3392e9cb89",
+      "after_case_id": "d1697a3392e9cb89",
+      "prompt_changed": false,
+      "basis": null,
+      "claim_fields_unchanged": true
+    }
+  ],
+  "history_status": "v13 remains 425/426 with one unclear; not activated in this round",
+  "new_sheet_sha256": "09afb48635eb9ea6154547b92cc0405a160a0e71ab35d44a0c0e1300df596c85"
+}

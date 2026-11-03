@@ -1,0 +1,199 @@
+{
+  "active": false,
+  "purpose": "أرشيف الجولة السابقة كاملة، بما فيها unclear؛ لا يدخل الامتداد الفعال",
+  "reconstruction": "لإعادة الشجرة التاريخية حرفيًا، انسخ بايتات repo_path لكل سجل إلى original_path في مجلد مستقل. الصور والدفتر المتطابقان محفوظان مرة واحدة؛ لا تعدل manifests الأصلية ولا تفعّلها.",
+  "files": [
+    {
+      "original_path": "answers/b001.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/answers/b001.json",
+      "sha256": "a7e6cf4395e864cb2699af36f846c3ee8650378d0688b64acc3144cbed1994c5",
+      "bytes": 1435
+    },
+    {
+      "original_path": "answers/b002.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/answers/b002.json",
+      "sha256": "b0bb7c30b4fdde5790bf4526847102e9d47ae04bd54ec72118fa04ca193d880d",
+      "bytes": 1288
+    },
+    {
+      "original_path": "calibration-private.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/calibration-private.json",
+      "sha256": "a6af54dbf9d62bb02a18a52393615ddeac00548f811b896e2bebc624228835f8",
+      "bytes": 662
+    },
+    {
+      "original_path": "calibration-results.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/calibration-results.json",
+      "sha256": "b5fcd424678140b542d11415614bb43b4b4f9fcfe08144658ee91aa2498b4664",
+      "bytes": 467
+    },
+    {
+      "original_path": "pack-audit-gate.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/pack-audit-gate.json",
+      "sha256": "47a1c01962869e42b74bcc66848f235a7f4b56123702a5627b28cb3a4e5c0d9b",
+      "bytes": 253
+    },
+    {
+      "original_path": "preflight.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/preflight.json",
+      "sha256": "d4281c1145c7f67086c198ae6bba4463bf4550f5fd84d6d2718e42f3cc7b668e",
+      "bytes": 877
+    },
+    {
+      "original_path": "provider/batches/b001/02e92d575e566852.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/f28f8fba3c171447.jpg",
+      "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540",
+      "bytes": 240524
+    },
+    {
+      "original_path": "provider/batches/b001/83bfb1cb95ff89cb.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/02f867cde8b33a3e.jpg",
+      "sha256": "b8a221942d675db76dcfd0d6cce40bd878a9a88e824fe30d2aefab29296d8c26",
+      "bytes": 1209308
+    },
+    {
+      "original_path": "provider/batches/b001/926ce4cd3af918e4.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/2fb2d33e137c4b33.jpg",
+      "sha256": "cd714fec5cca0f715326283769713e20b3636d9eccd1ec7447f9827977dbcc6f",
+      "bytes": 215754
+    },
+    {
+      "original_path": "provider/batches/b001/be7487ec8f843d41.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/f28f8fba3c171447.jpg",
+      "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540",
+      "bytes": 240524
+    },
+    {
+      "original_path": "provider/batches/b001/cases.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/provider/batches/b001/cases.json",
+      "sha256": "75f75cf5146c1d2f0c2c0843b88b6327d464c5a17390d03b1bd483b8445ce303",
+      "bytes": 13764
+    },
+    {
+      "original_path": "provider/batches/b002/21bafe16a4d68d58.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/f28f8fba3c171447.jpg",
+      "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540",
+      "bytes": 240524
+    },
+    {
+      "original_path": "provider/batches/b002/2f751e76e55d67af.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/2fb2d33e137c4b33.jpg",
+      "sha256": "cd714fec5cca0f715326283769713e20b3636d9eccd1ec7447f9827977dbcc6f",
+      "bytes": 215754
+    },
+    {
+      "original_path": "provider/batches/b002/44bd5f3aa53fc6bf.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/f28f8fba3c171447.jpg",
+      "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540",
+      "bytes": 240524
+    },
+    {
+      "original_path": "provider/batches/b002/cases.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/provider/batches/b002/cases.json",
+      "sha256": "f5fdcc909221c27d84d81cf5a47b77697f9aa7566fe0170ea622374d1fee5a79",
+      "bytes": 13815
+    },
+    {
+      "original_path": "provider/batches/b002/ea182a6a253ccb34.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/02f867cde8b33a3e.jpg",
+      "sha256": "b8a221942d675db76dcfd0d6cce40bd878a9a88e824fe30d2aefab29296d8c26",
+      "bytes": 1209308
+    },
+    {
+      "original_path": "provider/cases.jsonl",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/provider/cases.jsonl",
+      "sha256": "6682ee852d8abb43a005a5285d6b9dc7833b6cb952f2048ca370978b3902c018",
+      "bytes": 27525
+    },
+    {
+      "original_path": "provider/img/02e92d575e566852.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/f28f8fba3c171447.jpg",
+      "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540",
+      "bytes": 240524
+    },
+    {
+      "original_path": "provider/img/21bafe16a4d68d58.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/f28f8fba3c171447.jpg",
+      "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540",
+      "bytes": 240524
+    },
+    {
+      "original_path": "provider/img/2f751e76e55d67af.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/2fb2d33e137c4b33.jpg",
+      "sha256": "cd714fec5cca0f715326283769713e20b3636d9eccd1ec7447f9827977dbcc6f",
+      "bytes": 215754
+    },
+    {
+      "original_path": "provider/img/44bd5f3aa53fc6bf.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/f28f8fba3c171447.jpg",
+      "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540",
+      "bytes": 240524
+    },
+    {
+      "original_path": "provider/img/83bfb1cb95ff89cb.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/02f867cde8b33a3e.jpg",
+      "sha256": "b8a221942d675db76dcfd0d6cce40bd878a9a88e824fe30d2aefab29296d8c26",
+      "bytes": 1209308
+    },
+    {
+      "original_path": "provider/img/926ce4cd3af918e4.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/2fb2d33e137c4b33.jpg",
+      "sha256": "cd714fec5cca0f715326283769713e20b3636d9eccd1ec7447f9827977dbcc6f",
+      "bytes": 215754
+    },
+    {
+      "original_path": "provider/img/be7487ec8f843d41.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/f28f8fba3c171447.jpg",
+      "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540",
+      "bytes": 240524
+    },
+    {
+      "original_path": "provider/img/ea182a6a253ccb34.jpg",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/02f867cde8b33a3e.jpg",
+      "sha256": "b8a221942d675db76dcfd0d6cce40bd878a9a88e824fe30d2aefab29296d8c26",
+      "bytes": 1209308
+    },
+    {
+      "original_path": "provider/imports.jsonl",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/provider/imports.jsonl",
+      "sha256": "521524fe2d53f91c71409a0328307c973b36fac785c68dc191fb3fe7b6fb311c",
+      "bytes": 294
+    },
+    {
+      "original_path": "provider/verdicts.jsonl",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/provider/verdicts.jsonl",
+      "sha256": "31cdccb9547c3ab460b5d4155c0ecc03deadd8c5439f5e8d599404590fa9c0e2",
+      "bytes": 3573
+    },
+    {
+      "original_path": "validated-status.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/validated-status.json",
+      "sha256": "e9252693c0ac6830fdca789c46ec54a02137866101f6a0f28d23c1c16c353603",
+      "bytes": 817
+    },
+    {
+      "original_path": "zakat.census.extensions.json",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/zakat.census.extensions.json",
+      "sha256": "8aafd4ebae189d84080b1b8487e2a0e790c08b0f5cc5c7ccf08b8826bb27f901",
+      "bytes": 2686
+    },
+    {
+      "original_path": "zakat.census.jsonl",
+      "repo_path": "qa/audits/zakat.census.jsonl",
+      "sha256": "e9ba0160474231f050408ad6a10404708c94226fca585bdb87ace4dd14266a74",
+      "bytes": 799122
+    },
+    {
+      "original_path": "zakat.round1.before-import.jsonl",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/zakat.round1.before-import.jsonl",
+      "sha256": "28b97c41f10e55bb29d94882282c60eb65d5ece46f1ccc8092e361d961729919",
+      "bytes": 7770
+    },
+    {
+      "original_path": "zakat.round1.jsonl",
+      "repo_path": "qa/research/mz_v14_2026-11-03/v13/zakat.round1.jsonl",
+      "sha256": "c1db3c00e42aa0d611dd8efc40d48108f4b088a515f626eba9b29a1e2c67cda3",
+      "bytes": 10793
+    }
+  ]
+}

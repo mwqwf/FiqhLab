@@ -1,0 +1,30 @@
+{
+  "source_id": "src:tabyin-al-haqaiq",
+  "archive": "thkd1",
+  "printed_page": 277,
+  "leaf": 280,
+  "edition": "بولاق، الطبعة الأولى 1313هـ، الجزء الأول",
+  "hashiya": "حاشية الشلبي منفصلة عن المتن",
+  "images": [
+    {
+      "path": "tabyin-n5.jpg",
+      "sha256": "bc406889fbf49eabfdb4d190f7bfc253933994248b163e42a80dd04531d32ac3",
+      "leaf": 5,
+      "url": "https://archive.org/download/thkd1/page/n5_w1600.jpg",
+      "visually_verified": true,
+      "description": "عنوان الطبعة بولاق1313",
+      "repo_path": "qa/research/mz_v14_2026-11-03/source/tabyin-n5.jpg"
+    },
+    {
+      "path": "tabyin-n280.jpg",
+      "sha256": "b8a221942d675db76dcfd0d6cce40bd878a9a88e824fe30d2aefab29296d8c26",
+      "leaf": 280,
+      "url": "https://archive.org/download/thkd1/page/n280_w1600.jpg",
+      "visually_verified": true,
+      "description": "المطبوع277",
+      "repo_path": "qa/audits/zakat-v14-2026-11-03/provider/img/02f867cde8b33a3e.jpg"
+    }
+  ],
+  "data_delta": "../DATA_DELTA.json",
+  "note": "يبقى أرشيف الجزء السادس الافتراضي وترخيص النص كما هما."
+}

@@ -1,0 +1,36 @@
+{
+  "base_sha256": "e9ba0160474231f050408ad6a10404708c94226fca585bdb87ace4dd14266a74",
+  "claim_ids": [
+    "claim:5f62a9d141e0bc5c",
+    "claim:62d333be732cf513",
+    "claim:7063aebc05de1e45",
+    "claim:79f7f0b2a57c584b",
+    "claim:a9c353bcbf3e23bc",
+    "claim:da000de230f0b079"
+  ],
+  "case_count": 8,
+  "batches": 2,
+  "real_per_batch": 3,
+  "forged_per_batch": 1,
+  "same_family_as_arbiter": true,
+  "state": "unjudged_not_activated",
+  "baseline_status": {
+    "sheet": "zakat.census.jsonl",
+    "exists": true,
+    "population": 426,
+    "judged": 420,
+    "trusted": 420,
+    "correct": 420,
+    "wrong": 0,
+    "unclear": 0,
+    "unjudged": 6,
+    "open_batches": 0,
+    "missed_batches": 5,
+    "withdrawn": 45,
+    "withdrawn_wrong": 13,
+    "complete": false,
+    "wrong_claims": [],
+    "first_unjudged": "claim:5f62a9d141e0bc5c",
+    "text_evidence": 281
+  }
+}

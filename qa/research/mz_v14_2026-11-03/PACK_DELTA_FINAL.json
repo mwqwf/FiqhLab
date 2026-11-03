@@ -1,0 +1,60 @@
+{
+  "baseline_git_blob": "e5b3173a2623f6d7de14f8beeb57f2d95ec4e268",
+  "graph_sha256": "57bd6a53608d3da6c4b282fe59aff95f8b825c5562fc92d3f8887d62ddd2d850",
+  "added_counts": {
+    "Claim": 6,
+    "Locus": 2,
+    "Masala": 1,
+    "Qawl": 4,
+    "Source": 10,
+    "Text": 4,
+    "DecisionTable": 4
+  },
+  "removed_counts": {},
+  "changed": [
+    {
+      "id": "src:tabyin-al-haqaiq",
+      "entity": "Source",
+      "fields": [
+        "edition"
+      ]
+    }
+  ],
+  "added": [
+    "claim:5f62a9d141e0bc5c",
+    "claim:62d333be732cf513",
+    "claim:7063aebc05de1e45",
+    "claim:79f7f0b2a57c584b",
+    "claim:a9c353bcbf3e23bc",
+    "claim:da000de230f0b079",
+    "loc:a2e27197f4ec9806",
+    "loc:b297bf561c824fff",
+    "masala:zakat.b229zakat.zakat_jewelry",
+    "qawl:zakat.b229zakat.zakat_jewelry.hanafi",
+    "qawl:zakat.b229zakat.zakat_jewelry.maliki",
+    "qawl:zakat.b229zakat.zakat_jewelry.other.2",
+    "qawl:zakat.b229zakat.zakat_jewelry.shafii",
+    "src:al-asl-al-shaybani",
+    "src:al-dhakhira",
+    "src:al-hawi-al-kabir",
+    "src:al-hawi-al-kabir-1414",
+    "src:al-istidhkar",
+    "src:al-mubdi",
+    "src:al-sunan-al-kubra",
+    "src:al-tamhid-ibn-abd-al-barr",
+    "src:ikhtilaf-al-ulama",
+    "src:kashshaf-al-qina",
+    "text:zakat.b229zakat.zakat_jewelry.q.ar",
+    "text:zakat.b229zakat.zakat_jewelry.q.en",
+    "text:zakat.b229zakat.zakat_jewelry.title.ar",
+    "text:zakat.b229zakat.zakat_jewelry.title.en",
+    "{\"default\": \"UNKNOWN\", \"entity\": \"DecisionTable\", \"masala_id\": \"masala:zakat.b229zakat.zakat_jewelry\", \"rows\": [{\"qawl_id\": \"qawl:zakat.b229zakat.zakat_jewelry.hanafi\", \"then\": \"WAJIB\", \"when\": {\"const\": true}}], \"source_scope\": \"hanafi\"}",
+    "{\"default\": \"UNKNOWN\", \"entity\": \"DecisionTable\", \"masala_id\": \"masala:zakat.b229zakat.zakat_jewelry\", \"rows\": [{\"qawl_id\": \"qawl:zakat.b229zakat.zakat_jewelry.maliki\", \"then\": \"MUNTAFI\", \"when\": {\"const\": true}}], \"source_scope\": \"maliki\"}",
+    "{\"default\": \"UNKNOWN\", \"entity\": \"DecisionTable\", \"masala_id\": \"masala:zakat.b229zakat.zakat_jewelry\", \"rows\": [{\"qawl_id\": \"qawl:zakat.b229zakat.zakat_jewelry.other.2\", \"then\": \"MUNTAFI\", \"when\": {\"const\": true}}], \"source_scope\": \"other.2\"}",
+    "{\"default\": \"UNKNOWN\", \"entity\": \"DecisionTable\", \"masala_id\": \"masala:zakat.b229zakat.zakat_jewelry\", \"rows\": [{\"qawl_id\": \"qawl:zakat.b229zakat.zakat_jewelry.shafii\", \"then\": \"MUNTAFI\", \"when\": {\"const\": true}}], \"source_scope\": \"shafii\"}"
+  ],
+  "all_existing_entity_fields_preserved_except_reviewed_source_edition": true,
+  "ten_added_sources_equal_current_canonical_registry": true,
+  "takhrij_preserved": true,
+  "chunks_valid": true
+}

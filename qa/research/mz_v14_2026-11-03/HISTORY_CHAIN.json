@@ -1,0 +1,25 @@
+{
+  "reason": "D209 context rule change published as v14; complete same six-claim population reaudited, no answer reuse",
+  "old_v13_preserved": {
+    "zakat.round1.jsonl": "c1db3c00e42aa0d611dd8efc40d48108f4b088a515f626eba9b29a1e2c67cda3",
+    "answers/b001.json": "a7e6cf4395e864cb2699af36f846c3ee8650378d0688b64acc3144cbed1994c5",
+    "answers/b002.json": "b0bb7c30b4fdde5790bf4526847102e9d47ae04bd54ec72118fa04ca193d880d"
+  },
+  "old_result": {
+    "correct": 425,
+    "unclear": 1,
+    "complete": false
+  },
+  "new_v14": {
+    "sheet_sha256": "cb41850a8a433ce21b31cd834f8b56e94abede6dc0fca71d36ed31ff24467493",
+    "answers": {
+      "b002.json": "9336dadd382cc39b219ddb25434be9fe5c150027a6375ba47015c75edb291f8b",
+      "b001.json": "cad7fe7e511784c27c9ed2aea7b9bceba393d2133f047da598a722c060bcdf85"
+    },
+    "correct": 426,
+    "unclear": 0,
+    "complete": true
+  },
+  "base_sha256": "e9ba0160474231f050408ad6a10404708c94226fca585bdb87ace4dd14266a74",
+  "main_held_unchanged": true
+}

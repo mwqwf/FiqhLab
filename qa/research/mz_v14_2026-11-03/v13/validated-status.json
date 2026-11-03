@@ -1,0 +1,35 @@
+{
+  "sheet": "zakat.census.jsonl",
+  "exists": true,
+  "population": 426,
+  "judged": 426,
+  "trusted": 426,
+  "correct": 425,
+  "wrong": 0,
+  "unclear": 1,
+  "unjudged": 0,
+  "open_batches": 0,
+  "missed_batches": 5,
+  "withdrawn": 45,
+  "withdrawn_wrong": 13,
+  "complete": false,
+  "wrong_claims": [],
+  "first_unjudged": "",
+  "text_evidence": 281,
+  "extensions": [
+    {
+      "sheet": "zakat.round1.jsonl",
+      "sha256": "c1db3c00e42aa0d611dd8efc40d48108f4b088a515f626eba9b29a1e2c67cda3",
+      "auditor": "file:gpt-session",
+      "claim_ids": [
+        "claim:5f62a9d141e0bc5c",
+        "claim:62d333be732cf513",
+        "claim:7063aebc05de1e45",
+        "claim:79f7f0b2a57c584b",
+        "claim:a9c353bcbf3e23bc",
+        "claim:da000de230f0b079"
+      ],
+      "same_family_as_arbiter": true
+    }
+  ]
+}

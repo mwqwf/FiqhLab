@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "pack": "zakat",
+  "base_sha256": "e9ba0160474231f050408ad6a10404708c94226fca585bdb87ace4dd14266a74",
+  "rounds": [
+    {
+      "claim_ids": [
+        "claim:5f62a9d141e0bc5c",
+        "claim:62d333be732cf513",
+        "claim:7063aebc05de1e45",
+        "claim:79f7f0b2a57c584b",
+        "claim:a9c353bcbf3e23bc",
+        "claim:da000de230f0b079"
+      ],
+      "auditor": "file:gpt-session",
+      "sheet": {
+        "path": "zakat-v14-2026-11-03/zakat.round1.jsonl",
+        "sha256": "cb41850a8a433ce21b31cd834f8b56e94abede6dc0fca71d36ed31ff24467493"
+      },
+      "verdicts": {
+        "path": "zakat-v14-2026-11-03/provider/verdicts.jsonl",
+        "sha256": "f6ef5b5f13637fa8e7a0f4d4421a0457c55f17371e4cbfd6cd7226095d3dd443"
+      },
+      "imports": {
+        "path": "zakat-v14-2026-11-03/provider/imports.jsonl",
+        "sha256": "d2bdd62314edaa9cde7444351d66cd774814b695f6aafb12de5629048fea4647"
+      },
+      "answers": [
+        {
+          "path": "zakat-v14-2026-11-03/answers/b001.json",
+          "sha256": "cad7fe7e511784c27c9ed2aea7b9bceba393d2133f047da598a722c060bcdf85"
+        },
+        {
+          "path": "zakat-v14-2026-11-03/answers/b002.json",
+          "sha256": "9336dadd382cc39b219ddb25434be9fe5c150027a6375ba47015c75edb291f8b"
+        }
+      ],
+      "cases": {
+        "path": "zakat-v14-2026-11-03/provider/cases.jsonl",
+        "sha256": "65a67df8792e2fb88c581cd1724a494f3631640ae64d144f411affdb8dc968f4"
+      },
+      "images": [
+        {
+          "path": "zakat-v14-2026-11-03/provider/img/02f867cde8b33a3e.jpg",
+          "sha256": "b8a221942d675db76dcfd0d6cce40bd878a9a88e824fe30d2aefab29296d8c26"
+        },
+        {
+          "path": "zakat-v14-2026-11-03/provider/img/169f1defa1ec9d7a.jpg",
+          "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540"
+        },
+        {
+          "path": "zakat-v14-2026-11-03/provider/img/2b6f49381d508e34.jpg",
+          "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540"
+        },
+        {
+          "path": "zakat-v14-2026-11-03/provider/img/2fb2d33e137c4b33.jpg",
+          "sha256": "cd714fec5cca0f715326283769713e20b3636d9eccd1ec7447f9827977dbcc6f"
+        },
+        {
+          "path": "zakat-v14-2026-11-03/provider/img/4dbf73f79155ab7b.jpg",
+          "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540"
+        },
+        {
+          "path": "zakat-v14-2026-11-03/provider/img/a347166f369a777f.jpg",
+          "sha256": "cd714fec5cca0f715326283769713e20b3636d9eccd1ec7447f9827977dbcc6f"
+        },
+        {
+          "path": "zakat-v14-2026-11-03/provider/img/ac466c92ed1f0012.jpg",
+          "sha256": "b8a221942d675db76dcfd0d6cce40bd878a9a88e824fe30d2aefab29296d8c26"
+        },
+        {
+          "path": "zakat-v14-2026-11-03/provider/img/f28f8fba3c171447.jpg",
+          "sha256": "ba88d04e7d4010465b8c02b106265e98e5cc110af1312a48a2450a4fb9a60540"
+        }
+      ]
+    }
+  ]
+}
