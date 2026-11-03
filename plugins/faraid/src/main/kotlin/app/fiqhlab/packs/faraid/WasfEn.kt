@@ -550,6 +550,7 @@ object WasfParserEn {
             }
             det()
             val head = noun() ?: return null
+            val headEnd = j
             val chain = mutableListOf(head)
             // «son's daughter» · «my brother's two sons»
             while (t.getOrNull(j)?.kind == K.POSS) {
@@ -570,6 +571,22 @@ object WasfParserEn {
                         nonKin = true; j += if (w(j + 1) == "law") 2 else 3; continue
                     }
                     val p = w(j)
+                    // وصف صريح ملاصق للأخ/الأخت وحدهما؛ لا نمس الوالدين خارج الكلمات الست.
+                    // الحد يمنع امتداد المقارنة والإضافة، ولا يستهلك الترقيم أو رابط القائمة.
+                    if (j == headEnd && chain.size == 1 && head.noun.e in setOf(E.BROTHER, E.SISTER) &&
+                        p == "by" && w(j + 1) == "the" && w(j + 2) == "same" &&
+                        w(j + 3) == "father" && w(j + 4) == "and" && w(j + 5) == "mother") {
+                        val next = t.getOrNull(j + 6)
+                        // بديل جهة متصل: نمتنع عن الفرع الجديد ونترك الصيغة للقواعد القديمة دون استهلاك.
+                        val alternativeStart = if (next?.text == ",") j + 7 else j + 6
+                        val sideAlternative = w(alternativeStart) == "or" &&
+                            (w(alternativeStart + 1) in setOf("from", "on", "through", "by", "via") ||
+                                w(alternativeStart + 1) == "of" && w(alternativeStart + 2) in setOf("the", "same", "both"))
+                        if (!sideAlternative && (next == null || next.kind == K.PUNCT && next.text in setOf(".", ",", ";", ":", "!", "?", ")") ||
+                            w(j + 6) in setOf("and", "but", "or"))) {
+                            post += Adj.FULL; j += 6; continue
+                        }
+                    }
                     if (p in setOf("from", "on", "through", "by", "via") || (p == "of" && w(j + 1) in setOf("the", "same", "both"))) {
                         var k = j + 1
                         while (w(k) in setOf("the", "his", "her", "a", "same", "my", "their", "side", "of")) k++

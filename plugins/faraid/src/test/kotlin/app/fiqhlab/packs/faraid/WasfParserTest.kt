@@ -308,6 +308,145 @@ class WasfParserTest {
         assertTrue(p("He left a slave daughter").items.isEmpty())
     }
 
+    @Test fun `الإنجليزية — عبارة اتحاد الأب والأم الصريحة وصف للأخوة فقط`() = englishSameParentsPhrase()
+
+    private fun englishSameParentsPhrase() {
+        for ((text, expected) in listOf(
+            "He left a brother by the same father and mother" to mapOf(Heir.FULL_BROTHER to 1),
+            "He left two sisters by the same father and mother." to mapOf(Heir.FULL_SISTER to 2),
+        )) {
+            val d = WasfParserEn.parse(text)
+            assertEquals(text, expected, d.heirs)
+            assertTrue(text, d.asks.isEmpty())
+            assertTrue(text, d.items.single().span.endsWith("by the same father and mother"))
+        }
+        // اتحاد الوالدين لا يبيح تخمين عدد الجمع.
+        val plural = WasfParserEn.parse("He left brothers by the same father and mother.")
+        assertTrue(plural.heirs.isEmpty())
+        assertEquals(WasfAskCode.COUNT, plural.asks.single().code)
+        assertEquals(listOf(Heir.FULL_BROTHER), plural.asks.single().options)
+        assertNull(plural.asks.single().count)
+        // الصفات المتعارضة لا تتحول إلى أخوة شقيقة صامتة.
+        for (kind in listOf("half-brother", "paternal brother", "maternal sister")) {
+            val text = "He left a $kind by the same father and mother"
+            val d = WasfParserEn.parse(text)
+            assertTrue(text, d.heirs.isEmpty())
+            assertEquals(text, listOf(WasfAskCode.UNKNOWN_RELATIVE), d.asks.map { it.code })
+        }
+    }
+
+    @Test fun `الإنجليزية — صفة الأخوة لا تبتلع الوالدين الحقيقيين أو الروابط والنفي`() = englishSameParentsBoundaries()
+
+    private fun englishSameParentsBoundaries() {
+        val phrase = "a brother by the same father and mother"
+        for ((text, expected) in listOf(
+            "He left $phrase and a father and a mother." to mapOf(Heir.FULL_BROTHER to 1, Heir.FATHER to 1, Heir.MOTHER to 1),
+            "He left a father and a mother and two sisters by the same father and mother." to mapOf(Heir.FATHER to 1, Heir.MOTHER to 1, Heir.FULL_SISTER to 2),
+            "He left $phrase. He also left a father and a mother." to mapOf(Heir.FULL_BROTHER to 1, Heir.FATHER to 1, Heir.MOTHER to 1),
+            "He left $phrase and no mother." to mapOf(Heir.FULL_BROTHER to 1),
+            "He left $phrase but no father and a mother." to mapOf(Heir.FULL_BROTHER to 1, Heir.MOTHER to 1),
+            "He left no brother by the same father and mother but a mother." to mapOf(Heir.MOTHER to 1),
+            "He left no brother by the same father and mother. He left a father and a mother." to mapOf(Heir.FATHER to 1, Heir.MOTHER to 1),
+        )) {
+            val d = WasfParserEn.parse(text)
+            assertEquals(text, expected, d.heirs)
+            assertTrue(text, d.asks.isEmpty())
+            d.items.filter { it.heir == Heir.FULL_BROTHER || it.heir == Heir.FULL_SISTER }.forEach {
+                assertTrue(text, it.span.endsWith("by the same father and mother"))
+            }
+        }
+        // «or» باقية للمحلل العام؛ لا يقطع بأخ أو أم عند التخيير.
+        val choice = WasfParserEn.parse("He left $phrase or a mother.")
+        assertTrue(choice.heirs.isEmpty())
+        assertEquals(listOf(WasfAskCode.UNKNOWN_RELATIVE, WasfAskCode.UNKNOWN_RELATIVE), choice.asks.map { it.code })
+        assertEquals(listOf(phrase, "a mother"), choice.asks.map { it.span })
+        // الوصف يلحق الاسم الملاصق فقط، ولا يمتد إلى أخ سبق رابط «and».
+        val separate = WasfParserEn.parse("He left a brother and a sister by the same father and mother.")
+        assertEquals(mapOf(Heir.FULL_SISTER to 1), separate.heirs)
+        assertEquals(WasfAskCode.BROTHER_KIND, separate.asks.single().code)
+        assertEquals("a brother", separate.asks.single().span)
+    }
+
+    @Test fun `الإنجليزية — شبه عبارة اتحاد الوالدين يحتفظ بسلوكه السابق`() = englishSameParentsNearMisses()
+
+    private fun englishSameParentsNearMisses() {
+        // هذه حراس لحدود الإصلاح، وليست تصحيحًا لدلالة الصيغ غير المدعومة.
+        val parents = mapOf(Heir.FATHER to 1, Heir.MOTHER to 1)
+        for ((text, expected) in listOf(
+            "He left a brother, a father and a mother." to parents,
+            "He left a brother by the same father and a mother." to parents,
+            "He left a brother by the same father and another mother." to parents,
+            "He left a brother by same father and mother." to parents,
+            "He left a brother only by the same father and mother." to parents,
+            "He left a brother living by the same father and mother." to parents,
+            "He left a brother alive by the same father and mother." to parents,
+            "He left a brother from the same father and mother." to parents,
+            "He left a brother by the same mother and father." to parents,
+            "He left a brother by the same father, and mother." to mapOf(Heir.PAT_BROTHER to 1, Heir.MOTHER to 1),
+            "He left a brother by the same father. Mother survived." to mapOf(Heir.PAT_BROTHER to 1, Heir.MOTHER to 1),
+            "He left a brother not by the same father and mother." to mapOf(Heir.MOTHER to 1),
+            "He left a brother by not the same father and mother." to mapOf(Heir.MOTHER to 1),
+            "He left a brother by the same father and not mother." to mapOf(Heir.FATHER to 1),
+            "He left a brother by the same father and mother as another man." to parents,
+            "He left a brother by the same father and mother than another man." to parents,
+            "He left a brother by the same father and mother of a son." to mapOf(Heir.FATHER to 1),
+            "He left a brother by the same father and mother's son." to mapOf(Heir.FATHER to 1),
+            "He left a son by the same father and mother." to (parents + (Heir.SON to 1)),
+            "He left a father's brother by the same father and mother." to parents,
+        )) {
+            val d = WasfParserEn.parse(text)
+            assertEquals(text, expected, d.heirs)
+            assertFalse(text, Heir.FULL_BROTHER in d.heirs || Heir.FULL_SISTER in d.heirs)
+        }
+    }
+
+    @Test fun `الإنجليزية — بديل الجهة يمتنع معه فرع اتحاد الوالدين`() = englishSameParentsSideAlternatives()
+
+    private fun englishSameParentsSideAlternatives() {
+        val sides = listOf(
+            "by the same father only", "from the father only", "on the father only",
+            "through the father only", "via the father only", "of the father only",
+            "of same father only", "of both parents",
+        )
+        for ((noun, code) in listOf("brother" to WasfAskCode.BROTHER_KIND, "sister" to WasfAskCode.SISTER_KIND)) {
+            for (separator in listOf(" ", ", ")) for (side in sides) {
+                val text = "He left a $noun by the same father and mother${separator}or $side."
+                val d = WasfParserEn.parse(text)
+                assertTrue(text, code in d.asks.map { it.code })
+                assertFalse(text, Heir.FULL_BROTHER in d.heirs || Heir.FULL_SISTER in d.heirs)
+                // الامتناع يعيد السلوك القديم المقيس، بما فيه هذا الأب؛ ليس تصحيحًا لدلالة البدائل.
+                assertEquals(text, mapOf(Heir.FATHER to 1), d.heirs)
+                assertEquals(text, "a $noun", d.asks.first { it.code == code }.span)
+            }
+        }
+    }
+
+    @Test fun `الإنجليزية — حارس بديل الجهة لا يمتد للجمل أو قوائم الورثة`() = englishSameParentsAlternativeBoundaries()
+
+    private fun englishSameParentsAlternativeBoundaries() {
+        val phrase = "a sister by the same father and mother"
+        for (tail in listOf("and a mother.", ", and a mother.", ". He left a mother.")) {
+            val text = "He left $phrase $tail"
+            val d = WasfParserEn.parse(text)
+            assertEquals(text, mapOf(Heir.FULL_SISTER to 1, Heir.MOTHER to 1), d.heirs)
+            assertTrue(text, d.asks.isEmpty())
+        }
+        for (tail in listOf("or a mother.", ", or a mother.", ", or of a mother.")) {
+            val text = "He left $phrase $tail"
+            val d = WasfParserEn.parse(text)
+            assertTrue(text, d.heirs.isEmpty())
+            assertEquals(text, listOf(WasfAskCode.UNKNOWN_RELATIVE, WasfAskCode.UNKNOWN_RELATIVE), d.asks.map { it.code })
+            assertEquals(text, phrase, d.asks.first().span)
+        }
+        // لا يتخطى الحارس نقطة أو فاصلة منقوطة بحثًا عن بديل لاحق.
+        val sentence = WasfParserEn.parse("He left $phrase. He left a brother by the father only.")
+        assertEquals(mapOf(Heir.FULL_SISTER to 1, Heir.PAT_BROTHER to 1), sentence.heirs)
+        assertTrue(sentence.asks.isEmpty())
+        val later = WasfParserEn.parse("He left $phrase; a brother or by the father only.")
+        assertEquals(mapOf(Heir.FULL_SISTER to 1), later.heirs)
+        assertEquals(listOf(WasfAskCode.BROTHER_KIND, WasfAskCode.UNKNOWN_RELATIVE), later.asks.map { it.code })
+    }
+
     @Test fun `الحتمية والكلمات غير المفهومة تُعاد`() {
         val s = "توفي عن زوجة وكلب وابن"
         assertEquals(WasfParser.parse(s), WasfParser.parse(s))
