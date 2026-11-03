@@ -56,7 +56,6 @@ import app.fiqhlab.packs.faraid.Sabab
 import app.fiqhlab.packs.faraid.WasfAsk
 import app.fiqhlab.packs.faraid.WasfAskCode
 import app.fiqhlab.packs.faraid.WasfDraft
-import app.fiqhlab.packs.faraid.WasfParser
 import app.fiqhlab.packs.faraid.WasfSex
 import java.math.BigInteger
 
@@ -88,34 +87,40 @@ class MirathState(madhhab: Madhhab? = null) {
 
     // الوصفُ الحرّ: مطويٌّ حتى يُطلب (INV-10)، ومسودّتُه وأجوبةُ أسئلتها
     var wasfOpen by mutableStateOf(false)
-    var wasfText by mutableStateOf("")
-    var draft by mutableStateOf<WasfDraft?>(null)
-    val answers = mutableStateMapOf<Int, Map<Heir, Int>>()
-    var deceased by mutableStateOf<WasfSex?>(null)
-    var wasfError by mutableStateOf<Msg?>(null)
-    var wasfNotes by mutableStateOf<List<Msg>>(emptyList())
+    private var wasfSession by mutableStateOf(WasfSession())
+    var wasfText: String
+        get() = wasfSession.text
+        set(value) { wasfSession = wasfSession.edit(value) }
+    val draft get() = wasfSession.draft
+    val answers get() = wasfSession.answers
+    val deceased get() = wasfSession.deceased
+    val wasfError get() = wasfSession.error
+    val wasfNotes get() = wasfSession.notes
 
     fun input() = MirathInput(counts.toMap(), madhhab, jiha, mafqud, raja, gross, funeral, debts, wasaya.toList(),
         mawaniAsked, mawani.toList())
 
     /** يحلّل الوصف محلّيّاً (لا شبكة ولا تخزين، INV-07) — يملأ المسودّة لا النموذج. */
-    fun parseWasf() {
-        val d = WasfParser.parse(wasfText)
-        draft = d
-        answers.clear()
-        deceased = d.deceased
-        wasfError = null
-        wasfNotes = emptyList()
+    fun parseWasf() { wasfSession = wasfSession.parse() }
+
+    fun answerWasf(expected: WasfDraft, index: Int, counts: Map<Heir, Int>) {
+        wasfSession = wasfSession.answer(expected, index, counts)
     }
 
+    fun answerWasfSex(expected: WasfDraft, index: Int, sex: WasfSex) {
+        wasfSession = wasfSession.answerSex(expected, index, sex)
+    }
+
+    fun wasfReady(expected: WasfDraft): Boolean = wasfSession.ready(expected)
+
+    /** يبقى النداء بلا معامل متاحًا؛ زر العرض يمرر هوية المسودة التي عرضها. */
+    fun fillFromWasf() { fillFromWasf(draft) }
+
     /** يملأ النموذج من المسودّة المؤكَّدة ويعيد المعالج إلى أوّله للمراجعة. ⛔ لا يحسب. */
-    fun fillFromWasf() {
-        val d = draft ?: return
-        val (fill, err) = wasfFill(d, answers.toMap(), deceased)
-        if (fill == null) {
-            wasfError = err
-            return
-        }
+    fun fillFromWasf(expected: WasfDraft?) {
+        val outcome = wasfSession.fill(expected)
+        wasfSession = outcome.session
+        val fill = outcome.fill ?: return
         counts.clear()
         counts.putAll(fill.counts)
         fill.gross?.let { gross = it }
@@ -125,9 +130,6 @@ class MirathState(madhhab: Madhhab? = null) {
         // الموانعُ لا يذكرها الوصف: تُسأل من جديد ولا تُفترض
         mawaniAsked = null
         mawani.clear()
-        wasfError = null
-        wasfNotes = listOf(Msg("faraid_mw_wasf_filled")) + fill.notes
-        draft = null
         step = MirathStep.TARIKA
     }
 }
@@ -265,9 +267,9 @@ private fun WasfDraftView(state: MirathState, d: WasfDraft, fmt: ReportFormat) {
     }
     if (d.asks.isNotEmpty()) {
         Text(stringResource(R.string.faraid_mw_wasf_questions), Modifier.padding(top = Spacing.m), style = MaterialTheme.typography.titleSmall)
-        d.asks.forEachIndexed { i, ask -> AskView(state, i, ask, fmt) }
+        d.asks.forEachIndexed { i, ask -> AskView(state, d, i, ask, fmt) }
     }
-    Button({ state.fillFromWasf() }, Modifier.padding(top = Spacing.m), enabled = wasfReady(d, state.answers.toMap(), state.deceased)) {
+    Button({ state.fillFromWasf(d) }, Modifier.padding(top = Spacing.m), enabled = state.wasfReady(d)) {
         Text(stringResource(R.string.faraid_mw_wasf_fill))
     }
 }
@@ -282,7 +284,7 @@ private fun moneyFieldKey(span: String) = when (span) {
 
 /** سؤالُ توضيحٍ واحد: نصُّه بما ذُكر، وخياراتُه رقائق، والعددُ إن احتيج — ولا اختيارَ افتراضيّاً (لا يُخمَّن). */
 @Composable
-private fun AskView(state: MirathState, i: Int, ask: WasfAsk, fmt: ReportFormat) {
+private fun AskView(state: MirathState, d: WasfDraft, i: Int, ask: WasfAsk, fmt: ReportFormat) {
     val arg = when {
         ask.code == WasfAskCode.AMOUNT_CONFLICT -> moneyFieldKey(ask.span)
         ask.span.isBlank() -> "…"
@@ -292,21 +294,20 @@ private fun AskView(state: MirathState, i: Int, ask: WasfAsk, fmt: ReportFormat)
     when {
         ask.code == WasfAskCode.DECEASED_SEX -> Chips(WasfSex.entries, { it == state.deceased },
             { stringResource(if (it == WasfSex.MALE) R.string.faraid_mw_sex_male else R.string.faraid_mw_sex_female) }) {
-            state.deceased = it
-            state.answers[i] = emptyMap()
+            state.answerWasfSex(d, i, it)
         }
         ask.options.isEmpty() -> Chips(listOf(Unit), { i in state.answers }, { stringResource(R.string.faraid_mw_ask_later) }) {
-            state.answers[i] = emptyMap()
+            state.answerWasf(d, i, emptyMap())
         }
         else -> {
             val picked = state.answers[i]
             Chips(listOf<Heir?>(null) + ask.options, { h -> if (h == null) picked?.isEmpty() == true else picked?.containsKey(h) == true },
                 { h -> h?.let { keyText(heirKeyMw(it)) } ?: stringResource(R.string.faraid_mw_ask_none) }) { h ->
-                state.answers[i] = if (h == null) emptyMap() else mapOf(h to (ask.count ?: 1).coerceIn(1, maxCount(h)))
+                state.answerWasf(d, i, if (h == null) emptyMap() else mapOf(h to (ask.count ?: 1).coerceIn(1, maxCount(h))))
             }
             val chosen = picked?.entries?.firstOrNull()
             if (chosen != null && maxCount(chosen.key) > 1) {
-                HeirCounter(chosen.key, chosen.value) { n -> state.answers[i] = if (n > 0) mapOf(chosen.key to n) else emptyMap() }
+                HeirCounter(chosen.key, chosen.value) { n -> state.answerWasf(d, i, if (n > 0) mapOf(chosen.key to n) else emptyMap()) }
             }
         }
     }
