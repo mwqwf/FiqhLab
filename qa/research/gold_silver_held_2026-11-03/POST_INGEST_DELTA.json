@@ -1,0 +1,27 @@
+[
+  {
+    "path": "claims/ids.lock",
+    "before": "1b6859df0468c2b0f8adad7a5455f9b6032c42b4eb9f91cc7209f51c9f5d9e45",
+    "after": "1655ee81a77dd3916f15488beb73d45ffbce99f82909a1966d724e8176b7e035"
+  },
+  {
+    "path": "claims/zakat/bidayat_al_mujtahid.p235zakat.jsonl",
+    "before": "f45f85e74ec61de129cb612f8b7f0d8b8b00411812e2f4e8b9c27baf9ec41b75",
+    "after": "1ed9c0e801ace9d8ca22d9ada9f3ccea44dd431300bd718d57f3fbfd936c3814"
+  },
+  {
+    "path": "claims/zakat/khilaf_map.jsonl",
+    "before": "ef46b1099519b2d0929ab043bd6d38cced196af793f7624236a4ae43da867a0a",
+    "after": "e1c4bff6bc381313f699616715e9b2362cc35e88d033ef2d300d64da65211116"
+  },
+  {
+    "path": "qa/recast_log.jsonl",
+    "before": "769eb0d9f5332250ea85957ef113eb05d26840be1b815af98cd0b23ca9deddad",
+    "after": "cc9e5f01ba193fc9178e8a06114c07477ff19d6c5c624d64ce75ac8cc1b27311"
+  },
+  {
+    "path": "qa/review_queue.jsonl",
+    "before": "58181e9c504b164a05f02afc0e788df2c428f837ea5425cc2c4c63a112a1c115",
+    "after": "00c47c4311a3ecdb7b511cbf646654a6c1188c49c700da8f1be6ae94d5cb0bee"
+  }
+]

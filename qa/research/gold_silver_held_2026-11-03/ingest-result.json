@@ -1,0 +1,28 @@
+{
+  "recast": [],
+  "added": [
+    [
+      "masala:zakat.b236zakat.combining_gold_silver_method",
+      [
+        "qawl:zakat.b236zakat.combining_gold_silver_method.maliki"
+      ]
+    ],
+    [
+      "masala:zakat.b236zakat.combining_gold_silver_method",
+      [
+        "qawl:zakat.b236zakat.combining_gold_silver_method.hanafi"
+      ]
+    ],
+    [
+      "masala:zakat.b236zakat.combining_gold_silver_method",
+      [
+        "qawl:zakat.b236zakat.combining_gold_silver_method.other"
+      ]
+    ]
+  ],
+  "dropped": [],
+  "skipped": [],
+  "errors": [],
+  "pending": [],
+  "applied": true
+}

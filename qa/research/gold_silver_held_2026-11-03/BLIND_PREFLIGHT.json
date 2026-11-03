@@ -1,0 +1,58 @@
+{
+  "base": "8dd85a928315d30472863dee50707ee718cf8496",
+  "time": "2026-11-03T07:49:58.306398+00:00",
+  "status": "rejected_before_judging_value_presence_leak",
+  "real": 3,
+  "forged": 20,
+  "batches": 2,
+  "actor": "openai:gpt-session",
+  "family": "gpt",
+  "source": "src:bidayat-al-mujtahid",
+  "source_page": 236,
+  "new_claims_state": "R0 disputed; no verifier; masala held",
+  "prior_judgments_reused": false,
+  "blind_directory": "blind",
+  "key_outside_blind": true,
+  "files": [
+    {
+      "path": "blind/batch_01.json",
+      "bytes": 54648,
+      "sha256": "219dd33cf552b5df2630df51c92a5ec0efd2174601ff51b9134feff6ad527ea3"
+    },
+    {
+      "path": "blind/batch_02.json",
+      "bytes": 49132,
+      "sha256": "99aac2f6aa51ad6206a878340eda50cdc04e7b47a2e04900096d9cf91069b6ad"
+    },
+    {
+      "path": "evidence/adjudication.key.json",
+      "bytes": 2376,
+      "sha256": "4bd951f9604ff0d328b79e9a2fc40cf5b6e1d567cb68e42cfbd4b1600894dae5"
+    },
+    {
+      "path": "proposals/curation.jsonl",
+      "bytes": 1419,
+      "sha256": "59faa81511b91e259cb91f44f31f241c964358185fc753f90fbe17d26e17da83"
+    },
+    {
+      "path": "proposals/new_masala.json",
+      "bytes": 1667,
+      "sha256": "5f511381fe5cb0dba6c3873fd1475983f1ef05c214fef44896a1f6e7a8edac42"
+    },
+    {
+      "path": "proposals/out_01.json",
+      "bytes": 771,
+      "sha256": "14f3e1353bc0d55b8c23dc02b696004196a9855a9f4121fe47cefedb867f3663"
+    },
+    {
+      "path": "proposals/out_02.json",
+      "bytes": 1078,
+      "sha256": "71169235c8e6f1b86a6a68bcc61ed311f060e94733c15881aa27d560a7ac6171"
+    },
+    {
+      "path": "proposals/out_03.json",
+      "bytes": 709,
+      "sha256": "2a8c687ce93a22174d4b9e8705a81b24f136df95206d15630ea3fb9c181b89a7"
+    }
+  ]
+}

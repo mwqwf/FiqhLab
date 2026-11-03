@@ -1,0 +1,22 @@
+{
+  "masala": "masala:zakat.b236zakat.combining_gold_silver_method",
+  "add": true,
+  "source": "src:bidayat-al-mujtahid",
+  "page": 236,
+  "kitab": "كتاب الزكاة",
+  "why": "قول جديد من النص المصور عن صفة الضم؛ لا شهادة تحقق أو ترقية من حكم أصل الضم.",
+  "aqwal": [
+    {
+      "who": "أبو حنيفة",
+      "madhhab": "hanafi",
+      "hukm": "THABIT",
+      "conditions": {
+        "const": true
+      },
+      "value": "bi_qima_waqt_zakat",
+      "excerpt": "وقال من هؤلاء آخرون تضم بالقيمة\nفي وقت الزكاة فمن كانت عنده مثلا مائة درهم وتسعة مثاقيل قيمتها مائة درهم وجبت عليه فيها\nالزكاة أو من كانت عنده مائة درهم تساوى أحد عشر مثقالا وتسعة مثاقيل وجبت عليه أيضاً\nفيهما الزكاة ومن قال بهذا القول أبو حنيفة",
+      "bridge_value": "DAMM_BIL_QIMA"
+    }
+  ],
+  "bridge": "zakat.damm_dhahab_fidda@hanafi"
+}

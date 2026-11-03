@@ -1,0 +1,18 @@
+{
+  "status": "rejected_before_judging",
+  "reason": "value_presence_perfectly_separates_real_and_forged",
+  "counts": [
+    {
+      "kind": "forged",
+      "has_value": false,
+      "count": 20
+    },
+    {
+      "kind": "real",
+      "has_value": true,
+      "count": 3
+    }
+  ],
+  "judges_assigned": false,
+  "input_cases_preserved": true
+}

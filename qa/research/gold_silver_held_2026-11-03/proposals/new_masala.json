@@ -1,0 +1,38 @@
+[
+  {
+    "op": "new_masala",
+    "masala": "masala:zakat.b236zakat.combining_gold_silver_method",
+    "for_khilaf": "zakat.damm_dhahab_fidda",
+    "file": "bidayat_al_mujtahid.p235zakat.jsonl",
+    "why": "D226: سؤال صفة الضم عند المجيزين لا أصل الضم في b235؛ أوسع من سؤال التبيين الثنائي عن القيمة دون الأجزاء، ويحتوي فرع الثوري الأحوط. لا يستبدل معرفا قائما أو يرث رتبته.",
+    "title": {
+      "ar": "صفة ضم الذهب والفضة لتكميل النصاب",
+      "en": "Method of combining gold and silver toward nisab"
+    },
+    "question": {
+      "ar": "ما صفة ضم الذهب والفضة لتكميل النصاب عند القائلين بضمهما؟",
+      "en": "How are gold and silver combined toward nisab according to those who permit combining them?"
+    },
+    "answer_variable": {
+      "key": "answer",
+      "name": {
+        "ar": "طريقة الضم",
+        "en": "Method of combination"
+      },
+      "values": {
+        "bi_sarf_madud": {
+          "ar": "بالصرف المعدود: الدينار بعشرة دراهم",
+          "en": "At the fixed ratio of one dinar to ten dirhams"
+        },
+        "bi_qima_waqt_zakat": {
+          "ar": "بالقيمة في وقت الزكاة",
+          "en": "At their value when zakat is due"
+        },
+        "ahwat_lil_masakin": {
+          "ar": "بالأحوط للمساكين من القيمة والصرف المعدود",
+          "en": "By whichever of value or fixed ratio is more favorable to the poor"
+        }
+      }
+    }
+  }
+]

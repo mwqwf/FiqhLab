@@ -1,0 +1,20 @@
+{
+  "masala": "masala:zakat.b236zakat.combining_gold_silver_method",
+  "add": true,
+  "source": "src:bidayat-al-mujtahid",
+  "page": 236,
+  "kitab": "كتاب الزكاة",
+  "why": "قول جديد من النص المصور عن صفة الضم؛ لا شهادة تحقق أو ترقية من حكم أصل الضم.",
+  "aqwal": [
+    {
+      "who": "الثوري",
+      "madhhab": "other",
+      "hukm": "THABIT",
+      "conditions": {
+        "const": true
+      },
+      "value": "ahwat_lil_masakin",
+      "excerpt": "ومثل هذا القول قال الثورى الا انه يراعى الاحوط\nللمسا كين في الضم أعنى القيمة أو لصرف المعدود"
+    }
+  ]
+}

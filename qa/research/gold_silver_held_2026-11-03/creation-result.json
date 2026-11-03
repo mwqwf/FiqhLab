@@ -1,0 +1,25 @@
+{
+  "rehomed": [],
+  "duplicates": 0,
+  "retired_masail": 0,
+  "ranks": 0,
+  "split_vars": 0,
+  "questions": 0,
+  "recoded": [],
+  "dropped": [],
+  "unlinked": [],
+  "held": 0,
+  "vars": [],
+  "valued": [],
+  "value_texts": 0,
+  "released": [],
+  "added_vars": [],
+  "added": [],
+  "new_masail": [
+    [
+      "zakat.damm_dhahab_fidda",
+      "masala:zakat.b236zakat.combining_gold_silver_method"
+    ]
+  ],
+  "ranks_now": {}
+}

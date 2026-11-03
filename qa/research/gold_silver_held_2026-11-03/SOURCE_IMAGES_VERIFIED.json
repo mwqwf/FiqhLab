@@ -1,0 +1,35 @@
+[
+  {
+    "file": "240.jpg",
+    "git_blob": "292ef121bc0e03ba78ac20689bb2a641a9d5be33",
+    "sha256": "f4c601cc85ada0b0fc99ce64a7fbe4e9b03f5760d552769dfb47a699d27c1c8f",
+    "archive": "AAlexandrina-194192",
+    "printed_page": 235,
+    "leaf": 240,
+    "visually_inspected": true,
+    "repository_path": "qa/audits/leaves/bidayat-al-mujtahid/240.jpg",
+    "verified_ref": "8dd85a928315d30472863dee50707ee718cf8496"
+  },
+  {
+    "file": "241.jpg",
+    "git_blob": "a673b876463c67a25e1e9fa5b281dc56e7678fec",
+    "sha256": "6d1c2d647d4b9673e66626fab0ecb8a83b309319b15e0a8e56665223335a711c",
+    "archive": "AAlexandrina-194192",
+    "printed_page": 236,
+    "leaf": 241,
+    "visually_inspected": true,
+    "repository_path": "qa/audits/leaves/bidayat-al-mujtahid/241.jpg",
+    "verified_ref": "8dd85a928315d30472863dee50707ee718cf8496"
+  },
+  {
+    "file": "tabyin-284.jpg",
+    "git_blob": "834afd48ad408385d3751dea61c509b4ba6b0881",
+    "sha256": "80f8f718c44d5ac8eecd26c76289403d4ddc17ef3034d19fe9ec8962d90f8292",
+    "archive": "thkd1",
+    "printed_page": 281,
+    "leaf": 284,
+    "visually_inspected": true,
+    "repository_path": "qa/audits/leaves/tabyin-al-haqaiq-j1/284.jpg",
+    "verified_ref": "8dd85a928315d30472863dee50707ee718cf8496"
+  }
+]

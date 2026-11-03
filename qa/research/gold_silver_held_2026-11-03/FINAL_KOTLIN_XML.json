@@ -1,0 +1,29 @@
+{
+  "modules": {
+    "engine": {
+      "tests": 100,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "plugins/faraid": {
+      "tests": 206,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "plugins/zakat": {
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "total": {
+    "tests": 372,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "note": "XML totals; check aggregate used existing up-to-date tasks where valid; prior baseline explicitly rerun all 372"
+}

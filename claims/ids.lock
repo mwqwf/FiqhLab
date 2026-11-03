@@ -58,6 +58,7 @@ claim:02318805c77a639d
 claim:0236b78b6cd8b7e2
 claim:023ab0075589cb61
 claim:0240daf93ed0e391
+claim:026f5b4b98aaa9dd
 claim:02759263a364271b
 claim:027b23253691f072
 claim:028b6bbef8b9b99b
@@ -1915,6 +1916,7 @@ claim:54743d2a1d597c25
 claim:54758e1aa2124f68
 claim:547de81321299349
 claim:54870e4e18d3fb4b
+claim:5494de1713147d2e
 claim:5496f47d168a7e8b
 claim:54b6bc937e07ef16
 claim:54d62a382db30ba4
@@ -2277,6 +2279,7 @@ claim:6484fbf43c8b78bc
 claim:648641567f7bb9c6
 claim:6494d1fa23f1c6ea
 claim:649d8879e7238274
+claim:64a81df9935e2b74
 claim:64abfdd78c10ac7e
 claim:64adf5c666124c44
 claim:64bbe45c77941fc4
@@ -8406,6 +8409,7 @@ loc:8f7092f5b18991c1
 loc:8f7d7b42b5796323
 loc:8f8f821a453d11f6
 loc:8fa475d555468f4b
+loc:8fafd03b08808e9f
 loc:8fc29a3b5a71a79d
 loc:8fcaca76defbee4d
 loc:8fd3b6ff6e611c44
@@ -9255,6 +9259,7 @@ loc:c61ba0083e46ea3f
 loc:c61bd33f5e072545
 loc:c6276d7a2209d7fa
 loc:c62bee4ad741f143
+loc:c634350e79bd6f1e
 loc:c63ee297cdb7cc66
 loc:c647498465520d96
 loc:c6731b2116a1074d
@@ -9442,6 +9447,7 @@ loc:d0e8e8a7c4bd3400
 loc:d1498d970a240032
 loc:d1530c006f322c17
 loc:d18deaba82cc6084
+loc:d18fe64318f882fb
 loc:d193363ae6baced5
 loc:d19bd14256d43bbc
 loc:d1add40c020b9a8b
@@ -11759,6 +11765,7 @@ masala:zakat.b233zakat.zakat_urud_tijara
 masala:zakat.b235zakat.combining_gold_silver
 masala:zakat.b235zakat.shared_property_nisab
 masala:zakat.b235zakat.zakat_surplus_silver
+masala:zakat.b236zakat.combining_gold_silver_method
 masala:zakat.b237zakat.ijma_nisab_alibl
 masala:zakat.b237zakat.zakat_alibl_above_120
 masala:zakat.b237zakat.zakat_almadan
@@ -16259,6 +16266,9 @@ qawl:zakat.b235zakat.zakat_surplus_silver.maliki
 qawl:zakat.b235zakat.zakat_surplus_silver.other
 qawl:zakat.b235zakat.zakat_surplus_silver.other.2
 qawl:zakat.b235zakat.zakat_surplus_silver.shafii
+qawl:zakat.b236zakat.combining_gold_silver_method.hanafi
+qawl:zakat.b236zakat.combining_gold_silver_method.maliki
+qawl:zakat.b236zakat.combining_gold_silver_method.other
 qawl:zakat.b239zakat.adam_wujud_alsinn_alwajib.hanafi
 qawl:zakat.b239zakat.adam_wujud_alsinn_alwajib.maliki
 qawl:zakat.b239zakat.adam_wujud_alsinn_alwajib.other
@@ -28927,6 +28937,18 @@ text:zakat.b235zakat.zakat_surplus_silver.q.ar
 text:zakat.b235zakat.zakat_surplus_silver.q.en
 text:zakat.b235zakat.zakat_surplus_silver.title.ar
 text:zakat.b235zakat.zakat_surplus_silver.title.en
+text:zakat.b236zakat.combining_gold_silver_method.answer.name.ar
+text:zakat.b236zakat.combining_gold_silver_method.answer.name.en
+text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.ahwat_lil_masakin.ar
+text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.ahwat_lil_masakin.en
+text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.bi_qima_waqt_zakat.ar
+text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.bi_qima_waqt_zakat.en
+text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.bi_sarf_madud.ar
+text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.bi_sarf_madud.en
+text:zakat.b236zakat.combining_gold_silver_method.q.ar
+text:zakat.b236zakat.combining_gold_silver_method.q.en
+text:zakat.b236zakat.combining_gold_silver_method.title.ar
+text:zakat.b236zakat.combining_gold_silver_method.title.en
 text:zakat.b237zakat.camel_count.name.ar
 text:zakat.b237zakat.camel_count.name.en
 text:zakat.b237zakat.count_range.name.ar
@@ -31762,6 +31784,7 @@ var:zakat.b233zakat.is_fig
 var:zakat.b235zakat.combining_type
 var:zakat.b235zakat.partnership_nisab_rule
 var:zakat.b235zakat.surplus_calc
+var:zakat.b236zakat.combining_gold_silver_method.answer
 var:zakat.b237zakat.camel_count
 var:zakat.b237zakat.count_range
 var:zakat.b237zakat.property_type

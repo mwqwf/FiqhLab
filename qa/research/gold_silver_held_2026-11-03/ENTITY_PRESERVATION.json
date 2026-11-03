@@ -1,0 +1,29 @@
+{
+  "old_entities": 78,
+  "old_changed": [],
+  "new_ids": [
+    "claim:026f5b4b98aaa9dd",
+    "claim:5494de1713147d2e",
+    "claim:64a81df9935e2b74",
+    "loc:8fafd03b08808e9f",
+    "loc:c634350e79bd6f1e",
+    "loc:d18fe64318f882fb",
+    "masala:zakat.b236zakat.combining_gold_silver_method",
+    "qawl:zakat.b236zakat.combining_gold_silver_method.hanafi",
+    "qawl:zakat.b236zakat.combining_gold_silver_method.maliki",
+    "qawl:zakat.b236zakat.combining_gold_silver_method.other",
+    "text:zakat.b236zakat.combining_gold_silver_method.answer.name.ar",
+    "text:zakat.b236zakat.combining_gold_silver_method.answer.name.en",
+    "text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.ahwat_lil_masakin.ar",
+    "text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.ahwat_lil_masakin.en",
+    "text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.bi_qima_waqt_zakat.ar",
+    "text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.bi_qima_waqt_zakat.en",
+    "text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.bi_sarf_madud.ar",
+    "text:zakat.b236zakat.combining_gold_silver_method.answer.name.value.bi_sarf_madud.en",
+    "text:zakat.b236zakat.combining_gold_silver_method.q.ar",
+    "text:zakat.b236zakat.combining_gold_silver_method.q.en",
+    "text:zakat.b236zakat.combining_gold_silver_method.title.ar",
+    "text:zakat.b236zakat.combining_gold_silver_method.title.en",
+    "var:zakat.b236zakat.combining_gold_silver_method.answer"
+  ]
+}

@@ -1,0 +1,1387 @@
+== 0/3 قوائم متجر Play (ops/play/listings)
+✓ قوائم المتجر: 22 لغة سليمة الحقول والأطوال والألفاظ
+== 1/3 حراس الوثائق والدعاوى
+✓ حراس الوثائق: القرارات، والثوابت، وأقسام STATE
+✓ الدعاوى: 36066 كياناً صحيحاً، والمعرّفات ثابتة
+✓ حراس الترجمة: الأصل موجود، والمعجم مقفل، ورمز الحكم يطابق النص
+✓ حارس الموارد: 1042 مفتاحاً بلغتيه، ووسائطه متطابقة
+✓ حراس الثقة: 4108 موضعاً متحقَّقاً، والرتب لا تتجاوز المستحقّ، والأحكام متّسقة
+✓ books.json: 12 كتاباً بلا خطأ شكل
+== 2/3 اختبارات المصنع
+⏱️ انقضت المهلة (35ث) بعد 3 حكماً — الباقي لشوطٍ قادم
+✓ التحكيم الآليّ: {'accept': 3, 'reject': 0, 'abstain': 0, 'skipped': 0}
+✓ معايرة الحَكَم: رفض 20 من 20 دعوى مزوّرة (100%) — العتبة 85%
+✗ لا تحكيمَ اليوم: نفدت الحصة
+✓ معايرة الحَكَم: رفض 0 من 20 دعوى مزوّرة (0%) — العتبة 85%
+✓ معايرة الحَكَم: رفض 20 من 20 دعوى مزوّرة (100%) — العتبة 85%
+  ↳ نقطةُ حفظ: 5 حكماً
+  ↳ نقطةُ حفظ: 10 حكماً
+✓ التحكيم الآليّ: {'accept': 12, 'reject': 0, 'abstain': 0, 'skipped': 0}
+✓ لجنةٌ ثلاثيّة (D-266): {'A': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'B': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'C': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 1, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ لجنةٌ ثلاثيّة (D-266): {'A': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'B': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'C': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 1, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ لجنةٌ ثلاثيّة (D-266): {'A': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'B': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'C': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 1, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ لجنةٌ ثلاثيّة (D-266): {'A': {'items': 22, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'B': {'items': 22, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'C': {'items': 22, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 2, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ لجنةٌ ثلاثيّة (D-266): {'A': {'items': 22, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'B': {'items': 22, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'C': {'items': 22, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 2, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ لجنةٌ ثلاثيّة (D-266): {'A': {'items': 22, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'B': {'items': 22, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'C': {'items': 22, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 2, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 1, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ معايرةٌ عمياء: رُدّت 0 من 4 مزوّرة (0%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ {'accept': 8, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ معايرةٌ عمياء: رُدّت 4 من 4 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 8, 'reject': 0, 'abstain': 0} · طُبّق: True
+✓ ورقةٌ عمياء: 1 بنداً حقيقياً + 4 مزوّرة في 1 دفعة
+(تجربة) ورقةٌ عمياء: 1 بنداً حقيقياً + 6 مزوّرة في 1 دفعة — لم يُكتب شيء
+✓ ورقةٌ عمياء: 1 بنداً حقيقياً + 6 مزوّرة في 1 دفعة
+✓ ورقةٌ عمياء: 1 بنداً حقيقياً + 6 مزوّرة في 1 دفعة
+✓ ورقةٌ عمياء: 1 بنداً حقيقياً + 6 مزوّرة في 1 دفعة
+extract: 2 نداءً · دخل 150 رمزاً · خرج 30 · تكلفة $0.0000
+verify: 1 نداءً · دخل 5 رمزاً · خرج 1 · تكلفة $0.0000
+extract: 2 نداءً · دخل 150 رمزاً · خرج 30 · تكلفة $0.0000
+✓ ورقة تدقيق: /tmp/tmp1rhwsvxy/audits/faraid.s7.jsonl — 30 من 39 دعوى (بذرة 7)
+عيّنة faraid (بذرة 7): 30/30 محكوماً — صواب 30 · خطأ 0 · مشتبه 0
+دقّة الدلالة: 100.00% (العتبة 98%)
+✓ العيّنة تجاوزت العتبة
+✓ ورقة تدقيق: /tmp/tmp1rhwsvxy/audits/faraid.s7.jsonl — 30 من 39 دعوى (بذرة 7)
+عيّنة faraid (بذرة 7): 30/30 محكوماً — صواب 29 · خطأ 1 · مشتبه 0
+دقّة الدلالة: 96.67% (العتبة 98%)
+  ✗ claim:l01: wrong
+✗ لا يُقبل الباب: الدقّة 96.67% دون العتبة 98%
+✓ ورقة تدقيق: /tmp/tmp1rhwsvxy/audits/faraid.s7.jsonl — 29 من 39 دعوى (بذرة 7)
+عيّنة faraid (بذرة 7): 29/29 محكوماً — صواب 29 · خطأ 0 · مشتبه 0
+دقّة الدلالة: 100.00% (العتبة 98%)
+✗ لا يُقبل الباب: العيّنة 29 دون الحدّ الأدنى 30
+✓ ورقة تدقيق: /tmp/tmptkxynaab/audits/faraid.s7.jsonl — 30 من 39 دعوى (بذرة 7)
+عيّنة faraid (بذرة 7): 30/30 محكوماً — صواب 30 · خطأ 0 · مشتبه 0
+دقّة الدلالة: 100.00% (العتبة 98%)
+✓ العيّنة تجاوزت العتبة
+✓ ورقة تدقيق: /tmp/tmpzthuokey/audits/faraid.s3.jsonl — 12 من 39 دعوى (بذرة 3)
+✓ ورقة تدقيق: /tmp/tmpzthuokey/audits/faraid.s3.jsonl — 12 من 39 دعوى (بذرة 3)
+✓ ورقة تدقيق: /tmp/tmpzthuokey/audits/faraid.s4.jsonl — 12 من 39 دعوى (بذرة 4)
+✓ ورقة تدقيق: /tmp/tmpj1g5bs8v/audits/faraid.s1.jsonl — 1 من 39 دعوى (بذرة 1)
+✓ ورقة تدقيق: /tmp/tmp9p8rtgmr/audits/faraid.s7.jsonl — 30 من 39 دعوى (بذرة 7)
+عيّنة faraid (بذرة 7): 30/30 محكوماً — صواب 29 · خطأ 0 · مشتبه 1
+دقّة الدلالة: 96.67% (العتبة 98%)
+  ✗ claim:l01: unclear
+✗ لا يُقبل الباب: الدقّة 96.67% دون العتبة 98%
+✓ ورقة تدقيق: /tmp/tmp9p8rtgmr/audits/faraid.s7.jsonl — 30 من 39 دعوى (بذرة 7)
+عيّنة faraid (بذرة 7): 29/30 محكوماً — صواب 29 · خطأ 0 · مشتبه 0
+دقّة الدلالة: 100.00% (العتبة 98%)
+✗ لا يُقبل الباب: 1 بنداً بلا حكم: claim:l01
+✓ ورقة تدقيق: /tmp/tmp7orre_0o/faraid.s5.jsonl — 30 من 37 دعوى (بذرة 5)
+✓ ورقة تدقيق: /tmp/tmpgwg38o35/audits/faraid.s5.jsonl — 30 من 37 دعوى (بذرة 5)
+✓ ملخّص التدقيق: /tmp/tmpp8k6g732/faraid.s1.md
+✓ claim:a: correct بيد فلان — بقي بلا حكم 1
+✓ claim:b: wrong بيد فلان — بقي بلا حكم 0
+عيّنة faraid (بذرة 1): 2/2 محكوماً — صواب 1 · خطأ 1 · مشتبه 0
+دقّة الدلالة: 50.00% (العتبة 98%)
+  ✗ claim:b: wrong — المقتطف لا يدلّ
+✗ لا يُقبل الباب: العيّنة 2 دون الحدّ الأدنى 30 · الدقّة 50.00% دون العتبة 98%
+✓ claim:a: correct بيد فلان — بقي بلا حكم 1
+✓ ورقة تدقيق بصريّ: /tmp/tmprwifi930/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ ورقةٌ بآلةٍ سابقة لا تُستأنف (faraid.v1.jsonl): تُسحب ورقةٌ جديدة بالآلة v14 ونسخة التزوير 3، والقديمةُ تبقى سجلاً كما هي
+✓ ورقة تدقيق بصريّ: /tmp/tmprwifi930/faraid.v2.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ استئنافُ الورقة القائمة faraid.v2.jsonl (دعاوى اليوم 120 كلُّها في مجموعتها)
+✓ ورقة تدقيق بصريّ: /tmp/tmp5n8nj3ls/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp5n8nj3ls/faraid.v2.jsonl — 100 من 400 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmpzguowvve/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ ورقةٌ بآلةٍ سابقة لا تُستأنف (faraid.v1.jsonl): تُسحب ورقةٌ جديدة بالآلة v14 ونسخة التزوير 3، والقديمةُ تبقى سجلاً كما هي
+✓ ورقة تدقيق بصريّ: /tmp/tmpzguowvve/faraid.v2.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmpfjgc89rd/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ استئنافُ الورقة القائمة faraid.v1.jsonl (دعاوى اليوم 110 كلُّها في مجموعتها)
+✓ ورقة تدقيق بصريّ: /tmp/tmpfjgc89rd/faraid.v2.jsonl — 100 من 121 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp142m1men/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ لا يُبدأ التدقيقُ بعد: في الطابور 213 بنداً يحسمها التحكيم (D-048)، وحسمُها يكبّر المجتمعَ فيُبطل الورقة. شغّل `adjudicate` أوّلاً (أو `--force` إن كنتَ تريد قياساً لا شحناً).
+⛔ x.jsonl: الإدخالُ يمحو كتباً قائمةً في المخزن (كتاب الفرائض) — مجلَّدٌ آخر يحتاج مخزناً آخر، أو `--replace` عن علم
+✓ ورقة تدقيق بصريّ: /tmp/tmp_pz1rh4t/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ استئنافُ الورقة القائمة faraid.v1.jsonl (دعاوى اليوم 120 كلُّها في مجموعتها)
+✓ ورقة تدقيق بصريّ: /tmp/tmp_tjo6vls/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmpom_6wry1/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 100, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 0, 'left': 0}
+✓ ورقة تدقيق بصريّ: /tmp/tmpphm02glv/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 2/20 وكُشفت 2 · بنودٌ صحيحة محكومة 0/80 · دقّة 0.00% (العتبة 98%)
+✗ لا يُشحن الباب: 98 بنداً بلا حكم: claim:f.000, claim:f.002, claim:f.003, claim:f.005, claim:f.006 …
+✓ ورقة تدقيق بصريّ: /tmp/tmp2ozbosgw/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmpg8kp7814/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 1, 'wrong': 0, 'unclear': 0, 'no_image': 99, 'pending': 0, 'left': 99}
+✓ ورقة تدقيق بصريّ: /tmp/tmpw0t2tluu/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 100, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 0, 'left': 0}
+✓ ورقة تدقيق بصريّ: /tmp/tmp38e1uzao/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 100.00% (العتبة 98%)
+✓ الورقة اجتازت — والوسم «دُقّق آلياً ولم يراجعه بشر»
+✓ ورقة تدقيق بصريّ: /tmp/tmpjk92b4jd/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 95.00% (العتبة 98%)
+  ✗ claim:f.026: wrong — 
+  ✗ claim:f.054: wrong — 
+  ✗ claim:f.086: wrong — 
+  ✗ claim:f.118: wrong — 
+✗ لا يُشحن الباب: الدقّة 95.00% دون العتبة 98%
+✓ ورقة تدقيق بصريّ: /tmp/tmp4ufh9px0/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 19 · بنودٌ صحيحة محكومة 80/80 · دقّة 100.00% (العتبة 98%)
+✗ لا يُشحن الباب: مرّت 1 مزوّرة: claim:f.001(hukm→correct)
+✓ ورقة تدقيق بصريّ: /tmp/tmplkl8us76/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 100.00% (العتبة 98%)
+✓ الورقة اجتازت — والوسم «دُقّق آلياً ولم يراجعه بشر»
+✓ ورقة تدقيق بصريّ: /tmp/tmpfhrljhkz/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 0.00% (العتبة 98%)
+  ✗ claim:f.000: unclear — 
+  ✗ claim:f.002: unclear — 
+  ✗ claim:f.003: unclear — 
+  ✗ claim:f.005: unclear — 
+  ✗ claim:f.006: unclear — 
+  ✗ claim:f.007: unclear — 
+  ✗ claim:f.008: unclear — 
+  ✗ claim:f.011: unclear — 
+  ✗ claim:f.012: unclear — 
+  ✗ claim:f.013: unclear — 
+✗ لا يُشحن الباب: الدقّة 0.00% دون العتبة 98%
+✓ ورقة تدقيق بصريّ: /tmp/tmpfam11upg/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 0, 'wrong': 0, 'unclear': 0, 'no_image': 100, 'pending': 0, 'left': 100}
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 0/20 وكُشفت 0 · بنودٌ صحيحة محكومة 0/80 · دقّة 0.00% (العتبة 98%)
+✗ لا يُشحن الباب: 100 بنداً بلا حكم: claim:f.000, claim:f.001, claim:f.002, claim:f.003, claim:f.005 …
+✓ ورقة تدقيق بصريّ: /tmp/tmphriz3swa/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 100, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 0, 'left': 0}
+✓ ورقة تدقيق بصريّ: /tmp/tmp0p0jkmd6/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp0p0jkmd6/faraid.v2.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp0p0jkmd6/faraid.v3.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp9s2numrq/a/faraid.v3.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ ورقة تدقيق بصريّ: /tmp/tmp9s2numrq/b/faraid.v3.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ x.jsonl: 1 صفحة ← 1 مقطعاً · 1 كتاباً
+✓ y.jsonl: 1 صفحة ← 1 مقطعاً · 1 كتاباً
+✓ نصوص القيم: {'vars': 0, 'values': 0, 'failed': 0, 'deduped': 1}
+✓ خطّةُ المعسكر الساقط: {'merged': 0, 'held': 1, 'tagged': 0, 'already': 0, 'unlinked': 0, 'logged': 1}
+✓ (تجربة على نسخةٍ مؤقّتة — لم يُكتب في claims/ ولا qa/ شيء) بعد الخطّة: وهمٌ بلا وسم 0 [] · حارسُ البناء 0 · محجوبةٌ 1
+✓ خطّةُ المعسكر الساقط: {'merged': 0, 'held': 1, 'tagged': 0, 'already': 0, 'unlinked': 0, 'logged': 1}
+✓ خطّةُ المعسكر الساقط: {'merged': 0, 'held': 0, 'tagged': 0, 'already': 1, 'unlinked': 0, 'logged': 0}
+✓ خطّةُ المعسكر الساقط: {'merged': 1, 'held': 0, 'tagged': 0, 'already': 0, 'unlinked': 0, 'logged': 1}
+✓ خطّةُ المعسكر الساقط: {'merged': 0, 'held': 0, 'tagged': 0, 'already': 1, 'unlinked': 0, 'logged': 0}
+✓ خطّةُ المعسكر الساقط: {'merged': 0, 'held': 0, 'tagged': 1, 'already': 0, 'unlinked': 1, 'logged': 1}
+✓ خطّةُ المعسكر الساقط: {'merged': 0, 'held': 0, 'tagged': 1, 'already': 0, 'unlinked': 0, 'logged': 1}
+✓ (تجربة على نسخةٍ مؤقّتة — لم يُكتب في claims/ ولا qa/ شيء) بعد الخطّة: وهمٌ بلا وسم 1 ['masala:faraid.m03'] · حارسُ البناء 2 · محجوبةٌ 0
+✓ خطّةُ المعسكر الساقط: {'merged': 0, 'held': 0, 'tagged': 1, 'already': 0, 'unlinked': 0, 'logged': 1}
+✓ خطّةُ المعسكر الساقط: {'merged': 0, 'held': 0, 'tagged': 0, 'already': 1, 'unlinked': 0, 'logged': 0}
+✓ التعداد faraid.census.jsonl: {"population": 5, "added": 5, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 7, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 5 من 5
+✓ 2 دفعة في /tmp/tmp8a85z5gr/fp/batches — 7 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 5, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 5, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 1, "waiting_batches": 1, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 1, "new_forged": 1, "cases_written": 5, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 2, "trusted_files": 0, "short": 2, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 5 من 5
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmp23vqgjsz/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 2, "settled_untrusted": 1, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 1, "new_forged": 1, "cases_written": 5, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 3, "trusted_files": 0, "short": 0, "unknown_id": 3, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 4 من 12
+✓ 1 دفعة في /tmp/tmp23vqgjsz/fp/batches — 5 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 5, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 1, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12 — ✅ مكتمل
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmp90qi7xu0/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8 — ✅ مكتمل
+تجربةٌ جافّة (لا كتابة) — faraid: {"population": 8, "added": 0, "no_image": 0, "changed": 1, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 1, "new_forged": 1, "cases_written": 2, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 1, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 2, "trusted_files": 0, "short": 0, "unknown_id": 2, "no_forgery": 0, "missed": 0}}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 1, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 1, "new_forged": 1, "cases_written": 2, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 1, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 2, "trusted_files": 0, "short": 0, "unknown_id": 2, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 7 · موثوق 7 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 1 من 8
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 1, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 7 · موثوق 7 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 1 من 8
+تجربةٌ جافّة (لا كتابة) — faraid: {"population": 9, "added": 9, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 12, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 1, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ ورقة تدقيق بصريّ: /tmp/tmpb8_50f4w/audits/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 0, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 100, 'left': 100}
+✓ 20 دفعة في /tmp/tmpb8_50f4w/fp/batches — 100 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 100, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 120, "added": 120, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 45, "legacy_untrusted": 35, "new_batches": 19, "new_forged": 19, "cases_written": 94, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 20, "trusted_files": 13, "short": 0, "unknown_id": 0, "no_forgery": 7, "missed": 0}, "legacy_correct": 45}
+  التقدّم: محكوم 45 · موثوق 45 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 75 من 120
+✓ 19 دفعة في /tmp/tmpb8_50f4w/fp/batches — 94 حالة بلا حكم (100 محكومة)
+✓ استيراد: {'accepted': 94, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 120, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 19, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 120 · موثوق 120 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 120 — ✅ مكتمل
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmpss94_ijo/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8 — ✅ مكتمل
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 1, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8 — ✅ مكتمل
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 1, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 1, "new_forged": 1, "cases_written": 2, "neighbor_stale": 1, "neighbor_refreshed": 1, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 2, "trusted_files": 0, "short": 0, "unknown_id": 2, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 7 · موثوق 7 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 1 من 8
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 1, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 7 · موثوق 7 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 1 من 8
+✓ التعداد faraid.census.jsonl: {"population": 23, "added": 23, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 6, "new_forged": 6, "cases_written": 29, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 23 من 23
+✓ 6 دفعة في /tmp/tmppts4o5e5/fp/batches — 29 حالة بلا حكم (0 محكومة)
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmptc4864fk/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8 — ✅ مكتمل
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmp707auqrz/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8
+✓ التعداد faraid.census.jsonl: {"population": 5, "added": 5, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 7, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 5 من 5
+✓ 2 دفعة في /tmp/tmpqekd2oyy/fp/batches — 7 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 7, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 5, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 1, "settled_untrusted": 1, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 1, "new_forged": 1, "cases_written": 5, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 2, "trusted_files": 0, "short": 1, "unknown_id": 1, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 1 · موثوق 1 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 4 من 5
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmp15v68lm0/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8 — ✅ مكتمل
+✓ ورقة تدقيق بصريّ: /tmp/tmppq_z1r0o/audits/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 0, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 100, 'left': 100}
+✓ 20 دفعة في /tmp/tmppq_z1r0o/fp/batches — 100 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 100, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 120, "added": 120, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 80, "new_batches": 30, "new_forged": 30, "cases_written": 150, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 20, "trusted_files": 0, "short": 0, "unknown_id": 20, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 120 من 120
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+تجربةٌ جافّة (لا كتابة) — faraid: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 3, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+تجربةٌ جافّة (لا كتابة) — مراجعة faraid: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmpkq_vl638/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ 2 دفعة في /tmp/tmpkq_vl638/fp/batches_recheck — 10 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 1, "settled_untrusted": 1, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 0, "new_batches": 1, "cases_written": 5, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 1/2 (r001:trusted, r002:untrusted, r003:open)
+✓ 1 دفعة في /tmp/tmpkq_vl638/fp/batches_recheck — 5 حالة بلا حكم (25 محكومة)
+✓ استيراد: {'accepted': 5, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 1, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 1, "rejected": 0, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: accepted · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:untrusted, r003:trusted) ⇒ correct
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmpw76vta7u/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ 2 دفعة في /tmp/tmpw76vta7u/fp/batches_recheck — 10 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 1, "rejected": 0, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: accepted · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:trusted) ⇒ wrong
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmprtb48ed8/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmp7gnd8bol/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ 2 دفعة في /tmp/tmp7gnd8bol/fp/batches_recheck — 10 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 1, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: rejected · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:trusted)
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmpsrb1ynnw/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 ()
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 ()
+  claim:f.007: open · الحكمُ الأوّل correct · دوراتٌ موثوقة 0/2 ()
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 0, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+  claim:f.007: open · الحكمُ الأوّل correct · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmp3w24yt6p/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+→ claim:f.003: مراجعتُه مفتوحةٌ أصلاً — لا تُفتح ثانية
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 2, "accepted": 0, "rejected": 0, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmp30z18oz5/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ 2 دفعة في /tmp/tmp30z18oz5/fp/batches_recheck — 10 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 1, "rejected": 0, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: accepted · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:trusted) ⇒ correct
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 1}
+  claim:f.003: accepted · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:trusted) ⇒ correct
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmpl6kft9xm/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ 2 دفعة في /tmp/tmpl6kft9xm/fp/batches_recheck — 10 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 1, "rejected": 0, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: accepted · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:trusted) ⇒ correct
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmp853wqcjm/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ 2 دفعة في /tmp/tmp853wqcjm/fp/batches_recheck — 10 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 1, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: rejected · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:trusted)
+✓ ورقةُ تعاضدٍ عمياء (كلُّ الكتب): 11 زوجاً حقيقياً + 20 مزوّرة (65%) في 2 دفعة · الرتبةُ المرجوّة {'R3': 5, 'R2': 6}
+✓ حارسُ القائل D-134 على الأزواج الجديدة: يحجب 0 بالقائمة كلّها ⇐ 0 بالقائل المشترك (P-013؛ مركّبٌ 0) — صار صالحاً 0
+✓ ورقةُ تعاضدٍ عمياء (كلُّ الكتب): 1 زوجاً حقيقياً + 20 مزوّرة (95%) في 2 دفعة · الرتبةُ المرجوّة {'R3': 1}
+✓ حارسُ القائل D-134 على الأزواج الجديدة: يحجب 0 بالقائمة كلّها ⇐ 0 بالقائل المشترك (P-013؛ مركّبٌ 0) — صار صالحاً 0
+✓ ورقةُ تعاضدٍ عمياء (كلُّ الكتب): 12 زوجاً حقيقياً + 20 مزوّرة (62%) في 2 دفعة · الرتبةُ المرجوّة {'R3': 6, 'R2': 6}
+✓ حارسُ القائل D-134 على الأزواج الجديدة: يحجب 0 بالقائمة كلّها ⇐ 0 بالقائل المشترك (P-013؛ مركّبٌ 0) — صار صالحاً 0
+✓ ورقةُ الجسر العمياء: 12 زوجاً حقيقياً + 20 مزوّرة (62%) في 2 دفعة
+  · khilaf:radd_ala_ahl_al_furud@hanafi: 2 «أ»: qawl:p.radd.hanafi (6)، qawl:p.radd.hanafi.2 (6)
+  · khilaf:radd_ala_ahl_al_furud@maliki: لا قولَ لهذا المذهب في مسائل الرمز
+  · src:hb: 12 زوجاً
+  · src:mb: 0 زوجاً — لا قولَ «أ» لمذهب الكتاب (maliki): فجواتُه كلُّها بلا قولٍ R1 متحقَّقٍ في مسائل رموزها · ولا قولَ مؤهَّلٌ فيه (R1 فما فوق بدعوى متحقَّقة) لمذهبٍ آخرَ له «أ» (hanafi)
+✓ ورقةُ الجسر العمياء: 11 زوجاً حقيقياً + 20 مزوّرة (65%) في 2 دفعة
+  · khilaf:radd_ala_ahl_al_furud@hanafi: 2 «أ»: qawl:p.radd.hanafi (5)، qawl:p.radd.hanafi.2 (6)
+  · khilaf:radd_ala_ahl_al_furud@maliki: لا قولَ لهذا المذهب في مسائل الرمز
+  · src:hb: 11 زوجاً
+  · src:mb: 0 زوجاً — لا قولَ «أ» لمذهب الكتاب (maliki): فجواتُه كلُّها بلا قولٍ R1 متحقَّقٍ في مسائل رموزها · ولا قولَ مؤهَّلٌ فيه (R1 فما فوق بدعوى متحقَّقة) لمذهبٍ آخرَ له «أ» (hanafi)
+✓ ورقةُ الجسر العمياء: 12 زوجاً حقيقياً + 20 مزوّرة (62%) في 2 دفعة
+  · khilaf:radd_ala_ahl_al_furud@hanafi: 2 «أ»: qawl:p.radd.hanafi (6)، qawl:p.radd.hanafi.2 (6)
+  · khilaf:radd_ala_ahl_al_furud@maliki: لا قولَ لهذا المذهب في مسائل الرمز
+  · src:hb: 12 زوجاً
+  · src:mb: 0 زوجاً — لا قولَ «أ» لمذهب الكتاب (maliki): فجواتُه كلُّها بلا قولٍ R1 متحقَّقٍ في مسائل رموزها · ولا قولَ مؤهَّلٌ فيه (R1 فما فوق بدعوى متحقَّقة) لمذهبٍ آخرَ له «أ» (hanafi)
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'same': 1, 'different': 11, 'abstain': 0} · طُبّق: True · دعاوى مضافة: 1 · الرتب بعدها: {'R3': 1}
+✓ relink: رُقّي 1 ربطاً — (رمز × مذهب) مربوط 0 ⇐ 1 من 2
+  + khilaf:radd_ala_ahl_al_furud@hanafi: qawl:p.radd.hanafi (R3)
+✓ relink: رُقّي 0 ربطاً — (رمز × مذهب) مربوط 1 ⇐ 1 من 2
+✓ relink: رُقّي 0 ربطاً — (رمز × مذهب) مربوط 0 ⇐ 0 من 2
+✓ relink: رُقّي 1 ربطاً — (رمز × مذهب) مربوط 0 ⇐ 1 من 2 (تجربةٌ بلا كتابة)
+  + khilaf:radd_ala_ahl_al_furud@hanafi: qawl:p.radd.hanafi (R2)
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ معايرةٌ عمياء: رُدّت 0 من 20 مزوّرة (0%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق شيء
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: False · دعاوى مضافة: 0 · الرتب بعدها: {}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✗ 1 بنداً بلا حكم — الورقةُ ناقصة فلا يُطبَّق شيء
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق شيء
+✓ {'same': 0, 'different': 0, 'abstain': 0} · طُبّق: False · دعاوى مضافة: 0 · الرتب بعدها: {}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: True · دعاوى مضافة: 1 · الرتب بعدها: {'R2': 1}
+✓ عكسُ التعاضد: دعاوى مضافة 1 · الرتب بعدها: {'R2': 1}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: True · دعاوى مضافة: 1 · الرتب بعدها: {'R2': 1}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: True · دعاوى مضافة: 1 · الرتب بعدها: {'R2': 1}
+✓ ورقةُ شاهدٍ عمياء: 1 شاهداً + 20 مزوّرة (95%) في 2 دفعة · مردودٌ قبل الورقة 0 · الرتبةُ المرجوّة {'R3': 1}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: True · دعاوى مضافة: 1 · الرتب بعدها: {'R3': 1}
+✓ ورقةُ شاهدٍ عمياء: 1 شاهداً + 20 مزوّرة (95%) في 2 دفعة · مردودٌ قبل الورقة 0 · الرتبةُ المرجوّة {'R3': 1}
+✓ معايرةٌ عمياء: رُدّت 0 من 20 مزوّرة (0%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق شيء
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: False · دعاوى مضافة: 0 · الرتب بعدها: {}
+✓ ورقةُ شاهدٍ عمياء: 1 شاهداً + 20 مزوّرة (95%) في 2 دفعة · مردودٌ قبل الورقة 0 · الرتبةُ المرجوّة {'R3': 1}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: True · دعاوى مضافة: 1 · الرتب بعدها: {'R1': 1}
+✓ ورقةُ شاهدٍ عمياء: 1 شاهداً + 20 مزوّرة (95%) في 2 دفعة · مردودٌ قبل الورقة 0 · الرتبةُ المرجوّة {'R3': 1}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ ورقةُ شاهدٍ عمياء: 1 شاهداً + 20 مزوّرة (95%) في 2 دفعة · مردودٌ قبل الورقة 0 · الرتبةُ المرجوّة {'R3': 1}
+✓ bk.p5: {'masail': 2, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ bk.p5: {'masail': 2, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ bk.p5: {'masail': 2, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ tabyin-al-haqaiq.jsonl ← t-zakat: {"pages": 2, "author": 2, "hashiya": 2, "kept": 2, "matn_spans": 2}
+✓ tabyin-al-haqaiq.jsonl ← t-zakat: {"pages": 2, "author": 2, "hashiya": 2, "kept": 2, "matn_spans": 2}
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ ورقةُ شروحٍ عمياء: 8 شرحاً معلّقاً + 20 مزوّرة في 3 دفعة
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ ورقةُ شروحٍ عمياء: 8 شرحاً معلّقاً + 20 مزوّرة في 3 دفعة
+✓ ورقةُ شروحٍ عمياء: 8 شرحاً معلّقاً + 20 مزوّرة في 3 دفعة
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ ورقةُ شروحٍ عمياء: 8 شرحاً معلّقاً + 20 مزوّرة في 3 دفعة
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ ورقةُ شروحٍ عمياء: 8 شرحاً معلّقاً + 20 مزوّرة في 3 دفعة
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ ورقةُ شروحٍ عمياء: 8 شرحاً معلّقاً + 20 مزوّرة في 3 دفعة
+✓ معايرةٌ عمياء: رُدّت 15 من 20 مزوّرة (75%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ {'faithful': 8, 'unfaithful': 0, 'abstain': 0} · طُبّق: False
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ ورقةُ شروحٍ عمياء: 8 شرحاً معلّقاً + 20 مزوّرة في 3 دفعة
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'faithful': 7, 'unfaithful': 1, 'abstain': 0} · طُبّق: True · {'verified': 3, 'withdrawn': 1, 'pending': 0, 'stale': 0}
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ ورقةُ شروحٍ عمياء: 8 شرحاً معلّقاً + 20 مزوّرة في 3 دفعة
+✓ حقائقُ الشروح (tt): 2 مسألةً مؤهَّلة (كلُّ أقوالها R2 فأعلى) — صُدّر 2، ولـ0 شرحٌ قائم
+✓ حقائقُ الشروح (tt): 2 مسألةً مؤهَّلة (كلُّ أقوالها R2 فأعلى) — صُدّر 2، ولـ0 شرحٌ قائم
+✓ حقائقُ الشروح (tt): 2 مسألةً مؤهَّلة (كلُّ أقوالها R2 فأعلى) — صُدّر 2، ولـ0 شرحٌ قائم
+✓ حقائقُ الشروح (tt): 2 مسألةً مؤهَّلة (كلُّ أقوالها R2 فأعلى) — صُدّر 2، ولـ0 شرحٌ قائم
+✓ إدخالُ الشروح (tt): كُتب 1 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✗ tt.m1.explain.json: simple: للمسألة شرحٌ قائم text:tt.m1.explain_simple.v1 — لا يُستبدل إلا بعد سحبه
+✓ إدخالُ الشروح (tt): كُتب 0 · بلا تغيير 0 · رُدّ 1 — والوسمُ machine حتى التحكيم الأعمى
+✗ tt.m1.explain.json: simple/ar: (د) «الراجح» لا تُقال إلا لقول R3+ (INV-03)
+✗ tt.m1.explain.json: simple/ar: (د) لفظُ ترجيحٍ في الميسَّر «والراجح» (INV-12)
+✗ tt.m1.explain.json: simple/ar: (ج) في المسألة خلافٌ والميسَّرُ لا يذكره (INV-12)
+✗ فحصُ الشروح: 0 سليماً من 1
+✓ فحصُ الشروح: 1 سليماً من 1
+✓ إدخالُ الشروح (tt): كُتب 1 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ إدخالُ الشروح (tt): كُتب 1 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ إدخالُ الشروح (tt): كُتب 1 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ إدخالُ الشروح (tt): كُتب 0 · بلا تغيير 1 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✗ tt.m1.explain.json: simple/ar: (ج) في المسألة خلافٌ والميسَّرُ لا يذكره (INV-12)
+✓ إدخالُ الشروح (tt): كُتب 0 · بلا تغيير 0 · رُدّ 1 — والوسمُ machine حتى التحكيم الأعمى
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+✓ إدخالُ الشروح (tt): كُتب 2 · بلا تغيير 0 · رُدّ 0 — والوسمُ machine حتى التحكيم الأعمى
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 1
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 2
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 3
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 1
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 2
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 3
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 4
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 5
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 6
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 7
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 8
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 9
+⏸ استراحةُ 429 (60ث) عند البند c001، المحاولة 10
+✗ نفدت الحصّة بعد 0 بنداً — نفدت — m: HTTP 429 {}
+✗ نفدت الحصّة بعد 0 بنداً — نفدت — m: HTTP 403 {}
+✗ نفدت الحصّة بعد 3 بنداً — نفدت
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmp_92zj8mo/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmpq9n0mkkl/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8 — ✅ مكتمل
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmp8aim6gbf/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 1, "settled_untrusted": 1, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 1, "new_forged": 1, "cases_written": 5, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 2, "trusted_files": 0, "short": 0, "unknown_id": 2, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 4 · موثوق 4 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 4 من 8
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmpvzi7vvfw/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 8 · موثوق 8 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 8 — ✅ مكتمل
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 8, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 2, "new_forged": 2, "cases_written": 10, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 8 من 8
+✓ 2 دفعة في /tmp/tmpfxq2w5sy/fp/batches — 10 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 8, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 1, "settled_untrusted": 1, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 1, "new_forged": 1, "cases_written": 5, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 2, "trusted_files": 0, "short": 0, "unknown_id": 2, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 4 · موثوق 4 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 4 من 8
+✓ ورقة تدقيق بصريّ: /tmp/tmp7zgvhb74/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 0, 'wrong': 0, 'unclear': 0, 'no_image': 0, 'pending': 100, 'left': 100}
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 0/20 وكُشفت 0 · بنودٌ صحيحة محكومة 0/80 · دقّة 0.00% (العتبة 98%)
+✗ لا يُشحن الباب: 100 بنداً بلا حكم: claim:f.000, claim:f.001, claim:f.002, claim:f.003, claim:f.005 …
+✓ 20 دفعة في /tmp/tmp7zgvhb74/fp/batches — 100 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 100, 'rejected': 0, 'duplicate': 0}
+✓ تدقيقٌ بصريّ: {'correct': 80, 'wrong': 20, 'unclear': 0, 'no_image': 0, 'pending': 0, 'left': 0}
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 20/20 وكُشفت 20 · بنودٌ صحيحة محكومة 80/80 · دقّة 100.00% (العتبة 98%)
+✓ الورقة اجتازت — والوسم «دُقّق آلياً ولم يراجعه بشر»
+✓ ورقة تدقيق بصريّ: /tmp/tmptwehmpnh/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+→ ورقةٌ بآلةٍ سابقة لا تُستأنف (faraid.v1.jsonl): تُسحب ورقةٌ جديدة بالآلة v14 ونسخة التزوير 3، والقديمةُ تبقى سجلاً كما هي
+✓ ورقة تدقيق بصريّ: /tmp/tmptwehmpnh/faraid.v2.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ 1 دفعة في /tmp/tmpckso42ta/batches — 1 حالة بلا حكم (0 محكومة)
+✓ 0 دفعة في /tmp/tmpckso42ta/batches — 1 حالة بلا حكم (0 محكومة)
+✓ 5 دفعة في /tmp/tmpm306c5vt/batches — 25 حالة بلا حكم (0 محكومة)
+  ✗ answers.json: معرّفٌ غيرُ معروف '0000000000000000'
+  ✗ answers.json: d49631daf8318a3b حكمٌ غيرُ مسموح 'accept'
+  ✗ answers.json: fe427041f50d43fd بلا سبب
+  ✗ answers.json: معرّفٌ غيرُ معروف None
+✓ استيراد: {'accepted': 2, 'rejected': 4, 'duplicate': 0}
+  ✗ answers.json: معرّفٌ غيرُ معروف '0000000000000000'
+  ✗ answers.json: d49631daf8318a3b حكمٌ غيرُ مسموح 'accept'
+  ✗ answers.json: fe427041f50d43fd بلا سبب
+  ✗ answers.json: معرّفٌ غيرُ معروف None
+✓ استيراد: {'accepted': 0, 'rejected': 4, 'duplicate': 2}
+✓ 5 دفعة في /tmp/tmpm306c5vt/batches — 23 حالة بلا حكم (2 محكومة)
+✓ ورقة تدقيق بصريّ: /tmp/tmps1h5kw68/faraid.v1.jsonl — 100 من 120 دعوى، فيها 20 مزوّرة (20%)
+✓ تدقيقٌ بصريّ: {'correct': 0, 'wrong': 0, 'unclear': 0, 'no_image': 100, 'pending': 0, 'left': 100}
+تدقيقٌ بصريّ — faraid (بذرة 1): مزوّراتٌ عُرضت 0/20 وكُشفت 0 · بنودٌ صحيحة محكومة 0/80 · دقّة 0.00% (العتبة 98%)
+✗ لا يُشحن الباب: 100 بنداً بلا حكم: claim:f.000, claim:f.001, claim:f.002, claim:f.003, claim:f.005 …
+  ✗ الورقة 9 (al-mughni): RuntimeError: تعذّر
+✓ أوراق التدقيق: {'needed': 10, 'had': 1, 'fetched': 8, 'failed': 1, 'late': 0, 'mb': 0.0}
+✓ ورقةُ hadith العمياء: 1 حقيقيّ + 1 مزوّرة في 2 دفعة ⇐ /tmp/tmpa6419nk6/sheet
+  حَكَم A: ردّ 1/1 مزوّرة (100%) ✓
+  حَكَم B: ردّ 1/1 مزوّرة (100%) ✓
+  حَكَم C: ردّ 1/1 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ hadith: {'asked': 1, 'accepted': 1, 'rejected': 0, 'skipped': 0}
+✓ ورقةُ hadith العمياء: 1 حقيقيّ + 1 مزوّرة في 1 دفعة ⇐ /tmp/tmpooje_b43/sheet
+✓ ورقةُ hadith العمياء: 1 حقيقيّ + 1 مزوّرة في 2 دفعة ⇐ /tmp/tmpcvorp43k/sheet
+✓ ورقةُ hadith العمياء: 1 حقيقيّ + 1 مزوّرة في 1 دفعة ⇐ /tmp/tmpcvorp43k/sheet
+✓ حراس الترجمة: الأصل موجود، والمعجم مقفل، ورمز الحكم يطابق النص
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50: {'masail': 2, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0, 'known_masail': 1, 'ikhtiyar': 1}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0, 'ikhtiyar': 1}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ qawl:salah.b50ikhtiyar.masah.other: وافق المدقّق
+✓ إعادة الاستخراج: {'tried': 1, 'resnapped': 1, 'not_found': 0, 'failed': 0, 'agreed': 1, 'disputed': 0}
+✓ masala:salah.b50ikhtiyar.masah: أُعلن 1 متغيّراً، وأُصلح 1 قولاً
+✓ الإصلاح: {'masail': 1, 'declared': 1, 'fixed': 1, 'agreed': 1, 'disputed': 0, 'failed': 0}
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ zad_al_maad.p50ikhtiyar: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0, 'ikhtiyar': 2}
+تبقّى من كتاب الطهارة والصلاة: 0 قطعة
+✓ اختياراتٌ مشتقّة من أقوال كتب الاختيار: {'zad_al_maad': 2}
+  · 1 القولُ أو مسألتُه متقاعدٌ أو R0
+  التالي: python -m fiqhlab_factory.claims --lock
+✓ اختياراتٌ مشتقّة من أقوال كتب الاختيار: {'zad_al_maad': 2}
+  · 1 القولُ أو مسألتُه متقاعدٌ أو R0
+  التالي: python -m fiqhlab_factory.claims --lock
+✓ اختياراتٌ مشتقّة من أقوال كتب الاختيار: 0
+  · 2 للعالِم اختيارٌ حيٌّ في المسألة يستهدف القولَ نفسَه أو يقوم على موضعه
+  · 1 القولُ أو مسألتُه متقاعدٌ أو R0
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpau32msqv/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الربط العمياء: 2 حقيقيّ + 4 معلومةُ المسألة + 2 مزوّرة في 2 دفعة ⇐ /tmp/tmpau32msqv/link
+  · 1 لا لفظَ حكمٍ في الجملة — ربطُها بمسألةٍ لا يلد قولاً ولا اختياراً (يبقى `no_hukm`)
+  حَكَم A: أصاب 6/6 من المعلوم (100%) ✓
+  حَكَم B: أصاب 6/6 من المعلوم (100%) ✓
+  حَكَم C: أصاب 2/6 من المعلوم (33%) · أخطأ معلومَ المسألة ✗
+✗ حَكَمٌ لم يجتز المعايرة العمياء — لا يُحفظ ربطٌ واحد
+  حَكَم A: أصاب 6/6 من المعلوم (100%) ✓
+  حَكَم B: أصاب 6/6 من المعلوم (100%) ✓
+✗ 2 حكّام والشرط 3
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpjrjwo4lc/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الربط العمياء: 2 حقيقيّ + 4 معلومةُ المسألة + 2 مزوّرة في 2 دفعة ⇐ /tmp/tmpjrjwo4lc/link
+  · 1 لا لفظَ حكمٍ في الجملة — ربطُها بمسألةٍ لا يلد قولاً ولا اختياراً (يبقى `no_hukm`)
+  حَكَم A: أصاب 6/6 من المعلوم (100%) ✓
+  حَكَم B: أصاب 6/6 من المعلوم (100%) ✓
+  حَكَم C: أصاب 6/6 من المعلوم (100%) ✓
+✓ طُبّقت ورقةُ الربط: {'masala': 1, 'none': 1, 'split': 0} ⇐ qa/ikhtiyarat_links.jsonl — التالي: `ikhtiyarat harvest p` ثمّ الورقةُ الأولى (`export`) والثانية (`export-other`) لما رُبط
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmp72a1v8ho/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الربط العمياء: 2 حقيقيّ + 4 معلومةُ المسألة + 2 مزوّرة في 2 دفعة ⇐ /tmp/tmp72a1v8ho/link
+  · 1 لا لفظَ حكمٍ في الجملة — ربطُها بمسألةٍ لا يلد قولاً ولا اختياراً (يبقى `no_hukm`)
+  حَكَم A: أصاب 6/6 من المعلوم (100%) ✓
+  حَكَم B: أصاب 6/6 من المعلوم (100%) ✓
+  حَكَم C: أصاب 6/6 من المعلوم (100%) ✓
+✓ طُبّقت ورقةُ الربط: {'masala': 0, 'none': 1, 'split': 1} ⇐ qa/ikhtiyarat_links.jsonl — التالي: `ikhtiyarat harvest p` ثمّ الورقةُ الأولى (`export`) والثانية (`export-other`) لما رُبط
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpsphc7dvh/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الربط العمياء: 2 حقيقيّ + 4 معلومةُ المسألة + 2 مزوّرة في 2 دفعة ⇐ /tmp/tmpsphc7dvh/link
+  · 1 لا لفظَ حكمٍ في الجملة — ربطُها بمسألةٍ لا يلد قولاً ولا اختياراً (يبقى `no_hukm`)
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmp3k7eexzg/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الربط العمياء: 2 حقيقيّ + 4 معلومةُ المسألة + 2 مزوّرة في 2 دفعة ⇐ /tmp/tmp3k7eexzg/qa/adjudication/ikhtiyarat_p_link
+  · 1 لا لفظَ حكمٍ في الجملة — ربطُها بمسألةٍ لا يلد قولاً ولا اختياراً (يبقى `no_hukm`)
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpbf310p05/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpy6j7vo00/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الفئة الثانية العمياء: 1 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpy6j7vo00/sheet
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الفئة الثانية: {'asked': 1, 'accepted': 1, 'rejected': 0, 'conflict': 0, 'new_qawls': 1, 'linked': 0, 'skipped': 5} — التالي: python -m fiqhlab_factory.claims --lock
+✓ ورقةُ الفئة الثانية العمياء: 1 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpy6j7vo00/sheet2
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 كُتب اختيارُه في هذا الموضع من قبل
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الفئة الثانية: {'asked': 1, 'accepted': 1, 'rejected': 0, 'conflict': 0, 'new_qawls': 0, 'linked': 1, 'skipped': 5} — التالي: python -m fiqhlab_factory.claims --lock
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmp0sqhoxcf/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الفئة الثانية العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmp0sqhoxcf/sheet
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الفئة الثانية: {'asked': 4, 'accepted': 3, 'rejected': 1, 'conflict': 0, 'new_qawls': 2, 'linked': 1, 'skipped': 2} — التالي: python -m fiqhlab_factory.claims --lock
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpz7brg22d/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الفئة الثانية العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpz7brg22d/sheet
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الفئة الثانية: {'asked': 4, 'accepted': 1, 'rejected': 0, 'conflict': 3, 'new_qawls': 1, 'linked': 0, 'skipped': 2} — التالي: python -m fiqhlab_factory.claims --lock
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpkr7cttpf/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الفئة الثانية العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpkr7cttpf/sheet
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الفئة الثانية: {'asked': 4, 'accepted': 3, 'rejected': 1, 'conflict': 0, 'new_qawls': 2, 'linked': 1, 'skipped': 2} — التالي: python -m fiqhlab_factory.claims --lock
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpu0gdrh77/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الفئة الثانية العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpu0gdrh77/sheet
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 0/6 مزوّرة (0%) ✗
+✗ حَكَمٌ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+✗ 2 حكّام والشرط 3 — لا يُطبَّق شيء
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpsard597n/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الفئة الثانية العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpsard597n/sheet
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الفئة الثانية: {'asked': 4, 'accepted': 2, 'rejected': 2, 'conflict': 0, 'new_qawls': 1, 'linked': 1, 'skipped': 2} — التالي: python -m fiqhlab_factory.claims --lock
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpovf2edu6/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الفئة الثانية العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpovf2edu6/sheet
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+✓ ورقةُ الفئة الثانية العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpovf2edu6/again
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmp33f0lwa9/sheet1
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 4, 'rejected': 0, 'skipped': 9}
+✓ ورقةُ الفئة الثانية العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmp33f0lwa9/sheet
+  · 1 الحكمُ من غير صنف فعل سؤال المسألة — يردّه حارسُ البناء (D-137)
+  · 1 سؤالُ المسألة يطلب وصفاً أو قيمةً («ما/كيف/كم/متى…») لا يجيبه رمزُ حكمٍ مطلق (D-134 §٣)
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الفئة الثانية: {'asked': 4, 'accepted': 1, 'rejected': 0, 'conflict': 3, 'new_qawls': 1, 'linked': 0, 'skipped': 2} — التالي: python -m fiqhlab_factory.claims --lock
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpab6c19sq/sheet
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmp_2viofsx/sheet
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 0/6 مزوّرة (0%) ✗
+✗ حَكَمٌ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpfrz7oere/sheet
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ (تجربة) s003: قبول, s005: قبول, s006: قبول, s007: قبول
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpt2w1kjhk/sheet
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم C: ردّ 6/6 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الاختيارات: {'asked': 4, 'accepted': 3, 'rejected': 1, 'skipped': 4}
+✓ ورقةُ الاختيارات العمياء: 4 حقيقيّ + 6 مزوّرة ⇐ /tmp/tmpltmafp2n/sheet
+  حَكَم A: ردّ 6/6 مزوّرة (100%) ✓
+  حَكَم B: ردّ 6/6 مزوّرة (100%) ✓
+✗ 2 حكّام والشرط 3 — لا يُطبَّق شيء
+✓ لا بند مختلفاً عليه
+→ مصالحةُ الطابور: {'added': 0, 'stale': 1}
+✓ لا بند مختلفاً عليه
+✓ (تجربة) {'accept': 0, 'reject': 0, 'abstain': 0, 'skipped': 1}
+✓ (تجربة — لم يُكتب شيء) مصالحةُ الطابور (faraid): أُعيد 1 قولاً مختلفاً فيه · خرج 3 بنداً إلى السجلّ بوسم stale (3 قيداً جديداً) · الطابور 9 ⇐ 7
+      2 · قولٌ غائبٌ عن المدوّنة
+      1 · حُسم قبلُ (accept)
+✓ مصالحةُ الطابور (faraid): أُعيد 1 قولاً مختلفاً فيه · خرج 3 بنداً إلى السجلّ بوسم stale (3 قيداً جديداً) · الطابور 9 ⇐ 7
+      2 · قولٌ غائبٌ عن المدوّنة
+      1 · حُسم قبلُ (accept)
+✓ مصالحةُ الطابور (faraid): أُعيد 0 قولاً مختلفاً فيه · خرج 0 بنداً إلى السجلّ بوسم stale (0 قيداً جديداً) · الطابور 7 ⇐ 7
+✓ إعادة الاستخراج: {'tried': 1, 'resnapped': 0, 'not_found': 0, 'failed': 1, 'agreed': 0, 'disputed': 0}
+✓ إعادة الاستخراج: {'tried': 1, 'resnapped': 0, 'not_found': 0, 'failed': 1, 'agreed': 0, 'disputed': 0}
+✓ masala:p.b5.x: أُعلن 1 متغيّراً، وأُصلح 1 قولاً
+✓ الإصلاح: {'masail': 1, 'declared': 1, 'fixed': 1, 'agreed': 0, 'disputed': 1, 'failed': 0}
+✓ masala:p.b5.x: أُعلن 1 متغيّراً، وأُصلح 1 قولاً
+✓ الإصلاح: {'masail': 1, 'declared': 1, 'fixed': 1, 'agreed': 1, 'disputed': 0, 'failed': 0}
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ qawl:faraid.jadda.maliki: ثبّت مالك المشروع موضعه في src:mukhtasar-khalil ص12 ⇐ الرتبة R3
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ qawl:faraid.jadda.maliki: ثبّت م موضعه في src:mukhtasar-khalil ص12 ⇐ الرتبة R3
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و0 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و0 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و0 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و0 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و0 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و0 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و1 مرشَّحاً جديداً في match_queue.jsonl
+✓ مطابقة faraid ← src:mukhtasar-khalil: 1 من 1 قولاً لها مرشَّحات، و0 مرشَّحاً جديداً في match_queue.jsonl
+✗ مجلّدٌ مجهول «nowhere» — لا كتابَ له في books.json ولا شاهدَ في سجلّ الدلائل
+✓ أوراق التدقيق: {'needed': 2, 'had': 1, 'fetched': 1, 'failed': 0, 'late': 0, 'mb': 0.0}
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:faraid.b10.muba: qawl:faraid.b10.muba.other (R0 إلى الطابور)
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_add.json (masala:faraid.b10.muba) القول 1: الموضعُ الأوّل ليس في آخر متن ص10 (‏300 حرفاً من الحدّ) — ليس شطرَ جملةٍ تعبر الحدّ
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_add.json (masala:faraid.b10.muba): لا يُضاف قولٌ إلا لمسألةٍ محجوبة (camp_lost:held أو value_question:held) أو لوجهٍ غير مربوط في جسر الخلاف (‏`bridge`) — وغيرُها مسارُه الاستخراج
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:faraid.b10.muba: qawl:faraid.b10.muba.other (R0 إلى الطابور)
+✓ (لا جديد) أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 1 · بلا جواب 1
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_add.json (masala:faraid.b10.muba) القول 1: قائلٌ فارغ
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_add.json (masala:faraid.b10.muba): `resolves` qawl:faraid.b10.muba.zahiri: لا مسودّةَ مرفوضةً بهذا القول من هذه المسألة في الطابور
+### منتجاتُ Play
+- لغةُ التطبيق الافتراضيّة: ar
+- ✓ الاشتراك fiqhlab_pro موجود — لا يُعاد إنشاؤه
+- ✓ عرضُ التجربة trial-7d على monthly موجود
+- ✓ عرضُ التجربة trial-7d على annual موجود
+- ✓ المنتج fiqhlab_founders_lifetime موجود — لا يُعاد إنشاؤه
+✓ ورقةُ quran العمياء: 1 حقيقيّ + 1 مزوّرة في 1 دفعة ⇐ /tmp/tmps9takzwk/sheet
+✓ ورقةُ quran العمياء: 1 حقيقيّ + 1 مزوّرة في 1 دفعة ⇐ /tmp/tmpea__78ln/sheet
+✓ أُعيدت صياغةُ 0 · أُسقط 1 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ أُسقط، وتُوسَم مسألتُه unformulated:qawl:faraid.b10.muba.shafii.2
+✓ أُعيدت صياغةُ 0 · أُسقط 1 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ أُسقط، وتُوسَم مسألتُه unformulated:qawl:faraid.b10.muba.shafii.2
+✓ (تجربة) فكُّ ربط شرحٍ يُسند إلى دعوى متقاعدة: 2
+  masala:faraid.b10.muba: explain_simple_key = text:faraid.b10.muba.explain_simple.v1 ⇐ يُسند إلى claim:10mubamaliki
+  masala:faraid.b10.muba: explain_expert_key = text:faraid.b10.muba.explain_expert.v1 ⇐ يُسند إلى claim:10mubamaliki
+✓ فُكّ ربطُ 2 شرحاً يُسند إلى دعوى متقاعدة
+  masala:faraid.b10.muba: explain_simple_key = text:faraid.b10.muba.explain_simple.v1 ⇐ يُسند إلى claim:10mubamaliki
+  masala:faraid.b10.muba: explain_expert_key = text:faraid.b10.muba.explain_expert.v1 ⇐ يُسند إلى claim:10mubamaliki
+✓ (لا جديد) فكُّ ربط شرحٍ يُسند إلى دعوى متقاعدة: 0
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✓ ملفّاتُ حقائق: 0 قولاً (متوقَّفٌ فيه أو مُعادٌ بمسح) ⇐ /tmp/tmpa1j9_1w6/facts2
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_kid.json (qawl:faraid.b10.muba.shafii.6): وُلد من إعادة صياغةٍ أو ترميزٍ سابق فلا يُعاد صياغتُه ثانيةً — مسارُه `recast finalize`
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 1: قائلٌ فارغ — القائلُ المبهمُ علّةُ التوقّف نفسُها
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 1: مذهبٌ غيرُ مسموح 'jafari' (المسموح ['hanafi', 'maliki', 'shafii', 'hanbali', 'zahiri', 'other'])
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 1: حكمٌ غيرُ مسموح 'YURATH'
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 1: قيمةٌ ليست من قيم var:faraid.b10.freedom: 'full' (المسموح ['none', 'partial'])
+✓ أُعيدت صياغةُ 0 · أُسقط 1 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ أُسقط، وتُوسَم مسألتُه unformulated:qawl:faraid.b10.muba.shafii.2
+✓ (لا جديد) أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 1 · بلا جواب 0
+✓ أُعيدت صياغةُ 0 · أُسقط 1 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ أُسقط، وتُوسَم مسألتُه unformulated:qawl:faraid.b10.muba.shafii.2
+✓ (تجربة) أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✓ ملفّاتُ حقائق: 1 قولاً (متوقَّفٌ فيه أو مُعادٌ بمسح) ⇐ /tmp/tmppg1gzef6/facts
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✓ (لا جديد) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ (تمّ) إسقاطٌ نهائيّ: 1
+  qawl:faraid.b10.muba.shafii.6
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ (لا جديد) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 1: المقتطف ليس حرفياً في مقطعٍ واحدٍ من متن المؤلف في الصفحات [10, 11] (INV-01)
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2): لا أقوالَ ولا `drop` مسبَّب — لا يُقاعَد قديمٌ بلا بديل
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2): `drop` بلا سبب — لا يُقاعَد قولٌ بلا سببٍ صريح
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2): لا أقوالَ ولا `drop` مسبَّب — لا يُقاعَد قديمٌ بلا بديل
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 1: المقتطف ليس حرفياً في مقطعٍ واحدٍ من متن المؤلف في الصفحات [10, 11] (INV-01)
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_anbali.json (qawl:faraid.b10.muba.hanbali): ليس قولاً R0 متوقَّفاً فيه (بندُ نزاع + دعوى مختلفٌ فيها + آخرُ حكمٍ توقّف) ولا قولاً أُعيد بسببٍ مسجَّل (‏`recast requeue`) — لا يُمسّ
+  out_maliki.json (qawl:faraid.b10.muba.maliki): ليس قولاً R0 متوقَّفاً فيه (بندُ نزاع + دعوى مختلفٌ فيها + آخرُ حكمٍ توقّف) ولا قولاً أُعيد بسببٍ مسجَّل (‏`recast requeue`) — لا يُمسّ
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✓ (لا جديد) أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 1 · بلا جواب 0
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  masala:faraid.b10.muba: حكمان متناقضان لـ«shafii» من المصدر نفسه بلا وسم رواية/وجه: JAIZ ≠ LA_YAJUZ (qawl:faraid.b10.muba.shafii.6, qawl:faraid.b10.muba.shafii.7) — افصلهما بقيدٍ من متغيّرات المسألة أو أسقطه (drop)
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 1: قيدٌ يقرأ متغيّراً ليس من المسألة: ['var:faraid.b10.gender']
+✓ (لا جديد) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ ملفّاتُ حقائق: 1 قولاً (متوقَّفٌ فيه أو مُعادٌ بمسح) ⇐ /tmp/tmptud4y67t/facts
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_rf.json (qawl:faraid.b10.muba.hanafi): وُلد من إعادة صياغةٍ أو ترميزٍ سابق فلا يُعاد صياغتُه ثانيةً — مسارُه `recast finalize`
+✓ (تجربة) إسقاطٌ نهائيّ: 1
+  qawl:faraid.b10.muba.hanafi
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ (تمّ) إسقاطٌ نهائيّ: 1
+  qawl:faraid.b10.muba.hanafi
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ (لا جديد) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  qawl:faraid.b10.muba.maliki ⇐ qawl:faraid.b10.muba.maliki.2
+✓ (تمّ) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 1 · ينتظر تحكيمَ بديله 0
+  qawl:faraid.b10.muba.maliki ⇐ qawl:faraid.b10.muba.maliki.2
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ (لا جديد) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.other (R1) — كشفه مسحُ D-128: القائلُ أوسعُ من المقتطف
+✓ ملفّاتُ حقائق: 2 قولاً (متوقَّفٌ فيه أو مُعادٌ بمسح) ⇐ /tmp/tmp_ybd5rra/facts
+✓ أُعيدت صياغةُ 0 · أُسقط 1 · طُبّق من قبل 0 · بلا جواب 1
+  qawl:faraid.b10.muba.other ⇐ أُسقط، وتُوسَم مسألتُه unformulated:qawl:faraid.b10.muba.other
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  qawl:faraid.b10.muba.maliki ⇐ qawl:faraid.b10.muba.maliki.2
+✓ (تمّ) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 1
+  qawl:faraid.b10.muba.maliki ⇐ زال العيب بإصلاحٍ آخر: الدعوى المسمّاة تقاعدت (المقتطف من الشرح الكبير لا من متن المغني — D-014 (ص10، `retag`))؛ ولم تبقَ للقول دعوى حيّة
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ (لا جديد) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.other (R1) — كشفه مسحُ D-128: القائلُ أوسعُ من المقتطف
+✓ (تمّ) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 1
+  qawl:faraid.b10.muba.other ⇐ زال العيب بإصلاحٍ آخر: الدعوى المسمّاة تقاعدت (المقتطف من الشرح الكبير لا من متن المغني — D-014 (ص10، `retag`))
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ ملفّاتُ حقائق: 2 قولاً (متوقَّفٌ فيه أو مُعادٌ بمسح) ⇐ /tmp/tmp24x08qhi/facts
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  qawl:faraid.b10.muba.maliki ⇐ qawl:faraid.b10.muba.maliki.2
+✓ ملفّاتُ حقائق: 1 قولاً (متوقَّفٌ فيه أو مُعادٌ بمسح) ⇐ /tmp/tmppxgstusl/f2
+✓ (لا جديد) أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 1 · بلا جواب 1
+✓ (لا جديد) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 1
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ (تجربة) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 1
+  qawl:faraid.b10.muba.maliki ⇐ زال العيب بإصلاحٍ آخر: الدعوى المسمّاة تقاعدت (المقتطف من الشرح الكبير لا من متن المغني — D-014 (ص10، `retag`))؛ ولم تبقَ للقول دعوى حيّة
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ (تمّ) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 1
+  qawl:faraid.b10.muba.maliki ⇐ زال العيب بإصلاحٍ آخر: الدعوى المسمّاة تقاعدت (المقتطف من الشرح الكبير لا من متن المغني — D-014 (ص10، `retag`))؛ ولم تبقَ للقول دعوى حيّة
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ (لا جديد) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 0 · ينتظر تحكيمَ بديله 0
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  qawl:faraid.b10.muba.maliki ⇐ qawl:faraid.b10.muba.maliki.2
+✓ (تمّ) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 1 · ينتظر تحكيمَ بديله 0
+  qawl:faraid.b10.muba.maliki ⇐ أُسقط ويُوسَم unformulated:qawl:faraid.b10.muba.maliki إن خرج
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 0
+✓ (تجربة) يُعاد 1 · أُعيد من قبل 0
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ (لا جديد) يُعاد 0 · أُعيد من قبل 1
+✗ لم يُكتب شيء:
+  tier1_a: claim:ffffffff لا دعوى بها في حزمة faraid
+  tier1_a: claim: بادئةٌ غامضة (3) في حزمة faraid
+  tier1_a: claim:0mubahanbali ⇐ qawl:faraid.b10.muba.hanbali: R0 مسارُه التحكيمُ المعتاد لا الإعادة
+  tier1_a: بندٌ بلا دعوى مسمّاةٍ أو بلا سبب — {'claim': 'claim:10mubamaliki', 'why': ''}
+  tier2_b: بندٌ بلا دعوى مسمّاةٍ أو بلا سبب — مسألةٌ بلا دعوى
+  الطبقة 9: لا مفتاحَ `tier9_…` في requeue_ranked.json
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✗ لم يُكتب شيء:
+  tier3_x: claim:e83389711084986b ⇐ qawl:faraid.b10.muba.shafii.6: وُلد من إعادة صياغةٍ أو ترميزٍ سابق فلا يُعاد صياغتُه ثانيةً
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  qawl:faraid.b10.muba.maliki ⇐ qawl:faraid.b10.muba.maliki.2
+✓ (تجربة) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 1 · ينتظر تحكيمَ بديله 0
+  qawl:faraid.b10.muba.maliki ⇐ qawl:faraid.b10.muba.maliki.2
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 2
+  masala:faraid.b10.muba:explain_expert_key
+  masala:faraid.b10.muba:explain_simple_key
+✓ (تمّ) إسقاطٌ نهائيّ: 0
+حسمُ المُعاد بتحكيم بديله: 1 · ينتظر تحكيمَ بديله 0
+  qawl:faraid.b10.muba.maliki ⇐ qawl:faraid.b10.muba.maliki.2
+حسمُ المُعاد بزوال العيب (سطرُ سجلٍّ وحده، بلا مسٍّ للمدوّنة): 0
+فكُّ ربط شرحٍ يُسند إلى دعوى تقاعدت: 2
+  masala:faraid.b10.muba:explain_expert_key
+  masala:faraid.b10.muba:explain_simple_key
+✓ أُعيد 1 قولاً مقبولاً إلى recast بسببٍ مسجَّل (الرتبةُ باقية، والحزمةُ محجوزة)
+  qawl:faraid.b10.muba.maliki (R1) — كشفه مسحُ D-128: قطبية: «لا يرث ولا يورث» والسؤال عن ميراث المبعض
+✓ أُعيدت صياغةُ 0 · أُسقط 1 · طُبّق من قبل 0 · بلا جواب 1
+  qawl:faraid.b10.muba.maliki ⇐ أُسقط، وتُوسَم مسألتُه unformulated:qawl:faraid.b10.muba.maliki
+✓ ملفّاتُ حقائق: 1 قولاً (متوقَّفٌ فيه أو مُعادٌ بمسح) ⇐ /tmp/tmpn37yebso/facts
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 1: مسألةُ قيمة — `value` من ['none', 'partial'] إلزاميّ، لا None
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:faraid.b10.muba): khilaf:x@hanbali: المسألةُ masala:faraid.b10.muba ليست من مسائل صفّه
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:faraid.b10.muba): khilaf:x@maliki: مربوطٌ من قبل — لا يُكتب له قولٌ موجَّه
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:faraid.b10.muba): لا صفَّ في جسر الخلاف بالرمز 'khilaf:y'
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:faraid.b10.muba): khilaf:x@shafii: ليس وجهاً يُخرجه الحلّالُ في صفّه
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:faraid.b10.muba) القول 1: مذهبُه 'maliki' غيرُ مذهب الوجه 'hanbali'
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:faraid.b10.muba) القول 1: `value` في مسألةٍ لا متغيّرَ جوابٍ لها
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:faraid.b10.muba: qawl:faraid.b10.muba.hanbali.2 (R0 إلى الطابور)
+✓ (لا جديد) أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 1 · بلا جواب 1
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:faraid.b10.muba) القول 1: مسألةُ قيمة — `value` من ['none', 'partial'] إلزاميّ، لا None
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:faraid.b10.muba) القول 1: مسألةُ قيمة — `value` من ['none', 'partial'] إلزاميّ، لا 'free'
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:faraid.b10.muba: qawl:faraid.b10.muba.hanbali.2 (R0 إلى الطابور)
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:faraid.b10.muba): لا يُضاف قولٌ إلا لمسألةٍ محجوبة (camp_lost:held أو value_question:held) أو لوجهٍ غير مربوط في جسر الخلاف (‏`bridge`) — وغيرُها مسارُه الاستخراج
+✗ --proposal-model يحتاج هويةَ الكاتب
+✗ --proposal-model يحتاج هويةَ الكاتب
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✓ (لا جديد) أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 1 · بلا جواب 0
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:faraid.b10.muba: qawl:faraid.b10.muba.hanbali.2 (R0 إلى الطابور)
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✗ اللجنةُ الثلاثيّة لم تكتمل أو سقط حَكَمٌ منها (D-266): {'A': {'items': 0, 'forged_rejected': 0, 'forged': 20, 'missing': 21, 'pass': False}, 'B': {'items': 0, 'forged_rejected': 0, 'forged': 20, 'missing': 21, 'pass': False}, 'C': {'items': 0, 'forged_rejected': 0, 'forged': 20, 'missing': 21, 'pass': False}} — لا يُطبَّق حكمٌ واحد
+✓ معايرةٌ عمياء: رُدّت 0 من 20 مزوّرة (0%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ {'accept': 0, 'reject': 0, 'abstain': 1} · طُبّق: False
+✗ اللجنةُ الثلاثيّة لم تكتمل أو سقط حَكَمٌ منها (D-266): {'A': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'B': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'C': {'items': 0, 'forged_rejected': 0, 'forged': 20, 'missing': 21, 'pass': False}} — لا يُطبَّق حكمٌ واحد
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ {'accept': 0, 'reject': 0, 'abstain': 1} · طُبّق: False
+✗ اللجنةُ الثلاثيّة لم تكتمل أو سقط حَكَمٌ منها (D-266): {'A': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'B': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'C': {'items': 21, 'forged_rejected': 0, 'forged': 20, 'missing': 0, 'pass': False}} — لا يُطبَّق حكمٌ واحد
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ {'accept': 1, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ لجنةٌ ثلاثيّة (D-266): {'A': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'B': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}, 'C': {'items': 21, 'forged_rejected': 20, 'forged': 20, 'missing': 0, 'pass': True}}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 1, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.shafii.6، qawl:faraid.b10.muba.shafii.7
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: متغيّرُ الجواب var:zakat.b10.freedom يُكتب في `value` ولا يُقرأ في القيد
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:zakat.b10.muba: qawl:zakat.b10.muba.hanbali.2 (R0 إلى الطابور)
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:zakat.b10.muba: qawl:zakat.b10.muba.hanbali.2 (R0 إلى الطابور)
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:zakat.b10.muba: qawl:zakat.b10.muba.hanbali.2 (R0 إلى الطابور)
+✓ (لا جديد) أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 1 · بلا جواب 1
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: مسألةُ قيمة — `value` من ['none', 'partial'] إلزاميّ، لا None
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:zakat.b10.muba: qawl:zakat.b10.muba.hanbali.2 (R0 إلى الطابور)
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: `bridge_value` 'partial' ليست من قيم الوجه ('TAJIB', 'LA_TAJIB')
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: المرشّح يشهد لـTAJIB والمحرّك يحسب LA_TAJIB
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba): تعذّر قراءة مصدر قيم محرّك الزكاة: [Errno 2] No such file or directory: '/tmp/tmpfov_i_75/missing.kt'
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: `bridge_value` صريحة إلزاميّة لمرشّح الزكاة، مستقلة عن `value`
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: مسألةُ قيمة — `value` من ['none', 'partial'] إلزاميّ، لا None
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: مسألةُ قيمة — `value` من ['none', 'partial'] إلزاميّ، لا 'not_a_value'
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: جوابُ القيمة يحتاج حكمًا موجبًا، لا 'LA_YAJUZ'
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: حكمٌ غيرُ مسموح ['THABIT']
+  out_a.json (masala:zakat.b10.muba) القول 1: جوابُ القيمة يحتاج حكمًا موجبًا، لا ['THABIT']
+✓ أُعيدت صياغةُ 0 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 1
+  أُضيف إلى masala:zakat.b10.jewelry_answer: qawl:zakat.b10.jewelry_answer.hanbali (R0 إلى الطابور)
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 1: المحرّك لا يُسند لهذا المذهب قيمةً (null) — لا مرشّحَ قبل تصحيح الجدول
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (masala:zakat.b10.muba) القول 2: المرشّح يشهد لـTAJIB والمحرّك يحسب LA_TAJIB
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 1: يطابق قولاً نشطاً في المسألة نفسها (qawl:faraid.b10.muba.maliki) — مكرَّرٌ لا صياغةٌ جديدة
+✓ (تجربة) أُعيدت صياغةُ 1 · أُسقط 0 · طُبّق من قبل 0 · بلا جواب 0
+  qawl:faraid.b10.muba.shafii.2 ⇐ qawl:faraid.b10.muba.maliki.2
+✗ لم يُكتب شيء — أجوبةٌ مرفوضة:
+  out_a.json (qawl:faraid.b10.muba.shafii.2) القول 2: يطابق قولاً نشطاً في المسألة نفسها (qawl:faraid.b10.muba.shafii.2 القول 1) — مكرَّرٌ لا صياغةٌ جديدة
+✓ bk.p5: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ bk.p5: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ qawl:faraid.m00.maliki: accept بيد م (1 دعوى) — بقي في الطابور 1
+✓ qawl:faraid.m00.maliki: accept بيد مالك المشروع (1 دعوى) — بقي في الطابور 1
+✓ qawl:faraid.m00.maliki: accept بيد م (1 دعوى) — بقي في الطابور 1
+   1 · النموذج الثاني لم يوافق (يحسمه الإنسان)
+   1 · مقتطف غير موجود في النص (INV-01) (يحتاج إعادة استخراج)
+المجموع: 2
+✓ qawl:faraid.m00.maliki: reject بيد م (1 دعوى) — بقي في الطابور 1
+✓ ملخّص الطابور: /tmp/tmpvwim32ab/digest.md (1 للحسم، و1 لإعادة الاستخراج)
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 1, 'snapped': 0, 'rejected_excerpt': 1, 'agreed': 0, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ bk.p5: {'masail': 1, 'aqwal': 0, 'snapped': 0, 'rejected_excerpt': 0, 'agreed': 0, 'disputed': 0, 'sabab': 1}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ bidayat_al_mujtahid.p194: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✗ اللجنةُ الثلاثيّة لم تكتمل أو سقط حَكَمٌ منها (D-266): {'A': {'items': 6, 'forged_rejected': 5, 'forged': 5, 'missing': 0, 'pass': True}, 'B': {'items': 6, 'forged_rejected': 5, 'forged': 5, 'missing': 0, 'pass': True}, 'C': {'items': 6, 'forged_rejected': 0, 'forged': 5, 'missing': 0, 'pass': False}} — لا يُطبَّق حكمٌ واحد
+✓ معايرةٌ عمياء: رُدّت 5 من 5 مزوّرة (100%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ {'accept': 1, 'reject': 0, 'abstain': 0} · طُبّق: False
+✓ لجنةٌ ثلاثيّة (D-266): {'A': {'items': 6, 'forged_rejected': 5, 'forged': 5, 'missing': 0, 'pass': True}, 'B': {'items': 6, 'forged_rejected': 5, 'forged': 5, 'missing': 0, 'pass': True}, 'C': {'items': 6, 'forged_rejected': 5, 'forged': 5, 'missing': 0, 'pass': True}}
+✓ معايرةٌ عمياء: رُدّت 5 من 5 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 1, 'reject': 0, 'abstain': 0} · طُبّق: False
+✗ اللجنةُ الثلاثيّة لم تكتمل أو سقط حَكَمٌ منها (D-266): {'A': {'items': 0, 'forged_rejected': 0, 'forged': 5, 'missing': 6, 'pass': False}, 'B': {'items': 0, 'forged_rejected': 0, 'forged': 5, 'missing': 6, 'pass': False}, 'C': {'items': 0, 'forged_rejected': 0, 'forged': 5, 'missing': 6, 'pass': False}} — لا يُطبَّق حكمٌ واحد
+✓ معايرةٌ عمياء: رُدّت 0 من 5 مزوّرة (0%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ {'accept': 0, 'reject': 0, 'abstain': 1} · طُبّق: False
+✗ اللجنةُ الثلاثيّة لم تكتمل أو سقط حَكَمٌ منها (D-266): {'A': {'items': 6, 'forged_rejected': 5, 'forged': 5, 'missing': 0, 'pass': True}, 'B': {'items': 6, 'forged_rejected': 5, 'forged': 5, 'missing': 0, 'pass': True}, 'C': {'items': 0, 'forged_rejected': 0, 'forged': 5, 'missing': 6, 'pass': False}} — لا يُطبَّق حكمٌ واحد
+✓ معايرةٌ عمياء: رُدّت 5 من 5 مزوّرة (100%) — العتبة 85%
+✗ الحَكَمُ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ {'accept': 0, 'reject': 0, 'abstain': 1} · طُبّق: False
+✓ معايرةٌ عمياء: رُدّت 5 من 5 مزوّرة (100%) — العتبة 85%
+✓ {'accept': 1, 'reject': 0, 'abstain': 0} · طُبّق: False
+… bidayat_al_mujtahid.p194: الاستخراجُ ينتظر وكيلاً (D-266)
+تبقّى من كتاب الفرائض: 1 قطعة
+✓ 1 دفعة في /tmp/tmp265djte1/session/batches — 1 حالة بلا جواب (0 مجابة)
+  ✗ b001: جوابُ الاستخراج ليس {"masail": [...]}
+✓ استيراد: {'accepted': 0, 'rejected': 1, 'duplicate': 0}
+… bidayat_al_mujtahid.p194: الاستخراجُ ينتظر وكيلاً (D-266)
+تبقّى من كتاب الفرائض: 1 قطعة
+… bidayat_al_mujtahid.p194: الاستخراجُ ينتظر وكيلاً (D-266)
+تبقّى من كتاب الفرائض: 1 قطعة
+✓ 1 دفعة في /tmp/tmp5yzeqpu7/session/batches — 1 حالة بلا جواب (0 مجابة)
+✓ استيراد: {'accepted': 1, 'rejected': 0, 'duplicate': 0}
+… bidayat_al_mujtahid.p194: 1 حالةَ تحقّقٍ تنتظر وكيلاً (D-266)
+تبقّى من كتاب الفرائض: 1 قطعة
+✓ 1 دفعة في /tmp/tmp5yzeqpu7/session/batches — 1 حالة بلا جواب (1 مجابة)
+✓ استيراد: {'accepted': 1, 'rejected': 0, 'duplicate': 0}
+✓ bidayat_al_mujtahid.p194: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_mughni.p5: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_mughni.p5: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ جداول القرار (q): أُضيف صفٌّ لـ1 قولاً
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmpx088od1c/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ 2 دفعة في /tmp/tmpx088od1c/fp/batches_recheck — 10 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 1, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: rejected · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:trusted)
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmpppaqi1uv/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmpk6xfdbw1/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ 2 دفعة في /tmp/tmpk6xfdbw1/fp/batches_recheck — 10 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 1, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: rejected · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:trusted)
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 12, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 3, "new_forged": 3, "cases_written": 15, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0, "legacy_files": {"files": 0, "trusted_files": 0, "short": 0, "unknown_id": 0, "no_forgery": 0, "missed": 0}}
+  التقدّم: محكوم 0 · موثوق 0 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 12 من 12
+✓ 3 دفعة في /tmp/tmpm4we1_5l/fp/batches — 15 حالة بلا حكم (0 محكومة)
+✓ استيراد: {'accepted': 15, 'rejected': 0, 'duplicate': 0}
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 3, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 1 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 0, "rejected": 0, "opened": 1, "new_batches": 2, "cases_written": 10, "restored": 0}
+  claim:f.003: open · الحكمُ الأوّل wrong · دوراتٌ موثوقة 0/2 (r001:open, r002:open)
+✓ 2 دفعة في /tmp/tmpm4we1_5l/fp/batches_recheck — 10 حالة بلا حكم (15 محكومة)
+✓ استيراد: {'accepted': 10, 'rejected': 0, 'duplicate': 0}
+✓ مراجعةُ التعداد faraid.census.jsonl: {"settled_trusted": 2, "settled_untrusted": 0, "waiting_batches": 0, "accepted": 1, "rejected": 0, "opened": 0, "new_batches": 0, "cases_written": 0, "restored": 0}
+  claim:f.003: accepted · الحكمُ الأوّل wrong · دوراتٌ موثوقة 2/2 (r001:trusted, r002:trusted) ⇒ correct
+✓ التعداد faraid.census.jsonl: {"population": 12, "added": 0, "no_image": 0, "changed": 0, "settled_trusted": 0, "settled_untrusted": 0, "waiting_batches": 0, "legacy_reused": 0, "legacy_untrusted": 0, "new_batches": 0, "new_forged": 0, "cases_written": 0, "neighbor_stale": 0, "neighbor_refreshed": 0, "shown_rebuilt": 0, "shown_held": 0, "dup_leaf": 0}
+  التقدّم: محكوم 12 · موثوق 12 · خطأ 0 · مشتبه 0 · بلا حكمٍ موثوق 0 من 12 — ✅ مكتمل
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194taqrir: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194taqrir: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0, 'known_masail': 1}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194taqrir: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0, 'duplicate': 1}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 3, 'snapped': 3, 'rejected_excerpt': 0, 'agreed': 3, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ al_kharshi.p194: {'masail': 1, 'aqwal': 1, 'snapped': 1, 'rejected_excerpt': 0, 'agreed': 1, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ bidayat_al_mujtahid.p194: {'masail': 1, 'aqwal': 2, 'snapped': 2, 'rejected_excerpt': 0, 'agreed': 2, 'disputed': 0}
+تبقّى من كتاب الفرائض: 0 قطعة
+✓ qawl:faraid.b194taqrir.dhawi.maliki: وافق المدقّق
+✓ إعادة الاستخراج: {'tried': 1, 'resnapped': 1, 'not_found': 0, 'failed': 0, 'agreed': 1, 'disputed': 0}
+✓ masala:faraid.b194taqrir.dhawi: أُعلن 1 متغيّراً، وأُصلح 1 قولاً
+✓ الإصلاح: {'masail': 1, 'declared': 1, 'fixed': 1, 'agreed': 1, 'disputed': 0, 'failed': 0}
+✓ ورقةُ الحوافّ العمياء: 3 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmp4kz_02s0/qa/verify_fleet/d/edges
+✓ ورقةُ الحوافّ العمياء: 3 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmp58kzdp7g/qa/verify_fleet/d/edges
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم C: ردّ 3/4 مزوّرة (75%) ✗
+✗ حَكَمٌ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ ورقةُ الحوافّ العمياء: 3 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmpwt664veo/qa/verify_fleet/d/edges
+✓ ورقةُ الحوافّ العمياء: 3 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmp7i1pc3_l/qa/verify_fleet/d/edges
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم C: ردّ 4/4 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الحوافّ: {'asked': 3, 'accepted': 2, 'rejected': 1, 'skipped': 0}
+✓ ورقةُ الحوافّ العمياء: 3 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmp16_90o_f/qa/verify_fleet/d/edges
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم C: ردّ 4/4 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ الحوافّ: {'asked': 3, 'accepted': 3, 'rejected': 0, 'skipped': 0}
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmpg56l6yi5/qa/verify_fleet/d/sabab
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 3/4 مزوّرة (75%) ✗
+  حَكَم C: ردّ 4/4 مزوّرة (100%) ✓
+✗ حَكَمٌ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmpajyhdew2/qa/verify_fleet/d/sabab
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم C: ردّ 4/4 مزوّرة (100%) · بلا حكم 1 ✗
+✗ حَكَمٌ لم يجتز المعايرة العمياء — لا يُطبَّق حكمٌ واحد
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmpnhkqg_mg/qa/verify_fleet/d/sabab
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم C: ردّ 4/4 مزوّرة (100%) ✓
+✓ (تجربة) s001: قبول
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmp_wbwltf1/qa/verify_fleet/d/sabab
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم C: ردّ 4/4 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ السبب: {'asked': 1, 'accepted': 1, 'rejected': 0, 'skipped': 1}
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmp1052v66h/qa/verify_fleet/d/sabab
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmp1052v66h/qa/verify_fleet/d/sabab
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmpd9ghgxdu/qa/verify_fleet/d/sabab
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم C: ردّ 4/4 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ السبب: {'asked': 1, 'accepted': 1, 'rejected': 0, 'skipped': 1}
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmpvj_n8r_q/qa/verify_fleet/d/sabab
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم C: ردّ 4/4 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ السبب: {'asked': 1, 'accepted': 0, 'rejected': 1, 'skipped': 1}
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmpe_elxldv/qa/verify_fleet/d/sabab
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+✗ 2 حكّام والشرط 3 — لا يُطبَّق شيء
+✓ ورقةُ السبب العمياء: 1 حقيقيّ + 4 مزوّرة ⇐ /tmp/tmpjtydq4d9/qa/verify_fleet/d/sabab
+  حَكَم A: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم B: ردّ 4/4 مزوّرة (100%) ✓
+  حَكَم C: ردّ 4/4 مزوّرة (100%) ✓
+✓ طُبّقت ورقةُ السبب: {'asked': 1, 'accepted': 1, 'rejected': 0, 'skipped': 1}
+✓ ورقةُ شاهدٍ عمياء: 1 شاهداً + 20 مزوّرة (95%) في 2 دفعة · مردودٌ قبل الورقة 0 · الرتبةُ المرجوّة {'R3': 1}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: True · دعاوى مضافة: 1 · الرتب بعدها: {'R3': 1}
+✓ ورقةُ شاهدٍ عمياء: 1 شاهداً + 20 مزوّرة (95%) في 2 دفعة · مردودٌ قبل الورقة 0 · الرتبةُ المرجوّة {'R3': 1}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: True · دعاوى مضافة: 1 · الرتب بعدها: {'R1': 1}
+✓ ورقةُ شاهدٍ عمياء: 1 شاهداً + 20 مزوّرة (95%) في 2 دفعة · مردودٌ قبل الورقة 0 · الرتبةُ المرجوّة {'R3': 1}
+✓ معايرةٌ عمياء: رُدّت 20 من 20 مزوّرة (100%) — العتبة 85%
+----------------------------------------------------------------------
+Ran 1685 tests in 571.470s
+
+OK
+✓ {'same': 1, 'different': 0, 'abstain': 0} · طُبّق: True · دعاوى مضافة: 1 · الرتب بعدها: {'R1': 1}
+✓ ورقةُ شاهدٍ عمياء: 1 شاهداً + 20 مزوّرة (95%) في 2 دفعة · مردودٌ قبل الورقة 0 · الرتبةُ المرجوّة {'R3': 1}
+== 3/3 المحرك وحزمتا المواريث والزكاة (لا SDK أندرويد هنا)
+Picked up JAVA_TOOL_OPTIONS:  -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
+== المقارنة التفاضلية للمواريث (MW.4)
+المقارنة التفاضلية: 49874 زوجاً · اتفاق 49858 · معلَّل 16 · غيرُ معلَّل 0 · مستثنى 1196 ← qa/faraid_diff/report.md
+والمناسخات: 9956 زوجاً · اتفاق 9955 · معلَّل 1 · غيرُ معلَّل 0 · مستثنى 44
+وترتيبُ الحقوق: 10000 زوجاً · اتفاق 10000 · غيرُ معلَّل 0
+== المقارنة التفاضلية للزكاة (MZ)
+المقارنة التفاضليّة للزكاة: 36145 زوجاً · اتفاق 36145 · معلَّل 0 · غيرُ معلَّل 0 ← qa/zakat_diff/report.md
+✓ check أخضر — ⚠️ بلا التطبيق: :app:assembleDebug لم يُبنَ (انظر docs/LOCAL_TASKS.md)
