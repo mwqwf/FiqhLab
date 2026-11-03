@@ -42,19 +42,26 @@ object WasfParserEn {
 
     private val TOKEN = Regex("""\d+(?:[.,]\d+)*|[a-z]+|'s\b|'|[$£€]|-|/|[^\s\da-z]""")
 
-    internal fun tokenize(s: String): List<Tok> = TOKEN.findAll(s).mapNotNull {
-        val t = it.value
-        when {
-            t[0].isDigit() -> Tok(t, K.NUM)
-            t[0] in 'a'..'z' -> Tok(t, K.WORD)
-            t == "'s" -> Tok(t, K.POSS)
-            t == "'" -> null                                    // «parents'» · «o'clock»: لا أثر
-            t == "$" || t == "£" || t == "€" -> Tok(t, K.SYM)
-            t == "-" -> Tok(t, K.HYPHEN)
-            t == "/" -> Tok(t, K.SLASH)
-            else -> Tok(t, K.PUNCT)
+    internal fun tokenize(s: String): List<Tok> {
+        val matches = TOKEN.findAll(s).toList()
+        return matches.mapIndexedNotNull { index, it ->
+            val t = it.value
+            when {
+                t[0].isDigit() -> Tok(t, K.NUM)
+                t[0] in 'a'..'z' -> Tok(t, K.WORD)
+                t == "'s" -> Tok(t, K.POSS)
+                // نحفظ إضافة ancestor الجمع وحدها؛ لا نغيّر سلوك الأسماء القديمة.
+                t == "'" -> if (index > 0 && matches[index - 1].value == "ancestors" &&
+                    matches[index - 1].range.last + 1 == it.range.first &&
+                    matches.getOrNull(index + 1)?.value?.firstOrNull()?.isLetterOrDigit() == true &&
+                    matches[index + 1].value !in setOf("and", "or", "but")) Tok(t, K.POSS) else null
+                t == "$" || t == "£" || t == "€" -> Tok(t, K.SYM)
+                t == "-" -> Tok(t, K.HYPHEN)
+                t == "/" -> Tok(t, K.SLASH)
+                else -> Tok(t, K.PUNCT)
+            }
         }
-    }.toList()
+    }
 
     // ───────────────────────────── المعجم ─────────────────────────────
 
@@ -65,6 +72,8 @@ object WasfParserEn {
         NEPHEW(true), NIECE(false), GRANDSON(true), GRANDDAUGHTER(false), GRANDCHILD(null),
         /** قرابةُ مصاهرةٍ أو رِبابةٍ أو تبنٍّ في كلمةٍ واحدة («stepson»): ليست وارثةً بالنسب. */
         NON_KIN(null),
+        /** أصل غير معيّن: لا تُخمن درجته أو جهته أو جنسه. */
+        ANCESTOR(null),
     }
 
     /** `plural`: الصيغةُ جمع؛ `widow`: «widow/widower» تدلّ على جنس المتوفّى. */
@@ -86,6 +95,7 @@ object WasfParserEn {
         n(E.GRANDFATHER, listOf("grandfather", "grandpa", "granddad"), listOf("grandfathers"))
         n(E.GRANDMOTHER, listOf("grandmother", "grandma", "granny", "nan", "nana"), listOf("grandmothers"))
         n(E.GRANDPARENTS, listOf("grandparent"), listOf("grandparents"))
+        n(E.ANCESTOR, listOf("ancestor"), listOf("ancestors"))
         n(E.BROTHER, listOf("brother"), listOf("brothers"))
         n(E.SISTER, listOf("sister"), listOf("sisters"))
         n(E.SIBLING, listOf("sibling"), listOf("siblings"))
@@ -504,8 +514,29 @@ object WasfParserEn {
             }
             var possessor = false
             var foreign = false
-            fun det() {
+            // لا يتسرّب عدد الأصل إلى المضاف؛ الإضافة الغامضة لا تملأ وارثاً أصلاً.
+            fun ancestorAhead(at: Int): Boolean {
+                var k = at
+                while (k < n) {
+                    val word = w(k)
+                    if (word in NOUNS) return NOUNS[word]?.e == E.ANCESTOR
+                    val numeric = number(k)
+                    if (numeric != null) { k = numeric.second; continue }
+                    if (t[k].kind == K.HYPHEN || word in DET ||
+                        word in ADJ || word in NEUTRAL_ADJ) k++ else return false
+                }
+                return false
+            }
+            fun det(ancestorNested: Boolean = false) {
+                if (ancestorNested) count = null
                 while (true) {
+                    if (ancestorNested) {
+                        val numeric = number(j)
+                        if (numeric != null) {
+                            count = numeric.first.toIntExact()?.takeIf { it in 1..60 && !numeric.third }
+                            j = numeric.second; continue
+                        }
+                    }
                     when (w(j)) {
                         "his" -> { pron = WasfSex.MALE; j++ }
                         "her" -> { pron = WasfSex.FEMALE; j++ }
@@ -556,7 +587,7 @@ object WasfParserEn {
             while (t.getOrNull(j)?.kind == K.POSS) {
                 val save = j
                 j++
-                det()
+                det(chain.any { it.noun.e == E.ANCESTOR } || ancestorAhead(j))
                 // D-262: «the daughter's share» · «his mother's freedman»: المذكورُ مالكٌ لغير قريب — لا يُملأ
                 val e = noun() ?: run { if (t.getOrNull(save + 1)?.kind == K.WORD) { possessor = true; j = save + 1 } else j = save; null } ?: break
                 chain += e
@@ -618,12 +649,12 @@ object WasfParserEn {
                 val innerPron = pron; val innerFirst = first
                 pron = null; first = false
                 val saveCount = count
-                det()
+                det(ancestorAhead(j))
                 val e = noun()
                 if (e != null) {
                     val inner = mutableListOf(e)
                     while (t.getOrNull(j)?.kind == K.POSS) {
-                        val s2 = j; j++; det()
+                        val s2 = j; j++; det(inner.any { it.noun.e == E.ANCESTOR } || ancestorAhead(j))
                         val e2 = noun() ?: run { j = s2; null } ?: break
                         inner += e2
                     }
@@ -775,7 +806,7 @@ object WasfParserEn {
     }
 
     private fun resolve(chain: List<Elem>): R {
-        if (chain.any { it.noun.e == E.NON_KIN || Adj.NON_KIN in it.adjs || Adj.GREAT in it.adjs }) return UNKNOWN
+        if (chain.any { it.noun.e in setOf(E.NON_KIN, E.ANCESTOR) || Adj.NON_KIN in it.adjs || Adj.GREAT in it.adjs }) return UNKNOWN
         fun sexed(e: Elem): E = when {
             e.noun.e == E.CHILD && Adj.MALE in e.adjs -> E.SON
             e.noun.e == E.CHILD && Adj.FEMALE in e.adjs -> E.DAUGHTER
@@ -825,7 +856,7 @@ object WasfParserEn {
                     E.NIECE -> ask(WasfAskCode.NIECE_KIND, Heir.BROTHER_DAUGHTER, Heir.SISTER_DAUGHTER, Heir.DHU_RAHM)
                     E.GRANDSON -> ask(WasfAskCode.GRANDCHILD_LINE, Heir.SON_SON, Heir.DAUGHTER_SON)
                     E.GRANDDAUGHTER -> ask(WasfAskCode.GRANDCHILD_LINE, Heir.SON_DAUGHTER, Heir.DAUGHTER_DAUGHTER)
-                    E.GRANDCHILD, E.GRANDPARENTS, E.NON_KIN -> UNKNOWN
+                    E.GRANDCHILD, E.GRANDPARENTS, E.NON_KIN, E.ANCESTOR -> UNKNOWN
                 }
             }
             2 -> {
