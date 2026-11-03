@@ -364,6 +364,7 @@ def retire_masala(store: Store, op: dict, stamp: str) -> bool:
 
 SPLIT_FROM = "split_from:"   # وسمُ المسألة الجديدة المولودة من قسمة مسألة وصفٍ محجوبة (D-160)
 SPLIT_INTO = "split_into:"   # وسمُ مسألة الوصف المتقاعدة: كلُّ مسألة «هل» قامت مقامها
+NEW_VALUE_ANSWER = "new_value_answer:"  # إنشاء صريح لجواب معدود؛ يميز التكرار الجديد من مسارات D160 القديمة
 KHILAF_GAP = "khilaf_gap:"   # وسمُ مسألةٍ كُتبت لوجه خلافٍ بلا مسألة في جسر الحزمة (D-295)
 SPLIT_RETIRED_ITEM = "بند متقاعد: مسألتُه قُسمت مسائلَ «هل» (D-160)"
 
@@ -383,6 +384,30 @@ def _masala_file(store: Store, mid: str, name: str | None) -> Path:
     return hit[0]
 
 
+def _new_answer_rows(mid: str, spec: dict) -> list[dict]:
+    """جوابٌ معدود صريح لمسألة جديدة؛ تعريف بلا قول أو حكم أو تغيير معرّف قائم."""
+    if not isinstance(spec, dict) or set(spec) != {"key", "name", "values"}:
+        raise SystemExit(f"{mid}: answer_variable يحتاج key/name/values وحدها")
+    key, name, values = spec["key"], spec["name"], spec["values"]
+    if not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", key):
+        raise SystemExit(f"{mid}: مفتاح جواب لاتيني صغير إلزامي")
+    if not isinstance(values, dict) or len(values) < 2 or not all(
+            isinstance(v, str) and re.fullmatch(r"[a-z][a-z0-9_]*", v) for v in values):
+        raise SystemExit(f"{mid}: جواب enum يحتاج قيمتين مختلفتين فأكثر بمفاتيح لاتينية صغيرة")
+    for label in [name, *values.values()]:
+        if not isinstance(label, dict) or set(label) != {"ar", "en"} or not all(
+                isinstance(label[lang], str) and label[lang].strip() for lang in ("ar", "en")):
+            raise SystemExit(f"{mid}: اسم الجواب وكل قيمة بالعربية والإنجليزية (INV-11)")
+    vid = f"var:{mid[len('masala:'):]}.{key}"
+    nk = f"text:{vid[len('var:'):]}.name"
+    out = [{"entity": "Variable", "id": vid, "name_key": nk, "type": "enum",
+            "role": "jawab", "values": list(values)}]
+    for lang in ("ar", "en"):
+        out.append(_text(vid, nk, lang, name[lang].strip()))
+        out.extend(_text(vid, f"{nk}.value.{v}", lang, label[lang].strip()) for v, label in values.items())
+    return out
+
+
 def new_masala(store: Store, op: dict) -> bool:
     """**مسألة «هل» جديدةٌ من قسمة مسألة وصفٍ محجوبة** (D-151 §٤ ← D-160): سؤالُ «ما حالاتُ…؟» لا يُجاب برمز،
     وصياغتُه ثنائياً تجمع أحوالاً في سؤالٍ واحدٍ مركّب ⇐ تُقسم مسائلَ «هل» كلٌّ منها سؤالٌ واحد. تُكتب المسألةُ
@@ -395,17 +420,37 @@ def new_masala(store: Store, op: dict) -> bool:
     جسر الخلاف بلا مسألةٍ واحدة (‏`masail` فارغة، كـ`khilaf:al_wasiyya_li_warith` قبل MW.3)، أو وجهٌ لا تسعه مسائلُ صفّه
     (فرعٌ تنفيه أسئلتُها). تُكتب المسألةُ بالشروط نفسها (محجوبةٌ، بلغتين، «هل» بسيط، معرّفٌ لم يُستعمل) ووسمِ
     `khilaf_gap:<الرمز>`، و`bab_id` من الخطّة أو باب الحزمة، و`file` إلزاميّ؛ وتُلحق بـ`masail` صفّ الرمز في الكتابة نفسها.
-    ⛔ لا رمزَ بلا صفٍّ من نوع `khilaf` في جسر الحزمة، ولا يُجمع الأصلان في عمليةٍ واحدة."""
+    ⛔ لا رمزَ بلا صفٍّ من نوع `khilaf` في جسر الحزمة، ولا يُجمع الأصلان في عمليةٍ واحدة.
+
+    مسار اختياري صريح لوجه الجسر: `answer_variable: {key, name:{ar,en}, values:{value:{ar,en}}}`
+    ينشئ جواب enum بدور jawab لسؤال قيمة واحد (ما/كيف/أي). يظل محجوبًا بلا قول أو حكم؛
+    لا يُغيّر حارس الأسئلة العام أو مسار القسمة القديم. المعرّفات والنصوص تُفحص قبل أي تعديل."""
     from .lint_claims import compound_rules
     mid, old, gap = op["masala"], op.get("split_from"), op.get("for_khilaf")
     if not str(op.get("why") or "").strip():
         raise SystemExit(f"{mid}: `new_masala` بلا سببٍ صريح")
     if bool(old) == bool(gap):
         raise SystemExit(f"{mid}: `split_from` أو `for_khilaf` — واحدٌ منهما بالضبط")
+    answer_spec = op.get("answer_variable")
+    if "answer_variable" in op and (answer_spec is None or not gap):
+        raise SystemExit(f"{mid}: answer_variable صريح لوجه جسر فقط؛ قسمة المسائل القديمة تبقى كما كانت")
+    answer_rows = _new_answer_rows(mid, answer_spec) if answer_spec is not None else []
     tag = f"{SPLIT_FROM}{old}" if old else f"{KHILAF_GAP}{gap}"
     have = [r for r in store.all("Masala") if r["id"] == mid]
     if have:
         if tag in have[0].get("tags", []):
+            if answer_rows or any(t.startswith(NEW_VALUE_ANSWER) for t in have[0].get("tags", [])):
+                if not answer_rows or have[0].get("variables") != [answer_rows[0]["id"]]:
+                    raise SystemExit(f"{mid}: تكرار تعريف الجواب لا يطابق المسألة القائمة")
+                for row in answer_rows:
+                    _, current = store.find(row["id"], row["entity"])
+                    if current != row:
+                        raise SystemExit(f"{mid}: تعريف جواب قائم مختلف؛ لا يُستبدل")
+                for kind, field in (("title", "title_key"), ("question", "question_key")):
+                    for lang in ("ar", "en"):
+                        _, current = store.find(f"{have[0][field]}.{lang}", "Text")
+                        if current["body"] != str((op.get(kind) or {}).get(lang) or "").strip():
+                            raise SystemExit(f"{mid}: نص قائم مختلف في تكرار إنشاء مسألة القيمة")
             return False      # طُبّق من قبل
         raise SystemExit(f"{mid}: مسألةٌ قائمةٌ ليست من {'قسمة ' + old if old else 'وجه ' + gap}")
     if old:
@@ -426,12 +471,27 @@ def new_masala(store: Store, op: dict) -> bool:
     stem = mid[len("masala:"):]
     tk, qk = f"text:{stem}.title", f"text:{stem}.q"
     ids = [mid] + [f"{k}.{lang}" for k in (tk, qk) for lang in ("ar", "en")]
+    ids += [r["id"] for r in answer_rows]
     if taken := [i for i in ids if i in store.taken]:
         raise SystemExit(f"{mid}: معرّفٌ استُعمل من قبل {taken} (INV-08)")
     title, question = op.get("title") or {}, op.get("question") or {}
+    if answer_rows and (not all(isinstance(d, dict) for d in (title, question)) or not all(
+            isinstance(d.get(lang), str) and d[lang].strip() for d in (title, question) for lang in ("ar", "en"))):
+        raise SystemExit(f"{mid}: عنوان سؤال القيمة ونصه سلاسل غير فارغة بلغتين")
     if not all(str(d.get(lang) or "").strip() for d in (title, question) for lang in ("ar", "en")):
         raise SystemExit(f"{mid}: العنوانُ والسؤالُ بلغتين (ar · en) إلزاميّان")
-    if bad := compound_rules(question["ar"]):
+    bad = compound_rules(question["ar"])
+    if answer_rows:
+        # الاستثناء محلي وصريح: جواب enum لمسألة محجوبة، لا تعطيل حارس الأسئلة العامة.
+        from .arabic import normalize
+        qn = normalize(question["ar"]).strip()
+        interrogatives = re.findall(r"(?:^|[\s،,؛;:.!?؟()\[\]])[وف]?(هل|ما|ماذا|كيف|اي|كم|متي|اين|من|لمن|لماذا|لم|علام|فيم)(?=$|[\s،,؛;:.!?؟()\[\]])", qn)
+        if not re.match(r"^(?:ما|كيف|اي)\s", qn) or len(interrogatives) != 1 \
+                or sum(question["ar"].count(c) for c in "؟?") != 1 \
+                or not question["ar"].strip().endswith(("؟", "?")) \
+                or any(x["rule"] != "no_hal" for x in bad):
+            raise SystemExit(f"{mid}: سؤال جواب معدود واحد (ما/كيف/أي) غير مركب إلزامي")
+    elif bad:
         raise SystemExit(f"{mid}: السؤالُ ليس «هل» بسيطاً: {bad} (D-141)")
     f = _masala_file(store, mid, op.get("file"))
 
@@ -439,12 +499,13 @@ def new_masala(store: Store, op: dict) -> bool:
         return {"entity": "Text", "id": f"{key}.{lang}", "key": key, "owner_ref": mid, "kind": kind, "lang": lang,
                 "level": "student", "body": body.strip(), "provenance": "machine", "source_lang": "ar"}
     m = {"entity": "Masala", "id": mid, "bab_id": bab, "title_key": tk, "question_key": qk,
-         "status": "active", "variables": [], "tags": sorted({HELD, tag})}
+         "status": "active", "variables": [answer_rows[0]["id"]] if answer_rows else [],
+         "tags": sorted({HELD, tag} | ({NEW_VALUE_ANSWER + answer_rows[0]["id"]} if answer_rows else set()))}
     if gap:   # تُلحق بمسائل صفّ الرمز فيجيزها `recast ingest` بـ`bridge` (‏`_bridge_gap`)
         rows[0]["masail"] = list(rows[0].get("masail") or []) + [mid]
     store.files[f] += [m] + [text(k, kind, lang, d[lang]) for k, kind, d in ((tk, "title", title),
                                                                         (qk, "question", question))
-                             for lang in ("ar", "en")]
+                             for lang in ("ar", "en")] + answer_rows
     store.taken |= set(ids)
     return True
 

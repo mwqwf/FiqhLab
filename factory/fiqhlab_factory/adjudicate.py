@@ -691,6 +691,13 @@ def claude_extracted(pack: str, base: Path | None = None) -> set[str]:
     return out
 
 
+def _extractor_families(pack: str, qawls: set[str]) -> list[str]:
+    """العائلاتُ المسجّلة على دعاوى أقوال الورقة نفسها؛ للإفصاح وحده، بلا تغيير بوّابة اللجنة."""
+    return sorted({e["extractor_family"] for f in sorted((ROOT / "claims" / pack).glob("*.jsonl"))
+                   for e in _rows(f) if e.get("entity") == "Claim" and e.get("subject_ref") in qawls
+                   and e.get("extractor_family")})
+
+
 def panel_verdicts(verdict_dir: Path, key: dict, threshold: float = 0.85) -> tuple[dict, dict, dict]:
     """أحكامُ اللجنة الثلاثيّة من ملفّات حكّامها: كلُّ حَكَمٍ يُعايَر بالمزوّرات وحده، ثم القبولُ بالإجماع والردُّ بالأغلبية.
 
@@ -756,8 +763,10 @@ def ingest_sheet(pack: str, verdict_dir: Path, key_path: Path, model: str = SHEE
               "tool": whole.get("tool", "v1"), "key_sha": sig,
               "calibration": score, "real": len(real), "stats": stats, "applied": False}
     if family:
-        # الإفصاحُ في التقرير نفسِه (D-266 · D-123): الحَكَمُ من عائلة المستخرج
-        report |= {"extractor_family": "claude", "same_family_as_arbiter": model_family(model) == "claude",
+        # الإفصاحُ من دعاوى الورقة، لا اسمٍ ثابت؛ وحالةُ العائلة الواحدة تبقي شكل التقرير القديم.
+        families = _extractor_families(pack, family)
+        report |= {**({"extractor_family": families[0]} if len(families) == 1 else {"extractor_families": families}),
+                   "same_family_as_arbiter": model_family(model) in families,
                    "panel": panel, "family_items": len(family)}
         if panel["pass"]:
             print(f"✓ لجنةٌ ثلاثيّة (D-266): {panel['judges']}", flush=True)

@@ -35,7 +35,9 @@ class WriterFamilyTest(_ValueBase):
                     approved = dict(claim, verifier={"models": ["arbiter:anthropic:claude-agent"], "agree": True})
                     self.assertTrue(trust.same_family_only([approved]))
                 else:
-                    self.assertNotIn("extractor_family", claim)
+                    self.assertEqual("gpt", claim["extractor_family"])
+                    approved = dict(claim, verifier={"models": ["openai:gpt-session"], "agree": True})
+                    self.assertTrue(trust.same_family_only([approved]))
 
     def test_revalue_tags_new_claude_writer_not_legacy(self):
         self.check_writer(Revalue.OP, "anthropic:claude-agent")

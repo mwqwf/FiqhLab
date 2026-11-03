@@ -21,12 +21,13 @@
 ⛔ الكلُّ أو لا شيء: جوابٌ واحدٌ معطوبٌ يوقف الشوط قبل أيّ كتابة. والمدوّنةُ تُفحص قبل الكتابة وبعدها
    (‏`claims.load` + `trust.guard`)، فإن ظهر خطأٌ جديدٌ رُدّت الملفّاتُ والطابورُ والقفل.
 ⛔ والتكرارُ بلا أثر: قولٌ أُعيدت صياغتُه يُتخطّى، فلا معرّفَ جديد ولا سطرَ سجلّ.
-⚠️ **إفصاح (D-123):** كاتبُ الصياغة الجديدة وحكّامُ الورقة العمياء بعدها من عائلةٍ واحدة (`claude`)؛
-   يُسجَّل الكاتبُ في `extractor.model` صراحةً، والمعايرةُ بالمزوّرات وعتبتُها لا تُمسّان.
+⚠️ **إفصاح (D-123 · D-266):** الكاتبُ التاريخيّ `claude`، ويُختار كاتبُ المقترح الجديد صراحةً بـ
+   `--proposal-model` (مثل `openai:gpt-session`). يُسجَّل في `extractor.model` وعائلته على الدعوى،
+   ولا يُؤخذ من JSON المقترح ولا يُعاد وسم القديم؛ والمعايرةُ بالمزوّرات وعتبتُها لا تُمسّان.
 
 تشغيل: python -m fiqhlab_factory.recast requeue <pack> --from qa/scan/…/requeue_ranked.json --tier 1,3 [--dry-run]
         python -m fiqhlab_factory.recast export <pack> --out DIR
-        python -m fiqhlab_factory.recast ingest <pack> --dir DIR [--dry-run]
+        python -m fiqhlab_factory.recast ingest <pack> --dir DIR [--proposal-model MODEL] [--dry-run]
         python -m fiqhlab_factory.recast finalize <pack> [--dry-run]   # المولودُ المتوقَّفُ فيه ثانيةً ⇐ إسقاطٌ نهائيّ
         python -m fiqhlab_factory.recast unlink-explain <pack> [--dry-run]   # فكُّ شرحٍ يُسند إلى دعوى متقاعدة
 
@@ -54,9 +55,9 @@ import time
 from pathlib import Path
 
 from .arabic import normalize
-from .claims import ROOT, expr_vars, load, write_lock
+from .claims import ROOT, VALUE_HUKMS, expr_vars, load, write_lock
 from .curate import ADD_VAR_VERSION, REFRAME_MARK, REFRAME_VERSION, REVALUE_VERSION
-from .extract import HUKMS, MADHHABS, bind, bind_to_masala, claim_rows, slug
+from .extract import HUKMS, MADHHABS, bind, bind_to_masala, claim_rows, extractor_family, slug
 from .reextract import pages_of
 from .review import DISPUTE, _rows
 from .trust import STORE, load_store, verify_locus
@@ -371,6 +372,7 @@ README = """تعليماتُ الكاتب — إعادةُ صياغة الأقو
   نفسه، ولا يُكتب متغيّرُ الجواب في `conditions` (القيودُ للوقائع وحدها).
 - ⛔ لا تستعمل معرفتك بالفقه لتكميل الكتاب: الصياغةُ لما في **هذا النصّ** وحده.
 - ما تكتبه لا يُقبل بكتابتك: كلُّ قولٍ جديدٍ يدخل ورقةَ تحكيمٍ عمياء عادية بمزوّراتها قبل أن يُرفع.
+- هويةُ كاتب المقترح يختارها المشغّل عند `ingest --proposal-model`، لا أيُّ حقلٍ داخل هذا الجواب.
 
 ⚠️ **أقوالٌ مقبولةٌ كشف المسحُ خطأها** (في ملفّ الحقائق `scan_why` و`requeue`): القولُ الحاليّ مقبولٌ
 (‏`current.trust` R1 فأعلى) لكنّ مسحاً لاحقاً وجد فيه عيباً مسمّىً في `scan_why` — اقرأه أوّلاً، ثم
@@ -485,6 +487,8 @@ def _resolve_cond(raw, masala: dict, ix: dict) -> tuple[dict | None, str]:
     def values_ok(e) -> str:
         if "var" in e:
             v = ix.get(e["var"], (None, {}))[1]
+            if v.get("role") == "jawab":
+                return f"متغيّرُ الجواب {e['var']} يُكتب في `value` ولا يُقرأ في القيد"
             vals = e["value"] if e["op"] == "in" and isinstance(e["value"], list) else [e["value"]]
             if v.get("type") == "enum" and any(x not in v.get("values", []) for x in vals):
                 return f"قيمةٌ ليست من قيم {e['var']}: {e['value']!r} (المسموح {v.get('values')})"
@@ -632,7 +636,7 @@ def _kitab_of(ix: dict, masala_id: str, source_id: str) -> str | None:
 
 def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores: dict, born_here: list,
               sha: str, queue: list[dict], stamp: str, kitab: str | None = None,
-              bridges: dict | None = None) -> tuple[dict | None, list[str]]:
+              bridges: dict | None = None, proposal_model: str = WRITER) -> tuple[dict | None, list[str]]:
     """**إضافةُ معسكرٍ ساقطٍ لم يُكتب قطّ** (P-012 المرحلة 2): مسألةٌ محجوبةٌ (‏`ADD_HELD`) سقط منها قولٌ عند
     الاستخراج نفسِه (رُفض مقتطفُه فلم يُكتب له قولٌ يُعاد صياغتُه)، فيُكتب قولُه الآن **قولاً جديداً R0** من نصّ
     المخزن بالشروط نفسِها (مقتطفٌ حرفيٌّ من متن المؤلف، والقيدُ بمحلّل الشروط، ولا تكرار) — ولا يُقاعَد شيء.
@@ -644,7 +648,9 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
 
     **ووجهُ الجسر** (D-233): `"bridge": "khilaf:<رمز>@<مذهب>"` يجيز المسألةَ النشطة بشروط `_bridge_gap`، وكلُّ قولٍ
     فيه بمذهب الوجه نفسه، وفي مسألة القيمة يحمل `value` من قيم متغيّر جوابها (وإلا رُفض)؛ ويُضاف القولُ الجديدُ
-    مرشّحاً (‏`candidates`) في صفّ الوجه في الكتابة نفسها، فيرقّيه `faraid_khilaf relink` إن قُبل وبلغ ≥R2."""
+    مرشّحاً (‏`candidates`) في صفّ الوجه في الكتابة نفسها، فيرقّيه `faraid_khilaf relink` إن قُبل وبلغ ≥R2.
+    وللزكاة (D-226) يحمل كلّ قول `bridge_value` صريحةً من قيم الوجه وتطابق قيمةَ المذهب في المحرّك؛
+    وهي مقابلةٌ محرَّرة مستقلة عن `value` الداخلية لمتغيّر الجواب، فلا تُخمَّن من رمزها."""
     from .trust import pair_problem
     errors: list[str] = []
     mid = ans.get("masala", "")
@@ -662,7 +668,16 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
     elif not set(m.get("tags", [])) & set(ADD_HELD):
         return None, [f"{where}: لا يُضاف قولٌ إلا لمسألةٍ محجوبة ({' أو '.join(ADD_HELD)}) أو لوجهٍ غير مربوط في جسر"
                       " الخلاف (‏`bridge`) — وغيرُها مسارُه الاستخراج"]
-    jv = _jawab_var(ix, m) if gap else None
+    jv = _jawab_var(ix, m)
+    bridge_values = {}
+    if gap and ans.get("_pack") == "zakat":
+        from .zakat_khilaf import engine
+        try:
+            values, table = engine()
+        except OSError as e:
+            return None, [f"{where}: تعذّر قراءة مصدر قيم محرّك الزكاة: {e}"]
+        allowed = values.get(gap["code"], ())
+        wanted = (table.get(gap["code"]) or {}).get(gap["madhhab"])
     if not why:
         return None, [f"{where}: إضافةٌ بلا سببٍ صريح"]
     sid, page = ans.get("source", ""), ans.get("page")
@@ -696,10 +711,22 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
             bad.append(f"{tag}: حكمٌ غيرُ مسموح {hukm!r}")
         if gap and madhhab != gap["madhhab"]:
             bad.append(f"{tag}: مذهبُه {madhhab!r} غيرُ مذهب الوجه {gap['madhhab']!r}")
-        if gap and jv is not None and a.get("value") not in (jv.get("values") or []):
+        if jv is not None and a.get("value") not in (jv.get("values") or []):
             bad.append(f"{tag}: مسألةُ قيمة — `value` من {jv.get('values')} إلزاميّ، لا {a.get('value')!r}")
-        if gap and jv is None and a.get("value") is not None:
+        if jv is not None and (not isinstance(hukm, str) or hukm not in VALUE_HUKMS):
+            bad.append(f"{tag}: جوابُ القيمة يحتاج حكمًا موجبًا، لا {hukm!r}")
+        if jv is None and a.get("value") is not None:
             bad.append(f"{tag}: `value` في مسألةٍ لا متغيّرَ جوابٍ لها")
+        if gap and ans.get("_pack") == "zakat":
+            bridge_value = a.get("bridge_value")
+            if bridge_value is None:
+                bad.append(f"{tag}: `bridge_value` صريحة إلزاميّة لمرشّح الزكاة، مستقلة عن `value`")
+            elif bridge_value not in allowed:
+                bad.append(f"{tag}: `bridge_value` {bridge_value!r} ليست من قيم الوجه {allowed}")
+            elif wanted is None:
+                bad.append(f"{tag}: المحرّك لا يُسند لهذا المذهب قيمةً (null) — لا مرشّحَ قبل تصحيح الجدول")
+            elif bridge_value != wanted:
+                bad.append(f"{tag}: المرشّح يشهد لـ{bridge_value} والمحرّك يحسب {wanted}")
         cond, cwhy = _resolve_cond(a.get("conditions"), m, ix)
         if cond is None:
             bad.append(f"{tag}: {cwhy}")
@@ -733,7 +760,7 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
         loci = []
         for ex, (pg, seg) in hits:
             loc, cl, qw = claim_rows(qid=nq, mid=mid, madhhab=madhhab, holder=who, hukm=hukm, cond=cond,
-                                     excerpt=normalize(ex), page=pg, seg=seg, source_id=sid, model=WRITER,
+                                     excerpt=normalize(ex), page=pg, seg=seg, source_id=sid, model=proposal_model,
                                      run=f"recast:{stamp}", vmodel="", verdict=None, version=ADD_VERSION)[:3]
             if (why_loc := verify_locus(loc, segs)):
                 errors.append(f"{tag}: {why_loc} (INV-01)")
@@ -741,7 +768,7 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
             loci.append(loc)
             if len(loci) == 1:
                 claim, qawl = cl, qw
-                if gap and jv is not None:
+                if jv is not None:
                     qawl["ruling"]["value"] = {"var": jv["id"], "value": a["value"]}
         else:
             claim["locus_ids"] = [x["id"] for x in loci]
@@ -760,12 +787,14 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
             taken.add(claim["id"])
             claim["verifier"] = {"models": [], "agree": False}
             mark = f"{BRIDGE_MARK} {ans['bridge']}" if gap else ADD_MARK
-            claim["history"] = [f"{stamp} {mark} في {mid} ({WRITER}، {ADD_VERSION}) — {why} — ينتظر تحكيماً أعمى"]
+            claim["history"] = [f"{stamp} {mark} في {mid} ({proposal_model}، {ADD_VERSION}) — {why} — ينتظر تحكيماً أعمى"]
             have = set(ix) | {r["id"] for r in rows}
             rows += [x for x in loci if x["id"] not in have] + [claim, qawl]
             new_ids.append(nq)
+            if gap and ans.get("_pack") == "zakat":
+                bridge_values[nq] = a["bridge_value"]
             items.append({"why": DISPUTE, "qawl": nq, "excerpt": " … ".join(x["excerpt"] for x in loci),
-                          "added_to": mid, "model": WRITER,
+                          "added_to": mid, "model": proposal_model,
                           "verifier": {"agree": False,
                                        "why": "معسكرٌ ساقطٌ كُتب من نصّ المخزن ولم يُدقَّق بعد — يُحكَّم بورقةٍ عمياء"}})
             continue
@@ -780,11 +809,16 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
     if errors:
         return None, errors
     return {"old": mid, "add": True, "drop": False, "why": why, "rows": rows, "new": new_ids, "items": items,
-            "file": ix[mid][0], "sha": sha, "drafts": drafts, **({"bridge": gap} if gap else {})}, []
+            "file": ix[mid][0], "sha": sha, "drafts": drafts, "by": proposal_model,
+            **({"bridge": gap} if gap else {}), **({"bridge_values": bridge_values} if bridge_values else {})}, []
 
 
 def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = False,
-           stamp: str | None = None, kitab: str | None = None) -> dict:
+           stamp: str | None = None, kitab: str | None = None, proposal_model: str = WRITER) -> dict:
+    # الهويةُ من استدعاء المشغّل وحده، لا من حقول جواب النموذج، وبلا تغييرٍ لهوية الصفوف القديمة.
+    if not isinstance(proposal_model, str) or not proposal_model or any(c.isspace() for c in proposal_model) \
+            or extractor_family(proposal_model) is None:
+        raise ValueError("`proposal_model` يجب أن يحدّد كاتب جلسة معروفاً من Claude أو GPT")
     p = p or Paths()
     stamp = stamp or time.strftime("%Y-%m-%d")
     files = _pack_rows(p, pack)
@@ -824,7 +858,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
                 continue
             seen.add(key)
             x, bad = _plan_add(p, dict(ans, _pack=pack), where, ix, taken, stores, born_here, sha, _rows(p.queue),
-                               stamp, kitab, bridges=bridges)
+                               stamp, kitab, bridges=bridges, proposal_model=proposal_model)
             errors += bad
             if x:
                 plan.append(x)
@@ -856,7 +890,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
                 errors.append(f"{where}: `drop` بلا سبب — لا يُقاعَد قولٌ بلا سببٍ صريح")
                 continue
             plan.append({"old": qid, "drop": True, "why": why, "rows": [], "new": [], "items": [], "file": ix[qid][0],
-                         "sha": sha, **req})
+                         "sha": sha, "by": proposal_model, **req})
             continue
         aqwal = ans.get("aqwal")
         if not isinstance(aqwal, list) or not aqwal:
@@ -913,7 +947,7 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             pg, seg = hit
             nq = fresh_id(f"qawl:{q['masala_id'][len('masala:'):]}.{madhhab}", taken)
             new = claim_rows(qid=nq, mid=q["masala_id"], madhhab=madhhab, holder=who, hukm=hukm, cond=cond,
-                             excerpt=normalize(excerpt), page=pg, seg=seg, source_id=sid, model=WRITER,
+                             excerpt=normalize(excerpt), page=pg, seg=seg, source_id=sid, model=proposal_model,
                              run=f"recast:{stamp}", vmodel="", verdict=None, version=VERSION)
             loc, cl, qw = new
             if jv is not None:
@@ -929,18 +963,18 @@ def ingest(pack: str, answers: Path, p: Paths | None = None, dry_run: bool = Fal
             taken.add(cl["id"])
             # ⛔ لا مدقّقَ شهد بعد: `models` فارغة و`agree: false`، والدعوى `disputed` حتى تحكّمها ورقةٌ عمياء
             cl["verifier"] = {"models": [], "agree": False}
-            cl["history"] = [f"{stamp} {MARK} من {qid} ({WRITER}، {VERSION}) — ينتظر تحكيماً أعمى"]
+            cl["history"] = [f"{stamp} {MARK} من {qid} ({proposal_model}، {VERSION}) — ينتظر تحكيماً أعمى"]
             rows += ([loc] if loc["id"] not in ix and loc["id"] not in {r["id"] for r in rows} else []) + [cl, qw]
             new_ids.append(nq)
             items.append({"why": DISPUTE, "qawl": nq, "excerpt": loc["excerpt"], "recast_from": qid,
                           "verifier": {"agree": False,
                                        "why": "أُعيدت صياغتُه من نصّ المخزن ولم يُدقَّق بعد — يُحكَّم بورقةٍ عمياء"},
-                          "model": WRITER, **({"requeue": True} if req else {})})
+                          "model": proposal_model, **({"requeue": True} if req else {})})
         if bad:
             errors += bad
             continue
         plan.append({"old": qid, "drop": False, "why": "", "rows": rows, "new": new_ids, "items": items,
-                     "file": ix[qid][0], "sha": sha, **req, **({"keep_old": True} if req else {})})
+                     "file": ix[qid][0], "sha": sha, "by": proposal_model, **req, **({"keep_old": True} if req else {})})
 
     if not errors and plan:
         errors += _contradictions(p, plan)
@@ -1055,6 +1089,7 @@ def _write(p: Paths, pack: str, files: dict[Path, list[dict]], plan: list[dict],
                 have = {c.get("qawl_id") for c in row.get("candidates") or []}
                 row["candidates"] = (row.get("candidates") or []) + [
                     {"madhhab": b["madhhab"], "masala_id": x["old"], "qawl_id": q,
+                     **({"value": x["bridge_values"][q]} if "bridge_values" in x else {}),
                      "why": f"مكتوبٌ لهذا الوجه من نصّ المخزن ({stamp}، D-233): {x['why']}"}
                     for q in x["new"] if q not in have]
             continue
@@ -1336,7 +1371,16 @@ def main(argv: list[str]) -> int:
     if "--dir" not in opts:
         print("✗ ingest يحتاج --dir DIR")
         return 2
-    s = ingest(argv[1], Path(opts["--dir"]), p, dry_run="--dry-run" in argv)
+    if "--proposal-model" in argv and ("--proposal-model" not in opts
+                                       or opts["--proposal-model"].startswith("--")):
+        print("✗ --proposal-model يحتاج هويةَ الكاتب")
+        return 2
+    try:
+        s = ingest(argv[1], Path(opts["--dir"]), p, dry_run="--dry-run" in argv,
+                   proposal_model=opts.get("--proposal-model", WRITER))
+    except ValueError as e:
+        print(f"✗ {e}")
+        return 2
     if s["applied"]:
         print("  ثم: python -m fiqhlab_factory.adjudicate export", argv[1], "--out <DIR> --key <KEY خارجه>")
     return 1 if s["errors"] else 0

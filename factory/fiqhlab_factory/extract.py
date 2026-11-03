@@ -1007,7 +1007,7 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
         {"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": qid,
          "statement": f"{who}: {hukm}", "locus_ids": [lid],
          "extractor": {"model": model, "version": version, "run": run},
-         # D-266: وسمُ عائلة المستخرج لعائلة الجلسة وحدها — وعليه تقوم الحواجز؛ وكلُّ مستخرجٍ سواها صفُّه كما كان حرفاً
+         # D-266: وسمُ عائلة كاتب الجلسة المعروف (Claude أو GPT)؛ وصفُّ Gemini يبقى كما كان حرفاً
          **({"extractor_family": fam} if fam else {}),
          "verifier": {"models": [vmodel], "agree": agree,
                       **({"condition_supported": cond_ok} if isinstance(cond_ok, bool) else {})},
@@ -1025,9 +1025,10 @@ def claim_rows(*, qid: str, mid: str, madhhab: str, holder: str, hukm: str, cond
 
 
 def extractor_family(model: str) -> str | None:
-    """`"claude"` لمستخرج الجلسة (D-266)، وNone لكلّ ما سواه — فلا يتغيّر صفُّ دعوى Gemini حرفاً."""
+    """عائلةُ كاتب الجلسة المعروف (D-266)، ولا وسمَ جديداً لـGemini أو العائلات الأخرى."""
     try:
-        return "claude" if model_family(str(model)) == "claude" else None
+        family = model_family(str(model))
+        return family if family in ("claude", "gpt") else None
     except ValueError:
         return None
 
