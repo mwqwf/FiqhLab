@@ -135,7 +135,7 @@ def suggest_type(sentence: str) -> tuple[str, list[str]]:
     return (signals[0] if signals else "other"), signals
 
 
-def sentences(text: str) -> list[tuple[int, str]]:
+def sentence_details(text: str) -> list[tuple[int, str, dict]]:
     """جملُ التصريح بالسبب في نصٍّ مطبَّع: (موضعُ البدء، الجملة) — حرفيّةٌ منه، وتُقصّ عند حدّها."""
     out = []
     for m in _OPENER.finditer(text):
@@ -145,8 +145,16 @@ def sentences(text: str) -> list[tuple[int, str]]:
         words = s.split()
         if len(words) < MIN_WORDS:
             continue
-        out.append((m.start(), " ".join(words[:MAX_WORDS])))
+        # تشخيص سقف الكلمات فقط؛ لا يشهد لاكتمال المعنى أو سلامة ما قبل الصيغة.
+        boundary = {"word_limit": MAX_WORDS, "word_limit_truncated": len(words) > MAX_WORDS,
+                    "stop": "word_limit" if len(words) > MAX_WORDS else "end_marker" if end else "end_of_segment"}
+        out.append((m.start(), " ".join(words[:MAX_WORDS]), boundary))
     return out
+
+
+def sentences(text: str) -> list[tuple[int, str]]:
+    """واجهة الحصاد التاريخية؛ التشخيص المنفصل لا يغير المقتطف ولا موضعه."""
+    return [(start, sent) for start, sent, _ in sentence_details(text)]
 
 
 def is_general(sentence: str, masail_before: set[str]) -> bool:
@@ -189,7 +197,7 @@ def harvest(pack: str, sources: list[str], kitab=None, claims_dir: Path | None =
             if not in_kitab(seg, kitab) or seg.get("origin", "author") != "author":
                 continue
             text, page = normalize(seg["text"]), seg.get("page")
-            for pos, sent in sentences(text):
+            for pos, sent, boundary in sentence_details(text):
                 # المسألةُ التي يقع آخرُ مقتطفٍ من أقوالها قبل الجملة في الصفحة نفسها
                 before = [(text.find(ex), mid) for ex, mid in by_page.get(page, [])
                           if 0 <= text.find(ex) < pos]
@@ -200,7 +208,7 @@ def harvest(pack: str, sources: list[str], kitab=None, claims_dir: Path | None =
                 shown = literal(sent, seg["text"]) or sent
                 out.append({"source_id": source_id, "page": page, "path": seg["path"], "excerpt": shown,
                             "masala_id": mid, "scope": "bab" if general else "masala" if mid else "unlinked",
-                            "suggested_type": t, "signals": signals})
+                            "suggested_type": t, "signals": signals, "harvest_boundary": boundary})
     out.sort(key=lambda r: (r["source_id"], r["page"] or 0, r["excerpt"]))
     return [r for r in out if not r["masala_id"] or r["masala_id"].startswith(f"masala:{pack}.")]
 
@@ -628,6 +636,8 @@ def main(argv: list[str]) -> int:
         sources = argv[2:] or ["bidayat-al-mujtahid"]
         rows = harvest(pack, sources)
         write_candidates(rows, pack=pack)
+        from .harvest_boundary import print_warning
+        print_warning(rows)
         by = {s: sum(r["scope"] == s for r in rows) for s in ("masala", "bab", "unlinked")}
         print(f"✓ مرشّحو سبب الخلاف: {len(rows)} — مربوطٌ بمسألة {by['masala']} · عامٌّ للباب {by['bab']}"
               f" · بلا ربط {by['unlinked']} ⇐ {CANDIDATES.relative_to(ROOT)}")

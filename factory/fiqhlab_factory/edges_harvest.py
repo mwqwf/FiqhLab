@@ -114,7 +114,7 @@ DALIL_AR = {"quran": "آية", "hadith": "حديث أو أثر", "ijma": "إجم
 
 # ── الحصاد الحتميّ ────────────────────────────────────────────────────────────────────────
 
-def sentences(kind: str, text: str) -> list[tuple[int, int, str]]:
+def sentence_details(kind: str, text: str) -> list[tuple[int, int, str, dict]]:
     """جملُ الصيغة في نصٍّ مطبَّع: (البدء، النهاية، الجملة) — حرفيّةٌ منه وتُقصّ عند حدّها.
 
     الاستثناءُ وحده يُرجَع فيه إلى أوّل جملته، لأنّ «إلا في كذا» بلا الحكم المستثنى منه لا تدلّ على شيء.
@@ -137,8 +137,16 @@ def sentences(kind: str, text: str) -> list[tuple[int, int, str]]:
             continue
         if any(w in s for w in TARJIH_WORDS):
             continue                 # لفظُ ترجيحٍ لا يُحمل في نصّ قاعدة (INV-03): يُترك لا يُقصّ
-        out.append((start, m.end(), s))
+        # تشخيص سقف الكلمات فقط؛ لا يشهد لاكتمال المعنى أو سلامة ما قبل الصيغة.
+        boundary = {"word_limit": MAX_WORDS, "word_limit_truncated": len(words) > MAX_WORDS,
+                    "stop": "word_limit" if len(words) > MAX_WORDS else "end_marker" if end else "end_of_segment"}
+        out.append((start, m.end(), s, boundary))
     return out
+
+
+def sentences(kind: str, text: str) -> list[tuple[int, int, str]]:
+    """واجهة الحصاد التاريخية؛ التشخيص المنفصل لا يغير المقتطف ولا موضعه."""
+    return [(start, end, sent) for start, end, sent, _ in sentence_details(kind, text)]
 
 
 def dalil_kind(sentence: str) -> str:
@@ -183,13 +191,14 @@ def harvest(pack: str, sources: list[str], kitab=None, claims_dir: Path | None =
                 continue
             text, page = normalize(seg["text"]), seg.get("page")
             for kind in KINDS:
-                for pos, _, sent in sentences(kind, text):
+                for pos, _, sent, boundary in sentence_details(kind, text):
                     before = [(text.find(ex), mid) for ex, mid in by_page.get(page, [])
                               if 0 <= text.find(ex) < pos]
                     mid = max(before)[1] if before else None
                     # `excerpt` مطبَّعٌ للمطابقة والمعرّفات، و`shown` نصُّ الطبعة بحروفه وتشكيله للعرض (D-021)
                     row = {"kind": kind, "source_id": source_id, "page": page, "path": seg["path"],
-                           "excerpt": sent, "shown": literal(sent, seg["text"]) or sent, "masala_id": mid}
+                           "excerpt": sent, "shown": literal(sent, seg["text"]) or sent, "masala_id": mid,
+                           "harvest_boundary": boundary}
                     if kind == "asl":
                         row["dalil_kind"] = dalil_kind(sent)
                     if kind == "exception":
@@ -552,6 +561,8 @@ def main(argv: list[str]) -> int:
         sources = argv[2:] or ["bidayat-al-mujtahid", "al-mughni"]
         rows = harvest(pack, sources)
         write_candidates(rows, pack=pack)
+        from .harvest_boundary import print_warning
+        print_warning(rows)
         by = summary(rows)
         print(f"✓ مرشّحو الحوافّ المحكيّة: {len(rows)} ⇐ {CANDIDATES.relative_to(ROOT)}")
         for k in KINDS:
