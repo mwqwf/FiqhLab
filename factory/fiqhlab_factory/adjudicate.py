@@ -436,7 +436,11 @@ SHEET_ARBITER = "anthropic:claude-agent"
 #    آخر في مسألتها (بالرمز أو بالجواب نعم/لا)، ولا تُزوَّر دعوى قائلٍ له روايتان/وجهان/قولان. v3 كانت تقلب «لا يجوز»
 #    في سؤال «ماذا تأخذ…؟» فلا يناقض شيئاً في الصفحة — مسطرةٌ تظلم الحَكَم.
 # v6: حصصٌ إلزامية مشتركة لعنوان المصدر وشكل القيمة؛ النقص يوقف التصدير ولا يُستكمل من طبقة أخرى.
-SHEET_TOOL = "v6"
+# v7: تزويرُ القيمة معطّل بلا عقد تنافٍ موثّق؛ الأوراق القديمة لا يعاد تفسيرها.
+# v8: الاسمُ الكامل وعلامتُه الحالية يمنعان تزوير القائل إذا ورد أحدهما في المعروض.
+SHEET_TOOL = "v8"
+FORGERY_KINDS = ("holder", "hukm", "excerpt")
+VALUE_FORGERY_DISABLED_REASON = "لا عقدَ تنافٍ موثّق يثبت بطلان بديل قيمة الجواب"
 NO_VALUE = "لا قيمةَ للجواب: الحكمُ وحدَه جوابُ السؤال"
 NEUTRAL = "اختلف نموذجان في هذه الدعوى — تحقّق منها بنفسك في نصّ الصفحة"
 DECISIVE = {"JAIZ", "LA_YAJUZ", "WAJIB", "HARAM", "SAHIH", "FASID", "BATIL", "MUBAH", "MANDUB", "MAKRUH"}
@@ -454,31 +458,48 @@ def _say(code: str, words: dict[str, str]) -> str:
     return f"{words.get(code, code)} ({code})" if code else "غير مذكور"
 
 
-def _forge(case: dict, kind: str, rnd, pool: list[dict], values: dict | None = None) -> dict | None:
-    """مزوّرةٌ من قولٍ غيرِ مختلَفٍ فيه، بواحدٍ من أربعة أنواع، أو None إن تعذّر نوعُها.
+def _holder_probe_text(text: str) -> str | None:
+    """مقارنةٌ تحفظية للقائل وحده: أحرف التنسيق غير المرئية ليست اختلاف اسم.
 
-    و`value` (P-012 المرحلة 2): **قيمةٌ مبدَّلة** — قولٌ جوابُه قيمةٌ تُعرض له قيمةٌ أخرى من قيم متغيّره نفسِه
-    (‏«شريك: يجب وقفُ نصيب غلام» والصفحةُ تقول «نصيب أربعة»). ⛔ ولا تُختار قيمةٌ يقولها في الصفحة قائلٌ آخر **وهو
-    هذا القائل**؛ فالقيمُ من `values` (متغيّر ← [(المفتاح، اللفظ)]) غيرُ قيمة الأصل، ولا قيمةَ إلا لقولٍ له قيمة."""
-    ctx = normalize(case["context"])
-    f = dict(case)
+    NFKC توافقُ Unicode، وCf/Mn تنسيقٌ وعلامات غير متباعدة: للمنع فقط لا لتغيير الخام
+    أو المطبّع العام. محارفُ التحكم غير الفراغ المعتاد تعني الامتناع لا تفسير النص.
+    """
+    import unicodedata
+    if any(unicodedata.category(c) == "Cc" and c not in "\t\n\r" for c in text):
+        return None
+    text = unicodedata.normalize("NFKC", text)
+    return normalize("".join(c for c in text if unicodedata.category(c) not in {"Cf", "Mn"}))
+
+
+def _forge(case: dict, kind: str, rnd, pool: list[dict], values: dict | None = None) -> dict | None:
+    """مزوّرةٌ من أصلٍ موثوق بأحد الأنواع المفعّلة، أو None إن تعذّر.
+
+    ⛔ `value` معطّل كليًا في هذا المولّد: اختلاف المفتاح أو اللفظ أو غياب البديل عن
+    المدوّنة لا يثبت بطلانه، ولا عقدَ تنافٍ موثّق في المخطط الحالي. المنع يسبق قراءة
+    الصف والتطبيع والعشوائية؛ فلا تعديل للمدخلات حتى عند الاستدعاء المباشر.
+    """
     if kind == "value":
-        ref = case.get("value_ref") or {}
-        alt = [(k, w) for k, w in (values or {}).get(ref.get("var"), []) if k != ref.get("value")]
-        if not alt:
-            return None
-        k, w = rnd.choice(alt)
-        f["value"], f["value_ref"] = w, {"var": ref["var"], "value": k}
-        return f
+        return None
     if kind == "holder":
-        # ⛔ أسماءٌ معيّنةٌ لا عباراتٌ جامعة: «غيره» و«أحمد (ولنا)» قد تصدق على الصفحة فتظلم
-        #    الحَكَمَ إن ردّها. فالمدسوسُ عَلَمٌ لا تذكر الصفحةُ علامتَه أصلاً.
+        # الاسمُ المعروض والعلامةُ المسجلة كلاهما مانع: «طاووس» لا يحتوي «طاوس».
+        # هذا منعٌ تحفظي، لا معجمُ هوية ولا برهانُ غيابٍ بكل الألقاب والإحالات.
+        # تبقى المطابقةُ الجزئية: ورودُ «الحسن» وصفًا مثلاً يكفي للامتناع لا لإثبات النسبة.
+        visible = [_holder_probe_text(case.get(k) or "") for k in ("who", "context", "excerpt")]
+        if any(text is None for text in visible) or not visible[0] or not visible[1]:
+            return None   # فراغُ القائل/السياق أو تحكمٌ غير مفسّر ليس شاهدًا صالحًا على غياب اسم
         names = [h for h, mark in FORGE_HOLDERS.items()
-                 if normalize(mark) not in ctx and normalize(mark) not in normalize(case["who"])]
+                 if all(form and form not in text
+                        for form in {_holder_probe_text(h), _holder_probe_text(mark)} for text in visible)]
         if not names:
             return None
+        f = dict(case)
         f["who"] = rnd.choice(names)
-    elif kind == "hukm":
+        # حاجزٌ أخير فوق التصفية السابقة للسحب: لا تزويرَ إذا بقي القائل مطابقًا.
+        holder = _holder_probe_text(f["who"])
+        return f if holder and holder != visible[0] else None
+    ctx = normalize(case["context"])
+    f = dict(case)
+    if kind == "hukm":
         # «ثابت/منتفٍ» معناهما تبعٌ لصيغة السؤال، فقلبُهما مسطرةٌ ملتبسة لا تقيس الحَكَم
         if case["hukm"] not in OPPOSITE or case["hukm"] not in DECISIVE:
             return None
@@ -576,8 +597,8 @@ def _forgeries(real: list[dict], pool: list[dict], need: int, rnd,
     forbidden = {c["qawl"] for c in real}
     if ctxt is not None:
         forbidden |= _locus_twins(ctxt, real)
-    # «القيمة المبدّلة» لا يحتملها إلا قولٌ له قيمة؛ يُجرّب نوعُ الدور ثم ما بعده.
-    kinds, forged, used = ["holder", "hukm", "excerpt", "value"], [], set()
+    # النوع المحجوب لا يدخل دورة السحب الجديدة؛ الأنواع الأخرى تبقى بموانعها ولا تُرخى حصصها.
+    kinds, forged, used = FORGERY_KINDS, [], set()
     built = Counter()
     for c in pool:
         stratum = _calibration_stratum(c)
@@ -612,7 +633,7 @@ def _locus_twins(ctxt: dict, real: list[dict]) -> set[str]:
 def export_sheet(pack: str, out: Path, key_path: Path, batch: int = 21, seed: int = 94,
                  forged_share: float = 0.2, exclude: set[str] | None = None, only: set[str] | None = None,
                  min_forged: int = 20, dry_run: bool = False) -> dict:
-    """ورقةُ التحكيم العمياء: دفعاتٌ JSON لا تحمل ما يفرّق الحقيقيَّ من المزوَّر، ومفتاحٌ منفصل.
+    """ورقةُ التحكيم: دفعاتٌ JSON بلا مفتاح تصحيح أو معرّف أصل، والمفتاحُ منفصل.
     `only`: ورقةٌ صغيرةٌ لأقوالٍ مسمّاةٍ من الطابور وحدها؛ و`min_forged` أدنى المزوّرات (لا أقلّ من 4: بعتبة 85٪
     لا تجتاز الورقةُ إلا بردّها كلّها)."""
     if min_forged < 4:

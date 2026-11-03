@@ -107,7 +107,7 @@ class ShapeCalibrationTest(unittest.TestCase):
         origins = [v["qawl"] for v in key["items"].values() if v["kind"] != "real"]
         self.assertEqual(20, len(set(origins)))
         self.assertFalse(set(origins) & self.fixture.real)
-        self.assertEqual("v6", key["tool"])
+        self.assertEqual("v8", key["tool"])
         self.assertTrue(all(set(c) == {"id", "title", "question", "who", "hukm", "value",
                                       "conditions", "excerpt", "objection", "context"} for c in sheet))
         self.assertEqual({adj.NEUTRAL}, {c["objection"] for c in sheet})
@@ -191,7 +191,8 @@ class ShapeCalibrationTest(unittest.TestCase):
         self.add(25)
         _, _, key = self.export()
         self.assertNotIn("hukm", {v["kind"] for v in key["items"].values()})
-        self.assertIn("value", {v["kind"] for v in key["items"].values()})
+        self.assertNotIn("value", {v["kind"] for v in key["items"].values()})
+        self.assertEqual({"holder", "excerpt"}, {v["kind"] for v in key["items"].values()} - {"real"})
 
     def test_family_verify_can_build_with_sufficient_matching_support(self):
         self.add(1, real=True)

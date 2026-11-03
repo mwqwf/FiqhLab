@@ -242,12 +242,11 @@ class Revalue(_ValueBase):
 class ValueForgery(unittest.TestCase):
     VALUES = {"var:v": [("two", "نصيب ذكرين"), ("four", "نصيب أربعة"), ("one", "نصيب ذكر")]}
 
-    def test_sheet_value_forgery_swaps_to_another_value_of_the_same_variable(self):
+    def test_sheet_value_forgery_requires_an_exclusivity_contract(self):
         case = {"qawl": "q", "who": "شريك", "hukm": "WAJIB", "value": "نصيب أربعة",
                 "value_ref": {"var": "var:v", "value": "four"}, "excerpt": "يوقف نصيب أربعة", "context": "يوقف نصيب أربعة"}
         f = adj._forge(case, "value", random.Random(1), [], self.VALUES)
-        self.assertNotEqual("four", f["value_ref"]["value"])
-        self.assertEqual(dict(self.VALUES["var:v"])[f["value_ref"]["value"]], f["value"])
+        self.assertIsNone(f, "اختلاف قيمة enum وحده لا يثبت فساد البديل")
         self.assertIsNone(adj._forge(dict(case, value_ref=None, value=""), "value", random.Random(1), [], self.VALUES))
         self.assertIsNone(adj._forge(case, "hukm", random.Random(1), [], self.VALUES), "رمزٌ سالبٌ مع قيمة يفضح نفسه")
 
