@@ -424,18 +424,25 @@ def new_masala(store: Store, op: dict) -> bool:
 
     مسار اختياري صريح لوجه الجسر: `answer_variable: {key, name:{ar,en}, values:{value:{ar,en}}}`
     ينشئ جواب enum بدور jawab لسؤال قيمة واحد (ما/كيف/أي). يظل محجوبًا بلا قول أو حكم؛
-    لا يُغيّر حارس الأسئلة العام أو مسار القسمة القديم. المعرّفات والنصوص تُفحص قبل أي تعديل."""
+    لا يُغيّر حارس الأسئلة العام أو مسار القسمة القديم. المعرّفات والنصوص تُفحص قبل أي تعديل.
+
+    D-313: `source_question` أصل مصدري ثالث مهيكل لسؤال قيمة محجوب بلا جسر. خطة المنشأ
+    والشاهد وبحث التكرار تُفحص قبل التعديل؛ `apply` يعزل كتابة هذا الفرع ويحفظ صفوف القديم حرفيًا."""
     from .lint_claims import compound_rules
+    source_tag = None
+    if "source_question" in op:
+        from .source_question import prepare
+        source_tag = prepare(store, op)
     mid, old, gap = op["masala"], op.get("split_from"), op.get("for_khilaf")
     if not str(op.get("why") or "").strip():
         raise SystemExit(f"{mid}: `new_masala` بلا سببٍ صريح")
-    if bool(old) == bool(gap):
+    if not source_tag and bool(old) == bool(gap):
         raise SystemExit(f"{mid}: `split_from` أو `for_khilaf` — واحدٌ منهما بالضبط")
     answer_spec = op.get("answer_variable")
-    if "answer_variable" in op and (answer_spec is None or not gap):
+    if "answer_variable" in op and (answer_spec is None or not (gap or source_tag)):
         raise SystemExit(f"{mid}: answer_variable صريح لوجه جسر فقط؛ قسمة المسائل القديمة تبقى كما كانت")
     answer_rows = _new_answer_rows(mid, answer_spec) if answer_spec is not None else []
-    tag = f"{SPLIT_FROM}{old}" if old else f"{KHILAF_GAP}{gap}"
+    tag = source_tag or (f"{SPLIT_FROM}{old}" if old else f"{KHILAF_GAP}{gap}")
     have = [r for r in store.all("Masala") if r["id"] == mid]
     if have:
         if tag in have[0].get("tags", []):
@@ -453,7 +460,9 @@ def new_masala(store: Store, op: dict) -> bool:
                             raise SystemExit(f"{mid}: نص قائم مختلف في تكرار إنشاء مسألة القيمة")
             return False      # طُبّق من قبل
         raise SystemExit(f"{mid}: مسألةٌ قائمةٌ ليست من {'قسمة ' + old if old else 'وجه ' + gap}")
-    if old:
+    if source_tag:
+        bab = op["bab_id"]
+    elif old:
         _, om = store.find(old, "Masala")
         if HELD not in om.get("tags", []) or om.get("status") == "retired":
             raise SystemExit(f"{old}: لا يُقسم إلا سؤالُ وصفٍ محجوبٌ حيّ ({HELD})")
@@ -507,6 +516,11 @@ def new_masala(store: Store, op: dict) -> bool:
                                                                         (qk, "question", question))
                              for lang in ("ar", "en")] + answer_rows
     store.taken |= set(ids)
+    if source_tag:
+        import copy
+        if not hasattr(store, "source_plans"):
+            store.source_plans = {}
+        store.source_plans[source_tag] = copy.deepcopy(op)
     return True
 
 
@@ -1323,6 +1337,9 @@ def apply(ops: list[dict], pack: str = "faraid", base: Path | None = None, queue
     from .trust import compute_rank, verified_loci
     base, qpath = base or ROOT / "claims", queue_path or QUEUE
     stamp = stamp or time.strftime("%Y-%m-%d")
+    if any("source_question" in op for op in ops):
+        from .source_question import apply as source_apply
+        return source_apply(ops, pack, base, stamp)
     store = Store(base, pack)
     queue = _rows(qpath)
     before = {f: f.read_text(encoding="utf-8") for f in store.files}
@@ -1584,6 +1601,12 @@ def main(argv: list[str]) -> int:
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp) / "claims"
             shutil.copytree(ROOT / "claims", base)
+            if any("source_question" in op for op in ops):
+                from .source_question import plan_path
+                source_plan = plan_path(ROOT / "claims")
+                if source_plan.exists():
+                    plan_path(base).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(source_plan, plan_path(base))
             queue = Path(tmp) / "review_queue.jsonl"
             if QUEUE.exists():
                 shutil.copy(QUEUE, queue)
@@ -1618,6 +1641,11 @@ def write_exempt(lines: list[dict], path: Path | None = None) -> int:
 
 
 def _say(stats: dict) -> None:
+    if "source_questions" in stats:
+        for _, mid in stats["new_masail"]:
+            print(f"  سؤال قيمة مصدري جديد محجوب: {mid} (بلا قول أو جسر)")
+        print(f"✓ أسئلة مصدرية جديدة: {stats['source_questions']}؛ الإعادة المطابقة بلا أثر")
+        return
     for old, new in stats["rehomed"]:
         print(f"  نُقل {old} ⇐ {new}")
     for r in stats.get("added_qawls", []):

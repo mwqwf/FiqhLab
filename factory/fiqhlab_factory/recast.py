@@ -668,6 +668,11 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
     elif not set(m.get("tags", [])) & set(ADD_HELD):
         return None, [f"{where}: لا يُضاف قولٌ إلا لمسألةٍ محجوبة ({' أو '.join(ADD_HELD)}) أو لوجهٍ غير مربوط في جسر"
                       " الخلاف (‏`bridge`) — وغيرُها مسارُه الاستخراج"]
+    from .source_question import verified_origin, MARK as SOURCE_MARK
+    try:
+        source_origin = verified_origin(p.base, m, ix, p.store)
+    except SystemExit as exc:
+        return None, [f"{where}: {exc}"]
     jv = _jawab_var(ix, m)
     bridge_values = {}
     if gap and ans.get("_pack") == "zakat":
@@ -786,7 +791,7 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
                 continue
             taken.add(claim["id"])
             claim["verifier"] = {"models": [], "agree": False}
-            mark = f"{BRIDGE_MARK} {ans['bridge']}" if gap else ADD_MARK
+            mark = f"{BRIDGE_MARK} {ans['bridge']}" if gap else (SOURCE_MARK if source_origin else ADD_MARK)
             claim["history"] = [f"{stamp} {mark} في {mid} ({proposal_model}، {ADD_VERSION}) — {why} — ينتظر تحكيماً أعمى"]
             have = set(ix) | {r["id"] for r in rows}
             rows += [x for x in loci if x["id"] not in have] + [claim, qawl]
@@ -796,7 +801,8 @@ def _plan_add(p: Paths, ans: dict, where: str, ix: dict, taken: set[str], stores
             items.append({"why": DISPUTE, "qawl": nq, "excerpt": " … ".join(x["excerpt"] for x in loci),
                           "added_to": mid, "model": proposal_model,
                           "verifier": {"agree": False,
-                                       "why": "معسكرٌ ساقطٌ كُتب من نصّ المخزن ولم يُدقَّق بعد — يُحكَّم بورقةٍ عمياء"}})
+                                       "why": (SOURCE_MARK + " ولم يُدقَّق بعد — يُحكَّم بورقةٍ عمياء" if source_origin else
+                                               "معسكرٌ ساقطٌ كُتب من نصّ المخزن ولم يُدقَّق بعد — يُحكَّم بورقةٍ عمياء")}})
             continue
         taken.discard(nq)
     drafts = []
