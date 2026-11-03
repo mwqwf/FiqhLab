@@ -1,0 +1,31 @@
+{
+  "purpose": "شهادة قياس أول سلبية ثابتة؛ ليست تفعيلًا للإنجليزية أو تعديلًا للشيفرة",
+  "archive": "MW6_RUMSEY_FIRST_CERTIFICATE_REVIEWED.zip",
+  "archive_sha256": "ebf6af3a3cb49f8cb4ccd07c9f2aa3a3a6c46ad62d081e3ce4da2148abe6f5d6",
+  "bytes": 1102251,
+  "members": 207,
+  "all_members_verified": true,
+  "measurement_base": "ca932ab55706a504750c019a327febdb6e6357f1",
+  "documentation_delivery_base": "173f1c8f5a456fdc3f6618f38524a4b71790fbec",
+  "archive_state_is_historical_only": true,
+  "source_url": "https://archive.org/details/alsirajiyyahorm00rumsgoog",
+  "rights": "طبعة1869؛ بيانات المصدر تعلن NOT_IN_COPYRIGHT في الولايات المتحدة. مقتطفات القياس فقط، لا الكتاب الكامل ولا صور الصفحات.",
+  "result": "فشل معيار الدقة؛15 حالة غير مقاسة؛ لا فتح للشحن",
+  "primary": {
+    "rows": 63,
+    "population": 76,
+    "precision": "158/185",
+    "recall": "158/168",
+    "required_questions": "68/77"
+  },
+  "diagnostic": {
+    "rows": 9,
+    "population": 11
+  },
+  "omitted": [
+    "full book",
+    "source page images",
+    "build outputs"
+  ],
+  "note": "STATE والتقرير داخل الأرشيف لقطة الشهادة القديمة ولا يستبدلان STATE الحالي؛ السطر MW.6 وحده صولح فوق D-315. السجلات والمدخلات والوسوم الأصلية داخل الأرشيف دون تعديل."
+}
