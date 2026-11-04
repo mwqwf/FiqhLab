@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
@@ -338,12 +339,22 @@ fun MadhhabPicker(data: Loaded, ui: UiState) {
 }
 
 // ── المرجع: البحث والأبواب (M6.2) ──
+/** سياق مرجع واحد في الذاكرة؛ لا يُحفظ على القرص ولا يجمع حالات صفحات التنقل. */
+class ReferencePosition(query: String = "") {
+    var query by mutableStateOf(query)
+    val scroll = ScrollState(0)
+}
+
 /** `query`: استعلامٌ ابتدائيٌّ (للّقطات وحدها)؛ والمستخدمُ يكتب في الحقل نفسه. */
 @Composable
-fun ReferenceTab(data: Loaded, ui: UiState, query: String = "", go: (Screen) -> Unit) {
-    var q by remember { mutableStateOf(query) }
-    Column(Modifier.padding(Spacing.screen).verticalScroll(rememberScrollState())) {
-        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), shape = Radius.s, singleLine = true,
+fun ReferenceTab(
+    data: Loaded, ui: UiState, query: String = "",
+    position: ReferencePosition = remember(data, ui.lang, ui.prefs.pack) { ReferencePosition(query) },
+    go: (Screen) -> Unit,
+) {
+    val q = position.query
+    Column(Modifier.padding(Spacing.screen).verticalScroll(position.scroll)) {
+        OutlinedTextField(q, { position.query = it }, Modifier.fillMaxWidth(), shape = Radius.s, singleLine = true,
             placeholder = { Text(stringResource(R.string.search_hint)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) })
         Spacer(Modifier.height(Spacing.l))

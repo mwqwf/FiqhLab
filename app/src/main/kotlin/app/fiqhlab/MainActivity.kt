@@ -209,6 +209,9 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
 private fun AppBody(data: Loaded, ui: UiState) {
     var stack by remember { mutableStateOf(listOf<Screen>(Screen.Tabs)) }
     var tab by remember { mutableStateOf(0) }
+    // يبقى بحث المرجع وموضعه عند فتح مسألة والرجوع؛ تبديل السياق يلغي الحالة القديمة كلها.
+    // هوية Loaded مقصودة: قد يتبدل الرسم مع بقاء بيانات البيان نفسها.
+    val referencePosition = remember(data, ui.lang, ui.prefs.pack, tab) { ReferencePosition() }
     val go: (Screen) -> Unit = { stack = stack + it }
     val back: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) }
     BackHandler(stack.size > 1) { back() }
@@ -247,7 +250,7 @@ private fun AppBody(data: Loaded, ui: UiState) {
         ) { pad ->
             Column(Modifier.padding(pad)) {
                 when (tab) {
-                    0 -> ReferenceTab(data, ui, go = go)
+                    0 -> ReferenceTab(data, ui, position = referencePosition, go = go)
                     1 -> LabHome(data, ui, go)
                     2 -> LevelMap(data, ui, go)
                     else -> SettingsTab(data, ui, go = go)
