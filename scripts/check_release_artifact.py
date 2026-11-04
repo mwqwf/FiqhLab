@@ -76,14 +76,18 @@ def zip_data_offset(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> int:
 
 # ─────────────────────── البيان: protobuf (AAB) ───────────────────────
 def _varint(buf: bytes, i: int) -> tuple[int, int]:
-    shift = val = 0
-    while True:
+    val = 0
+    for shift in range(0, 70, 7):
+        if i >= len(buf):
+            raise ValueError("عدد protobuf مقطوع")
         b = buf[i]
         i += 1
+        if shift == 63 and b > 1:
+            raise ValueError("عدد protobuf يتجاوز 64 بتّاً")
         val |= (b & 0x7F) << shift
         if not b & 0x80:
             return val, i
-        shift += 7
+    raise ValueError("عدد protobuf أطول من عشرة بايتات")
 
 
 def _fields(buf: bytes):
@@ -92,15 +96,18 @@ def _fields(buf: bytes):
     while i < len(buf):
         key, i = _varint(buf, i)
         num, wt = key >> 3, key & 7
+        if not 1 <= num < (1 << 29):
+            raise ValueError("رقم حقل protobuf غير صالح")
         if wt == 0:
             v, i = _varint(buf, i)
-        elif wt == 1:
-            v, i = buf[i:i + 8], i + 8
-        elif wt == 2:
-            n, i = _varint(buf, i)
+        elif wt in (1, 2, 5):
+            if wt == 2:
+                n, i = _varint(buf, i)
+            else:
+                n = 8 if wt == 1 else 4
+            if n > len(buf) - i:
+                raise ValueError("حمولة حقل protobuf مقطوعة")
             v, i = buf[i:i + n], i + n
-        elif wt == 5:
-            v, i = buf[i:i + 4], i + 4
         else:
             raise ValueError(f"نوع protobuf غير مدعوم: {wt}")
         yield num, wt, v
@@ -111,10 +118,18 @@ def proto_permissions(buf: bytes) -> list[str]:
     (aapt2 Resources.proto)."""
     perms: list[str] = []
 
-    def walk_node(node: bytes):
+    def walk_node(node: bytes, root: bool = False):
+        elements = []
+        has_text = False
         for num, wt, v in _fields(node):
             if num == 1 and wt == 2:
-                walk_element(v)
+                elements.append(walk_element(v))
+            elif num == 2 and wt == 2:
+                has_text = True
+        # غياب العنصر لا يعني أنّ بياناً صالحاً لا يطلب أذونات.
+        # العنصر والنص بديلان في oneof؛ لا تُقبل عقدة جذر تجمعهما ولو ظهر العنصر أولاً.
+        if root and (has_text or elements != ["manifest"]):
+            raise ValueError("جذر بيان protobuf ليس عنصراً واحداً باسم manifest")
 
     def walk_element(el: bytes):
         name, attrs, children = "", [], []
@@ -126,14 +141,22 @@ def proto_permissions(buf: bytes) -> list[str]:
             elif num == 5 and wt == 2:
                 children.append(v)
         if name in PERMISSION_TAGS:
+            found_name = False
             for a in attrs:
                 f = {n: val for n, w, val in _fields(a) if w == 2}
                 if f.get(2, b"") == b"name":
-                    perms.append(f.get(3, b"").decode("utf-8"))
+                    permission = f.get(3, b"").decode("utf-8")
+                    if not permission:
+                        raise ValueError("إذنٌ في بيان protobuf بلا اسم مقروء")
+                    found_name = True
+                    perms.append(permission)
+            if not found_name:
+                raise ValueError("إذنٌ في بيان protobuf بلا اسم")
         for c in children:
             walk_node(c)
+        return name
 
-    walk_node(buf)
+    walk_node(buf, root=True)
     return perms
 
 
@@ -209,12 +232,19 @@ def check(path: Path) -> tuple[list[str], list[str]]:
         manifest = "base/manifest/AndroidManifest.xml" if is_aab else "AndroidManifest.xml"
         if manifest not in names:
             errors.append(f"لا بيان في الحزمة ({manifest})")
-            perms = []
+            perms = None
         else:
             raw = zf.read(manifest)
-            perms = proto_permissions(raw) if is_aab else axml_permissions(raw)
-        report.append(f"الأذونات ({len(perms)}): " + (", ".join(sorted(set(perms))) or "—"))
-        for p in sorted(set(perms) - ALLOWED_PERMISSIONS):
+            try:
+                perms = proto_permissions(raw) if is_aab else axml_permissions(raw)
+            except (ValueError, IndexError, struct.error, RecursionError) as e:
+                errors.append(f"تعذّر فحص البيان ({manifest}): {e}")
+                perms = None
+        if perms is None:
+            report.append("الأذونات: تعذّرت القراءة؛ لا تُعدّ قائمةً فارغةً سليمة")
+        else:
+            report.append(f"الأذونات ({len(perms)}): " + (", ".join(sorted(set(perms))) or "—"))
+        for p in sorted(set(perms or []) - ALLOWED_PERMISSIONS):
             errors.append(f"إذنٌ خارج القائمة المسموحة: {p} — يُقرَّر ويُسجَّل في PLAY_COMPLIANCE §١ وإفصاح أمان البيانات")
 
         libs = [i for i in zf.infolist() if i.filename.endswith(".so")]
@@ -225,7 +255,7 @@ def check(path: Path) -> tuple[list[str], list[str]]:
             except (ValueError, struct.error) as e:
                 errors.append(f"{info.filename}: {e}")
                 continue
-            bad = [a for a in aligns if a % PAGE_16K]
+            bad = [a for a in aligns if a < PAGE_16K or a % PAGE_16K]
             zip_note = ""
             if not is_aab and info.compress_type == zipfile.ZIP_STORED:
                 off = zip_data_offset(zf, info)

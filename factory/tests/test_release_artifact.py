@@ -141,6 +141,66 @@ class ElfTest(unittest.TestCase):
             cra.elf_load_aligns(b"not an elf at all" * 10)
 
 
+class ProtoManifestTest(unittest.TestCase):
+    def test_permission_free_manifest_is_valid(self):
+        self.assertEqual([], cra.proto_permissions(proto_manifest([])))
+
+    def test_unknown_complete_fields_remain_compatible(self):
+        extra = (_vint(99 << 3) + _vint((1 << 64) - 1)
+                 + _vint(100 << 3 | 1) + bytes(8)
+                 + _ld(101, b"data") + _vint(102 << 3 | 5) + bytes(4))
+        self.assertEqual(OK_PERMS, cra.proto_permissions(proto_manifest(OK_PERMS) + extra))
+
+    def test_every_incomplete_manifest_prefix_is_rejected(self):
+        raw = proto_manifest(OK_PERMS)
+        for end in range(len(raw)):
+            with self.subTest(end=end), self.assertRaises(ValueError):
+                cra.proto_permissions(raw[:end])
+
+    def test_invalid_root_is_not_an_empty_permission_list(self):
+        for raw in (b"", _ld(1, b""), _ld(1, _ld(3, b"application")), _ld(2, b"text")):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                cra.proto_permissions(raw)
+
+    def test_root_cannot_mix_text_and_element(self):
+        manifest = proto_manifest([])
+        text = _ld(2, b"not XML")
+        for raw in (manifest + text, text + manifest):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                cra.proto_permissions(raw)
+
+    def test_text_child_does_not_invalidate_manifest(self):
+        child = _ld(5, _ld(2, b" "))
+        raw = _ld(1, _ld(3, b"manifest") + child)
+        self.assertEqual([], cra.proto_permissions(raw))
+
+    def test_truncated_fields_are_rejected(self):
+        valid = proto_manifest(OK_PERMS)
+        malformed = (
+            b"\x0a\x7f" + _ld(3, b"manifest"),  # طول العنصر يتجاوز آخر بايت
+            valid + b"\x80",                    # مفتاح متغيّر الطول مقطوع
+            valid + b"\x08\x80",              # قيمة متغيّرة الطول مقطوعة
+            valid + b"\x0a\x80",              # طول حمولة مقطوع
+            valid + b"\x09\x00",              # حقل ثابت 64 بتّاً مقطوع
+            valid + b"\x0d\x00",              # حقل ثابت 32 بتّاً مقطوع
+        )
+        for raw in malformed:
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                cra.proto_permissions(raw)
+
+    def test_invalid_field_numbers_and_overflow_are_rejected(self):
+        for tail in (b"\x00\x00", _vint(1 << 32) + b"\x00", b"\x80" * 10 + b"\x00",
+                     b"\x08" + b"\xff" * 9 + b"\x02"):
+            with self.subTest(tail=tail), self.assertRaises(ValueError):
+                cra.proto_permissions(proto_manifest(OK_PERMS) + tail)
+
+    def test_permission_without_name_is_rejected(self):
+        child = _ld(1, _ld(3, b"uses-permission"))
+        raw = _ld(1, _ld(3, b"manifest") + _ld(5, child))
+        with self.assertRaises(ValueError):
+            cra.proto_permissions(raw)
+
+
 class ArtifactTest(unittest.TestCase):
     def setUp(self):
         self._d = tempfile.TemporaryDirectory()
@@ -165,6 +225,25 @@ class ArtifactTest(unittest.TestCase):
     def test_64k_alignment_is_a_multiple_and_passes(self):
         p = self.fx.aab({"arm64-v8a/liba.so": make_elf(65536)}, OK_PERMS)
         self.assertEqual([], cra.check(p)[0])
+
+    def test_zero_alignment_is_not_16k_alignment(self):
+        for bits in (32, 64):
+            with self.subTest(bits=bits):
+                p = self.fx.aab({"arm64-v8a/liba.so": make_elf(0, bits)}, OK_PERMS)
+                self.assertTrue(cra.check(p)[0])
+                self.assertEqual(1, quiet_main(p))
+
+    def test_invalid_manifest_is_reported_and_cli_fails(self):
+        for raw in (b"", b"\x0a\x7f" + _ld(3, b"manifest"), proto_manifest(OK_PERMS) + b"\x80"):
+            with self.subTest(raw=raw):
+                p = self.fx.tmp / "invalid.aab"
+                with zipfile.ZipFile(p, "w") as z:
+                    z.writestr("base/manifest/AndroidManifest.xml", raw)
+                errors, report = cra.check(p)
+                self.assertTrue(errors)
+                self.assertIn("AndroidManifest.xml", errors[0])
+                self.assertFalse(any("الأذونات (0)" in line for line in report))
+                self.assertEqual(1, quiet_main(p))
 
     def test_corrupt_lib_fails(self):
         p = self.fx.aab({"arm64-v8a/liba.so": b"\x7fELF" + bytes(10)}, OK_PERMS)
