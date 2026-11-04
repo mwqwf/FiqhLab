@@ -51,6 +51,11 @@ def _ld(num: int, payload: bytes) -> bytes:
     return _vint(num << 3 | 2) + _vint(len(payload)) + payload
 
 
+def bundle_config(dimensions: bytes = b"\x0a\x04\x08\x03\x10\x01") -> bytes:
+    """Config.proto: optimizations → splits_config → repeated split_dimension."""
+    return _ld(2, _ld(1, dimensions))
+
+
 def proto_manifest(perms: list[str], tag: str = "uses-permission") -> bytes:
     android = b"http://schemas.android.com/apk/res/android"
     children = b""
@@ -97,10 +102,13 @@ class Fixture:
     def __init__(self, tmp: Path):
         self.tmp = tmp
 
-    def aab(self, libs: dict, perms: list[str], tag: str = "uses-permission") -> Path:
+    def aab(self, libs: dict, perms: list[str], tag: str = "uses-permission",
+            config: bytes | None = bundle_config()) -> Path:
         p = self.tmp / "app.aab"
         with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("base/manifest/AndroidManifest.xml", proto_manifest(perms, tag))
+            if config is not None:
+                z.writestr("BundleConfig.pb", config)
             for name, blob in libs.items():
                 z.writestr(f"base/lib/{name}", blob)
         return p
@@ -201,6 +209,57 @@ class ProtoManifestTest(unittest.TestCase):
             cra.proto_permissions(raw)
 
 
+class BundleLanguageTest(unittest.TestCase):
+    def test_explicit_language_disable_passes(self):
+        self.assertIsNone(cra.check_bundle_language(bundle_config()))
+
+    def test_other_dimensions_and_unknown_fields_remain_compatible(self):
+        dims = (_ld(1, b"\x08\x01") + _ld(1, b"\x08\x02\x10\x00")
+                + _ld(1, b"\x08\x03\x10\x01" + _ld(99, b"future")))
+        self.assertIsNone(cra.check_bundle_language(bundle_config(dims) + _ld(99, b"future")))
+
+    def test_absent_default_enabled_and_other_dimension_only_fail(self):
+        for raw in (b"", _ld(2, b""), bundle_config(b""),
+                    bundle_config(_ld(1, b"\x08\x03")),
+                    bundle_config(_ld(1, b"\x08\x03\x10\x00")),
+                    bundle_config(_ld(1, b"\x08\x01\x10\x01"))):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                cra.check_bundle_language(raw)
+
+    def test_all_truncated_prefixes_fail(self):
+        raw = bundle_config()
+        for end in range(len(raw)):
+            with self.subTest(end=end), self.assertRaises(ValueError):
+                cra.check_bundle_language(raw[:end])
+
+    def test_wrong_wire_types_and_invalid_boolean_fail(self):
+        for raw in (b"\x10\x01", _ld(2, b"\x08\x01"), bundle_config(b"\x08\x01"),
+                    bundle_config(_ld(1, _ld(1, b"\x03") + b"\x10\x01")),
+                    bundle_config(_ld(1, b"\x08\x03" + _ld(2, b"\x01"))),
+                    bundle_config(_ld(1, b"\x08\x03\x10\x02"))):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                cra.check_bundle_language(raw)
+
+    def test_duplicate_and_conflicting_settings_fail(self):
+        yes, no = _ld(1, b"\x08\x03\x10\x01"), _ld(1, b"\x08\x03\x10\x00")
+        for raw in (bundle_config(yes + yes), bundle_config(yes + no), bundle_config(no + yes),
+                    bundle_config() * 2, _ld(2, _ld(1, yes) * 2),
+                    bundle_config(_ld(1, b"\x08\x03\x08\x03\x10\x01")),
+                    bundle_config(_ld(1, b"\x08\x03\x10\x01\x10\x00"))):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                cra.check_bundle_language(raw)
+
+    def test_corruption_after_valid_setting_is_not_ignored(self):
+        for tail in (b"\x80", b"\x00\x00", b"\x0a\x7f", b"\x09\x00", b"\x0d\x00",
+                     b"\x08" + b"\xff" * 9 + b"\x02"):
+            for raw in (bundle_config() + tail,
+                        _ld(2, _ld(1, _ld(1, b"\x08\x03\x10\x01")) + tail),
+                        bundle_config(_ld(1, b"\x08\x03\x10\x01") + tail),
+                        bundle_config(_ld(1, b"\x08\x03\x10\x01" + tail))):
+                with self.subTest(raw=raw), self.assertRaises(ValueError):
+                    cra.check_bundle_language(raw)
+
+
 class ArtifactTest(unittest.TestCase):
     def setUp(self):
         self._d = tempfile.TemporaryDirectory()
@@ -213,6 +272,33 @@ class ArtifactTest(unittest.TestCase):
         p = self.fx.aab({"arm64-v8a/liba.so": make_elf(16384), "armeabi-v7a/liba.so": make_elf(16384, 32)}, OK_PERMS)
         errors, _ = cra.check(p)
         self.assertEqual([], errors)
+        self.assertEqual(0, quiet_main(p))
+
+    def test_aab_language_guard_fails_closed_and_cli_reports_failure(self):
+        for config in (None, b"", bundle_config(b""),
+                       bundle_config(_ld(1, b"\x08\x03")),
+                       bundle_config(_ld(1, b"\x08\x03\x10\x00")),
+                       bundle_config() + b"\x80"):
+            with self.subTest(config=config):
+                p = self.fx.aab({}, OK_PERMS, config=config)
+                errors, report = cra.check(p)
+                self.assertEqual(1, len(errors))
+                self.assertIn("BundleConfig.pb", errors[0])
+                self.assertFalse(any("فصل اللغة معطّل" in line for line in report))
+                self.assertEqual(1, quiet_main(p))
+
+    def test_aab_duplicate_bundle_config_is_rejected(self):
+        p = self.fx.aab({}, OK_PERMS)
+        with self.assertWarns(UserWarning), zipfile.ZipFile(p, "a") as z:
+            z.writestr("BundleConfig.pb", bundle_config())
+        self.assertIn("BundleConfig.pb", cra.check(p)[0][0])
+        self.assertEqual(1, quiet_main(p))
+
+    def test_apk_does_not_apply_bundle_language_policy(self):
+        p = self.fx.apk(make_elf(16384), OK_PERMS, aligned=True)
+        with zipfile.ZipFile(p, "a") as z:
+            z.writestr("BundleConfig.pb", b"invalid")
+        self.assertEqual([], cra.check(p)[0])
         self.assertEqual(0, quiet_main(p))
 
     def test_aab_4k_lib_fails(self):

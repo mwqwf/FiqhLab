@@ -8,6 +8,7 @@
      `zipalign -c -P 16`). أمّا داخل AAB فالمحاذاةُ يصنعها bundletool عند توليد الـAPKات فلا تُفحص.
   ٣. إذنٌ (`uses-permission` أو `uses-permission-sdk-23`) خارج `ALLOWED_PERMISSIONS` في البيان المدموج.
      يُقرأ البيانُ من صيغة AAB (protobuf: `base/manifest/AndroidManifest.xml`) أو من XML الثنائي في APK.
+  ٤. AAB بلا تعطيل صريح لفصل اللغة في BundleConfig.pb — مبدّل M6.9 يعمل بلا شبكة (INV-07).
 
 الاستعمال: python3 scripts/check_release_artifact.py app/build/outputs/bundle/release/app-release.aab
 """
@@ -111,6 +112,41 @@ def _fields(buf: bytes):
         else:
             raise ValueError(f"نوع protobuf غير مدعوم: {wt}")
         yield num, wt, v
+
+
+def check_bundle_language(buf: bytes) -> None:
+    """يشترط LANGUAGE/negate=true؛ الغياب والافتراضي ليسا ضماناً للعمل بلا شبكة.
+
+    مخطط bundletool 1.18.3 الرسمي: src/main/proto/config.proto
+    BundleConfig.optimizations=2 → splits_config=1 → split_dimension=1
+    → SplitDimension(value=1: LANGUAGE=3, negate=2: true يمنع الفصل).
+    نرفض تكرار الحقول المفردة بدلاً من تخمين نتيجة دمج protobuf.
+    """
+    def field(fields, number, wire, label, required=True):
+        matches = [(wt, value) for num, wt, value in fields if num == number]
+        if not matches and not required:
+            return None
+        if len(matches) != 1 or matches[0][0] != wire:
+            raise ValueError(f"{label}: حقل غائب أو مكرر أو بنوع غير صحيح")
+        return matches[0][1]
+
+    optimizations = field(list(_fields(buf)), 2, 2, "optimizations")
+    splits = field(list(_fields(optimizations)), 1, 2, "splits_config")
+    languages = []
+    for num, wt, value in _fields(splits):
+        if num != 1:
+            continue
+        if wt != 2:
+            raise ValueError("split_dimension: نوع غير صحيح")
+        dimension = list(_fields(value))
+        kind = field(dimension, 1, 0, "SplitDimension.value")
+        negate = field(dimension, 2, 0, "SplitDimension.negate", required=False)
+        if negate not in (None, 0, 1):
+            raise ValueError("SplitDimension.negate: قيمة منطقية غير صحيحة")
+        if kind == 3:
+            languages.append(negate)
+    if languages != [1]:
+        raise ValueError("يلزم LANGUAGE واحد مع negate=true؛ فصل اللغة مفعّل أو افتراضي أو غائب أو مكرر")
 
 
 def proto_permissions(buf: bytes) -> list[str]:
@@ -247,6 +283,17 @@ def check(path: Path) -> tuple[list[str], list[str]]:
         for p in sorted(set(perms or []) - ALLOWED_PERMISSIONS):
             errors.append(f"إذنٌ خارج القائمة المسموحة: {p} — يُقرَّر ويُسجَّل في PLAY_COMPLIANCE §١ وإفصاح أمان البيانات")
 
+        if is_aab:
+            try:
+                if names.count("BundleConfig.pb") != 1:
+                    raise ValueError("ملف الإعداد غائب أو مكرر")
+                check_bundle_language(zf.read("BundleConfig.pb"))
+            except ValueError as e:
+                errors.append(f"BundleConfig.pb: {e}")
+                report.append("اللغات: لم يثبت تعطيل الفصل؛ لا يُضمن التبديل بلا شبكة")
+            else:
+                report.append("اللغات: فصل اللغة معطّل صراحةً (M6.9 / INV-07)")
+
         libs = [i for i in zf.infolist() if i.filename.endswith(".so")]
         report.append(f"المكتبات الأصلية: {len(libs)}")
         for info in libs:
@@ -282,7 +329,7 @@ def main(argv: list[str]) -> int:
         print("⛔ سقط الفحص:")
         print("\n".join(f"  - {e}" for e in errors))
         return 1
-    print("✓ محاذاةُ 16 ك.ب والأذوناتُ سليمة")
+    print("✓ فحوصُ ناتج الإصدار سليمة")
     return 0
 
 
