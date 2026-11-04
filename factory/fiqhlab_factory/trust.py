@@ -92,7 +92,10 @@ def literalize(base: Path | None = None, store: Path = STORE) -> dict:
         for r in rows:
             if r.get("entity") != "Locus":
                 continue
-            segs = cache.setdefault(r["source_id"], load_store(r["source_id"], store))
+            source_id = r["source_id"]
+            if source_id not in cache:
+                cache[source_id] = load_store(source_id, store)
+            segs = cache[source_id]
             lit = literal_excerpt(r, segs)
             if lit is None:
                 stats["unrecovered"] += 1
@@ -332,7 +335,10 @@ def _is_corroboration(k: dict) -> bool:
 
 
 def pair_problem(c: Corpus, k: dict, store: Path = STORE, cache: dict | None = None) -> str | None:
-    """None إن كانت مواضعُ الدعوى موضعاً واحداً أو زوجَ حدٍّ صحيحاً، وإلا سببُ الرفض."""
+    """None إن كانت مواضعُ الدعوى موضعاً واحداً أو زوجَ حدٍّ صحيحاً، وإلا سببُ الرفض.
+
+    الكاشُ لقطةُ مقاطعٍ موثوقة لمخزنٍ واحد؛ يُنشأ من جديد عند تغيّر المخزن أو بدء فحصٍ مستقل.
+    """
     ids = k.get("locus_ids") or []
     if len(ids) < 2 or _is_corroboration(k):
         return None
@@ -346,7 +352,10 @@ def pair_problem(c: Corpus, k: dict, store: Path = STORE, cache: dict | None = N
     if a.get("page") is None or b.get("page") != a["page"] + 1:
         return f"موضعا الزوج في الصفحتين {a.get('page')} و{b.get('page')} — والزوجُ صفحتان متتاليتان بالترتيب"
     cache = {} if cache is None else cache
-    segs = cache.setdefault(a["source_id"], load_store(a["source_id"], store))
+    source_id = a["source_id"]
+    if source_id not in cache:
+        cache[source_id] = load_store(source_id, store)
+    segs = cache[source_id]
     body = [s for s in segs if s.get("origin", "author") == "author" and s.get("path", [])[:1] == a["path"][:1]
             and s.get("vol") == a.get("vol")]
     first = [s for s in body if s.get("page") == a["page"]]
