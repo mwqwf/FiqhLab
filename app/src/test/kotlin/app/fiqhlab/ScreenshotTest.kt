@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import app.fiqhlab.packs.faraid.Heir
 import app.fiqhlab.packs.faraid.Madhhab
@@ -92,7 +93,7 @@ class ScreenshotTest {
         val ctx = LocalContext.current
         val ids = listOf("dev", "faraid", "hajj", "salah", "sawm", "zakat")
         val recovery = remember { LabContentRecovery(ids, { id -> Packs.loadBundled(ctx, ids, id) }, {}) }
-        Page(ctx.getString(R.string.tab_lab), {}) { pad ->
+        Page(stringResource(R.string.tab_lab), {}) { pad ->
             Column(Modifier.padding(pad).padding(Spacing.screen)) {
                 LabEmptyMessage(true, LabEmptyReason.NO_VERIFIED_EXERCISES, recovery)
             }

@@ -81,12 +81,15 @@ android {
     androidResources { ignoreAssetsPattern = "!graph.sqlite:!.gitignore:!<dir>chunks" }
 
     compileOptions {
+        // java.time مستخدمة في التطبيق، وتحتاج دعم المكتبة على Android 24 و25.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(project(":engine"))
     implementation(project(":plugins:faraid"))
     implementation(project(":plugins:zakat"))   // حاسبةُ الزكاة (§ك · D-199)

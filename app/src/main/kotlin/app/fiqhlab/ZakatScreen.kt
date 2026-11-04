@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -132,7 +133,7 @@ fun ZakatScreen(ui: UiState, dev: Boolean, initial: ZakatCalcState? = null, back
 }
 
 @Composable
-private fun zLang(): String = LocalContext.current.resources.configuration.locales[0].language
+private fun zLang(): String = LocalResources.current.configuration.locales[0].language
 
 /** جسرُ الأوجه المشحونُ أصلاً في الحزمة (`zakat/khilaf_map.jsonl`، بصمتُه في بيانها)؛ وبدونه لا ربط. */
 private fun zakatRabtOf(ctx: android.content.Context): ZakatRabt = runCatching {

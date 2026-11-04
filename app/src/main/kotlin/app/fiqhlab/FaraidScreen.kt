@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -173,7 +174,7 @@ internal fun HeirCounter(h: Heir, count: Int, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(keyText(heirKey(h)), Modifier.weight(1f))
         TextButton({ onChange((count - 1).coerceAtLeast(0)) }, enabled = count > 0) { Text("−") }
-        Text(digits("$count", LocalContext.current.resources.configuration.locales[0].language), Modifier.width(Spacing.xl),
+        Text(digits("$count", LocalResources.current.configuration.locales[0].language), Modifier.width(Spacing.xl),
             textAlign = TextAlign.Center)
         // لا يُعدّ فوق ما يكون: الأبُ واحد، والزوجاتُ أربع (والتحقّقُ يشرح ما سوى ذلك)
         TextButton({ onChange((count + 1).coerceAtMost(maxCount(h))) }, enabled = count < maxCount(h)) { Text("+") }
@@ -233,9 +234,9 @@ private fun Steps(steps: List<Explained>, lens: String) {
     }
 }
 
-/** لغةُ الواجهة من السياق (العربيةُ أصل). */
+/** لغةُ الواجهة من الموارد المزوَّدة، لا من إعداد لغة النظام. */
 @Composable
-private fun uiLang(): String = LocalContext.current.resources.configuration.locales[0].language
+private fun uiLang(): String = LocalResources.current.configuration.locales[0].language
 
 // ── الوجه الأوّل: المدخلات ───────────────────────────────────────────────────────────
 

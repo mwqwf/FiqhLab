@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -144,7 +145,7 @@ private fun heirKeyMw(h: Heir) = "faraid_heir_${h.name.lowercase()}"
 private fun stepKey(s: MirathStep) = "faraid_mw_step_${s.name.lowercase()}"
 
 @Composable
-private fun mwLang(): String = LocalContext.current.resources.configuration.locales[0].language
+private fun mwLang(): String = LocalResources.current.configuration.locales[0].language
 
 @Composable
 fun MirathScreen(

@@ -33,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.style.TextDirection
 import app.fiqhlab.engine.Answer
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Exercise
@@ -44,6 +46,7 @@ import app.fiqhlab.engine.Kind
 import app.fiqhlab.engine.LearnerModel
 import app.fiqhlab.engine.LearnerState
 import app.fiqhlab.engine.str
+import app.fiqhlab.engine.strOrNull
 
 /**
  * اليوم بتوقيت جهاز المستخدم لا بتوقيت UTC: القسمة على 86400000 كانت تقلب الحصّة اليومية
@@ -187,8 +190,10 @@ internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, 
     val index = current.index
     val grade = current.grade
     val picked = remember(current, index) { mutableStateListOf<String>() }
+    // لكل تمرين موضع تمرير مستقل، ولو عاد السؤال إلى المسألة نفسها.
+    val scroll = key(current, index) { rememberScrollState() }
     Page(stringResource(R.string.tab_lab), { current.close(); back() }) { pad ->
-    Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(scroll).testTag("lab_scroll")) {
         Spacer(Modifier.height(Spacing.l))
         val ex = session.getOrNull(index)
         val allowed = Capabilities.exerciseAllowed(ui.plan, ex?.kind ?: Kind.HUKM_ON_MATN, ui.prefs.doneToday(today()))
@@ -212,6 +217,11 @@ internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, 
         LinearProgressIndicator(progress = { (index + 1f) / session.size }, modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s))
         Text(codeText("kind", ex.kind.code), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
         Text(prompt(data, ui, ex), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = Spacing.s))
+        // عنوان المسألة ليس سؤالها: يظهر المتن كاملاً مستقلاً، وباتجاه فقرته عند الرجوع للعربية.
+        labQuestion(data, ui, ex)?.let { question ->
+            Text(question, modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s).testTag("lab_question_body"),
+                style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
+        }
         // القائلُ الذي لا اسمَ له بلغة العرض: اسمُه العربيُّ كما في الكتاب مقتبساً تحت السؤال لا داخله (D-143)
         ex.scope?.takeIf { it !in MADHHABS }?.let { originalsLine(data, ui.lang, scopeQawls(data, ex.masalaId, it)) }
             ?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = Spacing.s)) }
@@ -259,6 +269,12 @@ internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, 
     }
     }
 }
+
+/** نص السؤال من الحزمة بعد تطبيق اللغة والعدسة المسموح بها، دون اختصار أو توليد بديل. */
+internal fun labQuestion(data: Loaded, ui: UiState, ex: Exercise): String? =
+    ex.masalaId?.let { data.graph[it]?.strOrNull("question_key") }
+        ?.let { data.texts.text(it, ui.lang, ui.allowedLens) }
+        ?.takeIf { it.isNotBlank() }
 
 @Composable
 private fun valueText(v: Any?): String = when (v) {
@@ -348,6 +364,6 @@ fun scopeName(data: Loaded, ui: UiState, masalaId: String?, scope: String): Stri
 @Composable
 private fun stepText(code: String, n: Int): String {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val id = ctx.resources.getIdentifier(code.replace(':', '_'), "string", ctx.packageName)
-    return if (id != 0) ctx.getString(id) else stringResource(R.string.step_n, n)
+    val id = LocalResources.current.getIdentifier(code.replace(':', '_'), "string", ctx.packageName)
+    return if (id != 0) stringResource(id) else stringResource(R.string.step_n, n)
 }

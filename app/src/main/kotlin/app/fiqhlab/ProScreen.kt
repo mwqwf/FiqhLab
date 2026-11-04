@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import app.fiqhlab.engine.Capabilities
 import app.fiqhlab.engine.Feature
 import app.fiqhlab.engine.Plan
@@ -164,6 +165,6 @@ private fun offerLabel(o: Billing.Offer): String {
 @Composable
 private fun optionalText(key: String): String? {
     val ctx = LocalContext.current
-    val id = ctx.resources.getIdentifier(key, "string", ctx.packageName)
-    return if (id != 0) ctx.getString(id) else null
+    val id = LocalResources.current.getIdentifier(key, "string", ctx.packageName)
+    return if (id != 0) stringResource(id) else null
 }

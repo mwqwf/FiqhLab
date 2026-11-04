@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -259,8 +260,8 @@ fun explanation(g: Graph, key: String?, lang: String): Entity? {
 @Composable
 fun codeText(prefix: String, code: String): String {
     val ctx = LocalContext.current
-    val id = ctx.resources.getIdentifier("${prefix}_$code", "string", ctx.packageName)
-    return if (id != 0) ctx.getString(id) else code
+    val id = LocalResources.current.getIdentifier("${prefix}_$code", "string", ctx.packageName)
+    return if (id != 0) stringResource(id) else code
 }
 
 @Composable
@@ -432,7 +433,7 @@ fun BabMatrixScreen(data: Loaded, ui: UiState, babId: String, go: (Screen) -> Un
 
 /** صيغةُ جمعٍ من الموارد (`plurals`) بلغة الواجهة الحالية. */
 @Composable
-fun pluralResource(id: Int, n: Int): String = LocalContext.current.resources.getQuantityString(id, n, n)
+fun pluralResource(id: Int, n: Int): String = LocalResources.current.getQuantityString(id, n, n)
 
 /**
  * صفُّ نتيجةٍ: المسألةُ أو القولُ أو المتغيّرُ يفتح مسألتَه، وتفصيلُه اسمُ الباب (الحزمة) والموضعُ الرئيس
