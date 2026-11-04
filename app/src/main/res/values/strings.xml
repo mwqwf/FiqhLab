@@ -1067,4 +1067,7 @@
         <item quantity="many">%d مسألة</item>
         <item quantity="other">%d مسألة</item>
     </plurals>
+    <string name="practice_unavailable">لا يوجد تمرين متحقق لهذه المسألة ضمن عدستك وخطتك الحالية. يمكنك متابعة قراءة الأقوال ومصادرها هنا.</string>
+    <string name="practice_failed">تعذّر تحضير التمرين. حاول مرة أخرى.</string>
+    <string name="practice_preparing">جارٍ التحقق من تمارين هذه المسألة…</string>
 </resources>

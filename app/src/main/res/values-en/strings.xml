@@ -1063,4 +1063,7 @@
         <item quantity="one">%d topic</item>
         <item quantity="other">%d topics</item>
     </plurals>
+    <string name="practice_unavailable">No verified exercise is available for this case with your current lens and plan. You can continue reading the positions and sources here.</string>
+    <string name="practice_failed">The exercise could not be prepared. Try again.</string>
+    <string name="practice_preparing">Checking exercises for this case…</string>
 </resources>

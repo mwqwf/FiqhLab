@@ -707,8 +707,8 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                 Text(if (allowed) stringResource(R.string.show_deeper) else stringResource(R.string.pro_only))
             }
         }
-        // والمختبرُ يتخطّى المسألةَ الموسومة (`practicableMasail`)، فلا يُعرض زرٌّ يفتح جلسةً فارغة
-        if (!unformulated) Button({ go(Screen.Lab(id)) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.practice_this)) }
+        // المسألة الموسومة لا تتدرّب؛ والبقية تُحضّر عبر حارس المختبر قبل الانتقال.
+        if (!unformulated) PracticeLink(data, ui, id, go)
         TextButton({ report = true }) { Text(stringResource(R.string.report_error)) }
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(Spacing.xl))

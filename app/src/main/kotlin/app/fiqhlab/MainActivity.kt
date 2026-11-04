@@ -165,7 +165,7 @@ sealed interface Screen {
     /** جدولُ المقارنة بين المذاهب لبابٍ (M10 · D-177): صفوفٌ المسائل وأعمدةٌ المذاهب الخمسة. */
     data class Matrix(val babId: String) : Screen
     data class Masala(val id: String) : Screen
-    data class Lab(val masalaId: String?, val targeted: Boolean = false) : Screen
+    data class Lab(val masalaId: String?, val targeted: Boolean = false, val seed: Int? = null) : Screen
     data object Faraid : Screen
     /** معالجُ حساب المواريث (MW.7 · D-285): أربعُ خطواتٍ ووصفٌ حرّ ومصفوفةٌ رباعيّة — في بناء المطوّر وحده (D-041). */
     data object Mirath : Screen
@@ -217,8 +217,10 @@ private fun AppBody(data: Loaded, ui: UiState) {
         is Screen.Bab -> BabScreen(data, ui, s.id, go, back)
         is Screen.Browse -> BrowseScreen(data, ui, s.babId, s.path, go, back)
         is Screen.Matrix -> BabMatrixScreen(data, ui, s.babId, go, back)
-        is Screen.Masala -> MasalaScreen(data, ui, s.id, go, back)
-        is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back)
+        is Screen.Masala -> MasalaScreen(data, ui, s.id,
+            { next -> if (stack.last() === s) go(next) },
+            { if (stack.last() === s) back() })
+        is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back, seed = s.seed)
         Screen.Faraid -> FaraidScreen(ui, back = back)
         Screen.Mirath -> MirathScreen(data, ui, go = go, back = back)
         // ⛔ `dev` يأذن بعرض ما حسمه وجهٌ غيرُ مربوط (`allowUnbound`) — في حزمة التطوير وحدها (D-199)
