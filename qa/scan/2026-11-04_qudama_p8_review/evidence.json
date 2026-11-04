@@ -1,0 +1,634 @@
+{
+  "version": "qudama-research-evidence.v1",
+  "base_commit": "62e63827b7f7e45336c19d53d4f04551f0b0e76d",
+  "date": "2026-11-04",
+  "status": "unreviewed",
+  "human_adjudicated": false,
+  "blind_panel": false,
+  "production_write": false,
+  "inventory": {
+    "path": "qa/scan/2026-11-03_ibn_qudama_inventory/inventory.json",
+    "sha256": "aed3de7028e5a88afd1b27365bc9c43dffe568334c5bdce48bc29574e4660365",
+    "corpus_sha256": "b8391eb67424744887715e98917c2931b1a24693a4b133057984e6c649391516",
+    "store_sha256": "8296ba59d3e322bc8ae6be5a9e842176c71fc446619c23f909bf5d285ca278f0"
+  },
+  "source": {
+    "id": "src:al-mughni",
+    "archive_item": "https://archive.org/details/9-1341-1348",
+    "archive_file": "‏المغني 7 - ابن قدامة - مطبعة المنار؛ 1341-1348.pdf",
+    "volume": 7,
+    "edition_title_image_leaf": 5,
+    "edition_title_reading_ar": "الطبعة الأولى في مطبعة المنار مصر سنة 1348",
+    "separator_title_reading_ar": "المغني في أعلى الصفحات والشرح الكبير في أدناها مفصولًا بخط عرضي مزدوج"
+  },
+  "selected_for_research_marker": "marker:10e1d5081743cbdfd55ce2a3",
+  "marker_snapshot": {
+    "id": "marker:10e1d5081743cbdfd55ce2a3",
+    "source_id": "src:al-mughni",
+    "segment_id": "segment:0d6760940e5449d8442d6e6a",
+    "kind": "sahih",
+    "normalized_phrase": "والصحيح",
+    "normalized_span": [
+      465,
+      472
+    ],
+    "status": "unreviewed",
+    "attribution": null,
+    "selected_qawl_id": null,
+    "context": {
+      "before": [
+        "segment:26898037d1faac9246d457e0"
+      ],
+      "after": [
+        "segment:fc356976c977e085e4ee36e2"
+      ]
+    },
+    "nearby_masail": [
+      {
+        "masala_id": "masala:faraid.b283.mirath_al_bintayn",
+        "title": "ميراث البنتين",
+        "question": "هل فرضُ البنتين إذا انفردتا من الأولاد الثلثان؟",
+        "tags": [],
+        "anchors": [
+          {
+            "qawl_id": "qawl:faraid.b283.mirath_al_bintayn.other",
+            "claim_id": "claim:675ccd84db3a4d2e",
+            "locus_id": "loc:48bb3159dcb28377",
+            "excerpt": "أجمع أهل العلم على أن فرض الابنتين الثلثان الا رواية شاذة عن ابن عباس ان فرضهما النصف"
+          },
+          {
+            "qawl_id": "qawl:faraid.b283.mirath_al_bintayn.other.3",
+            "claim_id": "claim:bea3084ea677b2d5",
+            "locus_id": "loc:3e2eeb67d4eb6758",
+            "excerpt": "الا رواية شاذة عن ابن عباس ان فرضهما النصف"
+          }
+        ],
+        "qawls": [
+          {
+            "id": "qawl:faraid.b283.mirath_al_bintayn.other",
+            "masala_id": "masala:faraid.b283.mirath_al_bintayn",
+            "madhhab": "other",
+            "holder": "الجمهور",
+            "rank_in_madhhab": "unknown",
+            "ruling": {
+              "hukm": "THABIT",
+              "conditions": {
+                "var": "var:faraid.b283.daughters_count",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            "trust": "R2",
+            "claims": [
+              "claim:d21a0e96b8b27043",
+              "claim:675ccd84db3a4d2e"
+            ]
+          },
+          {
+            "id": "qawl:faraid.b283.mirath_al_bintayn.other.2",
+            "masala_id": "masala:faraid.b283.mirath_al_bintayn",
+            "madhhab": "other",
+            "holder": "ابن عباس",
+            "rank_in_madhhab": "unknown",
+            "ruling": {
+              "hukm": "THABIT",
+              "conditions": {
+                "var": "var:faraid.b283.daughters_count",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            "trust": "R0",
+            "claims": [
+              "claim:342778ae762aa0fa",
+              "claim:797db84d1e3d9383"
+            ]
+          },
+          {
+            "id": "qawl:faraid.b283.mirath_al_bintayn.other.3",
+            "masala_id": "masala:faraid.b283.mirath_al_bintayn",
+            "madhhab": "other",
+            "holder": "ابن عباس",
+            "rank_in_madhhab": "unknown",
+            "ruling": {
+              "hukm": "MUNTAFI",
+              "conditions": {
+                "var": "var:faraid.b283.daughters_count",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            "trust": "R2",
+            "claims": [
+              "claim:fd1f31c33ba9c452",
+              "claim:bea3084ea677b2d5"
+            ]
+          }
+        ]
+      },
+      {
+        "masala_id": "masala:faraid.b6.fard_al_ibnatain",
+        "title": "مقدار فرض الابنتين",
+        "question": "هل فرضُ الابنتين الاثنتين في التركة الثلثان؟",
+        "tags": [],
+        "anchors": [
+          {
+            "qawl_id": "qawl:faraid.b6.fard_al_ibnatain.other",
+            "claim_id": "claim:1fc681b96b4f97e6",
+            "locus_id": "loc:48bb3159dcb28377",
+            "excerpt": "أجمع أهل العلم على أن فرض الابنتين الثلثان الا رواية شاذة عن ابن عباس ان فرضهما النصف"
+          },
+          {
+            "qawl_id": "qawl:faraid.b6.fard_al_ibnatain.other.3",
+            "claim_id": "claim:7923ba507cd5e9c9",
+            "locus_id": "loc:3e2eeb67d4eb6758",
+            "excerpt": "الا رواية شاذة عن ابن عباس ان فرضهما النصف"
+          }
+        ],
+        "qawls": [
+          {
+            "id": "qawl:faraid.b6.fard_al_ibnatain.other",
+            "masala_id": "masala:faraid.b6.fard_al_ibnatain",
+            "madhhab": "other",
+            "holder": "أهل العلم",
+            "rank_in_madhhab": "unknown",
+            "ruling": {
+              "hukm": "THABIT",
+              "conditions": {
+                "var": "var:faraid.b6.daughter_count",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            "trust": "R2",
+            "claims": [
+              "claim:1fc681b96b4f97e6",
+              "claim:11e6ee89a98ac3a3"
+            ]
+          },
+          {
+            "id": "qawl:faraid.b6.fard_al_ibnatain.other.2",
+            "masala_id": "masala:faraid.b6.fard_al_ibnatain",
+            "madhhab": "other",
+            "holder": "ابن عباس",
+            "rank_in_madhhab": "unknown",
+            "ruling": {
+              "hukm": "THABIT",
+              "conditions": {
+                "var": "var:faraid.b6.daughter_count",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            "trust": "R0",
+            "claims": [
+              "claim:a9449922d3f707b8"
+            ]
+          },
+          {
+            "id": "qawl:faraid.b6.fard_al_ibnatain.other.3",
+            "masala_id": "masala:faraid.b6.fard_al_ibnatain",
+            "madhhab": "other",
+            "holder": "ابن عباس",
+            "rank_in_madhhab": "unknown",
+            "ruling": {
+              "hukm": "MUNTAFI",
+              "conditions": {
+                "var": "var:faraid.b6.daughter_count",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            "trust": "R2",
+            "claims": [
+              "claim:7923ba507cd5e9c9",
+              "claim:a6db03370fe5b926"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "segment_reference": {
+    "id": "segment:0d6760940e5449d8442d6e6a",
+    "source_id": "src:al-mughni",
+    "store_record_indices": [
+      18
+    ],
+    "path": [
+      "كتاب الفرائض",
+      "مسئلة ) ( والوارث ثلاثة ذوو فرض وعصبات وذوو رحم"
+    ],
+    "page": 8,
+    "leaf": 12,
+    "origin": "author",
+    "text_sha256": "6c136705c4b114a19294100da9cd4cdaf41e8b34f9649b0d0f10177b1c098fd1"
+  },
+  "excerpt": "والصحيح قول الجماعة",
+  "attribution": null,
+  "selected_qawl_id": null,
+  "context_segment_ids": {
+    "before": [
+      "segment:26898037d1faac9246d457e0"
+    ],
+    "after": [
+      "segment:fc356976c977e085e4ee36e2"
+    ]
+  },
+  "candidate_masala_ids": [
+    "masala:faraid.b283.mirath_al_bintayn",
+    "masala:faraid.b6.fard_al_ibnatain"
+  ],
+  "candidate_qawl_ids": [
+    "qawl:faraid.b283.mirath_al_bintayn.other",
+    "qawl:faraid.b6.fard_al_ibnatain.other"
+  ],
+  "research_reading_ar": "الفقرة تعرض أن فرض البنتين الثلثان والرواية المخالفة بالنصف، ثم ترجح قول الجماعة. هذه قراءة تمهيدية لا حكم نسبة أو ربط.",
+  "blocking_reasons_ar": [
+    "مسألتان متقاربتان تحملان الشاهد نفسه؛ لا تعيين موثق لمعرف واحد هنا.",
+    "شروط الأقوال وجداول القرار لا تمثل انعدام الابن الذكر مستقلًا؛ حسم معرف المسألة وحده لا يكفي لربط تنفيذي مطلق.",
+    "لم تنفذ ورقة عمياء مستقلة ومعايرة ومزوّرات للنسبة والدلالة والقول.",
+    "أداة ikhtiyarat الحالية ثابتة على ابن تيمية ومصدر الاختيارات للبعلي؛ لا تصلح للتطبيق على ابن قدامة مباشرة.",
+    "لا يوجد كيان Alim لابن قدامة في المدونة المقروءة.",
+    "آخر متن ص8 يحمل عيب OCR قرآنيًا محيطًا خارج المقتطف؛ لم يصحح ولم يشحن في هذه الدفعة."
+  ],
+  "images": [
+    {
+      "leaf": 5,
+      "printed_page": null,
+      "purpose_ar": "صفحة عنوان الجزء السابع وتنبيه الفصل بين الكتابين",
+      "file": "leaves/005.jpg",
+      "url": "https://ia801802.us.archive.org/BookReader/BookReaderImages.php?zip=/3/items/9-1341-1348/%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_jp2.zip&file=%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_jp2/%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_0005.jp2&id=9-1341-1348&scale=2&rotate=0",
+      "sha256": "bb8c11e6fb66c9bb12faed54c28558b364a3d383c7388c2bafd05e6e0cda97b6",
+      "bytes": 107010,
+      "visual_inspected_by": "openai:gpt-session",
+      "human_adjudicated": false
+    },
+    {
+      "leaf": 11,
+      "printed_page": 7,
+      "purpose_ar": "متن المغني وسياقه",
+      "file": "leaves/011.jpg",
+      "url": "https://ia801802.us.archive.org/BookReader/BookReaderImages.php?zip=/3/items/9-1341-1348/%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_jp2.zip&file=%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_jp2/%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_0011.jp2&id=9-1341-1348&scale=2&rotate=0",
+      "sha256": "52b6c4543614b3380e33e267a031fb4ea63ebced8e1cb4b50043b0276e8e2971",
+      "bytes": 148255,
+      "visual_inspected_by": "openai:gpt-session",
+      "human_adjudicated": false
+    },
+    {
+      "leaf": 12,
+      "printed_page": 8,
+      "purpose_ar": "متن المغني وسياقه",
+      "file": "leaves/012.jpg",
+      "url": "https://ia801802.us.archive.org/BookReader/BookReaderImages.php?zip=/3/items/9-1341-1348/%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_jp2.zip&file=%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_jp2/%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_0012.jp2&id=9-1341-1348&scale=2&rotate=0",
+      "sha256": "9abdf528c19c4cc599be3725e19487cff7ff60746fca499cbadbb238002da445",
+      "bytes": 149200,
+      "visual_inspected_by": "openai:gpt-session",
+      "human_adjudicated": false
+    },
+    {
+      "leaf": 13,
+      "printed_page": 9,
+      "purpose_ar": "متن المغني وسياقه",
+      "file": "leaves/013.jpg",
+      "url": "https://ia801802.us.archive.org/BookReader/BookReaderImages.php?zip=/3/items/9-1341-1348/%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_jp2.zip&file=%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_jp2/%E2%80%8F%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A%207%20-%20%D8%A7%D8%A8%D9%86%20%D9%82%D8%AF%D8%A7%D9%85%D8%A9%20-%20%D9%85%D8%B7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%D8%9B%201341-1348_0013.jp2&id=9-1341-1348&scale=2&rotate=0",
+      "sha256": "5e16ee8caeb401df76a613243ade938d4a9af7d6421bddc8326f1b0875a05dff",
+      "bytes": 160213,
+      "visual_inspected_by": "openai:gpt-session",
+      "human_adjudicated": false
+    }
+  ],
+  "preliminary_triage": [
+    {
+      "marker_id": "marker:6793e360967cbfa6bf73d65f",
+      "page": 6,
+      "leaf": 10,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "تصحيح نقل في تعريف الكلالة؛ مسائل الأخوات الظاهرة مكانيًا ليست مرجع العبارة تلقائيًا."
+    },
+    {
+      "marker_id": "marker:10e1d5081743cbdfd55ce2a3",
+      "page": 8,
+      "leaf": 12,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "visual-and-store",
+      "research_note_ar": "المرشح المختار للتحضير؛ فرض البنتين واضح في الفقرة، لكن له مسألتان متقاربتان في المدونة."
+    },
+    {
+      "marker_id": "marker:2bcebabedbbe95e3ce6830ab",
+      "page": 44,
+      "leaf": 48,
+      "kind": "awla",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "ترتيب أول مسألتين في مثال حسابي، لا صيغة ترجيح في هذا الاستعمال."
+    },
+    {
+      "marker_id": "marker:6c0bd9327af82c797642333a",
+      "page": 59,
+      "leaf": 63,
+      "kind": "awwal_asahh",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "التفريع في نصيب أم الأم عند اجتماعها بأم الأب والأب، لا يكفي ربطه بسؤال حجب أم الأب العام."
+    },
+    {
+      "marker_id": "marker:15bb72d1d23d9bec61c8f91c",
+      "page": 86,
+      "leaf": 90,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "تنزيل العمة أبًا والخالة أمًا في جملة مركبة؛ أربع مسائل سياقية، ويلزم فصل كل محل وإكمال التعليل."
+    },
+    {
+      "marker_id": "marker:43efd1f594c6f97540d2d606",
+      "page": 92,
+      "leaf": 96,
+      "kind": "awwal_asahh",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "يظهر ترجيح تقديم المولى على ذوي الأرحام، لا مسألة الرد المجاورة؛ تعليله مستمر في الصفحة التالية."
+    },
+    {
+      "marker_id": "marker:ea6bbe3378f7904675ce8897",
+      "page": 115,
+      "leaf": 119,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "إحالة إلى ما سبق في علامات الخنثى وتفصيل الانتظار والقسمة؛ لا يُسوّى ذلك آليًا بكل حكم المسألة المركبة."
+    },
+    {
+      "marker_id": "marker:b4f137dca77381fccea7bc58",
+      "page": 135,
+      "leaf": 139,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "تفريع في استكمال الحرية بين وارثين يحجب أحدهما الآخر؛ لا مسألة سياقية في الجرد."
+    },
+    {
+      "marker_id": "marker:65d11c2abd4f16b70b9c365e",
+      "page": 150,
+      "leaf": 154,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "يسبقه نقل ردّ الخبري ثم «قال»؛ لا تُنسب العبارة إلى ابن قدامة لمجرد وجودها في متنه."
+    },
+    {
+      "marker_id": "marker:6661ca724913d4f57166cda7",
+      "page": 162,
+      "leaf": 166,
+      "kind": "zahir_madhhab",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "حكاية حكم مذهبي في القتل غير المضمون؛ ليست وحدها تصريح اختيار شخصي."
+    },
+    {
+      "marker_id": "marker:94f471c2c7a652f143ec8c37",
+      "page": 164,
+      "leaf": 168,
+      "kind": "zahir_madhhab",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "تطبيق على مثال قتل بين الإخوة؛ لا مسألة سياقية، ولا يساوي حكاية المذهب اختيارًا شخصيًا."
+    },
+    {
+      "marker_id": "marker:c5ff6b702d1e0b68f3221998",
+      "page": 164,
+      "leaf": 168,
+      "kind": "zahir_madhhab",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "مثال مستقل لاحق في الصفحة نفسها؛ لا يسقط لأنه يكرر اللفظ ولا يدمج بالأول."
+    },
+    {
+      "marker_id": "marker:db91bdb4c3de12b542436497",
+      "page": 166,
+      "leaf": 170,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "تصحيح الرواية عن عمر؛ لا يكفي لإسناد اختيار المؤلف في كامل المسألة."
+    },
+    {
+      "marker_id": "marker:96b4f87bf62b1843c6df867f",
+      "page": 183,
+      "leaf": 187,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "تصحيح المنقول عن مالك؛ نسبة القول تحتاج فصلًا عن نسبة الاختيار."
+    },
+    {
+      "marker_id": "marker:51b1776017fbba24efe2b76e",
+      "page": 188,
+      "leaf": 192,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "تصحيح رفع خبر إلى النبي وإرجاعه إلى إياس؛ ليس ترجيحًا فقهيًا بمجرد الصيغة."
+    },
+    {
+      "marker_id": "marker:466abf9a3c1f0c096cf60a58",
+      "page": 194,
+      "leaf": 198,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "تصحيح المحكي عن داود؛ سؤال الحمل الواسع لا يعيّن مرجع الاختيار."
+    },
+    {
+      "marker_id": "marker:c8ab40264f88215bf6522bcc",
+      "page": 206,
+      "leaf": 210,
+      "kind": "awwal_asahh",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "توقيت قسمة مال المفقود بعد الحكم بموته؛ يحتاج صدر ص205 ولا مسألة سياقية في الجرد."
+    },
+    {
+      "marker_id": "marker:6e378048e75051873ec072fe",
+      "page": 209,
+      "leaf": 213,
+      "kind": "awla",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "ترد داخل اعتراض الوني المشروط؛ لا تنسب للمؤلف وحدها."
+    },
+    {
+      "marker_id": "marker:207dc9197bff523e100a0d3a",
+      "page": 209,
+      "leaf": 213,
+      "kind": "awwal_asahh",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "رد لاحق يؤيد الوقف مع إمكان الصلح؛ يلزم حفظ الفرق عن عبارة الوني السابقة وشروط المسألة."
+    },
+    {
+      "marker_id": "marker:c9b06d6936f53726226cac57",
+      "page": 211,
+      "leaf": 215,
+      "kind": "awwal_asahh",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "وقف السبع في مثال المفقود الذي يحجب ولا يرث؛ لا مسألة سياقية في الجرد."
+    },
+    {
+      "marker_id": "marker:02730d794383c368a731f6b6",
+      "page": 212,
+      "leaf": 216,
+      "kind": "sahih",
+      "status": "unreviewed",
+      "attribution": null,
+      "selected_qawl_id": null,
+      "assessment_basis": "store-only",
+      "research_note_ar": "ظاهرها تأييد إرث الأسير المعلوم الحياة؛ قيد العلم مهم، والقول الموافق R0 والمسألة held، والنكاح المجاور موضوع آخر."
+    }
+  ],
+  "preservation": {
+    "paths": [
+      "claims",
+      "factory/store",
+      "packs"
+    ],
+    "files": 567,
+    "canonical_sha256": "30bae97f901670559b236d4cb4df1cda0d1d69c38ea1feecd76bcea50e8a7dfc"
+  },
+  "decision_table_snapshots": [
+    {
+      "path": "claims/faraid/al_mughni.p6.jsonl",
+      "row": {
+        "entity": "DecisionTable",
+        "masala_id": "masala:faraid.b6.fard_al_ibnatain",
+        "source_scope": "other",
+        "rows": [
+          {
+            "when": {
+              "var": "var:faraid.b6.daughter_count",
+              "op": "eq",
+              "value": 2
+            },
+            "then": "THABIT",
+            "qawl_id": "qawl:faraid.b6.fard_al_ibnatain.other"
+          }
+        ],
+        "default": "UNKNOWN"
+      }
+    },
+    {
+      "path": "claims/faraid/al_mughni.p6.jsonl",
+      "row": {
+        "entity": "DecisionTable",
+        "masala_id": "masala:faraid.b6.fard_al_ibnatain",
+        "source_scope": "other.3",
+        "rows": [
+          {
+            "when": {
+              "var": "var:faraid.b6.daughter_count",
+              "op": "eq",
+              "value": 2
+            },
+            "then": "MUNTAFI",
+            "qawl_id": "qawl:faraid.b6.fard_al_ibnatain.other.3"
+          }
+        ],
+        "default": "UNKNOWN"
+      }
+    },
+    {
+      "path": "claims/faraid/bidayat_al_mujtahid.p283.jsonl",
+      "row": {
+        "entity": "DecisionTable",
+        "masala_id": "masala:faraid.b283.mirath_al_bintayn",
+        "source_scope": "other",
+        "rows": [
+          {
+            "when": {
+              "var": "var:faraid.b283.daughters_count",
+              "op": "eq",
+              "value": 2
+            },
+            "then": "THABIT",
+            "qawl_id": "qawl:faraid.b283.mirath_al_bintayn.other"
+          }
+        ],
+        "default": "UNKNOWN"
+      }
+    },
+    {
+      "path": "claims/faraid/bidayat_al_mujtahid.p283.jsonl",
+      "row": {
+        "entity": "DecisionTable",
+        "masala_id": "masala:faraid.b283.mirath_al_bintayn",
+        "source_scope": "other.3",
+        "rows": [
+          {
+            "when": {
+              "var": "var:faraid.b283.daughters_count",
+              "op": "eq",
+              "value": 2
+            },
+            "then": "MUNTAFI",
+            "qawl_id": "qawl:faraid.b283.mirath_al_bintayn.other.3"
+          }
+        ],
+        "default": "UNKNOWN"
+      }
+    }
+  ],
+  "excluded_same_phrase_example": {
+    "store_record_index": 96,
+    "page": 46,
+    "leaf": 50,
+    "origin": "other_work",
+    "text_sha256": "53a45baac468a3399b762687464c3c81248ce6b1c605774995e436efb64781df",
+    "visual_inspected": false,
+    "reason_ar": "العبارة نفسها في العمل الآخر؛ لا تستخدم دليلًا مستقلًا للمغني أو بديلًا عن موضع ص8."
+  }
+}
