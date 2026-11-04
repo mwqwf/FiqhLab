@@ -114,8 +114,10 @@ def verified_loci(c: Corpus, store: Path = STORE) -> dict[str, str | None]:
     cache: dict[str, list[dict]] = {}
     out = {}
     for loc in c.of("Locus"):
-        segs = cache.setdefault(loc["source_id"], load_store(loc["source_id"], store))
-        out[loc["id"]] = verify_locus(loc, segs)
+        source_id = loc["source_id"]
+        if source_id not in cache:
+            cache[source_id] = load_store(source_id, store)
+        out[loc["id"]] = verify_locus(loc, cache[source_id])
     return out
 
 
