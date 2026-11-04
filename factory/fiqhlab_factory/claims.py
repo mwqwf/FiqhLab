@@ -59,10 +59,13 @@ def key_of(type_: str, entity: dict) -> str:
 def load(directory: Path) -> Corpus:
     c = Corpus()
     for f in sorted(directory.rglob("*.jsonl")):
+        relative = None
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip():
                 continue
-            where = f"{f.relative_to(directory)}:{n}"
+            if relative is None:
+                relative = f.relative_to(directory)
+            where = f"{relative}:{n}"
             try:
                 raw = json.loads(line)
             except json.JSONDecodeError as e:
