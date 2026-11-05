@@ -34,7 +34,12 @@ object LearnerCodec {
             val s = raw as? Map<*, *> ?: bad("مهارة $skill ليست كائناً")
             val c = s["c"] as? List<*> ?: bad("بطاقة $skill مفقودة")
             if (c.size != 6) bad("بطاقة $skill ناقصة")
-            val errors = (s["e"] as? Map<*, *> ?: emptyMap<String, Any?>()).entries.associate { (ek, ev) ->
+            val errorMap = when (val rawErrors = s["e"]) {
+                null -> emptyMap<String, Any?>()
+                is Map<*, *> -> rawErrors
+                else -> bad("أنماط أخطاء $skill ليست كائناً")
+            }
+            val errors = errorMap.entries.associate { (ek, ev) ->
                 (ek as? String ?: bad("نمط خطأ غير نصّي")) to count(ev, "عدد الخطأ")
             }
             out[skill] = LearnerState(
