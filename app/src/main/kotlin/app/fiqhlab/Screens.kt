@@ -907,29 +907,43 @@ fun updateMessage(ctx: android.content.Context, outcome: String, reasonCode: Str
     return if (why == null) head else "$head — $why"
 }
 
+/** حد حقن داخلي لاختبار تحديث الإعدادات بلا شبكة، مع بقاء مسار الإنتاج نفسه. */
+internal val LocalPackUpdater = androidx.compose.runtime.staticCompositionLocalOf<
+    (android.content.Context, String) -> app.fiqhlab.engine.UpdateResult
+> { { ctx, id -> Updater.update(ctx, id) } }
+
 @Composable
 private fun AdvancedSettings(data: Loaded, ui: UiState) {
     val ctx = LocalContext.current
+    val updatePack = LocalPackUpdater.current
     var restore by remember { mutableStateOf("") }
     var restored by remember { mutableStateOf<Boolean?>(null) }
     Section(stringResource(R.string.updates))
-    var updating by remember { mutableStateOf(false) }
-    var updateMsg by remember { mutableStateOf<String?>(null) }
+    val selectedPack = ui.prefs.pack
+    val updates = remember(data, ui, ui.prefs, selectedPack) {
+        PackUpdateSession(data.manifest.id.split("+")) { ui.prefs.pack == selectedPack }
+    }
+    DisposableEffect(updates) { onDispose { updates.close() } }
     val scope = rememberCoroutineScope()
-    Button({
-        updating = true
-        scope.launch {
-            // الشبكة على خيطٍ خلفيّ، والحزمة الجديدة تظهر بعد إعادة التشغيل (M6.1)
-            // الحزمة المحمّلة لا `dev` الافتراضية: وإلا سأل الإصدارُ عن حزمةٍ لا يحملها
-            // D-177: البيانُ الجامع معرّفُه معرّفاتُ الحزم بـ«+»، والتحديثُ لكلّ حزمةٍ على حدة؛ وتُعرض
-            // حصيلةُ أوّل حزمةٍ لم تكن «لا تحديث» (تحديثٌ أو خطأ) وإلا «لا تحديث»
-            val rs = withContext(Dispatchers.IO) { data.manifest.id.split("+").map { Updater.update(ctx, it) } }
-            val r = rs.firstOrNull { it.outcome != app.fiqhlab.engine.UpdateResult.Outcome.UP_TO_DATE } ?: rs.first()
-            updateMsg = updateMessage(ctx, r.outcome.name.lowercase(), r.reasonCode)
-            updating = false
-        }
-    }, enabled = !updating) { Text(stringResource(R.string.check_updates)) }
-    updateMsg?.let { Text(it) }
+    // فصل هوية الزر يمنع إعادة توجيه إجراء قديم إلى جلسة محتوى جديدة.
+    key(updates) {
+        Button({
+            scope.launch {
+                // الشبكة على خيطٍ خلفيّ، والحزمة الجديدة تظهر بعد إعادة التشغيل (M6.1)
+                // الحزمة المحمّلة لا `dev` الافتراضية: وإلا سأل الإصدارُ عن حزمةٍ لا يحملها
+                // التعليق بين الحزم يسمح بإلغاء البقية عند مغادرة الإعدادات؛ ما بدأ تثبيته لا يُعكس.
+                updates.run { id -> withContext(Dispatchers.IO) { updatePack(ctx, id) } }
+            }
+        }, enabled = !updates.running) { Text(stringResource(R.string.check_updates)) }
+    }
+    updates.results.forEachIndexed { index, entry ->
+        val ref = "bab:${entry.packId}"
+        val name = data.texts.label(ref, ui.lang).takeIf { it.isNotBlank() && it != ref }
+            ?: digits(stringResource(R.string.update_pack_number, index + 1), ui.lang)
+        // تترجم النتيجة وقت العرض، حتى إذا تغيّرت اللغة أثناء التنزيل أو بعده.
+        Text(stringResource(R.string.update_pack_result, name,
+            updateMessage(ctx, entry.result.outcome.name.lowercase(), entry.result.reasonCode)))
+    }
     Section(stringResource(R.string.backup))
     Button({
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, ui.prefs.backup())

@@ -426,6 +426,8 @@
     <string name="updates">تحديث الحزم</string>
     <string name="check_updates">تحقّق من وجود تحديث</string>
     <string name="update_updated">حُدِّثت الحزمة — أعد فتح التطبيق</string>
+    <string name="update_pack_number">الحزمة %1$d</string>
+    <string name="update_pack_result">%1$s: %2$s</string>
     <string name="update_up_to_date">الحزمة أحدث نسخة</string>
     <string name="update_offline">تعذّر الاتصال، والتطبيق يعمل بلا إنترنت</string>
     <string name="update_rejected">رُفض التحديث</string>

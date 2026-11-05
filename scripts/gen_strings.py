@@ -424,6 +424,8 @@ S += FARAID + [
     ("updates", "تحديث الحزم", "Pack updates"),
     ("check_updates", "تحقّق من وجود تحديث", "Check for updates"),
     ("update_updated", "حُدِّثت الحزمة — أعد فتح التطبيق", "Pack updated — reopen the app"),
+    ("update_pack_number", "الحزمة %1$d", "Pack %1$d"),
+    ("update_pack_result", "%1$s: %2$s", "%1$s: %2$s"),
     ("update_up_to_date", "الحزمة أحدث نسخة", "The pack is up to date"),
     ("update_offline", "تعذّر الاتصال، والتطبيق يعمل بلا إنترنت", "No connection; the app works offline"),
     ("update_rejected", "رُفض التحديث", "Update rejected"),
