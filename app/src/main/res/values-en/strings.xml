@@ -466,12 +466,14 @@
     <string name="update_reason_manifest_fetch">The pack manifest could not be fetched</string>
     <string name="update_reason_manifest_unreadable">The pack manifest is unreadable</string>
     <string name="update_reason_identity">The offered pack is not the installed one</string>
+    <string name="update_reason_identity_expected">The offered pack is not the requested one</string>
     <string name="update_reason_engine_newer">This pack needs a newer version of the app</string>
     <string name="update_reason_no_chunks">The pack manifest has no content</string>
     <string name="update_reason_network_cut">The connection dropped during download</string>
     <string name="update_reason_chunk_hash">A downloaded part failed its checksum and was rejected</string>
     <string name="update_reason_storage">The pack could not be saved; the update did not complete</string>
     <string name="update_reason_graph_hash">The assembled content failed the manifest checksum and was rejected</string>
+    <string name="update_reason_graph_unreadable">The pack content could not be loaded and was rejected</string>
     <string name="browse_all_masail">All questions</string>
     <string name="browse_kutub">Books</string>
     <string name="browse_abwab">Chapters</string>

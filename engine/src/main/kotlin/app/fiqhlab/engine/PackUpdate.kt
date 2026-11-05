@@ -103,21 +103,26 @@ object PackUpdater {
     fun chunkName(c: PackChunk) = "chunks/${c.sha256}"
 
     /**
-     * يحدّث الحزمة `id` من المصدر إلى المخزن. لا يلمس المثبّت إلا بعد اكتمال التحقق:
-     * البصمات أولاً، ثم بصمة الرسم المركَّب، ثم يُكتب البيان — فانقطاعُ الشبكة في المنتصف لا يترك حزمةً نصفَ محدَّثة.
+     * يحدّث الحزمة من المصدر إلى المخزن. يربط `expectedPackId` البيان بالحزمة المطلوبة حتى في أول تثبيت.
+     * لا يلمس المثبّت إلا بعد التحقق من البصمات وقابلية تحميل الرسم المركَّب بمحمّل الحزم نفسه.
+     * هذا يمنع قبول رسم جديد غير مقروء، ولا يدّعي تدقيق محتواه أو إصلاح جيل معيب قُبل سابقاً.
      */
-    fun update(store: PackStore, fetcher: PackFetcher, base: String = ""): UpdateResult = try {
-        updateChecked(store, fetcher, base)
+    fun update(store: PackStore, fetcher: PackFetcher, base: String = "", expectedPackId: String? = null): UpdateResult = try {
+        updateChecked(store, fetcher, base, expectedPackId)
     } catch (_: Exception) {
         UpdateResult(UpdateResult.Outcome.REJECTED,
             reason = "تعذّر حفظ الحزمة؛ لم يُؤكّد التثبيت", reasonCode = "storage")
     }
 
-    private fun updateChecked(store: PackStore, fetcher: PackFetcher, base: String): UpdateResult {
+    private fun updateChecked(store: PackStore, fetcher: PackFetcher, base: String, expectedPackId: String?): UpdateResult {
         val remoteBytes = fetcher.get(base + MANIFEST)
             ?: return UpdateResult(UpdateResult.Outcome.OFFLINE, reason = "تعذّر جلب البيان", reasonCode = "manifest_fetch")
         val remote = runCatching { PackIndex.parse(remoteBytes.decodeToString()) }.getOrNull()
             ?: return UpdateResult(UpdateResult.Outcome.REJECTED, reason = "بيانٌ غير مقروء", reasonCode = "manifest_unreadable")
+        if (expectedPackId != null && remote.manifest.id != expectedPackId) {
+            return UpdateResult(UpdateResult.Outcome.REJECTED,
+                reason = "هويّة مختلفة: المطلوبة $expectedPackId والمعروضة ${remote.manifest.id}", reasonCode = "identity_expected")
+        }
         val installed = store.snapshot()
         val local = installed?.manifest?.let { runCatching { PackIndex.parse(it.decodeToString()) }.getOrNull() }
         // حزمةٌ أخرى تحت العنوان نفسه لا تُستبدل صامتةً: بصماتُها تتطابق لأنها بصماتُ الدخيلة
@@ -159,6 +164,14 @@ object PackUpdater {
         val graph = concat(parts)
         if (Sha256.hex(graph) != remote.manifest.sha256) {
             return UpdateResult(UpdateResult.Outcome.REJECTED, fetched, bytes, reused, reason = "الرسم المركَّب لا يطابق بصمة البيان", reasonCode = "graph_hash")
+        }
+        // القطعة قد تنقسم وسط سطر أو حرف؛ يُحلّل الرسم بعد جمع البايتات، مرة واحدة وقبل أي كتابة.
+        // هذه خطوة التحميل نفسها في PackLoader، بما فيها بناء فهارس الرسم وجداول القرار.
+        try {
+            Graph.fromJsonl(graph.decodeToString())
+        } catch (_: Exception) {
+            return UpdateResult(UpdateResult.Outcome.REJECTED, fetched, bytes, reused,
+                reason = "محتوى الحزمة غير قابل للتحميل", reasonCode = "graph_unreadable")
         }
         // لا يحتجز التنزيل قفل التثبيت. يُعاد فحص الإصدار بعد التنزيل، فقد يكون محدّث
         // آخر ثبّت إصداراً أحدث أثناء انتظار هذه المحاولة للشبكة.

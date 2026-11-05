@@ -50,9 +50,12 @@ object Updater {
     }
 
     /** يُنادى من خيطٍ خلفيّ. */
-    fun update(ctx: Context, packId: String = "dev"): UpdateResult =
+    fun update(ctx: Context, packId: String = "dev"): UpdateResult = update(ctx, packId, httpFetcher)
+
+    /** حدّ حقن داخلي لاختبار مسار التطبيق بلا شبكة، مع إبقاء الجالب العام كما هو. */
+    internal fun update(ctx: Context, packId: String, fetcher: PackFetcher): UpdateResult =
         // ⛔ بلا سبب نصّيّ: كل نصٍّ للمستخدم مفتاحُ مورد (INV-11)، والواجهة تعرض `update_offline`
         if (!configured) UpdateResult(UpdateResult.Outcome.OFFLINE)
         // أصولُ الإصدار مسطّحة بلا مجلّدات، فاسمُ الحزمة بادئةٌ لا مساراً: `faraid-manifest.json`
-        else PackUpdater.update(FileStore(ctx, packId), httpFetcher, "$BASE_URL$packId-")
+        else PackUpdater.update(FileStore(ctx, packId), fetcher, "$BASE_URL$packId-", expectedPackId = packId)
 }
