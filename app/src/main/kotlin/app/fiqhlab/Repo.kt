@@ -73,26 +73,41 @@ object Packs {
         // D-177: في الإصدار تُفتح **كلُّ** الحزم الحقيقيّة المضمّنة رسماً واحداً (الفرائض والطهارة والصلاة…)؛
         // وحزمةُ التطوير والمعاينات تُفتح وحدها كما كانت (مختارةً أو افتراضاً)
         val ids = if (chosen == PackChoice.DEV || chosen.endsWith("_preview")) listOf(chosen) else shipped(all)
-        val packs = ids.map { id ->
+        val bundledPacks = ids.map { id ->
             val manifest = ctx.assets.open("$id/manifest.json").use { it.readBytes().decodeToString() }
             val graph = ctx.assets.open("$id/graph.jsonl").use { it.readBytes() }
+            manifest to graph
+        }
+        var hasUpdate = false
+        val packs = ids.zip(bundledPacks).map { (id, bundledPack) ->
             // المحدَّثةُ من الشبكة تُقدَّم على المضمّنة لحزمتها إن كانت أحدث ومتحقَّقة (M6.1)، وفسادُها لا يُعطّل
-            val bundled = PackManifest.parse(manifest)
+            val bundled = PackManifest.parse(bundledPack.first)
             runCatching {
                 val store = Updater.FileStore(ctx, id)
                 val snapshot = store.snapshot() ?: return@runCatching null
                 val dm = snapshot.manifest.decodeToString()
                 val dg = snapshot.graph
                 PackLoader.load(dm, dg).takeIf { it.first.id == id && it.first.version > bundled.version }?.let { dm to dg }
-            }.getOrNull() ?: (manifest to graph)
+            }.getOrNull()?.also { hasUpdate = true } ?: bundledPack
         }
-        val (mm, gg) = PackLoader.loadAll(packs)
         // MH.5 (D-284): جدولُ «من الحديث إلى مسائله» المضمّنُ بجانب كلّ حزمة (مثلُ جسر الخلاف، أصلاً لا من الشبكة)؛
         // وحزمةٌ بلا جدولٍ لا شيء لها، ولا يُعرض من أعضائه إلا ما في الرسم المدمج
         val index = HadithIndex.parse(ids.mapNotNull { id ->
             runCatching { ctx.assets.open("$id/hadith_index.jsonl").use { it.readBytes().decodeToString() } }.getOrNull()
         })
-        return Loaded(mm, gg, index)
+        fun load(group: List<Pair<String, ByteArray>>): Loaded {
+            val (manifest, graph) = PackLoader.loadAll(group)
+            return Loaded(manifest, graph, index)
+        }
+        return try {
+            load(packs)
+        } catch (failure: Exception) {
+            if (!hasUpdate) throw failure
+            // التحقق الفردي لا يضمن نجاح الدمج ومرافق التطبيق. نرجع للمضمّن كله متحققاً؛
+            // قد يغيب تحديث سليم آخر مؤقتاً، لكنه يبقى على القرص. لا نصلح الجيل الفاسد
+            // ولا نكتب في المخزن أو التفضيلات، وفشل المضمّن نفسه يظل خطأً صريحاً.
+            load(bundledPacks)
+        }
     }
 }
 
