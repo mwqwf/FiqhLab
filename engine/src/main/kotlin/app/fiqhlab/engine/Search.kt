@@ -38,7 +38,7 @@ object Normalizer {
 
 /**
  * فهرس بحث في الذاكرة على النصوص والمصطلحات، يردّ إلى المعرّفات (ARCHITECTURE: البحث متعدد اللغات).
- * مطابقة بادئات لكل كلمات الاستعلام. يكفي حجم الحزم الأولى؛ وتُراجع الحاجة إلى FTS في M6.8.
+ * مطابقة بادئات لكل كلمات الاستعلام بفهرس كلمات مرتب وقوائم مواضع، بلا مسح نصوص الحزمة لكل ضغطة.
  *
  * **السوابق العربيّة (D-236):** كانت «كتاب» لا تجد «الكتاب» ولا «والكتاب»، و«سدس» لا تجد «السدس»، لأنّ
  * المطابقة بادئةُ الرمز كما كُتب. وقيس على نصوص الحزمتين المشحونتين (1014 نصّاً عربيّاً) بأكثر 300 كلمةٍ
@@ -47,10 +47,8 @@ object Normalizer {
  * بالصور الإضافيّة وحدها. ⛔ والاستعلامُ نفسُه لا يُجرَّد: من كتب «القاتل» يجد ما كان يجده بترتيبه.
  */
 class SearchIndex(graph: Graph) {
-    /** `tokens`: رموزُ النصّ كما كُتبت؛ و`extra`: صورُها بلا سوابق مما ليس فيها. */
-    private class Doc(val ref: String, val lang: String, val tokens: Set<String>) {
-        val extra: Set<String> = tokens.flatMapTo(HashSet()) { variants(it) } - tokens
-    }
+    /** تبقى الكلمات الأصلية للترتيب؛ صورها بلا سوابق تعيش في الفهرس وحده. */
+    private class Doc(val ref: String, val lang: String, val tokens: Set<String>)
 
     companion object {
         /** أداةُ التعريف بحروف العطف والجرّ قبلها، ثمّ الحرفُ الواحد — والأطولُ أوّلاً. */
@@ -76,19 +74,73 @@ class SearchIndex(graph: Graph) {
         }
     }
 
-    fun search(query: String, lang: String? = null): List<String> {
-        val q = Normalizer.tokens(query)
-        if (q.isEmpty()) return emptyList()
-        fun Set<String>.has(w: String) = any { it.startsWith(w) }
-        return docs.asSequence()
-            .filter { lang == null || it.lang == lang || it.lang == "*" }
-            .mapNotNull { d ->
-                if (!q.all { w -> d.tokens.has(w) || d.extra.has(w) }) return@mapNotNull null
-                d to q.all { w -> d.tokens.has(w) }
+    // نفهرس الكلمات الكاملة وصورها فقط، لا كل بادئاتها؛ يبقى الحجم تابعاً لمحتوى الحزمة.
+    private val postings: Map<String, IntArray> = buildMap {
+        val collected = HashMap<String, MutableList<Int>>()
+        docs.forEachIndexed { index, doc ->
+            val forms = doc.tokens + doc.tokens.flatMapTo(HashSet()) { variants(it) }
+            for (token in forms) collected.getOrPut(token) { ArrayList() }.add(index)
+        }
+        collected.forEach { (token, ids) -> put(token, ids.toIntArray()) }
+    }
+    private val vocabulary = postings.keys.sorted()
+
+    /** أول كلمة لا تسبق البادئة؛ تبقى كل الكلمات المطابقة متجاورة في المعجم. */
+    private fun matchingDocuments(prefix: String, lang: String?): Set<Int> {
+        var low = 0
+        var high = vocabulary.size
+        while (low < high) {
+            val mid = low + (high - low) / 2
+            if (vocabulary[mid] < prefix) low = mid + 1 else high = mid
+        }
+        // قد تحوي بادئة واحدة كلمات أكثر من الوثائق بكثير. نحدد نهاية نطاقها ببحث ثنائي أيضاً،
+        // ثم نختار المسح المباشر عندئذ، كيلا نمشي مئات الآلاف من قوائم المواضع في سؤال قصير.
+        val start = low
+        high = vocabulary.size
+        while (low < high) {
+            val mid = low + (high - low) / 2
+            if (vocabulary[mid].startsWith(prefix)) low = mid + 1 else high = mid
+        }
+        val end = low
+        if (end - start > docs.size) {
+            return docs.indices.filterTo(HashSet()) { id ->
+                val doc = docs[id]
+                (lang == null || doc.lang == lang || doc.lang == "*") &&
+                    (doc.tokens.any { it.startsWith(prefix) } || doc.tokens.any { token ->
+                        PROCLITICS.any { clitic ->
+                            token.startsWith(clitic) && token.length - clitic.length >= 3 &&
+                                token.startsWith(prefix, clitic.length)
+                        }
+                    })
             }
+        }
+        val matches = HashSet<Int>()
+        low = start
+        while (low < end) {
+            for (id in postings.getValue(vocabulary[low])) {
+                if (lang == null || docs[id].lang == lang || docs[id].lang == "*") matches.add(id)
+            }
+            low++
+        }
+        return matches
+    }
+
+    fun search(query: String, lang: String? = null): List<String> {
+        val q = Normalizer.tokens(query).distinct()
+        if (q.isEmpty()) return emptyList()
+        var candidates: Set<Int>? = null
+        // البادئات الأطول أولاً تقلل العمل غالباً؛ ترتيب النتائج مستقل عن ترتيب كلمات السؤال.
+        for (word in q.sortedByDescending { it.length }) {
+            val matches = matchingDocuments(word, lang)
+            candidates = candidates?.intersect(matches) ?: matches
+            if (candidates.isEmpty()) return emptyList()
+        }
+        fun Set<String>.has(w: String) = any { it.startsWith(w) }
+        return candidates.orEmpty().asSequence()
+            .map { id -> id to q.all { w -> docs[id].tokens.has(w) } }
             // ما طابق بالرمز نفسه أوّلاً (والترتيبُ ثابت، فهو ترتيبُه القديم)، والأقصرُ أخصّ
-            .sortedWith(compareBy({ !it.second }, { it.first.tokens.size }))
-            .map { it.first.ref }
+            .sortedWith(compareBy({ !it.second }, { docs[it.first].tokens.size }, { it.first }))
+            .map { docs[it.first].ref }
             .distinct()
             .toList()
     }
