@@ -2,6 +2,7 @@ package app.fiqhlab
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +24,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -147,22 +150,40 @@ class FaraidCalcState(madhhab: Madhhab? = null) {
 fun FaraidScreen(ui: UiState, initial: FaraidCalcState? = null, back: () -> Unit) {
     var drill by remember { mutableStateOf(false) }
     val state = remember { initial ?: FaraidCalcState(madhhabOf(ui)) }
-    Page(stringResource(R.string.faraid_title), back) { pad ->
+    var mounted by remember { mutableStateOf(true) }
+    val madhhab = ui.madhhab
+    val revision = ui.learnerRevision
+    val pack = ui.prefs.pack
+    val plan = ui.plan
+    val lens = ui.allowedLens
+    val session = remember(ui, ui.prefs, drill, madhhab, revision, pack, plan, lens) {
+        FaraidAnswerSession((System.nanoTime() % 100_000).toInt()) {
+            mounted && drill && ui.madhhab == madhhab && ui.learnerRevision == revision &&
+                ui.prefs.pack == pack && ui.plan == plan && ui.allowedLens == lens
+        }
+    }
+    DisposableEffect(session) { onDispose { session.close() } }
+    DisposableEffect(Unit) { onDispose { mounted = false } }
+    // الإغلاق فوري قبل إعادة التركيب، سواء بسهم الشاشة أو رجوع النظام.
+    val leave: () -> Unit = { if (mounted) { session.close(); mounted = false; back() } }
+    BackHandler { leave() }
+    Page(stringResource(R.string.faraid_title), leave) { pad ->
     Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(Spacing.l))
         // ⛔ لا يُرفع هذا الإنذار قبل اكتمال جسر الخلاف وقرار رفع العلم (§ي)
         NoticeBar(stringResource(R.string.faraid_dev_only), error = true)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            if (drill) OutlinedButton({ drill = false }) { Text(stringResource(R.string.faraid_calc)) }
+            if (drill) OutlinedButton({ session.close(); drill = false }) { Text(stringResource(R.string.faraid_calc)) }
             else Button({}) { Text(stringResource(R.string.faraid_calc)) }
             if (drill) Button({}) { Text(stringResource(R.string.faraid_drill)) }
-            else OutlinedButton({ drill = true }) { Text(stringResource(R.string.faraid_drill)) }
+            else OutlinedButton({ if (mounted) drill = true }) { Text(stringResource(R.string.faraid_drill)) }
         }
         if (drill) {
             Text(stringResource(R.string.faraid_madhhab_line, madhhabOf(ui)?.let { keyText("madhhab_${it.name.lowercase()}") }
                 ?: stringResource(R.string.no_madhhab)), style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.height(Spacing.s))
-            FaraidDrillPane(ui)
+            // هوية التركيب تمنع عقدة الزر المعاد استخدامها من توجيه فعل قديم إلى السؤال الجديد.
+            key(session, session.seed) { FaraidDrillPane(ui, session) }
         } else if (state.showReport) FaraidReportPane(ui, state) else FaraidInputPane(state)
         Spacer(Modifier.height(Spacing.xl))
     }
@@ -569,22 +590,22 @@ private fun CompareTable(rows: List<CompareRow>, causes: List<String>, notes: Li
 }
 
 @Composable
-private fun FaraidDrillPane(ui: UiState) {
+private fun FaraidDrillPane(ui: UiState, session: FaraidAnswerSession) {
     val madhhab = madhhabOf(ui)
-    var seed by remember { mutableStateOf((System.nanoTime() % 100_000).toInt()) }
+    val seed = session.seed
     // أضعف مهارات الباب أولاً («تمرّن على خطئك»)، وإلا مهارةٌ بحسب البذرة. والمجمّع مهاراتُ التركة
     // الواحدة ومعها مهاراتُ التقدير مجمّعاً منفصلاً (`FaraidDrill.pool`)
     val pool = FaraidDrill.pool(madhhab)
-    val skill = remember(seed, madhhab) {
+    val skill = remember(session, seed, madhhab) {
         val states = ui.prefs.learner()
         val weak = LearnerModel.weaknesses(states.values.filter { it.skill in pool }, 3).map { it.first }
         weak.firstOrNull { it in pool } ?: pool[Math.floorMod(seed, pool.size)]
     }
     // مسألة تقدير: ورثةٌ معلومون ومجهولٌ بجهته؛ وإلا تركةٌ واحدة بلا مجهول
-    val taqdir = remember(seed, madhhab) { if (FaraidDrill.isTaqdir(skill)) FaraidDrill.taqdirProblem(skill, seed, madhhab) else null }
-    val estate = remember(seed, madhhab) { if (FaraidDrill.isTaqdir(skill)) taqdir?.first else FaraidDrill.problem(skill, seed, madhhab) }
-    val given = remember(seed) { mutableStateMapOf<Heir, String>() }
-    var result by remember(seed) { mutableStateOf<List<String>?>(null) }
+    val taqdir = remember(session, seed, madhhab) { if (FaraidDrill.isTaqdir(skill)) FaraidDrill.taqdirProblem(skill, seed, madhhab) else null }
+    val estate = remember(session, seed, madhhab) { if (FaraidDrill.isTaqdir(skill)) taqdir?.first else FaraidDrill.problem(skill, seed, madhhab) }
+    val given = remember(session, seed) { mutableStateMapOf<Heir, String>() }
+    val result = session.result
     if (estate == null) {
         Text(stringResource(R.string.no_exercises))
         return
@@ -617,28 +638,30 @@ private fun FaraidDrillPane(ui: UiState) {
     val r = result
     if (r == null) {
         Button({
-            val answer = parsed.mapValues { it.value!! }
-            val errors: List<String>
-            val skills: Set<String>
-            if (majhul != null) {
-                errors = FaraidDiagnosis.diagnoseTaqdir(estate, majhul, madhhab, answer)
-                skills = FaraidSkills.ofTaqdir(Taqdir.solve(estate, majhul, madhhab))
-            } else {
-                errors = FaraidDiagnosis.diagnose(estate, madhhab, answer)
-                skills = FaraidSkills.of(Faraid.solve(estate, madhhab))
+            session.submit(seed) {
+                val answer = parsed.mapValues { it.value!! }
+                val errors: List<String>
+                val skills: Set<String>
+                if (majhul != null) {
+                    errors = FaraidDiagnosis.diagnoseTaqdir(estate, majhul, madhhab, answer)
+                    skills = FaraidSkills.ofTaqdir(Taqdir.solve(estate, majhul, madhhab))
+                } else {
+                    errors = FaraidDiagnosis.diagnose(estate, madhhab, answer)
+                    skills = FaraidSkills.of(Faraid.solve(estate, madhhab))
+                }
+                val grade = Grade(errors.isEmpty(), if (errors.isEmpty()) 1.0 else 0.0, errors)
+                val states = ui.prefs.learner()
+                for (s in skills) states[s] = LearnerModel.update(states[s] ?: LearnerState(s), grade, today())
+                ui.prefs.saveLearner(states)
+                ui.prefs.countExercise(today())
+                errors
             }
-            result = errors
-            val grade = Grade(errors.isEmpty(), if (errors.isEmpty()) 1.0 else 0.0, errors)
-            val states = ui.prefs.learner()
-            for (s in skills) states[s] = LearnerModel.update(states[s] ?: LearnerState(s), grade, today())
-            ui.prefs.saveLearner(states)
-            ui.prefs.countExercise(today())
         }, Modifier.fillMaxWidth(), enabled = parsed.values.all { it != null }) { Text(stringResource(R.string.check)) }
     } else {
         Text(stringResource(if (r.isEmpty()) R.string.correct else R.string.incorrect), style = MaterialTheme.typography.titleMedium)
         r.forEach { Text("• " + keyText(it.replace(':', '_'))) }
         if (r.isNotEmpty()) Steps(if (majhul != null) FaraidExplain.explainTaqdir(estate, majhul, madhhab)
             else FaraidExplain.explain(estate, madhhab), ui.lens)
-        Button({ seed++ }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.faraid_new_problem)) }
+        Button({ session.next(seed) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.faraid_new_problem)) }
     }
 }
