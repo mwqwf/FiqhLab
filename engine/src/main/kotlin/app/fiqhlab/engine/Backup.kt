@@ -13,7 +13,7 @@ object LearnerCodec {
     fun encode(m: Map<String, LearnerState>): String = Json.write(toJson(m))
 
     /** يرمي `IllegalArgumentException` عند أيّ خلل، فلا يُحفظ نصفُ حالة. */
-    fun decode(json: String): MutableMap<String, LearnerState> = fromJson(Json.parse(json))
+    fun decode(json: String): MutableMap<String, LearnerState> = fromJson(Json.parseExactNumbers(json))
 
     /** للقراءة عند الإقلاع: حالةٌ محفوظةٌ فاسدة لا تُسقط التطبيق، بل تُقرأ فارغة. */
     fun decodeOrEmpty(json: String?): MutableMap<String, LearnerState> =
@@ -61,8 +61,12 @@ object LearnerCodec {
     private fun whole(v: Any?, what: String): Long = when (v) {
         is Long -> v
         is Int -> v.toLong()
+        is Json.ExactDecimal -> v.longExactOrNull() ?: bad("$what ليس عدداً صحيحاً ضمن Long")
         // ‏`3.0` مقبولةٌ عدداً صحيحاً، و`3.5` لا: لا يُقرَّب يومُ استحقاقٍ بصمت
-        is Double -> v.takeIf { it.isFinite() && it == kotlin.math.floor(it) }?.toLong() ?: bad("$what ليس عدداً صحيحاً")
+        // الحد الأعلى مستبعد: تحويل Long.MAX_VALUE إلى Double يقرّبه إلى 2^63 خارج Long.
+        is Double -> v.takeIf {
+            it.isFinite() && it == kotlin.math.floor(it) && it >= Long.MIN_VALUE.toDouble() && it < Long.MAX_VALUE.toDouble()
+        }?.toLong() ?: bad("$what ليس عدداً صحيحاً ضمن Long")
         else -> bad("$what ليس عدداً صحيحاً")
     }
 
@@ -92,7 +96,7 @@ object Backup {
      * تترك الواجهة بلا نصوص — فلا يُقبل من النسخة إلا ما يعرفه التطبيق.
      */
     fun parse(json: String, langs: Set<String>, madhhabs: Set<String>): Snapshot? = runCatching {
-        val m = Json.parse(json.trim()) as? Map<*, *> ?: return null
+        val m = Json.parseExactNumbers(json.trim()) as? Map<*, *> ?: return null
         if (m["v"] != VERSION) return null
         val lang = m["lang"] as? String ?: return null
         val lens = m["lens"] as? String ?: return null

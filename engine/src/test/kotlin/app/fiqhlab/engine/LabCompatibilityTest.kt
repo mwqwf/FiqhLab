@@ -12,8 +12,8 @@ class LabCompatibilityTest {
         {"entity":"Variable","id":"var:a","type":"bool","role":"shart","trust":"R2"}
         {"entity":"Variable","id":"var:noise","type":"bool","role":"shart"}
         {"entity":"Masala","id":"masala:safe","bab_id":"bab:safe","variables":["var:a"]}
-        {"entity":"Qawl","id":"q:safe","masala_id":"masala:safe","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"WAJIB"}}
-        {"entity":"Qawl","id":"q:other","masala_id":"masala:safe","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"JAIZ"}}
+        {"entity":"Qawl","id":"q:safe","masala_id":"masala:safe","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"WAJIB","conditions":{"var":"var:a","op":"eq","value":true}}}
+        {"entity":"Qawl","id":"q:other","masala_id":"masala:safe","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"JAIZ","conditions":{"var":"var:a","op":"eq","value":false}}}
         {"entity":"DecisionTable","masala_id":"masala:safe","source_scope":"hanafi","rows":[{"when":{"var":"var:a","op":"eq","value":true},"then":"WAJIB","qawl_id":"q:safe"}${if (complete) ",{\"when\":{\"var\":\"var:a\",\"op\":\"eq\",\"value\":false},\"then\":\"JAIZ\",\"qawl_id\":\"q:other\"}" else ""}],"default":"UNKNOWN"}
     """.trimIndent()
     private fun graphText(tags: String = "[]", status: String = "active") = """
@@ -50,7 +50,7 @@ class LabCompatibilityTest {
         val complete = graphText().replace(
             "\"qawl_id\":\"q:1\"}],\"default\":\"UNKNOWN\"",
             "\"qawl_id\":\"q:1\"},{\"when\":{\"var\":\"var:present\",\"op\":\"eq\",\"value\":false},\"then\":\"JAIZ\",\"qawl_id\":\"q:absent\"}],\"default\":\"UNKNOWN\""
-        ) + "\n" + """{"entity":"Qawl","id":"q:absent","masala_id":"$m","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"JAIZ"}}"""
+        ) + "\n" + """{"entity":"Qawl","id":"q:absent","masala_id":"$m","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"JAIZ","conditions":{"var":"var:present","op":"eq","value":false}}}"""
         val g = Graph.fromJsonl(complete)
         val ex = ExerciseGen(g, ev, 0).facts(m, "hanafi")!!
         assertFalse("var:answer" in ex.facts)
@@ -362,8 +362,8 @@ class LabCompatibilityTest {
                 {"entity":"Variable","id":"var:a","type":"bool"}
                 {"entity":"Variable","id":"var:r","type":"$type","values":["on","off"]}
                 {"entity":"Masala","id":"masala:t","bab_id":"bab:t","variables":["var:a","var:r"]}
-                {"entity":"Qawl","id":"q:a","masala_id":"masala:t","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"WAJIB"}}
-                {"entity":"Qawl","id":"q:b","masala_id":"masala:t","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"JAIZ"}}
+                {"entity":"Qawl","id":"q:a","masala_id":"masala:t","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"WAJIB","conditions":{"all":[{"var":"var:a","op":"eq","value":true},{"var":"var:r",$condition}]}}}
+                {"entity":"Qawl","id":"q:b","masala_id":"masala:t","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"JAIZ","conditions":{"not":{"all":[{"var":"var:a","op":"eq","value":true},{"var":"var:r",$condition}]}}}}
                 {"entity":"DecisionTable","masala_id":"masala:t","source_scope":"hanafi","rows":[{"when":{"all":[{"var":"var:a","op":"eq","value":true},{"var":"var:r",$condition}]},"then":"WAJIB","qawl_id":"q:a"},{"when":{"const":true},"then":"JAIZ","qawl_id":"q:b"}],"default":"UNKNOWN"}
             """.trimIndent()
             val g = Graph.fromJsonl(text)

@@ -39,8 +39,8 @@ class PracticeLinkUiTest {
         {"entity":"Bab","id":"bab:test"}
         {"entity":"Variable","id":"var:a","type":"bool","role":"shart","trust":"R2"}
         {"entity":"Masala","id":"masala:safe","bab_id":"bab:test","variables":["var:a"]}
-        {"entity":"Qawl","id":"q:yes","masala_id":"masala:safe","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"WAJIB"}}
-        {"entity":"Qawl","id":"q:no","masala_id":"masala:safe","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"JAIZ"}}
+        {"entity":"Qawl","id":"q:yes","masala_id":"masala:safe","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"WAJIB","conditions":{"var":"var:a","op":"eq","value":true}}}
+        {"entity":"Qawl","id":"q:no","masala_id":"masala:safe","madhhab":"hanafi","trust":"R2","ruling":{"hukm":"JAIZ","conditions":{"var":"var:a","op":"eq","value":false}}}
         {"entity":"DecisionTable","masala_id":"masala:safe","source_scope":"hanafi","rows":[{"when":{"var":"var:a","op":"eq","value":true},"then":"WAJIB","qawl_id":"q:yes"},{"when":{"var":"var:a","op":"eq","value":false},"then":"JAIZ","qawl_id":"q:no"}],"default":"UNKNOWN"}
     """.trimIndent()
     private fun fixture() = Loaded(PackManifest("test", 1, 1, true, ""), Graph.fromJsonl(graphText))

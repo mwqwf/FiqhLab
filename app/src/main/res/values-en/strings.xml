@@ -465,6 +465,7 @@
     <string name="update_reason_no_chunks">The pack manifest has no content</string>
     <string name="update_reason_network_cut">The connection dropped during download</string>
     <string name="update_reason_chunk_hash">A downloaded part failed its checksum and was rejected</string>
+    <string name="update_reason_storage">The pack could not be saved; the update did not complete</string>
     <string name="update_reason_graph_hash">The assembled content failed the manifest checksum and was rejected</string>
     <string name="browse_all_masail">All questions</string>
     <string name="browse_kutub">Books</string>

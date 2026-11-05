@@ -80,9 +80,10 @@ object Packs {
             val bundled = PackManifest.parse(manifest)
             runCatching {
                 val store = Updater.FileStore(ctx, id)
-                val dm = store.read("manifest.json")?.decodeToString() ?: return@runCatching null
-                val dg = store.read("graph.jsonl") ?: return@runCatching null
-                PackLoader.load(dm, dg).takeIf { it.first.version > bundled.version }?.let { dm to dg }
+                val snapshot = store.snapshot() ?: return@runCatching null
+                val dm = snapshot.manifest.decodeToString()
+                val dg = snapshot.graph
+                PackLoader.load(dm, dg).takeIf { it.first.id == id && it.first.version > bundled.version }?.let { dm to dg }
             }.getOrNull() ?: (manifest to graph)
         }
         val (mm, gg) = PackLoader.loadAll(packs)

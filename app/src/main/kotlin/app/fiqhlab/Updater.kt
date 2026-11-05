@@ -27,19 +27,8 @@ object Updater {
 
     val configured get() = BASE_URL.isNotBlank()
 
-    class FileStore(ctx: Context, packId: String) : PackStore {
-        private val dir = File(ctx.filesDir, "packs/$packId")
-        override fun read(name: String): ByteArray? = File(dir, name).takeIf { it.isFile }?.readBytes()
-        override fun write(name: String, bytes: ByteArray) {
-            val f = File(dir, name)
-            f.parentFile?.mkdirs()
-            val tmp = File(f.parentFile, f.name + ".part")   // كتابةٌ ذرّية: لا ملفٌ نصفُ مكتوب إن انقطع
-            tmp.writeBytes(bytes)
-            if (f.exists()) f.delete()
-            tmp.renameTo(f)
-        }
-        override fun delete(name: String) { File(dir, name).delete() }
-    }
+    class FileStore(ctx: Context, packId: String) : PackStore by
+        DiskPackStore(File(ctx.filesDir, "packs/$packId"))
 
     /** الجالب: `null` عند أي تعذّر (شبكةً أو رمز حالة) — فيُعامَل انقطاعاً لا فساداً. */
     val httpFetcher = PackFetcher { path ->

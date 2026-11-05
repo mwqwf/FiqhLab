@@ -40,16 +40,27 @@ object Fsrs {
         else -> 1
     }
 
-    fun retrievability(elapsedDays: Double, s: Double) = (1 + FACTOR * elapsedDays / s).pow(DECAY)
+    fun retrievability(elapsedDays: Double, s: Double): Double = when {
+        elapsedDays <= 0.0 -> 1.0
+        s <= 0.0 -> 0.0
+        else -> (1 + FACTOR * elapsedDays / s).pow(DECAY)
+    }
+
+    /** فرق الأيام بلا فيض Long، مع حفظ دقة اليوم الواحد قرب حدّيه. */
+    internal fun elapsedDays(today: Long, last: Long): Double = when {
+        today <= last -> 0.0
+        last < 0 && today > Long.MAX_VALUE + last -> today.toDouble() - last.toDouble()
+        else -> (today - last).toDouble()
+    }
 
     /** صعوبة البداية في FSRS-4.5 أُسّية لا خطّية (وكانت صيغة 4.0 مع أوزان 4.5 فتنتفخ الصعوبة). */
     private fun d0(r: Int) = (w[4] - exp(w[5] * (r - 1)) + 1).coerceIn(1.0, 10.0)
 
     fun review(c: Card, r: Int, today: Long): Card {
-        val (s, d) = if (c.reps == 0) {
+        val (s, d) = if (c.reps == 0 || c.stability <= 0.0) {
             w[r - 1] to d0(r)
         } else {
-            val elapsed = (today - (c.lastReview ?: today)).coerceAtLeast(0).toDouble()
+            val elapsed = elapsedDays(today, c.lastReview ?: today)
             val ret = retrievability(elapsed, c.stability)
             // تخميدةٌ خطّية ثم ارتدادٌ إلى الوسط مستهدِفاً D0(4)، كما في 4.5
             val damped = c.difficulty - w[6] * (r - 3) * (10 - c.difficulty) / 9
@@ -65,7 +76,9 @@ object Fsrs {
         }
         // الاحتفاظ المستهدف 0.9 يجعل الفاصل = الثبات
         val interval = if (r == 1) 1L else maxOf(1L, kotlin.math.round(s).toLong())
-        return Card(s, d, today + interval, today, c.reps + 1, c.lapses + if (r == 1 && c.reps > 0) 1 else 0)
+        val due = if (today > Long.MAX_VALUE - interval) Long.MAX_VALUE else today + interval
+        return Card(s, d, due, today, c.reps.incrementCount(),
+            if (r == 1 && c.reps > 0) c.lapses.incrementCount() else c.lapses)
     }
 }
 
@@ -76,12 +89,12 @@ object LearnerModel {
     fun update(st: LearnerState, grade: Grade, today: Long): LearnerState {
         val outcome = if (grade.correct) 1.0 else grade.score
         val errs = st.errors.toMutableMap()
-        grade.errors.forEach { errs[it] = (errs[it] ?: 0) + 1 }
+        grade.errors.forEach { errs[it] = (errs[it] ?: 0).incrementCount() }
         return st.copy(
             mastery = st.mastery + RATE * (outcome - st.mastery),
             card = Fsrs.review(st.card, Fsrs.rating(grade), today),
             errors = errs,
-            attempts = st.attempts + 1,
+            attempts = st.attempts.incrementCount(),
         )
     }
 
@@ -94,3 +107,6 @@ object LearnerModel {
         states.flatMap { s -> s.errors.map { (e, n) -> Triple(s.skill, e, n) } }
             .sortedByDescending { it.third }.take(top).map { it.first to it.second }
 }
+
+/** العدّاد الممتلئ يبقى ممتلئاً؛ التفافه إلى السالب يفسد النسخة الاحتياطية التالية. */
+private fun Int.incrementCount(): Int = if (this == Int.MAX_VALUE) this else this + 1

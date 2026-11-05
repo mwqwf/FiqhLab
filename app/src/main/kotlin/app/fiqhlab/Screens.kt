@@ -44,6 +44,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -464,15 +467,28 @@ private fun ResultRow(data: Loaded, ui: UiState, ref: String, go: (Screen) -> Un
 
 // ── صفحة المسألة بالعدسات، و«أرني أعمق»، والروابط إلى المختبر، وبلاغ الخطأ ──
 @Composable
-fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, back: () -> Unit) {
+fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, back: () -> Unit,
+    reportDraft: ReportDraftState = rememberReportDraft(data, ui.prefs),
+    isCurrent: () -> Boolean = { true },
+) {
+    var active by remember(data, ui, id, reportDraft) { mutableStateOf(true) }
+    DisposableEffect(data, ui, id, reportDraft) { onDispose { active = false } }
+    fun currentPage() = active && isCurrent() && reportDraft.owns(data, ui.prefs)
+    val leave: (Screen) -> Unit = { next ->
+        if (currentPage()) { active = false; reportDraft.clear(); go(next) }
+    }
+    val leaveBack: () -> Unit = {
+        if (currentPage()) { active = false; reportDraft.clear(); back() }
+    }
     val m = data.graph.require(id)
     val t = data.texts
     var depth by remember(id, ui.plan) { mutableStateOf(Capabilities.LENSES.indexOf(ui.allowedLens).coerceAtLeast(0)) }
-    var report by remember { mutableStateOf(false) }
+    var practiceGeneration by remember(data, ui, id) { mutableStateOf(0) }
+    val draft = reportDraft.current()?.takeIf { it.ref == id }
     val lens = Capabilities.LENSES[depth]
     val qawls = data.graph.qawlsOf(id)
     val plan = ui.plan
-    Page(t.label(id, ui.lang, lens), back) { pad ->
+    Page(t.label(id, ui.lang, lens), leaveBack) { pad ->
     Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(rememberScrollState())) {
         // اسمُ المسألة كاملاً في رأس المحتوى (الشريطُ يقصّه في سطر)، ثم السؤالُ بلون الهويّة
         Text(t.label(id, ui.lang, lens), Modifier.padding(top = Spacing.l).semantics { heading() },
@@ -594,12 +610,12 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                                 Text(stringResource(R.string.dalil_other_masail, digits(others.size.toString(), ui.lang)) +
                                     (if (indexOk) "" else " — " + stringResource(R.string.pro_only)),
                                     Modifier.fillMaxWidth().clickable(role = Role.Button) {
-                                        if (indexOk) openOthers = !openOthers else go(Screen.Pro)
+                                        if (indexOk) openOthers = !openOthers else leave(Screen.Pro)
                                     }.padding(vertical = Spacing.m),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                                 if (openOthers && indexOk) others.forEach { o ->
                                     Text(t.label(o, ui.lang),
-                                        Modifier.fillMaxWidth().clickable(role = Role.Button) { go(Screen.Masala(o)) }
+                                        Modifier.fillMaxWidth().clickable(role = Role.Button) { leave(Screen.Masala(o)) }
                                             .padding(start = Spacing.m, top = Spacing.m, bottom = Spacing.m),
                                         style = MaterialTheme.typography.bodyMedium)
                                 }
@@ -660,7 +676,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                         style = MaterialTheme.typography.bodySmall)
                     peers.forEach { p ->
                         Text(t.label(p, ui.lang),
-                            Modifier.fillMaxWidth().clickable(role = Role.Button) { go(Screen.Masala(p)) }.padding(vertical = Spacing.m))
+                            Modifier.fillMaxWidth().clickable(role = Role.Button) { leave(Screen.Masala(p)) }.padding(vertical = Spacing.m))
                     }
                 }
             }
@@ -674,7 +690,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
                     val to = e.str("to")
                     Text("${t.label(to, ui.lang)} — ${codeText("similar_why", e.str("why"))}",
                         // هدفُ لمسٍ ≥ 48dp (سطرٌ 24 + حشوتان 12) ودورُ زرٍّ لقارئ الشاشة (تدقيق Play 2026-09-30)
-                        Modifier.fillMaxWidth().clickable(role = Role.Button) { go(Screen.Masala(to)) }.padding(vertical = Spacing.m))
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { leave(Screen.Masala(to)) }.padding(vertical = Spacing.m))
                 }
             }
         }
@@ -719,13 +735,23 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
             }
         }
         // المسألة الموسومة لا تتدرّب؛ والبقية تُحضّر عبر حارس المختبر قبل الانتقال.
-        if (!unformulated) PracticeLink(data, ui, id, go)
-        TextButton({ report = true }) { Text(stringResource(R.string.report_error)) }
+        val generation = practiceGeneration
+        if (!unformulated && draft == null) key(generation) {
+            PracticeLink(data, ui, id, leave, isAvailable = {
+                currentPage() && practiceGeneration == generation && reportDraft.current() == null
+            })
+        }
+        TextButton({
+            if (currentPage()) {
+                practiceGeneration++ // يبطل النتيجة القديمة فور النقرة، قبل إطار التخلص من المحول.
+                reportDraft.open(id)
+            }
+        }, Modifier.testTag("report_open")) { Text(stringResource(R.string.report_error)) }
         Text(stringResource(R.string.not_fatwa), style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(Spacing.xl))
     }
     }
-    if (report) ReportDialog(ui, id) { report = false }
+    if (draft != null) ReportDialog(reportDraft, draft, ::currentPage)
 }
 
 /**
@@ -747,14 +773,15 @@ fun locusLine(data: Loaded, lang: String, l: Entity): String {
 }
 
 @Composable
-fun ReportDialog(ui: UiState, ref: String, close: () -> Unit) {
-    var note by remember { mutableStateOf("") }
+internal fun ReportDialog(state: ReportDraftState, draft: ReportDraftState.Draft, isCurrent: () -> Boolean) {
+    val close = { state.dismiss(draft.token) }
     AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.report_error)) },
-        text = { OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.report_hint)) }) },
+        text = { OutlinedTextField(draft.note, { if (isCurrent()) state.edit(draft.token, it) },
+            modifier = Modifier.testTag("report_note"), label = { Text(stringResource(R.string.report_hint)) }) },
         confirmButton = {
-            Button({ ui.prefs.addReport(ref, note); close() }) { Text(stringResource(R.string.save)) }
+            Button({ if (isCurrent()) state.submit(draft.token) else state.dismiss(draft.token) }, Modifier.testTag("report_save")) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(close) { Text(stringResource(R.string.cancel)) } })
+        dismissButton = { TextButton(close, Modifier.testTag("report_cancel")) { Text(stringResource(R.string.cancel)) } })
 }
 
 /**

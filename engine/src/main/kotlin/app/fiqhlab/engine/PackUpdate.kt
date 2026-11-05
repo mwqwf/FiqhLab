@@ -21,6 +21,44 @@ interface PackStore {
     fun read(name: String): ByteArray?
     fun write(name: String, bytes: ByteArray)
     fun delete(name: String)
+
+    /** زوج كامل من جيل مثبت واحد. المخزن الدائم يوفّر قراءته وتثبيته ذرّياً. */
+    fun snapshot(): PackSnapshot? {
+        val manifest = read(PackUpdater.MANIFEST) ?: return null
+        val graph = read(PackUpdater.GRAPH) ?: return null
+        return PackSnapshot(manifest.copyOf(), graph.copyOf())
+    }
+
+    /** يفصل فحص الإصدار الأخير والتثبيت عن أي كتابة منافسة. المخازن المشتركة تشترك في هذا القفل. */
+    fun <T> withLock(action: () -> T): T = action()
+
+    /**
+     * تنفيذ افتراضي للمخازن البسيطة في الذاكرة. المخزن الدائم يستبدله بتبديل جيل ذرّي
+     * يحتفظ بالجيل السابق حتى إن انقطع التثبيت.
+     */
+    fun commit(snapshot: PackSnapshot) {
+        val previous = this.snapshot()
+        try {
+            write(PackUpdater.GRAPH, snapshot.graph)
+            write(PackUpdater.MANIFEST, snapshot.manifest)
+            check(snapshot.sameAs(this.snapshot())) { "Pack write was not persisted" }
+        } catch (failure: Exception) {
+            if (previous != null) {
+                write(PackUpdater.GRAPH, previous.graph)
+                write(PackUpdater.MANIFEST, previous.manifest)
+            } else {
+                delete(PackUpdater.GRAPH)
+                delete(PackUpdater.MANIFEST)
+            }
+            throw failure
+        }
+    }
+}
+
+/** بايتات مستقلة: يحمّل المستدعي البيان والرسم من الجيل نفسه. */
+data class PackSnapshot(val manifest: ByteArray, val graph: ByteArray) {
+    fun sameAs(other: PackSnapshot?): Boolean = other != null &&
+        manifest.contentEquals(other.manifest) && graph.contentEquals(other.graph)
 }
 
 /** قطعة من الرسم: اسم ملفها وبصمتها. */
@@ -68,12 +106,20 @@ object PackUpdater {
      * يحدّث الحزمة `id` من المصدر إلى المخزن. لا يلمس المثبّت إلا بعد اكتمال التحقق:
      * البصمات أولاً، ثم بصمة الرسم المركَّب، ثم يُكتب البيان — فانقطاعُ الشبكة في المنتصف لا يترك حزمةً نصفَ محدَّثة.
      */
-    fun update(store: PackStore, fetcher: PackFetcher, base: String = ""): UpdateResult {
+    fun update(store: PackStore, fetcher: PackFetcher, base: String = ""): UpdateResult = try {
+        updateChecked(store, fetcher, base)
+    } catch (_: Exception) {
+        UpdateResult(UpdateResult.Outcome.REJECTED,
+            reason = "تعذّر حفظ الحزمة؛ لم يُؤكّد التثبيت", reasonCode = "storage")
+    }
+
+    private fun updateChecked(store: PackStore, fetcher: PackFetcher, base: String): UpdateResult {
         val remoteBytes = fetcher.get(base + MANIFEST)
             ?: return UpdateResult(UpdateResult.Outcome.OFFLINE, reason = "تعذّر جلب البيان", reasonCode = "manifest_fetch")
         val remote = runCatching { PackIndex.parse(remoteBytes.decodeToString()) }.getOrNull()
             ?: return UpdateResult(UpdateResult.Outcome.REJECTED, reason = "بيانٌ غير مقروء", reasonCode = "manifest_unreadable")
-        val local = store.read(MANIFEST)?.let { runCatching { PackIndex.parse(it.decodeToString()) }.getOrNull() }
+        val installed = store.snapshot()
+        val local = installed?.manifest?.let { runCatching { PackIndex.parse(it.decodeToString()) }.getOrNull() }
         // حزمةٌ أخرى تحت العنوان نفسه لا تُستبدل صامتةً: بصماتُها تتطابق لأنها بصماتُ الدخيلة
         if (local != null && local.manifest.id != remote.manifest.id) {
             return UpdateResult(UpdateResult.Outcome.REJECTED,
@@ -81,7 +127,7 @@ object PackUpdater {
         }
         // «أحدث» لا تعني «سليمة»: رسمٌ مثبَّتٌ فاسدٌ يبقى أبداً لولا إعادة التركيب من القطع المحليّة
         val installedOk = local != null &&
-            store.read(GRAPH)?.let { Sha256.hex(it) == local.manifest.sha256 } == true
+            installed?.graph?.let { Sha256.hex(it) == local.manifest.sha256 } == true
         if (local != null && installedOk && local.manifest.version >= remote.manifest.version) {
             return UpdateResult(UpdateResult.Outcome.UP_TO_DATE, version = local.manifest.version)
         }
@@ -114,13 +160,34 @@ object PackUpdater {
         if (Sha256.hex(graph) != remote.manifest.sha256) {
             return UpdateResult(UpdateResult.Outcome.REJECTED, fetched, bytes, reused, reason = "الرسم المركَّب لا يطابق بصمة البيان", reasonCode = "graph_hash")
         }
-        // التثبيت: القطع أولاً، ثم الرسم، ثم البيان آخراً (فهو شاهد التمام)
-        for ((i, c) in remote.chunks.withIndex()) store.write(chunkName(c), parts[i])
-        store.write(GRAPH, graph)
-        store.write(MANIFEST, remoteBytes)
-        local?.chunks?.filter { old -> remote.chunks.none { it.sha256 == old.sha256 } }
-            ?.forEach { store.delete(chunkName(it)) }       // لا تتراكم القطع القديمة على جهازه
-        return UpdateResult(UpdateResult.Outcome.UPDATED, fetched, bytes, reused, remote.manifest.version)
+        // لا يحتجز التنزيل قفل التثبيت. يُعاد فحص الإصدار بعد التنزيل، فقد يكون محدّث
+        // آخر ثبّت إصداراً أحدث أثناء انتظار هذه المحاولة للشبكة.
+        return store.withLock {
+            val current = store.snapshot()
+            val now = current?.manifest?.let { runCatching { PackIndex.parse(it.decodeToString()) }.getOrNull() }
+            if (now != null && now.manifest.id != remote.manifest.id) {
+                return@withLock UpdateResult(UpdateResult.Outcome.REJECTED, fetched, bytes, reused,
+                    reason = "هويّة الحزمة تغيّرت أثناء التنزيل", reasonCode = "identity")
+            }
+            if (now != null && current?.graph?.let { Sha256.hex(it) == now.manifest.sha256 } == true &&
+                now.manifest.version >= remote.manifest.version) {
+                return@withLock UpdateResult(UpdateResult.Outcome.UP_TO_DATE, fetched, bytes, reused,
+                    version = now.manifest.version)
+            }
+            for ((i, c) in remote.chunks.withIndex()) {
+                val name = chunkName(c)
+                store.write(name, parts[i])
+                check(store.read(name)?.contentEquals(parts[i]) == true) { "Chunk write was not persisted" }
+            }
+            val next = PackSnapshot(remoteBytes, graph)
+            store.commit(next)
+            check(next.sameAs(store.snapshot())) { "Pack commit was not persisted" }
+            // تنظيف القطع ليس التثبيت نفسه: فشله لا ينقض نجاح الجيل المثبّت، ولا يحذف
+            // البيان والرسم السابقين المحفوظين للاسترداد.
+            now?.chunks?.filter { old -> remote.chunks.none { it.sha256 == old.sha256 } }
+                ?.forEach { runCatching { store.delete(chunkName(it)) } }
+            UpdateResult(UpdateResult.Outcome.UPDATED, fetched, bytes, reused, remote.manifest.version)
+        }
     }
 
     private fun concat(parts: List<ByteArray>): ByteArray {

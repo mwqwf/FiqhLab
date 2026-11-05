@@ -122,6 +122,7 @@ class ExerciseVerifier(private val g: Graph, private val ev: Evaluators, private
                 if (!ex.facts.keys.containsAll(ExerciseGen.factVariables(g, m))) out += HIDDEN_FACT
                 val v = ev.evaluate(g, m, ex.scope!!, ex.facts)
                 if (!v.known) out += UNKNOWN_VERDICT else if (refs != setOf(v.hukm)) out += KEY_MISMATCH
+                verifyVerdict(v, m, ex.scope, ex.facts, out)
             }
             Kind.WHAT_IF -> {
                 val m = ex.masalaId!!
@@ -133,6 +134,8 @@ class ExerciseVerifier(private val g: Graph, private val ev: Evaluators, private
                 if (to !in WhatIf.alternatives(g.require(variable), ex.facts[variable])) out += KEY_MISMATCH
                 val before = ev.evaluate(g, m, ex.scope!!, ex.facts)
                 val after = ev.evaluate(g, m, ex.scope, ex.facts + (variable to to))
+                verifyVerdict(before, m, ex.scope, ex.facts, out)
+                verifyVerdict(after, m, ex.scope, ex.facts + (variable to to), out)
                 when {
                     !before.known || !after.known -> out += UNKNOWN_VERDICT
                     before.hukm == after.hukm -> out += NO_FLIP
@@ -148,9 +151,12 @@ class ExerciseVerifier(private val g: Graph, private val ev: Evaluators, private
                 val own = ExerciseGen.factVariables(g, m).toSet()
                 val ownFacts = ex.facts.filterKeys { it in own }
                 if (ownFacts.keys != own) out += HIDDEN_FACT
-                if (!ev.evaluate(g, m, ex.scope!!, ownFacts).known) out += UNKNOWN_VERDICT
+                val before = ev.evaluate(g, m, ex.scope!!, ownFacts)
+                if (!before.known) out += UNKNOWN_VERDICT
+                verifyVerdict(before, m, ex.scope, ownFacts, out)
                 // المقحَمةُ من مسائل أخرى لا أثر لها بتعريفها: لو أثّرت لكان السؤال ملتبساً
                 val changes = WhatIf.changes(g, ev, m, ex.scope, ownFacts)
+                changes.forEach { verifyVerdict(it.after, m, ex.scope, ownFacts + (it.variable to it.to), out) }
                 // جواب متعدد كامل يحتاج إثبات التأثير وعدم التأثير؛ المجهول لا يثبت أياً منهما.
                 if (changes.any { !it.after.known }) out += UNKNOWN_VERDICT
                 val decisive = changes.filter { it.before.known && it.after.known && it.flips }.mapTo(LinkedHashSet()) { it.variable }
@@ -230,6 +236,20 @@ class ExerciseVerifier(private val g: Graph, private val ev: Evaluators, private
                 out += UNSUPPORTED_KIND
             }
         }
+    }
+
+    /** رتبة القول لا تصحّح حكماً مناقضاً له أو شرطاً مجهولاً، ولو أعاده مقيّم الإضافة بثقة. */
+    private fun verifyVerdict(v: Verdict, masalaId: String, scope: String, facts: Facts, out: MutableSet<String>) {
+        if (!v.known) return
+        val id = v.qawlId
+        val q = id?.let(g::get)
+        val ruling = q?.get("ruling") as? Map<*, *>
+        val condition = ruling?.get("conditions")
+        val matches = id != null && q != null && g.entityType(id) == "Qawl" &&
+            q.strOrNull("masala_id") == masalaId && q.strOrNull("madhhab") == scope.substringBefore('.') &&
+            ruling?.get("hukm") == v.hukm && condition != null &&
+            runCatching { Expr.from(condition).eval(facts) == Tri.TRUE }.getOrDefault(false)
+        if (!matches) out += VERDICT_MISMATCH
     }
 
     // ── ٣) المصحِّح يقبل المفتاح نفسه (فلا تمرينَ لا يُنال جوابُه الصحيح) ──
@@ -316,6 +336,7 @@ class ExerciseVerifier(private val g: Graph, private val ev: Evaluators, private
         const val TRIVIAL = "reject:trivial"
         const val HIDDEN_FACT = "reject:hidden_fact"
         const val UNKNOWN_VERDICT = "reject:unknown_verdict"
+        const val VERDICT_MISMATCH = "reject:verdict_mismatch"
         const val KEY_MISMATCH = "reject:key_mismatch"
         const val NO_FLIP = "reject:no_flip"
         const val AMBIGUOUS = "reject:ambiguous"

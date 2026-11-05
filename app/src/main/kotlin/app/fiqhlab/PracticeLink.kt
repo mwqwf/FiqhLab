@@ -31,6 +31,7 @@ internal val LocalPracticeAdapterFactory = staticCompositionLocalOf<(CoroutineSc
 internal fun PracticeLink(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit,
     createAdapter: (CoroutineScope) -> LabSessionAdapter = LocalPracticeAdapterFactory.current,
     seed: Int? = null,
+    isAvailable: () -> Boolean = { true },
 ) {
     var day by remember { mutableStateOf(today()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -50,6 +51,7 @@ internal fun PracticeLink(data: Loaded, ui: UiState, id: String, go: (Screen) ->
         ui.learnerRevision, ui.prefs.pack)
     val latest by rememberUpdatedState(context)
     val navigate by rememberUpdatedState(go)
+    val available by rememberUpdatedState(isAvailable)
     key(context, seed) {
         val stableSeed = remember { seed ?: (System.nanoTime() % 100_000).toInt() }
         val scope = rememberCoroutineScope()
@@ -58,7 +60,7 @@ internal fun PracticeLink(data: Loaded, ui: UiState, id: String, go: (Screen) ->
         var active by remember { mutableStateOf(true) }
         var requested by remember { mutableStateOf(false) }
         var preparedCount by remember { mutableStateOf(0) }
-        fun current(): Boolean = active && latest == context && ui.plan == context.plan &&
+        fun current(): Boolean = active && available() && latest == context && ui.plan == context.plan &&
             ui.allowedLens == context.lens && ui.madhhab == context.madhhab &&
             ui.learnerRevision == context.revision && ui.prefs.pack == context.pack && today() == context.day
         fun prepare() {

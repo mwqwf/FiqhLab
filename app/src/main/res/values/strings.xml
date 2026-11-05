@@ -465,6 +465,7 @@
     <string name="update_reason_no_chunks">بيان الحزمة بلا محتوى</string>
     <string name="update_reason_network_cut">انقطعت الشبكة أثناء التنزيل</string>
     <string name="update_reason_chunk_hash">جزءٌ منزَّل لا يطابق بصمته فرُفض</string>
+    <string name="update_reason_storage">تعذّر حفظ الحزمة؛ لم يكتمل التحديث</string>
     <string name="update_reason_graph_hash">المحتوى المركَّب لا يطابق بصمة البيان فرُفض</string>
     <string name="browse_all_masail">كل المسائل</string>
     <string name="browse_kutub">الكتب</string>

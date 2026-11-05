@@ -123,4 +123,53 @@ class PackUpdateTest {
         val chunks = store.files.keys.filter { it.startsWith("chunks/") }
         assertEquals("قطعتان لا ثلاث", 2, chunks.size)
     }
+    @Test fun `فشل كتابة صامت لا يعلن التحديث ويعيد الزوج السابق`() {
+        for (failedName in listOf(PackUpdater.GRAPH, PackUpdater.MANIFEST)) {
+            val files = LinkedHashMap<String, ByteArray>()
+            var dropNext: String? = null
+            val store = object : PackStore {
+                override fun read(name: String) = files[name]
+                override fun write(name: String, bytes: ByteArray) {
+                    if (name == dropNext) { dropNext = null; return }
+                    files[name] = bytes
+                }
+                override fun delete(name: String) { files.remove(name) }
+            }
+            PackUpdater.update(store, Server(pack(1, v1Second)))
+            val before = store.snapshot()
+            dropNext = failedName
+            val result = PackUpdater.update(store, Server(pack(2, v2Second)))
+            assertEquals(UpdateResult.Outcome.REJECTED, result.outcome)
+            assertEquals("storage", result.reasonCode)
+            assertTrue(before!!.sameAs(store.snapshot()))
+        }
+    }
+
+    @Test fun `فشل تنظيف الكاش لا ينقض تثبيتاً ناجحاً`() {
+        val files = LinkedHashMap<String, ByteArray>()
+        val store = object : PackStore {
+            override fun read(name: String) = files[name]
+            override fun write(name: String, bytes: ByteArray) { files[name] = bytes }
+            override fun delete(name: String) { error("cache cleanup failed") }
+        }
+        PackUpdater.update(store, Server(pack(1, v1Second)))
+        val result = PackUpdater.update(store, Server(pack(2, v2Second)))
+        assertEquals(UpdateResult.Outcome.UPDATED, result.outcome)
+        assertEquals(2, PackManifest.parse(store.snapshot()!!.manifest.decodeToString()).version)
+    }
+
+    @Test fun `الانقطاع ثم إعادة المحاولة يحفظان القديم ويكملان الجديد`() {
+        val store = MemStore()
+        PackUpdater.update(store, Server(pack(1, v1Second)))
+        val before = store.snapshot()
+        val interrupted = pack(2, v2Second).apply { remove("g.001") }
+        assertEquals(UpdateResult.Outcome.OFFLINE, PackUpdater.update(store, Server(interrupted)).outcome)
+        assertTrue(before!!.sameAs(store.snapshot()))
+        val resumed = PackUpdater.update(store, Server(pack(2, v2Second)))
+        assertEquals(UpdateResult.Outcome.UPDATED, resumed.outcome)
+        assertEquals(1, resumed.reusedChunks)
+        assertEquals(1, resumed.fetchedChunks)
+        assertEquals(2, PackManifest.parse(store.snapshot()!!.manifest.decodeToString()).version)
+    }
+
 }

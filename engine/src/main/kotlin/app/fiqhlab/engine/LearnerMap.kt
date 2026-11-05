@@ -65,7 +65,7 @@ object LearnerMap {
         val mastery = st.mastery.coerceIn(0.0, 1.0)
         val last = st.card.lastReview ?: return mastery
         if (st.card.stability <= 0.0 || !st.card.stability.isFinite()) return mastery
-        val elapsed = (today - last).coerceAtLeast(0).toDouble()
+        val elapsed = Fsrs.elapsedDays(today, last)
         return mastery * Fsrs.retrievability(elapsed, st.card.stability)
     }
 

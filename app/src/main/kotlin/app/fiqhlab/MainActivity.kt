@@ -207,13 +207,17 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
 
 @Composable
 private fun AppBody(data: Loaded, ui: UiState) {
-    var stack by remember { mutableStateOf(listOf<Screen>(Screen.Tabs)) }
+    val reportDraft = rememberReportDraft(data, ui.prefs)
+    // نستعيد وجهة البلاغ وحدها؛ لا درجات ولا فهارس ولا طلب تحضير محفوظ.
+    var stack by remember { mutableStateOf(reportDraft.current()?.let {
+        listOf<Screen>(Screen.Tabs, Screen.Masala(it.ref))
+    } ?: listOf(Screen.Tabs)) }
     var tab by remember { mutableStateOf(0) }
     // يبقى بحث المرجع وموضعه عند فتح مسألة والرجوع؛ تبديل السياق يلغي الحالة القديمة كلها.
     // هوية Loaded مقصودة: قد يتبدل الرسم مع بقاء بيانات البيان نفسها.
     val referencePosition = remember(data, ui.lang, ui.prefs.pack, tab) { ReferencePosition() }
-    val go: (Screen) -> Unit = { stack = stack + it }
-    val back: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) }
+    val go: (Screen) -> Unit = { reportDraft.clear(); stack = stack + it }
+    val back: () -> Unit = { if (stack.size > 1) { reportDraft.clear(); stack = stack.dropLast(1) } }
     BackHandler(stack.size > 1) { back() }
     if (data.manifest.dev) DevBanner()
     when (val s = stack.last()) {
@@ -222,7 +226,7 @@ private fun AppBody(data: Loaded, ui: UiState) {
         is Screen.Matrix -> BabMatrixScreen(data, ui, s.babId, go, back)
         is Screen.Masala -> MasalaScreen(data, ui, s.id,
             { next -> if (stack.last() === s) go(next) },
-            { if (stack.last() === s) back() })
+            { if (stack.last() === s) back() }, reportDraft = reportDraft, isCurrent = { stack.last() === s })
         is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back, seed = s.seed)
         Screen.Faraid -> FaraidScreen(ui, back = back)
         Screen.Mirath -> MirathScreen(data, ui, go = go, back = back)

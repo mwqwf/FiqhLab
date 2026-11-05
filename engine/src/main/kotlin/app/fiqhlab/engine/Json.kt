@@ -5,8 +5,13 @@ package app.fiqhlab.engine
  * الأنواع: Map<String, Any?> · List<Any?> · String · Double/Long · Boolean · null.
  */
 object Json {
-    fun parse(text: String): Any? {
-        val p = Parser(text)
+    fun parse(text: String): Any? = parse(text, exactDecimals = false)
+
+    /** النسخ تحتاج العدد المكتوب نفسه؛ تقريب Double قد يخفي كسراً أو تجاوزاً لحد Long. */
+    internal fun parseExactNumbers(text: String): Any? = parse(text, exactDecimals = true)
+
+    private fun parse(text: String, exactDecimals: Boolean): Any? {
+        val p = Parser(text, exactDecimals)
         val v = p.value()
         p.ws()
         require(p.i == text.length) { "JSON: نص زائد عند ${p.i}" }
@@ -60,7 +65,36 @@ object Json {
         }
     }
 
-    private class Parser(val s: String) {
+    /** يحتفظ بلفظ العدد للحقول الصحيحة؛ الحقول الحقيقية تختار التحويل إلى Double صراحة. */
+    internal class ExactDecimal(private val token: String) : Number() {
+        fun longExactOrNull(): Long? {
+            val parts = token.removePrefix("-").split('e', 'E', limit = 2)
+            val mantissa = parts[0]
+            val fraction = mantissa.indexOf('.').let { if (it < 0) 0 else mantissa.length - it - 1 }
+            val digits = mantissa.replace(".", "").trimStart('0')
+            if (digits.isEmpty()) return 0L
+            val exponent = if (parts.size == 1) 0 else parts[1].toIntOrNull() ?: return null
+            val shift = exponent.toLong() - fraction
+            val whole = if (shift >= 0) {
+                if (digits.length + shift > 19) return null
+                digits + "0".repeat(shift.toInt())
+            } else {
+                val removed = -shift
+                if (removed >= digits.length || digits.takeLast(removed.toInt()).any { it != '0' }) return null
+                digits.dropLast(removed.toInt())
+            }
+            return ((if (token.startsWith('-')) "-" else "") + whole).toLongOrNull()
+        }
+
+        override fun toDouble() = token.toDouble()
+        override fun toFloat() = token.toFloat()
+        override fun toLong() = toDouble().toLong()
+        override fun toInt() = toDouble().toInt()
+        override fun toShort() = toInt().toShort()
+        override fun toByte() = toInt().toByte()
+    }
+
+    private class Parser(val s: String, val exactDecimals: Boolean) {
         var i = 0
 
         fun ws() {
@@ -92,7 +126,14 @@ object Json {
             while (i < s.length && (s[i].isDigit() || s[i] in "+-.eE")) i++
             val t = s.substring(st, i)
             // عددٌ مشوَّه («1-2») يُعطي خطأ JSON مفهوماً بموضعه، لا استثناءَ تحويلٍ غامضاً
-            return runCatching { if (t.any { it in ".eE" }) t.toDouble() else t.toLong() }
+            return runCatching {
+                if (t.any { it in ".eE" }) {
+                    if (exactDecimals) {
+                        require(t.matches(Regex("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")))
+                        ExactDecimal(t)
+                    } else t.toDouble()
+                } else t.toLong()
+            }
                 .getOrElse { throw IllegalArgumentException("JSON: عدد غير صالح «$t» عند $st") }
         }
 

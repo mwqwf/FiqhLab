@@ -16,12 +16,34 @@ import java.io.File
  */
 class LabTest {
     // نسخ اختبارية في الذاكرة فقط: مسودات المثبّتات لا تصبح محتوى تدريب مشحوناً.
-    private fun fixtureText(name: String) = File("../qa/fixtures/$name/corpus.jsonl").readLines()
-        .filter { it.isNotBlank() }.joinToString("\n") { line ->
+    private fun fixtureText(name: String, consistentRows: Boolean = true): String {
+        val entities = File("../qa/fixtures/$name/corpus.jsonl").readLines()
+        .filter { it.isNotBlank() }.map { line ->
             @Suppress("UNCHECKED_CAST")
             val entity = Json.parse(line) as Entity
-            Json.write(if (entity["entity"] == "Masala") entity + ("status" to "active") else entity)
+            if (entity["entity"] == "Masala") entity + ("status" to "active") else entity
+        }.toMutableList()
+        if (!consistentRows) return entities.joinToString("\n", transform = Json::write)
+        val qawls = entities.filter { it["entity"] == "Qawl" }.associateBy { it.str("id") }
+        val synthetic = mutableListOf<Entity>()
+        val adjusted = entities.map { entity ->
+            if (entity["entity"] != "DecisionTable") return@map entity
+            @Suppress("UNCHECKED_CAST")
+            val rows = entity["rows"] as List<Entity>
+            entity + ("rows" to rows.mapIndexed { index, row ->
+                val q = qawls.getValue(row.str("qawl_id"))
+                val ruling = q["ruling"] as Map<*, *>
+                if (ruling["hukm"] == row["then"] && ruling["conditions"] == row["when"]) row else {
+                    // المثبّت القديم يربط حكم النفي بقول الإثبات نفسه. شاهد اصطناعي مستقل
+                    // لاختبار التخطيط وحده؛ الأصل يبقى كما هو ويختبر رفضه أدناه.
+                    val id = q.str("id") + ":synthetic-row-$index"
+                    synthetic += q + mapOf("id" to id, "ruling" to mapOf("hukm" to row["then"], "conditions" to row["when"]))
+                    row + ("qawl_id" to id)
+                }
+            })
         }
+        return (adjusted + synthetic).joinToString("\n", transform = Json::write)
+    }
     private fun graph(name: String) = Graph.fromJsonl(fixtureText(name))
     private val witness = graph("witness_sahw")
     private val m1 = graph("m1_generality")
@@ -29,6 +51,17 @@ class LabTest {
         """{"entity":"Edge","from":"masala:sahw.left_wajib","to":"masala:sahw.long_gap","type":"similar_to","origin":"computed","why":"shared_condition"}""")
     private val ev = Evaluators()
     private val fixtureTrust = 0
+
+    @Test fun `المثبت القديم لا يمنح حكم النفي شاهد الإثبات`() {
+        val g = Graph.fromJsonl(fixtureText("witness_sahw", consistentRows = false))
+        val m = "masala:sahw.left_wajib"
+        val facts = mapOf("var:in_prayer" to true, "var:forgot" to true, "var:left_wajib" to false)
+        val ex = Exercise(Kind.HUKM_ON_MATN, "simple", m, "hanafi", facts, emptyMap(),
+            listOf(Option("MUNTAFI"), Option("WAJIB")), Answer.Choice(setOf("MUNTAFI")),
+            skill = SkillId.of(Kind.HUKM_ON_MATN, m))
+        assertEquals("MUNTAFI", ev.evaluate(g, m, "hanafi", facts).hukm)
+        assertTrue(ExerciseVerifier.VERDICT_MISMATCH in ExerciseVerifier(g, ev, fixtureTrust).verify(ex).reasons)
+    }
 
     /** كل تمرينٍ يولّده المولّد لكل الأنواع على الحزمة، ببذورٍ عدّة. */
     private fun generated(g: Graph, seeds: IntRange = 0..20): List<Exercise> {

@@ -469,6 +469,7 @@ S += FARAID + [
     ("update_reason_no_chunks", "بيان الحزمة بلا محتوى", "The pack manifest has no content"),
     ("update_reason_network_cut", "انقطعت الشبكة أثناء التنزيل", "The connection dropped during download"),
     ("update_reason_chunk_hash", "جزءٌ منزَّل لا يطابق بصمته فرُفض", "A downloaded part failed its checksum and was rejected"),
+    ("update_reason_storage", "تعذّر حفظ الحزمة؛ لم يكتمل التحديث", "The pack could not be saved; the update did not complete"),
     ("update_reason_graph_hash", "المحتوى المركَّب لا يطابق بصمة البيان فرُفض", "The assembled content failed the manifest checksum and was rejected"),
     # §٣-ز: التصفّحُ بالكتاب والباب من مواضع المصادر، وسياقُ نتائج البحث العابر للحزم
     ("browse_all_masail", "كل المسائل", "All questions"),
