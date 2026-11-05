@@ -52,6 +52,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
@@ -344,8 +346,28 @@ fun MadhhabPicker(data: Loaded, ui: UiState) {
 // ── المرجع: البحث والأبواب (M6.2) ──
 /** سياق مرجع واحد في الذاكرة؛ لا يُحفظ على القرص ولا يجمع حالات صفحات التنقل. */
 class ReferencePosition(query: String = "") {
-    var query by mutableStateOf(query)
+    private var queryText by mutableStateOf(query)
+    var query: String
+        get() = queryText
+        set(value) {
+            if (value != queryText) {
+                queryText = value
+                visibleResultLimit = RESULT_PAGE_SIZE
+            }
+        }
+    var visibleResultLimit by mutableStateOf(RESULT_PAGE_SIZE)
+        private set
+
+    /** الدفعة جزء من موضع المرجع؛ تبقى عند فتح نتيجة والرجوع، وتصفّر مع الاستعلام الجديد. */
+    fun showMore(totalResults: Int) {
+        if (totalResults > visibleResultLimit) {
+            visibleResultLimit = minOf(totalResults.toLong(), visibleResultLimit.toLong() + RESULT_PAGE_SIZE).toInt()
+        }
+    }
+
     val scroll = ScrollState(0)
+
+    companion object { const val RESULT_PAGE_SIZE = 30 }
 }
 
 /** `query`: استعلامٌ ابتدائيٌّ (للّقطات وحدها)؛ والمستخدمُ يكتب في الحقل نفسه. */
@@ -362,9 +384,22 @@ fun ReferenceTab(
             leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) })
         Spacer(Modifier.height(Spacing.l))
         if (q.isNotBlank()) {
-            val hits = data.search.search(q) // بحث متعدد اللغات: العربي واللاتيني معاً
+            // لا نكرر المطابقة عند زيادة الدفعة أو إعادة رسم الصفوف؛ البحث متعدد اللغات كما كان.
+            val hits = remember(data, q) { data.search.search(q) }
             if (hits.isEmpty()) EmptyState(stringResource(R.string.no_results))
-            hits.take(30).forEach { ref -> ResultRow(data, ui, ref, go) }
+            val shown = minOf(hits.size, position.visibleResultLimit)
+            if (hits.size > ReferencePosition.RESULT_PAGE_SIZE) {
+                Text(digits(stringResource(R.string.search_results_shown, shown, hits.size), ui.lang),
+                    Modifier.testTag("reference-result-count").semantics { liveRegion = LiveRegionMode.Polite }.padding(bottom = Spacing.s),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            hits.take(shown).forEach { ref -> ResultRow(data, ui, ref, go) }
+            if (shown < hits.size) {
+                OutlinedButton(onClick = { position.showMore(hits.size) },
+                    modifier = Modifier.fillMaxWidth().testTag("reference-more-results")) {
+                    Text(stringResource(R.string.search_more_results))
+                }
+            }
         } else {
             // الأبوابُ بطاقاتٍ مربّعةً بعمودين (نمط «مصحفك»): اسمُ الباب وعددُ مسائله، والنقرُ يفتح التصفّحَ
             // بالكتاب والباب من مواضع المصادر (§٣-ز)، ومنه «كلّ المسائل» صفّاً واحداً كما كان

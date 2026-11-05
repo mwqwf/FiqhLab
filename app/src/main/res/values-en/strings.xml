@@ -26,6 +26,8 @@
     <string name="tab_settings">Settings</string>
     <string name="search_hint">Search: case, term, chapter…</string>
     <string name="no_results">No results</string>
+    <string name="search_results_shown">Showing %1$d of %2$d results</string>
+    <string name="search_more_results">Show more results</string>
     <string name="back">Back</string>
     <string name="summary">Summary</string>
     <string name="your_madhhab">According to your school (%1$s): %2$s</string>
@@ -43,6 +45,9 @@
     <string name="show_deeper">Show me deeper</string>
     <string name="pro_only">Included in full access</string>
     <string name="practice_this">Practise this case</string>
+    <string name="practice_unavailable">No verified exercise is available for this case with your current lens and plan. You can continue reading the positions and sources here.</string>
+    <string name="practice_failed">The exercise could not be prepared. Try again.</string>
+    <string name="practice_preparing">Checking exercises for this case…</string>
     <string name="report_error">Report an attribution error</string>
     <string name="report_hint">What is wrong?</string>
     <string name="save">Save</string>
@@ -1064,7 +1069,4 @@
         <item quantity="one">%d topic</item>
         <item quantity="other">%d topics</item>
     </plurals>
-    <string name="practice_unavailable">No verified exercise is available for this case with your current lens and plan. You can continue reading the positions and sources here.</string>
-    <string name="practice_failed">The exercise could not be prepared. Try again.</string>
-    <string name="practice_preparing">Checking exercises for this case…</string>
 </resources>

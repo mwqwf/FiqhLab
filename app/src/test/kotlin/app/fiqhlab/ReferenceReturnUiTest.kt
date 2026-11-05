@@ -70,6 +70,24 @@ class ReferenceReturnUiTest {
         }
     }
 
+    private fun expandBeforeContextChange() {
+        compose.onNodeWithTag("reference-more-results").performScrollTo().performClick()
+        val id = data.search.search(query).drop(30).first { it.startsWith("masala:") }
+        compose.onAllNodesWithText(data.texts.label(id, "ar"))
+            .filter(hasClickAction() and !hasSetTextAction()).assertCountEquals(1)
+    }
+
+    private fun assertFirstBatchAfterContextChange(search: String = query, lang: String = "ar") {
+        compose.onNode(hasSetTextAction()).performTextInput(search)
+        val hits = current.value.search.search(search)
+        assertTrue("البحث يتيح دفعة ثانية لاختبار إعادة ضبطها", hits.size > 30)
+        compose.onNodeWithTag("reference-result-count").assertTextEquals(digits(ctx.localized(lang)
+            .getString(R.string.search_results_shown, 30, hits.size), lang))
+        val id = hits.drop(30).first { it.startsWith("masala:") }
+        compose.onAllNodesWithText(current.value.texts.label(id, lang))
+            .filter(hasClickAction() and !hasSetTextAction()).assertCountEquals(0)
+    }
+
     private fun assertFreshReference() {
         assertEquals("", compose.onNode(hasSetTextAction()).fetchSemanticsNode()
             .config[SemanticsProperties.EditableText].text)
@@ -81,47 +99,54 @@ class ReferenceReturnUiTest {
     @Test fun switchingTabsClearsSearchAndScroll() {
         show()
         compose.onNode(hasSetTextAction()).performTextInput(query)
+        expandBeforeContextChange()
         result(15).performScrollTo()
         assertTrue(scrollPosition() > 0)
         compose.onNodeWithText(ctx.localized("ar").getString(R.string.tab_settings)).performClick()
         compose.onNodeWithText(ctx.localized("ar").getString(R.string.tab_reference)).performClick()
         assertFreshReference()
+        assertFirstBatchAfterContextChange()
     }
 
     @Test fun languageSwitchAwayFromReferenceDoesNotRestoreOldResults() {
         show()
         compose.onNode(hasSetTextAction()).performTextInput(query)
+        expandBeforeContextChange()
         result(15).performScrollTo()
         compose.onNodeWithText(ctx.localized("ar").getString(R.string.tab_settings)).performClick()
         compose.onNodeWithText("English").performClick()
         compose.onNodeWithText(ctx.localized("en").getString(R.string.tab_reference)).performClick()
         assertFreshReference()
-        compose.onNode(hasSetTextAction()).performTextInput("zakat")
-        compose.onNode(hasSetTextAction()).assertTextEquals("zakat")
+        assertFirstBatchAfterContextChange(lang = "en")
     }
 
     @Test fun replacementWithIdenticalManifestClearsOldSearchAndScroll() {
         show()
         compose.onNode(hasSetTextAction()).performTextInput(query)
+        expandBeforeContextChange()
         result(15).performScrollTo().performClick()
         // الهوية جديدة ولو بقي البيان والرسم متطابقين؛ لا استعادة لسياق المحتوى السابق.
         compose.runOnIdle { current.value = Loaded(data.manifest, data.graph) }
         returnBack()
         assertFreshReference()
+        assertFirstBatchAfterContextChange()
     }
 
     @Test fun selectedPackChangeWhileInCaseClearsOldSearchAndScroll() {
         show()
         compose.onNode(hasSetTextAction()).performTextInput(query)
+        expandBeforeContextChange()
         result(15).performScrollTo().performClick()
         compose.runOnIdle { prefs.pack = "sawm" }
         returnBack()
         assertFreshReference()
+        assertFirstBatchAfterContextChange()
     }
 
     @Test fun languageChangeWithSameTabClearsSearchAndScroll() {
         show()
         compose.onNode(hasSetTextAction()).performTextInput(query)
+        expandBeforeContextChange()
         result(15).performScrollTo().performClick()
         // إعادة قراءة التفضيلات لا تبدّل التبويب ولا هوية المحتوى، فتعزل مفتاح اللغة.
         compose.runOnIdle {
@@ -131,24 +156,27 @@ class ReferenceReturnUiTest {
         returnBack()
         assertFreshReference()
         compose.onNodeWithText(ctx.localized("en").getString(R.string.search_hint)).assertExists()
+        assertFirstBatchAfterContextChange(lang = "en")
     }
 
     @Test fun differentContentWhileReferenceVisibleClearsOldResults() {
         show()
         compose.onNode(hasSetTextAction()).performTextInput(query)
+        expandBeforeContextChange()
         result(15).performScrollTo()
         val (manifest, graph) = PackLoader.load(
             ctx.assets.open("sawm/manifest.json").use { it.readBytes().decodeToString() },
             ctx.assets.open("sawm/graph.jsonl").use { it.readBytes() })
         compose.runOnIdle { current.value = Loaded(manifest, graph) }
         assertFreshReference()
-        compose.onNode(hasSetTextAction()).performTextInput("صيام")
-        compose.onNode(hasSetTextAction()).assertTextEquals("صيام")
-        val newId = current.value.search.search("صيام").take(30).first { it.startsWith("masala:") }
+        // بادئة واسعة لضمان بقاء أكثر من دفعة في الحزمة الجديدة أيضاً.
+        assertFirstBatchAfterContextChange(search = "ال")
+        compose.onNode(hasSetTextAction()).assertTextEquals("ال")
+        val newId = current.value.search.search("ال").take(30).first { it.startsWith("masala:") }
         compose.onAllNodesWithText(current.value.texts.label(newId, "ar"))
             .filter(hasClickAction() and !hasSetTextAction()).onFirst().performScrollTo().performClick()
         returnBack()
-        compose.onNode(hasSetTextAction()).assertTextEquals("صيام")
+        compose.onNode(hasSetTextAction()).assertTextEquals("ال")
     }
 
     @Test fun resultScrollSurvivesOpeningAndReturning() {
@@ -160,5 +188,21 @@ class ReferenceReturnUiTest {
         result(15).performClick()
         returnBack()
         assertEquals("العودة تحفظ موضع النتيجة", before, scrollPosition(), 0.5f)
+    }
+
+    @Test fun laterResultPageSurvivesOpeningAndReturning() {
+        show()
+        compose.onNode(hasSetTextAction()).performTextInput(query)
+        compose.onNodeWithTag("reference-more-results").performScrollTo().performClick()
+        val id = data.search.search(query).drop(30).take(30).first { it.startsWith("masala:") }
+        fun later() = compose.onAllNodesWithText(data.texts.label(id, "ar"))
+            .filter(hasClickAction() and !hasSetTextAction()).onFirst()
+        later().performScrollTo()
+        val before = scrollPosition()
+        later().performClick()
+        returnBack()
+        compose.onNode(hasSetTextAction()).assertTextEquals(query)
+        later().assertIsDisplayed()
+        assertEquals("العودة تحفظ الدفعة وموضع نتيجتها", before, scrollPosition(), 0.5f)
     }
 }
