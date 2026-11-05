@@ -32,6 +32,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -165,7 +166,10 @@ sealed interface Screen {
     /** جدولُ المقارنة بين المذاهب لبابٍ (M10 · D-177): صفوفٌ المسائل وأعمدةٌ المذاهب الخمسة. */
     data class Matrix(val babId: String) : Screen
     data class Masala(val id: String) : Screen
-    data class Lab(val masalaId: String?, val targeted: Boolean = false, val seed: Int? = null) : Screen
+    data class Lab(val masalaId: String?, val targeted: Boolean = false, val seed: Int? = null) : Screen {
+        // لكل زيارة جلسة عابرة مستقلة، حتى إن تطابقت وسائط زيارتين متداخلتين.
+        internal val routeKey = Any()
+    }
     data object Faraid : Screen
     /** معالجُ حساب المواريث (MW.7 · D-285): أربعُ خطواتٍ ووصفٌ حرّ ومصفوفةٌ رباعيّة — في بناء المطوّر وحده (D-041). */
     data object Mirath : Screen
@@ -206,7 +210,7 @@ fun FiqhApp(data: Loaded, prefs: Prefs) {
 }
 
 @Composable
-private fun AppBody(data: Loaded, ui: UiState) {
+internal fun AppBody(data: Loaded, ui: UiState) {
     val reportDraft = rememberReportDraft(data, ui.prefs)
     // نستعيد وجهة البلاغ وحدها؛ لا درجات ولا فهارس ولا طلب تحضير محفوظ.
     var stack by remember { mutableStateOf(reportDraft.current()?.let {
@@ -220,6 +224,16 @@ private fun AppBody(data: Loaded, ui: UiState) {
     val back: () -> Unit = { if (stack.size > 1) { reportDraft.clear(); stack = stack.dropLast(1) } }
     BackHandler(stack.size > 1) { back() }
     if (data.manifest.dev) DevBanner()
+    // تبقى حالة مسارات المختبر الحية دون عرض أثناء قراءة مرجعها؛ لا درجات محفوظة ولا إعادة
+    // للتحضير. حذف المسار أو تبديل سياقه يتخلص من جلسته.
+    stack.filterIsInstance<Screen.Lab>().forEach { route ->
+        key(route.routeKey) {
+            LabScreen(data, ui, route.masalaId, route.targeted,
+                { next -> if (stack.last() === route) go(next) },
+                { if (stack.last() === route) back() }, seed = route.seed,
+                active = stack.last() === route, isCurrent = { stack.last() === route })
+        }
+    }
     when (val s = stack.last()) {
         is Screen.Bab -> BabScreen(data, ui, s.id, go, back)
         is Screen.Browse -> BrowseScreen(data, ui, s.babId, s.path, go, back)
@@ -227,7 +241,7 @@ private fun AppBody(data: Loaded, ui: UiState) {
         is Screen.Masala -> MasalaScreen(data, ui, s.id,
             { next -> if (stack.last() === s) go(next) },
             { if (stack.last() === s) back() }, reportDraft = reportDraft, isCurrent = { stack.last() === s })
-        is Screen.Lab -> LabScreen(data, ui, s.masalaId, s.targeted, go, back, seed = s.seed)
+        is Screen.Lab -> Unit // يُعرض أعلاه بعمر يطابق بقاء هذا المسار في المكدس.
         Screen.Faraid -> FaraidScreen(ui, back = back)
         Screen.Mirath -> MirathScreen(data, ui, go = go, back = back)
         // ⛔ `dev` يأذن بعرض ما حسمه وجهٌ غيرُ مربوط (`allowUnbound`) — في حزمة التطوير وحدها (D-199)

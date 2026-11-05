@@ -21,8 +21,11 @@ internal class LabAnswerSession(
     private val verifier = ExerciseVerifier(data.graph, data.ev, Trust.TRAINING)
     private val grader = Grader(data.graph, data.ev)
 
+    @Synchronized fun canInteract(expectedIndex: Int): Boolean =
+        !closed && isCurrent() && expectedIndex == index
+
     @Synchronized fun submit(expectedIndex: Int, answer: Answer, day: Long): Boolean {
-        if (closed || !isCurrent() || expectedIndex != index || grade != null || blocked != null) return false
+        if (!canInteract(expectedIndex) || grade != null || blocked != null) return false
         val ex = exercises.getOrNull(index) ?: return false
         val kinds = LabPlanner(data.graph, data.ev).kinds(LabRequest(plan = plan, lens = lens))
         if (ex.kind !in kinds || !verifier.verify(ex).ok) { blocked = LabEmptyReason.NO_VERIFIED_EXERCISES; return false }
@@ -40,7 +43,7 @@ internal class LabAnswerSession(
     }
 
     @Synchronized fun next(expectedIndex: Int): Boolean {
-        if (closed || !isCurrent() || expectedIndex != index || grade == null) return false
+        if (!canInteract(expectedIndex) || grade == null) return false
         index++; grade = null; blocked = null
         return true
     }

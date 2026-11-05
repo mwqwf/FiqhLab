@@ -119,6 +119,8 @@ fun LabScreen(
     // المختبر **تتقلّب بين شوطٍ وشوط** فتُسقط الفحصَ بلا تغييرِ شيء — وحارسٌ يكذب مرّةً
     // يُهمَل دائماً. والقيمةُ الافتراضيّةُ هي سلوكُ التطبيق نفسُه بلا تغيير، والاختبارُ يثبّتها.
     seed: Int? = null,
+    active: Boolean = true,
+    isCurrent: () -> Boolean = { true },
 ) {
     val stableSeed = remember(seed) { seed ?: (System.nanoTime() % 100_000).toInt() }
     var day by remember { mutableStateOf(today()) }
@@ -138,7 +140,9 @@ fun LabScreen(
         }
     }
     // Loaded and Prefs have identity equality; replacing either invalidates all old callbacks.
-    key(data, ui, ui.prefs, ui.plan, ui.allowedLens, ui.madhhab, ui.learnerRevision, masalaId, targeted, seed, day) {
+    val visible by rememberUpdatedState(active)
+    val available by rememberUpdatedState(isCurrent)
+    key(data, ui, ui.prefs, ui.plan, ui.allowedLens, ui.madhhab, ui.learnerRevision, ui.prefs.pack, masalaId, targeted, seed, day) {
         val revision = remember { ui.learnerRevision }
         val selectedPack = remember { ui.prefs.pack }
         val scope = rememberCoroutineScope()
@@ -146,25 +150,35 @@ fun LabScreen(
         val state by adapter.state.collectAsState()
         val input = remember { LabSessionInput(stableSeed, ui.plan, ui.allowedLens, ui.madhhab,
             masalaId, targeted, ui.prefs.doneToday(day), day, learner = ui.prefs.learner()) }
-        DisposableEffect(adapter) { onDispose { adapter.close() } }
+        var mounted by remember { mutableStateOf(true) }
+        fun current(): Boolean = mounted && visible && available() && ui.plan == input.plan &&
+            ui.allowedLens == input.lens && ui.madhhab == input.madhhab &&
+            ui.learnerRevision == revision && today() == input.today && ui.prefs.pack == selectedPack
+        val leaveBack: () -> Unit = { if (current()) { adapter.cancel(); back() } }
+        DisposableEffect(adapter) { onDispose { mounted = false; adapter.close() } }
         // رجوع النظام يبطل اختيار المحتوى فورًا، قبل إطار التخلص من الشاشة.
-        BackHandler(state is LabPreparation.Empty) { adapter.cancel(); back() }
-        LaunchedEffect(adapter) { adapter.load(LabContent("loaded", data.graph, data.ev), input) }
+        BackHandler(active && state is LabPreparation.Empty) { leaveBack() }
+        LaunchedEffect(adapter, active) {
+            // يُبطل السياق الخفي فوراً، ولا يبدأ تحضير بديله قبل الرجوع.
+            if (active) {
+                day = today()
+                if (current() && adapter.state.value is LabPreparation.Idle)
+                    adapter.load(LabContent("loaded", data.graph, data.ev), input)
+            }
+        }
         when (val value = state) {
             is LabPreparation.Ready -> LabReadyScreen(data, ui, value.session.exercises, go,
-                { adapter.cancel(); back() }, preparedDay = day)
-            else -> Page(stringResource(R.string.tab_lab), { adapter.cancel(); back() }) { pad ->
+                leaveBack, preparedDay = day, active = active, isCurrent = ::current)
+            else -> if (active) Page(stringResource(R.string.tab_lab), leaveBack) { pad ->
                 Column(Modifier.padding(pad).padding(Spacing.screen).verticalScroll(rememberScrollState())) {
                     when (value) {
                         is LabPreparation.Empty -> LabEmptyContent(data, value.reason, isCurrent = {
-                            adapter.state.value is LabPreparation.Empty && ui.plan == input.plan &&
-                                ui.allowedLens == input.lens && ui.madhhab == input.madhhab &&
-                                ui.learnerRevision == revision && today() == input.today && ui.prefs.pack == selectedPack
+                            current() && adapter.state.value is LabPreparation.Empty
                         }) { adapter.close() }
                         is LabPreparation.Failed -> {
                             Text(stringResource(if (value.reason == LabFailure.TARGETED_REQUIRES_PRO) R.string.pro_only else R.string.pro_notice_error))
-                            if (value.reason == LabFailure.TARGETED_REQUIRES_PRO) TextButton({ go(Screen.Pro) }) { Text(stringResource(R.string.pro_only)) }
-                            else TextButton({ if (adapter.state.value is LabPreparation.Failed) adapter.load(LabContent("loaded", data.graph, data.ev), input) }) { Text(stringResource(R.string.pro_retry)) }
+                            if (value.reason == LabFailure.TARGETED_REQUIRES_PRO) TextButton({ if (current()) go(Screen.Pro) }) { Text(stringResource(R.string.pro_only)) }
+                            else TextButton({ if (current() && adapter.state.value is LabPreparation.Failed) adapter.load(LabContent("loaded", data.graph, data.ev), input) }) { Text(stringResource(R.string.pro_retry)) }
                         }
                         else -> LinearProgressIndicator(Modifier.fillMaxWidth().testTag("lab_loading"))
                     }
@@ -176,14 +190,20 @@ fun LabScreen(
 
 /** Shared production rendering; screenshot tests prepare a verified real session before rendering. */
 @Composable
-internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, go: (Screen) -> Unit, back: () -> Unit, preparedDay: Long = today()) {
+internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, go: (Screen) -> Unit, back: () -> Unit,
+    preparedDay: Long = today(), active: Boolean = true, isCurrent: () -> Boolean = { true },
+) {
     val plan = ui.plan
     val lens = ui.allowedLens
     val madhhab = ui.madhhab
     val revision = ui.learnerRevision
-    val current = remember(data, ui, ui.prefs, session, plan, lens, madhhab, revision, preparedDay) {
+    val selectedPack = ui.prefs.pack
+    val visible by rememberUpdatedState(active)
+    val available by rememberUpdatedState(isCurrent)
+    val current = remember(data, ui, ui.prefs, session, plan, lens, madhhab, revision, selectedPack, preparedDay) {
         LabAnswerSession(data, session, plan, lens, ui.prefs) {
-            ui.plan == plan && ui.allowedLens == lens && ui.madhhab == madhhab && ui.learnerRevision == revision && today() == preparedDay
+            visible && available() && ui.plan == plan && ui.allowedLens == lens && ui.madhhab == madhhab &&
+                ui.learnerRevision == revision && ui.prefs.pack == selectedPack && today() == preparedDay
         }
     }
     DisposableEffect(current) { onDispose { current.close() } }
@@ -192,7 +212,10 @@ internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, 
     val picked = remember(current, index) { mutableStateListOf<String>() }
     // لكل تمرين موضع تمرير مستقل، ولو عاد السؤال إلى المسألة نفسها.
     val scroll = key(current, index) { rememberScrollState() }
-    Page(stringResource(R.string.tab_lab), { current.close(); back() }) { pad ->
+    // يبقى الاختيار وترتيبه والتمرير مع التصحيح أثناء قراءة المرجع.
+    // وحارس هوية المسار يوقف الاستدعاءات فوراً، قبل إطار إخفاء الشاشة.
+    if (!active) return
+    Page(stringResource(R.string.tab_lab), { if (current.canInteract(index)) { current.close(); back() } }) { pad ->
     Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(scroll).testTag("lab_scroll")) {
         Spacer(Modifier.height(Spacing.l))
         val ex = session.getOrNull(index)
@@ -235,7 +258,7 @@ internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, 
             val label = optionLabel(data, ui, ref, ex.masalaId)
             if (ordering && ref in picked) "${picked.indexOf(ref) + 1}. $label" else label
         }) { ref ->
-            if (grade != null) return@Chips
+            if (!current.canInteract(index) || current.grade != null) return@Chips
             when {
                 ordering -> if (ref in picked) picked.remove(ref) else picked.add(ref)
                 ex.multi -> if (ref in picked) picked.remove(ref) else picked.add(ref)
@@ -262,7 +285,9 @@ internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, 
                 Text(stringResource(R.string.right_answer, right))
                 g.errors.forEach { Text("• " + codeText("err", it.removePrefix("err:"))) }
             }
-            ex.masalaId?.let { m -> TextButton({ current.close(); go(Screen.Masala(m)) }) { Text(stringResource(R.string.open_masala)) } } // M6.5
+            ex.masalaId?.let { m -> TextButton({
+                if (current.canInteract(index) && current.grade != null) go(Screen.Masala(m))
+            }) { Text(stringResource(R.string.open_masala)) } } // M6.5
             Button({ current.next(index) }, Modifier.fillMaxWidth().testTag("lab_next")) { Text(stringResource(R.string.next)) }
         }
         Spacer(Modifier.height(Spacing.xl))
