@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * على الجهاز لا نداءٌ منّا إلى الإنترنت، ولا يمسّ المستخدمَ المجانيّ (تدقيق Play 2026-09-30، الملاحظة 29).
  * ⛔ ولا منتجات في Play بعد، فالشاشة تقول ذلك ولا تدّعي عطلاً (`available == false`).
  */
-class Billing private constructor(private val app: Context) : PurchasesUpdatedListener {
+class Billing internal constructor(private val app: Context, suppliedClient: BillingClient? = null) : PurchasesUpdatedListener {
 
     /**
      * [period]: دورةُ الفوترة بصيغة ISO 8601 من Play (`P1M`، `P1Y`)، و[trialPeriod]: مدّةُ المرحلة المجانية (`P7D`).
@@ -59,13 +59,21 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
     private val _notice = MutableStateFlow<String?>(null)
     val notice: StateFlow<String?> = _notice.asStateFlow()
 
-    /** يُمسح الإشعار عند فتح شاشة الاشتراك، فلا يُعرض جوابُ زيارةٍ سابقة. */
-    fun clearNotice() { _notice.value = null }
+    private val stateLock = Any()
+    private var latestRefresh: Any? = null
+    private var purchaseRevision = Any()
+    private var noticeRevision = Any()
+
+    /** يُبطل إشعار الزيارة السابقة دون تعطيل استعلام الاستحقاق الجاري. */
+    fun clearNotice() = synchronized(stateLock) {
+        noticeRevision = Any()
+        _notice.value = null
+    }
 
     private var sub: ProductDetails? = null
     private var lifetime: ProductDetails? = null
 
-    private val client: BillingClient = BillingClient.newBuilder(app)
+    private val client: BillingClient = suppliedClient ?: BillingClient.newBuilder(app)
         .setListener(this)
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .enableAutoServiceReconnection()
@@ -92,65 +100,96 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
     }
 
     /** @param userAsked زرّ «استرجاع المشتريات»: يُقال للمستخدم ما وُجد بدل صمتٍ يظنّه عطلاً. */
-    fun refresh(prefs: Prefs, userAsked: Boolean = false) = connect {
-        // ⚠️ الاستعلامان (اشتراكٌ ومنتجٌ مرّةً واحدة) يُجمعان ثم يُحكم مرّةً واحدة: كان كلٌّ منهما
-        // يحكم وحده، فاستعلامُ INAPP الفارغ يسحب Pro من مشترٍ فعليّ بحسب ترتيب ردّي Play.
-        // ⚠️ ويُحفظ **أيُّ الاستعلامين نجح**: الخطأ العابر كان يُعدّ جواباً فيُسحب Pro من مشتركٍ يدفع
-        // (القرار في `Entitlements.resolve` بالمحرك، مختبَراً بلا جهاز).
-        val gathered = mutableListOf<Purchase>()
-        val answeredOk = mutableSetOf<String>()
-        var answered = 0
-        for (type in listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)) {
-            client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()) { r, p ->
-                synchronized(gathered) {
-                    if (r.responseCode == BillingClient.BillingResponseCode.OK) {
-                        gathered += p
-                        answeredOk += type
-                    }
-                    answered++
-                    if (answered == 2) {
-                        handle(gathered.toList(), prefs, fromQuery = true,
-                            subsAnswered = BillingClient.ProductType.SUBS in answeredOk,
-                            inappAnswered = BillingClient.ProductType.INAPP in answeredOk)
-                        if (userAsked) _notice.value = when {
-                            answeredOk.isEmpty() -> "error"
-                            prefs.plan == Plan.PRO -> "restored"
-                            gathered.any { it.purchaseState == Purchase.PurchaseState.PENDING } -> "pending"
-                            else -> "none"
+    fun refresh(prefs: Prefs, userAsked: Boolean = false) {
+        // الهوية عند الطلب، لا عند اكتمال الاتصال: الطلب الأحدث يسبق المنتظر القديم.
+        val request = Any()
+        val notice = synchronized(stateLock) {
+            latestRefresh = request
+            if (userAsked) noticeRevision = Any()
+            noticeRevision
+        }
+        connect {
+            val purchaseAtStart = synchronized(stateLock) {
+                if (latestRefresh !== request) return@connect
+                purchaseRevision
+            }
+            // ⚠️ الاستعلامان (اشتراكٌ ومنتجٌ مرّةً واحدة) يُجمعان ثم يُحكم مرّةً واحدة: كان كلٌّ منهما
+            // يحكم وحده، فاستعلامُ INAPP الفارغ يسحب Pro من مشترٍ فعليّ بحسب ترتيب ردّي Play.
+            // ⚠️ ويُحفظ **أيُّ الاستعلامين نجح**: الخطأ العابر كان يُعدّ جواباً فيُسحب Pro من مشتركٍ يدفع
+            // (القرار في `Entitlements.resolve` بالمحرك، مختبَراً بلا جهاز).
+            val gathered = mutableListOf<Purchase>()
+            val answeredOk = mutableSetOf<String>()
+            val answered = mutableSetOf<String>()
+            for (type in listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)) {
+                client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()) { r, p ->
+                    synchronized(stateLock) {
+                        // التحقق والكتابة انتقال واحد؛ تحديث الشراء يبطل اللقطة الأقدم.
+                        if (latestRefresh !== request || purchaseRevision !== purchaseAtStart || !answered.add(type))
+                            return@queryPurchasesAsync
+                        if (r.responseCode == BillingClient.BillingResponseCode.OK) {
+                            gathered += p
+                            answeredOk += type
+                        }
+                        if (answered.size == 2) {
+                            handle(gathered.toList(), prefs, fromQuery = true,
+                                subsAnswered = BillingClient.ProductType.SUBS in answeredOk,
+                                inappAnswered = BillingClient.ProductType.INAPP in answeredOk)
+                            if (userAsked && noticeRevision === notice) _notice.value = when {
+                                answeredOk.isEmpty() -> "error"
+                                prefs.plan == Plan.PRO -> "restored"
+                                gathered.any { it.purchaseState == Purchase.PurchaseState.PENDING } -> "pending"
+                                else -> "none"
+                            }
                         }
                     }
                 }
             }
-        }
-        val q = QueryProductDetailsParams.newBuilder().setProductList(
-            listOf(
-                QueryProductDetailsParams.Product.newBuilder()
-                    .setProductId(PRODUCT_SUB).setProductType(BillingClient.ProductType.SUBS).build(),
-                QueryProductDetailsParams.Product.newBuilder()
-                    .setProductId(PRODUCT_LIFETIME).setProductType(BillingClient.ProductType.INAPP).build(),
-            ),
-        ).build()
-        client.queryProductDetailsAsync(q) { r, result ->
-            if (r.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
-            val out = mutableListOf<Offer>()
-            for (pd in result.productDetailsList) {
-                if (pd.productId == PRODUCT_SUB) {
-                    sub = pd
-                    out += pd.subscriptionOfferDetails.orEmpty().groupBy { it.basePlanId }.mapNotNull { (base, offers) ->
-                        val offer = offers.firstOrNull { o -> o.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L } }
-                            ?: offers.firstOrNull { it.offerId == null } ?: offers.first()
-                        val paid = offer.pricingPhases.pricingPhaseList.lastOrNull { it.priceAmountMicros > 0L } ?: return@mapNotNull null
-                        val free = offer.pricingPhases.pricingPhaseList.firstOrNull { it.priceAmountMicros == 0L }
-                        Offer(base, paid.formattedPrice, offer.offerToken, lifetime = false, trial = free != null,
-                            period = paid.billingPeriod, trialPeriod = free?.billingPeriod)
+            // Play لا يقبل مزج SUBS وINAPP في طلب أسعار واحد؛ يُجمع الردان قبل النشر.
+            val catalogAnswered = mutableSetOf<String>()
+            val catalogSucceeded = mutableSetOf<String>()
+            val catalogProducts = mutableListOf<ProductDetails>()
+            for ((type, productId) in listOf(
+                BillingClient.ProductType.SUBS to PRODUCT_SUB,
+                BillingClient.ProductType.INAPP to PRODUCT_LIFETIME,
+            )) {
+                val q = QueryProductDetailsParams.newBuilder().setProductList(listOf(
+                    QueryProductDetailsParams.Product.newBuilder().setProductId(productId).setProductType(type).build(),
+                )).build()
+                client.queryProductDetailsAsync(q) { r, result ->
+                    synchronized(stateLock) {
+                        if (latestRefresh !== request || !catalogAnswered.add(type)) return@queryProductDetailsAsync
+                        if (r.responseCode == BillingClient.BillingResponseCode.OK) {
+                            catalogSucceeded += type
+                            catalogProducts += result.productDetailsList
+                        }
+                        // فشل نوع لا يخفي نجاح الآخر، وفشل الاثنين لا يمحو آخر أسعار معروفة.
+                        if (catalogAnswered.size == 2 && catalogSucceeded.isNotEmpty())
+                            publishCatalog(catalogProducts)
                     }
-                } else if (pd.productId == PRODUCT_LIFETIME) {
-                    lifetime = pd
-                    pd.oneTimePurchaseOfferDetails?.let { out += Offer(PRODUCT_LIFETIME, it.formattedPrice, null, lifetime = true, trial = false) }
                 }
             }
-            _offers.value = out.sortedBy { if (it.id == BASE_YEARLY) 0 else if (it.lifetime) 2 else 1 }
         }
+    }
+
+    private fun publishCatalog(products: List<ProductDetails>) {
+        sub = products.firstOrNull { it.productId == PRODUCT_SUB }
+        lifetime = products.firstOrNull { it.productId == PRODUCT_LIFETIME }
+        val out = mutableListOf<Offer>()
+        for (pd in products) {
+            if (pd.productId == PRODUCT_SUB) {
+                out += pd.subscriptionOfferDetails.orEmpty().groupBy { it.basePlanId }.mapNotNull { (base, offers) ->
+                    val offer = offers.firstOrNull { o -> o.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L } }
+                        ?: offers.firstOrNull { it.offerId == null } ?: offers.first()
+                    val paid = offer.pricingPhases.pricingPhaseList.lastOrNull { it.priceAmountMicros > 0L } ?: return@mapNotNull null
+                    val free = offer.pricingPhases.pricingPhaseList.firstOrNull { it.priceAmountMicros == 0L }
+                    Offer(base, paid.formattedPrice, offer.offerToken, lifetime = false, trial = free != null,
+                        period = paid.billingPeriod, trialPeriod = free?.billingPeriod)
+                }
+            } else if (pd.productId == PRODUCT_LIFETIME) {
+                pd.oneTimePurchaseOfferDetails?.let { out += Offer(PRODUCT_LIFETIME, it.formattedPrice, null, lifetime = true, trial = false) }
+            }
+        }
+        _offers.value = out.sortedBy { if (it.id == BASE_YEARLY) 0 else if (it.lifetime) 2 else 1 }
     }
 
     fun buy(activity: Activity, offer: Offer) = connect {
@@ -166,14 +205,22 @@ class Billing private constructor(private val app: Context) : PurchasesUpdatedLi
      * («يُفتح حين يكتمل الدفع» ولا يمنح شيئاً قبل ذلك) · وما سوى ذلك خطأٌ يُقال ولا يُبتلع.
      */
     override fun onPurchasesUpdated(r: BillingResult, purchases: MutableList<Purchase>?) {
-        when (r.responseCode) {
-            BillingClient.BillingResponseCode.OK -> if (purchases != null) {
-                handle(purchases, Prefs(app), fromQuery = false)
-                if (purchases.any { it.purchaseState == Purchase.PurchaseState.PENDING }) _notice.value = "pending"
+        // connect يستعمل قفل اتصال منفصلاً؛ لا يُستدعى والقفل الحالي محجوز.
+        if (r.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            refresh(Prefs(app), userAsked = true)
+            return
+        }
+        synchronized(stateLock) {
+            when (r.responseCode) {
+                BillingClient.BillingResponseCode.OK -> if (purchases != null) {
+                    purchaseRevision = Any()
+                    noticeRevision = Any()
+                    handle(purchases, Prefs(app), fromQuery = false)
+                    if (purchases.any { it.purchaseState == Purchase.PurchaseState.PENDING }) _notice.value = "pending"
+                }
+                BillingClient.BillingResponseCode.USER_CANCELED -> Unit
+                else -> { noticeRevision = Any(); _notice.value = "error" }
             }
-            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> refresh(Prefs(app), userAsked = true)
-            BillingClient.BillingResponseCode.USER_CANCELED -> Unit
-            else -> _notice.value = "error"
         }
     }
 
