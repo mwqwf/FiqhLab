@@ -98,9 +98,19 @@ object LearnerModel {
         )
     }
 
-    /** المهارات المستحقة اليوم، الأضعف أولاً. */
+    /** الإتقان الآن: المكتسب بعد اضمحلال FSRS، بلا تغيير الحالة المحفوظة. */
+    internal fun current(st: LearnerState, today: Long): Double {
+        if (st.attempts <= 0 || !st.mastery.isFinite()) return 0.0
+        val mastery = st.mastery.coerceIn(0.0, 1.0)
+        val last = st.card.lastReview ?: return mastery
+        if (st.card.stability <= 0.0 || !st.card.stability.isFinite()) return mastery
+        val elapsed = Fsrs.elapsedDays(today, last)
+        return mastery * Fsrs.retrievability(elapsed, st.card.stability)
+    }
+
+    /** المهارات المستحقة اليوم، الأضعف بإتقانها الحالي أولاً، ثم الأسبق استحقاقاً. */
     fun due(states: Collection<LearnerState>, today: Long): List<LearnerState> =
-        states.filter { it.card.due <= today }.sortedWith(compareBy({ it.mastery }, { it.card.due }))
+        states.filter { it.card.due <= today }.sortedWith(compareBy({ current(it, today) }, { it.card.due }))
 
     /** «تمرّن على خطئك»: أنماط الخطأ الأكثر تكراراً ومهاراتها (قلب Pro). */
     fun weaknesses(states: Collection<LearnerState>, top: Int = 3): List<Pair<String, String>> =

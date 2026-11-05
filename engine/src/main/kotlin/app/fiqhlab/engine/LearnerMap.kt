@@ -60,14 +60,7 @@ object LearnerMap {
     const val LEVEL_READY = 0.7
     const val LEVEL_EVIDENCE = 3
 
-    fun current(st: LearnerState, today: Long): Double {
-        if (st.attempts <= 0 || !st.mastery.isFinite()) return 0.0
-        val mastery = st.mastery.coerceIn(0.0, 1.0)
-        val last = st.card.lastReview ?: return mastery
-        if (st.card.stability <= 0.0 || !st.card.stability.isFinite()) return mastery
-        val elapsed = Fsrs.elapsedDays(today, last)
-        return mastery * Fsrs.retrievability(elapsed, st.card.stability)
-    }
+    fun current(st: LearnerState, today: Long): Double = LearnerModel.current(st, today)
 
     fun status(st: LearnerState?, today: Long): MapStatus = when {
         st == null || st.attempts <= 0 -> MapStatus.NEW
