@@ -506,6 +506,9 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
     reportDraft: ReportDraftState = rememberReportDraft(data, ui.prefs),
     isCurrent: () -> Boolean = { true },
 ) {
+    // الصفحة الجديدة لا ترث تمريرًا أو شروحًا أو إجراءات من مسألة أو رسم سابق.
+    // تبقى مسودة البلاغ القابلة للاستعادة خارج هذا المفتاح بعمر مالكها نفسه.
+    key(data, ui, id, reportDraft) {
     var active by remember(data, ui, id, reportDraft) { mutableStateOf(true) }
     DisposableEffect(data, ui, id, reportDraft) { onDispose { active = false } }
     fun currentPage() = active && isCurrent() && reportDraft.owns(data, ui.prefs)
@@ -787,6 +790,7 @@ fun MasalaScreen(data: Loaded, ui: UiState, id: String, go: (Screen) -> Unit, ba
     }
     }
     if (draft != null) ReportDialog(reportDraft, draft, ::currentPage)
+    }
 }
 
 /**
