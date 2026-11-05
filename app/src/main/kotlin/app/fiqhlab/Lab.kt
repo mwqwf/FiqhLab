@@ -215,6 +215,9 @@ internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, 
     // يبقى الاختيار وترتيبه والتمرير مع التصحيح أثناء قراءة المرجع.
     // وحارس هوية المسار يوقف الاستدعاءات فوراً، قبل إطار إخفاء الشاشة.
     if (!active) return
+    // لا تعيد Compose توجيه نقرة محفوظة من سؤال سابق إلى السؤال الحالي.
+    // يبقى الاختيار والتمرير خارج المفتاح ليُحفظا عند زيارة المرجع والعودة.
+    key(current, index) {
     Page(stringResource(R.string.tab_lab), { if (current.canInteract(index)) { current.close(); back() } }) { pad ->
     Column(Modifier.padding(pad).padding(horizontal = Spacing.screen).verticalScroll(scroll).testTag("lab_scroll")) {
         Spacer(Modifier.height(Spacing.l))
@@ -291,6 +294,7 @@ internal fun LabReadyScreen(data: Loaded, ui: UiState, session: List<Exercise>, 
             Button({ current.next(index) }, Modifier.fillMaxWidth().testTag("lab_next")) { Text(stringResource(R.string.next)) }
         }
         Spacer(Modifier.height(Spacing.xl))
+    }
     }
     }
 }
