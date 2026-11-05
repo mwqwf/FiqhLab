@@ -84,6 +84,36 @@ class BackupRestorePrefsTest {
         }
     }
 
+    @Test fun `تكرار حقول النسخة لا يمحو التقدم ولا يغير التفضيلات`() {
+        val p = seed()
+        for (extra in listOf("\"learner\":{}", "\"v\":1", "\"lang\":\"ar\"",
+            "\"lens\":\"student\"", "\"madhhab\":null", "\"\\u006cearner\":{}")) {
+            assertRejectedWithoutChanges(p, backup(learner("{}")).dropLast(1) + ",$extra}")
+        }
+    }
+
+    @Test fun `تكرار المهارات والحقول وأنماط الأخطاء يرفض دون أي كتابة`() {
+        val p = seed()
+        val valid = skill("{\"err:a\":3}")
+        for (state in listOf(
+            """{"s":$valid,"s":$valid}""",
+            """{"s":$valid,"\u0073":$valid}""",
+            """{"s":${valid.dropLast(1)},"e":{}}}""",
+            learner(""""bad","e":{}"""),
+            learner("""{"err:a":3,"err:a":0}"""),
+            learner("""{"err:a":3,"err:\u0061":0}"""),
+        )) assertRejectedWithoutChanges(p, backup(state))
+    }
+
+    @Test fun `نسخة فارغة سليمة تبقى مقبولة ولا تمس الاستحقاق`() {
+        val p = seed()
+        val entitlementsBefore = entitlements.all.toMap()
+        assertTrue(p.restore(backup("{}")))
+        assertTrue(Prefs(ctx).learner().isEmpty())
+        assertEquals("en", p.lang); assertEquals("advanced", p.lens); assertEquals("maliki", p.madhhab)
+        assertEquals(entitlementsBefore, entitlements.all)
+    }
+
     private fun assertAccepted(p: Prefs, text: String, expected: LearnerState) {
         val restoredKeys = setOf("learner", "lang", "lens", "madhhab")
         val unrelatedBefore = stored.all.filterKeys { it !in restoredKeys }

@@ -7,11 +7,12 @@ package app.fiqhlab.engine
 object Json {
     fun parse(text: String): Any? = parse(text, exactDecimals = false)
 
-    /** النسخ تحتاج العدد المكتوب نفسه؛ تقريب Double قد يخفي كسراً أو تجاوزاً لحد Long. */
-    internal fun parseExactNumbers(text: String): Any? = parse(text, exactDecimals = true)
+    /** النسخ تحتاج العدد المكتوب نفسه، ومفاتيح فريدة كي لا تستبدل قيمة صحيحة بأخرى بصمت. */
+    internal fun parseExactNumbers(text: String): Any? =
+        parse(text, exactDecimals = true, rejectDuplicateKeys = true)
 
-    private fun parse(text: String, exactDecimals: Boolean): Any? {
-        val p = Parser(text, exactDecimals)
+    private fun parse(text: String, exactDecimals: Boolean, rejectDuplicateKeys: Boolean = false): Any? {
+        val p = Parser(text, exactDecimals, rejectDuplicateKeys)
         val v = p.value()
         p.ws()
         require(p.i == text.length) { "JSON: نص زائد عند ${p.i}" }
@@ -94,7 +95,7 @@ object Json {
         override fun toByte() = toInt().toByte()
     }
 
-    private class Parser(val s: String, val exactDecimals: Boolean) {
+    private class Parser(val s: String, val exactDecimals: Boolean, val rejectDuplicateKeys: Boolean) {
         var i = 0
 
         fun ws() {
@@ -199,6 +200,7 @@ object Json {
             while (true) {
                 ws()
                 val k = str()
+                require(!rejectDuplicateKeys || !out.containsKey(k)) { "JSON: مفتاح مكرر «$k»" }
                 ws()
                 require(s[i++] == ':') { "JSON: متوقع : عند ${i - 1}" }
                 out[k] = value()
