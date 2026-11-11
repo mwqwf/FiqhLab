@@ -160,6 +160,48 @@ class ExportBridgeTest(Bridge):
         self.assertNotIn((A_RADD, B_RADD), real)
         self.assertEqual(self.keyfile()["bridge"]["excluded"], 1)
 
+    def historical_claims(self, pairs, status):
+        c = self.corpus()
+        ok = trust.verified_loci(c, self.store)
+        rows = []
+        for a, b in pairs:
+            cid, lids, _ = cs.pair_claim(c, ok, c.entities[a], c.entities[b])
+            rows.append({"entity": "Claim", "id": cid, "kind": "attribution", "subject_ref": a,
+                         "statement": "دعوى تعاضد تاريخية", "locus_ids": lids,
+                         "extractor": {"model": "test", "version": "1", "run": "history"},
+                         "trust": "R1", "status": status})
+        # تاريخ مستقل غير مدرج في claims القول؛ لا يُكتفى بقائمة مراجع القول لكشف التكرار.
+        write(self.base / "claims" / P / "history.jsonl", rows)
+        self.assertEqual(self.corpus().errors, [])
+
+    def check_historical_claim_is_not_reexported(self, status):
+        self.historical_claims([(A_RADD, B_RADD)], status)
+        before = {p: p.read_bytes() for p in (self.base / "claims").rglob("*") if p.is_file()}
+        self.export()
+        key = self.keyfile()
+        real = {(v["a"], v["b"]) for v in key["items"].values() if v["kind"] == "real"}
+        self.assertNotIn((A_RADD, B_RADD), real)
+        self.assertEqual(len(real), 11)
+        self.assertEqual(key["bridge"]["cover"][0]["pairs"][A_RADD], 5)
+        self.assertEqual(before, {p: p.read_bytes() for p in (self.base / "claims").rglob("*") if p.is_file()})
+
+    def test_existing_active_claim_is_not_reexported_without_prior_key(self):
+        self.check_historical_claim_is_not_reexported("active")
+
+    def test_existing_retired_claim_is_not_reexported_without_prior_key(self):
+        self.check_historical_claim_is_not_reexported("retired")
+
+    def test_all_existing_claims_refuse_export_before_writing_sheet_or_key(self):
+        c = self.corpus()
+        got = br.bridge_candidates(c, trust.verified_loci(c, self.store), [gap_row()], BOOKS, P)
+        pairs = {(a, b) for a, b, _ in got["real"]}
+        self.assertTrue(pairs)
+        self.historical_claims(sorted(pairs), "retired")
+        with self.assertRaisesRegex(SystemExit, "لا زوجَ جديداً"):
+            self.export()
+        self.assertFalse(self.dir.exists())
+        self.assertFalse(self.key.exists())
+
     def test_same_author_never_lifts(self):
         # «ب» من الكتاب المقارن نفسه (مؤلّفُ «أ») لا يرفع رتبتَه فلا يُعرض
         c = self.corpus()

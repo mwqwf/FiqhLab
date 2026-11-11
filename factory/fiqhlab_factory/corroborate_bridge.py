@@ -34,7 +34,7 @@ from pathlib import Path
 
 from .claims import ROOT, load
 from .corroborate_sheet import (FAR_SCORE, NEAR, SHORTLIST, TOOL, _context, _eligible, _forgeries, _text,
-                                same_holder, write_sheet)
+                                pair_claim, same_holder, write_sheet)
 from .match import _idf, score, words
 from .trust import STORE, author_of, good_claims
 
@@ -217,7 +217,15 @@ def export_bridge(pack: str, out: Path, key_path: Path, batch: int = 20, seed: i
     rows = load_rows(map_path or base / "claims" / pack / "khilaf_map.jsonl")
     ctx = _context(c, store)
     cands = bridge_candidates(c, ctx["ok"], rows, books, pack)
-    real = [("real", a, b, None) for a, b, _ in cands["real"] if (a, b) not in (exclude or set())]
+    real = []
+    for a, b, _ in cands["real"]:
+        if (a, b) in (exclude or set()):
+            continue
+        # حارس export-all نفسه: ما لا يكتبه apply_pairs لا يُعاد عرضه، ولو تقاعدت دعواه.
+        pc = pair_claim(c, ctx["ok"], c.entities[a], c.entities[b])
+        if pc is None or pc[0] in c.entities:
+            continue
+        real.append(("real", a, b, None))
     if not real:
         raise SystemExit("✗ لا زوجَ جديداً للجسر لم يُحكم فيه")
     need = max(20, math.ceil(forged_share / (1 - forged_share) * len(real)))
