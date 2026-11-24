@@ -8,7 +8,7 @@
 
 ## الحالة الآن
 - المرحلة **M5** — M5.3 لم يتحقّق حرفياً (163/429؛ 458 R1)، والجسر 49/49 (حسب `docs/STATE.md`، 2026-11-11).
-- التفصيل الحيّ في [`STATE.md`](STATE.md).
+- **الحالة الحيّة الموجزة (القراءة الإلزامية): [`NOW.md`](NOW.md).** `STATE.md` أرشيف يُبحث فيه بـ`rg`.
 
 ## الوحدات المفتاحية
 - المصنع (`factory/`) · التطبيق Kotlin (`app/`) · `check.sh` الفحص الشامل · `docs/ROADMAP.md` · `docs/INVARIANTS.md`.
@@ -17,5 +17,6 @@
 - 9 طلبات سحب مفتوحة، أحدثها [#222](https://github.com/mwqwf/FiqhLab/pull/222) حماية المصادر و[#221](https://github.com/mwqwf/FiqhLab/pull/221) بحث شواهد الجسر. القائمة الحيّة: NEXT في `docs/STATE.md`.
 
 ## السجلّ (الأحدث أولاً، سطر لكل تغيير)
+- 2026-11-24 — `docs/NOW.md` قراءةً إلزامية وحيدة، و`START_HERE.md` ≤ 3 ك.ب (الكامل في `docs/archive/`)، و`tools/rotate-docs.py` لأرشفة ما مضى عليه 14 يوماً.
 - 2026-11-11 — حارس تاريخ تعاضد الجسر وبحث الغرقى.
 - 2026-11-23 — إضافة الفهرس الحيّ (`PROJECT_INDEX.md` + سير `project-index`) وتوحيد `AGENTS.md` ومزامنة المهارات من [mwqwf/agent-skills](https://github.com/mwqwf/agent-skills).
