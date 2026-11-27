@@ -34,10 +34,6 @@ on:
   # 🔑 زنادُ الجلسات السحابية: تكامل GitHub فيها يُرَدّ بـ403 على workflow_dispatch (2026-10-01)،
   # لكنّها تملك الدفع. فتعديلُ `ops/release-request.json` في main ({"track","status","upload"})
   # يُطلق الشوط وحده — ولا يُطلقه دفعٌ سواه، فلا إنفاقَ بلا طلبٍ صريح.
-  push:
-    branches: [main]
-    paths: ['ops/release-request.json']
-
 permissions:
   contents: read
 

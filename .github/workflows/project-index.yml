@@ -3,17 +3,6 @@
 # المصدر: mwqwf/agent-skills/tools/project-template — لا تعدّله هنا.
 name: project-index
 on:
-  push:
-    branches: [main]
-    paths:
-      - "**/build.gradle.kts"
-      - "settings.gradle.kts"
-      - ".github/workflows/**"
-      - ".agents/skills/**"
-      - "docs/*.md"
-      - "package.json"
-      - "wrangler.toml"
-      - "tools/agents/gen_project_index.py"
   workflow_dispatch:
 permissions:
   contents: write
